@@ -86,8 +86,6 @@ GetObject(const MDefinition* ins)
       case MDefinition::Opcode::SetInitializedLength:
       case MDefinition::Opcode::ArrayLength:
       case MDefinition::Opcode::SetArrayLength:
-      case MDefinition::Opcode::StoreElementHole:
-      case MDefinition::Opcode::FallibleStoreElement:
       case MDefinition::Opcode::TypedObjectDescr:
       case MDefinition::Opcode::Slots:
       case MDefinition::Opcode::Elements:
@@ -147,6 +145,8 @@ GetObject(const MDefinition* ins)
       case MDefinition::Opcode::WasmLoadGlobalVar:
       case MDefinition::Opcode::WasmStoreGlobalVar:
       case MDefinition::Opcode::ArrayJoin:
+      case MDefinition::Opcode::StoreElementHole:
+      case MDefinition::Opcode::FallibleStoreElement:
         return nullptr;
       default:
 #ifdef DEBUG
