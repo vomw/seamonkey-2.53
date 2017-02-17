@@ -122,6 +122,7 @@ static const char kPrefMaxNumberOfCookies[]   = "network.cookie.maxNumber";
 static const char kPrefMaxCookiesPerHost[]    = "network.cookie.maxPerHost";
 static const char kPrefCookiePurgeAge[]       = "network.cookie.purgeAge";
 static const char kPrefThirdPartySession[]    = "network.cookie.thirdparty.sessionOnly";
+static const char kPrefThirdPartyNonsecureSession[] = "network.cookie.thirdparty.nonsecureSessionOnly";
 static const char kCookieLeaveSecurityAlone[] = "network.cookie.leave-secure-alone";
 
 static void
@@ -690,6 +691,7 @@ nsCookieService::nsCookieService()
  : mDBState(nullptr)
  , mCookieBehavior(nsICookieService::BEHAVIOR_ACCEPT)
  , mThirdPartySession(false)
+ , mThirdPartyNonsecureSession(false)
  , mLeaveSecureAlone(true)
  , mMaxNumberOfCookies(kMaxNumberOfCookies)
  , mMaxCookiesPerHost(kMaxCookiesPerHost)
@@ -718,6 +720,7 @@ nsCookieService::Init()
     prefBranch->AddObserver(kPrefMaxCookiesPerHost,     this, true);
     prefBranch->AddObserver(kPrefCookiePurgeAge,        this, true);
     prefBranch->AddObserver(kPrefThirdPartySession,     this, true);
+    prefBranch->AddObserver(kPrefThirdPartyNonsecureSession, this, true);
     prefBranch->AddObserver(kCookieLeaveSecurityAlone,  this, true);
     PrefChanged(prefBranch);
   }
@@ -2135,8 +2138,10 @@ nsCookieService::SetCookieStringInternal(nsIURI                 *aHostURI,
   aHostURI->GetHost(hostFromURI);
   CountCookiesFromHost(hostFromURI, &priorCookieCount);
   CookieStatus cookieStatus = CheckPrefs(mPermissionService, mCookieBehavior,
-                                         mThirdPartySession, aHostURI, aIsForeign,
-                                         aCookieHeader.get(), priorCookieCount, aOriginAttrs);
+                                         mThirdPartySession,
+                                         mThirdPartyNonsecureSession, aHostURI,
+                                         aIsForeign, aCookieHeader.get(),
+                                         priorCookieCount, aOriginAttrs);
 
   // fire a notification if third party or if cookie was rejected
   // (but not if there was an error)
@@ -2333,6 +2338,9 @@ nsCookieService::PrefChanged(nsIPrefBranch *aPrefBranch)
   bool boolval;
   if (NS_SUCCEEDED(aPrefBranch->GetBoolPref(kPrefThirdPartySession, &boolval)))
     mThirdPartySession = boolval;
+
+  if (NS_SUCCEEDED(aPrefBranch->GetBoolPref(kPrefThirdPartyNonsecureSession, &boolval)))
+    mThirdPartyNonsecureSession = boolval;
 
   if (NS_SUCCEEDED(aPrefBranch->GetBoolPref(kCookieLeaveSecurityAlone, &boolval)))
     mLeaveSecureAlone = boolval;
@@ -3294,8 +3302,10 @@ nsCookieService::GetCookiesForURI(nsIURI *aHostURI,
   uint32_t priorCookieCount = 0;
   CountCookiesFromHost(hostFromURI, &priorCookieCount);
   CookieStatus cookieStatus = CheckPrefs(mPermissionService, mCookieBehavior,
-                                         mThirdPartySession, aHostURI, aIsForeign,
-                                         nullptr, priorCookieCount, aOriginAttrs);
+                                         mThirdPartySession,
+                                         mThirdPartyNonsecureSession, aHostURI,
+                                         aIsForeign, nullptr,
+                                         priorCookieCount, aOriginAttrs);
 
   // for GetCookie(), we don't fire rejection notifications.
   switch (cookieStatus) {
@@ -4169,6 +4179,7 @@ CookieStatus
 nsCookieService::CheckPrefs(nsICookiePermission    *aPermissionService,
                             uint8_t                 aCookieBehavior,
                             bool                    aThirdPartySession,
+                            bool                    aThirdPartyNonsecureSession,
                             nsIURI                 *aHostURI,
                             bool                    aIsForeign,
                             const char             *aCookieHeader,
@@ -4243,9 +4254,6 @@ nsCookieService::CheckPrefs(nsICookiePermission    *aPermissionService,
 
   // check if cookie is foreign
   if (aIsForeign) {
-    if (aCookieBehavior == nsICookieService::BEHAVIOR_ACCEPT && aThirdPartySession)
-      return STATUS_ACCEPT_SESSION;
-
     if (aCookieBehavior == nsICookieService::BEHAVIOR_REJECT_FOREIGN) {
       COOKIE_LOGFAILURE(aCookieHeader ? SET_COOKIE : GET_COOKIE, aHostURI, aCookieHeader, "context is third party");
       return STATUS_REJECTED;
@@ -4256,7 +4264,18 @@ nsCookieService::CheckPrefs(nsICookiePermission    *aPermissionService,
         COOKIE_LOGFAILURE(aCookieHeader ? SET_COOKIE : GET_COOKIE, aHostURI, aCookieHeader, "context is third party");
         return STATUS_REJECTED;
       }
-      if (aThirdPartySession)
+    }
+
+    MOZ_ASSERT(aCookieBehavior == nsICookieService::BEHAVIOR_ACCEPT ||
+               aCookieBehavior == nsICookieService::BEHAVIOR_LIMIT_FOREIGN);
+
+    if (aThirdPartySession)
+      return STATUS_ACCEPT_SESSION;
+
+    if (aThirdPartyNonsecureSession) {
+      bool isHTTPS = false;
+      aHostURI->SchemeIs("https", &isHTTPS);
+      if (!isHTTPS)
         return STATUS_ACCEPT_SESSION;
     }
   }
