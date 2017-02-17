@@ -3468,7 +3468,8 @@ nsCookieService::CanSetCookie(nsIURI*             aHostURI,
                               bool                aFromHttp,
                               nsIChannel*         aChannel,
                               bool                aLeaveSecureAlone,
-                              bool&               aSetCookie)
+                              bool&               aSetCookie,
+                              mozIThirdPartyUtil* aThirdPartyUtil)
 {
   NS_ASSERTION(aHostURI, "null host!");
 
@@ -3598,7 +3599,8 @@ nsCookieService::SetCookieInternal(nsIURI                        *aHostURI,
   nsCookieAttributes cookieAttributes;
   bool newCookie = CanSetCookie(aHostURI, aKey, cookieAttributes, aRequireHostMatch,
                                 aStatus, aCookieHeader, aServerTime, aFromHttp,
-                                aChannel, mLeaveSecureAlone, canSetCookie);
+                                aChannel, mLeaveSecureAlone, canSetCookie,
+                                mThirdPartyUtil);
 
   if (!canSetCookie) {
     return newCookie;
