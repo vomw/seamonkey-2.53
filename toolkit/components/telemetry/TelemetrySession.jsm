@@ -21,7 +21,6 @@ XPCOMUtils.defineLazyModuleGetters(this, {
   TelemetryStorage: "resource://gre/modules/TelemetryStorage.jsm",
   TelemetryLog: "resource://gre/modules/TelemetryLog.jsm",
   ThirdPartyCookieProbe: "resource://gre/modules/ThirdPartyCookieProbe.jsm",
-  UITelemetry: "resource://gre/modules/UITelemetry.jsm",
   GCTelemetry: "resource://gre/modules/GCTelemetry.jsm",
   TelemetryEnvironment: "resource://gre/modules/TelemetryEnvironment.jsm",
   TelemetryReportingPolicy: "resource://gre/modules/TelemetryReportingPolicy.jsm",
@@ -747,7 +746,6 @@ var Impl = {
     if (!Utils.isContentProcess && Telemetry.canRecordExtended) {
       try {
         ret.addonManager = AddonManagerPrivate.getSimpleMeasures();
-        ret.UITelemetry = UITelemetry.getSimpleMeasures();
       } catch (ex) {}
     }
 
@@ -1318,12 +1316,6 @@ var Impl = {
       payloadObj.lateWrites = protect(() => Telemetry.lateWrites);
 
       payloadObj.addonDetails = protect(() => AddonManagerPrivate.getTelemetryDetails());
-
-      let clearUIsession = !(reason == REASON_GATHER_PAYLOAD || reason == REASON_GATHER_SUBSESSION_PAYLOAD);
-
-      if (AppConstants.platform == "android") {
-        payloadObj.UIMeasurements = protect(() => UITelemetry.getUIMeasurements(clearUIsession));
-      }
 
       if (this._slowSQLStartup &&
           Object.keys(this._slowSQLStartup).length != 0 &&
