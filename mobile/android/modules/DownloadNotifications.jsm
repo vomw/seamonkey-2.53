@@ -14,7 +14,6 @@ ChromeUtils.defineModuleGetter(this, "Notifications", "resource://gre/modules/No
 ChromeUtils.defineModuleGetter(this, "OS", "resource://gre/modules/osfile.jsm");
 ChromeUtils.defineModuleGetter(this, "Services", "resource://gre/modules/Services.jsm");
 ChromeUtils.defineModuleGetter(this, "Snackbars", "resource://gre/modules/Snackbars.jsm");
-ChromeUtils.defineModuleGetter(this, "UITelemetry", "resource://gre/modules/UITelemetry.jsm");
 
 XPCOMUtils.defineLazyServiceGetter(this, "ParentalControls",
   "@mozilla.org/parental-controls-service;1", "nsIParentalControlsService");
@@ -88,7 +87,6 @@ var DownloadNotifications = {
         action: {
           label: strings.GetStringFromName("helperapps.open"),
           callback: () => {
-            UITelemetry.addEvent("launch.1", "toast", null, "downloads");
             try {
               file.launch();
             } catch (ex) {
