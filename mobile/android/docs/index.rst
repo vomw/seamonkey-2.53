@@ -12,7 +12,6 @@ Contents:
    :maxdepth: 2
 
    localeswitching
-   uitelemetry
    activitystreamtelemetry
    downloadcontenttelemetry
    adjust

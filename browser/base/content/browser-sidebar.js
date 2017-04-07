@@ -313,9 +313,7 @@ var SidebarUI = {
    * @param {string} commandID ID of the xul:broadcaster element to use.
    */
   show(commandID) {
-    return this._show(commandID).then(() => {
-      BrowserUITelemetry.countSidebarEvent(commandID, "show");
-    });
+    return this._show(commandID).then(() => {});
   },
 
   /**
@@ -330,10 +328,6 @@ var SidebarUI = {
       if (!sidebarBroadcaster) {
         reject(new Error("Invalid sidebar broadcaster specified: " + commandID));
         return;
-      }
-
-      if (this.isOpen && commandID != this.currentID) {
-        BrowserUITelemetry.countSidebarEvent(this.currentID, "hide");
       }
 
       let broadcasters = document.querySelectorAll("broadcaster[group=sidebar]");
@@ -429,7 +423,6 @@ var SidebarUI = {
     selBrowser.messageManager.sendAsyncMessage("Sidebar:VisibilityChange",
       {commandID, isOpen: false}
     );
-    BrowserUITelemetry.countSidebarEvent(commandID, "hide");
   },
 };
 
