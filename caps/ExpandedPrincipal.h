@@ -24,6 +24,8 @@ public:
   // constructor by hand!
   ExpandedPrincipal();
 
+  static PrincipalKind Kind() { return eExpandedPrincipal; }
+
   NS_DECL_NSIEXPANDEDPRINCIPAL
   NS_DECL_NSISERIALIZABLE
 
