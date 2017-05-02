@@ -44,4 +44,4 @@ SOURCES += [
 ]
 
 DisableStlWrapping()
-NO_VISIBILITY_FLAGS = True
+NoVisibilityFlags()
