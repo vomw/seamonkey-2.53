@@ -405087,9 +405087,21 @@
      {}
     ]
    ],
+   "webdriver/tests/get_window_rect.py": [
+    [
+     "/webdriver/tests/get_window_rect.py",
+     {}
+    ]
+   ],
    "webdriver/tests/navigation.py": [
     [
      "/webdriver/tests/navigation.py",
+     {}
+    ]
+   ],
+   "webdriver/tests/set_window_rect.py": [
+    [
+     "/webdriver/tests/set_window_rect.py",
      {}
     ]
    ],
@@ -624994,8 +625006,16 @@
    "5ba51b660c7203bba3ada597c2f56fe094358e1f",
    "wdspec"
   ],
+  "webdriver/tests/get_window_rect.py": [
+   "2d4c13edc4e659af864750d0341c06ff969a687f",
+   "wdspec"
+  ],
   "webdriver/tests/navigation.py": [
    "cec2987258d9c807a247da9e0216b3af1f171484",
+   "wdspec"
+  ],
+  "webdriver/tests/set_window_rect.py": [
+   "8aef7d228fc9c1e8cf1029d8f1f7669602b6e877",
    "wdspec"
   ],
   "webdriver/tests/support/__init__.py": [
