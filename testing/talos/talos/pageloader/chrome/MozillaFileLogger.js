@@ -49,7 +49,7 @@ MozillaFileLogger.init = function(path) {
   MozillaFileLogger._foStream = Cc[FOSTREAM_CID].createInstance(Ci.nsIFileOutputStream);
   MozillaFileLogger._foStream.init(this._file, PR_WRITE_ONLY | PR_CREATE_FILE | PR_APPEND,
                                    0o664, 0);
-}
+};
 
 MozillaFileLogger.getLogCallback = function() {
   return function(msg) {
@@ -60,8 +60,8 @@ MozillaFileLogger.getLogCallback = function() {
     if (data.includes("SimpleTest FINISH")) {
       MozillaFileLogger.close();
     }
-  }
-}
+  };
+};
 
 // This is only used from chrome space by the reftest harness
 MozillaFileLogger.log = function(msg) {
@@ -69,7 +69,7 @@ MozillaFileLogger.log = function(msg) {
     if (MozillaFileLogger._foStream)
       MozillaFileLogger._foStream.write(msg, msg.length);
   } catch (ex) {}
-}
+};
 
 MozillaFileLogger.close = function() {
   if (MozillaFileLogger._foStream)
@@ -77,7 +77,7 @@ MozillaFileLogger.close = function() {
 
   MozillaFileLogger._foStream = null;
   MozillaFileLogger._file = null;
-}
+};
 
 try {
   var filename = Services.prefs.getCharPref("talos.logfile");

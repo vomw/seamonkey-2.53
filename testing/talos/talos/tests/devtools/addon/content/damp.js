@@ -1123,4 +1123,4 @@ async _consoleOpenWithCachedMessagesTest() {
       dump("Exception while running DAMP tests: " + e + "\n" + e.stack + "\n");
     });
   }
-}
+};
