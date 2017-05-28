@@ -1438,7 +1438,7 @@
             var event = document.createEvent("Events");
             event.initEvent("RelNotesToggle", true, true);
             this.dispatchEvent(event);
-          }
+          };
 
           let showRelNotes = () => {
             if (!relNotesData || !transformData)

@@ -15,6 +15,6 @@ function run_test() {
   });
 
   // This property must exist, but its value might be zero.
-  print("Testing property: umask")
+  print("Testing property: umask");
   Assert.equal(typeof sysInfo.getProperty("umask"), "number");
 }
