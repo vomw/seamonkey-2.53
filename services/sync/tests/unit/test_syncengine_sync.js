@@ -407,6 +407,7 @@ add_task(async function test_processIncoming_reconcile_local_deleted() {
   Assert.ok((await engine._store.itemExists("DUPE_LOCAL")));
   Assert.equal("DUPE_LOCAL", (await engine._findDupe({id: "DUPE_INCOMING"})));
 
+  engine.lastModified = server.getCollection(user, engine.name).timestamp;
   await engine._sync();
 
   do_check_attribute_count(engine._store.items, 1);
@@ -539,6 +540,7 @@ add_task(async function test_processIncoming_reconcile_changed_dupe() {
   Assert.ok((await engine._store.itemExists("DUPE_LOCAL")));
   Assert.equal("DUPE_LOCAL", (await engine._findDupe({id: "DUPE_INCOMING"})));
 
+  engine.lastModified = server.getCollection(user, engine.name).timestamp;
   await engine._sync();
 
   // The ID should have been changed to incoming.
@@ -577,6 +579,7 @@ add_task(async function test_processIncoming_reconcile_changed_dupe_new() {
   Assert.ok((await engine._store.itemExists("DUPE_LOCAL")));
   Assert.equal("DUPE_LOCAL", (await engine._findDupe({id: "DUPE_INCOMING"})));
 
+  engine.lastModified = server.getCollection(user, engine.name).timestamp;
   await engine._sync();
 
   // The ID should have been changed to incoming.
