@@ -18,6 +18,7 @@ UNIFIED_SOURCES += [
     'TestDafsa.cpp',
     'TestEncoding.cpp',
     'TestEscape.cpp',
+    'TestEventPriorities.cpp',
     'TestEventTargetQI.cpp',
     'TestExpirationTracker.cpp',
     'TestFile.cpp',
