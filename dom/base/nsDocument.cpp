@@ -1506,6 +1506,7 @@ nsIDocument::nsIDocument()
     mNotifiedPageForUseCounter(0),
     mIncCounters(),
     mUserHasInteracted(false),
+    mServoRestyleRootDirtyBits(0),
     mIgnoreOpensDuringUnloadCounter(0)
 {
   SetIsInDocument();
