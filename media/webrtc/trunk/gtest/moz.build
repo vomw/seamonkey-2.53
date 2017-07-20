@@ -7,6 +7,7 @@
 # Once we have gn support available in the build system
 # (see Bug 1336429) we can use the gn build files directly
 # rather than building things here.
+include('/media/webrtc/webrtc.mozbuild')
 
 AllowCompilerWarnings()
 
@@ -55,8 +56,6 @@ else:
 if CONFIG['OS_TARGET'] in ['Darwin', 'Linux', 'WINNT']:
     if CONFIG['OS_TARGET'] == 'Linux':
         DEFINES['WEBRTC_BUILD_LIBEVENT'] = True
-        DEFINES['WEBRTC_LINUX'] = True
-        DEFINES['WEBRTC_POSIX'] = True
 
         LOCAL_INCLUDES += [
             '../third_party/gflags/gen/posix/include',
@@ -81,8 +80,6 @@ if CONFIG['OS_TARGET'] in ['Darwin', 'Linux', 'WINNT']:
             'Xrender',
         ]
     elif CONFIG['OS_TARGET'] == 'Darwin':
-        DEFINES['WEBRTC_MAC'] = True
-        DEFINES['WEBRTC_POSIX'] = True
 
         LOCAL_INCLUDES += [
             '../third_party/gflags/gen/posix/include',
@@ -113,8 +110,6 @@ if CONFIG['OS_TARGET'] in ['Darwin', 'Linux', 'WINNT']:
              'OSXRunLoopSingleton.cpp',
         ]
     elif CONFIG['OS_TARGET'] == 'WINNT':
-        DEFINES['WEBRTC_WIN'] = True
-
         DEFINES['UNICODE'] = True
         DEFINES['_UNICODE'] = True
 
@@ -561,7 +556,6 @@ if CONFIG['OS_TARGET'] in ['Darwin', 'Linux', 'WINNT']:
 
     if CONFIG['CC_TYPE'] in ('clang', 'gcc'):
         CXXFLAGS += [
-            '-Wno-error=shadow',
             '-Wno-inconsistent-missing-override',
             '-Wno-overloaded-virtual',
         ]
