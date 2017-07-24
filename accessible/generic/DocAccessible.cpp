@@ -2156,6 +2156,11 @@ DocAccessible::DoARIAOwnsRelocation(Accessible* aOwner)
 
     // A new child is found, check for loops.
     if (child->Parent() != aOwner) {
+      // Child is aria-owned by another container, skip.
+      if (child->IsRelocated()) {
+        continue;
+      }
+
       Accessible* parent = aOwner;
       while (parent && parent != child && !parent->IsDoc()) {
         parent = parent->Parent();
@@ -2258,11 +2263,11 @@ DocAccessible::MoveChild(Accessible* aChild, Accessible* aNewParent,
   MOZ_ASSERT(aIdxInParent <= static_cast<int32_t>(aNewParent->ChildCount()),
              "Wrong insertion point for a moving child");
 
+  Accessible* curParent = aChild->Parent();
+
   if (!aNewParent->IsAcceptableChild(aChild->GetContent())) {
     return false;
   }
-
-  Accessible* curParent = aChild->Parent();
 
 #ifdef A11Y_LOG
   logging::TreeInfo("move child", 0,
