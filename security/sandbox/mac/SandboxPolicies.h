@@ -182,13 +182,10 @@ static const char contentSandboxRules[] = R"(
     (ipc-posix-name-regex "^AudioIO"))
 
   (allow signal (target self))
-  (allow job-creation (literal "/Library/CoreMediaIO/Plug-Ins/DAL"))
 
   (allow mach-lookup
       (global-name "com.apple.audio.coreaudiod")
       (global-name "com.apple.audio.audiohald")
-      (global-name "com.apple.cmio.VDCAssistant")
-      (global-name "com.apple.cmio.AppleCameraAssistant")
       (global-name "com.apple.DesktopServicesHelper"))
 
   (if (>= macosVersion 1013)
@@ -214,9 +211,7 @@ static const char contentSandboxRules[] = R"(
       (iokit-user-client-class "IGAccelSharedUserClient")
       (iokit-user-client-class "IGAccelVideoContextMain")
       (iokit-user-client-class "IGAccelVideoContextMedia")
-      (iokit-user-client-class "IGAccelVideoContextVEBox")
-      (iokit-user-client-class "IOUSBDeviceUserClientV2")
-      (iokit-user-client-class "IOUSBInterfaceUserClientV2"))
+      (iokit-user-client-class "IGAccelVideoContextVEBox"))
 
 ; depending on systems, the 1st, 2nd or both rules are necessary
   (allow-shared-preferences-read "com.apple.HIToolbox")
@@ -228,7 +223,6 @@ static const char contentSandboxRules[] = R"(
   (allow file-read*
       (subpath "/Library/Fonts")
       (subpath "/Library/Audio/Plug-Ins")
-      (subpath "/Library/CoreMediaIO/Plug-Ins/DAL")
       (subpath "/Library/Spelling")
       (literal "/")
       (literal "/private/tmp")
