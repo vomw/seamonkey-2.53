@@ -122,7 +122,7 @@ public:
     return mAppInfo;
   }
 
-  void SetProcessName(const nsAString& aName, bool aDontOverride = false);
+  void SetProcessName(const nsAString& aName);
 
   void GetProcessName(nsAString& aName) const;
 
@@ -713,7 +713,6 @@ private:
 
   bool mIsForBrowser;
   nsString mRemoteType = VoidString();
-  bool mCanOverrideProcessName;
   bool mIsAlive;
   nsString mProcessName;
 
