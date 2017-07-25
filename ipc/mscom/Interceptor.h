@@ -127,7 +127,8 @@ private:
   HRESULT GetInterceptorForIID(REFIID aIid, void** aOutInterceptor,
                                MutexAutoLock* aAlreadyLocked);
   MapEntry* Lookup(REFIID aIid);
-  HRESULT QueryInterfaceTarget(REFIID aIid, void** aOutput);
+  HRESULT QueryInterfaceTarget(REFIID aIid, void** aOutput,
+                               TimeDuration* aOutDuration = nullptr);
   HRESULT WeakRefQueryInterface(REFIID aIid,
                                 IUnknown** aOutInterface) override;
   HRESULT CreateInterceptor(REFIID aIid, IUnknown* aOuter, IUnknown** aOutput);
