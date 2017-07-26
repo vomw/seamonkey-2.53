@@ -405093,6 +405093,12 @@
      {}
     ]
    ],
+   "webdriver/tests/maximize_window.py": [
+    [
+     "/webdriver/tests/maximize_window.py",
+     {}
+    ]
+   ],
    "webdriver/tests/navigation.py": [
     [
      "/webdriver/tests/navigation.py",
@@ -405102,12 +405108,6 @@
    "webdriver/tests/set_window_rect.py": [
     [
      "/webdriver/tests/set_window_rect.py",
-     {}
-    ]
-   ],
-   "webdriver/tests/window_maximizing.py": [
-    [
-     "/webdriver/tests/window_maximizing.py",
      {}
     ]
    ]
@@ -625010,6 +625010,10 @@
    "2d4c13edc4e659af864750d0341c06ff969a687f",
    "wdspec"
   ],
+  "webdriver/tests/maximize_window.py": [
+   "ba6b9109f5baaf6eb300a3f89f984753e9d5adb9",
+   "wdspec"
+  ],
   "webdriver/tests/navigation.py": [
    "cec2987258d9c807a247da9e0216b3af1f171484",
    "wdspec"
@@ -625045,10 +625049,6 @@
   "webdriver/tests/support/wait.py": [
    "a4b0c9c340ea7055139d9fcab3246ee836d6a441",
    "support"
-  ],
-  "webdriver/tests/window_maximizing.py": [
-   "ba6b9109f5baaf6eb300a3f89f984753e9d5adb9",
-   "wdspec"
   ],
   "webgl/OWNERS": [
    "f8e0703fe2cc88edd21ef2c94fcb2e1a8889f5ae",
