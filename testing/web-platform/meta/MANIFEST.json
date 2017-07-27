@@ -298650,11 +298650,6 @@
      {}
     ]
    ],
-   "old-tests/submission/Opera/script_scheduling/scripts/include-12.js": [
-    [
-     {}
-    ]
-   ],
    "old-tests/submission/Opera/script_scheduling/scripts/include-2.js": [
     [
      {}
@@ -360669,12 +360664,6 @@
    "old-tests/submission/Opera/script_scheduling/099.html": [
     [
      "/old-tests/submission/Opera/script_scheduling/099.html",
-     {}
-    ]
-   ],
-   "old-tests/submission/Opera/script_scheduling/100.html": [
-    [
-     "/old-tests/submission/Opera/script_scheduling/100.html",
      {}
     ]
    ],
@@ -603287,10 +603276,6 @@
    "49a56e4ebe6a752002776f81c8511b6f34852a15",
    "testharness"
   ],
-  "old-tests/submission/Opera/script_scheduling/100.html": [
-   "c8e8962700545210d6f2e900af7e562d6d624171",
-   "testharness"
-  ],
   "old-tests/submission/Opera/script_scheduling/101.html": [
    "8aa9b4d0c0c3aec53f4b9cbbbe04a98198379c8f",
    "testharness"
@@ -603533,10 +603518,6 @@
   ],
   "old-tests/submission/Opera/script_scheduling/scripts/include-11.js": [
    "f26e65bc15505040371e3026cd09c8eb0df0a1c4",
-   "support"
-  ],
-  "old-tests/submission/Opera/script_scheduling/scripts/include-12.js": [
-   "7dcd929b6b7dd65553f87ec8b0fbf0ec84c335b2",
    "support"
   ],
   "old-tests/submission/Opera/script_scheduling/scripts/include-2.js": [
