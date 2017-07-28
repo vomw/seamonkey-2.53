@@ -31,8 +31,6 @@ ChromeUtils.defineModuleGetter(this, "ChromeManifestParser",
                                "resource://gre/modules/ChromeManifestParser.jsm");
 ChromeUtils.defineModuleGetter(this, "ExtensionData",
                                "resource://gre/modules/Extension.jsm");
-ChromeUtils.defineModuleGetter(this, "Locale",
-                               "resource://gre/modules/Locale.jsm");
 ChromeUtils.defineModuleGetter(this, "FileUtils",
                                "resource://gre/modules/FileUtils.jsm");
 XPCOMUtils.defineLazyGetter(this, "IconDetails", () => {
