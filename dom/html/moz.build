@@ -249,5 +249,8 @@ LOCAL_INCLUDES += [
 
 FINAL_LIBRARY = 'xul'
 
+if CONFIG['MOZ_ANDROID_HLS_SUPPORT']:
+    DEFINES['MOZ_ANDROID_HLS_SUPPORT'] = True
+
 if CONFIG['CC_TYPE'] in ('clang', 'gcc'):
     CXXFLAGS += ['-Wno-error=shadow']
