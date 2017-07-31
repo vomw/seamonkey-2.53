@@ -23,8 +23,7 @@ MOZ_DEFINE_MALLOC_SIZE_OF(ServoComputedValuesMallocSizeOf)
 class ServoStyleContext final : public nsStyleContext
 {
 public:
-  ServoStyleContext(nsStyleContext* aParent,
-                    nsPresContext* aPresContext,
+  ServoStyleContext(nsPresContext* aPresContext,
                     nsIAtom* aPseudoTag,
                     CSSPseudoElementType aPseudoType,
                     ServoComputedDataForgotten aComputedValues);
