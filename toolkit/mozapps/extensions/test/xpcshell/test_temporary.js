@@ -297,37 +297,6 @@ add_task(async function() {
     Assert.ok(addon.isWebExtension);
     Assert.equal(addon.signedState, mozinfo.addon_signing ? AddonManager.SIGNEDSTATE_PRIVILEGED : AddonManager.SIGNEDSTATE_NOT_REQUIRED);
 
-    // test reloading a webextension with the same name, but a different type.
-    webext.remove(false);
-    webext = createTempWebExtensionFile({
-      manifest: {
-        version: "6.0",
-        name: "Test WebExtension 1 (temporary)",
-        applications: {
-          gecko: {
-            id: ID
-          }
-        },
-        theme: { images: { headerURL: "example.png" } }
-      }
-    });
-
-    await Promise.all([
-      AddonManager.installTemporaryAddon(webext),
-      promiseWebExtensionStartup(),
-    ]);
-    addon = await promiseAddonByID(ID);
-
-    Assert.notEqual(addon, null);
-    Assert.equal(addon.version, "6.0");
-    Assert.equal(addon.name, "Test WebExtension 1 (temporary)");
-    Assert.ok(addon.isCompatible);
-    Assert.ok(!addon.appDisabled);
-    Assert.ok(addon.isActive);
-    // This is what we're really interested in:
-    Assert.equal(addon.type, "theme");
-    Assert.ok(addon.isWebExtension);
-
     restartManager();
 
     BootstrapMonitor.checkAddonInstalled(ID, "1.0");
