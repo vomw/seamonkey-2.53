@@ -431,6 +431,7 @@ add_task(async function test_clone_trivial_async() {
   info("AsyncClone connection");
   let clone = await asyncClone(db, true);
   Assert.ok(clone instanceof Ci.mozIStorageAsyncConnection);
+  Assert.equal(false, clone instanceof Ci.mozIStorageConnection);
   info("Close connection");
   await asyncClose(db);
   info("Close clone");
@@ -442,6 +443,7 @@ add_task(async function test_clone_no_optional_param_async() {
   info("Testing async cloning");
   let adb1 = await openAsyncDatabase(getTestDB(), null);
   Assert.ok(adb1 instanceof Ci.mozIStorageAsyncConnection);
+  Assert.equal(false, adb1 instanceof Ci.mozIStorageConnection);
 
   info("Cloning database");
 
