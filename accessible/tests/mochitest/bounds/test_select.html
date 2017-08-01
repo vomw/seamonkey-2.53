@@ -20,8 +20,7 @@
           src="../events.js"></script>
 
   <script type="application/javascript">
-    function openComboboxNCheckBounds(aID)
-    {
+    function openComboboxNCheckBounds(aID) {
       this.combobox = getAccessible(aID);
       this.comboboxList = this.combobox.firstChild;
       this.comboboxOption = this.comboboxList.firstChild;
@@ -48,8 +47,7 @@
 
     var gQueue = null;
 
-    function doTest()
-    {
+    function doTest() {
       // Combobox
       testBounds("combobox");
 

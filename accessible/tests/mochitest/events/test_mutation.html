@@ -41,8 +41,7 @@
      * @param aEventTypes        [in] events to register (see constants above)
      * @param aDoNotExpectEvents [in] boolean indicates if events are expected
      */
-    function mutateA11yTree(aNodeOrID, aEventTypes, aDoNotExpectEvents)
-    {
+    function mutateA11yTree(aNodeOrID, aEventTypes, aDoNotExpectEvents) {
       // Interface
       this.DOMNode = getNode(aNodeOrID);
       this.doNotExpectEvents = aDoNotExpectEvents;
@@ -115,8 +114,7 @@
     /**
      * Change CSS style for the given node.
      */
-    function changeStyle(aNodeOrID, aProp, aValue, aEventTypes)
-    {
+    function changeStyle(aNodeOrID, aProp, aValue, aEventTypes) {
       this.__proto__ = new mutateA11yTree(aNodeOrID, aEventTypes, false);
 
       this.invoke = function changeStyle_invoke() {
@@ -131,8 +129,7 @@
     /**
      * Change class name for the given node.
      */
-    function changeClass(aParentNodeOrID, aNodeOrID, aClassName, aEventTypes)
-    {
+    function changeClass(aParentNodeOrID, aNodeOrID, aClassName, aEventTypes) {
       this.__proto__ = new mutateA11yTree(aNodeOrID, aEventTypes, false);
 
       this.invoke = function changeClass_invoke() {
@@ -150,8 +147,7 @@
      * Clone the node and append it to its parent.
      */
     function cloneAndAppendToDOM(aNodeOrID, aEventTypes,
-                                 aTargetsFunc, aReorderTargetFunc)
-    {
+                                 aTargetsFunc, aReorderTargetFunc) {
       var eventTypes = aEventTypes || kShowEvents;
       var doNotExpectEvents = (aEventTypes == kNoEvents);
 
@@ -183,8 +179,7 @@
      * Removes the node from DOM.
      */
     function removeFromDOM(aNodeOrID, aEventTypes,
-                           aTargetsFunc, aReorderTargetFunc)
-    {
+                           aTargetsFunc, aReorderTargetFunc) {
       var eventTypes = aEventTypes || kHideEvents;
       var doNotExpectEvents = (aEventTypes == kNoEvents);
 
@@ -210,8 +205,7 @@
     /**
      * Clone the node and replace the original node by cloned one.
      */
-    function cloneAndReplaceInDOM(aNodeOrID)
-    {
+    function cloneAndReplaceInDOM(aNodeOrID) {
       this.__proto__ = new mutateA11yTree(aNodeOrID, kHideAndShowEvents,
                                           false);
 
@@ -232,8 +226,7 @@
      * Trigger content insertion (flush layout), removal and insertion of
      * the same element for the same parent.
      */
-    function test1(aContainerID)
-    {
+    function test1(aContainerID) {
       this.divNode = document.createElement("div");
       this.divNode.setAttribute("id", "div-test1");
       this.containerNode = getNode(aContainerID);
@@ -260,8 +253,7 @@
      * Trigger content insertion (flush layout), removal and insertion of
      * the same element for the different parents.
      */
-    function test2(aContainerID, aTmpContainerID)
-    {
+    function test2(aContainerID, aTmpContainerID) {
       this.divNode = document.createElement("div");
       this.divNode.setAttribute("id", "div-test2");
       this.containerNode = getNode(aContainerID);
@@ -294,8 +286,7 @@
     /**
      * Content insertion (flush layout) and then removal (nothing was changed).
      */
-    function test3(aContainerID)
-    {
+    function test3(aContainerID) {
       this.divNode = document.createElement("div");
       this.divNode.setAttribute("id", "div-test3");
       this.containerNode = getNode(aContainerID);
@@ -317,8 +308,7 @@
       };
     }
 
-    function insertReferredElm(aContainerID)
-    {
+    function insertReferredElm(aContainerID) {
       this.containerNode = getNode(aContainerID);
 
       this.eventSeq = [
@@ -337,8 +327,7 @@
       };
     }
 
-    function showHiddenParentOfVisibleChild()
-    {
+    function showHiddenParentOfVisibleChild() {
       this.eventSeq = [
         new invokerChecker(EVENT_HIDE, getNode("c4_child")),
         new invokerChecker(EVENT_SHOW, getNode("c4_middle")),
@@ -354,8 +343,7 @@
       };
     }
 
-    function hideNDestroyDoc()
-    {
+    function hideNDestroyDoc() {
       this.txt = null;
       this.eventSeq = [
         new invokerChecker(EVENT_HIDE, () => { return this.txt; })
@@ -375,8 +363,7 @@
       };
     }
 
-    function hideHideNDestroyDoc()
-    {
+    function hideHideNDestroyDoc() {
       this.target = null;
       this.eventSeq = [
         new invokerChecker(EVENT_HIDE, () => { return this.target; })
@@ -403,24 +390,20 @@
     /**
      * Target getters.
      */
-    function getFirstChild(aNode)
-    {
+    function getFirstChild(aNode) {
       return [aNode.firstChild];
     }
-    function getLastChild(aNode)
-    {
+    function getLastChild(aNode) {
       return [aNode.lastChild];
     }
 
-    function getNEnsureFirstChild(aNode)
-    {
+    function getNEnsureFirstChild(aNode) {
       var node = aNode.firstChild;
       getAccessible(node);
       return [node];
     }
 
-    function getNEnsureChildren(aNode)
-    {
+    function getNEnsureChildren(aNode) {
       var children = [];
       var node = aNode.firstChild;
       do {
@@ -432,8 +415,7 @@
       return children;
     }
 
-    function getParent(aNode)
-    {
+    function getParent(aNode) {
       return aNode.parentNode;
     }
 
@@ -445,8 +427,7 @@
      */
     var gQueue = null;
 
-    function doTests()
-    {
+    function doTests() {
       gQueue = new eventQueue();
 
       // Show/hide events by changing of display style of accessible DOM node

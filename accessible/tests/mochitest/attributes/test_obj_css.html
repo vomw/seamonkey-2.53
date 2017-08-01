@@ -17,8 +17,7 @@
   <script type="application/javascript">
     var gQueue = null;
 
-    function removeElm(aID)
-    {
+    function removeElm(aID) {
       this.node = getNode(aID);
       this.accessible = getAccessible(aID);
 
@@ -39,8 +38,7 @@
       };
     }
 
-    function doTest()
-    {
+    function doTest() {
       // CSS display
       testCSSAttrs("display_block");
       testCSSAttrs("display_inline");

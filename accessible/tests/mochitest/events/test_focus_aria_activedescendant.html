@@ -22,8 +22,7 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=429547
   <script type="application/javascript">
     // gA11yEventDumpToConsole = true; // debugging
 
-    function changeARIAActiveDescendant(aID, aItemID)
-    {
+    function changeARIAActiveDescendant(aID, aItemID) {
       this.eventSeq = [
         new focusChecker(aItemID)
       ];
@@ -37,8 +36,7 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=429547
       };
     }
 
-    function insertItemNFocus(aID, aNewItemID)
-    {
+    function insertItemNFocus(aID, aNewItemID) {
       this.eventSeq = [
         new invokerChecker(EVENT_SHOW, aNewItemID),
         new focusChecker(aNewItemID)
@@ -60,8 +58,7 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=429547
     }
 
     var gQueue = null;
-    function doTest()
-    {
+    function doTest() {
       gQueue = new eventQueue();
 
       gQueue.push(new synthFocus("listbox", new focusChecker("item1")));
