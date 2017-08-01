@@ -24,8 +24,7 @@
     // //////////////////////////////////////////////////////////////////////////
     // Invokers
 
-    function showContextMenu(aID)
-    {
+    function showContextMenu(aID) {
       this.DOMNode = getNode(aID);
 
       this.eventSeq = [
@@ -41,8 +40,7 @@
       };
     }
 
-    function selectMenuItem()
-    {
+    function selectMenuItem() {
       this.eventSeq = [
         new invokerChecker(EVENT_FOCUS, getFocusedMenuItem)
       ];
@@ -56,8 +54,7 @@
       };
     }
 
-    function closeContextMenu(aID)
-    {
+    function closeContextMenu(aID) {
       this.eventSeq = [
         new invokerChecker(EVENT_MENUPOPUP_END,
                            getAccessible(getContextMenuNode()))
@@ -72,14 +69,12 @@
       };
     }
 
-    function getContextMenuNode()
-    {
+    function getContextMenuNode() {
       return getRootAccessible().DOMDocument.
         getElementById("contentAreaContextMenu");
     }
 
-    function getFocusedMenuItem()
-    {
+    function getFocusedMenuItem() {
       var menu = getAccessible(getAccessible(getContextMenuNode()));
       for (var idx = 0; idx < menu.childCount; idx++) {
         var item = menu.getChildAt(idx);
@@ -97,8 +92,7 @@
     // gA11yEventDumpID = "eventdump"; // debug stuff
     // gA11yEventDumpToConsole = true;
 
-    function doTests()
-    {
+    function doTests() {
       gQueue = new eventQueue();
 
       gQueue.push(new showContextMenu("input"));

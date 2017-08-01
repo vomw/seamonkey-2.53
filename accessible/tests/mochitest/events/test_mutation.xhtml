@@ -30,12 +30,10 @@
      * Insert a not accessible bound element containing an accessible element
      * in anonymous content.
      */
-    function insertBinding(aContainerID)
-    {
+    function insertBinding(aContainerID) {
       this.containerNode = getNode(aContainerID);
 
-      function getButtonFromBinding(aNode)
-      {
+      function getButtonFromBinding(aNode) {
         try { return document.getAnonymousNodes(aNode.firstChild)[0]; }
         catch (e) { return null; }
       }
@@ -63,8 +61,7 @@
     // gA11yEventDumpID = "eventdump"; // debug stuff
     // gA11yEventDumpToConsole = true;
 
-    function doTests()
-    {
+    function doTests() {
       gQueue = new eventQueue();
 
       gQueue.push(new insertBinding("testContainer"));

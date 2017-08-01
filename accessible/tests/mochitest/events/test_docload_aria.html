@@ -22,8 +22,7 @@
     // //////////////////////////////////////////////////////////////////////////
     // Invokers
 
-    function showARIADialog(aID)
-    {
+    function showARIADialog(aID) {
       this.dialogNode = getNode(aID);
 
       this.eventSeq = [
@@ -47,8 +46,7 @@
     // Debug stuff.
     // gA11yEventDumpToConsole = true;
 
-    function doTests()
-    {
+    function doTests() {
       gQueue = new eventQueue();
 
       gQueue.push(new showARIADialog("dialog"));
