@@ -24,8 +24,7 @@
     // //////////////////////////////////////////////////////////////////////////
     // Invokers
 
-    function setAttr(aID, aAttr, aValue, aChecker)
-    {
+    function setAttr(aID, aAttr, aValue, aChecker) {
       this.eventSeq = [ aChecker ];
       this.invoke = function setAttr_invoke() {
         getNode(aID).setAttribute(aAttr, aValue);
@@ -42,8 +41,7 @@
     // gA11yEventDumpToConsole = true; // debuggin
 
     var gQueue = null;
-    function doTests()
-    {
+    function doTests() {
       gQueue = new eventQueue();
 
       gQueue.push(new setAttr("tst1", "aria-describedby", "display",
