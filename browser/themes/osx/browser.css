@@ -648,6 +648,7 @@ html|input.urlbar-input {
 
 %include ../shared/identity-block/identity-block.inc.css
 
+%ifndef MOZ_PHOTON_THEME
 #identity-box {
   padding-top: 2px;
   padding-bottom: 2px;
@@ -668,6 +669,7 @@ html|input.urlbar-input {
     padding-bottom: 4px;
   }
 }
+%endif
 
 #identity-box:-moz-locale-dir(ltr) {
   border-top-left-radius: 2px;
