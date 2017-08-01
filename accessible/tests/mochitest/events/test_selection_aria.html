@@ -24,8 +24,7 @@
     // //////////////////////////////////////////////////////////////////////////
     // Invokers
 
-    function selectItem(aSelectID, aItemID)
-    {
+    function selectItem(aSelectID, aItemID) {
       this.selectNode = getNode(aSelectID);
       this.itemNode = getNode(aItemID);
 
@@ -53,8 +52,7 @@
 
     // gA11yEventDumpToConsole = true; // debug stuff
 
-    function doTests()
-    {
+    function doTests() {
       gQueue = new eventQueue();
 
       gQueue.push(new selectItem("tablist", "tab1"));

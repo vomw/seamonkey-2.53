@@ -32,8 +32,7 @@ function editableTextTest(aID) {
    * Schedule a test, the given function with its arguments will be executed
    * when preceding test is complete.
    */
-  this.scheduleTest = function scheduleTest(aFunc)
-  {
+  this.scheduleTest = function scheduleTest(aFunc) {
     // A data container acts like a dummy invoker, it's never invoked but
     // it's used to generate real invoker when previous invoker was handled.
     var dataContainer = {
@@ -54,8 +53,7 @@ function editableTextTest(aID) {
   this.setTextContents = function setTextContents(aValue, aSkipStartOffset) {
     var testID = "setTextContents '" + aValue + "' for " + prettyName(aID);
 
-    function setTextContentsInvoke()
-    {
+    function setTextContentsInvoke() {
       dump(`\nsetTextContents '${aValue}'\n`);
       var acc = getAccessible(aID, nsIAccessibleEditableText);
       acc.setTextContents(aValue);
@@ -200,8 +198,7 @@ function editableTextTest(aID) {
   // ////////////////////////////////////////////////////////////////////////////
   // Implementation details.
 
-  function getValue(aID)
-  {
+  function getValue(aID) {
     var elm = getNode(aID);
     if (elm instanceof Ci.nsIDOMNSEditableElement)
       return elm.value;
@@ -215,22 +212,18 @@ function editableTextTest(aID) {
   /**
    * Common checkers.
    */
-  function getValueChecker(aID, aValue)
-  {
+  function getValueChecker(aID, aValue) {
     var checker = {
-      check: function valueChecker_check()
-      {
+      check: function valueChecker_check() {
         is(getValue(aID), aValue, "Wrong value " + aValue);
       }
     };
     return checker;
   }
 
-  function getClipboardChecker(aID, aText)
-  {
+  function getClipboardChecker(aID, aText) {
     var checker = {
-      check: function clipboardChecker_check()
-      {
+      check: function clipboardChecker_check() {
         is(getTextFromClipboard(), aText, "Wrong text in clipboard.");
       }
     };
@@ -250,15 +243,13 @@ function editableTextTest(aID) {
    * Used to generate an invoker object for the sheduled test.
    */
   this.generateTest = function generateTest(aID, aRemoveTriple, aInsertTriple,
-                                            aInvokeFunc, aChecker, aInvokerID)
-  {
+                                            aInvokeFunc, aChecker, aInvokerID) {
     var et = this;
     var invoker = {
       eventSeq: [],
 
       invoke: aInvokeFunc,
-      finalCheck: function finalCheck()
-      {
+      finalCheck: function finalCheck() {
         // dumpTree(aID, `'${aID}' tree:`);
 
         aChecker.check();

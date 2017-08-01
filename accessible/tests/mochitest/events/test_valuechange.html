@@ -26,8 +26,7 @@
     var gQueue = null;
 
     // Value change invoker
-    function changeARIAValue(aNodeOrID, aValuenow, aValuetext)
-    {
+    function changeARIAValue(aNodeOrID, aValuenow, aValuetext) {
       this.DOMNode = getNode(aNodeOrID);
       this.eventSeq = [ new invokerChecker(aValuetext ?
                                            EVENT_TEXT_VALUE_CHANGE :
@@ -62,8 +61,7 @@
       }
     };
 
-    function changeValue(aID, aValue)
-    {
+    function changeValue(aID, aValue) {
       this.DOMNode = getNode(aID);
       this.eventSeq = [new invokerChecker(EVENT_TEXT_VALUE_CHANGE,
                                           this.DOMNode)
@@ -83,8 +81,7 @@
       };
     }
 
-    function changeProgressValue(aID, aValue)
-    {
+    function changeProgressValue(aID, aValue) {
       this.DOMNode = getNode(aID);
       this.eventSeq = [new invokerChecker(EVENT_VALUE_CHANGE, this.DOMNode)];
 
@@ -102,8 +99,7 @@
       };
     }
 
-    function changeRangeValue(aID)
-    {
+    function changeRangeValue(aID) {
       this.DOMNode = getNode(aID);
       this.eventSeq = [new invokerChecker(EVENT_VALUE_CHANGE, this.DOMNode)];
 
@@ -121,8 +117,7 @@
       };
     }
 
-    function changeSelectValue(aID, aKey, aValue)
-    {
+    function changeSelectValue(aID, aKey, aValue) {
       this.eventSeq =
         [ new invokerChecker(EVENT_TEXT_VALUE_CHANGE, getAccessible(aID)) ];
 
@@ -142,8 +137,7 @@
 
     // enableLogging("DOMEvents");
     // gA11yEventDumpToConsole = true;
-    function doTests()
-    {
+    function doTests() {
       // Test initial values
       testValue("slider_vn", "5", 5, 0, 1000, 0);
       testValue("slider_vnvt", "plain", 0, 0, 5, 0);

@@ -21,8 +21,7 @@
     /**
      * Remove text data from HTML input.
      */
-    function removeTextFromInput(aID, aStart, aEnd, aText, aFromUser)
-    {
+    function removeTextFromInput(aID, aStart, aEnd, aText, aFromUser) {
       this.DOMNode = getNode(aID);
 
       this.eventSeq = [
@@ -45,8 +44,7 @@
     /**
      * Remove text data from text node.
      */
-    function removeTextFromContentEditable(aID, aStart, aEnd, aText, aFromUser)
-    {
+    function removeTextFromContentEditable(aID, aStart, aEnd, aText, aFromUser) {
       this.DOMNode = getNode(aID);
 
       this.eventSeq = [
@@ -77,8 +75,7 @@
 
     var gQueue = null;
 
-    function doTests()
-    {
+    function doTests() {
       gQueue = new eventQueue();
 
       // Focused editable text node

@@ -26,8 +26,7 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=483573
     // gA11yEventDumpID = "eventDump";
     // gA11yEventDumpToConsole = true; // debug stuff
 
-    function focusChecker(aAcc)
-    {
+    function focusChecker(aAcc) {
       this.type = EVENT_FOCUS;
       this.target = aAcc;
       this.getID = function focusChecker_getID() {
@@ -38,8 +37,7 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=483573
       };
     }
 
-    function nameChecker(aAcc, aName)
-    {
+    function nameChecker(aAcc, aName) {
       this.type = EVENT_NAME_CHANGE;
       this.target = aAcc;
       this.getID = function nameChecker_getID() {
@@ -51,8 +49,7 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=483573
       };
     }
 
-    function doTest()
-    {
+    function doTest() {
       // ////////////////////////////////////////////////////////////////////////
       // test actions of audio controls
 

@@ -29,8 +29,7 @@
 
     ChromeUtils.import("resource://gre/modules/InlineSpellChecker.jsm");
 
-    function spelledTextInvoker(aID)
-    {
+    function spelledTextInvoker(aID) {
       this.DOMNode = getNode(aID);
 
       this.eventSeq = [
@@ -77,8 +76,7 @@
     // gA11yEventDumpToConsole = true;
 
     var gQueue = null;
-    function doTests()
-    {
+    function doTests() {
       // Synth focus before spellchecking turning on to make sure editor
       // gets a time for initialization.
 
