@@ -23,8 +23,7 @@
     /**
      * Test "event-from-input" object attribute.
      */
-    function eventFromInputChecker(aEventType, aID, aValue, aNoTargetID)
-    {
+    function eventFromInputChecker(aEventType, aID, aValue, aNoTargetID) {
       this.type = aEventType;
       this.target = getAccessible(aID);
 
@@ -46,8 +45,7 @@
     // gA11yEventDumpID = "eventdump"; // debug stuff
     // gA11yEventDumpToConsole = true; // debug stuff
 
-    function doTests()
-    {
+    function doTests() {
       gQueue = new eventQueue();
 
       var id = "textbox", noTargetId = "textarea";

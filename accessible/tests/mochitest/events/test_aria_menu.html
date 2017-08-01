@@ -24,8 +24,7 @@
     const kViaDisplayStyle = 0;
     const kViaVisibilityStyle = 1;
 
-    function focusMenu(aMenuBarID, aMenuID, aActiveMenuBarID)
-    {
+    function focusMenu(aMenuBarID, aMenuID, aActiveMenuBarID) {
       this.eventSeq = [];
 
       if (aActiveMenuBarID) {
@@ -45,8 +44,7 @@
       };
     }
 
-    function showMenu(aMenuID, aParentMenuID, aHow)
-    {
+    function showMenu(aMenuID, aParentMenuID, aHow) {
       this.menuNode = getNode(aMenuID);
 
       // Because of aria-owns processing we may have menupopup start fired before
@@ -57,24 +55,21 @@
         new invokerChecker(EVENT_MENUPOPUP_START, this.menuNode)
       ];
 
-      this.invoke = function showMenu_invoke()
-      {
+      this.invoke = function showMenu_invoke() {
         if (aHow == kViaDisplayStyle)
           this.menuNode.style.display = "block";
         else
           this.menuNode.style.visibility = "visible";
       };
 
-      this.getID = function showMenu_getID()
-      {
+      this.getID = function showMenu_getID() {
         return "Show ARIA menu '" + aMenuID + "' by " +
           (aHow == kViaDisplayStyle ? "display" : "visibility") +
           " style tricks";
       };
     }
 
-    function closeMenu(aMenuID, aParentMenuID, aHow)
-    {
+    function closeMenu(aMenuID, aParentMenuID, aHow) {
       this.menuNode = getNode(aMenuID);
       this.menu = null;
 
@@ -101,14 +96,12 @@
           " style tricks";
       };
 
-      function getMenu(aThisObj)
-      {
+      function getMenu(aThisObj) {
         return aThisObj.menu;
       }
     }
 
-    function focusInsideMenu(aMenuID, aMenuBarID)
-    {
+    function focusInsideMenu(aMenuID, aMenuBarID) {
       this.eventSeq = [
         new invokerChecker(EVENT_FOCUS, getNode(aMenuID))
       ];
@@ -126,8 +119,7 @@
       };
     }
 
-    function blurMenu(aMenuBarID)
-    {
+    function blurMenu(aMenuBarID) {
       var eventSeq = [
         new invokerChecker(EVENT_MENU_END, getNode(aMenuBarID)),
         new invokerChecker(EVENT_FOCUS, getNode("outsidemenu"))
@@ -147,8 +139,7 @@
     // enableLogging("tree,events,verbose");
 
     var gQueue = null;
-    function doTests()
-    {
+    function doTests() {
       gQueue = new eventQueue();
 
       gQueue.push(new focusMenu("menubar2", "menu-help"));

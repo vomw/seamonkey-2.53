@@ -22,8 +22,7 @@
     // //////////////////////////////////////////////////////////////////////////
     // Invokers
 
-    function makeEditableDoc(aDocNode, aIsEnabled)
-    {
+    function makeEditableDoc(aDocNode, aIsEnabled) {
       this.DOMNode = aDocNode;
 
       this.invoke = function editabledoc_invoke() {
@@ -54,8 +53,7 @@
       };
     }
 
-    function invalidInput(aNodeOrID)
-    {
+    function invalidInput(aNodeOrID) {
       this.DOMNode = getNode(aNodeOrID);
 
       this.invoke = function invalidInput_invoke() {
@@ -72,8 +70,7 @@
       };
     }
 
-    function changeCheckInput(aID, aIsChecked)
-    {
+    function changeCheckInput(aID, aIsChecked) {
       this.DOMNode = getNode(aID);
 
       this.eventSeq = [
@@ -91,8 +88,7 @@
     }
 
     function stateChangeOnFileInput(aID, aAttr, aValue,
-                                    aState, aIsExtraState, aIsEnabled)
-    {
+                                    aState, aIsExtraState, aIsEnabled) {
       this.fileControlNode = getNode(aID);
       this.fileControl = getAccessible(this.fileControlNode);
       this.browseButton = this.fileControl.firstChild;
@@ -113,8 +109,7 @@
     }
 
     function dupeStateChange(aID, aAttr, aValue,
-                             aState, aIsExtraState, aIsEnabled)
-    {
+                             aState, aIsExtraState, aIsEnabled) {
       this.eventSeq = [
         new stateChangeChecker(aState, aIsExtraState, aIsEnabled, getNode(aID))
       ];
@@ -129,8 +124,7 @@
       };
     }
 
-    function oppositeStateChange(aID, aAttr, aState, aIsExtraState)
-    {
+    function oppositeStateChange(aID, aAttr, aState, aIsExtraState) {
       this.eventSeq = [ ];
       this.unexpectedEventSeq = [
         new stateChangeChecker(aState, aIsExtraState, false, getNode(aID)),
@@ -151,8 +145,7 @@
      * Change concomitant ARIA and native attribute at once.
      */
     function echoingStateChange(aID, aARIAAttr, aAttr, aValue,
-                               aState, aIsExtraState, aIsEnabled)
-    {
+                               aState, aIsExtraState, aIsEnabled) {
       this.eventSeq = [
         new stateChangeChecker(aState, aIsExtraState, aIsEnabled, getNode(aID))
       ];
@@ -181,8 +174,7 @@
     // var gA11yEventDumpID = "eventdump"; // debug stuff
     // gA11yEventDumpToConsole = true; // debug stuff
 
-    function doTests()
-    {
+    function doTests() {
       gQueue = new eventQueue(nsIAccessibleEvent.EVENT_STATE_CHANGE);
 
       // Test delayed editable state change

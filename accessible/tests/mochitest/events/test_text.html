@@ -23,8 +23,7 @@
     /**
      * Base text remove invoker and checker.
      */
-    function textRemoveInvoker(aID, aStart, aEnd, aText)
-    {
+    function textRemoveInvoker(aID, aStart, aEnd, aText) {
       this.DOMNode = getNode(aID);
 
       this.eventSeq = [
@@ -32,8 +31,7 @@
       ];
     }
 
-    function textInsertInvoker(aID, aStart, aEnd, aText)
-    {
+    function textInsertInvoker(aID, aStart, aEnd, aText) {
       this.DOMNode = getNode(aID);
 
       this.eventSeq = [
@@ -44,8 +42,7 @@
     /**
      * Remove inaccessible child node containing accessibles.
      */
-    function removeChildSpan(aID)
-    {
+    function removeChildSpan(aID) {
       this.__proto__ = new textRemoveInvoker(aID, 0, 5, "33322");
 
       this.invoke = function removeChildSpan_invoke() {
@@ -61,8 +58,7 @@
     /**
      * Insert inaccessible child node containing accessibles.
      */
-    function insertChildSpan(aID, aInsertAllTogether)
-    {
+    function insertChildSpan(aID, aInsertAllTogether) {
       this.__proto__ = new textInsertInvoker(aID, 0, 5, "33322");
 
       this.invoke = function insertChildSpan_invoke() {
@@ -101,8 +97,7 @@
     /**
      * Remove child embedded accessible.
      */
-    function removeChildDiv(aID)
-    {
+    function removeChildDiv(aID) {
       this.__proto__ = new textRemoveInvoker(aID, 5, 6, kEmbedChar);
 
       this.invoke = function removeChildDiv_invoke() {
@@ -124,8 +119,7 @@
     /**
      * Insert child embedded accessible.
      */
-    function insertChildDiv(aID)
-    {
+    function insertChildDiv(aID) {
       this.__proto__ = new textInsertInvoker(aID, 5, 6, kEmbedChar);
 
       this.invoke = function insertChildDiv_invoke() {
@@ -143,8 +137,7 @@
      * Remove children from text container from first to last child or vice
      * versa.
      */
-    function removeChildren(aID, aLastToFirst, aStart, aEnd, aText)
-    {
+    function removeChildren(aID, aLastToFirst, aStart, aEnd, aText) {
       this.__proto__ = new textRemoveInvoker(aID, aStart, aEnd, aText);
 
       this.invoke = function removeChildren_invoke() {
@@ -166,8 +159,7 @@
     /**
      * Remove text from HTML input.
      */
-    function removeTextFromInput(aID, aStart, aEnd, aText)
-    {
+    function removeTextFromInput(aID, aStart, aEnd, aText) {
       this.__proto__ = new textRemoveInvoker(aID, aStart, aEnd, aText);
 
       this.eventSeq.push(new invokerChecker(EVENT_TEXT_VALUE_CHANGE,
@@ -189,8 +181,7 @@
     /**
      * Add text into HTML input.
      */
-    function insertTextIntoInput(aID, aStart, aEnd, aText)
-    {
+    function insertTextIntoInput(aID, aStart, aEnd, aText) {
       this.__proto__ = new textInsertInvoker(aID, aStart, aEnd, aText);
 
       this.eventSeq.push(new invokerChecker(EVENT_TEXT_VALUE_CHANGE,
@@ -209,8 +200,7 @@
     /**
      * Remove text data from text node of editable area.
      */
-    function removeTextFromEditable(aID, aStart, aEnd, aText, aTextNode)
-    {
+    function removeTextFromEditable(aID, aStart, aEnd, aText, aTextNode) {
       this.__proto__ = new textRemoveInvoker(aID, aStart, aEnd, aText);
 
       this.invoke = function removeTextFromEditable_invoke() {
@@ -238,8 +228,7 @@
     gA11yEventDumpToConsole = true; // debugging
 
     var gQueue = null;
-    function doTests()
-    {
+    function doTests() {
       gQueue = new eventQueue();
 
       // Text remove event on inaccessible child HTML span removal containing

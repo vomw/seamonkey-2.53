@@ -41,8 +41,7 @@
     // //////////////////////////////////////////////////////////////////////////
     // Invokers
 
-    function changeIframeSrc(aIdentifier, aURL)
-    {
+    function changeIframeSrc(aIdentifier, aURL) {
       this.DOMNode = getNode(aIdentifier);
 
       this.eventSeq = [
@@ -72,8 +71,7 @@
         return "change iframe src on " + aURL;
       };
 
-      function getIframeDoc()
-      {
+      function getIframeDoc() {
         return getAccessible(getNode(aIdentifier).contentDocument);
       }
     }
@@ -81,8 +79,7 @@
     const kHide = 1;
     const kShow = 2;
     const kRemove = 3;
-    function morphIFrame(aIdentifier, aAction)
-    {
+    function morphIFrame(aIdentifier, aAction) {
       this.DOMNode = getNode(aIdentifier);
       this.IFrameContainerDOMNode = this.DOMNode.parentNode;
 
@@ -135,8 +132,7 @@
       };
     }
 
-    function makeIFrameVisible(aID)
-    {
+    function makeIFrameVisible(aID) {
       this.DOMNode = getNode(aID);
 
       this.eventSeq = [
@@ -152,8 +148,7 @@
       };
     }
 
-    function openDialogWnd(aURL)
-    {
+    function openDialogWnd(aURL) {
       // Get application root accessible.
       var docAcc = getAccessible(document);
       while (docAcc) {
@@ -217,8 +212,7 @@
       };
     }
 
-    function openWndShutdownDoc()
-    {
+    function openWndShutdownDoc() {
       this.__proto__ =
         new openDialogWnd("../events/docload_wnd.html");
 
@@ -264,8 +258,7 @@
     // gA11yEventDumpID = "eventdump";
     // gA11yEventDumpToConsole = true;
 
-    function doTests()
-    {
+    function doTests() {
       gQueue = new eventQueue();
 
       gQueue.push(new changeIframeSrc("iframe", "about:"));
@@ -282,8 +275,7 @@
       gQueue.invoke(); // Will call SimpleTest.finish();
     }
 
-    function doLastCallTests()
-    {
+    function doLastCallTests() {
       // ////////////////////////////////////////////////////////////////////////
       // makeIFrameVisible() test, part2
 

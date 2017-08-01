@@ -17,8 +17,7 @@
           src="../events.js"></script>
 
   <script type="application/javascript">
-    function changeMultipleElements()
-    {
+    function changeMultipleElements() {
       this.node1 = getNode("div1");
       this.node2 = getNode("div2");
 
@@ -45,8 +44,7 @@
     // gA11yEventDumpToConsole = true; // debugging
 
     var gQueue = null;
-    function doTests()
-    {
+    function doTests() {
       gQueue = new eventQueue();
 
       gQueue.push(new changeMultipleElements());
