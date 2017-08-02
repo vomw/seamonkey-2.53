@@ -171,7 +171,7 @@ function runTest() {
 }
 
 SpecialPowers.pushPrefEnv(
-  {"set" : [["browser.safebrowsing.malware.enabled", true]]},
+  {"set": [["browser.safebrowsing.malware.enabled", true]]},
   function() {
     classifierHelper.waitForInit()
       .then(() => setupTestData(inputDatas))
