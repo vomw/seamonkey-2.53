@@ -3422,7 +3422,6 @@ NS_IMETHODIMP nsPluginHost::Observe(nsISupports *aSubject,
                                     const char16_t *someData)
 {
   if (!strcmp(NS_XPCOM_SHUTDOWN_OBSERVER_ID, aTopic)) {
-    OnShutdown();
     UnloadPlugins();
     sInst->Release();
   }
