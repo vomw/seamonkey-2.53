@@ -48,7 +48,6 @@ XPCOMUtils.defineLazyModuleGetters(this, {
   CollectionKeyManager: "resource://services-sync/record.js",
   CommonUtils: "resource://services-common/utils.js",
   CryptoUtils: "resource://services-crypto/utils.js",
-  ExtensionStorage: "resource://gre/modules/ExtensionStorage.jsm",
   fxAccounts: "resource://gre/modules/FxAccounts.jsm",
   KintoHttpClient: "resource://services-common/kinto-http-client.js",
   Kinto: "resource://services-common/kinto-offline-client.js",

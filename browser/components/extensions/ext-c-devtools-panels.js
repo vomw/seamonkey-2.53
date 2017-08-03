@@ -5,8 +5,6 @@
 // The ext-* files are imported into the same scopes.
 /* import-globals-from ../../../toolkit/components/extensions/ext-c-toolkit.js */
 
-ChromeUtils.import("resource://gre/modules/Services.jsm");
-
 ChromeUtils.defineModuleGetter(this, "EventEmitter",
                                "resource://gre/modules/EventEmitter.jsm");
 ChromeUtils.defineModuleGetter(this, "ExtensionChildDevToolsUtils",
