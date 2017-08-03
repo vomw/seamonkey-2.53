@@ -167,7 +167,7 @@ WebGLBuffer::BufferData(GLenum target, size_t size, const void* data, GLenum usa
     mIndexCache = Move(newIndexCache);
 
     if (mIndexCache) {
-        if (mIndexRanges.size()) {
+        if (!mIndexRanges.empty()) {
             mContext->GeneratePerfWarning("[%p] Invalidating %u ranges.", this,
                                           uint32_t(mIndexRanges.size()));
             mIndexRanges.clear();
@@ -258,7 +258,7 @@ WebGLBuffer::InvalidateCacheRange(uint64_t byteOffset, uint64_t byteLength) cons
         invalids.push_back(range);
     }
 
-    if (invalids.size()) {
+    if (!invalids.empty()) {
         mContext->GeneratePerfWarning("[%p] Invalidating %u/%u ranges.", this,
                                       uint32_t(invalids.size()),
                                       uint32_t(mIndexRanges.size()));
