@@ -222,7 +222,6 @@ static const char contentSandboxRules[] = R"(
       (iokit-user-client-class "IGAccelVideoContextMain")
       (iokit-user-client-class "IGAccelVideoContextMedia")
       (iokit-user-client-class "IGAccelVideoContextVEBox")
-      (iokit-user-client-class "RootDomainUserClient")
       (iokit-user-client-class "IOUSBDeviceUserClientV2")
       (iokit-user-client-class "IOUSBInterfaceUserClientV2"))
 
