@@ -1126,6 +1126,8 @@ class IonBuilder
 
     MGetPropertyCache* maybeFallbackFunctionGetter_;
 
+    bool needsPostBarrier(MDefinition* value);
+
     // Used in tracking outcomes of optimization strategies for devtools.
     void startTrackingOptimizations();
 
@@ -1349,8 +1351,6 @@ class CallInfo
             getArg(i)->setImplicitlyUsedUnchecked();
     }
 };
-
-bool NeedsPostBarrier(MDefinition* value);
 
 } // namespace jit
 } // namespace js
