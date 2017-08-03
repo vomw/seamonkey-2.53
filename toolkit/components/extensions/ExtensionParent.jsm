@@ -17,7 +17,6 @@ ChromeUtils.import("resource://gre/modules/Services.jsm");
 ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 
 XPCOMUtils.defineLazyModuleGetters(this, {
-  AddonManager: "resource://gre/modules/AddonManager.jsm",
   AppConstants: "resource://gre/modules/AppConstants.jsm",
   DeferredSave: "resource://gre/modules/DeferredSave.jsm",
   E10SUtils: "resource://gre/modules/E10SUtils.jsm",
