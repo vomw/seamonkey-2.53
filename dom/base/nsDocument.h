@@ -671,6 +671,7 @@ public:
   virtual void ScheduleSVGForPresAttrEvaluation(nsSVGElement* aSVG) override;
   virtual void UnscheduleSVGForPresAttrEvaluation(nsSVGElement* aSVG) override;
   virtual void ResolveScheduledSVGPresAttrs() override;
+  bool IsSynthesized();
 
   virtual void AddResizeObserver(mozilla::dom::ResizeObserver&) override;
   virtual void RemoveResizeObserver(mozilla::dom::ResizeObserver&) override;
