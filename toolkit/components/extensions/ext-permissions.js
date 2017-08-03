@@ -2,8 +2,6 @@
 
 ChromeUtils.defineModuleGetter(this, "ExtensionPermissions",
                                "resource://gre/modules/ExtensionPermissions.jsm");
-ChromeUtils.defineModuleGetter(this, "NetUtil",
-                               "resource://gre/modules/NetUtil.jsm");
 ChromeUtils.defineModuleGetter(this, "Services",
                                "resource://gre/modules/Services.jsm");
 
