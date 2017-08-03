@@ -10,6 +10,7 @@
 
 namespace mozilla {
 
+bool StylePrefs::sFontDisplayEnabled;
 bool StylePrefs::sOpentypeSVGEnabled;
 bool StylePrefs::sWebkitPrefixedAliasesEnabled;
 bool StylePrefs::sWebkitDevicePixelRatioEnabled;
@@ -21,6 +22,8 @@ bool StylePrefs::sMozDocumentEnabledInContent;
 /* static */ void
 StylePrefs::Init()
 {
+  Preferences::AddBoolVarCache(&sFontDisplayEnabled,
+                               "layout.css.font-display.enabled");
   Preferences::AddBoolVarCache(&sOpentypeSVGEnabled,
                                "gfx.font_rendering.opentype_svg.enabled");
   Preferences::AddBoolVarCache(&sWebkitPrefixedAliasesEnabled,
