@@ -194,7 +194,6 @@ static const char contentSandboxRules[] = R"(
       (global-name "com.apple.SystemConfiguration.configd")
       (global-name "com.apple.iconservices")
       (global-name "com.apple.cache_delete")
-      (global-name "com.apple.pluginkit.pkd")
       (global-name "com.apple.cmio.AppleCameraAssistant")
       (global-name "com.apple.DesktopServicesHelper"))
 
