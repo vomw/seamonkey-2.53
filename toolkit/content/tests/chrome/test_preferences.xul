@@ -31,7 +31,7 @@
         unichar: Cc["@mozilla.org/supports-string;1"]
                    .createInstance(Ci.nsISupportsString),
         file:    Cc["@mozilla.org/file/local;1"]
-                   .createInstance(Ci.nsILocalFile)
+                   .createInstance(Ci.nsIFile)
     };
     kPrefValueSet1.wstring.data = kPrefValueSet1.wstring_data;
     kPrefValueSet1.unichar.data = kPrefValueSet1.unichar_data;
@@ -52,7 +52,7 @@
         unichar: Cc["@mozilla.org/supports-string;1"]
                    .createInstance(Ci.nsISupportsString),
         file:    Cc["@mozilla.org/file/local;1"]
-                   .createInstance(Ci.nsILocalFile)
+                   .createInstance(Ci.nsIFile)
     };
     kPrefValueSet2.wstring.data = kPrefValueSet2.wstring_data;
     kPrefValueSet2.unichar.data = kPrefValueSet2.unichar_data;
@@ -99,7 +99,7 @@
                             Ci.nsISupportsString,
                             aPrefValueSet.unichar);
       kPref.setComplexValue("tests.static_preference_file",
-                            Ci.nsILocalFile,
+                            Ci.nsIFile,
                             aPrefValueSet.file);
     }
 
@@ -127,7 +127,7 @@
       try
       {
         result.file = kPref.getComplexValue("tests.static_preference_file",
-                                            Ci.nsILocalFile);
+                                            Ci.nsIFile);
         result.file_data    = result.file.data;
       }
       catch (ignored) {};
@@ -166,7 +166,7 @@
         unichar: Cc["@mozilla.org/supports-string;1"]
                    .createInstance(Ci.nsISupportsString),
         file:    Cc["@mozilla.org/file/local;1"]
-                   .createInstance(Ci.nsILocalFile)
+                   .createInstance(Ci.nsIFile)
       }
       result.wstring.data = result.wstring_data;
       result.unichar.data = result.unichar_data;
@@ -201,7 +201,7 @@
         unichar: Cc["@mozilla.org/supports-string;1"]
                    .createInstance(Ci.nsISupportsString),
         file:    Cc["@mozilla.org/file/local;1"]
-                   .createInstance(Ci.nsILocalFile)
+                   .createInstance(Ci.nsIFile)
       }
       result.wstring.data = result.wstring_data;
       result.unichar.data = result.unichar_data;
