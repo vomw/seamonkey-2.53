@@ -210,7 +210,6 @@ def old_configure_options(*options):
     '--enable-oom-breakpoint',
     '--enable-parental-controls',
     '--enable-pie',
-    '--enable-png-arm-neon-support',
     '--enable-posix-nspr-emulation',
     '--enable-pref-extensions',
     '--enable-pulseaudio',
