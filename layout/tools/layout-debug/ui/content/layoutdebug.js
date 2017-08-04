@@ -303,7 +303,6 @@ RTestIndexList.prototype = {
 const nsIFileInputStream = Ci.nsIFileInputStream;
 const nsILineInputStream = Ci.nsILineInputStream;
 const nsIFile = Ci.nsIFile;
-const nsILocalFile = Ci.nsILocalFile;
 const nsIFileURL = Ci.nsIFileURL;
 const nsIIOService = Ci.nsIIOService;
 const nsILayoutRegressionTester = Ci.nsILayoutRegressionTester;
@@ -325,7 +324,7 @@ function RunRTest(aFilename, aIsBaseline, aIsPrinting)
       (aIsPrinting?" PrintMode":"") + " test for " + aFilename + ".\n");
 
   var listFile = Cc[NS_LOCAL_FILE_CONTRACTID].
-                    createInstance(nsILocalFile);
+                    createInstance(nsIFile);
   listFile.persistentDescriptor = aFilename;
   gRTestURLList = new RTestURLList(listFile, aIsBaseline, aIsPrinting);
   gRTestURLList.startURL();
@@ -390,7 +389,7 @@ RTestURLList.prototype = {
     data.append(basename);
 
     dump("Writing regression data to " +
-         data.QueryInterface(nsILocalFile).persistentDescriptor + "\n");
+         data.QueryInterface(nsIFile).persistentDescriptor + "\n");
     if (this.mIsPrinting) {
       this.mRegressionTester.dumpFrameModel(gBrowser.contentWindow, data,
         nsILayoutRegressionTester.DUMP_FLAGS_MASK_PRINT_MODE);
@@ -406,7 +405,7 @@ RTestURLList.prototype = {
       base_data.append("baseline");
       base_data.append(basename);
       dump("Comparing to regression data from " +
-           base_data.QueryInterface(nsILocalFile).persistentDescriptor + "\n");
+           base_data.QueryInterface(nsIFile).persistentDescriptor + "\n");
       var filesDiffer =
         this.mRegressionTester.compareFrameModels(base_data, data,
           nsILayoutRegressionTester.COMPARE_FLAGS_BRIEF)

@@ -1,11 +1,11 @@
 // enable crash reporting first
 var cwd = Cc["@mozilla.org/file/directory_service;1"]
       .getService(Ci.nsIProperties)
-      .get("CurWorkD", Ci.nsILocalFile);
+      .get("CurWorkD", Ci.nsIFile);
 
 // get the temp dir
 var env = Cc["@mozilla.org/process/environment;1"].getService(Ci.nsIEnvironment);
-var _tmpd = Cc["@mozilla.org/file/local;1"].createInstance(Ci.nsILocalFile);
+var _tmpd = Cc["@mozilla.org/file/local;1"].createInstance(Ci.nsIFile);
 _tmpd.initWithPath(env.get("XPCSHELL_TEST_TEMP_DIR"));
 
 var crashReporter =
