@@ -727,7 +727,7 @@ var gMainPane = {
       case "Desktop":
         var fileLoc = Cc["@mozilla.org/file/directory_service;1"]
                                     .getService(Ci.nsIProperties);
-        return fileLoc.get("Desk", Ci.nsILocalFile);
+        return fileLoc.get("Desk", Ci.nsIFile);
       case "Downloads":
         let downloadsDir = await Downloads.getSystemDownloadsDirectory();
         return new FileUtils.File(downloadsDir);

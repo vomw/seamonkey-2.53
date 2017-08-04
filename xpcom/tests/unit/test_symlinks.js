@@ -17,7 +17,7 @@ var process;
 function createSymLink(from, to) {
   if (!process) {
     var ln = Cc["@mozilla.org/file/local;1"]
-               .createInstance(Ci.nsILocalFile);
+               .createInstance(Ci.nsIFile);
     ln.initWithPath("/bin/ln");
 
     process = Cc["@mozilla.org/process/util;1"]

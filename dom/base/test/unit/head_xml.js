@@ -4,7 +4,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-const nsILocalFile         = Ci.nsILocalFile;
+const nsIFile              = Ci.nsIFile;
 const nsIProperties        = Ci.nsIProperties;
 const nsIFileInputStream   = Ci.nsIFileInputStream;
 const nsIInputStream       = Ci.nsIInputStream;
@@ -38,7 +38,7 @@ function ParseFile(file) {
     file = fileObj;
   }
 
-  do_check_eq(file instanceof nsILocalFile, true);
+  do_check_eq(file instanceof nsIFile, true);
 
   var fileStr = Cc["@mozilla.org/network/file-input-stream;1"]
                  .createInstance(nsIFileInputStream);

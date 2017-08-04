@@ -18,7 +18,7 @@ const special_type = "application/x-our-special-type";
 function getFile(key) {
   var dirSvc = Cc["@mozilla.org/file/directory_service;1"]
                  .getService(Ci.nsIProperties);
-  return dirSvc.get(key, Ci.nsILocalFile);
+  return dirSvc.get(key, Ci.nsIFile);
 }
 
 function new_file_input_stream(file, buffered) {
