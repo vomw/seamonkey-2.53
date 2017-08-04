@@ -374,7 +374,7 @@
               return fontEnumerator.getStandardFamilyName(family);
             case "file":
               var f = this._branch
-                          .getComplexValue(this.name, Ci.nsILocalFile);
+                          .getComplexValue(this.name, Ci.nsIFile);
               return f;
             default:
               this._reportUnknownType();
@@ -419,14 +419,14 @@
             var lf;
             if (typeof(val) == "string") {
               lf = Cc["@mozilla.org/file/local;1"]
-                     .createInstance(Ci.nsILocalFile);
+                     .createInstance(Ci.nsIFile);
               lf.persistentDescriptor = val;
               if (!lf.exists())
                 lf.initWithPath(val);
             } else
-              lf = val.QueryInterface(Ci.nsILocalFile);
+              lf = val.QueryInterface(Ci.nsIFile);
             this.preferences.rootBranch
-                .setComplexValue(this.name, Ci.nsILocalFile, lf);
+                .setComplexValue(this.name, Ci.nsIFile, lf);
             break;
           default:
             this._reportUnknownType();
