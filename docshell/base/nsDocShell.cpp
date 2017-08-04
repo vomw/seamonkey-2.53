@@ -13186,13 +13186,7 @@ NS_IMETHODIMP
 nsDocShell::GetEditor(nsIEditor** aEditor)
 {
   NS_ENSURE_ARG_POINTER(aEditor);
-
-  if (!mEditorData) {
-    *aEditor = nullptr;
-    return NS_OK;
-  }
-
-  RefPtr<HTMLEditor> htmlEditor = mEditorData->GetHTMLEditor();
+  RefPtr<HTMLEditor> htmlEditor = GetHTMLEditorInternal();
   htmlEditor.forget(aEditor);
   return NS_OK;
 }
@@ -13200,14 +13194,25 @@ nsDocShell::GetEditor(nsIEditor** aEditor)
 NS_IMETHODIMP
 nsDocShell::SetEditor(nsIEditor* aEditor)
 {
-  if (!aEditor && !mEditorData) {
-    return NS_OK;
-  }
-
   HTMLEditor* htmlEditor = aEditor ? aEditor->AsHTMLEditor() : nullptr;
   // If TextEditor comes, throw an error.
   if (aEditor && !htmlEditor) {
     return NS_ERROR_INVALID_ARG;
+  }
+  return SetHTMLEditorInternal(htmlEditor);
+}
+
+HTMLEditor*
+nsDocShell::GetHTMLEditorInternal()
+{
+  return mEditorData ? mEditorData->GetHTMLEditor() : nullptr;
+}
+
+nsresult
+nsDocShell::SetHTMLEditorInternal(HTMLEditor* aHTMLEditor)
+{
+  if (!aHTMLEditor && !mEditorData) {
+    return NS_OK;
   }
 
   nsresult rv = EnsureEditorData();
@@ -13215,7 +13220,7 @@ nsDocShell::SetEditor(nsIEditor* aEditor)
     return rv;
   }
 
-  return mEditorData->SetHTMLEditor(htmlEditor);
+  return mEditorData->SetHTMLEditor(aHTMLEditor);
 }
 
 NS_IMETHODIMP
@@ -15105,6 +15110,20 @@ NS_IMETHODIMP_(void)
 nsDocShell::GetOriginAttributes(mozilla::OriginAttributes& aAttrs)
 {
   aAttrs = mOriginAttributes;
+}
+
+HTMLEditor*
+nsIDocShell::GetHTMLEditor()
+{
+  nsDocShell* docShell = static_cast<nsDocShell*>(this);
+  return docShell->GetHTMLEditorInternal();
+}
+
+nsresult
+nsIDocShell::SetHTMLEditor(HTMLEditor* aHTMLEditor)
+{
+  nsDocShell* docShell = static_cast<nsDocShell*>(this);
+  return docShell->SetHTMLEditorInternal(aHTMLEditor);
 }
 
 NS_IMETHODIMP
