@@ -20,7 +20,7 @@ var counter = 0;
 
 var file = Cc["@mozilla.org/file/directory_service;1"]
              .getService(Ci.nsIProperties)
-             .get("TmpD", Ci.nsILocalFile);
+             .get("TmpD", Ci.nsIFile);
 filePath = file.path;
 
 function printpreview() {

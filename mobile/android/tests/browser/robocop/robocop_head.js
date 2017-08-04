@@ -583,7 +583,7 @@ function do_get_file(path, allowNonexistent) {
   try {
     let lf = Cc["@mozilla.org/file/directory_service;1"]
       .getService(Ci.nsIProperties)
-      .get("CurWorkD", Ci.nsILocalFile);
+      .get("CurWorkD", Ci.nsIFile);
 
     let bits = path.split("/");
     for (let i = 0; i < bits.length; i++) {
