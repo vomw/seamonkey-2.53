@@ -16,7 +16,6 @@
 #include "nsCOMPtr.h"
 #include "nsIObserver.h"
 #include "nsIPrefBranch.h"
-#include "nsIPrefBranchInternal.h"
 #include "nsIPrefService.h"
 #include "nsTArray.h"
 #include "nsWeakReference.h"
@@ -58,7 +57,7 @@ class PrefSetting;
 class Preferences final
   : public nsIPrefService
   , public nsIObserver
-  , public nsIPrefBranchInternal
+  , public nsIPrefBranch
   , public nsSupportsWeakReference
 {
 public:
