@@ -2,7 +2,7 @@
  * http://creativecommons.org/licenses/publicdomain/  */
 
 function run_test() {
-  var nsILocalFile = Ci.nsIFile;
+  var nsIFile = Ci.nsIFile;
   var root = Cc["@mozilla.org/file/local;1"].
               createInstance(nsIFile);
 
