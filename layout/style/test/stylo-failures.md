@@ -44,7 +44,6 @@ to mochitest command.
   * radial gradients are not serialized using modern unprefixed style bug 1380259
     * test_computed_style.html `gradient` [1]
 * Unit should be preserved after parsing servo/servo#15346
-  * test_units_time.html [1]
 * test_author_specified_style.html: support serializing color as author specified bug 1348165 [27]
 * browser_newtab_share_rule_processors.js: agent style sheet sharing [1]
 * test_selectors_on_anonymous_content.html: xbl and :nth-child bug 1382102 [1]
