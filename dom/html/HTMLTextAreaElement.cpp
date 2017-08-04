@@ -1261,7 +1261,7 @@ HTMLTextAreaElement::GetValidationMessage(nsAString& aValidationMessage,
   {
     case VALIDITY_STATE_TOO_LONG:
       {
-        nsXPIDLString message;
+        nsAutoString message;
         int32_t maxLength = -1;
         int32_t textLength = -1;
         nsAutoString strMaxLength;
@@ -1282,7 +1282,7 @@ HTMLTextAreaElement::GetValidationMessage(nsAString& aValidationMessage,
       break;
     case VALIDITY_STATE_TOO_SHORT:
       {
-        nsXPIDLString message;
+        nsAutoString message;
         int32_t minLength = -1;
         int32_t textLength = -1;
         nsAutoString strMinLength;
@@ -1303,7 +1303,7 @@ HTMLTextAreaElement::GetValidationMessage(nsAString& aValidationMessage,
       break;
     case VALIDITY_STATE_VALUE_MISSING:
       {
-        nsXPIDLString message;
+        nsAutoString message;
         rv = nsContentUtils::GetLocalizedString(nsContentUtils::eDOM_PROPERTIES,
                                                 "FormValidationValueMissing",
                                                 message);
