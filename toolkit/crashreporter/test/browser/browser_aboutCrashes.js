@@ -6,7 +6,7 @@ add_task(async function test() {
   // sanity check
   let dirSvc = Cc["@mozilla.org/file/directory_service;1"]
                  .getService(Ci.nsIProperties);
-  let appDtest = dirSvc.get("UAppData", Ci.nsILocalFile);
+  let appDtest = dirSvc.get("UAppData", Ci.nsIFile);
   ok(appD.equals(appDtest), "directory service provider registered ok");
 
   await BrowserTestUtils.withNewTab({ gBrowser, url: "about:crashes" }, function(browser) {
