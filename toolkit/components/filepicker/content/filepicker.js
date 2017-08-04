@@ -11,13 +11,12 @@ const NS_IOSERVICE_CONTRACTID = "@mozilla.org/network/io-service;1";
 const nsIFileView = Ci.nsIFileView;
 const NS_FILEVIEW_CONTRACTID = "@mozilla.org/filepicker/fileview;1";
 const nsITreeView = Ci.nsITreeView;
-const nsILocalFile = Ci.nsILocalFile;
 const nsIFile = Ci.nsIFile;
 const NS_LOCAL_FILE_CONTRACTID = "@mozilla.org/file/local;1";
 
 Cu.import("resource://gre/modules/Services.jsm");
 
-var sfile = Cc[NS_LOCAL_FILE_CONTRACTID].createInstance(nsILocalFile);
+var sfile = Cc[NS_LOCAL_FILE_CONTRACTID].createInstance(nsIFile);
 var retvals;
 var filePickerMode;
 var homeDir;
@@ -566,7 +565,7 @@ function onTextFieldFocus() {
 function onDirectoryChanged(target) {
   var path = target.getAttribute("label");
 
-  var file = Cc[NS_LOCAL_FILE_CONTRACTID].createInstance(nsILocalFile);
+  var file = Cc[NS_LOCAL_FILE_CONTRACTID].createInstance(nsIFile);
   file.initWithPath(path);
 
   if (!sfile.equals(file)) {
@@ -769,7 +768,7 @@ function processPathEntry(path, fileArray) {
   var file;
 
   try {
-    file = sfile.clone().QueryInterface(nsILocalFile);
+    file = sfile.clone().QueryInterface(nsIFile);
   } catch (e) {
     dump("Couldn't clone\n" + e);
     return false;
