@@ -28,7 +28,7 @@ const APPSHELL_SERV_CONTRACTID  = "@mozilla.org/appshell/appShellService;1";
 const STRBUNDLE_SERV_CONTRACTID = "@mozilla.org/intl/stringbundle;1";
 
 const nsIAppShellService    = Ci.nsIAppShellService;
-const nsILocalFile          = Ci.nsILocalFile;
+const nsIFile               = Ci.nsIFile;
 const nsIFileURL            = Ci.nsIFileURL;
 const nsISupports           = Ci.nsISupports;
 const nsIFactory            = Ci.nsIFactory;
@@ -59,7 +59,7 @@ function nsFilePicker() {
   this.mDisplaySpecialDirectory = null;
   if (lastDirectory) {
     try {
-      var dir = Cc[LOCAL_FILE_CONTRACTID].createInstance(nsILocalFile);
+      var dir = Cc[LOCAL_FILE_CONTRACTID].createInstance(nsIFile);
       dir.initWithPath(lastDirectory);
       this.mDisplayDirectory = dir;
     } catch (e) {}
@@ -78,15 +78,15 @@ nsFilePicker.prototype = {
   },
 
 
-  /* attribute nsILocalFile displayDirectory; */
+  /* attribute nsIFile displayDirectory; */
   set displayDirectory(a) {
     this.mDisplayDirectory = a &&
-      a.clone().QueryInterface(nsILocalFile);
+      a.clone().QueryInterface(nsIFile);
   },
   get displayDirectory() {
     return this.mDisplayDirectory &&
            this.mDisplayDirectory.clone()
-               .QueryInterface(nsILocalFile);
+               .QueryInterface(nsIFile);
   },
 
   /* attribute AString displaySpecialDirectory; */
@@ -97,7 +97,7 @@ nsFilePicker.prototype = {
     return this.mDisplaySpecialDirectory;
   },
 
-  /* readonly attribute nsILocalFile file; */
+  /* readonly attribute nsIFile file; */
   get file() { return this.mFilesEnumerator.mFiles[0]; },
 
   /* readonly attribute nsISimpleEnumerator files; */

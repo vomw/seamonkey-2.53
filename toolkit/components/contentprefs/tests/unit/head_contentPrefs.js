@@ -86,7 +86,7 @@ var ContentPrefTest = {
     // the python harness sets this in the environment for us
     let profd = env.get("XPCSHELL_TEST_PROFILE_DIR");
     let file = Cc["@mozilla.org/file/local;1"]
-                 .createInstance(Ci.nsILocalFile);
+                 .createInstance(Ci.nsIFile);
     file.initWithPath(profd);
     return file;
   },
