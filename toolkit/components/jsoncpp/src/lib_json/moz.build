@@ -50,5 +50,4 @@ if CONFIG['CC_TYPE'] in ('clang', 'clang-cl'):
 if CONFIG['CC_TYPE'] in ('clang', 'clang-cl', 'gcc'):
     CXXFLAGS += [
         '-Wno-implicit-fallthrough',
-        '-Wno-c++11-narrowing',
     ]
