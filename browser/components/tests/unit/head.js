@@ -4,4 +4,4 @@
 
 Cu.import("resource://gre/modules/Services.jsm");
 
-var gProfD = do_get_profile().QueryInterface(Ci.nsILocalFile);
+var gProfD = do_get_profile().QueryInterface(Ci.nsIFile);

@@ -147,7 +147,7 @@ function exportToFile(parent, cert) {
   var written = 0;
   try {
     var file = Cc["@mozilla.org/file/local;1"].
-               createInstance(Ci.nsILocalFile);
+               createInstance(Ci.nsIFile);
     file.initWithPath(fp.file.path);
     var fos = Cc["@mozilla.org/network/file-output-stream;1"].
               createInstance(Ci.nsIFileOutputStream);
