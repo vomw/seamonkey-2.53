@@ -159,7 +159,7 @@ element.Store = class {
    * @returns {nsIDOMElement}
    *     Element associated with reference.
    *
-   * @throws {JavaScriptError}
+   * @throws {NoSuchElementError}
    *     If the provided reference is unknown.
    * @throws {StaleElementReferenceError}
    *     If element has gone stale, indicating it is no longer attached to
@@ -168,7 +168,8 @@ element.Store = class {
   get(uuid, container) {
     let el = this.els[uuid];
     if (!el) {
-      throw new JavaScriptError(`Element reference not seen before: ${uuid}`);
+      throw new NoSuchElementError(`Element reference not seen before: ` +
+                                   `${uuid}`);
     }
 
     try {
