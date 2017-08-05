@@ -18381,6 +18381,54 @@
      {}
     ]
    ],
+   "compat/webkit-linear-gradient-line-bottom.html": [
+    [
+     "/compat/webkit-linear-gradient-line-bottom.html",
+     [
+      [
+       "/compat/green-ref.html",
+       "=="
+      ]
+     ],
+     {}
+    ]
+   ],
+   "compat/webkit-linear-gradient-line-left.html": [
+    [
+     "/compat/webkit-linear-gradient-line-left.html",
+     [
+      [
+       "/compat/green-ref.html",
+       "=="
+      ]
+     ],
+     {}
+    ]
+   ],
+   "compat/webkit-linear-gradient-line-right.html": [
+    [
+     "/compat/webkit-linear-gradient-line-right.html",
+     [
+      [
+       "/compat/green-ref.html",
+       "=="
+      ]
+     ],
+     {}
+    ]
+   ],
+   "compat/webkit-linear-gradient-line-top.html": [
+    [
+     "/compat/webkit-linear-gradient-line-top.html",
+     [
+      [
+       "/compat/green-ref.html",
+       "=="
+      ]
+     ],
+     {}
+    ]
+   ],
    "compat/webkit-text-fill-color-property-001a.html": [
     [
      "/compat/webkit-text-fill-color-property-001a.html",
@@ -180357,6 +180405,11 @@
     ]
    ],
    "common/vendor-prefix.js.headers": [
+    [
+     {}
+    ]
+   ],
+   "compat/green-ref.html": [
     [
      {}
     ]
@@ -415756,6 +415809,26 @@
   "common/vendor-prefix.js": [
    "b80ec842b65a3423dd789a2226f2ba3caf598049",
    "support"
+  ],
+  "compat/green-ref.html": [
+   "4b23ea52d785a6dd19785bd4278bf700eb5547f8",
+   "support"
+  ],
+  "compat/webkit-linear-gradient-line-bottom.html": [
+   "af59a0aa3b8a195ba7ef401b582be9384a23a388",
+   "reftest"
+  ],
+  "compat/webkit-linear-gradient-line-left.html": [
+   "f131166051da9a82ede93f076f15832f61f39234",
+   "reftest"
+  ],
+  "compat/webkit-linear-gradient-line-right.html": [
+   "2d87c4a09d77f3171fa91bbf8f2f0b1a412b7d94",
+   "reftest"
+  ],
+  "compat/webkit-linear-gradient-line-top.html": [
+   "be7fb91dc6459617c20232cd5333e9b3340f3341",
+   "reftest"
   ],
   "common/vendor-prefix.js.headers": [
    "e3593850f8098d3f3ff82c042deab15f51c66a52",
