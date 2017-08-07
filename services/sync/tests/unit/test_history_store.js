@@ -111,6 +111,7 @@ add_task(async function test_store() {
   ]);
   await onVisitObserved;
   try {
+    Assert.ok((await store.itemExists(tbguid)));
     let queryres = queryHistoryVisits(fxuri);
     Assert.equal(queryres.length, 2);
     Assert.equal(queryres[0].time, TIMESTAMP1);
