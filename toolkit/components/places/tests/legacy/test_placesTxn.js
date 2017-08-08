@@ -168,15 +168,15 @@ add_task(async function test_create_item() {
   let id = bmsvc.getBookmarkIdsForURI(testURI)[0];
   Assert.equal(observer._itemAddedId, id);
   Assert.equal(observer._itemAddedIndex, bmStartIndex);
-  Assert.ok(bmsvc.isBookmarked(testURI));
+  Assert.notEqual(await PlacesUtils.bookmarks.fetch({url: testURI}), null);
 
   txn.undoTransaction();
   Assert.equal(observer._itemRemovedId, id);
   Assert.equal(observer._itemRemovedIndex, bmStartIndex);
-  Assert.ok(!bmsvc.isBookmarked(testURI));
+  Assert.equal(await PlacesUtils.bookmarks.fetch({url: testURI}), null);
 
   txn.redoTransaction();
-  Assert.ok(bmsvc.isBookmarked(testURI));
+  Assert.notEqual(await PlacesUtils.bookmarks.fetch({url: testURI}), null);
   let newId = bmsvc.getBookmarkIdsForURI(testURI)[0];
   Assert.equal(observer._itemAddedIndex, bmStartIndex);
   Assert.equal(observer._itemAddedParent, root);
@@ -199,7 +199,7 @@ add_task(async function test_create_item_to_folder() {
   let bkmId = bmsvc.getBookmarkIdsForURI(testURI)[0];
   Assert.equal(observer._itemAddedId, bkmId);
   Assert.equal(observer._itemAddedIndex, bmStartIndex);
-  Assert.ok(bmsvc.isBookmarked(testURI));
+  Assert.notEqual(await PlacesUtils.bookmarks.fetch({url: testURI}), null);
 
   txn.undoTransaction();
   Assert.equal(observer._itemRemovedId, bkmId);
@@ -889,7 +889,7 @@ add_task(async function test_create_item_with_childTxn() {
     Assert.equal(observer._itemRemovedId, itemId);
 
     itemWChildTxn.redoTransaction();
-    Assert.ok(bmsvc.isBookmarked(testURI));
+    Assert.notEqual(await PlacesUtils.bookmarks.fetch({url: testURI}), null);
     let newId = bmsvc.getBookmarkIdsForURI(testURI)[0];
     Assert.equal(newDateAdded, bmsvc.getItemDateAdded(newId));
     Assert.equal(observer._itemAddedId, newId);
@@ -916,19 +916,19 @@ add_task(async function test_create_folder_with_child_itemTxn() {
     let childItemId = bmsvc.getBookmarkIdsForURI(childURI)[0];
     Assert.equal(observer._itemAddedId, childItemId);
     Assert.equal(observer._itemAddedIndex, 0);
-    Assert.ok(bmsvc.isBookmarked(childURI));
+    Assert.notEqual(await PlacesUtils.bookmarks.fetch({url: childURI}), null);
 
     txn.undoTransaction();
-    Assert.ok(!bmsvc.isBookmarked(childURI));
+    Assert.equal(await PlacesUtils.bookmarks.fetch({url: childURI}), null);
 
     txn.redoTransaction();
     let newchildItemId = bmsvc.getBookmarkIdsForURI(childURI)[0];
     Assert.equal(observer._itemAddedIndex, 0);
     Assert.equal(observer._itemAddedId, newchildItemId);
-    Assert.ok(bmsvc.isBookmarked(childURI));
+    Assert.notEqual(await PlacesUtils.bookmarks.fetch({url: childURI}), null);
 
     txn.undoTransaction();
-    Assert.ok(!bmsvc.isBookmarked(childURI));
+    Assert.equal(await PlacesUtils.bookmarks.fetch({url: childURI}), null);
   } catch (ex) {
     do_throw("Setting a child item transaction in a createFolder transaction did throw: " + ex);
   }
