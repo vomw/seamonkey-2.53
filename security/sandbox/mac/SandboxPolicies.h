@@ -190,7 +190,6 @@ static const char contentSandboxRules[] = R"(
       (global-name "com.apple.audio.coreaudiod")
       (global-name "com.apple.audio.audiohald")
       (global-name "com.apple.cmio.VDCAssistant")
-      (global-name "com.apple.iconservices")
       (global-name "com.apple.cmio.AppleCameraAssistant")
       (global-name "com.apple.DesktopServicesHelper"))
 
