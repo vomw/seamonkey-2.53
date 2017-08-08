@@ -159,6 +159,12 @@ def run(paths, linters, fmt, outgoing, workdir, edit,
     lint = LintRoller(**lintargs)
     lint.read(find_linters(linters))
 
+    # Check if the path that is entered is a valid one.
+    invalid_paths = [path for path in paths if not os.path.exists(path)]
+    if invalid_paths:
+        print("Error: The following paths do not exist:\n{}".format("\n".join(invalid_paths)))
+        return 1
+
     # Always run bootstrapping, but return early if --setup was passed in.
     ret = lint.setup()
     if setup:
