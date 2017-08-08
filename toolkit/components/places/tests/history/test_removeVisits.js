@@ -279,8 +279,8 @@ add_task(async function remove_all_visits_bookmarked_uri() {
   info("asyncHistory.isURIVisited should return false.");
   Assert.ok(!await promiseIsURIVisited(TEST_URI));
 
-  info("nsINavBookmarksService.isBookmarked should return true.");
-  Assert.ok(PlacesUtils.bookmarks.isBookmarked(TEST_URI));
+  info("URI should be bookmarked");
+  Assert.ok(await PlacesUtils.bookmarks.fetch({url: TEST_URI}));
   await PlacesTestUtils.promiseAsyncUpdates();
 
   info("Frecency should be smaller.")

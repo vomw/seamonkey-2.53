@@ -6,7 +6,7 @@
 
 const DEFAULT_INDEX = PlacesUtils.bookmarks.DEFAULT_INDEX;
 
-function run_test() {
+add_task(async function test_removeItem() {
   // folder to hold this test
   var folderId =
     PlacesUtils.bookmarks.createFolder(PlacesUtils.toolbarFolderId,
@@ -14,14 +14,15 @@ function run_test() {
 
   // add a bookmark to the new folder
   var bookmarkURI = uri("http://iasdjkf");
-  Assert.ok(!PlacesUtils.bookmarks.isBookmarked(bookmarkURI));
+  Assert.ok(!(await PlacesUtils.bookmarks.fetch({url: bookmarkURI})));
   var bookmarkId = PlacesUtils.bookmarks.insertBookmark(folderId, bookmarkURI,
                                                         DEFAULT_INDEX, "");
   Assert.equal(PlacesUtils.bookmarks.getItemTitle(bookmarkId), "");
+  Assert.ok(await PlacesUtils.bookmarks.fetch({url: bookmarkURI}));
 
   // remove the folder using removeItem
   PlacesUtils.bookmarks.removeItem(folderId);
   Assert.equal(PlacesUtils.bookmarks.getBookmarkIdsForURI(bookmarkURI).length, 0);
-  Assert.ok(!PlacesUtils.bookmarks.isBookmarked(bookmarkURI));
+  Assert.ok(!(await PlacesUtils.bookmarks.fetch({url: bookmarkURI})));
   Assert.equal(PlacesUtils.bookmarks.getItemIndex(bookmarkId), -1);
-}
+});
