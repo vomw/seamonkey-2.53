@@ -1111,6 +1111,12 @@ public:
                                               const mozilla::gfx::SurfaceFormat& aFormat,
                                               size_t* aMaxBufferSize,
                                               size_t* aUsedBufferSize);
+  /**
+   * Helper function to tell if user ever enabled DevTools explicitely.
+   * Allows making DevTools related API no-op until user do so.
+   */
+  static bool DevToolsEnabled(JSContext* aCx);
+
 private:
   /**
    * Fill (with the parameters given) the localized string named |aKey| in
@@ -3365,6 +3371,7 @@ private:
   static bool sIsFormAutofillAutocompleteEnabled;
   static bool sIsWebComponentsEnabled;
   static bool sIsCustomElementsEnabled;
+  static bool sDevToolsEnabled;
   static bool sSendPerformanceTimingNotifications;
   static bool sUseActivityCursor;
   static bool sAnimationsAPICoreEnabled;
