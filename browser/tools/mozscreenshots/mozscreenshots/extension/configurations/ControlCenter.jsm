@@ -48,6 +48,10 @@ var ControlCenter = {
         await BrowserTestUtils.browserLoaded(gBrowser.selectedBrowser);
         await openIdentityPopup();
       },
+
+      async verifyConfig() {
+        return Promise.reject("Bug 1373563: intermittent controlCenter_localFile on Taskcluster");
+      },
     },
 
     http: {
@@ -80,7 +84,7 @@ var ControlCenter = {
 
     singlePermission: {
       async applyConfig() {
-        let uri = Services.io.newURI(PERMISSIONS_PAGE)
+        let uri = Services.io.newURI(PERMISSIONS_PAGE);
         SitePermissions.set(uri, "camera", SitePermissions.ALLOW);
 
         await loadPage(PERMISSIONS_PAGE);
@@ -93,7 +97,7 @@ var ControlCenter = {
         // TODO: (Bug 1330601) Rewrite this to consider temporary (TAB) permission states.
         // There are 2 possible non-default permission states, so we alternate between them.
         let states = [SitePermissions.ALLOW, SitePermissions.BLOCK];
-        let uri = Services.io.newURI(PERMISSIONS_PAGE)
+        let uri = Services.io.newURI(PERMISSIONS_PAGE);
         SitePermissions.listPermissions().forEach(function(permission, index) {
           SitePermissions.set(uri, permission, states[index % 2]);
         });
