@@ -6,8 +6,10 @@
 
 /* exported startup, shutdown, install, uninstall, ExtensionAPIs */
 
-ChromeUtils.import("resource://gre/modules/ExtensionAPI.jsm");
+ChromeUtils.import("resource://gre/modules/ExtensionCommon.jsm");
 ChromeUtils.import("resource://gre/modules/Services.jsm");
+
+const {ExtensionAPIs} = ExtensionCommon;
 
 var namespace;
 var resource;

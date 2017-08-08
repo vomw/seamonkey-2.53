@@ -1,7 +1,9 @@
 "use strict";
 
-/* global ExtensionAPIs */
-ChromeUtils.import("resource://gre/modules/ExtensionAPI.jsm");
+ChromeUtils.import("resource://gre/modules/ExtensionCommon.jsm");
+
+const {ExtensionAPIs} = ExtensionCommon;
+
 const {ExtensionManager} = ChromeUtils.import("resource://gre/modules/ExtensionChild.jsm", {});
 
 Cu.importGlobalProperties(["Blob", "URL"]);
