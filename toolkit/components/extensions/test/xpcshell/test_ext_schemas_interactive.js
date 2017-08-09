@@ -2,7 +2,7 @@
 
 ChromeUtils.import("resource://gre/modules/ExtensionCommon.jsm");
 
-const {ExtensionAPIs} = ExtensionCommon;
+const {ExtensionAPI, ExtensionAPIs} = ExtensionCommon;
 
 const {ExtensionManager} = ChromeUtils.import("resource://gre/modules/ExtensionChild.jsm", {});
 
