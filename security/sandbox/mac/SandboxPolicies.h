@@ -185,7 +185,6 @@ static const char contentSandboxRules[] = R"(
   (allow job-creation (literal "/Library/CoreMediaIO/Plug-Ins/DAL"))
 
   (allow mach-lookup
-      (global-name "com.apple.coreservices.launchservicesd")
       (global-name "com.apple.audio.coreaudiod")
       (global-name "com.apple.audio.audiohald")
       (global-name "com.apple.cmio.VDCAssistant")
