@@ -329,9 +329,11 @@ ServoStyleSet::PrepareAndTraverseSubtree(
   ServoTraversalFlags aFlags)
 {
   MOZ_ASSERT(MayTraverseFrom(const_cast<Element*>(aRoot)));
-  bool forThrottledAnimationFlush = !!(aFlags & ServoTraversalFlags::AnimationOnly);
-
-  AutoRestyleTimelineMarker marker(mPresContext->GetDocShell(), forThrottledAnimationFlush);
+  // For markers for animations, we have already set the markers in
+  // ServoRestyleManager::PostRestyleEventForAnimations so that we don't need
+  // to care about animation restyles here.
+  AutoRestyleTimelineMarker marker(mPresContext->GetDocShell(),
+                                   false /* animation-only */);
 
   // Get the Document's root element to ensure that the cache is valid before
   // calling into the (potentially-parallel) Servo traversal, where a cache hit
