@@ -1,3 +1,4 @@
+/* eslint-disable mozilla/no-arbitrary-setTimeout */
 "use strict"; // -*- js-indent-level: 2; indent-tabs-mode: nil -*-
 const contentBase = "https://example.com/browser/toolkit/components/windowcreator/test/";
 const chromeBase = "chrome://mochitests/content/browser/toolkit/components/windowcreator/test/";
