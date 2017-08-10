@@ -8,6 +8,7 @@
 
 #include "MainThreadUtils.h"
 #include "mozilla/a11y/Accessible.h"
+#include "mozilla/a11y/Platform.h"
 #include "mozilla/a11y/Compatibility.h"
 #include "mozilla/Assertions.h"
 #include "mozilla/mscom/MainThreadRuntime.h"
@@ -307,6 +308,13 @@ LazyInstantiator::ShouldInstantiate(const DWORD aClientTid)
         }
       }
     }
+  }
+
+  // Store full path to executable for support purposes.
+  nsAutoString filePath;
+  rv = clientExe->GetPath(filePath);
+  if (NS_SUCCEEDED(rv)) {
+    a11y::SetInstantiator(filePath);
   }
 
 #if defined(MOZ_CRASHREPORTER)
