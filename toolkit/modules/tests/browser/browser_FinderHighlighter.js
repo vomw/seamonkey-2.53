@@ -1,3 +1,4 @@
+/* eslint-disable mozilla/no-arbitrary-setTimeout */
 "use strict";
 
 ChromeUtils.import("resource://testing-common/BrowserTestUtils.jsm", this);
