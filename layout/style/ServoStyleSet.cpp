@@ -388,12 +388,9 @@ ServoStyleSet::PrepareAndTraverseSubtree(
   const SnapshotTable& snapshots = Snapshots();
 
   bool isInitial = !aRoot->HasServoData();
-  bool forReconstruct = !!(aFlags & ServoTraversalFlags::AggressivelyForgetful);
   bool postTraversalRequired =
     Servo_TraverseSubtree(aRoot, mRawSet.get(), &snapshots, aFlags);
-  MOZ_ASSERT(!(isInitial || forReconstruct) || !postTraversalRequired);
-
-  auto root = const_cast<Element*>(aRoot);
+  MOZ_ASSERT(!isInitial || !postTraversalRequired);
 
   // If there are still animation restyles needed, trigger a second traversal to
   // update CSS animations or transitions' styles.
@@ -403,8 +400,7 @@ ServoStyleSet::PrepareAndTraverseSubtree(
   // traversal caused, for example, the font-size to change, the SMIL style
   // won't be updated until the next tick anyway.
   EffectCompositor* compositor = mPresContext->EffectCompositor();
-  if (forReconstruct ? compositor->PreTraverseInSubtree(aFlags, root)
-                     : compositor->PreTraverse(aFlags)) {
+  if (mPresContext->EffectCompositor()->PreTraverse(flags)) {
     if (isInitial) {
       // We're doing initial styling, and the additional animation
       // traversal will change the styles that were set by the first traversal.
@@ -418,7 +414,7 @@ ServoStyleSet::PrepareAndTraverseSubtree(
 
     postTraversalRequired =
       Servo_TraverseSubtree(aRoot, mRawSet.get(), &snapshots, aFlags);
-    MOZ_ASSERT_IF(isInitial || forReconstruct, !postTraversalRequired);
+    MOZ_ASSERT_IF(isInitial, !postTraversalRequired);
   }
 
   return postTraversalRequired;
@@ -963,15 +959,27 @@ ServoStyleSet::StyleNewlyBoundElement(Element* aElement)
 void
 ServoStyleSet::StyleSubtreeForReconstruct(Element* aRoot)
 {
-  PreTraverse(ServoTraversalFlags::Empty, aRoot);
-
+  MOZ_ASSERT(MayTraverseFrom(aRoot));
+  MOZ_ASSERT(aRoot->HasServoData());
   auto flags = ServoTraversalFlags::Forgetful |
                ServoTraversalFlags::AggressivelyForgetful |
                ServoTraversalFlags::ClearDirtyDescendants |
                ServoTraversalFlags::ClearAnimationOnlyDirtyDescendants;
+  PreTraverse(flags);
+
+  AutoPrepareTraversal guard(this);
+
+  const SnapshotTable& snapshots = Snapshots();
+
   DebugOnly<bool> postTraversalRequired =
-    PrepareAndTraverseSubtree(aRoot, flags);
+    Servo_TraverseSubtree(aRoot, mRawSet.get(), &snapshots, flags);
   MOZ_ASSERT(!postTraversalRequired);
+
+  if (mPresContext->EffectCompositor()->PreTraverseInSubtree(flags, aRoot)) {
+    postTraversalRequired =
+      Servo_TraverseSubtree(aRoot, mRawSet.get(), &snapshots, flags);
+    MOZ_ASSERT(!postTraversalRequired);
+  }
 }
 
 void
