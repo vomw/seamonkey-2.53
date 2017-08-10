@@ -193,4 +193,3 @@ function getIntl() {
   }
   return intl;
 }
-
