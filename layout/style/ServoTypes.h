@@ -74,10 +74,13 @@ enum class ServoTraversalFlags : uint32_t {
   ClearDirtyDescendants = 1 << 5,
   // Clears the animation-only dirty descendants bit in the subtree.
   ClearAnimationOnlyDirtyDescendants = 1 << 6,
+  // Allows the traversal to run in parallel if there are sufficient cores on
+  // the machine.
+  ParallelTraversal = 1 << 7,
   // Flush throttled animations. By default, we only update throttled animations
   // when we have other non-throttled work to do. With this flag, we
   // unconditionally tick and process them.
-  FlushThrottledAnimations = 1 << 7,
+  FlushThrottledAnimations = 1 << 8,
 };
 
 MOZ_MAKE_ENUM_CLASS_BITWISE_OPERATORS(ServoTraversalFlags)
