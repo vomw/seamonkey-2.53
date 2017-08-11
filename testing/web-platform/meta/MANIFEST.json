@@ -9847,6 +9847,24 @@
      {}
     ]
    ],
+   "css/css-ui-3/text-overflow-017.html": [
+    [
+     "/css/css-ui-3/text-overflow-017.html",
+     {}
+    ]
+   ],
+   "css/css-ui-3/text-overflow-018.html": [
+    [
+     "/css/css-ui-3/text-overflow-018.html",
+     {}
+    ]
+   ],
+   "css/css-ui-3/text-overflow-019.html": [
+    [
+     "/css/css-ui-3/text-overflow-019.html",
+     {}
+    ]
+   ],
    "css/css-ui-3/text-overflow.html": [
     [
      "/css/css-ui-3/text-overflow.html",
@@ -10666,6 +10684,12 @@
    "fullscreen/model/move-to-iframe-manual.html": [
     [
      "/fullscreen/model/move-to-iframe-manual.html",
+     {}
+    ]
+   ],
+   "fullscreen/model/move-to-inactive-document-manual.html": [
+    [
+     "/fullscreen/model/move-to-inactive-document-manual.html",
      {}
     ]
    ],
@@ -12298,6 +12322,12 @@
    "orientation-event/t028-manual.html": [
     [
      "/orientation-event/t028-manual.html",
+     {}
+    ]
+   ],
+   "orientation-sensor/OrientationSensor_onerror-manual.https.html": [
+    [
+     "/orientation-sensor/OrientationSensor_onerror-manual.https.html",
      {}
     ]
    ],
@@ -110853,6 +110883,18 @@
      {}
     ]
    ],
+   "css/css-grid-1/implicit-grids/grid-support-grid-auto-columns-rows-002.html": [
+    [
+     "/css/css-grid-1/implicit-grids/grid-support-grid-auto-columns-rows-002.html",
+     [
+      [
+       "/css/css-grid-1/reference/grid-support-grid-auto-columns-rows-002-ref.html",
+       "=="
+      ]
+     ],
+     {}
+    ]
+   ],
    "css/css-grid-1/layout-algorithm/grid-layout-free-space-unit.html": [
     [
      "/css/css-grid-1/layout-algorithm/grid-layout-free-space-unit.html",
@@ -112917,24 +112959,24 @@
      {}
     ]
    ],
-   "css/css-multicol-1/multicol-block-clip-001.xht": [
+   "css/css-multicol-1/multicol-block-no-clip-001.xht": [
     [
-     "/css/css-multicol-1/multicol-block-clip-001.xht",
+     "/css/css-multicol-1/multicol-block-no-clip-001.xht",
      [
       [
-       "/css/css-multicol-1/multicol-block-clip-001-ref.xht",
+       "/css/css-multicol-1/multicol-block-no-clip-001-ref.xht",
        "=="
       ]
      ],
      {}
     ]
    ],
-   "css/css-multicol-1/multicol-block-clip-002.xht": [
+   "css/css-multicol-1/multicol-block-no-clip-002.xht": [
     [
-     "/css/css-multicol-1/multicol-block-clip-002.xht",
+     "/css/css-multicol-1/multicol-block-no-clip-002.xht",
      [
       [
-       "/css/css-multicol-1/multicol-block-clip-002-ref.xht",
+       "/css/css-multicol-1/multicol-block-no-clip-002-ref.xht",
        "=="
       ]
      ],
@@ -114897,6 +114939,18 @@
      {}
     ]
    ],
+   "css/css-position-3/position-sticky-margins.html": [
+    [
+     "/css/css-position-3/position-sticky-margins.html",
+     [
+      [
+       "/css/css-position-3/position-sticky-margins-ref.html",
+       "=="
+      ]
+     ],
+     {}
+    ]
+   ],
    "css/css-position-3/position-sticky-nested-bottom.html": [
     [
      "/css/css-position-3/position-sticky-nested-bottom.html",
@@ -114987,6 +115041,18 @@
      [
       [
        "/css/css-position-3/position-sticky-right-ref.html",
+       "=="
+      ]
+     ],
+     {}
+    ]
+   ],
+   "css/css-position-3/position-sticky-stacking-context.html": [
+    [
+     "/css/css-position-3/position-sticky-stacking-context.html",
+     [
+      [
+       "/css/css-position-3/position-sticky-stacking-context-ref.html",
        "=="
       ]
      ],
@@ -115095,6 +115161,18 @@
      [
       [
        "/css/css-position-3/position-sticky-top-ref.html",
+       "=="
+      ]
+     ],
+     {}
+    ]
+   ],
+   "css/css-position-3/position-sticky-writing-modes.html": [
+    [
+     "/css/css-position-3/position-sticky-writing-modes.html",
+     [
+      [
+       "/css/css-position-3/position-sticky-writing-modes-ref.html",
        "=="
       ]
      ],
@@ -140111,6 +140189,174 @@
      [
       [
        "/css/css-ui-3/reference/text-overflow-005-ref.html",
+       "=="
+      ]
+     ],
+     {}
+    ]
+   ],
+   "css/css-ui-3/text-overflow-006.html": [
+    [
+     "/css/css-ui-3/text-overflow-006.html",
+     [
+      [
+       "/css/css-ui-3/reference/text-overflow-006-ref.html",
+       "=="
+      ]
+     ],
+     {}
+    ]
+   ],
+   "css/css-ui-3/text-overflow-007.html": [
+    [
+     "/css/css-ui-3/text-overflow-007.html",
+     [
+      [
+       "/css/reference/ref-filled-green-100px-square.xht",
+       "=="
+      ]
+     ],
+     {}
+    ]
+   ],
+   "css/css-ui-3/text-overflow-008.html": [
+    [
+     "/css/css-ui-3/text-overflow-008.html",
+     [
+      [
+       "/css/css-ui-3/reference/text-overflow-008-ref.html",
+       "=="
+      ]
+     ],
+     {}
+    ]
+   ],
+   "css/css-ui-3/text-overflow-009.html": [
+    [
+     "/css/css-ui-3/text-overflow-009.html",
+     [
+      [
+       "/css/reference/ref-filled-green-100px-square.xht",
+       "=="
+      ]
+     ],
+     {}
+    ]
+   ],
+   "css/css-ui-3/text-overflow-010.html": [
+    [
+     "/css/css-ui-3/text-overflow-010.html",
+     [
+      [
+       "/css/reference/ref-filled-green-100px-square.xht",
+       "=="
+      ]
+     ],
+     {}
+    ]
+   ],
+   "css/css-ui-3/text-overflow-011.html": [
+    [
+     "/css/css-ui-3/text-overflow-011.html",
+     [
+      [
+       "/css/reference/ref-filled-green-100px-square.xht",
+       "=="
+      ]
+     ],
+     {}
+    ]
+   ],
+   "css/css-ui-3/text-overflow-012.html": [
+    [
+     "/css/css-ui-3/text-overflow-012.html",
+     [
+      [
+       "/css/css-ui-3/reference/text-overflow-012-ref.html",
+       "=="
+      ]
+     ],
+     {}
+    ]
+   ],
+   "css/css-ui-3/text-overflow-013.html": [
+    [
+     "/css/css-ui-3/text-overflow-013.html",
+     [
+      [
+       "/css/css-ui-3/reference/text-overflow-013-ref.html",
+       "=="
+      ]
+     ],
+     {}
+    ]
+   ],
+   "css/css-ui-3/text-overflow-014.html": [
+    [
+     "/css/css-ui-3/text-overflow-014.html",
+     [
+      [
+       "/css/reference/ref-filled-green-100px-square.xht",
+       "=="
+      ]
+     ],
+     {}
+    ]
+   ],
+   "css/css-ui-3/text-overflow-015.html": [
+    [
+     "/css/css-ui-3/text-overflow-015.html",
+     [
+      [
+       "/css/reference/ref-filled-green-100px-square.xht",
+       "=="
+      ]
+     ],
+     {}
+    ]
+   ],
+   "css/css-ui-3/text-overflow-016.html": [
+    [
+     "/css/css-ui-3/text-overflow-016.html",
+     [
+      [
+       "/css/css-ui-3/reference/text-overflow-016-ref.html",
+       "=="
+      ]
+     ],
+     {}
+    ]
+   ],
+   "css/css-ui-3/text-overflow-020.html": [
+    [
+     "/css/css-ui-3/text-overflow-020.html",
+     [
+      [
+       "/css/reference/ref-filled-green-100px-square.xht",
+       "=="
+      ]
+     ],
+     {}
+    ]
+   ],
+   "css/css-ui-3/text-overflow-021.html": [
+    [
+     "/css/css-ui-3/text-overflow-021.html",
+     [
+      [
+       "/css/css-ui-3/reference/text-overflow-021-ref.html",
+       "=="
+      ]
+     ],
+     {}
+    ]
+   ],
+   "css/css-ui-3/text-overflow-022.html": [
+    [
+     "/css/css-ui-3/text-overflow-022.html",
+     [
+      [
+       "/css/css-ui-3/reference/text-overflow-022-ref.html",
        "=="
       ]
      ],
@@ -175089,22 +175335,7 @@
      {}
     ]
    ],
-   "./lint": [
-    [
-     {}
-    ]
-   ],
    "./lint.whitelist": [
-    [
-     {}
-    ]
-   ],
-   "./manifest": [
-    [
-     {}
-    ]
-   ],
-   "./serve": [
     [
      {}
     ]
@@ -175129,7 +175360,17 @@
      {}
     ]
    ],
-   "./wptrun": [
+   ".well-known/README.md": [
+    [
+     {}
+    ]
+   ],
+   ".well-known/idp-proxy/README.md": [
+    [
+     {}
+    ]
+   ],
+   ".well-known/idp-proxy/mock-idp.js": [
     [
      {}
     ]
@@ -177224,6 +177465,11 @@
      {}
     ]
    ],
+   "XMLHttpRequest/resources/access-control-basic-preflight-cache-invalidation.py": [
+    [
+     {}
+    ]
+   ],
    "XMLHttpRequest/resources/access-control-origin-header.py": [
     [
      {}
@@ -177414,12 +177660,22 @@
      {}
     ]
    ],
+   "XMLHttpRequest/resources/redirect-cors.py": [
+    [
+     {}
+    ]
+   ],
    "XMLHttpRequest/resources/redirect.py": [
     [
      {}
     ]
    ],
    "XMLHttpRequest/resources/requri.py": [
+    [
+     {}
+    ]
+   ],
+   "XMLHttpRequest/resources/reset-token.py": [
     [
      {}
     ]
@@ -180165,6 +180421,11 @@
     ]
    ],
    "clear-site-data/support/send_report.html": [
+    [
+     {}
+    ]
+   ],
+   "clear-site-data/support/service_worker.js": [
     [
      {}
     ]
@@ -203655,6 +203916,16 @@
     ]
    ],
    "content-security-policy/media-src/media-src-redir-bug.sub.html.sub.headers": [
+    [
+     {}
+    ]
+   ],
+   "content-security-policy/navigation/support/test_csp_self_window.sub.html": [
+    [
+     {}
+    ]
+   ],
+   "content-security-policy/navigation/support/test_csp_self_window.sub.html.sub.headers": [
     [
      {}
     ]
@@ -236789,6 +237060,11 @@
      {}
     ]
    ],
+   "css/css-grid-1/reference/grid-support-grid-auto-columns-rows-002-ref.html": [
+    [
+     {}
+    ]
+   ],
    "css/css-grid-1/reference/grid-text-green-margin-no-collapse-ref.html": [
     [
      {}
@@ -237319,12 +237595,12 @@
      {}
     ]
    ],
-   "css/css-multicol-1/multicol-block-clip-001-ref.xht": [
+   "css/css-multicol-1/multicol-block-no-clip-001-ref.xht": [
     [
      {}
     ]
    ],
-   "css/css-multicol-1/multicol-block-clip-002-ref.xht": [
+   "css/css-multicol-1/multicol-block-no-clip-002-ref.xht": [
     [
      {}
     ]
@@ -238314,6 +238590,11 @@
      {}
     ]
    ],
+   "css/css-position-3/position-sticky-margins-ref.html": [
+    [
+     {}
+    ]
+   ],
    "css/css-position-3/position-sticky-nested-bottom-ref.html": [
     [
      {}
@@ -238350,6 +238631,11 @@
     ]
    ],
    "css/css-position-3/position-sticky-right-ref.html": [
+    [
+     {}
+    ]
+   ],
+   "css/css-position-3/position-sticky-stacking-context-ref.html": [
     [
      {}
     ]
@@ -238395,6 +238681,11 @@
     ]
    ],
    "css/css-position-3/position-sticky-top-ref.html": [
+    [
+     {}
+    ]
+   ],
+   "css/css-position-3/position-sticky-writing-modes-ref.html": [
     [
      {}
     ]
@@ -245044,6 +245335,11 @@
      {}
     ]
    ],
+   "css/css-transforms-2/animation/resources/interpolation-testcommon.js": [
+    [
+     {}
+    ]
+   ],
    "css/css-transforms-2/css-rotate-2d-3d-001-ref.html": [
     [
      {}
@@ -245640,6 +245936,46 @@
     ]
    ],
    "css/css-ui-3/reference/text-overflow-005-ref.html": [
+    [
+     {}
+    ]
+   ],
+   "css/css-ui-3/reference/text-overflow-006-ref.html": [
+    [
+     {}
+    ]
+   ],
+   "css/css-ui-3/reference/text-overflow-008-ref.html": [
+    [
+     {}
+    ]
+   ],
+   "css/css-ui-3/reference/text-overflow-012-ref.html": [
+    [
+     {}
+    ]
+   ],
+   "css/css-ui-3/reference/text-overflow-013-ref.html": [
+    [
+     {}
+    ]
+   ],
+   "css/css-ui-3/reference/text-overflow-016-ref.html": [
+    [
+     {}
+    ]
+   ],
+   "css/css-ui-3/reference/text-overflow-021-ref.html": [
+    [
+     {}
+    ]
+   ],
+   "css/css-ui-3/reference/text-overflow-022-ref.html": [
+    [
+     {}
+    ]
+   ],
+   "css/css-ui-3/support/1x1-red.png": [
     [
      {}
     ]
@@ -284649,6 +284985,11 @@
      {}
     ]
    ],
+   "editing/data/insert-list-items-in-table-cells.js": [
+    [
+     {}
+    ]
+   ],
    "editing/data/inserthorizontalrule.js": [
     [
      {}
@@ -286159,6 +286500,11 @@
      {}
     ]
    ],
+   "fetch/api/abort/general.js": [
+    [
+     {}
+    ]
+   ],
    "fetch/api/basic/integrity.js": [
     [
      {}
@@ -286349,6 +286695,11 @@
      {}
     ]
    ],
+   "fetch/api/resources/basic.html": [
+    [
+     {}
+    ]
+   ],
    "fetch/api/resources/cache.py": [
     [
      {}
@@ -286365,6 +286716,16 @@
     ]
    ],
    "fetch/api/resources/echo-content.py": [
+    [
+     {}
+    ]
+   ],
+   "fetch/api/resources/empty.txt": [
+    [
+     {}
+    ]
+   ],
+   "fetch/api/resources/infinite-slow-response.py": [
     [
      {}
     ]
@@ -286394,7 +286755,22 @@
      {}
     ]
    ],
+   "fetch/api/resources/stash-put.py": [
+    [
+     {}
+    ]
+   ],
+   "fetch/api/resources/stash-take.py": [
+    [
+     {}
+    ]
+   ],
    "fetch/api/resources/status.py": [
+    [
+     {}
+    ]
+   ],
+   "fetch/api/resources/sw-intercept.js": [
     [
      {}
     ]
@@ -295104,6 +295480,11 @@
      {}
     ]
    ],
+   "html/semantics/document-metadata/the-meta-element/pragma-directives/attr-meta-http-equiv-refresh/support/refresh.py": [
+    [
+     {}
+    ]
+   ],
    "html/semantics/document-metadata/the-meta-element/pragma-directives/attr-meta-http-equiv-refresh/support/refresh.sub.html": [
     [
      {}
@@ -296599,6 +296980,101 @@
      {}
     ]
    ],
+   "html/semantics/scripting-1/the-script-element/module/instantiation-error-4a.js": [
+    [
+     {}
+    ]
+   ],
+   "html/semantics/scripting-1/the-script-element/module/instantiation-error-4b.js": [
+    [
+     {}
+    ]
+   ],
+   "html/semantics/scripting-1/the-script-element/module/instantiation-error-4c.js": [
+    [
+     {}
+    ]
+   ],
+   "html/semantics/scripting-1/the-script-element/module/instantiation-error-4d.js": [
+    [
+     {}
+    ]
+   ],
+   "html/semantics/scripting-1/the-script-element/module/instantiation-error-5a.js": [
+    [
+     {}
+    ]
+   ],
+   "html/semantics/scripting-1/the-script-element/module/instantiation-error-5b.js": [
+    [
+     {}
+    ]
+   ],
+   "html/semantics/scripting-1/the-script-element/module/instantiation-error-5c.js": [
+    [
+     {}
+    ]
+   ],
+   "html/semantics/scripting-1/the-script-element/module/instantiation-error-5d.js": [
+    [
+     {}
+    ]
+   ],
+   "html/semantics/scripting-1/the-script-element/module/instantiation-error-5e.js": [
+    [
+     {}
+    ]
+   ],
+   "html/semantics/scripting-1/the-script-element/module/instantiation-error-6a.js": [
+    [
+     {}
+    ]
+   ],
+   "html/semantics/scripting-1/the-script-element/module/instantiation-error-6b.js": [
+    [
+     {}
+    ]
+   ],
+   "html/semantics/scripting-1/the-script-element/module/instantiation-error-6c.js": [
+    [
+     {}
+    ]
+   ],
+   "html/semantics/scripting-1/the-script-element/module/instantiation-error-6d.js": [
+    [
+     {}
+    ]
+   ],
+   "html/semantics/scripting-1/the-script-element/module/instantiation-error-7a.js": [
+    [
+     {}
+    ]
+   ],
+   "html/semantics/scripting-1/the-script-element/module/instantiation-error-7b.js": [
+    [
+     {}
+    ]
+   ],
+   "html/semantics/scripting-1/the-script-element/module/instantiation-error-7c.js": [
+    [
+     {}
+    ]
+   ],
+   "html/semantics/scripting-1/the-script-element/module/instantiation-error-7d.js": [
+    [
+     {}
+    ]
+   ],
+   "html/semantics/scripting-1/the-script-element/module/instantiation-error-7e.js": [
+    [
+     {}
+    ]
+   ],
+   "html/semantics/scripting-1/the-script-element/module/instantiation-error-7f.js": [
+    [
+     {}
+    ]
+   ],
    "html/semantics/scripting-1/the-script-element/module/missing-export-nested.js": [
     [
      {}
@@ -297834,12 +298310,37 @@
      {}
     ]
    ],
+   "http/OWNERS": [
+    [
+     {}
+    ]
+   ],
    "http/basic-auth-cache-test-ref.html": [
     [
      {}
     ]
    ],
    "http/content_length.html.headers": [
+    [
+     {}
+    ]
+   ],
+   "http/refresh/README.md": [
+    [
+     {}
+    ]
+   ],
+   "http/refresh/resources/multiple.asis": [
+    [
+     {}
+    ]
+   ],
+   "http/refresh/resources/refresh.py": [
+    [
+     {}
+    ]
+   ],
+   "http/refresh/resources/refreshed.txt": [
     [
      {}
     ]
@@ -304964,6 +305465,11 @@
      {}
     ]
    ],
+   "service-workers/service-worker/resources/immutable-prototype-serviceworker.js": [
+    [
+     {}
+    ]
+   ],
    "service-workers/service-worker/resources/import-mime-type-worker.py": [
     [
      {}
@@ -305004,12 +305510,12 @@
      {}
     ]
    ],
-   "service-workers/service-worker/resources/interfaces-worker.sub.js": [
+   "service-workers/service-worker/resources/interfaces-idls.js": [
     [
      {}
     ]
    ],
-   "service-workers/service-worker/resources/interfaces.js": [
+   "service-workers/service-worker/resources/interfaces-worker.sub.js": [
     [
      {}
     ]
@@ -305715,11 +306221,6 @@
     ]
    ],
    "streams/readable-streams/general.js": [
-    [
-     {}
-    ]
-   ],
-   "streams/readable-streams/pipe-through.js": [
     [
      {}
     ]
@@ -306964,16 +307465,6 @@
      {}
     ]
    ],
-   "webdriver/state/__init__.py": [
-    [
-     {}
-    ]
-   ],
-   "webdriver/state/text/__init__.py": [
-    [
-     {}
-    ]
-   ],
    "webdriver/tests/__init__.py": [
     [
      {}
@@ -307015,6 +307506,16 @@
     ]
    ],
    "webdriver/tests/element_click/__init__.py": [
+    [
+     {}
+    ]
+   ],
+   "webdriver/tests/state/__init__.py": [
+    [
+     {}
+    ]
+   ],
+   "webdriver/tests/state/text/__init__.py": [
     [
      {}
     ]
@@ -315444,7 +315945,17 @@
      {}
     ]
    ],
+   "webrtc/RTCRtpParameters-helper.js": [
+    [
+     {}
+    ]
+   ],
    "webrtc/RTCStats-helper.js": [
+    [
+     {}
+    ]
+   ],
+   "webrtc/coverage/identity.txt": [
     [
      {}
     ]
@@ -315455,6 +315966,11 @@
     ]
    ],
    "webrtc/dictionary-helper.js": [
+    [
+     {}
+    ]
+   ],
+   "webrtc/identity-helper.js": [
     [
      {}
     ]
@@ -326044,6 +326560,12 @@
      {}
     ]
    ],
+   "XMLHttpRequest/access-control-and-redirects.htm": [
+    [
+     "/XMLHttpRequest/access-control-and-redirects.htm",
+     {}
+    ]
+   ],
    "XMLHttpRequest/access-control-basic-allow-access-control-origin-header.htm": [
     [
      "/XMLHttpRequest/access-control-basic-allow-access-control-origin-header.htm",
@@ -326053,6 +326575,30 @@
    "XMLHttpRequest/access-control-basic-allow-async.htm": [
     [
      "/XMLHttpRequest/access-control-basic-allow-async.htm",
+     {}
+    ]
+   ],
+   "XMLHttpRequest/access-control-basic-allow-preflight-cache-invalidation-by-header.htm": [
+    [
+     "/XMLHttpRequest/access-control-basic-allow-preflight-cache-invalidation-by-header.htm",
+     {}
+    ]
+   ],
+   "XMLHttpRequest/access-control-basic-allow-preflight-cache-invalidation-by-method.htm": [
+    [
+     "/XMLHttpRequest/access-control-basic-allow-preflight-cache-invalidation-by-method.htm",
+     {}
+    ]
+   ],
+   "XMLHttpRequest/access-control-basic-allow-star.htm": [
+    [
+     "/XMLHttpRequest/access-control-basic-allow-star.htm",
+     {}
+    ]
+   ],
+   "XMLHttpRequest/access-control-basic-allow.htm": [
+    [
+     "/XMLHttpRequest/access-control-basic-allow.htm",
      {}
     ]
    ],
@@ -327484,6 +328030,12 @@
      {}
     ]
    ],
+   "clear-site-data/storage.https.html": [
+    [
+     "/clear-site-data/storage.https.html",
+     {}
+    ]
+   ],
    "clipboard-apis/async-interfaces.https.html": [
     [
      "/clipboard-apis/async-interfaces.https.html",
@@ -328748,6 +329300,18 @@
      {}
     ]
    ],
+   "content-security-policy/inheritance/iframe.html": [
+    [
+     "/content-security-policy/inheritance/iframe.html",
+     {}
+    ]
+   ],
+   "content-security-policy/inheritance/window.html": [
+    [
+     "/content-security-policy/inheritance/window.html",
+     {}
+    ]
+   ],
    "content-security-policy/inside-worker/dedicated-inheritance.html": [
     [
      "/content-security-policy/inside-worker/dedicated-inheritance.html",
@@ -328835,6 +329399,12 @@
    "content-security-policy/meta/meta-modified.html": [
     [
      "/content-security-policy/meta/meta-modified.html",
+     {}
+    ]
+   ],
+   "content-security-policy/navigation/javascript-url-navigation-inherits-csp.html": [
+    [
+     "/content-security-policy/navigation/javascript-url-navigation-inherits-csp.html",
      {}
     ]
    ],
@@ -332572,6 +333142,24 @@
      {}
     ]
    ],
+   "css/css-transforms-2/animation/rotate-interpolation.html": [
+    [
+     "/css/css-transforms-2/animation/rotate-interpolation.html",
+     {}
+    ]
+   ],
+   "css/css-transforms-2/animation/scale-interpolation.html": [
+    [
+     "/css/css-transforms-2/animation/scale-interpolation.html",
+     {}
+    ]
+   ],
+   "css/css-transforms-2/animation/translate-interpolation.html": [
+    [
+     "/css/css-transforms-2/animation/translate-interpolation.html",
+     {}
+    ]
+   ],
    "css/css-transforms-2/parsing/rotate-parsing-invalid.html": [
     [
      "/css/css-transforms-2/parsing/rotate-parsing-invalid.html",
@@ -333436,6 +334024,18 @@
      {}
     ]
    ],
+   "css/css-writing-modes-3/wm-propagation-body-scroll-offset-vertical-lr.html": [
+    [
+     "/css/css-writing-modes-3/wm-propagation-body-scroll-offset-vertical-lr.html",
+     {}
+    ]
+   ],
+   "css/css-writing-modes-3/wm-propagation-body-scroll-offset-vertical-rl.html": [
+    [
+     "/css/css-writing-modes-3/wm-propagation-body-scroll-offset-vertical-rl.html",
+     {}
+    ]
+   ],
    "css/css-writing-modes-3/writing-mode-parsing-001.html": [
     [
      "/css/css-writing-modes-3/writing-mode-parsing-001.html",
@@ -333790,6 +334390,12 @@
      {}
     ]
    ],
+   "css/geometry-1/DOMRectList.html": [
+    [
+     "/css/geometry-1/DOMRectList.html",
+     {}
+    ]
+   ],
    "css/geometry-1/WebKitCSSMatrix.html": [
     [
      "/css/geometry-1/WebKitCSSMatrix.html",
@@ -333925,6 +334531,12 @@
    "cssom-view/CaretPosition-001.html": [
     [
      "/cssom-view/CaretPosition-001.html",
+     {}
+    ]
+   ],
+   "cssom-view/DOMRectList.html": [
+    [
+     "/cssom-view/DOMRectList.html",
      {}
     ]
    ],
@@ -336838,6 +337450,12 @@
      {}
     ]
    ],
+   "editing/run/insert-list-items-in-table-cell.html": [
+    [
+     "/editing/run/insert-list-items-in-table-cell.html",
+     {}
+    ]
+   ],
    "editing/run/inserthorizontalrule.html": [
     [
      "/editing/run/inserthorizontalrule.html",
@@ -338757,6 +339375,30 @@
    "ext-xhtml-pubid/the-xhtml-syntax/parsing-xhtml-documents/xhtml-pubid-1.html": [
     [
      "/ext-xhtml-pubid/the-xhtml-syntax/parsing-xhtml-documents/xhtml-pubid-1.html",
+     {}
+    ]
+   ],
+   "fetch/api/abort/cache.https.html": [
+    [
+     "/fetch/api/abort/cache.https.html",
+     {}
+    ]
+   ],
+   "fetch/api/abort/general-serviceworker.https.html": [
+    [
+     "/fetch/api/abort/general-serviceworker.https.html",
+     {}
+    ]
+   ],
+   "fetch/api/abort/general.html": [
+    [
+     "/fetch/api/abort/general.html",
+     {}
+    ]
+   ],
+   "fetch/api/abort/serviceworker-intercepted.https.html": [
+    [
+     "/fetch/api/abort/serviceworker-intercepted.https.html",
      {}
     ]
    ],
@@ -345696,6 +346338,12 @@
      {}
     ]
    ],
+   "html/semantics/embedded-content/the-img-element/delay-load-event-detached.html": [
+    [
+     "/html/semantics/embedded-content/the-img-element/delay-load-event-detached.html",
+     {}
+    ]
+   ],
    "html/semantics/embedded-content/the-img-element/delay-load-event.html": [
     [
      "/html/semantics/embedded-content/the-img-element/delay-load-event.html",
@@ -347080,6 +347728,30 @@
      {}
     ]
    ],
+   "html/semantics/scripting-1/the-script-element/module/instantiation-error-4.html": [
+    [
+     "/html/semantics/scripting-1/the-script-element/module/instantiation-error-4.html",
+     {}
+    ]
+   ],
+   "html/semantics/scripting-1/the-script-element/module/instantiation-error-5.html": [
+    [
+     "/html/semantics/scripting-1/the-script-element/module/instantiation-error-5.html",
+     {}
+    ]
+   ],
+   "html/semantics/scripting-1/the-script-element/module/instantiation-error-6.html": [
+    [
+     "/html/semantics/scripting-1/the-script-element/module/instantiation-error-6.html",
+     {}
+    ]
+   ],
+   "html/semantics/scripting-1/the-script-element/module/instantiation-error-7.html": [
+    [
+     "/html/semantics/scripting-1/the-script-element/module/instantiation-error-7.html",
+     {}
+    ]
+   ],
    "html/semantics/scripting-1/the-script-element/module/late-namespace-request.html": [
     [
      "/html/semantics/scripting-1/the-script-element/module/late-namespace-request.html",
@@ -347500,9 +348172,27 @@
      {}
     ]
    ],
+   "html/semantics/selectors/pseudo-classes/placeholder-shown-type-change.html": [
+    [
+     "/html/semantics/selectors/pseudo-classes/placeholder-shown-type-change.html",
+     {}
+    ]
+   ],
+   "html/semantics/selectors/pseudo-classes/readwrite-readonly-type-change.html": [
+    [
+     "/html/semantics/selectors/pseudo-classes/readwrite-readonly-type-change.html",
+     {}
+    ]
+   ],
    "html/semantics/selectors/pseudo-classes/readwrite-readonly.html": [
     [
      "/html/semantics/selectors/pseudo-classes/readwrite-readonly.html",
+     {}
+    ]
+   ],
+   "html/semantics/selectors/pseudo-classes/required-optional-hidden.html": [
+    [
+     "/html/semantics/selectors/pseudo-classes/required-optional-hidden.html",
      {}
     ]
    ],
@@ -349901,6 +350591,22 @@
    "http/content_length.html": [
     [
      "/http/content_length.html",
+     {}
+    ]
+   ],
+   "http/refresh/navigate.window.js": [
+    [
+     "/http/refresh/navigate.window.html",
+     {}
+    ]
+   ],
+   "http/refresh/subresource.any.js": [
+    [
+     "/http/refresh/subresource.any.html",
+     {}
+    ],
+    [
+     "/http/refresh/subresource.any.worker.html",
      {}
     ]
    ],
@@ -362950,6 +363656,18 @@
      {}
     ]
    ],
+   "orientation-sensor/OrientationSensor.https.html": [
+    [
+     "/orientation-sensor/OrientationSensor.https.html",
+     {}
+    ]
+   ],
+   "orientation-sensor/OrientationSensor_insecure_context.html": [
+    [
+     "/orientation-sensor/OrientationSensor_insecure_context.html",
+     {}
+    ]
+   ],
    "orientation-sensor/idlharness.https.html": [
     [
      "/orientation-sensor/idlharness.https.html",
@@ -363138,6 +363856,12 @@
      {}
     ]
    ],
+   "payment-request/payment-request-ctor-currency-code-checks.https.html": [
+    [
+     "/payment-request/payment-request-ctor-currency-code-checks.https.html",
+     {}
+    ]
+   ],
    "payment-request/payment-request-id.https.html": [
     [
      "/payment-request/payment-request-id.https.html",
@@ -363153,6 +363877,12 @@
    "payment-request/payment-request-onshippingoptionchange-attribute.https.html": [
     [
      "/payment-request/payment-request-onshippingoptionchange-attribute.https.html",
+     {}
+    ]
+   ],
+   "payment-request/payment-request-shippingType-attribute.https.html": [
+    [
+     "/payment-request/payment-request-shippingType-attribute.https.html",
      {}
     ]
    ],
@@ -372940,6 +373670,12 @@
      {}
     ]
    ],
+   "service-workers/service-worker/immutable-prototype-serviceworker.https.html": [
+    [
+     "/service-workers/service-worker/immutable-prototype-serviceworker.https.html",
+     {}
+    ]
+   ],
    "service-workers/service-worker/import-scripts-resource-map.https.html": [
     [
      "/service-workers/service-worker/import-scripts-resource-map.https.html",
@@ -372970,9 +373706,15 @@
      {}
     ]
    ],
-   "service-workers/service-worker/interfaces.https.html": [
+   "service-workers/service-worker/interfaces-sw.https.html": [
     [
-     "/service-workers/service-worker/interfaces.https.html",
+     "/service-workers/service-worker/interfaces-sw.https.html",
+     {}
+    ]
+   ],
+   "service-workers/service-worker/interfaces-window.https.html": [
+    [
+     "/service-workers/service-worker/interfaces-window.https.html",
      {}
     ]
    ],
@@ -374505,30 +375247,6 @@
    "streams/readable-streams/general.sharedworker.html": [
     [
      "/streams/readable-streams/general.sharedworker.html",
-     {}
-    ]
-   ],
-   "streams/readable-streams/pipe-through.dedicatedworker.html": [
-    [
-     "/streams/readable-streams/pipe-through.dedicatedworker.html",
-     {}
-    ]
-   ],
-   "streams/readable-streams/pipe-through.html": [
-    [
-     "/streams/readable-streams/pipe-through.html",
-     {}
-    ]
-   ],
-   "streams/readable-streams/pipe-through.serviceworker.https.html": [
-    [
-     "/streams/readable-streams/pipe-through.serviceworker.https.html",
-     {}
-    ]
-   ],
-   "streams/readable-streams/pipe-through.sharedworker.html": [
-    [
-     "/streams/readable-streams/pipe-through.sharedworker.html",
      {}
     ]
    ],
@@ -376106,9 +376824,9 @@
      {}
     ]
    ],
-   "webdriver/interface.html": [
+   "webdriver/tests/interface.html": [
     [
-     "/webdriver/interface.html",
+     "/webdriver/tests/interface.html",
      {}
     ]
    ],
@@ -380936,6 +381654,12 @@
      {}
     ]
    ],
+   "webrtc/RTCPeerConnection-getIdentityAssertion.html": [
+    [
+     "/webrtc/RTCPeerConnection-getIdentityAssertion.html",
+     {}
+    ]
+   ],
    "webrtc/RTCPeerConnection-getStats.html": [
     [
      "/webrtc/RTCPeerConnection-getStats.html",
@@ -380981,6 +381705,12 @@
    "webrtc/RTCPeerConnection-ontrack.html": [
     [
      "/webrtc/RTCPeerConnection-ontrack.html",
+     {}
+    ]
+   ],
+   "webrtc/RTCPeerConnection-peerIdentity.html": [
+    [
+     "/webrtc/RTCPeerConnection-peerIdentity.html",
      {}
     ]
    ],
@@ -381062,6 +381792,42 @@
      {}
     ]
    ],
+   "webrtc/RTCRtpParameters-codecs.html": [
+    [
+     "/webrtc/RTCRtpParameters-codecs.html",
+     {}
+    ]
+   ],
+   "webrtc/RTCRtpParameters-degradationPreference.html": [
+    [
+     "/webrtc/RTCRtpParameters-degradationPreference.html",
+     {}
+    ]
+   ],
+   "webrtc/RTCRtpParameters-encodings.html": [
+    [
+     "/webrtc/RTCRtpParameters-encodings.html",
+     {}
+    ]
+   ],
+   "webrtc/RTCRtpParameters-headerExtensions.html": [
+    [
+     "/webrtc/RTCRtpParameters-headerExtensions.html",
+     {}
+    ]
+   ],
+   "webrtc/RTCRtpParameters-rtcp.html": [
+    [
+     "/webrtc/RTCRtpParameters-rtcp.html",
+     {}
+    ]
+   ],
+   "webrtc/RTCRtpParameters-transactionId.html": [
+    [
+     "/webrtc/RTCRtpParameters-transactionId.html",
+     {}
+    ]
+   ],
    "webrtc/RTCRtpReceiver-getCapabilities.html": [
     [
      "/webrtc/RTCRtpReceiver-getCapabilities.html",
@@ -381071,6 +381837,12 @@
    "webrtc/RTCRtpReceiver-getContributingSources.html": [
     [
      "/webrtc/RTCRtpReceiver-getContributingSources.html",
+     {}
+    ]
+   ],
+   "webrtc/RTCRtpReceiver-getParameters.html": [
+    [
+     "/webrtc/RTCRtpReceiver-getParameters.html",
      {}
     ]
    ],
@@ -381101,6 +381873,12 @@
    "webrtc/RTCRtpSender-replaceTrack.html": [
     [
      "/webrtc/RTCRtpSender-replaceTrack.html",
+     {}
+    ]
+   ],
+   "webrtc/RTCRtpSender-setParameters.html": [
+    [
+     "/webrtc/RTCRtpSender-setParameters.html",
      {}
     ]
    ],
@@ -381143,6 +381921,12 @@
    "webrtc/getstats.html": [
     [
      "/webrtc/getstats.html",
+     {}
+    ]
+   ],
+   "webrtc/historical.html": [
+    [
+     "/webrtc/historical.html",
      {}
     ]
    ],
@@ -404038,12 +404822,6 @@
      {}
     ]
    ],
-   "css/css-position-3/sticky-input-box-position.html": [
-    [
-     "/css/css-position-3/sticky-input-box-position.html",
-     {}
-    ]
-   ],
    "css/css-regions-1/elements/video-001.html": [
     [
      "/css/css-regions-1/elements/video-001.html",
@@ -405036,24 +405814,6 @@
      {}
     ]
    ],
-   "webdriver/get_title.py": [
-    [
-     "/webdriver/get_title.py",
-     {}
-    ]
-   ],
-   "webdriver/state/text/get_text.py": [
-    [
-     "/webdriver/state/text/get_text.py",
-     {}
-    ]
-   ],
-   "webdriver/status.py": [
-    [
-     "/webdriver/status.py",
-     {}
-    ]
-   ],
    "webdriver/tests/actions/key.py": [
     [
      "/webdriver/tests/actions/key.py",
@@ -405080,9 +405840,21 @@
      }
     ]
    ],
-   "webdriver/tests/cookies.py": [
+   "webdriver/tests/contexts/maximize_window.py": [
     [
-     "/webdriver/tests/cookies.py",
+     "/webdriver/tests/contexts/maximize_window.py",
+     {}
+    ]
+   ],
+   "webdriver/tests/contexts/resizing_and_positioning.py": [
+    [
+     "/webdriver/tests/contexts/resizing_and_positioning.py",
+     {}
+    ]
+   ],
+   "webdriver/tests/cookies/cookies.py": [
+    [
+     "/webdriver/tests/cookies/cookies.py",
      {}
     ]
    ],
@@ -405098,21 +405870,33 @@
      {}
     ]
    ],
-   "webdriver/tests/maximize_window.py": [
+   "webdriver/tests/navigation/current_url.py": [
     [
-     "/webdriver/tests/maximize_window.py",
+     "/webdriver/tests/navigation/current_url.py",
      {}
     ]
    ],
-   "webdriver/tests/navigation.py": [
+   "webdriver/tests/navigation/get_title.py": [
     [
-     "/webdriver/tests/navigation.py",
+     "/webdriver/tests/navigation/get_title.py",
      {}
     ]
    ],
    "webdriver/tests/set_window_rect.py": [
     [
      "/webdriver/tests/set_window_rect.py",
+     {}
+    ]
+   ],
+   "webdriver/tests/state/text/get_text.py": [
+    [
+     "/webdriver/tests/state/text/get_text.py",
+     {}
+    ]
+   ],
+   "webdriver/tests/status.py": [
+    [
+     "/webdriver/tests/status.py",
      {}
     ]
    ]
@@ -405132,7 +405916,7 @@
    "support"
   ],
   "./.travis.yml": [
-   "cbb810d5a5a5cc34871de3ccb0faae448c8f2d99",
+   "250f9bc8512445215c63504d28305b723c4b3385",
    "support"
   ],
   "./CONTRIBUTING.md": [
@@ -405148,31 +405932,19 @@
    "support"
   ],
   "./README.md": [
-   "aed51ad470a533b4bd11f6dc51c70c5cbcc825fd",
+   "d218aa2f6f1fcf5a6cd74dde0373dca431542353",
    "support"
   ],
   "./check_stability.ini": [
-   "4ee10945191db8ce3e1d8bfae86bc3f0ad40868f",
+   "f8af4287f3b0f6925a2a6c5c75b3788e24de1680",
    "support"
   ],
   "./config.default.json": [
    "26f2c0e4aced7e1787adacb36e11c3cbf44bbd48",
    "support"
   ],
-  "./lint": [
-   "ab5e8d20914f329be7e14690a21af641dd33f752",
-   "support"
-  ],
   "./lint.whitelist": [
-   "26bc4191618aa8880f5d0cd84510d09889e0cbab",
-   "support"
-  ],
-  "./manifest": [
-   "d949c67f96ff8bda8fc80d487aa5c1109ec77005",
-   "support"
-  ],
-  "./serve": [
-   "aa28dcfdd87f967544e051978bbccf9f3ce9c097",
+   "03e30970dd6e2a62a999b8aa1592a88c4cfc84be",
    "support"
   ],
   "./serve.py": [
@@ -405191,8 +405963,16 @@
    "4312550682b01b597b993e75d0c521e9a26b09d9",
    "support"
   ],
-  "./wptrun": [
-   "43c9d3fce7085be3c51a34cced8a69706c125219",
+  ".well-known/README.md": [
+   "04a3fdbfc71c56c334f20d931dc7b427af2cce30",
+   "support"
+  ],
+  ".well-known/idp-proxy/README.md": [
+   "ff5a09cfac1bf14fee4c6c057bac351e3229706a",
+   "support"
+  ],
+  ".well-known/idp-proxy/mock-idp.js": [
+   "c6687ea38b936e06efda7e48c443250c289f3c62",
    "support"
   ],
   "2dcontext/2x2.png": [
@@ -412175,12 +412955,32 @@
    "48f2e103991c8c308054fd873be8b561b412b9c7",
    "testharness"
   ],
+  "XMLHttpRequest/access-control-and-redirects.htm": [
+   "ff051032814b1242f527970edc58675e3e14fb98",
+   "testharness"
+  ],
   "XMLHttpRequest/access-control-basic-allow-access-control-origin-header.htm": [
    "88aa693115ee05b05adea5273bdfab501b167a60",
    "testharness"
   ],
   "XMLHttpRequest/access-control-basic-allow-async.htm": [
    "eb115b994e3d5de90ccf54a904266c347959f35b",
+   "testharness"
+  ],
+  "XMLHttpRequest/access-control-basic-allow-preflight-cache-invalidation-by-header.htm": [
+   "567806f8997dc26cc5a9334aaa7dfe6c222404a5",
+   "testharness"
+  ],
+  "XMLHttpRequest/access-control-basic-allow-preflight-cache-invalidation-by-method.htm": [
+   "782aca237c5d30a3a6ba2ee9be4824e01446e411",
+   "testharness"
+  ],
+  "XMLHttpRequest/access-control-basic-allow-star.htm": [
+   "694f8b8d67002e7b27d98ea2eb32f27fee311cad",
+   "testharness"
+  ],
+  "XMLHttpRequest/access-control-basic-allow.htm": [
+   "8c2f2df46c8086f657806f763e68d775e1294bd0",
    "testharness"
   ],
   "XMLHttpRequest/allow-lists-starting-with-comma.htm": [
@@ -412543,6 +413343,10 @@
    "b7351f59af91646549075b6b732eeb6c750e3faf",
    "support"
   ],
+  "XMLHttpRequest/resources/access-control-basic-preflight-cache-invalidation.py": [
+   "5b043f99d8f9d3f1c253324447df2d0586bf735a",
+   "support"
+  ],
   "XMLHttpRequest/resources/access-control-origin-header.py": [
    "529883eed380c4505c1ddbc87ae5885254756626",
    "support"
@@ -412695,12 +413499,20 @@
    "cc9f324cf5b044646edfc6aa9e98cdc2a40e41b9",
    "support"
   ],
+  "XMLHttpRequest/resources/redirect-cors.py": [
+   "7c3f13dda9213bb3c283f144fd9c0e26ec45a0df",
+   "support"
+  ],
   "XMLHttpRequest/resources/redirect.py": [
    "988961f44badedfcea4e1660339ea921178b7a42",
    "support"
   ],
   "XMLHttpRequest/resources/requri.py": [
    "7e84cbcb29783dd435c9be6ad960731d5d92706c",
+   "support"
+  ],
+  "XMLHttpRequest/resources/reset-token.py": [
+   "ba56e4c405f81ea5ca396417ae7cd48f2029f7cb",
    "support"
   ],
   "XMLHttpRequest/resources/send-after-setting-document-domain-window-1.htm": [
@@ -415476,7 +416288,7 @@
    "testharness"
   ],
   "background-fetch/interfaces.idl": [
-   "cb1f28998d888157cfde900072ab8220f9709837",
+   "fce19c6d658a1bae8c79ab659da9a9201a7b02bb",
    "support"
   ],
   "background-fetch/interfaces.worker.js": [
@@ -415536,7 +416348,7 @@
    "support"
   ],
   "beacon/headers/header-content-type.html": [
-   "5753ef82d17941aaf0c929da8952f88aa4186f02",
+   "86ea95acb53498323dde13266834bb4bd2f3ad35",
    "testharness"
   ],
   "beacon/headers/header-referrer-no-referrer-when-downgrade.https.html": [
@@ -415603,6 +416415,10 @@
    "d60a41f939a4e69e162ba760f86f63bfaeef0360",
    "testharness"
   ],
+  "clear-site-data/storage.https.html": [
+   "2b14613ad14aa9925b7882a972efd44c2ccc29e7",
+   "testharness"
+  ],
   "clear-site-data/support/echo-clear-site-data.py": [
    "6d6822db671d4591d9c9d8aecfc9d6d2dcf2f308",
    "support"
@@ -415615,8 +416431,12 @@
    "352a8a947bfa42fd59a93181f8aedb64ee6e37ae",
    "support"
   ],
+  "clear-site-data/support/service_worker.js": [
+   "eb87eb25d4b84ae78c57a7bd3cd3d43b4df99881",
+   "support"
+  ],
   "clear-site-data/support/test_utils.sub.js": [
-   "d2160b80cf5ff065516bd3f73410d41034a2ffcb",
+   "10f5f9d409ef513edb129e0e8522aa5f74d51ce8",
    "support"
   ],
   "clipboard-apis/async-interfaces.https.html": [
@@ -435263,6 +436083,14 @@
    "4114664a54645718ccbb5292f5103dc1942724aa",
    "testharness"
   ],
+  "content-security-policy/inheritance/iframe.html": [
+   "3121f2277196e721af7d8cd522be148c875c79bd",
+   "testharness"
+  ],
+  "content-security-policy/inheritance/window.html": [
+   "5a59b9b239186ad49aa1928f0beb9cf4234b4a6e",
+   "testharness"
+  ],
   "content-security-policy/inside-worker/dedicated-inheritance.html": [
    "225fa2ffe085ac9b419d7ed5287cfad28f3945bf",
    "testharness"
@@ -435366,6 +436194,18 @@
   "content-security-policy/meta/meta-modified.html": [
    "2553698b40d91f95f33bb14e7bd906d665b0381a",
    "testharness"
+  ],
+  "content-security-policy/navigation/javascript-url-navigation-inherits-csp.html": [
+   "bb01b98b633fe5ffb79b1b4e0943a77b85a11057",
+   "testharness"
+  ],
+  "content-security-policy/navigation/support/test_csp_self_window.sub.html": [
+   "df2273c83ff0d663fdcd46d91a0eb0e8a743b49b",
+   "support"
+  ],
+  "content-security-policy/navigation/support/test_csp_self_window.sub.html.sub.headers": [
+   "44b5dae4b9d0c5570e79d4fed8a7e8a709470c95",
+   "support"
   ],
   "content-security-policy/navigation/to-javascript-url-frame-src.html": [
    "3070ea56bcb7dc454d7bc252377f0dc5bcb03c7c",
@@ -436324,11 +437164,11 @@
    "support"
   ],
   "css-fonts/matching/fixed-stretch-style-over-weight.html": [
-   "9416d454fb13f9cdf3f8335ef2b93875b630fd66",
+   "3badf758ea56c9fb5113abca48be629f293e6abf",
    "reftest"
   ],
   "css-fonts/matching/font-matching.css": [
-   "aa898540134a6971823aba54b36027a436c99fd9",
+   "a24323853e4e73ee13b9a969090b0f721024114b",
    "support"
   ],
   "css-fonts/matching/resources/variabletest_matching.ttf": [
@@ -436340,7 +437180,7 @@
    "support"
   ],
   "css-fonts/matching/stretch-distance-over-weight-distance.html": [
-   "334199682aa1641d9904d5fb38be61f96c590a8f",
+   "2d666b0543d30fc1cf85fc7a9bda1946ed83507d",
    "reftest"
   ],
   "css-fonts/matching/style-ranges-over-weight-direction-ref.html": [
@@ -436348,7 +437188,7 @@
    "support"
   ],
   "css-fonts/matching/style-ranges-over-weight-direction.html": [
-   "7c9fdc01ea1591a5926942f5c577ff8fbd36b260",
+   "9959089a65b466230e6217944c68342e5269b49a",
    "reftest"
   ],
   "css-fonts/variations/OWNERS": [
@@ -436356,7 +437196,7 @@
    "support"
   ],
   "css-fonts/variations/font-parse-numeric-stretch-style-weight.html": [
-   "93c5b724dd4cc44683a55316b568fa73f11affef",
+   "421e402060f1418562819bb6efae85a7a1cc8958",
    "testharness"
   ],
   "css-fonts/variations/resources/variabletest_box.ttf": [
@@ -511719,6 +512559,10 @@
    "85a397623ccb6b2ced1450af19f0eaf3a2f6df22",
    "reftest"
   ],
+  "css/css-grid-1/implicit-grids/grid-support-grid-auto-columns-rows-002.html": [
+   "909c91b995daafc31a6fa9f6989dc78c892840e3",
+   "reftest"
+  ],
   "css/css-grid-1/layout-algorithm/grid-layout-free-space-unit.html": [
    "5873efcda9c17e48a8437a62bf6871cbf96bdc46",
    "reftest"
@@ -511793,6 +512637,10 @@
   ],
   "css/css-grid-1/reference/grid-support-grid-auto-columns-rows-001-ref.html": [
    "ff487f266aa067949899506059e19d4b8fbf429c",
+   "support"
+  ],
+  "css/css-grid-1/reference/grid-support-grid-auto-columns-rows-002-ref.html": [
+   "15153e77178d8cd869839e9a449e9beb130af023",
    "support"
   ],
   "css/css-grid-1/reference/grid-text-green-margin-no-collapse-ref.html": [
@@ -512888,7 +513736,7 @@
    "reftest"
   ],
   "css/css-multicol-1/OWNERS": [
-   "b57cbdb893bb5494e68700974ff711b6078f962e",
+   "721c176d7b1e3d610405ea043c93288f7c09ebd0",
    "support"
   ],
   "css/css-multicol-1/multicol-basic-001.html": [
@@ -512923,20 +513771,20 @@
    "848a55c4030658976dbd2d974e6f84af5b04c983",
    "reftest"
   ],
-  "css/css-multicol-1/multicol-block-clip-001-ref.xht": [
-   "52df45645962d7755cc5b3bc8b6a23390aa5e9a2",
+  "css/css-multicol-1/multicol-block-no-clip-001-ref.xht": [
+   "6afb96f8754a72747da16aacdab0570da8767884",
    "support"
   ],
-  "css/css-multicol-1/multicol-block-clip-001.xht": [
-   "0bfb98cd583828b29fc633a5a81414b4487e9498",
+  "css/css-multicol-1/multicol-block-no-clip-001.xht": [
+   "68de9967f55c35fec8dc5320faa7eba3bb1ad98a",
    "reftest"
   ],
-  "css/css-multicol-1/multicol-block-clip-002-ref.xht": [
-   "62c7651a40669c2dab4e65287c40b283c6fb85a4",
+  "css/css-multicol-1/multicol-block-no-clip-002-ref.xht": [
+   "7adc06282f790b8f92222983b9deb83e12f9a7f8",
    "support"
   ],
-  "css/css-multicol-1/multicol-block-clip-002.xht": [
-   "8d79a3ed0586ff53c953b815ab8bc2fa744d8be6",
+  "css/css-multicol-1/multicol-block-no-clip-002.xht": [
+   "40425dbeaafff125094148caf361809b63b558c5",
    "reftest"
   ],
   "css/css-multicol-1/multicol-br-inside-avoidcolumn-001.xht": [
@@ -512968,7 +513816,7 @@
    "support"
   ],
   "css/css-multicol-1/multicol-clip-001.xht": [
-   "eada3dec72ce77b3f574682a9f10001f5cd177b4",
+   "c73c8d4449e585178c120285c894f705fe59860d",
    "reftest"
   ],
   "css/css-multicol-1/multicol-clip-002-ref.xht": [
@@ -513072,11 +513920,11 @@
    "reftest"
   ],
   "css/css-multicol-1/multicol-count-computed-003-ref.xht": [
-   "6609329dd3993b57f79b9fe037f9f6c9346e3db7",
+   "80e54fbeedd11f39d9041d45d266cf87a69d28b1",
    "support"
   ],
   "css/css-multicol-1/multicol-count-computed-003.xht": [
-   "6e7d8e1fa3bf54c055158fb48ad43c9269b8d010",
+   "ce7639f1d4f7f992f529aa7016e6a7f0ab256464",
    "reftest"
   ],
   "css/css-multicol-1/multicol-count-computed-004-ref.xht": [
@@ -513088,7 +513936,7 @@
    "reftest"
   ],
   "css/css-multicol-1/multicol-count-computed-005.xht": [
-   "f3395d21c0fcab726231a414bbb4114457d271b1",
+   "fdc0811616680d44203af48c16fcbd91f5e2d9ea",
    "reftest"
   ],
   "css/css-multicol-1/multicol-count-computed-2-ref.xht": [
@@ -513252,7 +514100,7 @@
    "support"
   ],
   "css/css-multicol-1/multicol-gap-large-001.xht": [
-   "10fbfdc7a7e6a111e16af1361d81f73a9d69e76b",
+   "289b2d6a252b42203190818bf2998c869cba8f79",
    "reftest"
   ],
   "css/css-multicol-1/multicol-gap-large-002-ref.xht": [
@@ -513860,7 +514708,7 @@
    "support"
   ],
   "css/css-multicol-1/multicol-width-small-001.xht": [
-   "e9d93c9734aae96cfd5676c4ac52c2f2e0a6e63b",
+   "0962e4c7c6f3698ccbf6c82fa0664b9817ffe208",
    "reftest"
   ],
   "css/css-multicol-1/multicol-zero-height-001-ref.xht": [
@@ -514471,6 +515319,14 @@
    "5151bca08dff652ea728cb8bccbb6b7c6d364dd8",
    "reftest"
   ],
+  "css/css-position-3/position-sticky-margins-ref.html": [
+   "0cdb788c913f47a121114ac5b8e6a140bb08c1ff",
+   "support"
+  ],
+  "css/css-position-3/position-sticky-margins.html": [
+   "72fb6ae7d97bf2448ebd68ccf110edd6bae2c92f",
+   "reftest"
+  ],
   "css/css-position-3/position-sticky-nested-bottom-ref.html": [
    "59a8e46358a8a5bf8638a2d1982c63becef5bc77",
    "support"
@@ -514541,6 +515397,14 @@
   ],
   "css/css-position-3/position-sticky-right.html": [
    "f79c0e3e99085e483652950b141fe15c3c4d01d8",
+   "reftest"
+  ],
+  "css/css-position-3/position-sticky-stacking-context-ref.html": [
+   "dd6e5d4734c924c1ad08d14db986fb89d7cb03f6",
+   "support"
+  ],
+  "css/css-position-3/position-sticky-stacking-context.html": [
+   "ac1e643ac9f03d0fe415c3f52a4db7c407dd3537",
    "reftest"
   ],
   "css/css-position-3/position-sticky-table-tfoot-bottom-ref.html": [
@@ -514615,9 +515479,13 @@
    "30c0c00c6313a747b51c8b6d4f1301056af56560",
    "reftest"
   ],
-  "css/css-position-3/sticky-input-box-position.html": [
-   "9db7590153e30d3f8ad34e76384ef19678e5bbdb",
-   "visual"
+  "css/css-position-3/position-sticky-writing-modes-ref.html": [
+   "407a1831479ccca61f6f7b268abcbf97f667f0bf",
+   "support"
+  ],
+  "css/css-position-3/position-sticky-writing-modes.html": [
+   "b6d16a38b73d4c107e587194818a542fee9d0716",
+   "reftest"
   ],
   "css/css-pseudo-4/OWNERS": [
    "e196548942a4d77448f734235b3456e2a830a5a7",
@@ -529395,6 +530263,22 @@
    "7a9cc02dc9cddb5888ffe57ff57693689a510594",
    "reftest"
   ],
+  "css/css-transforms-2/animation/resources/interpolation-testcommon.js": [
+   "e53ebd086f11169bf516f4d2e68449290943ba98",
+   "support"
+  ],
+  "css/css-transforms-2/animation/rotate-interpolation.html": [
+   "f5b8b30c9bc0789d59b3451789c24009b93dd21f",
+   "testharness"
+  ],
+  "css/css-transforms-2/animation/scale-interpolation.html": [
+   "51271e16c98a7a4e6405c28d149e77eb439e670c",
+   "testharness"
+  ],
+  "css/css-transforms-2/animation/translate-interpolation.html": [
+   "9a28f675c790c3dec66f655418051a5a7ba52ec7",
+   "testharness"
+  ],
   "css/css-transforms-2/backface-visibility-hidden-001.html": [
    "d12cfa3b31b7f98d0ff5693bfde49247d34cb156",
    "reftest"
@@ -531711,6 +532595,34 @@
    "ea7ec45c0b7b59812e6592c6211986d5ea3127af",
    "support"
   ],
+  "css/css-ui-3/reference/text-overflow-006-ref.html": [
+   "e6c2501941e2c8275d2d2a5322c217533f370d63",
+   "support"
+  ],
+  "css/css-ui-3/reference/text-overflow-008-ref.html": [
+   "1aeb23c5928c075cffbb7fc81a4b6e328f60fc06",
+   "support"
+  ],
+  "css/css-ui-3/reference/text-overflow-012-ref.html": [
+   "cd83e5bc38f51672eff31efab017431065d17b9e",
+   "support"
+  ],
+  "css/css-ui-3/reference/text-overflow-013-ref.html": [
+   "414a9396a5972ec32b7d4b0e891c4b883b8bfb33",
+   "support"
+  ],
+  "css/css-ui-3/reference/text-overflow-016-ref.html": [
+   "cd35899144c43cb2a76d2986a28cd009140d7cca",
+   "support"
+  ],
+  "css/css-ui-3/reference/text-overflow-021-ref.html": [
+   "317e02ebc1fb90e7d91bed1fd982d2bf81a10cfc",
+   "support"
+  ],
+  "css/css-ui-3/reference/text-overflow-022-ref.html": [
+   "a223e8c0151a7ffc350466dd3b13f766f67425e8",
+   "support"
+  ],
   "css/css-ui-3/resize-001.html": [
    "cee9af6bf866dc360a2f6e8a8a8b29376205dfde",
    "manual"
@@ -531798,6 +532710,10 @@
   "css/css-ui-3/select-cursor-001-manual.html": [
    "192de157a390bef30b481257c3979c117c08e6fa",
    "manual"
+  ],
+  "css/css-ui-3/support/1x1-red.png": [
+   "b8da86921d04ba42f42b0a60b03c5c2172f58c2b",
+   "support"
   ],
   "css/css-ui-3/support/PTS/PngSuite.LICENSE": [
    "6535877ae26ff794820c6bde77fb7d59a322e2ff",
@@ -532745,6 +533661,74 @@
   ],
   "css/css-ui-3/text-overflow-005.html": [
    "19d88ba58ec539abc1e32a3e07526a7abea355f4",
+   "reftest"
+  ],
+  "css/css-ui-3/text-overflow-006.html": [
+   "f52b6fb409dac90a71fa71c201d0b8c08d805fbd",
+   "reftest"
+  ],
+  "css/css-ui-3/text-overflow-007.html": [
+   "c4efe1edf35eaf83285d87829304ff371e33c76e",
+   "reftest"
+  ],
+  "css/css-ui-3/text-overflow-008.html": [
+   "6dae594a6197701649c6fafcbc2f266131fcd041",
+   "reftest"
+  ],
+  "css/css-ui-3/text-overflow-009.html": [
+   "e5de25b0ba1656c38a7c732baffc4f3306683f23",
+   "reftest"
+  ],
+  "css/css-ui-3/text-overflow-010.html": [
+   "6f55e6742384c08368649656cda8f46aee5fe619",
+   "reftest"
+  ],
+  "css/css-ui-3/text-overflow-011.html": [
+   "5ce16822f7171d50bc2e2659f9231cd33f5593ca",
+   "reftest"
+  ],
+  "css/css-ui-3/text-overflow-012.html": [
+   "2c83443f2808e4b20b25dcdc4f8bb254e00b40e8",
+   "reftest"
+  ],
+  "css/css-ui-3/text-overflow-013.html": [
+   "625eeabf9fad164337a1e40cbd038d3a6b471786",
+   "reftest"
+  ],
+  "css/css-ui-3/text-overflow-014.html": [
+   "d3b43ba202011615e0fc2ccd80e742e7b7a22b84",
+   "reftest"
+  ],
+  "css/css-ui-3/text-overflow-015.html": [
+   "ed90af2ad47fd37b3c40ae2c9ac2ae5c9343abf1",
+   "reftest"
+  ],
+  "css/css-ui-3/text-overflow-016.html": [
+   "a1e53d9b311db7d49fcbffeb9a4632ec79bd5721",
+   "reftest"
+  ],
+  "css/css-ui-3/text-overflow-017.html": [
+   "03ae27b87d81b474cbea774f2f39ff32e654575c",
+   "manual"
+  ],
+  "css/css-ui-3/text-overflow-018.html": [
+   "f46736c20bfc3cf7bd169d7bdad2c90f2e206556",
+   "manual"
+  ],
+  "css/css-ui-3/text-overflow-019.html": [
+   "42c979c66b0bc6a253416c6dfc665ab88fc110ce",
+   "manual"
+  ],
+  "css/css-ui-3/text-overflow-020.html": [
+   "99c73b2e261a5526d7883572eb2ce61da0b58688",
+   "reftest"
+  ],
+  "css/css-ui-3/text-overflow-021.html": [
+   "afbaf2e7d3acfa93b295b656a0ffbb2a4f74011f",
+   "reftest"
+  ],
+  "css/css-ui-3/text-overflow-022.html": [
+   "095f78700529b34397887722b57b56dd7dd97861",
    "reftest"
   ],
   "css/css-ui-3/text-overflow-ref.html": [
@@ -539655,6 +540639,14 @@
    "a212bca7bfbf52fb0358d0ea6567fa8e3df643a9",
    "testharness"
   ],
+  "css/css-writing-modes-3/wm-propagation-body-scroll-offset-vertical-lr.html": [
+   "a4284176396d19a960760502597a34f7852aa4b9",
+   "testharness"
+  ],
+  "css/css-writing-modes-3/wm-propagation-body-scroll-offset-vertical-rl.html": [
+   "eba0c1019f7a6294520aadd26f67d5b9ff993f4f",
+   "testharness"
+  ],
   "css/css-writing-modes-3/writing-mode-horizontal-001l.html": [
    "b8266a3ac8d55bcf9ee7ddddc31cdedb07717da1",
    "reftest"
@@ -542479,6 +543471,10 @@
    "f24895dc1d994388c45fb6fa39132a7e1c03d18b",
    "testharness"
   ],
+  "css/geometry-1/DOMRectList.html": [
+   "382b6c7ea9bc4c75d1b007b59ccdcb9c642f51ce",
+   "testharness"
+  ],
   "css/geometry-1/OWNERS": [
    "4b2b22591c272446136118ce3d174d1b66200743",
    "support"
@@ -542496,7 +543492,7 @@
    "testharness"
   ],
   "css/geometry-1/interfaces.html": [
-   "5381de7d65645da14f56f906363b00ffda90e524",
+   "c3ec6da200303fb99e86255eaf1da1e261374d39",
    "testharness"
   ],
   "css/geometry-1/interfaces.worker.js": [
@@ -542504,7 +543500,7 @@
    "testharness"
   ],
   "css/geometry-1/structured-serialization.html": [
-   "6f38a37d56ffb9d2ddc17f7c4ed0613b7a5c8136",
+   "1cc9f91deb2cf68704f0f5cda77a3288f45d5c5a",
    "testharness"
   ],
   "css/geometry-1/support/dommatrix-test-util.js": [
@@ -542512,7 +543508,7 @@
    "support"
   ],
   "css/geometry-1/support/interfaces.js": [
-   "083416b9f77bf1d06802ca30b6231c2897f4348d",
+   "13d88ccf8c2f03db7e1db7f6fc704ba46a06e0e1",
    "support"
   ],
   "css/mediaqueries-3/OWNERS": [
@@ -572399,6 +573395,10 @@
    "182826b894852721a2efa7eaa0a3437904f13dbc",
    "testharness"
   ],
+  "cssom-view/DOMRectList.html": [
+   "020d13088ba7b4b58ecb80bef3656a5a415b03ea",
+   "testharness"
+  ],
   "cssom-view/HTMLBody-ScrollArea_quirksmode.html": [
    "6de6ee944522c61bc45335df91db210fd066b4f3",
    "testharness"
@@ -572496,7 +573496,7 @@
    "testharness"
   ],
   "cssom-view/historical.html": [
-   "1d88b7050e61c06aae97c42251401e1d6acb7f06",
+   "a7a39c209b62ff516b955bc16c28ea0f5b94d8ac",
    "testharness"
   ],
   "cssom-view/htmlelement-offset-width-001.html": [
@@ -573392,7 +574392,7 @@
    "support"
   ],
   "docs/.ruby-version": [
-   "6a53a60564f3c6b4956718496467be313e77067d",
+   "1398f232620ec3c548dc2756fd74cfb365773033",
    "support"
   ],
   "docs/CNAME": [
@@ -573468,7 +574468,7 @@
    "support"
   ],
   "docs/_running-tests/index.md": [
-   "8c996a7b797bec83c579f5fd643fdfca32a30cc6",
+   "db5774a0002bdc110d889ca1c925c1a0d6741ae8",
    "support"
   ],
   "docs/_writing-tests/ahem.md": [
@@ -573492,7 +574492,7 @@
    "support"
   ],
   "docs/_writing-tests/general-guidelines.md": [
-   "f527b13136eda8b5ee74fc0e8f26190c38b542f7",
+   "f579498b3ed235aacbf0e359a48a7e95b963f16f",
    "support"
   ],
   "docs/_writing-tests/idlharness.md": [
@@ -573504,7 +574504,7 @@
    "support"
   ],
   "docs/_writing-tests/lint-tool.md": [
-   "76bb45b6385e589efcfadd523dac8babd07b16d6",
+   "efbc0361cf1f9ae0ac46ea7b57f8a2e8de7e4f8d",
    "support"
   ],
   "docs/_writing-tests/manual.md": [
@@ -573520,7 +574520,7 @@
    "support"
   ],
   "docs/_writing-tests/server-features.md": [
-   "b99519a3280770fb339c31237f1d90fa523e3644",
+   "d89a6d340ebb3808293d5b480772a65e765945a7",
    "support"
   ],
   "docs/_writing-tests/submission-process.md": [
@@ -573528,7 +574528,7 @@
    "support"
   ],
   "docs/_writing-tests/testharness-api.md": [
-   "41fd0824ee16043f2b59ce51f00f42785e8ed0ee",
+   "a5070b56fd0b045a0863b16d7b62d8c53ac1a56e",
    "support"
   ],
   "docs/_writing-tests/testharness.md": [
@@ -574408,7 +575408,7 @@
    "testharness"
   ],
   "dom/nodes/Element-classlist.html": [
-   "c197df35960b77a7794eed10a1a927867a6658f4",
+   "10a0336430514dbbe8e837472c4476254ea8f8fc",
    "testharness"
   ],
   "dom/nodes/Element-closest.html": [
@@ -574596,7 +575596,7 @@
    "testharness"
   ],
   "dom/nodes/Node-cloneNode.html": [
-   "f35c88d16e9a3bfc47eb6965d13076f537a20c3c",
+   "f2f37f4ad272aef9f5ee46f8b44a668ff394d6c8",
    "testharness"
   ],
   "dom/nodes/Node-compareDocumentPosition.html": [
@@ -575072,7 +576072,7 @@
    "testharness"
   ],
   "dom/traversal/NodeIterator.html": [
-   "86f51fa036aeda8fa544509e32b3b7e41a831f6d",
+   "eb86c6666fc081eb37edaca8f53adb72993faf8e",
    "testharness"
   ],
   "dom/traversal/TreeWalker-acceptNode-filter.html": [
@@ -575112,7 +576112,7 @@
    "testharness"
   ],
   "dom/traversal/TreeWalker.html": [
-   "539f28f8c9c46049e3866ba847fbe47a13ebe7bd",
+   "75038e47051a5667e305b363e73034342aa0a073",
    "testharness"
   ],
   "dom/traversal/traversal-support.js": [
@@ -575515,6 +576515,10 @@
    "821cc4fefcfce96832c1a4547698801b554ae426",
    "support"
   ],
+  "editing/data/insert-list-items-in-table-cells.js": [
+   "f6e8969d30a53e42c6adace5bd9598862b92c611",
+   "support"
+  ],
   "editing/data/inserthorizontalrule.js": [
    "118414ee839b94b9a747e0dfd2068d728c171db7",
    "support"
@@ -575709,6 +576713,10 @@
   ],
   "editing/run/indent.html": [
    "1bed1283ad3b220b2949c0720cba60105c888ec2",
+   "testharness"
+  ],
+  "editing/run/insert-list-items-in-table-cell.html": [
+   "7bb730a43273a9220ef491511acbdd5c91fbc9b7",
    "testharness"
   ],
   "editing/run/inserthorizontalrule.html": [
@@ -577919,6 +578927,26 @@
    "cc3f679ff78bf2e3b39cf967102c257b84fd7680",
    "support"
   ],
+  "fetch/api/abort/cache.https.html": [
+   "9465007a35059e9d72d4ab1dd8bff0d44f47c3d6",
+   "testharness"
+  ],
+  "fetch/api/abort/general-serviceworker.https.html": [
+   "c7baa6df72fb31f6e5463d1a459c3dbf37d106e2",
+   "testharness"
+  ],
+  "fetch/api/abort/general.html": [
+   "203afd95b91a83943d3d84db5d43bfe4245fa177",
+   "testharness"
+  ],
+  "fetch/api/abort/general.js": [
+   "980a50cf0be82bc7ffb2e7024739173273ae1263",
+   "support"
+  ],
+  "fetch/api/abort/serviceworker-intercepted.https.html": [
+   "ee3512098bed44d034d9a0e6f2ccdbd5a07c7e42",
+   "testharness"
+  ],
   "fetch/api/basic/accept-header.any.js": [
    "ab322023411faca98534f620806b2418a6767e64",
    "testharness"
@@ -578503,6 +579531,10 @@
    "a916571cccadbe7dcc59ae1fa60f968b28d1ef47",
    "support"
   ],
+  "fetch/api/resources/basic.html": [
+   "eccdc121af21a750b7b75697402fc90b54c070cc",
+   "support"
+  ],
   "fetch/api/resources/cache.py": [
    "fe01c89d7bef1b6385f29250a0b458024b3e28ca",
    "support"
@@ -578517,6 +579549,14 @@
   ],
   "fetch/api/resources/echo-content.py": [
    "edc7a1d75d7c438ca3cca59f81d03058b3c2758f",
+   "support"
+  ],
+  "fetch/api/resources/empty.txt": [
+   "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+   "support"
+  ],
+  "fetch/api/resources/infinite-slow-response.py": [
+   "dee0fa986bf9ce4fd5cd5127a9945caf1b1a4e6f",
    "support"
   ],
   "fetch/api/resources/inspect-headers.py": [
@@ -578539,8 +579579,20 @@
    "07a90ffa656f67c9774d8080f80456e81750dc0c",
    "support"
   ],
+  "fetch/api/resources/stash-put.py": [
+   "c7619b1c9d5616bfcdd4c1dc8bc680ab291c8e7e",
+   "support"
+  ],
+  "fetch/api/resources/stash-take.py": [
+   "96cf0b3e0ef753633f3ea84e3e0fba95c38ecc6f",
+   "support"
+  ],
   "fetch/api/resources/status.py": [
    "d521bae08fa1ee19e7bbf4301157703e567ad5c6",
+   "support"
+  ],
+  "fetch/api/resources/sw-intercept.js": [
+   "833e7b3a3cd91a6b0482e1a1159aaed59fd63341",
    "support"
   ],
   "fetch/api/resources/top.txt": [
@@ -579227,6 +580279,10 @@
    "818cb1b5db729db4959591dc75d4bb1ae3c7542d",
    "manual"
   ],
+  "fullscreen/model/move-to-inactive-document-manual.html": [
+   "552d65141acc2221e8407316c02e0d4cf17db7eb",
+   "manual"
+  ],
   "fullscreen/model/remove-child-manual.html": [
    "b1142930c6c972057213bd477cf116fcc9e7fc2a",
    "manual"
@@ -579280,7 +580336,7 @@
    "support"
   ],
   "generic-sensor/generic-sensor-tests.js": [
-   "8dc0d616ed851dcb9fca9aa751ebe580d6006f05",
+   "afe53161d26459005788e6e9e9bbc5461b3a9ea2",
    "support"
   ],
   "generic-sensor/idlharness.html": [
@@ -579392,7 +580448,7 @@
    "testharness"
   ],
   "hr-time/timeOrigin.html": [
-   "b121bee0f0c59cbd5e6b9860ebad694132842fc9",
+   "f07da265bb9d1036589ff116b14ea1370abc4194",
    "testharness"
   ],
   "hr-time/timing-attack.html": [
@@ -582156,7 +583212,7 @@
    "testharness"
   ],
   "html/dom/documents/dom-tree-accessors/Document.currentScript.html": [
-   "c7bbd7f042cf5b674217b4435be00b1dfd3af900",
+   "b8c28696c0974a392a9a62e079934641f57415b5",
    "testharness"
   ],
   "html/dom/documents/dom-tree-accessors/Document.getElementsByClassName-null-undef.html": [
@@ -589504,7 +590560,7 @@
    "testharness"
   ],
   "html/semantics/document-metadata/the-meta-element/pragma-directives/attr-meta-http-equiv-refresh/parsing.html": [
-   "e27bab4742633bc3a092806cb29e1417d2e8abf7",
+   "80aa762a69d2ed8a702ad42fc38a3b9ef58c8be1",
    "testharness"
   ],
   "html/semantics/document-metadata/the-meta-element/pragma-directives/attr-meta-http-equiv-refresh/remove-from-document.html": [
@@ -589525,6 +590581,10 @@
   ],
   "html/semantics/document-metadata/the-meta-element/pragma-directives/attr-meta-http-equiv-refresh/support/foo'bar": [
    "5bb64e33bd2c80d47ade635a802d316dbfd33911",
+   "support"
+  ],
+  "html/semantics/document-metadata/the-meta-element/pragma-directives/attr-meta-http-equiv-refresh/support/refresh.py": [
+   "299080c29e63843d660229bb8b974ebc0bfa0f18",
    "support"
   ],
   "html/semantics/document-metadata/the-meta-element/pragma-directives/attr-meta-http-equiv-refresh/support/refresh.sub.html": [
@@ -591543,8 +592603,12 @@
    "bdbfbe9a5908c6233bd7b9697a0762bd2e0f6ede",
    "testharness"
   ],
+  "html/semantics/embedded-content/the-img-element/delay-load-event-detached.html": [
+   "6845b4a7fd45b083c1c380ad021860654baefc4f",
+   "testharness"
+  ],
   "html/semantics/embedded-content/the-img-element/delay-load-event.html": [
-   "e4782535af755b29864fd3de67bbdd0de13f19d7",
+   "54096da852f0ba13a634ba6bf9e3d2070bba8e5f",
    "testharness"
   ],
   "html/semantics/embedded-content/the-img-element/document-adopt-base-url.html": [
@@ -593435,6 +594499,98 @@
    "80fa90a214bb4839703c36f9db36e07f3a2ca7f2",
    "testharness"
   ],
+  "html/semantics/scripting-1/the-script-element/module/instantiation-error-4.html": [
+   "dbb8eb640576cd4f658e32dec441919e943f8d21",
+   "testharness"
+  ],
+  "html/semantics/scripting-1/the-script-element/module/instantiation-error-4a.js": [
+   "051586d3af5158af29ee8f46157964252a47ef65",
+   "support"
+  ],
+  "html/semantics/scripting-1/the-script-element/module/instantiation-error-4b.js": [
+   "ab58fcee083c1484097922a5e4f90927d798b13d",
+   "support"
+  ],
+  "html/semantics/scripting-1/the-script-element/module/instantiation-error-4c.js": [
+   "7ba0fbc265b5d816566bbee9dda4959270cd739c",
+   "support"
+  ],
+  "html/semantics/scripting-1/the-script-element/module/instantiation-error-4d.js": [
+   "bcbde9b3648aaac72d8d2ae20846a53cef8abed3",
+   "support"
+  ],
+  "html/semantics/scripting-1/the-script-element/module/instantiation-error-5.html": [
+   "fcc8da57e88ee87592a02888c54bb6d66e5172f6",
+   "testharness"
+  ],
+  "html/semantics/scripting-1/the-script-element/module/instantiation-error-5a.js": [
+   "b946a91f9241587336e2e173ad2e094c3c374e79",
+   "support"
+  ],
+  "html/semantics/scripting-1/the-script-element/module/instantiation-error-5b.js": [
+   "4ce41460910bd773fb1ba8432e20187991af5a9e",
+   "support"
+  ],
+  "html/semantics/scripting-1/the-script-element/module/instantiation-error-5c.js": [
+   "d19dda7708e1f524da0ae82f26d01897290d5c2e",
+   "support"
+  ],
+  "html/semantics/scripting-1/the-script-element/module/instantiation-error-5d.js": [
+   "ccc29417e76a978123dc6a0c85eeb4b61fd128e1",
+   "support"
+  ],
+  "html/semantics/scripting-1/the-script-element/module/instantiation-error-5e.js": [
+   "49aebfc4b8248cd6039ef345ce89331bd18be4c8",
+   "support"
+  ],
+  "html/semantics/scripting-1/the-script-element/module/instantiation-error-6.html": [
+   "3551a3ff4bb431ac58f5756f44fd529008f57379",
+   "testharness"
+  ],
+  "html/semantics/scripting-1/the-script-element/module/instantiation-error-6a.js": [
+   "7e23dd514acd330e9156c45cd5821138d48fc427",
+   "support"
+  ],
+  "html/semantics/scripting-1/the-script-element/module/instantiation-error-6b.js": [
+   "babcf67942ddc996ec49bc2e7cf0db30378ae1fa",
+   "support"
+  ],
+  "html/semantics/scripting-1/the-script-element/module/instantiation-error-6c.js": [
+   "105bb52e0cb5bbbf47a959b2da23c14a9a8d3391",
+   "support"
+  ],
+  "html/semantics/scripting-1/the-script-element/module/instantiation-error-6d.js": [
+   "52199bd9779c8ff3c606934f2db7801a8fb791dd",
+   "support"
+  ],
+  "html/semantics/scripting-1/the-script-element/module/instantiation-error-7.html": [
+   "0a0751baa86be9922f3676e459472cfdb4aa67e6",
+   "testharness"
+  ],
+  "html/semantics/scripting-1/the-script-element/module/instantiation-error-7a.js": [
+   "ae6edd647b25ebc5267dc54a85e41d09d0159252",
+   "support"
+  ],
+  "html/semantics/scripting-1/the-script-element/module/instantiation-error-7b.js": [
+   "73c79dc1dfd80094b8a983171ec380fd8f4d39c0",
+   "support"
+  ],
+  "html/semantics/scripting-1/the-script-element/module/instantiation-error-7c.js": [
+   "35739dc7feeeb2121f9559d6dd2f16a881c00cbd",
+   "support"
+  ],
+  "html/semantics/scripting-1/the-script-element/module/instantiation-error-7d.js": [
+   "a2ac1ce5cc9f227728edba988d4d0700394ed13f",
+   "support"
+  ],
+  "html/semantics/scripting-1/the-script-element/module/instantiation-error-7e.js": [
+   "a2b6fc5dc9bcee139c7f9148cd39536f43a295ff",
+   "support"
+  ],
+  "html/semantics/scripting-1/the-script-element/module/instantiation-error-7f.js": [
+   "b8f46f5cfd3f85714684fe3f175723437d03b6a2",
+   "support"
+  ],
   "html/semantics/scripting-1/the-script-element/module/late-namespace-request.html": [
    "a04ecfd484ada80c436c880c6fb39abba47eac1c",
    "testharness"
@@ -593912,7 +595068,7 @@
    "testharness"
   ],
   "html/semantics/scripting-1/the-template-element/template-element/template-content.html": [
-   "61432b241e8d7e2cd8d4c70f10260fd2f13371eb",
+   "a4d34cf0ed7b52cc9c30ad1d6b6aa322b5cfd2b4",
    "testharness"
   ],
   "html/semantics/scripting-1/the-template-element/template-element/template-descendant-body.html": [
@@ -594051,8 +595207,20 @@
    "c35cbd27d802f058e34ef687e41e3bb0f5a1ec3b",
    "testharness"
   ],
+  "html/semantics/selectors/pseudo-classes/placeholder-shown-type-change.html": [
+   "d3d596673f9a9310d433f3500109ec03e1b7e588",
+   "testharness"
+  ],
+  "html/semantics/selectors/pseudo-classes/readwrite-readonly-type-change.html": [
+   "68bfceb6c65638a0deeba8630c2e6e09f5dc344c",
+   "testharness"
+  ],
   "html/semantics/selectors/pseudo-classes/readwrite-readonly.html": [
    "835c87fe2a1952890b1adc3f39981a0c1360b5be",
+   "testharness"
+  ],
+  "html/semantics/selectors/pseudo-classes/required-optional-hidden.html": [
+   "0d132ded36e5eaad8c5a4018bc6f966c739f70ca",
    "testharness"
   ],
   "html/semantics/selectors/pseudo-classes/required-optional.html": [
@@ -595931,6 +597099,10 @@
    "da39a3ee5e6b4b0d3255bfef95601890afd80709",
    "support"
   ],
+  "http/OWNERS": [
+   "0bf8031d11c018af20c2a7387685b7b370ce643a",
+   "support"
+  ],
   "http/basic-auth-cache-test-ref.html": [
    "42fbbd76956a8d2a84221500f70bd5c42cf5c75a",
    "support"
@@ -595946,6 +597118,30 @@
   "http/content_length.html.headers": [
    "c86f164a128d02814744e0456e4588062eb016c8",
    "support"
+  ],
+  "http/refresh/README.md": [
+   "f503dfb32f6762191ad3fda507256b697ffd1602",
+   "support"
+  ],
+  "http/refresh/navigate.window.js": [
+   "d49d82110916c7bb675bb1c332c0d5499c180028",
+   "testharness"
+  ],
+  "http/refresh/resources/multiple.asis": [
+   "b0986e96d4eea0e280aec1a82bec472e39abcb22",
+   "support"
+  ],
+  "http/refresh/resources/refresh.py": [
+   "a64a162dee650125a4ba6244caa9a8a1de397371",
+   "support"
+  ],
+  "http/refresh/resources/refreshed.txt": [
+   "eb5608b416f1f461e2acd0dbc848cd93807250d9",
+   "support"
+  ],
+  "http/refresh/subresource.any.js": [
+   "dd861a7c3fd42255edb603f50c7466dd9132917c",
+   "testharness"
   ],
   "http/resources/securedimage.py": [
    "bc4c7a8b5eef0e082a5fa7c8c763957d92730747",
@@ -596212,7 +597408,7 @@
    "support"
   ],
   "interfaces/geometry.idl": [
-   "b4c2837ade7a509306755eb7b682f6648c3684e3",
+   "738cdbf500518bb912f003a4c3da2daa94458115",
    "support"
   ],
   "interfaces/html.idl": [
@@ -607443,6 +608639,18 @@
    "b119dbb984792f33c6e7463f3105d37c3c3b7ad8",
    "support"
   ],
+  "orientation-sensor/OrientationSensor.https.html": [
+   "145b750c49bf703c68bcf4ad645448bc284d393b",
+   "testharness"
+  ],
+  "orientation-sensor/OrientationSensor_insecure_context.html": [
+   "700603c508503fe859502f334153aaa7f5e6f511",
+   "testharness"
+  ],
+  "orientation-sensor/OrientationSensor_onerror-manual.https.html": [
+   "6f0eb976affc21e49f48c42c1bd9d9eb0083ee40",
+   "manual"
+  ],
   "orientation-sensor/idlharness.https.html": [
    "71100177bcb537c18f98edfd7bf04d420714a78b",
    "testharness"
@@ -607631,6 +608839,10 @@
    "847cc78f52dc5696886eedc77b2969a562caf74f",
    "testharness"
   ],
+  "payment-request/payment-request-ctor-currency-code-checks.https.html": [
+   "7efdfa3457fff90fc3f66054505dcf7a7ff4645b",
+   "testharness"
+  ],
   "payment-request/payment-request-id.https.html": [
    "a90cf1e385cfee1c2090f4144e08b7cb051366d5",
    "testharness"
@@ -607646,6 +608858,10 @@
   "payment-request/payment-request-response-id.html": [
    "8feda1d3b4c071014d4c8c7898598c7d23086216",
    "support"
+  ],
+  "payment-request/payment-request-shippingType-attribute.https.html": [
+   "b6c449dfe568dea727a18e10428e1b8e0186f8d4",
+   "testharness"
   ],
   "payment-request/payment-request-show-method.https.html": [
    "e30f506c253ada159d343ef995f8a062c42677c5",
@@ -608608,7 +609824,7 @@
    "support"
   ],
   "referrer-policy/README.md": [
-   "a908472f8b8c083f37da8feb38a198363f75376c",
+   "da67e3de754801ef0b51b7be9bebc7170769388c",
    "support"
   ],
   "referrer-policy/css-integration/README.md": [
@@ -616872,7 +618088,7 @@
    "testharness"
   ],
   "service-workers/service-worker/ServiceWorkerGlobalScope/resources/close-worker.js": [
-   "559815205e99f825fdc0a0f2564e7e25586f3c05",
+   "4c116d7223d6d76ed2baa2cd39e2002f45d58171",
    "support"
   ],
   "service-workers/service-worker/ServiceWorkerGlobalScope/resources/error-worker.js": [
@@ -617219,6 +618435,10 @@
    "6cafc3245c88f7d96f6a4672b327d3b58ee4a0ee",
    "testharness"
   ],
+  "service-workers/service-worker/immutable-prototype-serviceworker.https.html": [
+   "5c17042fa54cd1fdba6f7aae513412d4a223b432",
+   "testharness"
+  ],
   "service-workers/service-worker/import-scripts-resource-map.https.html": [
    "6bc46467c667f942fd30de063806474e8c94cff0",
    "testharness"
@@ -617239,8 +618459,12 @@
    "dda1a1967e6e0be64b9bd2198a08aa0429e185ff",
    "testharness"
   ],
-  "service-workers/service-worker/interfaces.https.html": [
-   "f5e18c249ad8264548923f3c875ffeff523ab424",
+  "service-workers/service-worker/interfaces-sw.https.html": [
+   "c6ea8c330c7886581ba57314cc65a707b25b44f3",
+   "testharness"
+  ],
+  "service-workers/service-worker/interfaces-window.https.html": [
+   "c596bb509623d00646cd8c1420394f7de8ff742d",
    "testharness"
   ],
   "service-workers/service-worker/invalid-blobtype.https.html": [
@@ -617943,6 +619167,10 @@
    "9ea5eb8893ae3d75c18566f5862c66df6bc831c0",
    "support"
   ],
+  "service-workers/service-worker/resources/immutable-prototype-serviceworker.js": [
+   "0a428649e0ceaaacdea5d156e829c63668bc3f72",
+   "support"
+  ],
   "service-workers/service-worker/resources/import-mime-type-worker.py": [
    "7881cd81f7fe54bf3be799f3549098c78b896574",
    "support"
@@ -617975,12 +619203,12 @@
    "9682ae01719d07e5713307a26b1b825087c4cf65",
    "support"
   ],
-  "service-workers/service-worker/resources/interfaces-worker.sub.js": [
-   "393be6f93713e198afc5d2b7e6d229a39d591426",
+  "service-workers/service-worker/resources/interfaces-idls.js": [
+   "881448e41003f3e942e6a0b8220e39db279da5cf",
    "support"
   ],
-  "service-workers/service-worker/resources/interfaces.js": [
-   "87d2be95591f013b611a30c6251b6d49099e377d",
+  "service-workers/service-worker/resources/interfaces-worker.sub.js": [
+   "1cb237ff00a54414a6e4010f1288be51799a52d5",
    "support"
   ],
   "service-workers/service-worker/resources/invalid-blobtype-iframe.https.html": [
@@ -619376,7 +620604,7 @@
    "testharness"
   ],
   "streams/piping/pipe-through.js": [
-   "b9e607cc7a9b05d659000ac4171374351511d616",
+   "df36e48e468e526d2d77e80906d62d1ec8e6d276",
    "support"
   ],
   "streams/piping/pipe-through.serviceworker.https.html": [
@@ -619605,26 +620833,6 @@
   ],
   "streams/readable-streams/general.sharedworker.html": [
    "44f9ceaa3bfc9d8b92885997d322486bd0f237a6",
-   "testharness"
-  ],
-  "streams/readable-streams/pipe-through.dedicatedworker.html": [
-   "ed05dd7416cc07e178e481375c2372ce1094905e",
-   "testharness"
-  ],
-  "streams/readable-streams/pipe-through.html": [
-   "fddee6be61036c7fcd88a2e4661fbf5b5f796a18",
-   "testharness"
-  ],
-  "streams/readable-streams/pipe-through.js": [
-   "53d19585660c8c9062019eae5186de333417bbde",
-   "support"
-  ],
-  "streams/readable-streams/pipe-through.serviceworker.https.html": [
-   "e6604dc4e7f4404ee9dea5ab237fb4636bf9e85a",
-   "testharness"
-  ],
-  "streams/readable-streams/pipe-through.sharedworker.html": [
-   "8ecb019e754fd4239cb35c27787897efc2dacccb",
    "testharness"
   ],
   "streams/readable-streams/tee.dedicatedworker.html": [
@@ -620072,7 +621280,7 @@
    "support"
   ],
   "svg/historical.html": [
-   "aa221f26b20b39ff503bed79780a565e9be5ef21",
+   "f18f89f68fdf1266768700235f08e7181ce0e0e1",
    "testharness"
   ],
   "svg/import/animate-dom-01-f-manual.svg": [
@@ -624252,7 +625460,7 @@
    "support"
   ],
   "web-animations/animation-model/animation-types/property-types.js": [
-   "80be6cea9cc4d5986abbdf2823e013b8e5b4bcab",
+   "f7947653d8668f236117913217d808e690476059",
    "support"
   ],
   "web-animations/animation-model/combining-effects/effect-composition.html": [
@@ -624676,7 +625884,7 @@
    "support"
   ],
   "webaudio/js/helpers.js": [
-   "c8f3fa9e30a721973bc63f329cc0654ac52592c3",
+   "c5d44cf8101c50b59c366ed1971205193f32e1bf",
    "support"
   ],
   "webaudio/js/lodash.js": [
@@ -624923,30 +626131,6 @@
    "40ac5fcc5db4d489a802f58bb03dfc78563eafa0",
    "wdspec"
   ],
-  "webdriver/get_title.py": [
-   "7cfc8b7302442c585429094db89c12a042dc9fd2",
-   "wdspec"
-  ],
-  "webdriver/interface.html": [
-   "d783d0dd370f58b264ef238d8da5cd8601dc3c7f",
-   "testharness"
-  ],
-  "webdriver/state/__init__.py": [
-   "da39a3ee5e6b4b0d3255bfef95601890afd80709",
-   "support"
-  ],
-  "webdriver/state/text/__init__.py": [
-   "da39a3ee5e6b4b0d3255bfef95601890afd80709",
-   "support"
-  ],
-  "webdriver/state/text/get_text.py": [
-   "6a72c2fb91081bf25cc505ff23291236967d6f23",
-   "wdspec"
-  ],
-  "webdriver/status.py": [
-   "5d3ae3da2967072dff274f384cceaecc07b6aa4b",
-   "wdspec"
-  ],
   "webdriver/tests/__init__.py": [
    "da39a3ee5e6b4b0d3255bfef95601890afd80709",
    "support"
@@ -624995,7 +626179,15 @@
    "ab95734024a8e152ed84128eb804344740be91d4",
    "support"
   ],
-  "webdriver/tests/cookies.py": [
+  "webdriver/tests/contexts/maximize_window.py": [
+   "55cb76c60c7914bc024f470f6d1f0a47294b6fe3",
+   "wdspec"
+  ],
+  "webdriver/tests/contexts/resizing_and_positioning.py": [
+   "479379109115668183643e8a050396219332887d",
+   "wdspec"
+  ],
+  "webdriver/tests/cookies/cookies.py": [
    "e31177e638269864031e44808945fa1e7c46031c",
    "wdspec"
   ],
@@ -625011,16 +626203,36 @@
    "2d4c13edc4e659af864750d0341c06ff969a687f",
    "wdspec"
   ],
-  "webdriver/tests/maximize_window.py": [
-   "827b3a3e1a3ef628dae1480af029fc01ef5e9388",
+  "webdriver/tests/interface.html": [
+   "d783d0dd370f58b264ef238d8da5cd8601dc3c7f",
+   "testharness"
+  ],
+  "webdriver/tests/navigation/current_url.py": [
+   "cec2987258d9c807a247da9e0216b3af1f171484",
    "wdspec"
   ],
-  "webdriver/tests/navigation.py": [
-   "cec2987258d9c807a247da9e0216b3af1f171484",
+  "webdriver/tests/navigation/get_title.py": [
+   "16bdf435f3d05ceca30394dee6d82adcb64c997b",
    "wdspec"
   ],
   "webdriver/tests/set_window_rect.py": [
    "8aef7d228fc9c1e8cf1029d8f1f7669602b6e877",
+   "wdspec"
+  ],
+  "webdriver/tests/state/__init__.py": [
+   "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+   "support"
+  ],
+  "webdriver/tests/state/text/__init__.py": [
+   "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+   "support"
+  ],
+  "webdriver/tests/state/text/get_text.py": [
+   "570274d59020c4d8d0b8ecd604660ee7d710a165",
+   "wdspec"
+  ],
+  "webdriver/tests/status.py": [
+   "5d3ae3da2967072dff274f384cceaecc07b6aa4b",
    "wdspec"
   ],
   "webdriver/tests/support/__init__.py": [
@@ -634936,7 +636148,7 @@
    "testharness"
   ],
   "webrtc/RTCPeerConnection-addTransceiver.html": [
-   "62d6e1c76f9a05f7571a5b00ccbe8c3baf0b7786",
+   "d4f7108629c221c95fcaafa554ecd820c27a6922",
    "testharness"
   ],
   "webrtc/RTCPeerConnection-canTrickleIceCandidates.html": [
@@ -634971,12 +636183,16 @@
    "3b8f625e068cfd6ec3fe80bab276b2216fa8eda5",
    "testharness"
   ],
+  "webrtc/RTCPeerConnection-getIdentityAssertion.html": [
+   "14467ef5431d17e7c6d37d78919c363cd5c98c6f",
+   "testharness"
+  ],
   "webrtc/RTCPeerConnection-getStats.html": [
    "ca9ba3d9e1ce7d156c263bb20b7a05800a4c233a",
    "testharness"
   ],
   "webrtc/RTCPeerConnection-getTransceivers.html": [
-   "498e9cb9d143626fb78839c1c550d05e9a46c22f",
+   "b4c97af4f907a3d02fe1ebd24f00ab110b387575",
    "testharness"
   ],
   "webrtc/RTCPeerConnection-helper.js": [
@@ -635005,6 +636221,10 @@
   ],
   "webrtc/RTCPeerConnection-ontrack.html": [
    "3db4d8b29f4e1372055a50a279cae525f52cbb40",
+   "testharness"
+  ],
+  "webrtc/RTCPeerConnection-peerIdentity.html": [
+   "2e6808671da699ad3a61f7ebd766b92686ddb17c",
    "testharness"
   ],
   "webrtc/RTCPeerConnection-removeTrack.html": [
@@ -635063,12 +636283,44 @@
    "f66e7842a8b761612e40ef1a825357d9e21d5af5",
    "support"
   ],
+  "webrtc/RTCRtpParameters-codecs.html": [
+   "b9ba3d410e50400b7f8a41956439c4e19b14daf0",
+   "testharness"
+  ],
+  "webrtc/RTCRtpParameters-degradationPreference.html": [
+   "8f03fb8300b92360e907f567d35660dec84d6343",
+   "testharness"
+  ],
+  "webrtc/RTCRtpParameters-encodings.html": [
+   "e7ff72c2ef0066bc05842ebbb3c991bc9320c102",
+   "testharness"
+  ],
+  "webrtc/RTCRtpParameters-headerExtensions.html": [
+   "8bc6b13b74eb1026240822672b0267381a7b984a",
+   "testharness"
+  ],
+  "webrtc/RTCRtpParameters-helper.js": [
+   "fcf16b5ae297d141b48003115905aa5bf28eab32",
+   "support"
+  ],
+  "webrtc/RTCRtpParameters-rtcp.html": [
+   "275b24f5688c7eeca316afa3fccda8533e1e0eda",
+   "testharness"
+  ],
+  "webrtc/RTCRtpParameters-transactionId.html": [
+   "7d94448a9767caafd0f0b341b4d61e0c586942ed",
+   "testharness"
+  ],
   "webrtc/RTCRtpReceiver-getCapabilities.html": [
    "9eef967677aa2f0880f5114e7831437f931f2256",
    "testharness"
   ],
   "webrtc/RTCRtpReceiver-getContributingSources.html": [
    "a81980a24e23e9c5c350d65be05bae97b3ef1e6d",
+   "testharness"
+  ],
+  "webrtc/RTCRtpReceiver-getParameters.html": [
+   "ed910cbe15534cae43b79cc008395bd62fbd0637",
    "testharness"
   ],
   "webrtc/RTCRtpReceiver-getStats.html": [
@@ -635091,6 +636343,10 @@
    "f7b8caa578c9c818e8ca11777daf664ccb9457ec",
    "testharness"
   ],
+  "webrtc/RTCRtpSender-setParameters.html": [
+   "615bd9591e0f9c873827c9ae8e787b12d2efaf0f",
+   "testharness"
+  ],
   "webrtc/RTCRtpTransceiver-setCodecPreferences.html": [
    "ff8d04f3c6b2e18ea085233b5c98e8172eeca527",
    "testharness"
@@ -635111,8 +636367,12 @@
    "4b9e3d6e2498b56cd027bbb6ccf25d05dcdc4a39",
    "testharness"
   ],
+  "webrtc/coverage/identity.txt": [
+   "42dc017bac018a25b283741ca2feaf97aead88d8",
+   "support"
+  ],
   "webrtc/coverage/set-session-description.txt": [
-   "56e35c5f44516187e80f1d785360e4cbd0f48249",
+   "a688c54f0b53050794c968ba3d37bd25621fc0e3",
    "support"
   ],
   "webrtc/datachannel-emptystring.html": [
@@ -635130,6 +636390,14 @@
   "webrtc/getstats.html": [
    "6656998d4adfab0e6ca51c98cd141cf162d3879c",
    "testharness"
+  ],
+  "webrtc/historical.html": [
+   "39495fabcd2e3a60b92a38e40e3f9820549b2311",
+   "testharness"
+  ],
+  "webrtc/identity-helper.js": [
+   "c7639c627cceaad0e122d83ccde429d044c0773d",
+   "support"
   ],
   "webrtc/interfaces.html": [
    "efd0c4a62b9c90f27da1188c30e4503755e7f8d2",
@@ -636348,7 +637616,7 @@
    "support"
   ],
   "webusb/idlharness.https.html": [
-   "0da5e66dd0b0e82d25082733465c22c54a96d1de",
+   "135ae431cdac90d34b85fe1ea355abaf9a9fb732",
    "testharness"
   ],
   "webusb/resources/fake-devices.js": [
