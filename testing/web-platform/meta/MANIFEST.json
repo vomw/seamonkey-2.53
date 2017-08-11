@@ -88355,6 +88355,18 @@
      {}
     ]
    ],
+   "css/CSS2/tables/table-anonymous-border-spacing.xht": [
+    [
+     "/css/CSS2/tables/table-anonymous-border-spacing.xht",
+     [
+      [
+       "/css/CSS2/tables/reference/table-anonymous-border-spacing-ref.xht",
+       "=="
+      ]
+     ],
+     {}
+    ]
+   ],
    "css/CSS2/tables/table-anonymous-objects-009.xht": [
     [
      "/css/CSS2/tables/table-anonymous-objects-009.xht",
@@ -90277,6 +90289,18 @@
      [
       [
        "/css/CSS2/tables/reference/no_red_antialiasing_a_bc_d-ref.xht",
+       "=="
+      ]
+     ],
+     {}
+    ]
+   ],
+   "css/CSS2/tables/table-anonymous-text-indent.xht": [
+    [
+     "/css/CSS2/tables/table-anonymous-text-indent.xht",
+     [
+      [
+       "/css/CSS2/tables/reference/table-anonymous-text-indent-ref.xht",
        "=="
       ]
      ],
@@ -221038,6 +221062,16 @@
      {}
     ]
    ],
+   "css/CSS2/tables/reference/table-anonymous-border-spacing-ref.xht": [
+    [
+     {}
+    ]
+   ],
+   "css/CSS2/tables/reference/table-anonymous-text-indent-ref.xht": [
+    [
+     {}
+    ]
+   ],
    "css/CSS2/tables/reference/table-margin-004-ref.xht": [
     [
      {}
@@ -334685,6 +334719,18 @@
    "cssom-view/elementFromPoint-001.html": [
     [
      "/cssom-view/elementFromPoint-001.html",
+     {}
+    ]
+   ],
+   "cssom-view/elementFromPoint-002.html": [
+    [
+     "/cssom-view/elementFromPoint-002.html",
+     {}
+    ]
+   ],
+   "cssom-view/elementFromPoint-003.html": [
+    [
+     "/cssom-view/elementFromPoint-003.html",
      {}
     ]
    ],
@@ -483775,6 +483821,14 @@
    "fb4b7b86ff4b56d001b6ffe72f6d9c8a91046d2c",
    "support"
   ],
+  "css/CSS2/tables/reference/table-anonymous-border-spacing-ref.xht": [
+   "157b21a9f2954094ec5e682c3d131f320b6473a2",
+   "support"
+  ],
+  "css/CSS2/tables/reference/table-anonymous-text-indent-ref.xht": [
+   "d12237ecbbd205dd38d956aacc6c1a50ee5631bb",
+   "support"
+  ],
   "css/CSS2/tables/reference/table-margin-004-ref.xht": [
    "cb0ab88ee6938c670cdb7140781d13173f759b41",
    "support"
@@ -484114,6 +484168,10 @@
   "css/CSS2/tables/table-anonymous-block-019.xht": [
    "cfb48d7f833a6afe528d58e77d8c387a9c69135e",
    "visual"
+  ],
+  "css/CSS2/tables/table-anonymous-border-spacing.xht": [
+   "f71fad8c0d476789196971c66abcba4b23320292",
+   "reftest"
   ],
   "css/CSS2/tables/table-anonymous-objects-000.xht": [
    "edbc3202f1429ab7002b31af4e545c81cd9ddab2",
@@ -484958,6 +485016,10 @@
   "css/CSS2/tables/table-anonymous-objects-210.xht": [
    "516b5f1e6cec15bc53aef58f1eb41973c46e7190",
    "visual"
+  ],
+  "css/CSS2/tables/table-anonymous-text-indent.xht": [
+   "e6aea4bbc5ce33d6ec4ae570501fb5493dbc49f0",
+   "reftest"
   ],
   "css/CSS2/tables/table-anonymous-whitespace-001.xht": [
    "50b8874d4b4b1fbcde591344235be17ce7e4138f",
@@ -573561,6 +573623,14 @@
   ],
   "cssom-view/elementFromPoint-001.html": [
    "bf1c490777f450275a95ecfc6d6d2c0d055aca82",
+   "testharness"
+  ],
+  "cssom-view/elementFromPoint-002.html": [
+   "36b8a5f50e6489f9e25c3d09dc523007d442e2b3",
+   "testharness"
+  ],
+  "cssom-view/elementFromPoint-003.html": [
+   "36b8a5f50e6489f9e25c3d09dc523007d442e2b3",
    "testharness"
   ],
   "cssom-view/elementFromPoint.html": [
