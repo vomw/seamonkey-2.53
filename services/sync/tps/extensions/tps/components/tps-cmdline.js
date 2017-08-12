@@ -18,6 +18,7 @@ const nsIWindowWatcher               = Ci.nsIWindowWatcher;
 
 ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 ChromeUtils.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/osfile.jsm");
 
 function TPSCmdLineHandler() {}
 
@@ -54,7 +55,7 @@ TPSCmdLineHandler.prototype = {
 
     options.ignoreUnusedEngines = cmdLine.handleFlag("ignore-unused-engines",
                                                      false);
-    let uri = cmdLine.resolveURI(uristr).spec;
+    let uri = cmdLine.resolveURI(OS.Path.normalize(uristr)).spec;
 
     const onStartupFinished = () => {
       Services.obs.removeObserver(onStartupFinished, "browser-delayed-startup-finished");
@@ -65,7 +66,7 @@ TPSCmdLineHandler.prototype = {
       ios.offline = false;
       ChromeUtils.import("resource://tps/tps.jsm");
       ChromeUtils.import("resource://tps/quit.js", TPS);
-      TPS.RunTestPhase(uri, phase, logfile, options);
+      TPS.RunTestPhase(uri, phase, logfile, options).catch(err => TPS.DumpError("TestPhase failed", err));
     };
     Services.obs.addObserver(onStartupFinished, "browser-delayed-startup-finished");
   },
