@@ -18,7 +18,8 @@ ChromeUtils.import("resource://services-common/utils.js");
 ChromeUtils.defineModuleGetter(this, "LightweightThemeManager",
                           "resource://gre/modules/LightweightThemeManager.jsm");
 
-const PREFS_GUID = CommonUtils.encodeBase64URL(Services.appinfo.ID);
+XPCOMUtils.defineLazyGetter(this, "PREFS_GUID",
+                            () => CommonUtils.encodeBase64URL(Services.appinfo.ID));
 
 this.PrefRec = function PrefRec(collection, id) {
   CryptoWrapper.call(this, collection, id);
