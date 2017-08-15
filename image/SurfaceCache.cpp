@@ -246,11 +246,11 @@ public:
 
   bool IsEmpty() const { return mSurfaces.Count() == 0; }
 
-  void Insert(NotNull<CachedSurface*> aSurface)
+  MOZ_MUST_USE bool Insert(NotNull<CachedSurface*> aSurface)
   {
     MOZ_ASSERT(!mLocked || aSurface->IsPlaceholder() || aSurface->IsLocked(),
                "Inserting an unlocked surface for a locked image");
-    mSurfaces.Put(aSurface->GetSurfaceKey(), aSurface);
+    return mSurfaces.Put(aSurface->GetSurfaceKey(), aSurface, fallible);
   }
 
   void Remove(NotNull<CachedSurface*> aSurface)
@@ -489,7 +489,13 @@ public:
 
     // Insert.
     MOZ_ASSERT(cost <= mAvailableCost, "Inserting despite too large a cost");
-    cache->Insert(surface);
+   if (!cache->Insert(surface)) {
+     if (mustLock) {
+       surface->SetLocked(false);
+     }
+     return InsertOutcome::FAILURE;
+   }
+
     if (MOZ_UNLIKELY(!StartTracking(surface, aAutoLock))) {
       MOZ_ASSERT(!mustLock);
       Remove(surface, /* aStopTracking */ false, aAutoLock);
