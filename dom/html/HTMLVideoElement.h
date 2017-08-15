@@ -12,6 +12,9 @@
 #include "MediaPrefs.h"
 
 namespace mozilla {
+
+class FrameStatistics;
+
 namespace dom {
 
 class WakeLock;
