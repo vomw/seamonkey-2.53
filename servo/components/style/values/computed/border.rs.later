@@ -1,0 +1,16 @@
+--- border.rs
++++ border.rs
+@@ -34,12 +34,12 @@ impl BorderImageSideWidth {
+     pub fn one() -> Self {
+         GenericBorderImageSideWidth::Number(1.)
+     }
+ }
+ 
+ impl ToAnimatedZero for BorderCornerRadius {
+     #[inline]
+     fn to_animated_zero(&self) -> Result<Self, ()> {
+-        /// FIXME(nox): Why?
++        // FIXME(nox): Why?
+         Err(())
+     }
+ }
