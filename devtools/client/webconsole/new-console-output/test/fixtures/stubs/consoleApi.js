@@ -561,7 +561,7 @@ stubPreparedMessages.set("console.debug('debug message');", new ConsoleMessage({
   "id": "1",
   "allowRepeating": true,
   "source": "console-api",
-  "timeStamp": 1502371310886,
+  "timeStamp": 1502884924621,
   "type": "debug",
   "helperType": null,
   "level": "debug",
@@ -587,7 +587,7 @@ stubPreparedMessages.set("console.info('info message');", new ConsoleMessage({
   "id": "1",
   "allowRepeating": true,
   "source": "console-api",
-  "timeStamp": 1502371310894,
+  "timeStamp": 1502884924625,
   "type": "info",
   "helperType": null,
   "level": "info",
@@ -613,7 +613,7 @@ stubPreparedMessages.set("console.error('error message');", new ConsoleMessage({
   "id": "1",
   "allowRepeating": true,
   "source": "console-api",
-  "timeStamp": 1502373230152,
+  "timeStamp": 1502884924628,
   "type": "error",
   "helperType": null,
   "level": "error",
@@ -1830,7 +1830,7 @@ stubPackets.set("console.debug('debug message');", {
     "lineNumber": 1,
     "private": false,
     "styles": [],
-    "timeStamp": 1502371310886,
+    "timeStamp": 1502884924621,
     "timer": null,
     "workerType": "none",
     "category": "webdev"
@@ -1854,7 +1854,7 @@ stubPackets.set("console.info('info message');", {
     "lineNumber": 1,
     "private": false,
     "styles": [],
-    "timeStamp": 1502371310894,
+    "timeStamp": 1502884924625,
     "timer": null,
     "workerType": "none",
     "category": "webdev"
@@ -1878,7 +1878,7 @@ stubPackets.set("console.error('error message');", {
     "lineNumber": 1,
     "private": false,
     "styles": [],
-    "timeStamp": 1502373230152,
+    "timeStamp": 1502884924628,
     "timer": null,
     "stacktrace": [
       {
