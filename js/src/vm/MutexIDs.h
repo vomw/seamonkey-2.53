@@ -22,15 +22,12 @@
                                       \
   _(GlobalHelperThreadState,     300) \
                                       \
-  _(InternalAsyncTasks,          350) \
-                                      \
   _(GCLock,                      400) \
                                       \
   _(WasmInitBuiltinThunks,       450) \
                                       \
   _(SharedImmutableStringsCache, 500) \
   _(FutexThread,                 500) \
-  _(PromiseTaskPtrVector,        500) \
   _(GeckoProfilerStrings,        500) \
   _(ProtectedRegionTree,         500) \
   _(WasmSigIdSet,                500) \
@@ -42,11 +39,9 @@
   _(CacheIRSpewer,               500) \
   _(TraceLoggerThreadState,      500) \
   _(DateTimeInfoMutex,           500) \
-                                      \
-  /* ProcessExecutableRegion > PromiseTaskPtrVector */ \
-  /* WasmCodeProfilingLabels > PromiseTaskPtrVector */ \
-  _(ProcessExecutableRegion,     550) \
-  _(WasmCodeProfilingLabels,     550) \
+  _(ProcessExecutableRegion,     500) \
+  _(WasmCodeProfilingLabels,     500) \
+  _(OffThreadPromiseState,       500) \
                                       \
   _(IcuTimeZoneStateMutex,       600) \
   _(TraceLoggerGraphState,       600) \
