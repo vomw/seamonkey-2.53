@@ -584,7 +584,7 @@ nsMultiStateCommand::DoCommandParams(const char *aCommandName,
       nsAutoString tString;
 
       if (aParams) {
-        nsXPIDLCString s;
+        nsCString s;
         rv = aParams->GetCStringValue(STATE_ATTRIBUTE, getter_Copies(s));
         if (NS_SUCCEEDED(rv))
           CopyASCIItoUTF16(s, tString);
@@ -1403,7 +1403,7 @@ nsInsertTagCommand::DoCommandParams(const char *aCommandName,
   NS_ENSURE_TRUE(editor, NS_ERROR_NOT_IMPLEMENTED);
 
   // do we have an href to use for creating link?
-  nsXPIDLCString s;
+  nsCString s;
   nsresult rv = aParams->GetCStringValue(STATE_ATTRIBUTE, getter_Copies(s));
   NS_ENSURE_SUCCESS(rv, rv);
   nsAutoString attrib;
