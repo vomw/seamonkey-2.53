@@ -6,11 +6,11 @@
 #define nsIDocumentTransformer_h__
 
 #include "nsISupports.h"
+#include "nsStringFwd.h"
 
 class nsIDocument;
 class nsIDOMNode;
 class nsIURI;
-class nsString;
 
 template<class> class nsCOMPtr;
 template<class> class nsTArray;
