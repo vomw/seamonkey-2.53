@@ -10,6 +10,7 @@
 #include "MediaFormatReader.h"
 #include "mozilla/dom/Promise.h"
 #include "mozilla/layers/KnowsCompositor.h"
+#include "nsStringFwd.h"
 
 namespace mozilla {
 
