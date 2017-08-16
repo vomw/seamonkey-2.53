@@ -3604,7 +3604,7 @@ js::DumpInterpreterFrame(JSContext* cx, js::GenericPrinter& out, InterpreterFram
             return;
         }
     } else {
-        while (!i.done() && !i.isJit() && i.interpFrame() != start)
+        while (!i.done() && !i.isJSJit() && i.interpFrame() != start)
             ++i;
 
         if (i.done()) {
@@ -3615,7 +3615,7 @@ js::DumpInterpreterFrame(JSContext* cx, js::GenericPrinter& out, InterpreterFram
     }
 
     for (; !i.done(); ++i) {
-        if (i.isJit())
+        if (i.isJSJit())
             out.put("JIT frame\n");
         else
             out.printf("InterpreterFrame at %p\n", (void*) i.interpFrame());
@@ -3641,7 +3641,7 @@ js::DumpInterpreterFrame(JSContext* cx, js::GenericPrinter& out, InterpreterFram
         }
         if (i.isFunctionFrame())
             MaybeDumpValue("this", i.thisArgument(cx), out);
-        if (!i.isJit()) {
+        if (!i.isJSJit()) {
             out.put("  rval: ");
             dumpValue(i.interpFrame()->returnValue(), out);
             out.putChar('\n');
@@ -3650,7 +3650,7 @@ js::DumpInterpreterFrame(JSContext* cx, js::GenericPrinter& out, InterpreterFram
         out.put("  flags:");
         if (i.isConstructing())
             out.put(" constructing");
-        if (!i.isJit() && i.interpFrame()->isDebuggerEvalFrame())
+        if (!i.isJSJit() && i.interpFrame()->isDebuggerEvalFrame())
             out.put(" debugger eval");
         if (i.isEvalFrame())
             out.put(" eval");
