@@ -269,7 +269,7 @@ nsSetDocumentStateCommand::DoCommandParams(const char *aCommandName,
     }
     auto htmlEditor = static_cast<HTMLEditor*>(editor.get());
 
-    nsXPIDLCString newValue;
+    nsCString newValue;
     nsresult rv = aParams->GetCStringValue(STATE_ATTRIBUTE,
                                            getter_Copies(newValue));
     if (NS_WARN_IF(NS_FAILED(rv))) {
