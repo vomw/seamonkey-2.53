@@ -6,7 +6,6 @@
 #if !defined(MP4Decoder_h_)
 #define MP4Decoder_h_
 
-class nsACString;
 #include "mozilla/dom/Promise.h"
 #include "mozilla/layers/KnowsCompositor.h"
 #include "nsStringFwd.h"
