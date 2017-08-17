@@ -136,8 +136,6 @@ private:
                         REFIID aTargetIid,
                         STAUniquePtr<IUnknown> aTarget);
 
-  static DWORD GetMarshalFlags(DWORD aDestContext, DWORD aMarshalFlags);
-
 private:
   InterceptorTargetPtr<IUnknown>  mTarget;
   RefPtr<IInterceptorSink>  mEventSink;
