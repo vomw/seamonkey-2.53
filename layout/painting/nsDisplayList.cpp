@@ -3932,13 +3932,6 @@ nsDisplayThemedBackground::IsUniform(nsDisplayListBuilder* aBuilder) {
   return Nothing();
 }
 
-bool
-nsDisplayThemedBackground::ProvidesFontSmoothingBackgroundColor(nscolor* aColor)
-{
-  nsITheme* theme = mFrame->PresContext()->GetTheme();
-  return theme->WidgetProvidesFontSmoothingBackgroundColor(mFrame, mAppearance, aColor);
-}
-
 nsRect
 nsDisplayThemedBackground::GetPositioningArea()
 {
