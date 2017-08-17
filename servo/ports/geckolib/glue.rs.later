@@ -1,0 +1,93 @@
+--- glue.rs
++++ glue.rs
+@@ -883,17 +883,17 @@ pub extern "C" fn Servo_StyleSheet_FromU
+ 
+ #[no_mangle]
+ pub extern "C" fn Servo_StyleSet_AppendStyleSheet(
+     raw_data: RawServoStyleSetBorrowed,
+     sheet: *const ServoStyleSheet,
+ ) {
+     let global_style_data = &*GLOBAL_STYLE_DATA;
+     let mut data = PerDocumentStyleData::from_ffi(raw_data).borrow_mut();
+-    let mut data = &mut *data;
++    let data = &mut *data;
+     let guard = global_style_data.shared_lock.read();
+     let sheet = unsafe { GeckoStyleSheet::new(sheet) };
+     data.stylesheets.append_stylesheet(&data.stylist, sheet, &guard);
+ }
+ 
+ #[no_mangle]
+ pub extern "C" fn Servo_StyleSet_MediumFeaturesChanged(
+     raw_data: RawServoStyleSetBorrowed,
+@@ -932,31 +932,31 @@ pub extern "C" fn Servo_StyleSet_MediumF
+ 
+ #[no_mangle]
+ pub extern "C" fn Servo_StyleSet_PrependStyleSheet(
+     raw_data: RawServoStyleSetBorrowed,
+     sheet: *const ServoStyleSheet,
+ ) {
+     let global_style_data = &*GLOBAL_STYLE_DATA;
+     let mut data = PerDocumentStyleData::from_ffi(raw_data).borrow_mut();
+-    let mut data = &mut *data;
++    let data = &mut *data;
+     let guard = global_style_data.shared_lock.read();
+     let sheet = unsafe { GeckoStyleSheet::new(sheet) };
+     data.stylesheets.prepend_stylesheet(&data.stylist, sheet, &guard);
+ }
+ 
+ #[no_mangle]
+ pub extern "C" fn Servo_StyleSet_InsertStyleSheetBefore(
+     raw_data: RawServoStyleSetBorrowed,
+     sheet: *const ServoStyleSheet,
+     before_sheet: *const ServoStyleSheet
+ ) {
+     let global_style_data = &*GLOBAL_STYLE_DATA;
+     let mut data = PerDocumentStyleData::from_ffi(raw_data).borrow_mut();
+-    let mut data = &mut *data;
++    let data = &mut *data;
+     let guard = global_style_data.shared_lock.read();
+     let sheet = unsafe { GeckoStyleSheet::new(sheet) };
+     data.stylesheets.insert_stylesheet_before(
+         &data.stylist,
+         sheet,
+         unsafe { GeckoStyleSheet::new(before_sheet) },
+         &guard,
+     );
+@@ -964,17 +964,17 @@ pub extern "C" fn Servo_StyleSet_InsertS
+ 
+ #[no_mangle]
+ pub extern "C" fn Servo_StyleSet_RemoveStyleSheet(
+     raw_data: RawServoStyleSetBorrowed,
+     sheet: *const ServoStyleSheet
+ ) {
+     let global_style_data = &*GLOBAL_STYLE_DATA;
+     let mut data = PerDocumentStyleData::from_ffi(raw_data).borrow_mut();
+-    let mut data = &mut *data;
++    let data = &mut *data;
+     let guard = global_style_data.shared_lock.read();
+     let sheet = unsafe { GeckoStyleSheet::new(sheet) };
+     data.stylesheets.remove_stylesheet(&data.stylist, sheet, &guard);
+ }
+ 
+ #[no_mangle]
+ pub extern "C" fn Servo_StyleSet_FlushStyleSheets(
+     raw_data: RawServoStyleSetBorrowed,
+@@ -2826,17 +2826,17 @@ pub extern "C" fn Servo_NoteExplicitHint
+                                           change_hint: nsChangeHint) {
+     GeckoElement(element).note_explicit_hints(restyle_hint, change_hint);
+ }
+ 
+ #[no_mangle]
+ pub extern "C" fn Servo_TakeChangeHint(element: RawGeckoElementBorrowed,
+                                        was_restyled: *mut bool) -> u32
+ {
+-    let mut was_restyled =  unsafe { was_restyled.as_mut().unwrap() };
++    let was_restyled =  unsafe { was_restyled.as_mut().unwrap() };
+     let element = GeckoElement(element);
+ 
+     let damage = match element.mutate_data() {
+         Some(mut data) => {
+             *was_restyled = data.restyle.is_restyle();
+ 
+             let damage = data.restyle.damage;
+             data.clear_restyle_state();
