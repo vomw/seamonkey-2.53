@@ -120,6 +120,21 @@ public:
                 const dom::CompileScriptOptionsDictionary& aOptions,
                 ErrorResult& aRv);
 
+  static void WaiveXrays(GlobalObject& aGlobal,
+                         JS::HandleValue aVal,
+                         JS::MutableHandleValue aRetval,
+                         ErrorResult& aRv);
+
+  static void UnwaiveXrays(GlobalObject& aGlobal,
+                           JS::HandleValue aVal,
+                           JS::MutableHandleValue aRetval,
+                           ErrorResult& aRv);
+
+  static void GetClassName(GlobalObject& aGlobal,
+                           JS::HandleObject aObj,
+                           bool aUnwrap,
+                           nsAString& aRetval);
+
   static void Import(const GlobalObject& aGlobal,
                      const nsAString& aResourceURI,
                      const Optional<JS::Handle<JSObject*>>& aTargetObj,
