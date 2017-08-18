@@ -598,9 +598,9 @@ dependencies = [
 
 [[package]]
 name = "gleam"
-version = "0.4.7"
+version = "0.4.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "917ee404f414ed77756c12cb44fdcc7cd02f207bf91e1dc91a3ce7da794ec361"
+checksum = "bf887141f0c2a83eae026cbf3fba74f0a5cb0f01d20e5cdfcd8c4ad39295be1e"
 dependencies = [
  "gl_generator",
  "pkg-config",
@@ -1501,7 +1501,7 @@ dependencies = [
 
 [[package]]
 name = "webrender"
-version = "0.48.0"
+version = "0.49.0"
 dependencies = [
  "app_units",
  "bincode",
@@ -1528,7 +1528,7 @@ dependencies = [
 
 [[package]]
 name = "webrender_api"
-version = "0.48.0"
+version = "0.49.0"
 dependencies = [
  "app_units",
  "bincode",
@@ -1538,7 +1538,6 @@ dependencies = [
  "dwrote",
  "euclid",
  "fxhash",
- "gleam",
  "heapsize",
  "serde",
  "time",
