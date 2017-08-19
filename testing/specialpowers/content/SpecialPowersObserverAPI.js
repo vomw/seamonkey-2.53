@@ -240,9 +240,7 @@ SpecialPowersObserverAPI.prototype = {
   },
 
   _sendReply(aMessage, aReplyName, aReplyMsg) {
-    let mm = aMessage.target
-                     .QueryInterface(Ci.nsIFrameLoaderOwner)
-                     .frameLoader
+    let mm = aMessage.target.frameLoader
                      .messageManager;
     mm.sendAsyncMessage(aReplyName, aReplyMsg);
   },
@@ -461,9 +459,7 @@ SpecialPowersObserverAPI.prototype = {
         let sandboxOptions = Object.assign({wantGlobalProperties: ["ChromeUtils"]},
                                            aMessage.json.sandboxOptions);
         let sb = Cu.Sandbox(systemPrincipal, sandboxOptions);
-        let mm = aMessage.target
-                         .QueryInterface(Ci.nsIFrameLoaderOwner)
-                         .frameLoader
+        let mm = aMessage.target.frameLoader
                          .messageManager;
         sb.sendAsyncMessage = (name, message) => {
           mm.sendAsyncMessage("SPChromeScriptMessage",
