@@ -30,9 +30,13 @@ elif CONFIG['CC_TYPE'] in ('clang', 'gcc'):
     ]
 
 if CONFIG['CC_TYPE'] in ('clang', 'clang-cl'):
-    CXXFLAGS += [
-        '-Wno-implicit-fallthrough',
-        '-Wno-c++11-narrowing',
-    ]
+     CXXFLAGS += [
+         '-Wno-c++11-narrowing',
+     ]
+
+if CONFIG['CC_TYPE'] not in ('msvc', 'clang-cl'):
+     CXXFLAGS += [
+         '-Wno-implicit-fallthrough',
+     ]
 
 DEFINES['NO_STABS_SUPPORT'] = True
