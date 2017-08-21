@@ -4,6 +4,7 @@
 "use strict";
 
 ChromeUtils.import("resource://gre/modules/FxAccountsCommon.js");
+ChromeUtils.import("resource://services-crypto/utils.js");
 const { FxAccountsWebChannel, FxAccountsWebChannelHelpers } =
     ChromeUtils.import("resource://gre/modules/FxAccountsWebChannel.jsm", {});
 
@@ -338,7 +339,8 @@ add_task(async function test_helpers_login_without_customize_sync() {
           Assert.equal(false, "verifiedCanLinkAccount" in accountData);
 
           // previously signed in user preference is updated.
-          Assert.equal(helpers.getPreviousAccountNameHashPref(), helpers.sha256("testuser@testuser.com"));
+          Assert.equal(helpers.getPreviousAccountNameHashPref(),
+                       CryptoUtils.sha256Base64("testuser@testuser.com"));
 
           resolve();
         });
