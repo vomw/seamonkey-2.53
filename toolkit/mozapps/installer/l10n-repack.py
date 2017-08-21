@@ -16,7 +16,6 @@ import buildconfig
 NON_CHROME = set([
     '**/crashreporter*.ini',
     'dictionaries',
-    'hyphenation',
     'defaults/profile',
     'defaults/pref*/*-l10n.js',
     'update.locale',
