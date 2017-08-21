@@ -24,14 +24,14 @@ add_test(function test_createAction() {
 
 add_test(function test_defaultPointerParameters() {
   let defaultParameters = {pointerType: action.PointerType.Mouse};
-  deepEqual(action.PointerParameters.fromJson(), defaultParameters);
+  deepEqual(action.PointerParameters.fromJSON(), defaultParameters);
 
   run_next_test();
 });
 
 add_test(function test_processPointerParameters() {
   let check = (regex, message, arg) => checkErrors(
-      regex, action.PointerParameters.fromJson, [arg], message);
+      regex, action.PointerParameters.fromJSON, [arg], message);
   let parametersData;
   for (let d of ["foo", "", "get", "Get"]) {
     parametersData = {pointerType: d};
@@ -39,7 +39,7 @@ add_test(function test_processPointerParameters() {
     check(/Unknown pointerType/, message, parametersData);
   }
   parametersData.pointerType = "mouse"; //TODO "pen";
-  deepEqual(action.PointerParameters.fromJson(parametersData),
+  deepEqual(action.PointerParameters.fromJSON(parametersData),
       {pointerType: "mouse"}); //TODO action.PointerType.Pen});
 
   run_next_test();
@@ -51,11 +51,11 @@ add_test(function test_processPointerUpDownAction() {
   for (let d of [-1, "a"]) {
     actionItem.button = d;
     checkErrors(
-        /Expected 'button' \(.*\) to be >= 0/, action.Action.fromJson, [actionSequence, actionItem],
+        /Expected 'button' \(.*\) to be >= 0/, action.Action.fromJSON, [actionSequence, actionItem],
         `button: ${actionItem.button}`);
   }
   actionItem.button = 5;
-  let act = action.Action.fromJson(actionSequence, actionItem);
+  let act = action.Action.fromJSON(actionSequence, actionItem);
   equal(act.button, actionItem.button);
 
   run_next_test();
@@ -69,7 +69,7 @@ add_test(function test_validateActionDurationAndCoordinates() {
     actionItem.type = subtype;
     actionSequence.type = type;
     checkErrors(/Expected '.*' \(.*\) to be >= 0/,
-        action.Action.fromJson, [actionSequence, actionItem], message);
+        action.Action.fromJSON, [actionSequence, actionItem], message);
   };
   for (let d of [-1, "a"]) {
     actionItem.duration = d;
@@ -82,7 +82,7 @@ add_test(function test_validateActionDurationAndCoordinates() {
     actionItem.type = "pointerMove";
     actionSequence.type = "pointer";
     checkErrors(/Expected '.*' \(.*\) to be an Integer/,
-        action.Action.fromJson, [actionSequence, actionItem],
+        action.Action.fromJSON, [actionSequence, actionItem],
         `duration: ${actionItem.duration}, subtype: pointerMove`);
   }
   run_next_test();
@@ -95,7 +95,7 @@ add_test(function test_processPointerMoveActionOriginValidation() {
     actionItem.origin = d;
 
     checkErrors(/Expected \'origin\' to be a string or a web element reference/,
-        action.Action.fromJson,
+        action.Action.fromJSON,
         [actionSequence, actionItem],
         `actionItem.origin: (${getTypeString(d)})`);
   }
@@ -109,7 +109,7 @@ add_test(function test_processPointerMoveActionOriginStringValidation() {
   for (let d of ["a", "", "get", "Get"]) {
     actionItem.origin = d;
     checkErrors(/Unknown pointer-move origin/,
-        action.Action.fromJson,
+        action.Action.fromJSON,
         [actionSequence, actionItem],
         `actionItem.origin: ${d}`);
   }
@@ -121,7 +121,7 @@ add_test(function test_processPointerMoveActionElementOrigin() {
   let actionSequence = {type: "pointer", id: "some_id"};
   let actionItem = {duration: 5000, type: "pointerMove"};
   actionItem.origin = {[element.Key]: "something"};
-  let a = action.Action.fromJson(actionSequence, actionItem);
+  let a = action.Action.fromJSON(actionSequence, actionItem);
   deepEqual(a.origin, actionItem.origin);
   run_next_test();
 });
@@ -130,7 +130,7 @@ add_test(function test_processPointerMoveActionDefaultOrigin() {
   let actionSequence = {type: "pointer", id: "some_id"};
   // origin left undefined
   let actionItem = {duration: 5000, type: "pointerMove"};
-  let a = action.Action.fromJson(actionSequence, actionItem);
+  let a = action.Action.fromJSON(actionSequence, actionItem);
   deepEqual(a.origin, action.PointerOrigin.Viewport);
   run_next_test();
 });
@@ -168,7 +168,7 @@ add_test(function test_processPointerMoveAction() {
     },
   ];
   for (let expected of actionItems) {
-    let actual = action.Action.fromJson(actionSequence, expected);
+    let actual = action.Action.fromJSON(actionSequence, expected);
     ok(actual instanceof action.Action);
     equal(actual.duration, expected.duration);
     equal(actual.x, expected.x);
@@ -256,7 +256,7 @@ add_test(function test_processPointerAction() {
     }
   ];
   for (let expected of actionItems) {
-    let actual = action.Action.fromJson(actionSequence, expected);
+    let actual = action.Action.fromJSON(actionSequence, expected);
     equal(actual.type, actionSequence.type);
     equal(actual.subtype, expected.type);
     equal(actual.id, actionSequence.id);
@@ -278,7 +278,7 @@ add_test(function test_processPauseAction() {
   let actionSequence = {id: "some_id"};
   for (let type of ["none", "key", "pointer"]) {
     actionSequence.type = type;
-    let act = action.Action.fromJson(actionSequence, actionItem);
+    let act = action.Action.fromJSON(actionSequence, actionItem);
     ok(act instanceof action.Action);
     equal(act.type, type);
     equal(act.subtype, actionItem.type);
@@ -286,7 +286,7 @@ add_test(function test_processPauseAction() {
     equal(act.duration, actionItem.duration);
   }
   actionItem.duration = undefined;
-  let act = action.Action.fromJson(actionSequence, actionItem);
+  let act = action.Action.fromJSON(actionSequence, actionItem);
   equal(act.duration, actionItem.duration);
 
   run_next_test();
@@ -297,7 +297,7 @@ add_test(function test_processActionSubtypeValidation() {
   let actionSequence = {id: "some_id"};
   let check = function (regex) {
     let message = `type: ${actionSequence.type}, subtype: ${actionItem.type}`;
-    checkErrors(regex, action.Action.fromJson, [actionSequence, actionItem], message);
+    checkErrors(regex, action.Action.fromJSON, [actionSequence, actionItem], message);
   };
   for (let type of ["none", "key", "pointer"]) {
     actionSequence.type = type;
@@ -313,14 +313,14 @@ add_test(function test_processKeyActionUpDown() {
   for (let v of [-1, undefined, [], ["a"], {length: 1}, null]) {
     actionItem.value = v;
     let message = `actionItem.value: (${getTypeString(v)})`;
-    Assert.throws(() => action.Action.fromJson(actionSequence, actionItem),
+    Assert.throws(() => action.Action.fromJSON(actionSequence, actionItem),
         InvalidArgumentError, message);
-    Assert.throws(() => action.Action.fromJson(actionSequence, actionItem),
+    Assert.throws(() => action.Action.fromJSON(actionSequence, actionItem),
         /Expected 'value' to be a string that represents single code point/, message);
   }
 
   actionItem.value = "\uE004";
-  let act = action.Action.fromJson(actionSequence, actionItem);
+  let act = action.Action.fromJSON(actionSequence, actionItem);
   ok(act instanceof action.Action);
   equal(act.type, actionSequence.type);
   equal(act.subtype, actionItem.type);
@@ -333,7 +333,7 @@ add_test(function test_processKeyActionUpDown() {
 add_test(function test_processInputSourceActionSequenceValidation() {
   let actionSequence = {type: "swim", id: "some id"};
   let check = (message, regex) => checkErrors(
-      regex, action.Sequence.fromJson, [actionSequence], message);
+      regex, action.Sequence.fromJSON, [actionSequence], message);
   check(`actionSequence.type: ${actionSequence.type}`, /Unknown action type/);
   action.inputStateMap.clear();
 
@@ -366,7 +366,7 @@ add_test(function test_processInputSourceActionSequence() {
   };
   let expectedAction = new action.Action(actionSequence.id, "none", actionItem.type);
   expectedAction.duration = actionItem.duration;
-  let actions = action.Sequence.fromJson(actionSequence);
+  let actions = action.Sequence.fromJSON(actionSequence);
   equal(actions.length, 1);
   deepEqual(actions[0], expectedAction);
   action.inputStateMap.clear();
@@ -387,7 +387,7 @@ add_test(function test_processInputSourceActionSequencePointer() {
       actionSequence.id, actionSequence.type, actionItem.type);
   expectedAction.pointerType = actionSequence.parameters.pointerType;
   expectedAction.button = actionItem.button;
-  let actions = action.Sequence.fromJson(actionSequence);
+  let actions = action.Sequence.fromJSON(actionSequence);
   equal(actions.length, 1);
   deepEqual(actions[0], expectedAction);
   action.inputStateMap.clear();
@@ -404,7 +404,7 @@ add_test(function test_processInputSourceActionSequenceKey() {
   let expectedAction = new action.Action(
       actionSequence.id, actionSequence.type, actionItem.type);
   expectedAction.value = actionItem.value;
-  let actions = action.Sequence.fromJson(actionSequence);
+  let actions = action.Sequence.fromJSON(actionSequence);
   equal(actions.length, 1);
   deepEqual(actions[0], expectedAction);
   action.inputStateMap.clear();
@@ -422,12 +422,12 @@ add_test(function test_processInputSourceActionSequenceInputStateMap() {
   };
   let wrongInputState = new action.InputState.Null();
   action.inputStateMap.set(actionSequence.id, wrongInputState);
-  checkErrors(/to be mapped to/, action.Sequence.fromJson, [actionSequence],
+  checkErrors(/to be mapped to/, action.Sequence.fromJSON, [actionSequence],
       `${actionSequence.type} using ${wrongInputState}`);
   action.inputStateMap.clear();
   let rightInputState = new action.InputState.Key();
   action.inputStateMap.set(id, rightInputState);
-  let acts = action.Sequence.fromJson(actionSequence);
+  let acts = action.Sequence.fromJSON(actionSequence);
   equal(acts.length, 1);
   action.inputStateMap.clear();
   run_next_test();
@@ -487,16 +487,16 @@ add_test(function test_createInputState() {
 add_test(function test_extractActionChainValidation() {
   for (let actions of [-1, "a", undefined, null]) {
     let message = `actions: ${getTypeString(actions)}`;
-    Assert.throws(() => action.Chain.fromJson(actions),
+    Assert.throws(() => action.Chain.fromJSON(actions),
         InvalidArgumentError, message);
-    Assert.throws(() => action.Chain.fromJson(actions),
+    Assert.throws(() => action.Chain.fromJSON(actions),
         /Expected 'actions' to be an array/, message);
   }
   run_next_test();
 });
 
 add_test(function test_extractActionChainEmpty() {
-  deepEqual(action.Chain.fromJson([]), []);
+  deepEqual(action.Chain.fromJSON([]), []);
   run_next_test();
 });
 
@@ -509,7 +509,7 @@ add_test(function test_extractActionChain_oneTickOneInput() {
   };
   let expectedAction = new action.Action(actionSequence.id, "none", actionItem.type);
   expectedAction.duration = actionItem.duration;
-  let actionsByTick = action.Chain.fromJson([actionSequence]);
+  let actionsByTick = action.Chain.fromJSON([actionSequence]);
   equal(1, actionsByTick.length);
   equal(1, actionsByTick[0].length);
   deepEqual(actionsByTick, [[expectedAction]]);
@@ -555,7 +555,7 @@ add_test(function test_extractActionChain_twoAndThreeTicks() {
     id: "1",
     actions: keyActionItems,
   };
-  let actionsByTick = action.Chain.fromJson([keyActionSequence, mouseActionSequence]);
+  let actionsByTick = action.Chain.fromJSON([keyActionSequence, mouseActionSequence]);
   // number of ticks is same as longest action sequence
   equal(keyActionItems.length, actionsByTick.length);
   equal(2, actionsByTick[0].length);
@@ -567,7 +567,7 @@ add_test(function test_extractActionChain_twoAndThreeTicks() {
   action.inputStateMap.clear();
 
   // one empty action sequence
-  actionsByTick = action.Chain.fromJson(
+  actionsByTick = action.Chain.fromJSON(
       [keyActionSequence, {type: "none", id: "some", actions: []}]);
   equal(keyActionItems.length, actionsByTick.length);
   equal(1, actionsByTick[0].length);
