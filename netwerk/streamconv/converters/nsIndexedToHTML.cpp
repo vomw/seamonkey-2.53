@@ -494,7 +494,7 @@ nsIndexedToHTML::DoOnStartRequest(nsIRequest* request, nsISupports *aContext,
         if (NS_FAILED(rv)) return rv;
     }
 
-    nsXPIDLCString encoding;
+    nsAutoCString encoding;
     rv = uri->GetOriginCharset(encoding);
     if (NS_FAILED(rv)) return rv;
     if (encoding.IsEmpty()) {
@@ -692,7 +692,7 @@ nsIndexedToHTML::OnIndexAvailable(nsIRequest *aRequest,
 
     // We don't know the file's character set yet, so retrieve the raw bytes
     // which will be decoded by the HTML parser.
-    nsXPIDLCString loc;
+    nsCString loc;
     aIndex->GetLocation(getter_Copies(loc));
 
     // Adjust the length in case unescaping shortened the string.
