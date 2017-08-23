@@ -16,3 +16,5 @@ SharedLibrary('pkcs11testmodule')
 # just export all the symbols.
 NoVisibilityFlags()
 SYMBOLS_FILE = 'pkcs11testmodule.symbols'
+
+NO_PGO = True
