@@ -311,9 +311,9 @@ dependencies = [
 
 [[package]]
 name = "cssparser"
-version = "0.19.4"
+version = "0.19.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6b32e2d9f37c01c985ffdcf891ef4b7cd226494144545fc8e312ff01523f7ec0"
+checksum = "1f9442c00898020a56c9485d64c9c8f14ae30ba45be89d15846046593383467f"
 dependencies = [
  "cssparser-macros",
  "dtoa-short",
