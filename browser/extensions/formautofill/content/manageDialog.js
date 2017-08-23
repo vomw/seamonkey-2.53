@@ -284,11 +284,6 @@ class ManageAddresses extends ManageRecords {
     this.prefWin.gSubDialog.open(EDIT_ADDRESS_URL, null, address);
   }
 
-  removeAddresses(guids) {
-    this._pendingChangeCount += guids.length - 1;
-    Services.cpmm.sendAsyncMessage("FormAutofill:RemoveAddresses", {guids});
-  },
-
   /**
    * Get address display label. It should display up to two pieces of
    * information, separated by a comma.
