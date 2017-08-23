@@ -113,6 +113,13 @@ this.FormAutofillUtils = {
       .join(this.getAddressSeparator());
   },
 
+  fmtMaskedCreditCardLabel(maskedCCNum = "") {
+    return {
+      affix: "****",
+      label: maskedCCNum.replace(/^\**/, ""),
+    };
+  },
+
   /**
    * In-place concatenate tel-related components into a single "tel" field and
    * delete unnecessary fields.
