@@ -4196,10 +4196,12 @@
             init() {
               this.log("START");
 
+              XPCOMUtils.defineLazyPreferenceGetter(this, "WARMING_ENABLED",
+                                                    "browser.tabs.remote.warmup.enabled", false);
               XPCOMUtils.defineLazyPreferenceGetter(this, "MAX_WARMING_TABS",
-                                                    "browser.tabs.remote.maxWarmingTabs", 3);
+                                                    "browser.tabs.remote.warmup.maxTabs", 3);
               XPCOMUtils.defineLazyPreferenceGetter(this, "WARMING_UNLOAD_DELAY" /* ms */,
-                                                    "browser.tabs.remote.warmingUnloadDelayMs", 2000);
+                                                    "browser.tabs.remote.warmup.unloadDelayMs", 2000);
 
               // If we minimized the window before the switcher was activated,
               // we might have set  the preserveLayers flag for the current
@@ -4750,6 +4752,10 @@
             },
 
             canWarmTab(tab) {
+              if (!this.WARMING_ENABLED) {
+                return false;
+              }
+
               // If the tab is not yet inserted, closing, not remote,
               // crashed, already visible, or already requested, warming
               // up the tab makes no sense.
@@ -4795,7 +4801,9 @@
                 return;
               }
 
-              this.unwarmTab(tab);
+              if (this.WARMING_ENABLED) {
+                this.unwarmTab(tab);
+              }
 
               this._requestingTab = true;
               this.logState("requestTab " + this.tinfo(tab));
