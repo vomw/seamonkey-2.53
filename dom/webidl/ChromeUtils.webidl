@@ -180,6 +180,18 @@ partial namespace ChromeUtils {
    */
   DOMString getClassName(object obj, optional boolean unwrap = true);
 
+ /**
+  * Clones the properties of the given object into a new object in the given
+  * target compartment (or the caller compartment if no target is provided).
+  * Property values themeselves are not cloned.
+  *
+  * Ignores non-enumerable properties, properties on prototypes, and properties
+  * with getters or setters.
+  */
+ [Throws]
+ object shallowClone(object obj, optional object? target = null);
+
+
   /**
    * Synchronously loads and evaluates the js file located at
    * 'aResourceURI' with a new, fully privileged global object.
