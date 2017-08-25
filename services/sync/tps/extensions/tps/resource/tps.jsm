@@ -22,6 +22,7 @@ ChromeUtils.import("resource://gre/modules/Timer.jsm");
 ChromeUtils.import("resource://gre/modules/PromiseUtils.jsm");
 ChromeUtils.import("resource://gre/modules/osfile.jsm");
 ChromeUtils.import("resource://services-common/async.js");
+ChromeUtils.import("resource://services-common/utils.js");
 ChromeUtils.import("resource://services-sync/constants.js");
 ChromeUtils.import("resource://services-sync/main.js");
 ChromeUtils.import("resource://services-sync/util.js");
@@ -200,7 +201,7 @@ var TPS = {
           if (this._syncErrors === 0) {
             Logger.logInfo("Sync error; retrying...");
             this._syncErrors++;
-            Utils.nextTick(() => {
+            CommonUtils.nextTick(() => {
               this.RunNextTestAction().catch(err => {
                 this.DumpError("RunNextTestActionFailed", err);
               });
@@ -222,7 +223,7 @@ var TPS = {
 
           // Wait a second before continuing, otherwise we can get
           // 'sync not complete' errors.
-          Utils.namedTimer(function() {
+          CommonUtils.namedTimer(function() {
             this.FinishAsyncOperation();
           }, 1000, this, "postsync");
 
@@ -280,7 +281,7 @@ var TPS = {
     }
     if (!this.operations_pending) {
       this._currentAction++;
-      Utils.nextTick(function() {
+      CommonUtils.nextTick(function() {
         this.RunNextTestAction().catch(err => {
           this.DumpError("RunNextTestActionFailed", err);
         });

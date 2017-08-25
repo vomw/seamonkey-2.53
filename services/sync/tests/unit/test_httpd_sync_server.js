@@ -1,6 +1,7 @@
 /* Any copyright is dedicated to the Public Domain.
    http://creativecommons.org/publicdomain/zero/1.0/ */
 
+ChromeUtils.import("resource://services-common/utils.js");
 ChromeUtils.import("resource://services-sync/util.js");
 
 function run_test() {
@@ -79,12 +80,12 @@ add_test(function test_basic_http() {
   Assert.ok(server.userExists("john"));
   server.start(null, function() {
     _("Started on " + server.port);
-    Utils.nextTick(function() {
+    CommonUtils.nextTick(function() {
       let req = localRequest(server, "/1.1/john/storage/crypto/keys");
       _("req is " + req);
       req.get(function(err) {
         Assert.equal(null, err);
-        Utils.nextTick(function() {
+        CommonUtils.nextTick(function() {
           server.stop(run_next_test);
         });
       });
@@ -104,7 +105,7 @@ add_test(function test_info_collections() {
 
   server.registerUser("john", "password");
   server.start(null, function() {
-    Utils.nextTick(function() {
+    CommonUtils.nextTick(function() {
       let req = localRequest(server, "/1.1/john/info/collections");
       req.get(function(err) {
         // Initial info/collections fetch is empty.
@@ -112,7 +113,7 @@ add_test(function test_info_collections() {
         responseHasCorrectHeaders(this.response);
 
         Assert.equal(this.response.body, "{}");
-        Utils.nextTick(function() {
+        CommonUtils.nextTick(function() {
           // When we PUT something to crypto/keys, "crypto" appears in the response.
           function cb(err2) {
             Assert.equal(null, err2);
@@ -130,7 +131,7 @@ add_test(function test_info_collections() {
               Assert.ok(modified > 0);
               Assert.equal(putResponseBody, modified);
               Assert.equal(JSON.parse(this.response.body).crypto, modified);
-              Utils.nextTick(function() {
+              CommonUtils.nextTick(function() {
                 server.stop(run_next_test);
               });
             });
@@ -169,7 +170,7 @@ add_test(function test_storage_request() {
       Assert.equal(null, err);
       Assert.equal(this.response.status, 404);
       Assert.equal(this.response.body, "Not found");
-      Utils.nextTick(next);
+      CommonUtils.nextTick(next);
     });
   }
   function retrieveWBOExists(next) {
@@ -181,7 +182,7 @@ add_test(function test_storage_request() {
       Assert.equal(parsedBody.id, "foos");
       Assert.equal(parsedBody.modified, coll.wbo("foos").modified);
       Assert.equal(JSON.parse(parsedBody.payload).foo, "bar");
-      Utils.nextTick(next);
+      CommonUtils.nextTick(next);
     });
   }
   function deleteWBONotExists(next) {
@@ -195,7 +196,7 @@ add_test(function test_storage_request() {
       _("Modified is " + this.response.newModified);
       Assert.equal(this.response.status, 200);
       delete server.callback.onItemDeleted;
-      Utils.nextTick(next);
+      CommonUtils.nextTick(next);
     });
   }
   function deleteWBOExists(next) {
@@ -206,7 +207,7 @@ add_test(function test_storage_request() {
       Assert.equal(username, "john");
       Assert.equal(collection, "crypto");
       Assert.equal(wboID, "foos");
-      Utils.nextTick(next);
+      CommonUtils.nextTick(next);
     };
 
     req.delete(function(err) {
@@ -226,7 +227,7 @@ add_test(function test_storage_request() {
       let parsedBody = JSON.parse(this.response.body);
       Assert.ok(parsedBody >= now);
       do_check_empty(server.users.john.collections);
-      Utils.nextTick(next);
+      CommonUtils.nextTick(next);
     });
   }
   function getStorageFails(next) {
@@ -235,7 +236,7 @@ add_test(function test_storage_request() {
     req.get(function(err) {
       Assert.equal(this.response.status, 405);
       Assert.equal(this.response.headers.allow, "DELETE");
-      Utils.nextTick(next);
+      CommonUtils.nextTick(next);
     });
   }
   function getMissingCollectionWBO(next) {
@@ -243,7 +244,7 @@ add_test(function test_storage_request() {
     let req = localRequest(server, storageURL + "/foobar/baz");
     req.get(function(err) {
       Assert.equal(this.response.status, 404);
-      Utils.nextTick(next);
+      CommonUtils.nextTick(next);
     });
   }
 

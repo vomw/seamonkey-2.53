@@ -9,6 +9,7 @@ _("Test that node reassignment happens correctly using the FxA identity mgr.");
 
 ChromeUtils.import("resource://gre/modules/Log.jsm");
 ChromeUtils.import("resource://services-common/rest.js");
+ChromeUtils.import("resource://services-common/utils.js");
 ChromeUtils.import("resource://services-sync/constants.js");
 ChromeUtils.import("resource://services-sync/service.js");
 ChromeUtils.import("resource://services-sync/status.js");
@@ -162,11 +163,11 @@ async function syncAndExpectNodeReassignment(server, firstNotification, between,
     let request = new RESTRequest(url);
     request.get(function() {
       Assert.equal(request.response.status, 401);
-      Utils.nextTick(onwards);
+      CommonUtils.nextTick(onwards);
     });
   } else {
     _("Skipping preliminary validation check for a 401 as we aren't logged in");
-    Utils.nextTick(onwards);
+    CommonUtils.nextTick(onwards);
   }
   await deferred.promise;
 }
