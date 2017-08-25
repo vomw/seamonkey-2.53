@@ -2,6 +2,7 @@
    http://creativecommons.org/publicdomain/zero/1.0/ */
 
 ChromeUtils.import("resource://gre/modules/Log.jsm");
+ChromeUtils.import("resource://services-common/utils.js");
 ChromeUtils.import("resource://services-sync/constants.js");
 ChromeUtils.import("resource://services-sync/rest.js");
 ChromeUtils.import("resource://services-sync/service.js");
@@ -206,7 +207,7 @@ add_test(function test_abort() {
     request.abort();
   });
 
-  Utils.nextTick(function() {
+  CommonUtils.nextTick(function() {
     // Verify that we didn't try to process any of the values.
     Assert.equal(SyncStorageRequest.serverTime, undefined);
 
