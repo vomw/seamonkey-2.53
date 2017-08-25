@@ -6,6 +6,18 @@
 
 JAR_MANIFESTS += ['jar.mn']
 
+with Files("**"):
+    BUG_COMPONENT = ("Toolkit", "Build Config")
+
+with Files("all-locales"):
+    BUG_COMPONENT = ("Core", "Localization")
+
+with Files("en-US/**"):
+    BUG_COMPONENT = ("Core", "Localization")
+
+with Files("shipped-locales"):
+    BUG_COMPONENT = ("Core", "Localization")
+
 # If DIST_SUBDIR ever gets unset in browser this path might be wrong due to PREF_DIR changing.
 LOCALIZED_PP_FILES.defaults.preferences += ['en-US/firefox-l10n.js']
 
