@@ -19,9 +19,9 @@ form {
   padding: 2px;
 }
 
-label,
-p {
-  margin: 0 0 0.5em;
+form > label,
+form > p {
+  margin: 0 0 0.5em !important;
 }
 
 label > span,
