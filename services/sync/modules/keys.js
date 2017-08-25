@@ -8,6 +8,7 @@ var EXPORTED_SYMBOLS = [
   "BulkKeyBundle",
 ];
 
+ChromeUtils.import("resource://services-common/utils.js");
 ChromeUtils.import("resource://services-sync/constants.js");
 ChromeUtils.import("resource://gre/modules/Log.jsm");
 ChromeUtils.import("resource://services-sync/main.js");
@@ -163,7 +164,7 @@ BulkKeyBundle.prototype = {
                       "keys.");
     }
 
-    this.encryptionKey  = Utils.safeAtoB(value[0]);
-    this.hmacKey        = Utils.safeAtoB(value[1]);
+    this.encryptionKey  = CommonUtils.safeAtoB(value[0]);
+    this.hmacKey        = CommonUtils.safeAtoB(value[1]);
   },
 };
