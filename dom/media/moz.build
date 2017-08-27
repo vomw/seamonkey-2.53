@@ -31,6 +31,7 @@ with Files('GetUserMedia*'):
     BUG_COMPONENT = component_av
 
 DIRS += [
+    'doctor',
     'eme',
     'encoder',
     'flac',
@@ -100,7 +101,6 @@ EXPORTS += [
     'BufferMediaResource.h',
     'ChannelMediaDecoder.h',
     'CubebUtils.h',
-    'DecoderDoctorDiagnostics.h',
     'DecoderTraits.h',
     'DOMMediaStream.h',
     'EncodedBufferCache.h',
@@ -213,7 +213,6 @@ UNIFIED_SOURCES += [
     'CanvasCaptureMediaStream.cpp',
     'ChannelMediaDecoder.cpp',
     'CubebUtils.cpp',
-    'DecoderDoctorDiagnostics.cpp',
     'DOMMediaStream.cpp',
     'EncodedBufferCache.cpp',
     'FileBlockCache.cpp',
