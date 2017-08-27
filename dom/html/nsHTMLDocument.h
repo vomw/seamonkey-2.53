@@ -80,6 +80,16 @@ public:
 
   virtual nsContentList* GetFormControls() override;
 
+  nsContentList* GetExistingForms() const
+  {
+    return mForms;
+  }
+
+  nsContentList* GetExistingFormControls() const
+  {
+    return mFormControls;
+  }
+
   // nsIDOMDocument interface
   using nsDocument::CreateElement;
   using nsDocument::CreateElementNS;
