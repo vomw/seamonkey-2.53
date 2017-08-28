@@ -40,18 +40,6 @@ nsParserService::HTMLStringTagToId(const nsAString& aTag) const
   return nsHTMLTags::StringTagToId(aTag);
 }
 
-const char16_t*
-nsParserService::HTMLIdToStringTag(int32_t aId) const
-{
-  return nsHTMLTags::GetStringValue((nsHTMLTag)aId);
-}
-  
-nsIAtom*
-nsParserService::HTMLIdToAtomTag(int32_t aId) const
-{
-  return nsHTMLTags::GetAtom((nsHTMLTag)aId);
-}
-
 NS_IMETHODIMP
 nsParserService::HTMLConvertUnicodeToEntity(int32_t aUnicode,
                                             nsCString& aEntity) const
