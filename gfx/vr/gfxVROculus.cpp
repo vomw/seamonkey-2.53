@@ -232,10 +232,12 @@ VROculusSession::StartPresentation(const IntSize& aSize)
 {
   if (!mPresenting) {
     mPresenting = true;
-    mPresentationSize = aSize;
-    Refresh();
     mPresentationStart = TimeStamp::Now();
   }
+
+  // Update the size, even when we are already presenting.
+  mPresentationSize = aSize;
+  Refresh();
 }
 
 void
