@@ -28,7 +28,7 @@ def archive_exe(pkg_dir, tagfile, sfx_package, package, use_upx):
         with open(package, 'wb') as o:
             for i in [final_sfx, tagfile, mozpath.join(tmpdir, 'app.7z')]:
                 shutil.copyfileobj(open(i, 'rb'), o)
-        os.chmod(package, 0755)
+        os.chmod(package, 0o0755)
     finally:
         if pkg_dir:
             shutil.move('core', pkg_dir)
