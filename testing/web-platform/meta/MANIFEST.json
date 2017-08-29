@@ -315714,6 +315714,11 @@
      {}
     ]
    ],
+   "webstorage/resources/storage_session_window_noopener_second.html": [
+    [
+     {}
+    ]
+   ],
    "webstorage/resources/storage_session_window_open_second.html": [
     [
      {}
@@ -383119,6 +383124,12 @@
      {
       "timeout": "long"
      }
+    ]
+   ],
+   "webstorage/storage_session_window_noopener.html": [
+    [
+     "/webstorage/storage_session_window_noopener.html",
+     {}
     ]
    ],
    "webstorage/storage_session_window_open.html": [
@@ -636232,6 +636243,10 @@
    "56b3c331a13ef832f9aa1721839516bf96e0eda8",
    "support"
   ],
+  "webstorage/resources/storage_session_window_noopener_second.html": [
+   "56743e7c12f266463dface58439ab5f2a644a802",
+   "support"
+  ],
   "webstorage/resources/storage_session_window_open_second.html": [
    "828dee748950bef2094afc43b0f9db8c3a655acb",
    "support"
@@ -636298,6 +636313,10 @@
   ],
   "webstorage/storage_session_setitem_quotaexceedederr.html": [
    "16420690823c36d08a83656746a0f05324602036",
+   "testharness"
+  ],
+  "webstorage/storage_session_window_noopener.html": [
+   "386af726f84fac19f96d64420c53927cd548f88b",
    "testharness"
   ],
   "webstorage/storage_session_window_open.html": [
