@@ -230,10 +230,13 @@ PROT_ListManager.prototype.setUpdateCheckTimer = function (updateUrl,
                                                            delay)
 {
   this.updateCheckers_[updateUrl] = Cc["@mozilla.org/timer;1"]
-                                    .createInstance(Ci.nsITimer);
+                                      .createInstance(Ci.nsITimer);
   this.updateCheckers_[updateUrl].initWithCallback(() => {
     this.updateCheckers_[updateUrl] = null;
-    this.checkForUpdates(updateUrl);
+    if (updateUrl && !this.checkForUpdates(updateUrl)) {
+      // Make another attempt later.
+      this.setUpdateCheckTimer(updateUrl, this.updateInterval);
+    }
   }, delay, Ci.nsITimer.TYPE_ONE_SHOT);
 }
 /**
