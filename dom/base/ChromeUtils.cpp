@@ -439,10 +439,10 @@ namespace module_getter {
 
     js::SetFunctionNativeReserved(getter, SLOT_URI, uri);
 
-    return JS_DefinePropertyById(aCx, aTarget, id, JS::UndefinedHandleValue,
-                                 JSPROP_GETTER | JSPROP_SETTER | JSPROP_ENUMERATE,
+    return JS_DefinePropertyById(aCx, aTarget, id,
                                  JS_DATA_TO_FUNC_PTR(JSNative, getter.get()),
-                                 JS_DATA_TO_FUNC_PTR(JSNative, setter.get()));
+                                 JS_DATA_TO_FUNC_PTR(JSNative, setter.get()),
+                                 JSPROP_GETTER | JSPROP_SETTER | JSPROP_ENUMERATE);
   }
 } // namespace module_getter
 
