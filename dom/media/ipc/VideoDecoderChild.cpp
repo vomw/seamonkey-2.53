@@ -128,20 +128,17 @@ VideoDecoderChild::ActorDestroy(ActorDestroyReason aWhy)
     RefPtr<VideoDecoderChild> ref = this;
     GetManager()->RunWhenRecreated(
       NS_NewRunnableFunction("dom::VideoDecoderChild::ActorDestroy", [=]() {
+        MediaResult error(NS_ERROR_DOM_MEDIA_NEED_NEW_DECODER);
         if (ref->mInitialized) {
           mDecodedData.Clear();
-          mDecodePromise.RejectIfExists(NS_ERROR_DOM_MEDIA_NEED_NEW_DECODER,
-                                        __func__);
-          mDrainPromise.RejectIfExists(NS_ERROR_DOM_MEDIA_NEED_NEW_DECODER,
-                                       __func__);
-          mFlushPromise.RejectIfExists(NS_ERROR_DOM_MEDIA_NEED_NEW_DECODER,
-                                       __func__);
+          mDecodePromise.RejectIfExists(error, __func__);
+          mDrainPromise.RejectIfExists(error, __func__);
+          mFlushPromise.RejectIfExists(error, __func__);
           // Make sure the next request will be rejected accordingly if ever
           // called.
           mNeedNewDecoder = true;
         } else {
-          ref->mInitPromise.RejectIfExists(NS_ERROR_DOM_MEDIA_NEED_NEW_DECODER,
-                                           __func__);
+          ref->mInitPromise.RejectIfExists(error, __func__);
         }
       }));
   }
@@ -229,8 +226,8 @@ VideoDecoderChild::Decode(MediaRawData* aSample)
   AssertOnManagerThread();
 
   if (mNeedNewDecoder) {
-    return MediaDataDecoder::DecodePromise::CreateAndReject(
-      NS_ERROR_DOM_MEDIA_NEED_NEW_DECODER, __func__);
+    MediaResult error(NS_ERROR_DOM_MEDIA_NEED_NEW_DECODER);
+    return MediaDataDecoder::DecodePromise::CreateAndReject(error, __func__);
   }
   if (!mCanSend) {
     // We're here if the IPC channel has died but we're still waiting for the
@@ -268,8 +265,8 @@ VideoDecoderChild::Flush()
   mDecodePromise.RejectIfExists(NS_ERROR_DOM_MEDIA_CANCELED, __func__);
   mDrainPromise.RejectIfExists(NS_ERROR_DOM_MEDIA_CANCELED, __func__);
   if (mNeedNewDecoder) {
-    return MediaDataDecoder::FlushPromise::CreateAndReject(
-      NS_ERROR_DOM_MEDIA_NEED_NEW_DECODER, __func__);
+    MediaResult error(NS_ERROR_DOM_MEDIA_NEED_NEW_DECODER);
+    return MediaDataDecoder::FlushPromise::CreateAndReject(error, __func__);
   }
   if (mCanSend) {
     SendFlush();
@@ -282,8 +279,8 @@ VideoDecoderChild::Drain()
 {
   AssertOnManagerThread();
   if (mNeedNewDecoder) {
-    return MediaDataDecoder::DecodePromise::CreateAndReject(
-      NS_ERROR_DOM_MEDIA_NEED_NEW_DECODER, __func__);
+    MediaResult error(NS_ERROR_DOM_MEDIA_NEED_NEW_DECODER);
+    return MediaDataDecoder::DecodePromise::CreateAndReject(error, __func__);
   }
   if (mCanSend) {
     SendDrain();
