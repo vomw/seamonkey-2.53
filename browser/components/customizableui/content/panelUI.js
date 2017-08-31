@@ -380,68 +380,70 @@ const PanelUI = {
    *
    * @return a Promise that resolves once the panel is ready to roll.
    */
-  ensureReady(aCustomizing = false) {
-    if (this._readyPromise) {
-      return this._readyPromise;
+  async ensureReady(aCustomizing = false) {
+    if (this._isReady) {
+      return;
     }
+
+    await window.delayedStartupPromise;
     this._ensureEventListenersAdded();
     if (gPhotonStructure) {
       this.panel.hidden = false;
-      this._readyPromise = Promise.resolve();
       this._isReady = true;
-      return this._readyPromise;
+      return;
     }
-    this._readyPromise = (async () => {
-      if (!this._initialized) {
-        await new Promise(resolve => {
-          let delayedStartupObserver = (aSubject, aTopic, aData) => {
-            if (aSubject == window) {
-              Services.obs.removeObserver(delayedStartupObserver, "browser-delayed-startup-finished");
-              resolve();
-            }
-          };
-          Services.obs.addObserver(delayedStartupObserver, "browser-delayed-startup-finished");
-        });
-      }
 
-      this.contents.setAttributeNS("http://www.w3.org/XML/1998/namespace", "lang",
-                                   getLocale());
-      if (!this._scrollWidth) {
-        // In order to properly center the contents of the panel, while ensuring
-        // that we have enough space on either side to show a scrollbar, we have to
-        // do a bit of hackery. In particular, we calculate a new width for the
-        // scroller, based on the system scrollbar width.
-        this._scrollWidth =
-          (await ScrollbarSampler.getSystemScrollbarWidth()) + "px";
-        let cstyle = window.getComputedStyle(this.scroller);
-        let widthStr = cstyle.width;
-        // Get the calculated padding on the left and right sides of
-        // the scroller too. We'll use that in our final calculation so
-        // that if a scrollbar appears, we don't have the contents right
-        // up against the edge of the scroller.
-        let paddingLeft = cstyle.paddingLeft;
-        let paddingRight = cstyle.paddingRight;
-        let calcStr = [widthStr, this._scrollWidth,
-                       paddingLeft, paddingRight].join(" + ");
-        this.scroller.style.width = "calc(" + calcStr + ")";
-      }
+    if (!this._initialized) {
+      await new Promise(resolve => {
+        let delayedStartupObserver = (aSubject, aTopic, aData) => {
+          if (aSubject == window) {
+            Services.obs.removeObserver(delayedStartupObserver,
+                                        "browser-delayed-startup-finished");
+            resolve();
+          }
+        };
+        Services.obs.addObserver(delayedStartupObserver,
+                                 "browser-delayed-startup-finished");
+      });
+    }
 
-      if (aCustomizing) {
-        CustomizableUI.registerMenuPanel(this.contents, CustomizableUI.AREA_PANEL);
-      } else {
-        this.beginBatchUpdate();
-        try {
-          CustomizableUI.registerMenuPanel(this.contents, CustomizableUI.AREA_PANEL);
-        } finally {
-          this.endBatchUpdate();
-        }
-      }
-      this._updateQuitTooltip();
-      this.panel.hidden = false;
-      this._isReady = true;
-    })().catch(Cu.reportError);
+    this.contents.setAttributeNS("http://www.w3.org/XML/1998/namespace", "lang",
+                                 getLocale());
+    if (!this._scrollWidth) {
+      // In order to properly center the contents of the panel, while ensuring
+      // that we have enough space on either side to show a scrollbar, we have
+      // to do a bit of hackery. In particular, we calculate a new width for the
+      // scroller, based on the system scrollbar width.
+      this._scrollWidth =
+        (await ScrollbarSampler.getSystemScrollbarWidth()) + "px";
+      let cstyle = window.getComputedStyle(this.scroller);
+      let widthStr = cstyle.width;
+      // Get the calculated padding on the left and right sides of
+      // the scroller too. We'll use that in our final calculation so
+      // that if a scrollbar appears, we don't have the contents right
+      // up against the edge of the scroller.
+      let paddingLeft = cstyle.paddingLeft;
+      let paddingRight = cstyle.paddingRight;
+      let calcStr = [widthStr, this._scrollWidth,
+                     paddingLeft, paddingRight].join(" + ");
+      this.scroller.style.width = "calc(" + calcStr + ")";
+    }
 
-    return this._readyPromise;
+    if (aCustomizing) {
+      CustomizableUI.registerMenuPanel(this.contents,
+                                       CustomizableUI.AREA_PANEL);
+    } else {
+      this.beginBatchUpdate();
+      try {
+        CustomizableUI.registerMenuPanel(this.contents,
+                                         CustomizableUI.AREA_PANEL);
+      } finally {
+        this.endBatchUpdate();
+      }
+    }
+    this._updateQuitTooltip();
+    this.panel.hidden = false;
+    this._isReady = true;
   },
 
   /**
