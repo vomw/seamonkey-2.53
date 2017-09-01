@@ -654,6 +654,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8be18de09a56b60ed0edf84bc9df007e30040691af7acd1c41874faac5895bfb"
 
 [[package]]
+name = "hashglobe"
+version = "0.1.0"
+dependencies = [
+ "heapsize",
+ "libc",
+]
+
+[[package]]
 name = "heapsize"
 version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1324,6 +1332,7 @@ dependencies = [
  "cssparser",
  "euclid",
  "fnv",
+ "hashglobe",
  "itertools",
  "itoa",
  "kernel32-sys",
