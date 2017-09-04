@@ -266,4 +266,3 @@ CookieServiceChild::RunInTransaction(nsICookieTransactionCallback* aCallback)
 
 } // namespace net
 } // namespace mozilla
-
