@@ -285,6 +285,12 @@ private:
       } else {
         surfacePathPrefix.AppendLiteral("unlocked/");
       }
+      if (counter.IsFactor2()) {
+        surfacePathPrefix.AppendLiteral("factor2/");
+      }
+      if (counter.CannotSubstitute()) {
+        surfacePathPrefix.AppendLiteral("cannot_substitute/");
+      }
       surfacePathPrefix.AppendLiteral("surface(");
       surfacePathPrefix.AppendInt(counter.Key().Size().width);
       surfacePathPrefix.AppendLiteral("x");
