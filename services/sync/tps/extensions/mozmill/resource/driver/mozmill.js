@@ -235,7 +235,7 @@ function getAddrbkController () {
 }
 
 function firePythonCallback (filename, method, args, kwargs) {
-  obj = {'filename': filename, 'method': method};
+  let obj = {'filename': filename, 'method': method};
   obj['args'] = args || [];
   obj['kwargs'] = kwargs || {};
 
