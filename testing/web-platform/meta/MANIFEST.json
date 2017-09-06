@@ -11467,6 +11467,18 @@
      {}
     ]
    ],
+   "html/editing/dnd/the-datatransfer-interface/protectedDragDataTransfer-manual.html": [
+    [
+     "/html/editing/dnd/the-datatransfer-interface/protectedDragDataTransfer-manual.html",
+     {}
+    ]
+   ],
+   "html/editing/dnd/the-datatransfer-interface/protectedPasteDataTransfer-manual.html": [
+    [
+     "/html/editing/dnd/the-datatransfer-interface/protectedPasteDataTransfer-manual.html",
+     {}
+    ]
+   ],
    "html/editing/dnd/the-dragevent-interface/dragevent-manual.html": [
     [
      "/html/editing/dnd/the-dragevent-interface/dragevent-manual.html",
@@ -588755,6 +588767,14 @@
   ],
   "html/editing/dnd/the-datatransfer-interface/dndTransferCases-manual.html": [
    "78d645a13235dbed9cdca67814221dac80fd7788",
+   "manual"
+  ],
+  "html/editing/dnd/the-datatransfer-interface/protectedDragDataTransfer-manual.html": [
+   "1a057539ebd15f5d89fc44ee82641df16d9e111d",
+   "manual"
+  ],
+  "html/editing/dnd/the-datatransfer-interface/protectedPasteDataTransfer-manual.html": [
+   "f8ff466d4f98f34e12e037045034fc7d908abf94",
    "manual"
   ],
   "html/editing/dnd/the-dragevent-interface/dragevent-manual.html": [
