@@ -578976,7 +578976,7 @@
    "testharness"
   ],
   "fetch/api/basic/integrity.js": [
-   "cc098024968701fc4069ea3d70d2c16743731309",
+   "befbf4188dc8f0960fa99692c3bf80cf41d37f9c",
    "support"
   ],
   "fetch/api/basic/mode-no-cors-worker.html": [
@@ -579488,7 +579488,7 @@
    "testharness"
   ],
   "fetch/api/request/request-error.html": [
-   "ff308916884f69b3f4aa8f2017c4d9fe0caf0f00",
+   "0831d11ecf78cddcc2aef2e2adef09429d918922",
    "testharness"
   ],
   "fetch/api/request/request-headers.html": [
