@@ -1316,6 +1316,8 @@ public:
 
   mozilla::dom::Performance* GetPerformance();
 
+  void UpdateTopInnerWindow();
+
   virtual bool IsInSyncOperation() override
   {
     return GetExtantDoc() && GetExtantDoc()->IsInSyncOperation();
