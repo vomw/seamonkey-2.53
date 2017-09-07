@@ -156,7 +156,7 @@ js::CreateRelativeTimeFormatPrototype(JSContext* cx, HandleObject Intl,
         return nullptr;
 
     RootedValue ctorValue(cx, ObjectValue(*ctor));
-    if (!DefineProperty(cx, Intl, cx->names().RelativeTimeFormat, ctorValue, nullptr, nullptr, 0))
+    if (!DefineDataProperty(cx, Intl, cx->names().RelativeTimeFormat, ctorValue, 0))
         return nullptr;
 
     return proto;
