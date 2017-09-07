@@ -634,6 +634,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "fallible"
+version = "0.0.1"
+dependencies = [
+ "hashglobe",
+ "smallvec",
+]
+
+[[package]]
 name = "flate2"
 version = "0.2.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1830,6 +1838,7 @@ dependencies = [
  "cfg-if",
  "cssparser",
  "euclid",
+ "fallible",
  "fnv",
  "hashglobe",
  "itertools",
