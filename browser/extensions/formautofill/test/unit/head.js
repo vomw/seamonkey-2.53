@@ -56,7 +56,7 @@ function getTempFile(leafName) {
   return FileTestUtils.getTempFile(leafName);
 }
 
-async function initProfileStorage(fileName, records) {
+async function initProfileStorage(fileName, records, collectionName = "addresses") {
   let {ProfileStorage} = ChromeUtils.import("resource://formautofill/ProfileStorage.jsm", {});
   let path = getTempFile(fileName).path;
   let profileStorage = new ProfileStorage(path);
@@ -69,7 +69,7 @@ async function initProfileStorage(fileName, records) {
   let onChanged = TestUtils.topicObserved("formautofill-storage-changed",
                                           (subject, data) => data == "add");
   for (let record of records) {
-    Assert.ok(profileStorage.addresses.add(record));
+    Assert.ok(profileStorage[collectionName].add(record));
     await onChanged;
   }
   await profileStorage._saveImmediately();
