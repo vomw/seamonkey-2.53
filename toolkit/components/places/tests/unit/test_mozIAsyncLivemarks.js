@@ -189,7 +189,7 @@ add_task(async function test_addLivemark_noSiteURI_succeeds() {
   Assert.ok(livemark.feedURI.equals(FEED_URI));
   Assert.equal(livemark.siteURI, null);
   Assert.ok(livemark.lastModified > 0);
-  Assert.ok(is_time_ordered(livemark.dateAdded, livemark.lastModified));
+  Assert.equal(livemark.dateAdded, livemark.lastModified);
 
   let bookmark = await PlacesUtils.bookmarks.fetch(livemark.guid);
   Assert.equal(livemark.index, bookmark.index);
