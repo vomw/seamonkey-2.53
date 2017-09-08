@@ -32,6 +32,7 @@ class VRDisplayOpenVR : public VRDisplayHost
 public:
   virtual void NotifyVSync() override;
   void ZeroSensor() override;
+  bool GetIsHmdPresent();
 
 protected:
   virtual VRHMDSensorState GetSensorState() override;
@@ -65,6 +66,7 @@ protected:
 
   TimeStamp mPresentationStart;
   bool mIsPresenting;
+  bool mIsHmdPresent;
 
   void UpdateStageParameters();
   void PollEvents();
