@@ -72,8 +72,9 @@ CookieServiceChild::CookieServiceChild()
   // This corresponds to Release() in DeallocPCookieService.
   NS_ADDREF_THIS();
 
-  // Create a child PCookieService actor.
   NeckoChild::InitNeckoChild();
+
+  // Create a child PCookieService actor.
   gNeckoChild->SendPCookieServiceConstructor(this);
 
   mIPCOpen = true;
