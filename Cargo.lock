@@ -1806,6 +1806,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "smallbitvec"
+version = "1.0.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c1ebf4681dc284c22efb7248986bbdf8aa23c2749ea85a0107e0e787038d303e"
+
+[[package]]
 name = "smallvec"
 version = "0.4.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1860,6 +1866,7 @@ dependencies = [
  "regex",
  "selectors",
  "servo_arc",
+ "smallbitvec",
  "smallvec",
  "style_derive",
  "style_traits",
