@@ -721,8 +721,6 @@ XPCJSContext::~XPCJSContext()
     // to destroy it later we will crash.
     SetPendingException(nullptr);
 
-    xpc_DelocalizeContext(Context());
-
     if (mWatchdogManager->GetWatchdog())
         mWatchdogManager->StopWatchdog();
     mWatchdogManager->Shutdown();
@@ -916,12 +914,6 @@ XPCJSContext::Initialize(XPCJSContext* aPrimaryContext)
 
     js::SetActivityCallback(cx, ActivityCallback, this);
     JS_AddInterruptCallback(cx, InterruptCallback);
-
-    // Set up locale information and callbacks for the newly-created context so
-    // that the various toLocaleString() methods, localeCompare(), and other
-    // internationalization APIs work as desired.
-    if (!xpc_LocalizeContext(cx))
-        MOZ_CRASH("xpc_LocalizeContext failed.");
 
     if (!aPrimaryContext) {
         Runtime()->Initialize(cx);
