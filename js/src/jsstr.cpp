@@ -3948,7 +3948,7 @@ js::InitStringClass(JSContext* cx, HandleObject obj)
     RootedId trimId(cx, NameToId(cx->names().trimStart));
     RootedId trimAliasId(cx, NameToId(cx->names().trimLeft));
     if (!NativeGetProperty(cx, protoObj, trimId, &trimFn) ||
-        !NativeDefineProperty(cx, protoObj, trimAliasId, trimFn, nullptr, nullptr, 0))
+        !NativeDefineDataProperty(cx, protoObj, trimAliasId, trimFn, 0))
     {
         return nullptr;
     }
@@ -3957,7 +3957,7 @@ js::InitStringClass(JSContext* cx, HandleObject obj)
     trimId = NameToId(cx->names().trimEnd);
     trimAliasId = NameToId(cx->names().trimRight);
     if (!NativeGetProperty(cx, protoObj, trimId, &trimFn) ||
-        !NativeDefineProperty(cx, protoObj, trimAliasId, trimFn, nullptr, nullptr, 0))
+        !NativeDefineDataProperty(cx, protoObj, trimAliasId, trimFn, 0))
     {
         return nullptr;
     }

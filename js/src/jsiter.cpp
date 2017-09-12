@@ -1000,15 +1000,15 @@ JSCompartment::getOrCreateIterResultTemplateObject(JSContext* cx)
     templateObject->setGroup(group);
 
     // Set dummy `value` property
-    if (!NativeDefineProperty(cx, templateObject, cx->names().value, UndefinedHandleValue,
-                              nullptr, nullptr, JSPROP_ENUMERATE))
+    if (!NativeDefineDataProperty(cx, templateObject, cx->names().value,
+                                  UndefinedHandleValue, JSPROP_ENUMERATE))
     {
         return iterResultTemplate_; // = nullptr
     }
 
     // Set dummy `done` property
-    if (!NativeDefineProperty(cx, templateObject, cx->names().done, TrueHandleValue,
-                              nullptr, nullptr, JSPROP_ENUMERATE))
+    if (!NativeDefineDataProperty(cx, templateObject, cx->names().done,
+                                  TrueHandleValue, JSPROP_ENUMERATE))
     {
         return iterResultTemplate_; // = nullptr
     }
