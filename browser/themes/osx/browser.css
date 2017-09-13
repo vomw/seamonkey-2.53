@@ -1374,6 +1374,7 @@ html|span.ac-emphasize-text-url {
 
 #sidebar-box {
   -moz-appearance: -moz-mac-source-list;
+  -moz-font-smoothing-background-color: -moz-mac-source-list;
 }
 
 #sidebar-header {
@@ -1578,6 +1579,7 @@ toolbarbutton.chevron > .toolbarbutton-menu-dropmarker {
 %ifdef MOZ_PHOTON_THEME
 :root:-moz-any([inFullscreen], [tabsintitlebar]) #TabsToolbar:not(:-moz-lwtheme) {
   -moz-appearance: -moz-mac-vibrancy-dark;
+  -moz-font-smoothing-background-color: -moz-mac-vibrancy-dark;
   color: hsl(240, 9%, 98%);
   text-shadow: none;
 }
@@ -1588,6 +1590,11 @@ toolbarbutton.chevron > .toolbarbutton-menu-dropmarker {
   padding-top: var(--space-above-tabbar);
 }
 %endif
+
+.tabbrowser-tab[visuallyselected=true] {
+  -moz-font-smoothing-background-color: var(--toolbar-bgcolor);
+}
+
 #tabbrowser-tabs {
   -moz-box-align: stretch;
 }
