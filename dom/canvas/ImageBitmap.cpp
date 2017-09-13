@@ -35,45 +35,6 @@ NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(ImageBitmap)
 NS_INTERFACE_MAP_END
 
 /*
- * This helper function is used to notify DOM that aBytes memory is allocated
- * here so that we could trigger GC appropriately.
- */
-static void
-RegisterAllocation(nsIGlobalObject* aGlobal, size_t aBytes)
-{
-  AutoJSAPI jsapi;
-  if (jsapi.Init(aGlobal)) {
-    JS_updateMallocCounter(jsapi.cx(), aBytes);
-  }
-}
-
-static void
-RegisterAllocation(nsIGlobalObject* aGlobal, SourceSurface* aSurface)
-{
-  // Calculate how many bytes are used.
-  const int bytesPerPixel = BytesPerPixel(aSurface->GetFormat());
-  const size_t bytes =
-    aSurface->GetSize().height * aSurface->GetSize().width * bytesPerPixel;
-
-  // Register.
-  RegisterAllocation(aGlobal, bytes);
-}
-
-static void
-RegisterAllocation(nsIGlobalObject* aGlobal, layers::Image* aImage)
-{
-  // Calculate how many bytes are used.
-  if (aImage->GetFormat() == mozilla::ImageFormat::PLANAR_YCBCR) {
-    RegisterAllocation(aGlobal, aImage->AsPlanarYCbCrImage()->GetDataSize());
-  } else if (aImage->GetFormat() == mozilla::ImageFormat::NV_IMAGE) {
-    RegisterAllocation(aGlobal, aImage->AsNVImage()->GetBufferSize());
-  } else {
-    RefPtr<SourceSurface> surface = aImage->GetAsSourceSurface();
-    RegisterAllocation(aGlobal, surface);
-  }
-}
-
-/*
  * If either aRect.width or aRect.height are negative, then return a new IntRect
  * which represents the same rectangle as the aRect does but with positive width
  * and height.
@@ -446,6 +407,7 @@ ImageBitmap::ImageBitmap(nsIGlobalObject* aGlobal, layers::Image* aData,
   , mPictureRect(0, 0, aData->GetSize().width, aData->GetSize().height)
   , mAlphaType(aAlphaType)
   , mIsCroppingAreaOutSideOfSourceImage(false)
+  , mAllocatedImageData(false)
 {
   MOZ_ASSERT(aData, "aData is null in ImageBitmap constructor.");
 }
@@ -713,8 +675,7 @@ ImageBitmap::CreateFromCloneData(nsIGlobalObject* aGlobal,
 
   RefPtr<ImageBitmap> ret = new ImageBitmap(aGlobal, data, aData->mAlphaType);
 
-  // Report memory allocation.
-  RegisterAllocation(aGlobal, aData->mSurface);
+  ret->mAllocatedImageData = true;
 
   ret->mIsCroppingAreaOutSideOfSourceImage =
     aData->mIsCroppingAreaOutSideOfSourceImage;
@@ -751,8 +712,7 @@ ImageBitmap::CreateFromOffscreenCanvas(nsIGlobalObject* aGlobal,
 
   RefPtr<ImageBitmap> ret = new ImageBitmap(aGlobal, data);
 
-  // Report memory allocation.
-  RegisterAllocation(aGlobal, surface);
+  ret->mAllocatedImageData = true;
 
   return ret.forget();
 }
@@ -898,9 +858,8 @@ ImageBitmap::CreateInternal(nsIGlobalObject* aGlobal, HTMLCanvasElement& aCanvas
 
   RefPtr<ImageBitmap> ret = new ImageBitmap(aGlobal, data);
 
-  // Report memory allocation if needed.
   if (needToReportMemoryAllocation) {
-    RegisterAllocation(aGlobal, croppedSurface);
+    ret->mAllocatedImageData = true;
   }
 
   // Set the picture rectangle.
@@ -967,8 +926,7 @@ ImageBitmap::CreateInternal(nsIGlobalObject* aGlobal, ImageData& aImageData,
   // Create an ImageBimtap.
   RefPtr<ImageBitmap> ret = new ImageBitmap(aGlobal, data, alphaType);
 
-  // Report memory allocation.
-  RegisterAllocation(aGlobal, data);
+  ret->mAllocatedImageData = true;
 
   // The cropping information has been handled in the CreateImageFromRawData()
   // function.
@@ -1011,8 +969,7 @@ ImageBitmap::CreateInternal(nsIGlobalObject* aGlobal, CanvasRenderingContext2D& 
 
   RefPtr<ImageBitmap> ret = new ImageBitmap(aGlobal, data);
 
-  // Report memory allocation.
-  RegisterAllocation(aGlobal, surface);
+  ret->mAllocatedImageData = true;
 
   // Set the picture rectangle.
   if (ret && aCropRect.isSome()) {
@@ -1256,8 +1213,7 @@ protected:
       }
     }
 
-    // Report memory allocation.
-    RegisterAllocation(mGlobalObject, imageBitmap->mData);
+    imageBitmap->mAllocatedImageData = true;
 
     mPromise->MaybeResolve(imageBitmap);
     return true;
@@ -1546,8 +1502,7 @@ ImageBitmap::ReadStructuredClone(JSContext* aCx,
       return nullptr;
     }
 
-    // Report memory allocation.
-    RegisterAllocation(aParent, aClonedSurfaces[aIndex]);
+    imageBitmap->mAllocatedImageData = true;
   }
 
   return &(value.toObject());
@@ -2146,8 +2101,7 @@ ImageBitmap::Create(nsIGlobalObject* aGlobal,
   RefPtr<ImageBitmap> imageBitmap = new ImageBitmap(aGlobal, data,
                                                     gfxAlphaType::NonPremult);
 
-  // Report memory allocation.
-  RegisterAllocation(aGlobal, data);
+  imageBitmap->mAllocatedImageData = true;
 
   // We don't need to call SetPictureRect() here because there is no cropping
   // supported and the ImageBitmap's mPictureRect is the size of the source
@@ -2160,6 +2114,33 @@ ImageBitmap::Create(nsIGlobalObject* aGlobal,
   AsyncFulfillImageBitmapPromise(promise, imageBitmap);
 
   return promise.forget();
+}
+
+size_t
+ImageBitmap::GetAllocatedSize() const
+{
+  if (!mAllocatedImageData) {
+    return 0;
+  }
+
+  // Calculate how many bytes are used.
+  if (mData->GetFormat() == mozilla::ImageFormat::PLANAR_YCBCR) {
+    return mData->AsPlanarYCbCrImage()->GetDataSize();
+  }
+
+  if (mData->GetFormat() == mozilla::ImageFormat::NV_IMAGE) {
+    return mData->AsNVImage()->GetBufferSize();
+  }
+
+  RefPtr<SourceSurface> surface = mData->GetAsSourceSurface();
+  const int bytesPerPixel = BytesPerPixel(surface->GetFormat());
+  return surface->GetSize().height * surface->GetSize().width * bytesPerPixel;
+}
+
+size_t
+BindingJSObjectMallocBytes(ImageBitmap* aBitmap)
+{
+  return aBitmap->GetAllocatedSize();
 }
 
 } // namespace dom
