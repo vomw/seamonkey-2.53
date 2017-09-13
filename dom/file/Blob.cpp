@@ -292,7 +292,7 @@ Blob::CreateInputStream(nsIInputStream** aStream, ErrorResult& aRv)
   mImpl->CreateInputStream(aStream, aRv);
 }
 
-uint64_t
+size_t
 BindingJSObjectMallocBytes(Blob* aBlob)
 {
   MOZ_ASSERT(aBlob);
