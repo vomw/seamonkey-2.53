@@ -45,18 +45,7 @@ IsReadyToRun(nsIRunnable* aEvent, SchedulerGroup* aEventGroup)
     return false;
   }
 
-  AutoTArray<RefPtr<SchedulerGroup>, 1> groups;
-  bool labeled = labelable->GetAffectedSchedulerGroups(groups);
-  if (!labeled) {
-    return false;
-  }
-
-  for (SchedulerGroup* group : groups) {
-    if (group->IsRunning()) {
-      return false;
-    }
-  }
-  return true;
+  return labelable->IsReadyToRun();
 }
 
 void
@@ -126,6 +115,7 @@ LabeledEventQueue::GetEvent(EventPriority* aPriority,
   }
 
   for (auto iter = mLabeled.Iter(); !iter.Done(); iter.Next()) {
+    // Bug 1399707
     SchedulerGroup* key = iter.Key();
     RunnableEpochQueue* queue = iter.Data();
     MOZ_ASSERT(!queue->IsEmpty());
