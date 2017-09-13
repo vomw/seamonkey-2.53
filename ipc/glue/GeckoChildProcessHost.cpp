@@ -872,7 +872,7 @@ GeckoChildProcessHost::PerformAsyncLaunchInternal(std::vector<std::string>& aExt
                                                          mIsFileContent);
         shouldSandboxCurrentProcess = true;
       }
-#  endif // MOZ_CONTENT_SANDBOX
+#  endif // defined(MOZ_CONTENT_SANDBOX)
       break;
     case GeckoProcessType_IPDLUnitTest:
       // XXX: We don't sandbox this process type yet
@@ -915,7 +915,7 @@ GeckoChildProcessHost::PerformAsyncLaunchInternal(std::vector<std::string>& aExt
       mSandboxBroker.AllowReadFile(it->c_str());
     }
   }
-# endif // XP_WIN && MOZ_SANDBOX
+# endif // defined(XP_WIN) && defined(MOZ_SANDBOX)
 
   // Add the application directory path (-appdir path)
   AddAppDirToCommandLine(cmdLine);
@@ -977,7 +977,7 @@ GeckoChildProcessHost::PerformAsyncLaunchInternal(std::vector<std::string>& aExt
         NS_WARNING("Failed to add content process as target peer.");
       }
     }
-# endif // defined(MOZ_CONTENT_SANDBOX)
+# endif // MOZ_SANDBOX
   }
 
 #else // goes with defined(OS_POSIX)
@@ -990,12 +990,12 @@ GeckoChildProcessHost::PerformAsyncLaunchInternal(std::vector<std::string>& aExt
   // NB: on OS X, we block much longer than we need to in order to
   // reach this call, waiting for the child process's task_t.  The
   // best way to fix that is to refactor this file, hard.
-# if defined(MOZ_WIDGET_COCOA)
+#if defined(MOZ_WIDGET_COCOA)
   mChildTask = child_task;
-# endif // defined(MOZ_WIDGET_COCOA)
+#endif // defined(MOZ_WIDGET_COCOA)
 
   if (!OpenPrivilegedHandle(base::GetProcId(process))
-# ifdef XP_WIN
+#ifdef XP_WIN
       // If we failed in opening the process handle, try harder by duplicating
       // one.
       && !::DuplicateHandle(::GetCurrentProcess(), process,
@@ -1004,7 +1004,7 @@ GeckoChildProcessHost::PerformAsyncLaunchInternal(std::vector<std::string>& aExt
                             PROCESS_QUERY_INFORMATION | PROCESS_VM_READ |
                             SYNCHRONIZE,
                             FALSE, 0)
-# endif // XP_WIN
+#endif // XP_WIN
      ) {
     MOZ_CRASH("cannot open handle to child process");
   }
@@ -1072,7 +1072,7 @@ GeckoChildProcessHost::GetQueuedMessages(std::queue<IPC::Message>& queue)
 
 bool GeckoChildProcessHost::sRunSelfAsContentProc(false);
 
-# ifdef MOZ_WIDGET_ANDROID
+#ifdef MOZ_WIDGET_ANDROID
 void
 GeckoChildProcessHost::LaunchAndroidService(const char* type,
                                             const std::vector<std::string>& argv,
@@ -1099,4 +1099,4 @@ GeckoChildProcessHost::LaunchAndroidService(const char* type,
     *process_handle = handle;
   }
 }
-# endif
+#endif
