@@ -436,7 +436,7 @@ function ignoreContents(entry)
         /EffectCompositor::GetServoAnimationRule/,
         /Gecko_GetLookAndFeelSystemColor/,
         "Gecko_CopyStyleContentsFrom",
-        "Gecko_CSSValue_SetAbsoluteLength",
+        "Gecko_CSSValue_SetPixelValue",
         "Gecko_UnsetDirtyStyleAttr",
         /nsCSSPropertyIDSet::AddProperty/,
     ];
