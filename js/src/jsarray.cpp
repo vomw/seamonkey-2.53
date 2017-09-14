@@ -2342,6 +2342,7 @@ js::array_pop(JSContext* cx, unsigned argc, Value* vp)
 void
 js::ArrayShiftMoveElements(NativeObject* obj)
 {
+    AutoUnsafeCallWithABI unsafe;
     MOZ_ASSERT_IF(obj->is<ArrayObject>(), obj->as<ArrayObject>().lengthIsWritable());
 
     size_t initlen = obj->getDenseInitializedLength();
