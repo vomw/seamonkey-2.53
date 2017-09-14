@@ -1056,6 +1056,9 @@ dependencies = [
 name = "malloc_size_of"
 version = "0.0.1"
 dependencies = [
+ "app_units",
+ "cssparser",
+ "euclid",
  "hashglobe 0.1.0",
  "servo_arc 0.0.1",
  "smallbitvec",
@@ -1919,6 +1922,8 @@ dependencies = [
  "bitflags 0.7.0",
  "cssparser",
  "euclid",
+ "malloc_size_of",
+ "malloc_size_of_derive",
  "selectors",
 ]
 
