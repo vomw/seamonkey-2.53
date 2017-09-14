@@ -40,16 +40,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "arraydeque"
-version = "0.2.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "96e774cadb24c2245225280c6799793f9802b918a58a79615e9490607489a717"
-dependencies = [
- "nodrop",
- "odds",
-]
-
-[[package]]
 name = "arrayvec"
 version = "0.3.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1891,7 +1881,6 @@ name = "style"
 version = "0.0.1"
 dependencies = [
  "app_units",
- "arraydeque",
  "arrayvec",
  "atomic_refcell",
  "bindgen 0.31.3",
