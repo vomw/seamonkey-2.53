@@ -1160,9 +1160,13 @@ class JS_PUBLIC_API(ContextOptions) {
         strictMode_(false),
         extraWarnings_(false),
 #ifdef NIGHTLY_BUILD
-        forEachStatement_(false)
+        forEachStatement_(false),
 #else
-        forEachStatement_(true)
+        forEachStatement_(true),
+#endif
+        streams_(false)
+#ifdef FUZZING
+        , fuzzing_(false)
 #endif
     {
     }
