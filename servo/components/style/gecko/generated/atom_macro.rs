@@ -1780,6 +1780,8 @@ cfg_if! {
             pub static nsGkAtoms_only: *mut nsIAtom;
             #[link_name = "_ZN9nsGkAtoms9onmessageE"]
             pub static nsGkAtoms_onmessage: *mut nsIAtom;
+            #[link_name = "_ZN9nsGkAtoms14onmessageerrorE"]
+            pub static nsGkAtoms_onmessageerror: *mut nsIAtom;
             #[link_name = "_ZN9nsGkAtoms11onmousedownE"]
             pub static nsGkAtoms_onmousedown: *mut nsIAtom;
             #[link_name = "_ZN9nsGkAtoms12onmouseenterE"]
@@ -6911,6 +6913,8 @@ cfg_if! {
             pub static nsGkAtoms_only: *mut nsIAtom;
             #[link_name = "?onmessage@nsGkAtoms@@2PEAVnsIAtom@@EA"]
             pub static nsGkAtoms_onmessage: *mut nsIAtom;
+            #[link_name = "?onmessageerror@nsGkAtoms@@2PEAVnsIAtom@@EA"]
+            pub static nsGkAtoms_onmessageerror: *mut nsIAtom;
             #[link_name = "?onmousedown@nsGkAtoms@@2PEAVnsIAtom@@EA"]
             pub static nsGkAtoms_onmousedown: *mut nsIAtom;
             #[link_name = "?onmouseenter@nsGkAtoms@@2PEAVnsIAtom@@EA"]
@@ -12042,6 +12046,8 @@ cfg_if! {
             pub static nsGkAtoms_only: *mut nsIAtom;
             #[link_name = "\x01?onmessage@nsGkAtoms@@2PAVnsIAtom@@A"]
             pub static nsGkAtoms_onmessage: *mut nsIAtom;
+            #[link_name = "\x01?onmessageerror@nsGkAtoms@@2PAVnsIAtom@@A"]
+            pub static nsGkAtoms_onmessageerror: *mut nsIAtom;
             #[link_name = "\x01?onmousedown@nsGkAtoms@@2PAVnsIAtom@@A"]
             pub static nsGkAtoms_onmousedown: *mut nsIAtom;
             #[link_name = "\x01?onmouseenter@nsGkAtoms@@2PAVnsIAtom@@A"]
@@ -17176,6 +17182,8 @@ macro_rules! atom {
   { unsafe { $crate::string_cache::atom_macro::atom_from_static($crate::string_cache::atom_macro::nsGkAtoms_only as *mut _) } };
 ("onmessage") =>
   { unsafe { $crate::string_cache::atom_macro::atom_from_static($crate::string_cache::atom_macro::nsGkAtoms_onmessage as *mut _) } };
+("onmessageerror") =>
+  { unsafe { $crate::string_cache::atom_macro::atom_from_static($crate::string_cache::atom_macro::nsGkAtoms_onmessageerror as *mut _) } };
 ("onmousedown") =>
   { unsafe { $crate::string_cache::atom_macro::atom_from_static($crate::string_cache::atom_macro::nsGkAtoms_onmousedown as *mut _) } };
 ("onmouseenter") =>
