@@ -5,6 +5,7 @@
 "use strict";
 /* global frame */
 
+const {WebElementEventTarget} = ChromeUtils.import("chrome://marionette/content/dom.js", {});
 ChromeUtils.import("chrome://marionette/content/element.js");
 const {
   NoSuchWindowError,
@@ -133,6 +134,10 @@ browser.Context = class {
     }
 
     return null;
+  }
+
+  get messageManager() {
+    return this.contentBrowser.messageManager;
   }
 
   /**
@@ -329,6 +334,10 @@ browser.Context = class {
         }
       }
     }
+
+    // TODO(ato): Currently tied to curBrowser, but should be moved to
+    // WebElement when introduced by https://bugzil.la/1400256.
+    this.eventObserver = new WebElementEventTarget(this.messageManager);
   }
 
   /**
