@@ -11,7 +11,6 @@
 /* global Service */
 
 ChromeUtils.import("resource://services-common/async.js");
-ChromeUtils.import("resource://testing-common/services/common/utils.js");
 ChromeUtils.import("resource://testing-common/PlacesTestUtils.jsm");
 ChromeUtils.import("resource://services-sync/util.js");
 ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
@@ -238,14 +237,14 @@ function mockGetWindowEnumerator(url, numWindows, numTabs, indexes, moreURLs) {
     elements.push(win);
 
     for (let t = 0; t < numTabs; ++t) {
-      tabs.push(TestingUtils.deepCopy({
+      tabs.push(Cu.cloneInto({
         index: indexes ? indexes() : 1,
         entries: (moreURLs ? [url].concat(moreURLs()) : [url]).map(url2entry),
         attributes: {
           image: "image"
         },
         lastAccessed: 1499
-      }));
+      }, {}));
     }
   }
 
