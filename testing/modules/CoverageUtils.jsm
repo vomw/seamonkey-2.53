@@ -11,7 +11,7 @@ this.EXPORTED_SYMBOLS = [
 /* globals Debugger */
 const {addDebuggerToGlobal} = ChromeUtils.import("resource://gre/modules/jsdebugger.jsm",
                                                  {});
-addDebuggerToGlobal(this);
+addDebuggerToGlobal(Cu.getGlobalForObject(this));
 
 /**
  * Records coverage for each test by way of the js debugger.
