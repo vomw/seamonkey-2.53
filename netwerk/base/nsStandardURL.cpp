@@ -1269,7 +1269,7 @@ nsStandardURL::GetSensitiveInfoHiddenSpec(nsACString &result)
         return rv;
     }
     if (mPassword.mLen >= 0) {
-      result.Replace(mPassword.mPos, mPassword.mLen, "****");
+      result.ReplaceLiteral(mPassword.mPos, mPassword.mLen, "****");
     }
     return NS_OK;
 }
