@@ -49,7 +49,7 @@ add_task(async function test_records_crypto() {
 
     log.info("Encrypting a record");
 
-    cryptoWrap.encrypt(keyBundle);
+    await cryptoWrap.encrypt(keyBundle);
     log.info("Ciphertext is " + cryptoWrap.ciphertext);
     Assert.ok(cryptoWrap.ciphertext != null);
 
@@ -57,14 +57,14 @@ add_task(async function test_records_crypto() {
 
     log.info("Decrypting the record");
 
-    let payload = cryptoWrap.decrypt(keyBundle);
+    let payload = await cryptoWrap.decrypt(keyBundle);
     Assert.equal(payload.stuff, "my payload here");
     Assert.notEqual(payload, cryptoWrap.payload); // wrap.data.payload is the encrypted one
 
     log.info("Make sure multiple decrypts cause failures");
     let error = "";
     try {
-      payload = cryptoWrap.decrypt(keyBundle);
+      payload = await cryptoWrap.decrypt(keyBundle);
     } catch (ex) {
       error = ex;
     }
@@ -73,31 +73,31 @@ add_task(async function test_records_crypto() {
     log.info("Re-encrypting the record with alternate payload");
 
     cryptoWrap.cleartext.stuff = "another payload";
-    cryptoWrap.encrypt(keyBundle);
+    await cryptoWrap.encrypt(keyBundle);
     let secondIV = cryptoWrap.IV;
-    payload = cryptoWrap.decrypt(keyBundle);
+    payload = await cryptoWrap.decrypt(keyBundle);
     Assert.equal(payload.stuff, "another payload");
 
     log.info("Make sure multiple encrypts use different IVs");
     Assert.notEqual(firstIV, secondIV);
 
-    log.info("Make sure differing ids cause failures");
-    cryptoWrap.encrypt(keyBundle);
+    log.info(await "Make sure differing ids cause failures");
+    await cryptoWrap.encrypt(keyBundle);
     cryptoWrap.data.id = "other";
     error = "";
     try {
-      cryptoWrap.decrypt(keyBundle);
+      await cryptoWrap.decrypt(keyBundle);
     } catch (ex) {
       error = ex;
     }
     Assert.equal(error.message, "Record id mismatch: resource != other");
 
     log.info("Make sure wrong hmacs cause failures");
-    cryptoWrap.encrypt(keyBundle);
+    await cryptoWrap.encrypt(keyBundle);
     cryptoWrap.hmac = "foo";
     error = "";
     try {
-      cryptoWrap.decrypt(keyBundle);
+      await cryptoWrap.decrypt(keyBundle);
     } catch (ex) {
       error = ex;
     }
@@ -105,23 +105,23 @@ add_task(async function test_records_crypto() {
 
     // Checking per-collection keys and default key handling.
 
-    generateNewKeys(Service.collectionKeys);
+    await generateNewKeys(Service.collectionKeys);
     let bookmarkItem = prepareCryptoWrap("bookmarks", "foo");
-    bookmarkItem.encrypt(Service.collectionKeys.keyForCollection("bookmarks"));
+    await bookmarkItem.encrypt(Service.collectionKeys.keyForCollection("bookmarks"));
     log.info("Ciphertext is " + bookmarkItem.ciphertext);
     Assert.ok(bookmarkItem.ciphertext != null);
     log.info("Decrypting the record explicitly with the default key.");
-    Assert.equal(bookmarkItem.decrypt(Service.collectionKeys._default).stuff, "my payload here");
+    Assert.equal((await bookmarkItem.decrypt(Service.collectionKeys._default)).stuff, "my payload here");
 
     // Per-collection keys.
     // Generate a key for "bookmarks".
-    generateNewKeys(Service.collectionKeys, ["bookmarks"]);
+    await generateNewKeys(Service.collectionKeys, ["bookmarks"]);
     bookmarkItem = prepareCryptoWrap("bookmarks", "foo");
     Assert.equal(bookmarkItem.collection, "bookmarks");
 
     // Encrypt. This'll use the "bookmarks" encryption key, because we have a
     // special key for it. The same key will need to be used for decryption.
-    bookmarkItem.encrypt(Service.collectionKeys.keyForCollection("bookmarks"));
+    await bookmarkItem.encrypt(Service.collectionKeys.keyForCollection("bookmarks"));
     Assert.ok(bookmarkItem.ciphertext != null);
 
     // Attempt to use the default key, because this is a collision that could
@@ -129,7 +129,7 @@ add_task(async function test_records_crypto() {
     // it's not the bookmarks key.
     let err;
     try {
-      bookmarkItem.decrypt(Service.collectionKeys._default);
+      await bookmarkItem.decrypt(Service.collectionKeys._default);
     } catch (ex) {
       err = ex;
     }
@@ -148,14 +148,14 @@ add_task(async function test_records_crypto() {
     Assert.ok(!Service.collectionKeys.hasKeysFor(["bookmarks", "forms"]));
     let oldFormsKey = Service.collectionKeys.keyForCollection("forms");
     Assert.equal(oldFormsKey, Service.collectionKeys._default);
-    let newKeys = Service.collectionKeys.ensureKeysFor(["forms"]);
+    let newKeys = await Service.collectionKeys.ensureKeysFor(["forms"]);
     Assert.ok(newKeys.hasKeysFor(["forms"]));
     Assert.ok(newKeys.hasKeysFor(["bookmarks", "forms"]));
     let newFormsKey = newKeys.keyForCollection("forms");
     Assert.notEqual(newFormsKey, oldFormsKey);
 
     // Verify that this doesn't overwrite keys
-    let regetKeys = newKeys.ensureKeysFor(["forms"]);
+    let regetKeys = await newKeys.ensureKeysFor(["forms"]);
     Assert.equal(regetKeys.keyForCollection("forms"), newFormsKey);
 
     const emptyKeys = new CollectionKeyManager();

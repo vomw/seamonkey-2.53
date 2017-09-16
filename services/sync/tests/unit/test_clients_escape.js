@@ -26,7 +26,7 @@ add_task(async function test_clients_escape() {
     Assert.equal(record.name, "wéävê");
 
     _("Encrypting record...");
-    record.encrypt(keyBundle);
+    await record.encrypt(keyBundle);
     _("Encrypted.");
 
     let serialized = JSON.stringify(record);
@@ -43,7 +43,7 @@ add_task(async function test_clients_escape() {
     Assert.equal(checkCount, serialized.length);
 
     _("Making sure the record still looks like it did before");
-    record.decrypt(keyBundle);
+    await record.decrypt(keyBundle);
     Assert.equal(record.id, "ascii");
     Assert.equal(record.name, "wéävê");
 

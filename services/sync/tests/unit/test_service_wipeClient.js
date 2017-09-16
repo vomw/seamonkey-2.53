@@ -76,7 +76,7 @@ add_task(async function test_withEngineList() {
 });
 
 add_task(async function test_startOver_clears_keys() {
-  generateNewKeys(Service.collectionKeys);
+  await generateNewKeys(Service.collectionKeys);
   Assert.ok(!Service.collectionKeys.keyForCollection());
   await Service.startOver();
   Assert.ok(!Service.collectionKeys.keyForCollection());
