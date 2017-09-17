@@ -227,20 +227,21 @@ if CONFIG['CC_TYPE'] in ('clang', 'clang-cl', 'gcc'):
         '-Wno-switch',
         '-Wno-unused',
         '-Wno-unused-variable',
-        '-Wno-unused-but-set-variable',
     ]
-
-if CONFIG['CC_TYPE'] in ('clang', 'clang-cl'):
-    CFLAGS += [
-        '-Wno-absolute-value',
-        '-Wno-deprecated-register',
-        '-Wno-incompatible-pointer-types',
-        '-Wno-macro-redefined',
-        '-Wno-tautological-compare',
-        '-Wno-tautological-constant-out-of-range-compare',
-        '-Wno-error=uninitialized',
-    ]
-
+    if CONFIG['CC_TYPE'] in ('clang', 'clang-cl'):
+        CFLAGS += [
+            '-Wno-absolute-value',
+            '-Wno-deprecated-register',
+            '-Wno-incompatible-pointer-types',
+            '-Wno-macro-redefined',
+            '-Wno-shift-negative-value',
+            '-Wno-tautological-compare',
+            '-Wno-tautological-constant-out-of-range-compare',
+            '-Wno-unreachable-code',
+        ]
+    else:
+        CFLAGS += ['-Wno-unused-but-set-variable']
+    
 if CONFIG['CC_TYPE'] == 'msvc':
     CFLAGS += [
         '-wd4005', # 'WIN32_LEAN_AND_MEAN' : macro redefinition
