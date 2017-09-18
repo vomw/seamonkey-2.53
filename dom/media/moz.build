@@ -214,6 +214,7 @@ UNIFIED_SOURCES += [
     'CanvasCaptureMediaStream.cpp',
     'ChannelMediaDecoder.cpp',
     'ChannelMediaResource.cpp',
+    'CloneableWithRangeMediaResource.cpp',
     'CubebUtils.cpp',
     'DOMMediaStream.cpp',
     'EncodedBufferCache.cpp',
