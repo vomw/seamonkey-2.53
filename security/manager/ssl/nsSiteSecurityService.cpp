@@ -1144,7 +1144,6 @@ nsSiteSecurityService::ProcessPKPHeader(
                                         now, nullptr, // pinarg
                                         host, // hostname
                                         certList,
-                                        nullptr, // no peerCertChain
                                         false, // don't store intermediates
                                         flags,
                                         aOriginAttributes)
