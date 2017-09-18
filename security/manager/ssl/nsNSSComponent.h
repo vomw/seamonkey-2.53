@@ -81,6 +81,10 @@ public:
   NS_IMETHOD BlockUntilLoadableRootsLoaded() = 0;
   NS_IMETHOD CheckForSmartCardChanges() = 0;
 
+  // Main thread only
+  NS_IMETHOD HasActiveSmartCards(bool& result) = 0;
+  NS_IMETHOD HasUserCertsInstalled(bool& result) = 0;
+
   virtual ::already_AddRefed<mozilla::psm::SharedCertVerifier>
     GetDefaultCertVerifier() = 0;
 };
@@ -129,6 +133,10 @@ public:
 
   NS_IMETHOD BlockUntilLoadableRootsLoaded() override;
   NS_IMETHOD CheckForSmartCardChanges() override;
+
+  // Main thread only
+  NS_IMETHOD HasActiveSmartCards(bool& result) override;
+  NS_IMETHOD HasUserCertsInstalled(bool& result) override;
 
   ::already_AddRefed<mozilla::psm::SharedCertVerifier>
     GetDefaultCertVerifier() override;
