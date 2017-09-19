@@ -75,35 +75,15 @@ NS_IMETHODIMP nsScriptableDateFormat::FormatDateTime(
   nsresult rv;
   *dateTimeString = nullptr;
 
-  tm tmTime;
-  time_t timetTime;
+  PRTime prtime;
+  char string[32];
+  SprintfLiteral(string, "%.2d/%.2d/%d %.2d:%.2d:%.2d", month, day, year, hour, minute, second);
+  if (PR_SUCCESS != PR_ParseTimeString(string, false, &prtime))
+    return NS_ERROR_INVALID_ARG;
 
-  memset(&tmTime, 0, sizeof(tmTime));
-  tmTime.tm_year = year - 1900;
-  tmTime.tm_mon = month - 1;
-  tmTime.tm_mday = day;
-  tmTime.tm_hour = hour;
-  tmTime.tm_min = minute;
-  tmTime.tm_sec = second;
-  tmTime.tm_yday = tmTime.tm_wday = 0;
-  tmTime.tm_isdst = -1;
-  timetTime = mktime(&tmTime);
+  rv = mozilla::DateTimeFormat::FormatPRTime(dateFormatSelector, timeFormatSelector,
+                                             prtime, mStringOut);
 
-  if ((time_t)-1 != timetTime) {
-    rv = mozilla::DateTimeFormat::FormatTime(dateFormatSelector, timeFormatSelector,
-                                             timetTime, mStringOut);
-  }
-  else {
-    // if mktime fails (e.g. year <= 1970), then try NSPR.
-    PRTime prtime;
-    char string[32];
-    SprintfLiteral(string, "%.2d/%.2d/%d %.2d:%.2d:%.2d", month, day, year, hour, minute, second);
-    if (PR_SUCCESS != PR_ParseTimeString(string, false, &prtime))
-      return NS_ERROR_INVALID_ARG;
-
-    rv = mozilla::DateTimeFormat::FormatPRTime(dateFormatSelector, timeFormatSelector,
-                                               prtime, mStringOut);
-  }
   if (NS_SUCCEEDED(rv))
     *dateTimeString = ToNewUnicode(mStringOut);
 
