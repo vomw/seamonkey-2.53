@@ -9,8 +9,7 @@ var Test = {
       if (event.data.type == 'status') {
         ok(event.data.status, event.data.msg);
       } else if (event.data.type == 'url') {
-        var xhr = Cc["@mozilla.org/xmlextras/xmlhttprequest;1"]
-                  .createInstance(Ci.nsIXMLHttpRequest);
+        var xhr = new XMLHttpRequest();
         xhr.open('GET', event.data.url, false);
         xhr.onreadystatechange = function() {
           if (xhr.readyState == 4) {
