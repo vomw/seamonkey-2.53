@@ -41,8 +41,7 @@ function run_test() {
   server.registerPathHandler(headerCheckPath, headerCheckHandler);
 
   do_test_pending();
-  var request = Cc["@mozilla.org/xmlextras/xmlhttprequest;1"]
-                .createInstance(Ci.nsIXMLHttpRequest);
+  var request = new XMLHttpRequest();
   request.open("GET", redirectURL, true);
   request.setRequestHeader("X-Custom-Header", "present");
   request.addEventListener("readystatechange", function() {
