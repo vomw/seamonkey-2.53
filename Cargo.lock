@@ -212,12 +212,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "bit-vec"
-version = "0.4.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5b97c2c8e8bbb4251754f559df8af22fb264853c7d009084a576cdf12565089d"
-
-[[package]]
 name = "bitflags"
 version = "0.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1890,7 +1884,6 @@ dependencies = [
  "arrayvec",
  "atomic_refcell",
  "bindgen 0.31.3",
- "bit-vec",
  "bitflags 0.7.0",
  "byteorder",
  "cfg-if",
