@@ -1492,7 +1492,6 @@ version = "0.50.0"
 dependencies = [
  "app_units",
  "bincode",
- "bit-set",
  "bitflags 0.9.1",
  "byteorder",
  "core-graphics",
