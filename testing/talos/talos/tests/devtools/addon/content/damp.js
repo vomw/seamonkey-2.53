@@ -1,16 +1,25 @@
 const { Services } = ChromeUtils.import("resource://gre/modules/Services.jsm");
+const { Task } = ChromeUtils.import("resource://gre/modules/Task.jsm", {});
 const { XPCOMUtils } = ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm", {});
 const env = Cc["@mozilla.org/process/environment;1"].getService(Ci.nsIEnvironment);
 
+XPCOMUtils.defineLazyGetter(this, "require", function() {
+  let { require } =
+    ChromeUtils.import("resource://devtools/shared/Loader.jsm", {});
+  return require;
+});
 XPCOMUtils.defineLazyGetter(this, "gDevTools", function() {
   let { gDevTools } = require("devtools/client/framework/devtools");
   return gDevTools;
 });
-
-const { devtools } =
-  ChromeUtils.import("resource://devtools/shared/Loader.jsm", {});
-const { EVENTS } = devtools.require("devtools/client/netmonitor/src/constants");
-const { Task } = ChromeUtils.import("resource://gre/modules/Task.jsm", {});
+XPCOMUtils.defineLazyGetter(this, "EVENTS", function() {
+  let { EVENTS } = require("devtools/client/netmonitor/src/constants");
+  return EVENTS;
+});
+XPCOMUtils.defineLazyGetter(this, "TargetFactory", function() {
+  let { TargetFactory } = require("devtools/client/framework/target");
+  return TargetFactory;
+});
 
 const webserver = Services.prefs.getCharPref("addon.test.damp.webserver");
 
@@ -75,7 +84,7 @@ Damp.prototype = {
 
   openToolbox(tool = "webconsole") {
     let tab = getActiveTab(getMostRecentBrowserWindow());
-    let target = devtools.TargetFactory.forTab(tab);
+    let target = TargetFactory.forTab(tab);
     let startRecordTimestamp = performance.now();
     let showPromise = gDevTools.showToolbox(target, tool);
 
@@ -90,7 +99,7 @@ Damp.prototype = {
 
   closeToolbox: Task.async(function* () {
     let tab = getActiveTab(getMostRecentBrowserWindow());
-    let target = devtools.TargetFactory.forTab(tab);
+    let target = TargetFactory.forTab(tab);
     yield target.client.waitForRequestsToSettle();
     let startRecordTimestamp = performance.now();
     yield gDevTools.closeToolbox(target);
@@ -102,7 +111,7 @@ Damp.prototype = {
 
   saveHeapSnapshot(label) {
     let tab = getActiveTab(getMostRecentBrowserWindow());
-    let target = devtools.TargetFactory.forTab(tab);
+    let target = TargetFactory.forTab(tab);
     let toolbox = gDevTools.getToolbox(target);
     let panel = toolbox.getCurrentPanel();
     let memoryFront = panel.panelWin.gFront;
@@ -479,7 +488,7 @@ Damp.prototype = {
    */
   waitForAllRequestsFinished() {
     let tab = getActiveTab(getMostRecentBrowserWindow());
-    let target = devtools.TargetFactory.forTab(tab);
+    let target = TargetFactory.forTab(tab);
     let toolbox = gDevTools.getToolbox(target);
     let window = toolbox.getCurrentPanel().panelWin;
 
