@@ -65,6 +65,7 @@ ImageBridgeParent::ImageBridgeParent(MessageLoop* aLoop,
                                      ProcessId aChildProcessId)
   : mMessageLoop(aLoop)
   , mClosed(false)
+  , mCompositorThreadHolder(CompositorThreadHolder::GetSingleton())
 {
   MOZ_ASSERT(NS_IsMainThread());
 
@@ -383,13 +384,6 @@ ImageBridgeParent::GetInstance(ProcessId aId)
   RefPtr<ImageBridgeParent> bridge = i->second;
   return bridge.forget();
 }
-
-void
-ImageBridgeParent::OnChannelConnected(int32_t aPid)
-{
-  mCompositorThreadHolder = GetCompositorThreadHolder();
-}
-
 
 bool
 ImageBridgeParent::AllocShmem(size_t aSize,
