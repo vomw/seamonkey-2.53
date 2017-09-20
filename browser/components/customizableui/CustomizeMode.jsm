@@ -411,9 +411,6 @@ CustomizeMode.prototype = {
       this._updateEmptyPaletteNotice();
 
       this._updateLWThemeButtonIcon();
-      if (!AppConstants.MOZ_PHOTON_THEME) {
-        this.maybeShowTip(panelHolder);
-      }
 
       this._handler.isEnteringCustomizeMode = false;
       if (!gPhotonStructure) {
@@ -675,10 +672,6 @@ CustomizeMode.prototype = {
       let catchAll = () => customizeTransitionEnd("timedout");
       let catchAllTimeout = this.window.setTimeout(catchAll, kMaxTransitionDurationMs);
     });
-
-    if (gDisableAnimation) {
-      this.document.getElementById("tab-view-deck").setAttribute("fastcustomizeanimation", true);
-    }
 
     if (aEntering) {
       this.document.documentElement.setAttribute("customizing", true);
