@@ -104,6 +104,7 @@ interface nsIAtom : nsISupports
    * hashcode.
    */
   inline uint32_t hash() const {
+    MOZ_ASSERT(!IsHTML5Atom());
     return mHash;
   }
 
@@ -132,9 +133,10 @@ public:
 private:
   friend class nsIAtom;
   friend class nsAtomFriend;
+  friend class nsHtml5AtomEntry;
 
   // Construction and destruction is done entirely by |friend|s.
-  nsAtom(const nsAString& aString, uint32_t aHash);
+  nsAtom(AtomKind aKind, const nsAString& aString, uint32_t aHash);
   nsAtom(nsStringBuffer* aStringBuffer, uint32_t aLength, uint32_t aHash);
   ~nsAtom();
 
