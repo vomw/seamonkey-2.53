@@ -21,6 +21,21 @@ const SIZES_TELEMETRY_ENUM = {
   INVALID: 3,
 };
 
+/*
+ * Get request context ID of the link dom node's document.
+ *
+ * @param {DOMNode} aLink A link dom node.
+ * @return {Number} The request context ID.
+ *                  Return null when document's load group is not available.
+ */
+function getLinkRequestContextID(aLink) {
+  try {
+    return aLink.ownerDocument.documentLoadGroup.requestContextID;
+  } catch (e) {
+    return null;
+  }
+}
+
 var ContentLinkHandler = {
   init(chromeGlobal) {
     chromeGlobal.addEventListener("DOMLinkAdded", (event) => {
@@ -105,7 +120,9 @@ var ContentLinkHandler = {
 
           chromeGlobal.sendAsyncMessage(
             "Link:SetIcon",
-            {url: uri.spec, loadingPrincipal: link.ownerDocument.nodePrincipal});
+            { url: uri.spec,
+              loadingPrincipal: link.ownerDocument.nodePrincipal,
+              requestContextID: getLinkRequestContextID(link) });
           iconAdded = true;
           break;
         case "search":
