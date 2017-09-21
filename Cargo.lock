@@ -1069,6 +1069,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "lru_cache"
+version = "0.0.1"
+dependencies = [
+ "arrayvec",
+]
+
+[[package]]
 name = "malloc_size_of"
 version = "0.0.1"
 dependencies = [
@@ -1897,6 +1904,7 @@ dependencies = [
  "kernel32-sys 0.2.2",
  "lazy_static 0.2.8",
  "log 0.3.9",
+ "lru_cache",
  "malloc_size_of",
  "malloc_size_of_derive",
  "matches",
