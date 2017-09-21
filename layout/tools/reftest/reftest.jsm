@@ -284,7 +284,7 @@ function getTestPlugin(aName) {
   return null;
 }
 
-this.OnRefTestLoad = function OnRefTestLoad(win)
+function OnRefTestLoad(win)
 {
     gCrashDumpDir = Cc[NS_DIRECTORY_SERVICE_CONTRACTID]
                       .getService(Ci.nsIProperties)
