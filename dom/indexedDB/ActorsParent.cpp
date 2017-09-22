@@ -17376,7 +17376,7 @@ FileManager::InitDirectory(nsIFile* aDirectory,
       nsCOMPtr<mozIStorageConnection> connection;
       rv = CreateStorageConnection(aDatabaseFile,
                                    aDirectory,
-                                   NullString(),
+                                   VoidString(),
                                    aPersistenceType,
                                    aGroup,
                                    aOrigin,
@@ -17992,7 +17992,7 @@ QuotaClient::ShutdownWorkThreads()
 
   mShutdownRequested = true;
 
-  AbortOperations(NullCString());
+  AbortOperations(VoidCString());
 
   // This should release any IDB related quota objects or directory locks.
   MOZ_ALWAYS_TRUE(SpinEventLoopUntil([&]() {
