@@ -171,15 +171,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "bit-set"
-version = "0.4.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d9bf6104718e80d7b26a68fdbacff3481cfc05df670821affc7e9cbc1884400c"
-dependencies = [
- "bit-vec",
-]
-
-[[package]]
 name = "bit-vec"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -279,9 +270,9 @@ dependencies = [
 
 [[package]]
 name = "core-foundation"
-version = "0.3.0"
+version = "0.4.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f51ce3b8ebe311c56de14231eb57572c15abebd2d32b3bcb99bcdb9c101f5ac3"
+checksum = "5909502e547762013619f4c4e01cc7393c20fe2d52d7fa471c1210adb2320dc7"
 dependencies = [
  "core-foundation-sys",
  "libc",
@@ -289,29 +280,29 @@ dependencies = [
 
 [[package]]
 name = "core-foundation-sys"
-version = "0.3.1"
+version = "0.4.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "41115a6aa5d3e1e5ef98148373f25971d1fad53818553f216495f9e67e90a624"
+checksum = "bc9fb3d6cb663e6fd7cf1c63f9b144ee2b1e4a78595a0451dd34bff85b9a3387"
 dependencies = [
  "libc",
 ]
 
 [[package]]
 name = "core-graphics"
-version = "0.8.1"
+version = "0.9.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a9f841e9637adec70838c537cae52cb4c751cc6514ad05669b51d107c2021c79"
+checksum = "2fd47addfc77b7e574d24e5434f95bb64a863769dfd4f1d451ca4ff5530ba01a"
 dependencies = [
- "bitflags 0.8.2",
+ "bitflags 0.9.1",
  "core-foundation",
  "libc",
 ]
 
 [[package]]
 name = "core-text"
-version = "6.1.0"
+version = "7.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "16ce16d9ed00181016c11ff48e561314bec92bfbce9fe48f319366618d4e5de6"
+checksum = "2a23bef779fab70e5e6af23e36eed03a48e1c1687dea8929505d405ea48d1f5e"
 dependencies = [
  "core-foundation",
  "core-graphics",
@@ -1501,7 +1492,7 @@ dependencies = [
 
 [[package]]
 name = "webrender"
-version = "0.51.0"
+version = "0.52.0"
 dependencies = [
  "app_units",
  "bincode",
@@ -1528,7 +1519,7 @@ dependencies = [
 
 [[package]]
 name = "webrender_api"
-version = "0.51.0"
+version = "0.52.0"
 dependencies = [
  "app_units",
  "bincode",
