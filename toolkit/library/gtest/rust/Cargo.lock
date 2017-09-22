@@ -1501,12 +1501,13 @@ dependencies = [
 
 [[package]]
 name = "webrender"
-version = "0.50.0"
+version = "0.51.0"
 dependencies = [
  "app_units",
  "bincode",
  "bitflags 0.9.1",
  "byteorder",
+ "core-foundation",
  "core-graphics",
  "core-text",
  "dwrote",
@@ -1527,7 +1528,7 @@ dependencies = [
 
 [[package]]
 name = "webrender_api"
-version = "0.50.0"
+version = "0.51.0"
 dependencies = [
  "app_units",
  "bincode",
