@@ -711,7 +711,7 @@ private:
   AppInfo mAppInfo;
 
   bool mIsForBrowser;
-  nsString mRemoteType = NullString();
+  nsString mRemoteType = VoidString();
   bool mCanOverrideProcessName;
   bool mIsAlive;
   nsString mProcessName;
