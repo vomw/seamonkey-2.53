@@ -1,0 +1,21 @@
+--- URLPreloader.h
++++ URLPreloader.h
+@@ -219,17 +219,17 @@ private:
+     };
+ 
+     // Represents an entry in the URI cache.
+     struct URLEntry final : public CacheKey
+                           , public LinkedListElement<URLEntry>
+     {
+         MOZ_IMPLICIT URLEntry(const CacheKey& key)
+             : CacheKey(key)
+-            , mData(NullCString())
++            , mData(VoidCString())
+         {}
+ 
+         explicit URLEntry(nsIFile* file)
+           : CacheKey(file)
+         {}
+ 
+         // For use with nsTArray::Sort.
+         //
