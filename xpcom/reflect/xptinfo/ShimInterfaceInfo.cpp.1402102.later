@@ -1,0 +1,38 @@
+--- ShimInterfaceInfo.cpp
++++ ShimInterfaceInfo.cpp
+@@ -57,17 +57,16 @@
+ #include "nsIDOMHTMLFrameElement.h"
+ #include "nsIDOMHTMLHtmlElement.h"
+ #include "nsIDOMHTMLIFrameElement.h"
+ #include "nsIDOMHTMLImageElement.h"
+ #include "nsIDOMHTMLInputElement.h"
+ #include "nsIDOMHTMLLinkElement.h"
+ #include "nsIDOMHTMLMediaElement.h"
+ #include "nsIDOMHTMLMenuItemElement.h"
+-#include "nsIDOMHTMLObjectElement.h"
+ #include "nsIDOMHTMLOptionElement.h"
+ #include "nsIDOMHTMLOptionsCollection.h"
+ #include "nsIDOMHTMLScriptElement.h"
+ #include "nsIDOMHTMLSelectElement.h"
+ #include "nsIDOMHTMLSourceElement.h"
+ #include "nsIDOMHTMLTextAreaElement.h"
+ #include "nsIDOMKeyEvent.h"
+ #include "nsIDOMMediaList.h"
+@@ -334,17 +333,16 @@ const ComponentsInterfaceShimEntry kComp
+   DEFINE_SHIM(HTMLFrameElement),
+   DEFINE_SHIM(HTMLHtmlElement),
+   DEFINE_SHIM(HTMLIFrameElement),
+   DEFINE_SHIM(HTMLImageElement),
+   DEFINE_SHIM(HTMLInputElement),
+   DEFINE_SHIM(HTMLLinkElement),
+   DEFINE_SHIM(HTMLMediaElement),
+   DEFINE_SHIM(HTMLMenuItemElement),
+-  DEFINE_SHIM(HTMLObjectElement),
+   DEFINE_SHIM(HTMLOptionElement),
+   DEFINE_SHIM(HTMLOptionsCollection),
+   DEFINE_SHIM(HTMLScriptElement),
+   DEFINE_SHIM(HTMLSelectElement),
+   DEFINE_SHIM(HTMLSourceElement),
+   DEFINE_SHIM(HTMLTextAreaElement),
+   DEFINE_SHIM(KeyEvent),
+   DEFINE_SHIM_WITH_CUSTOM_INTERFACE(nsIListBoxObject, ListBoxObject),
