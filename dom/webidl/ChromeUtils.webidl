@@ -191,7 +191,14 @@ partial namespace ChromeUtils {
  [Throws]
  object shallowClone(object obj, optional object? target = null);
 
-
+  /**
+   * Dispatches the given callback to the main thread when it would be
+   * otherwise idle. Similar to Window.requestIdleCallback, but not bound to a
+   * particular DOM windw.
+   */
+  [Throws]
+  void idleDispatch(IdleRequestCallback callback,
+                    optional IdleRequestOptions options);
   /**
    * Synchronously loads and evaluates the js file located at
    * 'aResourceURI' with a new, fully privileged global object.
