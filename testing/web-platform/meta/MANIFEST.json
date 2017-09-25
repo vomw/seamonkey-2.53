@@ -102819,6 +102819,18 @@
      {}
     ]
    ],
+   "css/css-display-3/display-contents-dynamic-generated-content-fieldset-001.html": [
+    [
+     "/css/css-display-3/display-contents-dynamic-generated-content-fieldset-001.html",
+     [
+      [
+       "/css/css-display-3/display-contents-dynamic-generated-content-fieldset-001-ref.html",
+       "=="
+      ]
+     ],
+     {}
+    ]
+   ],
    "css/css-display-3/display-contents-dynamic-inline-flex-001-inline.html": [
     [
      "/css/css-display-3/display-contents-dynamic-inline-flex-001-inline.html",
@@ -227361,6 +227373,11 @@
     ]
    ],
    "css/css-display-3/display-contents-block-002-ref.html": [
+    [
+     {}
+    ]
+   ],
+   "css/css-display-3/display-contents-dynamic-generated-content-fieldset-001-ref.html": [
     [
      {}
     ]
@@ -501121,6 +501138,14 @@
   ],
   "css/css-display-3/display-contents-dynamic-flex-003-none.html": [
    "a2d7c9368ed8c01ca06c36646666270e85aee070",
+   "reftest"
+  ],
+  "css/css-display-3/display-contents-dynamic-generated-content-fieldset-001-ref.html": [
+   "30ec5c8ddacfbfef8434c37ca7a0a766f2bbc89a",
+   "support"
+  ],
+  "css/css-display-3/display-contents-dynamic-generated-content-fieldset-001.html": [
+   "0be8853e66cd7c447725d681a1703a2ad85d8924",
    "reftest"
   ],
   "css/css-display-3/display-contents-dynamic-inline-flex-001-inline.html": [
