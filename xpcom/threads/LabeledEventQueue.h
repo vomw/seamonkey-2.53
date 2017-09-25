@@ -8,6 +8,7 @@
 #define mozilla_LabeledEventQueue_h
 
 #include "mozilla/AbstractEventQueue.h"
+#include "mozilla/LinkedList.h"
 #include "mozilla/Queue.h"
 #include "nsClassHashtable.h"
 #include "nsHashKeys.h"
