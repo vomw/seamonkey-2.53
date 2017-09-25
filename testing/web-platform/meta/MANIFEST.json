@@ -326494,6 +326494,18 @@
      {}
     ]
    ],
+   "XMLHttpRequest/abort-during-headers-received.htm": [
+    [
+     "/XMLHttpRequest/abort-during-headers-received.htm",
+     {}
+    ]
+   ],
+   "XMLHttpRequest/abort-during-loading.htm": [
+    [
+     "/XMLHttpRequest/abort-during-loading.htm",
+     {}
+    ]
+   ],
    "XMLHttpRequest/abort-during-open.htm": [
     [
      "/XMLHttpRequest/abort-during-open.htm",
@@ -412904,7 +412916,15 @@
    "testharness"
   ],
   "XMLHttpRequest/abort-during-done.htm": [
-   "abea0c69c4b402e5291d4fc289386d5c7fb7dd41",
+   "644e5580da6584fdddf285758d8f3221914ce433",
+   "testharness"
+  ],
+  "XMLHttpRequest/abort-during-headers-received.htm": [
+   "eb133e195b982c35589d80dfd1d3a7d4591a473f",
+   "testharness"
+  ],
+  "XMLHttpRequest/abort-during-loading.htm": [
+   "c0384f20416964d719d4504e3afd5e8a92f5b9ed",
    "testharness"
   ],
   "XMLHttpRequest/abort-during-open.htm": [
@@ -412912,7 +412932,7 @@
    "testharness"
   ],
   "XMLHttpRequest/abort-during-open.js": [
-   "557a48afec8b4fb0611b9c995d3fe21c0ce04b66",
+   "54d5deeaf004bd84d54ab5628f895e445edd92c9",
    "support"
   ],
   "XMLHttpRequest/abort-during-open.worker.js": [
@@ -412920,7 +412940,7 @@
    "testharness"
   ],
   "XMLHttpRequest/abort-during-unsent.htm": [
-   "277f7bf0b37a4dd822b34ff89b93b2ba92579ad8",
+   "039927226e468af095bd731b7652c5e1662e4f28",
    "testharness"
   ],
   "XMLHttpRequest/abort-during-upload.htm": [
