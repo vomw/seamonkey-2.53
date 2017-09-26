@@ -10,6 +10,7 @@ import unittest
 
 from mozunit import main
 
+from mozbuild import schedules
 from mozbuild.frontend.context import BugzillaComponent
 from mozbuild.frontend.reader import (
     BuildReaderError,
@@ -493,7 +494,7 @@ class TestBuildReader(unittest.TestCase):
         ])
         # default: all exclusive, no inclusive
         self.assertEqual(info['somefile']['SCHEDULES'].inclusive, [])
-        self.assertEqual(info['somefile']['SCHEDULES'].exclusive, ['android', 'linux', 'macosx', 'windows'])
+        self.assertEqual(info['somefile']['SCHEDULES'].exclusive, schedules.EXCLUSIVE_COMPONENTS)
         # windows-only
         self.assertEqual(info['foo.win']['SCHEDULES'].inclusive, [])
         self.assertEqual(info['foo.win']['SCHEDULES'].exclusive, ['windows'])
@@ -502,16 +503,16 @@ class TestBuildReader(unittest.TestCase):
         self.assertEqual(info['foo.osx']['SCHEDULES'].exclusive, ['macosx'])
         # top-level moz.build specifies subd/**.py with an inclusive option
         self.assertEqual(info['subd/aa.py']['SCHEDULES'].inclusive, ['py-lint'])
-        self.assertEqual(info['subd/aa.py']['SCHEDULES'].exclusive, ['android', 'linux', 'macosx', 'windows'])
+        self.assertEqual(info['subd/aa.py']['SCHEDULES'].exclusive, schedules.EXCLUSIVE_COMPONENTS)
         # Files('yaml.py') in subd/moz.build combines with Files('subdir/**.py')
         self.assertEqual(info['subd/yaml.py']['SCHEDULES'].inclusive, ['py-lint', 'yaml-lint'])
-        self.assertEqual(info['subd/yaml.py']['SCHEDULES'].exclusive, ['android', 'linux', 'macosx', 'windows'])
+        self.assertEqual(info['subd/yaml.py']['SCHEDULES'].exclusive, schedules.EXCLUSIVE_COMPONENTS)
         # .. but exlusive does not override inclusive
         self.assertEqual(info['subd/win.js']['SCHEDULES'].inclusive, ['js-lint'])
         self.assertEqual(info['subd/win.js']['SCHEDULES'].exclusive, ['windows'])
 
-        self.assertEqual(info['subd/yaml.py']['SCHEDULES'].components,
-                ['android', 'linux', 'macosx', 'windows', 'py-lint', 'yaml-lint'])
+        self.assertEqual(set(info['subd/yaml.py']['SCHEDULES'].components),
+                         set(schedules.EXCLUSIVE_COMPONENTS + ['py-lint', 'yaml-lint']))
 
         # win.and.osx is defined explicitly, and matches *.osx, and the two have
         # conflicting SCHEDULES.exclusive settings, so the later one is used
