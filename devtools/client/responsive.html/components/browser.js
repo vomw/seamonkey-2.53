@@ -15,6 +15,8 @@ const { DOM: dom, createClass, addons, PropTypes } =
 const e10s = require("../utils/e10s");
 const message = require("../utils/message");
 
+const FRAME_SCRIPT = "resource://devtools/client/responsive.html/browser/content.js";
+
 // Allow creation of HTML fragments without automatic sanitization, even
 // though we're in a chrome-privileged document.
 // This is, unfortunately, necessary in order to React to function
@@ -89,8 +91,7 @@ module.exports = createClass({
     e10s.on(mm, "OnContentResize", onContentResize);
 
     let ready = e10s.once(mm, "ChildScriptReady");
-    mm.loadFrameScript("resource://devtools/client/responsivedesign/" +
-                       "responsivedesign-child.js", true);
+    mm.loadFrameScript(FRAME_SCRIPT, true);
     yield ready;
 
     let browserWindow = getToplevelWindow(window);
