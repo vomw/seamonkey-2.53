@@ -54,9 +54,9 @@ function test_source_map() {
       Assert.ok(!error);
       Assert.equal(frames.length, 4);
       // b.js should be skipped
-      Assert.equal(frames[0].where.source.url, "http://example.com/www/root/e.js");
-      Assert.equal(frames[1].where.source.url, "http://example.com/www/root/c.js");
-      Assert.equal(frames[2].where.source.url, "http://example.com/www/root/a.js");
+      Assert.equal(frames[0].where.source.url, "http://example.com/www/js/root/e.js");
+      Assert.equal(frames[1].where.source.url, "http://example.com/www/js/root/c.js");
+      Assert.equal(frames[2].where.source.url, "http://example.com/www/js/root/a.js");
       Assert.equal(frames[3].where.source.url, null);
 
       finishClient(gClient);

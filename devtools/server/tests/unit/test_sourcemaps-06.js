@@ -81,7 +81,7 @@ function testContents(sources, timesCalled, callback) {
       Assert.ok(!response.error,
                 "Should not get an error loading the source from sourcesContent");
 
-      let expectedContent = "content for " + source.url;
+      let expectedContent = "content for " + source.url.replace(/^.*\//, "");
       Assert.equal(response.source, expectedContent,
                    "Should have the expected source content");
 
