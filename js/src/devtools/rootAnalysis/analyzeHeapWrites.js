@@ -451,7 +451,6 @@ function ignoreContents(entry)
             /nsTSubstring<T>::StripTaggedASCII/,
             /nsTSubstring<T>::operator=/,
             /nsTAutoStringN<T, N>::nsTAutoStringN/,
-            /nsTFixedString<T>::nsTFixedString/,
 
             // Similar for some other data structures
             /nsCOMArray_base::SetCapacity/,
