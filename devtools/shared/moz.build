@@ -29,7 +29,6 @@ DIRS += [
     'sprintfjs',
     'shims',
     'specs',
-    'touch',
     'transport',
     'webconsole',
     'worker',
