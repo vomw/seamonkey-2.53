@@ -727,6 +727,7 @@ dependencies = [
  "parking_lot",
  "selectors",
  "servo_arc",
+ "smallvec",
  "style",
  "style_traits",
 ]
