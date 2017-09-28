@@ -1,0 +1,38 @@
+--- ShimInterfaceInfo.cpp
++++ ShimInterfaceInfo.cpp
+@@ -41,17 +41,16 @@
+ #include "nsIDOMEvent.h"
+ #include "nsIDOMEventTarget.h"
+ #include "nsIDOMFileList.h"
+ #include "nsIDOMFocusEvent.h"
+ #include "nsIDOMFormData.h"
+ #include "nsIDOMGeoPositionError.h"
+ #include "nsIDOMHistory.h"
+ #include "nsIDOMHTMLBaseElement.h"
+-#include "nsIDOMHTMLButtonElement.h"
+ #include "nsIDOMHTMLCanvasElement.h"
+ #include "nsIDOMHTMLCollection.h"
+ #include "nsIDOMHTMLDocument.h"
+ #include "nsIDOMHTMLElement.h"
+ #include "nsIDOMHTMLFormElement.h"
+ #include "nsIDOMHTMLFrameElement.h"
+ #include "nsIDOMHTMLHtmlElement.h"
+ #include "nsIDOMHTMLIFrameElement.h"
+@@ -315,17 +314,16 @@ const ComponentsInterfaceShimEntry kComp
+   DEFINE_SHIM(EventTarget),
+   DEFINE_SHIM(FileList),
+   DEFINE_SHIM(FocusEvent),
+   DEFINE_SHIM(FormData),
+   DEFINE_SHIM_WITH_CUSTOM_INTERFACE(nsIFrameLoader, FrameLoader),
+   DEFINE_SHIM_WITH_CUSTOM_INTERFACE(nsIDOMGeoPositionError, PositionError),
+   DEFINE_SHIM(History),
+   DEFINE_SHIM(HTMLBaseElement),
+-  DEFINE_SHIM(HTMLButtonElement),
+   DEFINE_SHIM(HTMLCanvasElement),
+   DEFINE_SHIM(HTMLCollection),
+   DEFINE_SHIM(HTMLDocument),
+   DEFINE_SHIM(HTMLElement),
+   DEFINE_SHIM(HTMLFormElement),
+   DEFINE_SHIM(HTMLFrameElement),
+   DEFINE_SHIM(HTMLHtmlElement),
+   DEFINE_SHIM(HTMLIFrameElement),
