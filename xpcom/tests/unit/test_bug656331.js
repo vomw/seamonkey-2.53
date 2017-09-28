@@ -1,5 +1,7 @@
 ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 
+/* global registerAppManifest */
+
 function info(s) {
   dump("TEST-INFO | test_bug656331.js | " + s + "\n");
 }
