@@ -4,7 +4,7 @@
 
 ChromeUtils.import("resource://gre/modules/Services.jsm");
 
-const manifest = do_get_file('bug725015.manifest');
+const manifest = do_get_file("bug725015.manifest");
 const contract = "@bug725015.test.contract";
 const observerTopic = "xpcom-category-entry-added";
 const category = "bug725015-test-category";
@@ -22,8 +22,7 @@ function observe_category(subj, topic, data) {
 
     Assert.equal(Cc["@mozilla.org/categorymanager;1"].getService(Ci.nsICategoryManager).getCategoryEntry(category, entry), contract);
     Assert.ok(Cc[contract].equals(cid));
-  }
-  catch (e) {
+  } catch (e) {
     do_throw(e);
   }
   do_test_finished();

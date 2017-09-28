@@ -13,7 +13,7 @@ TestProcessDirective.prototype = {
 
   type: Ci.nsISupportsString.TYPE_STRING,
   data: "child process",
-  toString: function() {
+  toString() {
     return this.data;
   }
 };
