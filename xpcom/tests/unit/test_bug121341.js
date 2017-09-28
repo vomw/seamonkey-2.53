@@ -5,11 +5,11 @@ function run_test() {
             getService(Ci.nsIIOService);
 
   var dataFile = do_get_file("data/bug121341.properties");
-  var channel2 = NetUtil.newChannel({
+  var channel = NetUtil.newChannel({
     uri: ios.newFileURI(dataFile, null, null),
     loadUsingSystemPrincipal: true
   });
-  inp = channel2.open2();
+  var inp = channel.open2();
 
   var properties = Cc["@mozilla.org/persistent-properties;1"].
                    createInstance(Ci.nsIPersistentProperties);
@@ -52,11 +52,11 @@ function run_test() {
 
   dataFile = do_get_file("data/bug121341-2.properties");
 
-  var channel = NetUtil.newChannel({
+  var channel2 = NetUtil.newChannel({
     uri: ios.newFileURI(dataFile, null, null),
     loadUsingSystemPrincipal: true
   });
-  inp = channel.open2();
+  inp = channel2.open2();
 
   var properties2 = Cc["@mozilla.org/persistent-properties;1"].
                     createInstance(Ci.nsIPersistentProperties);
