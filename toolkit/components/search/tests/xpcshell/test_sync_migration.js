@@ -24,5 +24,5 @@ add_task(async function test_sync_metadata_migration() {
   Assert.equal(metadata.engine.alias, "foo");
 
   metadata = await promiseGlobalMetadata();
-  Assert.equal(metadata.searchDefaultExpir, 1471013469846);
+  Assert.ok(!metadata.searchDefaultExpir);
 });
