@@ -15,6 +15,7 @@ add_task(async function test_ancestors_exist() {
     deferred.resolve();
   }
 
+  // Filter on a path to ensure the root favicon request doesn't confuse the test.
   WebRequest.onBeforeRequest.addListener(onBeforeRequest, {urls: new MatchPatternSet(["http://mochi.test/test/*"])}, ["blocking"]);
 
   let tab = await BrowserTestUtils.openNewForegroundTab(gBrowser, "http://mochi.test:8888/test/");
