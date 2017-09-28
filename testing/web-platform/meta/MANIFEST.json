@@ -334103,12 +334103,6 @@
      {}
     ]
    ],
-   "cssom-view/scrollIntoView-empty-args.html": [
-    [
-     "/cssom-view/scrollIntoView-empty-args.html",
-     {}
-    ]
-   ],
    "cssom-view/scrollIntoView-shadow.html": [
     [
      "/cssom-view/scrollIntoView-shadow.html",
@@ -572533,10 +572527,6 @@
   "cssom-view/resources/iframe2.html": [
    "0a8784c474ccdd4a3e76cb936855a8ef59566217",
    "support"
-  ],
-  "cssom-view/scrollIntoView-empty-args.html": [
-   "c1bd398158cc935c8c69cb0291c2ef0e0faa6bad",
-   "testharness"
   ],
   "cssom-view/scrollIntoView-shadow.html": [
    "3c4a18992105fd7bf19cbf29f0b6d80cb12ca98c",
