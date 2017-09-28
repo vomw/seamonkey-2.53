@@ -8,8 +8,7 @@ ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 const kCID = Components.ID("{1f9f7181-e6c5-4f4c-8f71-08005cec8468}");
 const kContract = "@testing/notxpcomtest";
 
-function run_test()
-{
+function run_test() {
   let manifest = do_get_file("xpcomtest.manifest");
   let registrar = Components.manager.QueryInterface(Ci.nsIComponentRegistrar);
   registrar.autoRegister(manifest);
@@ -23,15 +22,15 @@ function run_test()
                                            Ci.ScriptableWithNotXPCOM,
                                            Ci.ScriptableWithNotXPCOMBase]),
 
-    method1: function() {
+    method1() {
       method1Called = true;
     },
 
-    method2: function() {
+    method2() {
       ok(false, "method2 should not have been called!");
     },
 
-    method3: function() {
+    method3() {
       ok(false, "mehod3 should not have been called!");
     },
 
@@ -41,7 +40,7 @@ function run_test()
   let factory = {
     QueryInterface: XPCOMUtils.generateQI([Ci.nsIFactory]),
 
-    createInstance: function(outer, iid) {
+    createInstance(outer, iid) {
       if (outer) {
         throw Cr.NS_ERROR_NO_AGGREGATION;
       }
@@ -63,8 +62,7 @@ function run_test()
   try {
     xpcomObject.QueryInterface(Ci.ScriptableWithNotXPCOM);
     ok(false, "Should not have implemented ScriptableWithNotXPCOM");
-  }
-  catch(e) {
+  } catch (e) {
     ok(true, "Should not have implemented ScriptableWithNotXPCOM. Correctly threw error: " + e);
   }
   strictEqual(xpcomObject.method2, undefined);
@@ -72,8 +70,7 @@ function run_test()
   try {
     xpcomObject.QueryInterface(Ci.ScriptableWithNotXPCOMBase);
     ok(false, "Should not have implemented ScriptableWithNotXPCOMBase");
-  }
-  catch (e) {
+  } catch (e) {
     ok(true, "Should not have implemented ScriptableWithNotXPCOMBase. Correctly threw error: " + e);
   }
   strictEqual(xpcomObject.method3, undefined);
