@@ -9,7 +9,7 @@ function parserForFile(filename) {
         parser = factory.createINIParser(file);
         Assert.ok(!!parser);
     } catch (e) {
-	dump("INFO | caught error: " + e);
+        dump("INFO | caught error: " + e);
         // checkParserOutput will handle a null parser when it's expected.
     }
     return parser;
