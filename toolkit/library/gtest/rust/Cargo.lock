@@ -1523,6 +1523,7 @@ version = "0.52.0"
 dependencies = [
  "app_units",
  "bincode",
+ "bitflags 0.9.1",
  "byteorder",
  "core-foundation",
  "core-graphics",
