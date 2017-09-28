@@ -13,29 +13,14 @@ const nsIPK11TokenDB = Ci.nsIPK11TokenDB;
 const nsIDialogParamBlock = Ci.nsIDialogParamBlock;
 const nsDialogParamBlock = "@mozilla.org/embedcomp/dialogparam;1";
 
-var { Services } = Cu.import("resource://gre/modules/Services.jsm", {});
-
 var bundle;
 var secmoddb;
 var skip_enable_buttons = false;
-
-var smartCardObserver = {
-  observe() {
-    onSmartCardChange();
-  }
-};
-
-function DeregisterSmartCardObservers() {
-  Services.obs.removeObserver(smartCardObserver, "smartcard-insert");
-  Services.obs.removeObserver(smartCardObserver, "smartcard-remove");
-}
 
 /* Do the initial load of all PKCS# modules and list them. */
 function LoadModules() {
   bundle = document.getElementById("pippki_bundle");
   secmoddb = Cc[nsPKCS11ModuleDB].getService(nsIPKCS11ModuleDB);
-  Services.obs.addObserver(smartCardObserver, "smartcard-insert");
-  Services.obs.addObserver(smartCardObserver, "smartcard-remove");
 
   RefreshDeviceList();
 }
@@ -366,17 +351,6 @@ function doUnload() {
     ClearDeviceList();
     RefreshDeviceList();
   }
-}
-
-// handle card insertion and removal
-function onSmartCardChange() {
-  var tree = document.getElementById("device_tree");
-  var index = tree.currentIndex;
-  tree.currentIndex = 0;
-  ClearDeviceList();
-  RefreshDeviceList();
-  tree.currentIndex = index;
-  enableButtons();
 }
 
 function changePassword() {
