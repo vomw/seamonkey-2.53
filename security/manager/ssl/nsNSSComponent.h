@@ -67,12 +67,6 @@ public:
 
   NS_IMETHOD LogoutAuthenticatedPK11() = 0;
 
-#ifndef MOZ_NO_SMART_CARDS
-  NS_IMETHOD LaunchSmartCardThread(SECMODModule* module) = 0;
-
-  NS_IMETHOD ShutdownSmartCardThread(SECMODModule* module) = 0;
-#endif
-
 #ifdef DEBUG
   NS_IMETHOD IsCertTestBuiltInRoot(CERTCertificate* cert, bool& result) = 0;
 #endif
@@ -85,6 +79,7 @@ public:
 #endif
 
   NS_IMETHOD BlockUntilLoadableRootsLoaded() = 0;
+  NS_IMETHOD CheckForSmartCardChanges() = 0;
 
   virtual ::already_AddRefed<mozilla::psm::SharedCertVerifier>
     GetDefaultCertVerifier() = 0;
@@ -121,16 +116,6 @@ public:
   NS_IMETHOD GetNSSBundleString(const char* name, nsAString& outString) override;
   NS_IMETHOD LogoutAuthenticatedPK11() override;
 
-#ifndef MOZ_NO_SMART_CARDS
-  NS_IMETHOD LaunchSmartCardThread(SECMODModule* module) override;
-  NS_IMETHOD ShutdownSmartCardThread(SECMODModule* module) override;
-  nsresult LaunchSmartCardThreads();
-  void ShutdownSmartCardThreads();
-  nsresult DispatchEventToWindow(nsIDOMWindow* domWin,
-                                 const nsAString& eventType,
-                                 const nsAString& token);
-#endif
-
 #ifdef DEBUG
   NS_IMETHOD IsCertTestBuiltInRoot(CERTCertificate* cert, bool& result) override;
 #endif
@@ -143,6 +128,7 @@ public:
 #endif
 
   NS_IMETHOD BlockUntilLoadableRootsLoaded() override;
+  NS_IMETHOD CheckForSmartCardChanges() override;
 
   ::already_AddRefed<mozilla::psm::SharedCertVerifier>
     GetDefaultCertVerifier() override;
@@ -206,9 +192,6 @@ private:
 #endif // XP_WIN
 
   // The following members are accessed only on the main thread:
-#ifndef MOZ_NO_SMART_CARDS
-  SmartCardThreadList* mThreadList;
-#endif
   static int mInstanceCount;
 };
 
@@ -220,6 +203,20 @@ BlockUntilLoadableRootsLoaded()
     return NS_ERROR_FAILURE;
   }
   return component->BlockUntilLoadableRootsLoaded();
+}
+
+inline nsresult
+CheckForSmartCardChanges()
+{
+#ifndef MOZ_NO_SMART_CARDS
+  nsCOMPtr<nsINSSComponent> component(do_GetService(PSM_COMPONENT_CONTRACTID));
+  if (!component) {
+    return NS_ERROR_FAILURE;
+  }
+  return component->CheckForSmartCardChanges();
+#else
+  return NS_OK;
+#endif
 }
 
 class nsNSSErrors
