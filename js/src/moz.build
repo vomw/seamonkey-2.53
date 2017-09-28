@@ -657,6 +657,13 @@ if CONFIG['NIGHTLY_BUILD']:
     DEFINES['ENABLE_BINARYDATA'] = True
     DEFINES['ENABLE_SIMD'] = True
 
+# Some huge-mapping optimization instead of bounds checks on supported
+# platforms.
+# Later (see bug 1439403)
+# if CONFIG['JS_CODEGEN_X64'] or CONFIG['JS_CODEGEN_ARM64']:
+if CONFIG['JS_CODEGEN_X64']:
+    DEFINES['WASM_HUGE_MEMORY'] = True
+
 # In-flight WebAssembly atomic operations, sign extension operations,
 # and shared memory objects proposal:
 # https://github.com/WebAssembly/threads
