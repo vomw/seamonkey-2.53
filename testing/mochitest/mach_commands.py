@@ -409,6 +409,10 @@ class MachCommands(MachCommandBase):
                 suite=fobj['suite'],
                 **harness_args)
 
+            # Halt tests on keyboard interrupt
+            if result == -1:
+                break
+
             if result:
                 overall = result
 
