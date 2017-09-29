@@ -16,7 +16,7 @@ Bug 943251 - Allow accessing about:config from WebIDE
 
 function runTests() {
   let {require} = Cu.import("resource://devtools/shared/Loader.jsm", {});
-  let {DebuggerClient} = require("devtools/shared/client/main");
+  let {DebuggerClient} = require("devtools/shared/client/debugger-client");
   let {DebuggerServer} = require("devtools/server/main");
   let Services = require("Services");
 
