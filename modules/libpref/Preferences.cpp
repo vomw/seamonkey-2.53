@@ -45,6 +45,7 @@
 #include "nsDirectoryServiceDefs.h"
 #include "nsICategoryManager.h"
 #include "nsIConsoleService.h"
+#include "nsICrashReporter.h"
 #include "nsIDirectoryService.h"
 #include "nsIFile.h"
 #include "nsIInputStream.h"
@@ -82,10 +83,6 @@
 #include "PLDHashTable.h"
 #include "plstr.h"
 #include "prlink.h"
-
-#ifdef MOZ_CRASHREPORTER
-#include "nsICrashReporter.h"
-#endif
 
 #ifdef XP_WIN
 #include "windows.h"
@@ -2622,7 +2619,6 @@ nsPrefBranch::GetComplexValue(const char* aPrefName,
       // some addons, see bug 836263.
       nsAutoString wdata;
       if (!AppendUTF8toUTF16(utf8String, wdata, mozilla::fallible)) {
-#ifdef MOZ_CRASHREPORTER
         nsCOMPtr<nsICrashReporter> cr =
           do_GetService("@mozilla.org/toolkit/crash-reporter;1");
         if (cr) {
@@ -2631,7 +2627,6 @@ nsPrefBranch::GetComplexValue(const char* aPrefName,
           cr->RegisterAppMemory(uint64_t(utf8String.BeginReading()),
                                 std::min(0x1000U, utf8String.Length()));
         }
-#endif
         MOZ_CRASH("bug836263");
       }
       theString->SetData(wdata);
