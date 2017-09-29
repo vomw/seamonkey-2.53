@@ -8,7 +8,7 @@
 /* global tabTracker */
 
 ChromeUtils.defineModuleGetter(this, "MatchURLFilters",
-                               "resource://gre/modules/MatchPattern.jsm");
+                               "resource://gre/modules/MatchURLFilters.jsm");
 ChromeUtils.defineModuleGetter(this, "WebNavigation",
                                "resource://gre/modules/WebNavigation.jsm");
 
