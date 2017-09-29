@@ -1,3 +1,5 @@
+const runtime = Cc["@mozilla.org/xre/app-info;1"].getService(Ci.nsIXULRuntime);
+
 function callback(result) {
   Assert.equal(result, Ci.nsIXULRuntime.PROCESS_TYPE_CONTENT);
   do_test_finished();
@@ -24,5 +26,3 @@ function run_test() {
           });
     });
 }
-load('test_ipcshell_child.js');
-
