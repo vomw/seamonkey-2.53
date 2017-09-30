@@ -719,6 +719,9 @@ FormAutofillHandler.prototype = {
     if (FormAutofillUtils.isAutofillAddressesEnabled) {
       target.push("address");
     }
+    if (FormAutofillUtils.isAutofillCreditCardsEnabled) {
+      target.push("creditCard");
+    }
 
     target.forEach(type => {
       let details = this[type].fieldDetails;
