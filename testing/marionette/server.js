@@ -22,7 +22,11 @@ const {
   error,
   UnknownCommandError,
 } = ChromeUtils.import("chrome://marionette/content/error.js", {});
-ChromeUtils.import("chrome://marionette/content/message.js");
+const {
+  Command,
+  Message,
+  Response,
+} = ChromeUtils.import("chrome://marionette/content/message.js", {});
 const {DebuggerTransport} =
     ChromeUtils.import("chrome://marionette/content/transport.js", {});
 
