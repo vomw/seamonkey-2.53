@@ -161,10 +161,14 @@ DownloadLastDir.prototype = {
       handleCompletion(aReason) {
         let file = plainPrefFile;
         if (aReason == Ci.nsIContentPrefCallback2.COMPLETE_OK &&
-           result instanceof Ci.nsIContentPref) {
-          file = Cc["@mozilla.org/file/local;1"]
-                   .createInstance(Ci.nsIFile);
-          file.initWithPath(result.value);
+            result instanceof Ci.nsIContentPref) {
+          try {
+            file = Cc["@mozilla.org/file/local;1"]
+                     .createInstance(Ci.nsIFile);
+            file.initWithPath(result.value);
+          } catch (e) {
+            file = plainPrefFile;
+          }
         }
         aCallback(file);
       }
