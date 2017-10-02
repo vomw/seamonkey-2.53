@@ -420,7 +420,7 @@ function ignoreContents(entry)
         // Needs main thread assertions or other fixes.
         /UndisplayedMap::GetEntryFor/,
         /EffectCompositor::GetServoAnimationRule/,
-        /LookAndFeel::GetColor/,
+        /Gecko_GetLookAndFeelSystemColor/,
         "Gecko_CopyStyleContentsFrom",
         "Gecko_CSSValue_SetAbsoluteLength",
         "Gecko_UnsetDirtyStyleAttr",
