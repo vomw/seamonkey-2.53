@@ -45,7 +45,7 @@ ChromeUtils.import("chrome://marionette/content/modal.js");
 ChromeUtils.import("chrome://marionette/content/proxy.js");
 ChromeUtils.import("chrome://marionette/content/reftest.js");
 ChromeUtils.import("chrome://marionette/content/session.js");
-const {wait, TimedPromise} = ChromeUtils.import("chrome://marionette/content/wait.js", {});
+const {wait, TimedPromise} = ChromeUtils.import("chrome://marionette/content/sync.js", {});
 
 Cu.importGlobalProperties(["URL"]);
 
