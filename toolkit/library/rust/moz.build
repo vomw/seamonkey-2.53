@@ -8,10 +8,9 @@ include('gkrust-features.mozbuild')
 
 RustLibrary('gkrust', gkrust_features, '..')
 
-#  # Target directory doesn't matter a lot here, since we can't share panic=abort
-#  # compilation artifacts with gkrust.
-# -RustTest('stylo_tests', gkrust_features)
+# Target directory doesn't matter a lot here, since we can't share panic=abort
+# compilation artifacts with gkrust.
 # +RUST_TESTS = [
 # +    'stylo_tests',
 # +]
-# +RUST_TEST_FEATURES = gkrust_features
+RUST_TEST_FEATURES = gkrust_features
