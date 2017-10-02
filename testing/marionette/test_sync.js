@@ -46,7 +46,7 @@ add_task(async function test_PollPromise_noTimeout() {
   await new PollPromise((resolve, reject) => {
     ++nevals;
     reject();
-  }, 0);
+  }, {timeout: 0});
   let end = new Date().getTime();
   equal(1, nevals);
   less((end - start), DEFAULT_TIMEOUT);
@@ -58,7 +58,7 @@ add_task(async function test_PollPromise_timeout() {
   await new PollPromise((resolve, reject) => {
     ++nevals;
     reject();
-  }, 100);
+  }, {timeout: 100});
   let end = new Date().getTime();
   greater(nevals, 1);
   greaterOrEqual((end - start), 100);
@@ -69,6 +69,6 @@ add_task(async function test_PollPromise_interval() {
   await new PollPromise((resolve, reject) => {
     ++nevals;
     reject();
-  }, 100, 100);
+  }, {timeout: 100, interval: 100});
   equal(2, nevals);
 });
