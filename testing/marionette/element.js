@@ -13,7 +13,7 @@ const {
   pprint,
   StaleElementReferenceError,
 } = ChromeUtils.import("chrome://marionette/content/error.js", {});
-ChromeUtils.import("chrome://marionette/content/wait.js");
+const {wait} = ChromeUtils.import("chrome://marionette/content/sync.js", {});
 
 this.EXPORTED_SYMBOLS = ["element"];
 
