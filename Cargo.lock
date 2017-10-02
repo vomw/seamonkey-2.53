@@ -704,11 +704,13 @@ dependencies = [
  "encoding_c",
  "encoding_glue",
  "geckoservo",
+ "log 0.3.9",
  "mp4parse_capi",
  "netwerk_helper",
  "nserror",
  "nsstring",
  "rust_url_capi",
+ "syn",
  "u2fhid",
  "webrender_bindings",
 ]
