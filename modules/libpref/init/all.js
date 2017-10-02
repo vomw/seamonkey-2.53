@@ -5952,6 +5952,10 @@ pref("toolkit.crashreporter.include_context_heap", true);
 // Open noopener links in a new process
 pref("dom.noopener.newprocess.enabled", true);
 
+#ifdef XP_WIN
+pref("layers.omtp.enabled", true);
+#else
 pref("layers.omtp.enabled", false);
+#endif
 pref("layers.omtp.release-capture-on-main-thread", false);
 pref("layers.omtp.force-sync", false);
