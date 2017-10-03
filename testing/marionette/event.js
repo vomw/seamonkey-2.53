@@ -8,20 +8,11 @@ this.event = {};
 "use strict";
 /* global content, is */
 
-ChromeUtils.import("resource://gre/modules/Log.jsm");
-const logger = Log.repository.getLogger("Marionette");
-
 ChromeUtils.import("chrome://marionette/content/element.js");
 const {ElementNotInteractableError} =
     ChromeUtils.import("chrome://marionette/content/error.js", {});
 
 this.EXPORTED_SYMBOLS = ["event"];
-
-// must be synchronised with nsIDOMWindowUtils
-const COMPOSITION_ATTR_RAWINPUT = 0x02;
-const COMPOSITION_ATTR_SELECTEDRAWTEXT = 0x03;
-const COMPOSITION_ATTR_CONVERTEDTEXT = 0x04;
-const COMPOSITION_ATTR_SELECTEDCONVERTEDTEXT = 0x05;
 
 // TODO(ato): Document!
 let seenEvent = false;

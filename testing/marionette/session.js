@@ -6,20 +6,13 @@
 
 Cu.importGlobalProperties(["URL"]);
 
-ChromeUtils.import("resource://gre/modules/Log.jsm");
 ChromeUtils.import("resource://gre/modules/Preferences.jsm");
 ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 ChromeUtils.import("chrome://marionette/content/assert.js");
-const {
-  error,
-  InvalidArgumentError,
-} = ChromeUtils.import("chrome://marionette/content/error.js", {});
+const {InvalidArgumentError} = ChromeUtils.import("chrome://marionette/content/error.js", {});
 
 this.EXPORTED_SYMBOLS = ["session"];
-
-const logger = Log.repository.getLogger("Marionette");
-const {pprint} = error;
 
 // Enable testing this module, as Services.appinfo.* is not available
 // in xpcshell tests.
