@@ -744,7 +744,7 @@ WebRenderLayerManager::EndTransactionInternal(DrawPaintedLayerCallback aCallback
                                               nsDisplayList* aDisplayList,
                                               nsDisplayListBuilder* aDisplayListBuilder)
 {
-  AutoProfilerTracing tracing("Paint", "RenderLayers");
+  AUTO_PROFILER_TRACING("Paint", "RenderLayers");
   mPaintedLayerCallback = aCallback;
   mPaintedLayerCallbackData = aCallbackData;
   mTransactionIncomplete = false;
@@ -882,8 +882,8 @@ WebRenderLayerManager::EndTransactionInternal(DrawPaintedLayerCallback aCallback
     }
   }
   {
-    AutoProfilerTracing
-      tracing("Paint", sync ? "ForwardDPTransactionSync":"ForwardDPTransaction");
+    AUTO_PROFILER_TRACING("Paint", sync ? "ForwardDPTransactionSync"
+                                        : "ForwardDPTransaction");
     WrBridge()->EndTransaction(builder, resourceUpdates, size.ToUnknownSize(), sync,
                                mLatestTransactionId, mScrollData, transactionStart);
   }
