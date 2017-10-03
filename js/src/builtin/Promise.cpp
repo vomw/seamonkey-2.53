@@ -19,9 +19,11 @@
 #include "js/Debug.h"
 #include "vm/AsyncFunction.h"
 #include "vm/AsyncIteration.h"
+#include "vm/Debugger.h"
 
 #include "jsobjinlines.h"
 
+#include "vm/Debugger-inl.h"
 #include "vm/NativeObject-inl.h"
 
 using namespace js;
@@ -1502,7 +1504,7 @@ CreatePromiseObjectInternal(JSContext* cx, HandleObject proto /* = nullptr */,
 
     // Let the Debugger know about this Promise.
     if (informDebugger)
-        JS::dbg::onNewPromise(cx, promise);
+        Debugger::onNewPromise(cx, promise);
 
     return promise;
 }
@@ -1675,7 +1677,7 @@ PromiseObject::create(JSContext* cx, HandleObject executor, HandleObject proto /
     }
 
     // Let the Debugger know about this Promise.
-    JS::dbg::onNewPromise(cx, promise);
+    Debugger::onNewPromise(cx, promise);
 
     // Step 11.
     return promise;
@@ -3413,7 +3415,7 @@ PromiseObject::onSettled(JSContext* cx, Handle<PromiseObject*> promise)
     if (promise->state() == JS::PromiseState::Rejected && promise->isUnhandled())
         cx->runtime()->addUnhandledRejectedPromise(cx, promise);
 
-    JS::dbg::onPromiseSettled(cx, promise);
+    Debugger::onPromiseSettled(cx, promise);
 }
 
 OffThreadPromiseTask::OffThreadPromiseTask(JSContext* cx, Handle<PromiseObject*> promise)
