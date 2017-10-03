@@ -111,7 +111,7 @@ class WebElementEventTarget {
     });
   }
 
-  receiveMessage({target, name, data, objects}) {
+  receiveMessage({name, data, objects}) {
     if (name != "Marionette:DOM:OnEvent") {
       return;
     }

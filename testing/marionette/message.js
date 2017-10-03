@@ -4,8 +4,6 @@
 
 "use strict";
 
-ChromeUtils.import("resource://gre/modules/Log.jsm");
-
 ChromeUtils.import("chrome://marionette/content/assert.js");
 ChromeUtils.import("chrome://marionette/content/error.js");
 
@@ -15,8 +13,6 @@ this.EXPORTED_SYMBOLS = [
   "MessageOrigin",
   "Response",
 ];
-
-const logger = Log.repository.getLogger("Marionette");
 
 /**
  * Messages may originate from either the server or the client.
