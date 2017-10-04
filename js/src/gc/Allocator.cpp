@@ -425,7 +425,7 @@ GCRuntime::allocateArena(Chunk* chunk, Zone* zone, AllocKind thingKind,
 
     // Trigger an incremental slice if needed.
     if (checkThresholds != ShouldCheckThresholds::DontCheckThresholds)
-        maybeAllocTriggerZoneGC(zone, lock);
+      maybeAllocTriggerGC(zone, lock);
 
     return arena;
 }
