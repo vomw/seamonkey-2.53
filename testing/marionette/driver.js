@@ -21,7 +21,10 @@ const {
 ChromeUtils.import("chrome://marionette/content/capture.js");
 ChromeUtils.import("chrome://marionette/content/cert.js");
 ChromeUtils.import("chrome://marionette/content/cookie.js");
-ChromeUtils.import("chrome://marionette/content/element.js");
+const {
+  element,
+  WebElement,
+} = ChromeUtils.import("chrome://marionette/content/element.js", {});
 const {
   ElementNotInteractableError,
   InsecureCertificateError,
