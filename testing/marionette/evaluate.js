@@ -16,7 +16,6 @@ const {
 const {
   JavaScriptError,
   ScriptTimeoutError,
-  WebDriverError,
 } = ChromeUtils.import("chrome://marionette/content/error.js", {});
 
 const log = Log.repository.getLogger("Marionette");
