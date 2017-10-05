@@ -63,7 +63,7 @@ ModuleLoadRequest::ModuleLoadRequest(nsIURI* aURI,
 {
   MOZ_ASSERT(mVisitedSet->Contains(aURI));
 
-  // mTriggeringPrincipal = aParent->mTriggeringPrincipal;
+  mTriggeringPrincipal = aParent->mTriggeringPrincipal;
   mIsInline = false;
   mScriptMode = aParent->mScriptMode;
 }
