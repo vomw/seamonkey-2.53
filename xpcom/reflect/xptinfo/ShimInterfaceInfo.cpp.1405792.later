@@ -1,0 +1,56 @@
+--- ShimInterfaceInfo.cpp
++++ ShimInterfaceInfo.cpp
+@@ -47,17 +47,16 @@
+ #include "nsIDOMHistory.h"
+ #include "nsIDOMHTMLBaseElement.h"
+ #include "nsIDOMHTMLCanvasElement.h"
+ #include "nsIDOMHTMLCollection.h"
+ #include "nsIDOMHTMLDocument.h"
+ #include "nsIDOMHTMLElement.h"
+ #include "nsIDOMHTMLFormElement.h"
+ #include "nsIDOMHTMLHtmlElement.h"
+-#include "nsIDOMHTMLIFrameElement.h"
+ #include "nsIDOMHTMLImageElement.h"
+ #include "nsIDOMHTMLInputElement.h"
+ #include "nsIDOMHTMLLinkElement.h"
+ #include "nsIDOMHTMLMediaElement.h"
+ #include "nsIDOMHTMLMenuItemElement.h"
+ #include "nsIDOMHTMLOptionElement.h"
+ #include "nsIDOMHTMLOptionsCollection.h"
+ #include "nsIDOMHTMLScriptElement.h"
+@@ -156,17 +155,16 @@
+ #include "mozilla/dom/HTMLButtonElementBinding.h"
+ #include "mozilla/dom/HTMLCanvasElementBinding.h"
+ #include "mozilla/dom/HTMLCollectionBinding.h"
+ #include "mozilla/dom/HTMLDocumentBinding.h"
+ #include "mozilla/dom/HTMLElementBinding.h"
+ #include "mozilla/dom/HTMLFormElementBinding.h"
+ #include "mozilla/dom/HTMLFrameSetElementBinding.h"
+ #include "mozilla/dom/HTMLHtmlElementBinding.h"
+-#include "mozilla/dom/HTMLIFrameElementBinding.h"
+ #include "mozilla/dom/HTMLImageElementBinding.h"
+ #include "mozilla/dom/HTMLInputElementBinding.h"
+ #include "mozilla/dom/HTMLLinkElementBinding.h"
+ #include "mozilla/dom/HTMLMediaElementBinding.h"
+ #include "mozilla/dom/HTMLMenuItemElementBinding.h"
+ #include "mozilla/dom/HTMLObjectElementBinding.h"
+ #include "mozilla/dom/HTMLOptionElementBinding.h"
+ #include "mozilla/dom/HTMLOptionsCollectionBinding.h"
+@@ -318,17 +316,16 @@ const ComponentsInterfaceShimEntry kComp
+   DEFINE_SHIM(History),
+   DEFINE_SHIM(HTMLBaseElement),
+   DEFINE_SHIM(HTMLCanvasElement),
+   DEFINE_SHIM(HTMLCollection),
+   DEFINE_SHIM(HTMLDocument),
+   DEFINE_SHIM(HTMLElement),
+   DEFINE_SHIM(HTMLFormElement),
+   DEFINE_SHIM(HTMLHtmlElement),
+-  DEFINE_SHIM(HTMLIFrameElement),
+   DEFINE_SHIM(HTMLImageElement),
+   DEFINE_SHIM(HTMLInputElement),
+   DEFINE_SHIM(HTMLLinkElement),
+   DEFINE_SHIM(HTMLMediaElement),
+   DEFINE_SHIM(HTMLMenuItemElement),
+   DEFINE_SHIM(HTMLOptionElement),
+   DEFINE_SHIM(HTMLOptionsCollection),
+   DEFINE_SHIM(HTMLScriptElement),
