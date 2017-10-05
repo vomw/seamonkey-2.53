@@ -289,5 +289,9 @@ https://tls13.example.com:443        privileged,tls1,tls1_3
 # Hosts for youtube rewrite tests
 https://mochitest.youtube.com:443
 
+# Hosts for stylo blocklist tests
+http://stylo-blocklist.com:80          privileged
+http://test.stylo-blocklist.com:80     privileged
+
 # Host for U2F localhost tests
 https://localhost:443
