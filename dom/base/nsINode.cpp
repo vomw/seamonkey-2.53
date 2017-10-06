@@ -2711,6 +2711,7 @@ nsINode::ParseServoSelectorList(
         NS_LITERAL_CSTRING("'") + NS_ConvertUTF16toUTF8(aSelectorString) +
         NS_LITERAL_CSTRING("' is not a valid selector")
       );
+      return nullptr;
     }
 
     // FIXME(emilio): Make this private and use `WithSelectorList` everywhere,
@@ -2749,6 +2750,7 @@ nsINode::ParseSelectorList(const nsAString& aSelectorString,
         NS_LITERAL_CSTRING("'") + NS_ConvertUTF16toUTF8(aSelectorString) +
         NS_LITERAL_CSTRING("' is not a valid selector")
       );
+      return nullptr;
     }
 
     // FIXME(emilio): Make this private and use `WithSelectorList` everywhere,
