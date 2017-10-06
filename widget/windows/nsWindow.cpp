@@ -208,6 +208,7 @@
 #include "InputData.h"
 
 #include "mozilla/Telemetry.h"
+#include "mozilla/webrender/WebRenderAPI.h"
 
 using namespace mozilla;
 using namespace mozilla::dom;
