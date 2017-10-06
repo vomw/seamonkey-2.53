@@ -1968,6 +1968,7 @@ Loader::LoadInlineStyle(nsIContent* aElement,
 Result<Loader::LoadSheetResult, nsresult>
 Loader::LoadStyleLink(nsIContent* aElement,
                       nsIURI* aURL,
+                      nsIPrincipal* aTriggeringPrincipal,
                       const nsAString& aTitle,
                       const nsAString& aMedia,
                       bool aHasAlternateRel,
@@ -1994,8 +1995,11 @@ Loader::LoadStyleLink(nsIContent* aElement,
     return Err(NS_ERROR_NOT_INITIALIZED);
   }
 
-  nsIPrincipal* principal =
-    aElement ? aElement->NodePrincipal() : mDocument->NodePrincipal();
+  nsIPrincipal* principal = aTriggeringPrincipal;
+  if (!principal) {
+    principal = aElement ? aElement->NodePrincipal()
+                         : mDocument->NodePrincipal();
+  }
 
   nsISupports* context = aElement;
   if (!context) {
