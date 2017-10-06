@@ -458,7 +458,8 @@ nsStyleLinkElement::DoUpdateStyleSheet(nsIDocument* aOldDocument,
   }
 
   bool isInline;
-  nsCOMPtr<nsIURI> uri = GetStyleSheetURL(&isInline);
+  nsCOMPtr<nsIPrincipal> triggeringPrincipal;
+  nsCOMPtr<nsIURI> uri = GetStyleSheetURL(&isInline, getter_AddRefs(triggeringPrincipal));
   if (aForceUpdate == ForceUpdate::No && mStyleSheet && !isInline && uri) {
     if (nsIURI* oldURI = mStyleSheet->GetSheetURI()) {
       bool equal;
@@ -552,6 +553,7 @@ nsStyleLinkElement::DoUpdateStyleSheet(nsIDocument* aOldDocument,
   auto resultOrError =
     doc->CSSLoader()->LoadStyleLink(thisContent,
                                     clonedURI,
+                                    triggeringPrincipal,
                                     title,
                                     media,
                                     hasAlternateRel,
