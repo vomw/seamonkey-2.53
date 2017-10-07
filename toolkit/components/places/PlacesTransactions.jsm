@@ -1121,6 +1121,8 @@ PT.NewFolder.prototype = Object.seal({
     let folderGuid;
     let info = {
       children: [{
+        // Ensure to specify a guid to be restored on redo.
+        guid: PlacesUtils.history.makeGuid(),
         title,
         type: PlacesUtils.bookmarks.TYPE_FOLDER,
       }],
@@ -1130,7 +1132,11 @@ PT.NewFolder.prototype = Object.seal({
     };
 
     if (children && children.length > 0) {
-      info.children[0].children = children;
+      // Ensure to specify a guid for each child to be restored on redo.
+      info.children[0].children = children.map(c => {
+        c.guid = PlacesUtils.history.makeGuid();
+        return c;
+      });
     }
 
     async function createItem() {
