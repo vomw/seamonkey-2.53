@@ -458,8 +458,9 @@ function* run_test_5(generator)
   Assert.equal(do_count_cookies(), 0);
 
   // Close the profile. We do not need to wait for completion, because the
-  // database has already been closed.
-  do_close_profile();
+  // database has already been closed. Ensure the cookie file is unlocked.
+  do_close_profile(sub_generator);
+  yield;
 
   // Clean up.
   do_get_cookie_file(profile).remove(false);
