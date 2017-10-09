@@ -28,7 +28,8 @@ PDFiumEngineShim::GetInstanceOrNull()
 }
 
 PDFiumEngineShim::PDFiumEngineShim()
-  : mFPDF_InitLibrary(nullptr)
+  : mInitialized(false)
+  , mFPDF_InitLibrary(nullptr)
   , mFPDF_DestroyLibrary(nullptr)
   , mFPDF_CloseDocument(nullptr)
   , mFPDF_GetPageCount(nullptr)
@@ -38,7 +39,6 @@ PDFiumEngineShim::PDFiumEngineShim()
 #ifdef USE_EXTERNAL_PDFIUM
   , mPRLibrary(nullptr)
 #endif
-  , mInitialized(false)
 {
 }
 
