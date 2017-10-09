@@ -1589,6 +1589,7 @@ dependencies = [
  "malloc_size_of",
  "malloc_size_of_derive",
  "selectors",
+ "servo_arc",
 ]
 
 [[package]]
