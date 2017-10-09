@@ -781,7 +781,6 @@ bool nsIDNService::isLabelSafe(const nsAString &label)
       if (illegalScriptCombo(script, savedScript)) {
         return false;
       }
-      lastScript = script;
     }
 
     // Check for mixed numbering systems
@@ -840,6 +839,10 @@ bool nsIDNService::isLabelSafe(const nsAString &label)
       }
     } else {
       baseChar = ch;
+    }
+
+    if (script != Script::COMMON && script != Script::INHERITED) {
+      lastScript = script;
     }
 
     // Simplified/Traditional Chinese check temporarily disabled -- bug 857481
