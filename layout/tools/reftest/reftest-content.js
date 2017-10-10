@@ -213,12 +213,12 @@ function setupPrintMode() {
 // Prints current page to a PDF file and calls callback when sucessfully
 // printed and written.
 function printToPdf(callback) {
-    var currentDoc = content.document;
-    var isPrintSelection = false;
-    var printRange = '';
+    let currentDoc = content.document;
+    let isPrintSelection = false;
+    let printRange = '';
 
     if (currentDoc) {
-        var contentRootElement = currentDoc.documentElement;
+        let contentRootElement = currentDoc.documentElement;
         printRange = contentRootElement.getAttribute("reftest-print-range") || '';
     }
 
@@ -231,37 +231,37 @@ function printToPdf(callback) {
         }
     }
 
-    var fileName = "reftest-print.pdf";
-    var file = Services.dirsvc.get("TmpD", CI.nsIFile);
+    let fileName = "reftest-print.pdf";
+    let file = Services.dirsvc.get("TmpD", Ci.nsIFile);
     file.append(fileName);
     file.createUnique(file.NORMAL_FILE_TYPE, 0o644);
 
-    var PSSVC = CC[PRINTSETTINGS_CONTRACTID].getService(CI.nsIPrintSettingsService);
-    var ps = PSSVC.newPrintSettings;
+    let PSSVC = Cc[PRINTSETTINGS_CONTRACTID].getService(Ci.nsIPrintSettingsService);
+    let ps = PSSVC.newPrintSettings;
     ps.printSilent = true;
     ps.showPrintProgress = false;
     ps.printBGImages = true;
     ps.printBGColors = true;
     ps.printToFile = true;
     ps.toFileName = file.path;
-    ps.printFrameType = CI.nsIPrintSettings.kFramesAsIs;
-    ps.outputFormat = CI.nsIPrintSettings.kOutputFormatPDF;
+    ps.printFrameType = Ci.nsIPrintSettings.kFramesAsIs;
+    ps.outputFormat = Ci.nsIPrintSettings.kOutputFormatPDF;
 
     if (isPrintSelection) {
-        ps.printRange = CI.nsIPrintSettings.kRangeSelection;
+        ps.printRange = Ci.nsIPrintSettings.kRangeSelection;
     } else if (printRange) {
-        ps.printRange = CI.nsIPrintSettings.kRangeSpecifiedPageRange;
-        var range = printRange.split('-');
+        ps.printRange = Ci.nsIPrintSettings.kRangeSpecifiedPageRange;
+        let range = printRange.split('-');
         ps.startPageRange = +range[0] || 1;
         ps.endPageRange = +range[1] || 1;
     }
 
-    var webBrowserPrint = content.QueryInterface(CI.nsIInterfaceRequestor)
-                                 .getInterface(CI.nsIWebBrowserPrint);
+    let webBrowserPrint = content.QueryInterface(Ci.nsIInterfaceRequestor)
+                                 .getInterface(Ci.nsIWebBrowserPrint);
     webBrowserPrint.print(ps, {
         onStateChange: function(webProgress, request, stateFlags, status) {
-            if (stateFlags & CI.nsIWebProgressListener.STATE_STOP &&
-                stateFlags & CI.nsIWebProgressListener.STATE_IS_NETWORK) {
+            if (stateFlags & Ci.nsIWebProgressListener.STATE_STOP &&
+                stateFlags & Ci.nsIWebProgressListener.STATE_IS_NETWORK) {
                 callback(status, file.path);
             }
         },
