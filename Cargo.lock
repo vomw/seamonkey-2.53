@@ -1795,7 +1795,7 @@ dependencies = [
 
 [[package]]
 name = "webrender"
-version = "0.52.0"
+version = "0.52.1"
 dependencies = [
  "app_units",
  "bincode",
@@ -1822,7 +1822,7 @@ dependencies = [
 
 [[package]]
 name = "webrender_api"
-version = "0.52.0"
+version = "0.52.1"
 dependencies = [
  "app_units",
  "bincode",
@@ -1832,7 +1832,6 @@ dependencies = [
  "core-graphics",
  "dwrote",
  "euclid",
- "fxhash",
  "heapsize",
  "serde",
  "time",
