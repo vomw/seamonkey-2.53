@@ -10,8 +10,7 @@
 #include "mozilla/TimeStamp.h"
 #include "LeakRefPtr.h"
 #include "nsComponentManagerUtils.h"
-
-#include "nsComponentManagerUtils.h"
+#include "nsExceptionHandler.h"
 
 #ifdef MOZILLA_INTERNAL_API
 # include "nsThreadManager.h"
@@ -29,10 +28,6 @@
 
 #if defined(ANDROID)
 #  include <sys/prctl.h>
-#endif
-
-#ifdef MOZ_CRASHREPORTER
-#include "nsExceptionHandler.h"
 #endif
 
 using namespace mozilla;
@@ -536,9 +531,7 @@ void NS_SetCurrentThreadName(const char* aName) {
   PR_SetCurrentThreadName(aName);
 #endif
 
-#ifdef MOZ_CRASHREPORTER
   CrashReporter::SetCurrentThreadName(aName);
-#endif
 }
 
 #ifdef MOZILLA_INTERNAL_API
