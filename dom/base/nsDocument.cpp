@@ -2383,22 +2383,12 @@ nsDocument::MaybeDowngradePrincipal(nsIPrincipal* aPrincipal)
   // extension principal, in the case of extension content scripts).
   auto* basePrin = BasePrincipal::Cast(aPrincipal);
   if (basePrin->Is<ExpandedPrincipal>()) {
+    MOZ_DIAGNOSTIC_ASSERT(false, "Should never try to create a document with "
+                                 "an expanded principal");
+
     auto* expanded = basePrin->As<ExpandedPrincipal>();
-
-    nsTArray<nsCOMPtr<nsIPrincipal>>* whitelist;
-    MOZ_ALWAYS_SUCCEEDS(expanded->GetWhiteList(&whitelist));
-    MOZ_ASSERT(whitelist->Length() > 0);
-
-    return do_AddRef(whitelist->LastElement().get());
+    return do_AddRef(expanded->WhiteList().LastElement().get());
   }
-// Bug 1412345
-//   if (basePrin->Is<ExpandedPrincipal>()) {
-//+    MOZ_DIAGNOSTIC_ASSERT(false, "Should never try to create a document with "
-//+                                 "an expanded principal");
-//+
-//     auto* expanded = basePrin->As<ExpandedPrincipal>();
-//-
-//-    MOZ_ASSERT(expanded->WhiteList().Length() > 0);
 
   if (!sChromeInContentPrefCached) {
     sChromeInContentPrefCached = true;
