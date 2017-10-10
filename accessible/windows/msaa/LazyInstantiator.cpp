@@ -17,14 +17,11 @@
 #include "nsAccessibilityService.h"
 #include "nsWindowsHelpers.h"
 #include "nsCOMPtr.h"
+#include "nsExceptionHandler.h"
 #include "nsIFile.h"
 #include "nsXPCOM.h"
 #include "RootAccessibleWrap.h"
 #include "WinUtils.h"
-
-#ifdef MOZ_CRASHREPORTER
-#include "nsExceptionHandler.h"
-#endif
 
 #include <oaidl.h>
 
@@ -317,7 +314,6 @@ LazyInstantiator::ShouldInstantiate(const DWORD aClientTid)
     a11y::SetInstantiator(filePath);
   }
 
-#if defined(MOZ_CRASHREPORTER)
   if (!mStatisticsThread) {
     // Call GatherStatistics on a background thread because it does I/O on
     // the executable file to retrieve version information.
@@ -330,12 +326,10 @@ LazyInstantiator::ShouldInstantiate(const DWORD aClientTid)
                                              new AccumulateRunnable(this)));
     NS_NewThread(getter_AddRefs(mStatisticsThread), runnable);
   }
-#endif // defined(MOZ_CRASHREPORTER)
 
   return true;
 }
 
-#if defined(MOZ_CRASHREPORTER)
 /**
  * Appends version information in the format "|a.b.c.d".
  * If there is no version information, we append nothing.
@@ -414,11 +408,9 @@ LazyInstantiator::AccumulateStatistics(const nsString& aValue)
   MOZ_ASSERT(NS_IsMainThread());
 
   if (!aValue.IsEmpty()) {
-#if defined(MOZ_CRASHREPORTER)
     CrashReporter::
       AnnotateCrashReport(NS_LITERAL_CSTRING("AccessibilityClient"),
                           NS_ConvertUTF16toUTF8(aValue));
-#endif // defined(MOZ_CRASHREPORTER)
   }
 
   if (mStatisticsThread) {
@@ -426,7 +418,6 @@ LazyInstantiator::AccumulateStatistics(const nsString& aValue)
     mStatisticsThread = nullptr;
   }
 }
-#endif // defined(MOZ_CRASHREPORTER)
 
 RootAccessibleWrap*
 LazyInstantiator::ResolveRootAccWrap()
