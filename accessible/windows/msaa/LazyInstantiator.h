@@ -85,7 +85,6 @@ private:
   bool ShouldInstantiate(const DWORD aClientTid);
 
   bool GetClientExecutableName(const DWORD aClientTid, nsIFile** aOutClientExe);
-#if defined(MOZ_CRASHREPORTER)
   class AccumulateRunnable final : public Runnable {
   public:
     explicit AccumulateRunnable(LazyInstantiator* aObj)
@@ -117,7 +116,6 @@ private:
   void AppendVersionInfo(nsIFile* aClientExe, nsAString& aStrToAppend);
   void GatherStatistics(nsIFile* aClientExe, AccumulateRunnable* aRunnable);
   void AccumulateStatistics(const nsString& aValue);
-#endif // defined(MOZ_CRASHREPORTER)
 
   /**
    * @return S_OK if we have a valid mRealRoot to invoke methods on
@@ -149,9 +147,7 @@ private:
   RootAccessibleWrap* mWeakRootAccWrap;
   IAccessible*        mWeakAccessible;
   IDispatch*          mWeakDispatch;
-#if defined(MOZ_CRASHREPORTER)
   nsCOMPtr<nsIThread> mStatisticsThread;
-#endif // defined(MOZ_CRASHREPORTER)
 };
 
 } // namespace a11y
