@@ -156,9 +156,7 @@ var gSyncPane = {
     this.updateWeavePrefs();
 
     // Notify observers that the UI is now ready
-    Cc["@mozilla.org/observer-service;1"]
-      .getService(Ci.nsIObserverService)
-      .notifyObservers(window, "sync-pane-loaded");
+    Services.obs.notifyObservers(window, "sync-pane-loaded");
   },
 
   _toggleComputerNameControls(editMode) {
