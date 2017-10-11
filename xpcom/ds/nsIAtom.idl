@@ -85,13 +85,22 @@ interface nsIAtom : nsISupports
     return mLength;
   }
 
-  inline void ToString(nsAString& aBuf) const {
+  inline void ToString(nsAString& aString) const {
     // See the comment on |mString|'s declaration.
-    nsStringBuffer::FromData(mString)->ToString(mLength, aBuf);
+    if (IsStaticAtom()) {
+      // AssignLiteral() lets us assign without copying. This isn't a string
+      // literal, but it's a static atom and thus has an unbounded lifetime,
+      // which is what's important.
+      aString.AssignLiteral(mString, mLength);
+    } else {
+      nsStringBuffer::FromData(mString)->ToString(mLength, aString);
+    }
   }
 
+  // This is only valid for dynamic atoms.
   inline nsStringBuffer* GetStringBuffer() const {
     // See the comment on |mString|'s declaration.
+    MOZ_ASSERT(IsDynamicAtom());
     return nsStringBuffer::FromData(mString);
   }
 
@@ -113,9 +122,10 @@ protected:
   uint32_t mKind: 2; // nsIAtom::AtomKind
   uint32_t mHash;
   /**
-   * WARNING! There is an invisible constraint on |mString|: the chars it
-   * points to must belong to an nsStringBuffer. This is so that the
-   * nsStringBuffer::FromData() calls above are valid.
+   * WARNING! For static atoms, this is a pointer to a static char buffer. For
+   * non-static atoms it points to the chars in an nsStringBuffer. This means
+   * that nsStringBuffer::FromData(mString) calls are only valid for non-static
+   * atoms.
    */
   char16_t* mString;
 %}
@@ -137,7 +147,7 @@ private:
 
   // Construction and destruction is done entirely by |friend|s.
   nsAtom(AtomKind aKind, const nsAString& aString, uint32_t aHash);
-  nsAtom(nsStringBuffer* aStringBuffer, uint32_t aLength, uint32_t aHash);
+  nsAtom(const char16_t* aString, uint32_t aLength, uint32_t aHash);
   ~nsAtom();
 
   MozExternalRefCountType DynamicAddRef();
