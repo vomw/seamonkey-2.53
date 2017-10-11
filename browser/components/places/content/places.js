@@ -502,7 +502,7 @@ var PlacesOrganizer = {
     }
 
     // confirm ok to delete existing bookmarks
-    if (!Service.prompt.confirm(null,
+    if (!Services.prompt.confirm(null,
            PlacesUIUtils.getString("bookmarksRestoreAlertTitle"),
            PlacesUIUtils.getString("bookmarksRestoreAlert")))
       return;
