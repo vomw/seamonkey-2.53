@@ -838,7 +838,6 @@ protected:
                                 const gfxFont::Metrics& aFontMetrics,
                                 DrawPathCallbacks* aCallbacks,
                                 bool aVertical,
-                                gfxFloat aDecorationOffsetDir,
                                 uint8_t aDecoration);
 
   struct PaintDecorationLineParams;
