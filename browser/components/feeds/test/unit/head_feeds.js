@@ -1,1 +1,1 @@
-var ios = Cc["@mozilla.org/network/io-service;1"].getService(Ci.nsIIOService);
+Cu.import("resource://gre/modules/Services.jsm");
