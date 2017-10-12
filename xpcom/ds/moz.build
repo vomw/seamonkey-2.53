@@ -119,11 +119,6 @@ UNIFIED_SOURCES += [
     'Tokenizer.cpp',
 ]
 
-EXTRA_COMPONENTS += [
-    'nsINIProcessor.js',
-    'nsINIProcessor.manifest',
-]
-
 LOCAL_INCLUDES += [
     '../io',
 ]
