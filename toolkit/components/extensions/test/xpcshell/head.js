@@ -1,6 +1,6 @@
 "use strict";
 
-/* exported createHttpServer, promiseConsoleOutput, cleanupDir, testEnv */
+/* exported createHttpServer, promiseConsoleOutput, cleanupDir, clearCache, testEnv */
 
 ChromeUtils.import("resource://gre/modules/AppConstants.jsm");
 ChromeUtils.import("resource://gre/modules/Services.jsm");
@@ -62,8 +62,17 @@ if (AppConstants.platform === "android") {
   Services.io.offline = true;
 }
 
-// function clearCache() {
-//+  Services.cache2.clear();
+/**
+ * Clears the HTTP and content image caches.
+ */
+function clearCache() {
+  Services.cache2.clear();
+
+  let imageCache = Cc["@mozilla.org/image/tools;1"]
+      .getService(Ci.imgITools)
+      .getImgCacheForDocument(null);
+  imageCache.clearCache(false);
+}
 
 var promiseConsoleOutput = async function(task) {
   const DONE = `=== console listener ${Math.random()} done ===`;
