@@ -188,7 +188,10 @@ var ContentPolicy = {
       data.frameAncestors = frameAncestors;
     }
     if (requestOrigin) {
-      data.originUrl = requestOrigin.spec;
+      data.documentUrl = requestOrigin.spec;
+    }
+    if (requestPrincipal && requestPrincipal.URI) {
+      data.originUrl = requestPrincipal.URI.spec;
     }
     if (block) {
       let rval = mm.sendSyncMessage("WebRequest:ShouldLoad", data);
