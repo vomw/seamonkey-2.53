@@ -472,12 +472,6 @@ ContentClientRemoteBuffer::Updated(const nsIntRegion& aRegionToDraw,
   SwapBuffers(updatedRegion);
 }
 
-void
-ContentClientRemoteBuffer::SwapBuffers(const nsIntRegion& aFrontUpdatedRegion)
-{
-  mFrontAndBackBufferDiffer = true;
-}
-
 bool
 ContentClientRemoteBuffer::LockBuffers()
 {
@@ -589,7 +583,7 @@ ContentClientDoubleBuffered::SwapBuffers(const nsIntRegion& aFrontUpdatedRegion)
   mBufferRect = newBackBufferRect;
   mBufferRotation = newBackBufferRotation;
 
-  ContentClientRemoteBuffer::SwapBuffers(aFrontUpdatedRegion);
+  mFrontAndBackBufferDiffer = true;
 }
 
 void
