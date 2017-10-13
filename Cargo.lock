@@ -60,7 +60,7 @@ dependencies = [
 name = "audioipc"
 version = "0.1.0"
 dependencies = [
- "bincode",
+ "bincode 0.8.0",
  "bytes",
  "cubeb-core",
  "error-chain",
@@ -149,6 +149,16 @@ checksum = "e103c8b299b28a9c6990458b7013dc4a8356a9b854c51b9883241f5866fac36e"
 dependencies = [
  "byteorder",
  "num-traits 0.1.41",
+ "serde",
+]
+
+[[package]]
+name = "bincode"
+version = "0.9.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9d3fb369af639822830328794eba2501b3479652fcd021b2aeb1ed4984202afd"
+dependencies = [
+ "byteorder",
  "serde",
 ]
 
@@ -622,9 +632,9 @@ dependencies = [
 
 [[package]]
 name = "gamma-lut"
-version = "0.2.0"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "41f72af1e933f296b827361eb9e70d0267abf8ad0de9ec7fa667bbe67177b297"
+checksum = "dd65074503368cef99b98844012adfed8d7f99ff3e1e6d05e9055232f2d59dc9"
 dependencies = [
  "log 0.3.9",
 ]
@@ -1798,7 +1808,7 @@ name = "webrender"
 version = "0.52.1"
 dependencies = [
  "app_units",
- "bincode",
+ "bincode 0.9.1",
  "bitflags 0.9.1",
  "byteorder",
  "core-foundation",
@@ -1825,7 +1835,7 @@ name = "webrender_api"
 version = "0.52.1"
 dependencies = [
  "app_units",
- "bincode",
+ "bincode 0.9.1",
  "bitflags 0.9.1",
  "byteorder",
  "core-foundation",
@@ -1842,7 +1852,7 @@ name = "webrender_bindings"
 version = "0.1.0"
 dependencies = [
  "app_units",
- "bincode",
+ "bincode 0.8.0",
  "euclid",
  "gleam",
  "rayon",
