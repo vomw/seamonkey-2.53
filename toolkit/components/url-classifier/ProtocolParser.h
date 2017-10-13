@@ -7,6 +7,7 @@
 #define ProtocolParser_h__
 
 #include "HashStore.h"
+#include "chromium/safebrowsing.pb.h"
 #include "safebrowsing.pb.h"
 
 namespace mozilla {
