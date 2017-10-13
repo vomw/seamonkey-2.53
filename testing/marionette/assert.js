@@ -12,10 +12,10 @@ const {
   InvalidArgumentError,
   InvalidSessionIDError,
   NoSuchWindowError,
-  pprint,
   UnexpectedAlertOpenError,
   UnsupportedOperationError,
 } = ChromeUtils.import("chrome://marionette/content/error.js", {});
+const {pprint} = ChromeUtils.import("chrome://marionette/content/format.js", {});
 
 this.EXPORTED_SYMBOLS = ["assert"];
 

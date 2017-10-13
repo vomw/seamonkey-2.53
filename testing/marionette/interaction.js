@@ -11,9 +11,9 @@ const {
   ElementNotInteractableError,
   InvalidArgumentError,
   InvalidElementStateError,
-  pprint,
 } = ChromeUtils.import("chrome://marionette/content/error.js", {});
 ChromeUtils.import("chrome://marionette/content/element.js");
+const {pprint} = ChromeUtils.import("chrome://marionette/content/format.js", {});
 ChromeUtils.import("chrome://marionette/content/event.js");
 
 Cu.importGlobalProperties(["File"]);
