@@ -6,7 +6,7 @@ if (shouldDelay) {
   let tm = Cc["@mozilla.org/thread-manager;1"]
              .getService(Ci.nsIThreadManager);
 
-  tm.dispatchToMainThread({ run: () => { shouldCrashNow = true; } })
+  tm.dispatchToMainThread({ run: () => { shouldCrashNow = true; } });
 
   tm.spinEventLoopUntil(() => shouldCrashNow);
 }
