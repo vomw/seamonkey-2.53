@@ -69,7 +69,7 @@ AuthenticationError.prototype = {
   toString() {
     return "AuthenticationError(" + this.details + ")";
   }
-}
+};
 
 this.BrowserIDManager = function BrowserIDManager() {
   // NOTE: _fxaService and _tokenServerClient are replaced with mocks by
@@ -235,7 +235,7 @@ this.BrowserIDManager.prototype = {
     // necessary, as each call may add more attributes to the user).
     // We start with no user, so an initial update is always ok.
     if (this._signedInUser && this._signedInUser.email != userData.email) {
-      throw new Error("Attempting to update to a different user.")
+      throw new Error("Attempting to update to a different user.");
     }
     this._signedInUser = userData;
   },
@@ -327,7 +327,7 @@ this.BrowserIDManager.prototype = {
    * Provide override point for testing token expiration.
    */
   _now() {
-    return this._fxaService.now()
+    return this._fxaService.now();
   },
 
   get _localtimeOffsetMsec() {
@@ -558,7 +558,7 @@ this.BrowserIDManager.prototype = {
           this._updateSignedInUser(userData); // throws if the user changed.
         }
       );
-    }
+    };
 
     let getToken = assertion => {
       log.debug("Getting a token");
@@ -575,7 +575,7 @@ this.BrowserIDManager.prototype = {
       let headers = {"X-Client-State": this._computeXClientState(kBbytes)};
       client.getTokenFromBrowserIDAssertion(tokenServerURI, assertion, cb, headers);
       return deferred.promise;
-    }
+    };
 
     let getAssertion = () => {
       log.info("Getting an assertion from", tokenServerURI);
@@ -598,7 +598,7 @@ this.BrowserIDManager.prototype = {
         log.warn("Token server returned 401, refreshing certificate and retrying token fetch");
         return fxa.invalidateCertificate()
           .then(() => getAssertion())
-          .then(assertion => getToken(assertion))
+          .then(assertion => getToken(assertion));
       })
       .then(token => {
         // TODO: Make it be only 80% of the duration, so refresh the token
@@ -674,7 +674,7 @@ this.BrowserIDManager.prototype = {
       },
       error => {
         notifyStateChanged();
-        throw error
+        throw error;
       }
     );
   },
@@ -871,4 +871,4 @@ BrowserIDClusterManager.prototype = {
     // access to the current identity, we added this functionality here.
     return this.service.clusterURL;
   }
-}
+};

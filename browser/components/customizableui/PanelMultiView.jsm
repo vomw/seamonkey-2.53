@@ -1200,4 +1200,4 @@ this.PanelMultiView = class {
       element.style.height = bounds.height + "px";
     }
   }
-}
+};
