@@ -98,7 +98,7 @@ function CreateFxAccountsProfile(fxa = null, client = null) {
   let options = {
     fxa,
     profileServerUrl: "http://127.0.0.1:1111/v1"
-  }
+  };
   if (client) {
     options.profileClient = client;
   }
@@ -113,7 +113,7 @@ add_test(function cacheProfile_change() {
     do_check_eq(data.profile.avatar, "myurl");
     do_check_eq(data.etag, "bogusetag");
     return Promise.resolve();
-  }
+  };
   let profile = CreateFxAccountsProfile(fxa);
 
   makeObserver(ON_PROFILE_CHANGE_NOTIFICATION, function(subject, topic, data) {

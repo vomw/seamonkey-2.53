@@ -1100,7 +1100,7 @@ this.DownloadAutoSaveView = function (aList, aStore)
   this._writer = new DeferredTask(() => this._store.save(), kSaveDelayMs);
   AsyncShutdown.profileBeforeChange.addBlocker("DownloadAutoSaveView: writing data",
                                                () => this._writer.finalize());
-}
+};
 
 this.DownloadAutoSaveView.prototype = {
   /**

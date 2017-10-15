@@ -169,7 +169,7 @@ function promiseBookmarksNotification(notification, conditionFn) {
             } else {
               info(`promiseBookmarksNotification: skip cause condition doesn't apply to ${JSON.stringify(args)}`);
             }
-          }
+          };
         return () => {};
       }
     });
@@ -190,7 +190,7 @@ function promiseHistoryNotification(notification, conditionFn) {
               PlacesUtils.history.removeObserver(proxifiedObserver, false);
               executeSoon(resolve);
             }
-          }
+          };
         return () => {};
       }
     });

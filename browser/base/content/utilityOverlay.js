@@ -840,7 +840,7 @@ function openFeedbackPage() {
 }
 
 function openTourPage() {
-  let scope = {}
+  let scope = {};
   Cu.import("resource:///modules/UITour.jsm", scope);
   openUILinkIn(scope.UITour.url, "tab");
 }

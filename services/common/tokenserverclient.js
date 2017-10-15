@@ -103,7 +103,7 @@ this.TokenServerClientServerError =
   this.message = message || "Server error.";
   this.cause = cause;
   this.stack = Error().stack;
-}
+};
 TokenServerClientServerError.prototype = new TokenServerClientError();
 TokenServerClientServerError.prototype.constructor =
   TokenServerClientServerError;
@@ -149,7 +149,7 @@ this.TokenServerClient = function TokenServerClient() {
   this._log = Log.repository.getLogger("Common.TokenServerClient");
   let level = Services.prefs.getCharPref(PREF_LOG_LEVEL, "Debug");
   this._log.level = Log.Level[level];
-}
+};
 TokenServerClient.prototype = {
   /**
    * Logger instance.

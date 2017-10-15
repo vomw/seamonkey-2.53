@@ -244,7 +244,7 @@ function checkScalars(processes) {
         Assert.ok(false,
                   name + " contains an unsupported value type (" + valueType + ")");
     }
-  }
+  };
 
   // Check that we have valid scalar entries.
   const scalars = parentProcess.scalars;
@@ -940,7 +940,7 @@ add_task(async function test_checkSubsessionData() {
   let incrementActiveTicks = () => {
     TelemetrySession.observe(null, "user-interaction-active");
     ++expectedActiveTicks;
-  }
+  };
 
   await TelemetryController.testReset();
 

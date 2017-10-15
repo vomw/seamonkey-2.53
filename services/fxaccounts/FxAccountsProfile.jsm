@@ -39,7 +39,7 @@ this.FxAccountsProfile = function(options = {}) {
   if (options.channel) {
     this.channel = options.channel;
   }
-}
+};
 
 this.FxAccountsProfile.prototype = {
   // If we get subsequent requests for a profile within this period, don't bother

@@ -29,19 +29,17 @@
         new textChangeChecker(aID, aStart, aEnd, aText, false, aFromUser)
       ];
 
-      this.invoke = function removeTextFromInput_invoke()
-      {
+      this.invoke = function removeTextFromInput_invoke() {
         this.DOMNode.focus();
         this.DOMNode.setSelectionRange(aStart, aEnd);
 
         synthesizeKey("VK_DELETE", {});
-      }
+      };
 
-      this.getID = function removeTextFromInput_getID()
-      {
+      this.getID = function removeTextFromInput_getID() {
         return "Remove text from " + aStart + " to " + aEnd + " for " +
           prettyName(aID);
-      }
+      };
     }
 
     /**
@@ -55,8 +53,7 @@
         new textChangeChecker(aID, aStart, aEnd, aText, false, aFromUser)
       ];
 
-      this.invoke = function removeTextFromContentEditable_invoke()
-      {
+      this.invoke = function removeTextFromContentEditable_invoke() {
         this.DOMNode.focus();
         this.textNode = getNode(aID).firstChild;
         var selection = window.getSelection();
@@ -66,13 +63,12 @@
         selection.addRange(range);
 
         synthesizeKey("VK_DELETE", {});
-      }
+      };
 
-      this.getID = function removeTextFromContentEditable_getID()
-      {
+      this.getID = function removeTextFromContentEditable_getID() {
         return "Remove text from " + aStart + " to " + aEnd + " for " +
           prettyName(aID);
-      }
+      };
     }
 
     ////////////////////////////////////////////////////////////////////////////
