@@ -627,7 +627,7 @@ TabWindow.prototype = {
       }
     );
   }
-}
+};
 
 // AeroPeek
 
