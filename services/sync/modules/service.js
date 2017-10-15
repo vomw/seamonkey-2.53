@@ -41,7 +41,7 @@ function getEngineModules() {
     Prefs: {module: "prefs.js", symbol: "PrefsEngine"},
     Tab: {module: "tabs.js", symbol: "TabEngine"},
     ExtensionStorage: {module: "extension-storage.js", symbol: "ExtensionStorageEngine"},
-  }
+  };
   if (Svc.Prefs.get("engine.addresses.available", false)) {
     result.Addresses = {
       module: "resource://formautofill/FormAutofillSync.jsm",

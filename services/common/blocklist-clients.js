@@ -223,7 +223,7 @@ class BlocklistClient {
         "incoming-changes": [(payload, collection) => {
           return this.validateCollectionSignature(remote, payload, collection);
         }]
-      }
+      };
     }
 
     let reportStatus = null;

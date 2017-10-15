@@ -341,7 +341,7 @@ add_task(async function test_generic_engine_fail() {
   engine.enabled = true;
   let server = await serverForFoo(engine);
   await SyncTestingInfrastructure(server);
-  let e = new Error("generic failure message")
+  let e = new Error("generic failure message");
   engine._errToThrow = e;
 
   try {

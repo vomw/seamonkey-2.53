@@ -1843,7 +1843,7 @@ function expandedStateChecker(aIsEnabled, aTargetOrFunc, aTargetFuncArg) {
 
     testStates(event.accessible,
                (aIsEnabled ? STATE_EXPANDED : STATE_COLLAPSED));
-  }
+  };
 }
 
 // //////////////////////////////////////////////////////////////////////////////

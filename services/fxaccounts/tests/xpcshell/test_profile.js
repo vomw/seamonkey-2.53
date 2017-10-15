@@ -56,7 +56,7 @@ let mockClient = function(fxa) {
   let options = {
     serverURL: "http://127.0.0.1:1111/v1",
     fxa,
-  }
+  };
   return new FxAccountsProfileClient(options);
 };
 

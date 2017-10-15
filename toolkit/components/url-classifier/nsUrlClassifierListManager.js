@@ -102,7 +102,7 @@ PROT_ListManager.prototype.registerTable = function(tableName,
   this.needsUpdate_[updateUrl][tableName] = false;
 
   return true;
-}
+};
 
 /**
  * Unregister a table table from list

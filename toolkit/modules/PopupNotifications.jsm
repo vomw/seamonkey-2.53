@@ -277,7 +277,7 @@ function PopupNotifications(tabbrowser, panel,
   this.window.addEventListener("activate", this, true);
   if (this.tabbrowser.tabContainer)
     this.tabbrowser.tabContainer.addEventListener("TabSelect", this, true);
-}
+};
 
 PopupNotifications.prototype = {
 

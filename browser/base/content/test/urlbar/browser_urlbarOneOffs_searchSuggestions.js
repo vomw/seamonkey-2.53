@@ -90,7 +90,7 @@ add_task(async function overridden_engine_not_reused() {
     await BrowserTestUtils.waitForCondition(suggestionsPresent,
                                             "waiting for suggestions");
     // Down to select the first search suggestion.
-    EventUtils.synthesizeKey("VK_DOWN", {})
+    EventUtils.synthesizeKey("VK_DOWN", {});
     assertState(1, -1, "foofoo");
     // ALT+Down to select the second search engine.
     EventUtils.synthesizeKey("VK_DOWN", { altKey: true });

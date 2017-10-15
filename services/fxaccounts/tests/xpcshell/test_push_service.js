@@ -195,7 +195,7 @@ add_task(async function observePushTopicDeviceDisconnected_current_device() {
         async getUserAccountData() {
           return { deviceId };
         }
-      }
+      };
     },
     signOut() {
       signoutCalled = true;
@@ -245,7 +245,7 @@ add_task(async function observePushTopicDeviceDisconnected_another_device() {
         async getUserAccountData() {
           return { deviceId: "thelocaldevice" };
         }
-      }
+      };
     },
     signOut() {
       signoutCalled = true;

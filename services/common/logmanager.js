@@ -330,4 +330,4 @@ LogManager.prototype = {
     // This notification is used only for tests.
     Services.obs.notifyObservers(null, "services-tests:common:log-manager:cleanup-logs");
   },
-}
+};

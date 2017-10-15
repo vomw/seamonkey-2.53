@@ -27,7 +27,7 @@ async function test_append(mode) {
                           "test_osfile_async_append.tmp");
 
   // Clear any left-over files from previous runs.
-  await removeTestFile(path)
+  await removeTestFile(path);
 
   try {
     mode = setup_mode(mode);
