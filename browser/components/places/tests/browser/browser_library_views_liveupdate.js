@@ -238,7 +238,7 @@ function getNodeForTreeItem(aItemId, aTree, aValidator) {
       if (!aTree.view.hasNextSibling(aContainerIndex + 1, i))
         break;
     }
-    return [null, null, false]
+    return [null, null, false];
   }
 
   // Root node is hidden, so we need to manually walk the first level.

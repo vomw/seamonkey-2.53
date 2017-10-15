@@ -553,7 +553,7 @@ var CustomizableUIInternal = {
       // Check aProperties instead of props because this check is only interested
       // in the passed arguments, not the state of a potentially pre-existing area.
       if (!aInternalCaller && aProperties.defaultCollapsed) {
-        throw new Error("defaultCollapsed is only allowed for default toolbars.")
+        throw new Error("defaultCollapsed is only allowed for default toolbars.");
       }
       if (!props.has("defaultCollapsed")) {
         props.set("defaultCollapsed", true);

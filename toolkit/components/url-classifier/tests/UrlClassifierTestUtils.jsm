@@ -46,7 +46,7 @@ var UrlClassifierTestUtils = {
       }
     ];
 
-    let tableIndex = 0
+    let tableIndex = 0;
     let doOneUpdate = () => {
       if (tableIndex == tables.length) {
         return Promise.resolve();
@@ -62,7 +62,7 @@ var UrlClassifierTestUtils = {
           })
           .then(doOneUpdate);
         });
-    }
+    };
 
     return doOneUpdate();
   },

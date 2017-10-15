@@ -89,7 +89,7 @@ function RESTRequest(uri) {
   this._log = Log.repository.getLogger(this._logName);
   this._log.level =
     Log.Level[Prefs.get("log.logger.rest.request")];
-}
+};
 RESTRequest.prototype = {
 
   _logName: "Services.Common.RESTRequest",

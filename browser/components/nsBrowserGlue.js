@@ -1647,7 +1647,7 @@ BrowserGlue.prototype = {
       if (topic != "alertclickcallback")
         return;
       this._openPreferences("sync", { origin: "doorhanger" });
-    }
+    };
     this.AlertsService.showAlertNotification(null, title, body, true, null, clickCallback);
   },
 

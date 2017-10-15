@@ -1927,6 +1927,6 @@ let ExtFind = {
         break;
     }
   },
-}
+};
 
 ExtFind.init();

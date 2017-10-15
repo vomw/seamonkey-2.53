@@ -478,7 +478,7 @@ add_task(async function test_repair_server_deleted() {
     _("Syncing.");
     await Service.sync();
     // should have 2 clients
-    equal(clientsEngine.stats.numClients, 2)
+    equal(clientsEngine.stats.numClients, 2);
     await validationPromise;
 
     // Now we will reach into the server and create a tombstone for that bookmark

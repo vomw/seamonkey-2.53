@@ -205,7 +205,7 @@ HistoryStore.prototype = {
     records.length = k; // truncate array
 
     if (records.length) {
-      await PlacesUtils.history.insertMany(records)
+      await PlacesUtils.history.insertMany(records);
     }
 
     return failed;

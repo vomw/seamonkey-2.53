@@ -1080,7 +1080,7 @@ var TPS = {
         Logger.logInfo("Observed " + aEventName);
         Svc.Obs.remove(aEventName, handler);
         resolve();
-      }
+      };
       Svc.Obs.add(aEventName, handler);
     });
   },

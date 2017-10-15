@@ -602,7 +602,7 @@ function Collection(uri, recordObj, service) {
   // Used for batch download operations -- note that this is explicitly an
   // opaque value and not (necessarily) a number.
   this._offset = null;
-}
+};
 Collection.prototype = {
   __proto__: Resource.prototype,
   _logName: "Sync.Collection",
@@ -783,7 +783,7 @@ Collection.prototype = {
         this.setHeader(header, value);
       }
       return Resource.prototype.post.call(this, data);
-    }
+    };
     return new PostQueue(poster, timestamp,
       this._service.serverConfiguration || {}, log, postCallback);
   },
