@@ -113,7 +113,7 @@ classifierHelper.reloadDatabase = function() {
 
     gScript.sendAsyncMessage("doReload");
   });
-}
+};
 
 classifierHelper._update = function(testUpdate, onsuccess, onerror) {
   // Queue the task if there is still an on-going update

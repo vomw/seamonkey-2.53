@@ -47,7 +47,7 @@ function readCertPrefs(aPrefBranch) {
   }
 
   return certs;
-}
+};
 
 /**
  * Verifies that an nsIX509Cert matches the expected certificate attribute
@@ -107,7 +107,7 @@ function validateCert(aCertificate, aCerts) {
     Cu.reportError(certCheckErr);
     throw new Ce(certCheckErr, Cr.NS_ERROR_ILLEGAL_VALUE);
   }
-}
+};
 
 /**
  * Checks if the connection must be HTTPS and if so, only allows built-in

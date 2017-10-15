@@ -478,7 +478,7 @@ Bookmark.prototype = {
   async SetUri(uri) {
     if (uri) {
       let url = Services.io.newURI(uri);
-      await PlacesUtils.bookmarks.update({guid: this.props.guid, url})
+      await PlacesUtils.bookmarks.update({guid: this.props.guid, url});
     }
   },
 

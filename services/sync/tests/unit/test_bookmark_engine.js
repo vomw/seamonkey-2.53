@@ -38,7 +38,7 @@ async function fetchAllSyncIds() {
 add_task(async function setup() {
   initTestLogging("Trace");
   await generateNewKeys(Service.collectionKeys);
-})
+});
 
 add_task(async function test_delete_invalid_roots_from_server() {
   _("Ensure that we delete the Places and Reading List roots from the server.");

@@ -968,7 +968,7 @@ SyncServer.prototype = {
           }
         }
         return false;
-      }
+      };
 
       switch (req.method) {
         case "GET": {
