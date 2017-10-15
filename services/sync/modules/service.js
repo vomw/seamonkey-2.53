@@ -508,7 +508,7 @@ Sync11Service.prototype = {
     // Always check for errors; this is also where we look for X-Weave-Alert.
     this.errorHandler.checkServerError(info);
     if (!info.success) {
-      this._log.error("Aborting sync: failed to get collections.")
+      this._log.error("Aborting sync: failed to get collections.");
       throw info;
     }
     return info;

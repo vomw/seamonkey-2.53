@@ -279,7 +279,7 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=1161831
     .then(testLoad.bind(null, cheriseURIStr, navigateWithSrc))
     .then(testLoad.bind(null, "moz-extension://cherise/_blank.html", navigateWithSrc))
     .then(SimpleTest.finish.bind(SimpleTest),
-          function(e) { ok(false, "rejected promise: " + e); SimpleTest.finish() }
+          function(e) { ok(false, "rejected promise: " + e); SimpleTest.finish(); }
     );
   });
 
