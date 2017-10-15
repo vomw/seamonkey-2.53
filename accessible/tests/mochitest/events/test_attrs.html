@@ -30,13 +30,12 @@
 
       this.noTarget = getNode(aNoTargetID);
 
-      this.check = function checker_check(aEvent)
-      {
+      this.check = function checker_check(aEvent) {
         testAttrs(aEvent.accessible, { "event-from-input": aValue }, true);
 
         var accessible = getAccessible(this.noTarget);
         testAbsentAttrs(accessible, { "event-from-input": "" });
-      }
+      };
     }
 
     /**

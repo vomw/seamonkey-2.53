@@ -99,7 +99,7 @@ PlacesItem.prototype = {
         var ret = [];
         for (var i in props) {
           if (that.props[props[i]]) {
-            ret.push(props[i] + ": " + that.props[props[i]])
+            ret.push(props[i] + ": " + that.props[props[i]]);
           }
         }
         return ret;

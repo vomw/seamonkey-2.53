@@ -416,7 +416,7 @@ add_task(async function test_send_command() {
 
   let action = "testCommand";
   let args = ["foo", "bar"];
-  let extra = { flowID: "flowy" }
+  let extra = { flowID: "flowy" };
 
   await engine._sendCommandToClient(action, args, remoteId, extra);
 
@@ -1693,7 +1693,7 @@ add_task(async function device_disconnected_notification_updates_known_stale_cli
   ok(!clients[2].stale);
   spyUpdate.reset();
 
-  ok(engine._knownStaleFxADeviceIds)
+  ok(engine._knownStaleFxADeviceIds);
   Services.obs.notifyObservers(null, "fxaccounts:device_disconnected",
                                JSON.stringify({ isLocalDevice: false }));
   ok(spyUpdate.calledOnce, "updateKnownStaleClients should be called");

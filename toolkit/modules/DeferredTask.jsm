@@ -113,7 +113,7 @@ const Timer = Components.Constructor("@mozilla.org/timer;1", "nsITimer",
 this.DeferredTask = function(aTaskFn, aDelayMs) {
   this._taskFn = aTaskFn;
   this._delayMs = aDelayMs;
-}
+};
 
 this.DeferredTask.prototype = {
   /**

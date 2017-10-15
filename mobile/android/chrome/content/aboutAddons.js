@@ -432,7 +432,7 @@ var Addons = {
           let id = aListItem.getAttribute("addonID");
           Services.obs.notifyObservers(document, AddonManager.OPTIONS_NOTIFICATION_DISPLAYED, id);
         }
-      }
+      };
       xhr.send(null);
     } catch (e) {
       Cu.reportError(e);
@@ -637,7 +637,7 @@ var Addons = {
 
   onDownloadCancelled: function(aInstall) {
   }
-}
+};
 
 window.addEventListener("load", init);
 window.addEventListener("unload", uninit);

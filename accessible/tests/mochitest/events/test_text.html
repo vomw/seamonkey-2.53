@@ -48,16 +48,14 @@
     {
       this.__proto__ = new textRemoveInvoker(aID, 0, 5, "33322");
 
-      this.invoke = function removeChildSpan_invoke()
-      {
+      this.invoke = function removeChildSpan_invoke() {
         // remove HTML span, a first child of the node
         this.DOMNode.firstChild.remove();
-      }
+      };
 
-      this.getID = function removeChildSpan_getID()
-      {
+      this.getID = function removeChildSpan_getID() {
         return "Remove inaccessible span containing accessible nodes" + prettyName(aID);
-      }
+      };
     }
 
     /**
@@ -67,8 +65,7 @@
     {
       this.__proto__ = new textInsertInvoker(aID, 0, 5, "33322");
 
-      this.invoke = function insertChildSpan_invoke()
-      {
+      this.invoke = function insertChildSpan_invoke() {
         // <span><span>333</span><span>22</span></span>
         if (aInsertAllTogether) {
           var topSpan = document.createElement("span");
@@ -93,13 +90,12 @@
           sSpan.textContent = "22";
           topSpan.appendChild(sSpan);
         }
-      }
+      };
 
-      this.getID = function insertChildSpan_getID()
-      {
-       return "Insert inaccessible span containing accessibles" +
+      this.getID = function insertChildSpan_getID() {
+        return "Insert inaccessible span containing accessibles" +
           prettyName(aID);
-      }
+      };
     }
 
     /**
@@ -109,8 +105,7 @@
     {
       this.__proto__ = new textRemoveInvoker(aID, 5, 6, kEmbedChar);
 
-      this.invoke = function removeChildDiv_invoke()
-      {
+      this.invoke = function removeChildDiv_invoke() {
         var childDiv = this.DOMNode.childNodes[1];
 
         // Ensure accessible is created to get text remove event when it's
@@ -118,13 +113,12 @@
         getAccessible(childDiv);
 
         this.DOMNode.removeChild(childDiv);
-      }
+      };
 
-      this.getID = function removeChildDiv_getID()
-      {
+      this.getID = function removeChildDiv_getID() {
         return "Remove accessible div from the middle of text accessible " +
           prettyName(aID);
-      }
+      };
     }
 
     /**
@@ -134,17 +128,15 @@
     {
       this.__proto__ = new textInsertInvoker(aID, 5, 6, kEmbedChar);
 
-      this.invoke = function insertChildDiv_invoke()
-      {
+      this.invoke = function insertChildDiv_invoke() {
         var childDiv = document.createElement("div");
         this.DOMNode.insertBefore(childDiv, this.DOMNode.childNodes[1]);
-      }
+      };
 
-      this.getID = function insertChildDiv_getID()
-      {
+      this.getID = function insertChildDiv_getID() {
         return "Insert accessible div into the middle of text accessible " +
           prettyName(aID);
-      }
+      };
     }
 
     /**
@@ -155,8 +147,7 @@
     {
       this.__proto__ = new textRemoveInvoker(aID, aStart, aEnd, aText);
 
-      this.invoke = function removeChildren_invoke()
-      {
+      this.invoke = function removeChildren_invoke() {
         if (aLastToFirst) {
           while (this.DOMNode.firstChild)
             this.DOMNode.removeChild(this.DOMNode.lastChild);
@@ -164,13 +155,12 @@
           while (this.DOMNode.firstChild)
             this.DOMNode.firstChild.remove();
         }
-      }
+      };
 
-      this.getID = function removeChildren_getID()
-      {
+      this.getID = function removeChildren_getID() {
         return "remove children of " + prettyName(aID) +
           (aLastToFirst ? " from last to first" : " from first to last");
-      }
+      };
     }
 
     /**
@@ -183,19 +173,17 @@
       this.eventSeq.push(new invokerChecker(EVENT_TEXT_VALUE_CHANGE,
                                             this.DOMNode));
 
-      this.invoke = function removeTextFromInput_invoke()
-      {
+      this.invoke = function removeTextFromInput_invoke() {
         this.DOMNode.focus();
         this.DOMNode.setSelectionRange(aStart, aEnd);
 
         synthesizeKey("VK_DELETE", {});
-      }
+      };
 
-      this.getID = function removeTextFromInput_getID()
-      {
+      this.getID = function removeTextFromInput_getID() {
         return "Remove text from " + aStart + " to " + aEnd + " for " +
           prettyName(aID);
-      }
+      };
     }
 
     /**
@@ -208,16 +196,14 @@
       this.eventSeq.push(new invokerChecker(EVENT_TEXT_VALUE_CHANGE,
                                             this.DOMNode));
 
-      this.invoke = function insertTextIntoInput_invoke()
-      {
+      this.invoke = function insertTextIntoInput_invoke() {
         this.DOMNode.focus();
         synthesizeKey("a", {});
-      }
+      };
 
-      this.getID = function insertTextIntoInput_getID()
-      {
+      this.getID = function insertTextIntoInput_getID() {
         return "Insert text to " + aStart + " for " + prettyName(aID);
-      }
+      };
     }
 
     /**
@@ -227,8 +213,7 @@
     {
       this.__proto__ = new textRemoveInvoker(aID, aStart, aEnd, aText);
 
-      this.invoke = function removeTextFromEditable_invoke()
-      {
+      this.invoke = function removeTextFromEditable_invoke() {
         this.DOMNode.focus();
 
         var selection = window.getSelection();
@@ -238,13 +223,12 @@
         selection.addRange(range);
 
         synthesizeKey("VK_DELETE", {});
-      }
+      };
 
-      this.getID = function removeTextFromEditable_getID()
-      {
+      this.getID = function removeTextFromEditable_getID() {
         return "Remove text from " + aStart + " to " + aEnd + " for " +
           prettyName(aID);
-      }
+      };
 
       this.textNode = getNode(aTextNode);
     }

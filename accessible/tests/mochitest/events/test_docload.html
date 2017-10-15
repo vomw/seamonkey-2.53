@@ -50,13 +50,11 @@
         new asyncInvokerChecker(EVENT_DOCUMENT_LOAD_COMPLETE, getIframeDoc)
       ];
 
-      this.invoke = function changeIframeSrc_invoke()
-      {
+      this.invoke = function changeIframeSrc_invoke() {
         this.DOMNode.src = aURL;
-      }
+      };
 
-      this.finalCheck = function changeIframeSrc_finalCheck()
-      {
+      this.finalCheck = function changeIframeSrc_finalCheck() {
         var accTree = {
           role: ROLE_INTERNAL_FRAME,
           children: [
@@ -70,10 +68,9 @@
         testAccessibleTree(this.DOMNode, accTree);
       }
 
-      this.getID = function changeIframeSrc_getID()
-      {
+      this.getID = function changeIframeSrc_getID() {
         return "change iframe src on " + aURL;
-      }
+      };
 
       function getIframeDoc()
       {
@@ -102,8 +99,7 @@
         new invokerChecker(EVENT_REORDER, this.IFrameContainerDOMNode);
       this.eventSeq.push(reorderChecker);
 
-      this.invoke = function morphIFrame_invoke()
-      {
+      this.invoke = function morphIFrame_invoke() {
         if (aAction == kHide) {
           this.DOMNode.style.display = "none";
         } else if (aAction == kShow) {
@@ -111,10 +107,9 @@
         } else {
           this.IFrameContainerDOMNode.removeChild(this.DOMNode);
         }
-      }
+      };
 
-      this.finalCheck = function morphIFrame_finalCheck()
-      {
+      this.finalCheck = function morphIFrame_finalCheck() {
         var accTree = {
           role: ROLE_SECTION,
           children: (aAction == kHide || aAction == kRemove) ? [ ] :
@@ -129,16 +124,15 @@
         };
 
         testAccessibleTree(this.IFrameContainerDOMNode, accTree);
-      }
+      };
 
-      this.getID = function morphIFrame_getID()
-      {
+      this.getID = function morphIFrame_getID() {
         if (aAction == kRemove)
           return "remove iframe";
 
         return "change display style of iframe to " +
           ((aAction == kHide) ? "none" : "block");
-      }
+      };
     }
 
     function makeIFrameVisible(aID)
@@ -149,15 +143,13 @@
         new invokerChecker(EVENT_REORDER, this.DOMNode.parentNode)
       ];
 
-      this.invoke = function makeIFrameVisible_invoke()
-      {
+      this.invoke = function makeIFrameVisible_invoke() {
         this.DOMNode.style.visibility = "visible";
-      }
+      };
 
-      this.getID = function makeIFrameVisible_getID()
-      {
+      this.getID = function makeIFrameVisible_getID() {
         return "The accessible for DOM document loaded before it's shown shouldn't have busy state.";
-      }
+      };
     }
 
     function openDialogWnd(aURL)
@@ -178,18 +170,15 @@
         new invokerChecker(EVENT_REORDER, this.mRootAcc)
       ];
 
-      this.invoke = function openDialogWnd_invoke()
-      {
+      this.invoke = function openDialogWnd_invoke() {
         this.mDialog = window.openDialog(aURL);
-      }
+      };
 
-      this.finalCheck = function openDialogWnd_finalCheck()
-      {
+      this.finalCheck = function openDialogWnd_finalCheck() {
         this.finalCheckImpl();
-      }
+      };
 
-      this.finalCheckImpl = function openDialogWnd_finalCheckImpl()
-      {
+      this.finalCheckImpl = function openDialogWnd_finalCheckImpl() {
         var accTree = {
           role: ROLE_APP_ROOT,
           children: [
@@ -221,12 +210,11 @@
           ok(!isAccessibleInCache(dlgDoc),
              "The document accessible for '" + aURL + "' is in cache still!");
         });
-      }
+      };
 
-      this.getID = function openDialogWnd_getID()
-      {
+      this.getID = function openDialogWnd_getID() {
         return "open dialog '" + aURL + "'";
-      }
+      };
     }
 
     function openWndShutdownDoc()
@@ -252,8 +240,7 @@
 
       this.eventSeq.push(docChecker);
 
-      this.finalCheck = function openWndShutdownDoc_finalCheck()
-      {
+      this.finalCheck = function openWndShutdownDoc_finalCheck() {
         // After timeout after event hide for iframe was handled the document
         // accessible for iframe's document is in cache still.
         ok(!isAccessibleInCache(this.iframeDoc),
@@ -265,7 +252,7 @@
         // be shut down.
         ok(!isAccessibleInCache(this.iframeDoc),
            "The document accessible for iframe is in cache still!");
-      }
+      };
     }
 
     ////////////////////////////////////////////////////////////////////////////

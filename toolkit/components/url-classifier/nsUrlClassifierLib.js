@@ -43,14 +43,14 @@ this.BindToObject = function BindToObject(fn, self, opt_args) {
     // Combine the static args and the new args into one big array
     var args = boundargs.concat(Array.slice(arguments));
     return fn.apply(self, args);
-  }
+  };
 
   newfn.boundArgs_ = boundargs;
   newfn.boundSelf_ = self;
   newfn.boundFn_ = fn;
 
   return newfn;
-}
+};
 
 // This implements logic for stopping requests if the server starts to return
 // too many errors.  If we get MAX_ERRORS errors in ERROR_PERIOD minutes, we
@@ -96,7 +96,7 @@ function RequestBackoff(maxErrors, retryIncrement,
   this.numErrors_ = 0;
   this.errorTimeout_ = 0;
   this.nextRequestTime_ = 0;
-}
+};
 
 /**
  * Reset the object for reuse. This deliberately doesn't clear requestTimes_.
@@ -105,7 +105,7 @@ RequestBackoff.prototype.reset = function() {
   this.numErrors_ = 0;
   this.errorTimeout_ = 0;
   this.nextRequestTime_ = 0;
-}
+};
 
 /**
  * Check to see if we can make a request.
@@ -120,7 +120,7 @@ RequestBackoff.prototype.canMakeRequest = function() {
 
   return (this.requestTimes_.length < this.MAX_REQUESTS_ ||
           (now - this.requestTimes_[0]) > this.REQUEST_PERIOD_);
-}
+};
 
 RequestBackoff.prototype.noteRequest = function() {
   var now = Date.now();
@@ -129,11 +129,11 @@ RequestBackoff.prototype.noteRequest = function() {
   // We only care about keeping track of MAX_REQUESTS
   if (this.requestTimes_.length > this.MAX_REQUESTS_)
     this.requestTimes_.shift();
-}
+};
 
 RequestBackoff.prototype.nextRequestDelay = function() {
   return Math.max(0, this.nextRequestTime_ - Date.now());
-}
+};
 
 /**
  * Notify this object of the last server response.  If it's an error,
@@ -155,7 +155,7 @@ RequestBackoff.prototype.noteServerResponse = function(status) {
     // Reset error timeout, allow requests to go through.
     this.reset();
   }
-}
+};
 
 /**
  * We consider 302, 303, 307, 4xx, and 5xx http responses to be errors.
@@ -167,7 +167,7 @@ RequestBackoff.prototype.isErrorStatus = function(status) {
           HTTP_FOUND == status ||
           HTTP_SEE_OTHER == status ||
           HTTP_TEMPORARY_REDIRECT == status);
-}
+};
 
 // Wrap a general-purpose |RequestBackoff| to a v4-specific one
 // since both listmanager and hashcompleter would use it.

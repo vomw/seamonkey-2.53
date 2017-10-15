@@ -451,8 +451,8 @@ var gSyncPane = {
       let title = sb.GetStringFromName("verification" + maybeNot + "SentTitle");
       let email = !isError && data ? data.email : "";
       let body = sb.formatStringFromName("verification" + maybeNot + "SentBody", [email], 1);
-      new Notification(title, { body })
-    }
+      new Notification(title, { body });
+    };
 
     let onError = () => {
       showVerifyNotification();
