@@ -169,7 +169,7 @@ add_task(async function test_processIncoming_error_orderChildren() {
 
     let error;
     try {
-      await sync_engine_and_validate_telem(engine, true)
+      await sync_engine_and_validate_telem(engine, true);
     } catch (ex) {
       error = ex;
     }
