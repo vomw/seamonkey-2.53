@@ -28,7 +28,7 @@ this.setTimeout = function setTimeout(aCallback, aMilliseconds) {
 
   gTimerTable.set(id, timer);
   return id;
-}
+};
 
 this.setInterval = function setInterval(aCallback, aMilliseconds) {
   let id = gNextId++;
@@ -40,11 +40,11 @@ this.setInterval = function setInterval(aCallback, aMilliseconds) {
 
   gTimerTable.set(id, timer);
   return id;
-}
+};
 
 this.clearInterval = this.clearTimeout = function clearTimeout(aId) {
   if (gTimerTable.has(aId)) {
     gTimerTable.get(aId).cancel();
     gTimerTable.delete(aId);
   }
-}
+};

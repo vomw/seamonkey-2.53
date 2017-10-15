@@ -431,7 +431,7 @@ function Pbackground_update() {
 
         resolve();
       }
-    })
+    });
 
     Services.obs.addObserver(function() {
       Services.obs.removeObserver(arguments.callee, "addons-background-update-complete");
@@ -467,7 +467,7 @@ function Pmanual_update(aVersion) {
         install.addListener({
           onDownloadCancelled: resolve,
           onInstallEnded: resolve
-        })
+        });
       }));
 
       AddonManager.installAddonFromAOM(null, null, install);

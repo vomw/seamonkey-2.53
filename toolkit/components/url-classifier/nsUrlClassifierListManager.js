@@ -34,7 +34,7 @@ this.log = function log(...stuff) {
   msg = Services.urlFormatter.trimSensitiveURLs(msg);
   Services.console.logStringMessage(msg);
   dump(msg + "\n");
-}
+};
 
 /**
  * A ListManager keeps track of black and white lists and knows
@@ -67,7 +67,7 @@ this.PROT_ListManager = function PROT_ListManager() {
 
   Services.obs.addObserver(this, "quit-application");
   Services.prefs.addObserver(PREF_DEBUG_ENABLED, this);
-}
+};
 
 /**
  * Register a new table table
@@ -296,7 +296,7 @@ PROT_ListManager.prototype.kickoffUpdate_ = function (onDiskTableData)
       log("No updates needed or already initialized for " + updateUrl);
     }
   }
-}
+};
 
 PROT_ListManager.prototype.stopUpdateCheckers = function() {
   log("Stopping updates");
@@ -306,7 +306,7 @@ PROT_ListManager.prototype.stopUpdateCheckers = function() {
       this.updateCheckers_[updateUrl] = null;
     }
   }
-}
+};
 
 /**
  * Determine if we have any tables that require updating.  Different
@@ -329,7 +329,7 @@ PROT_ListManager.prototype.maybeToggleUpdateChecking = function() {
     log("Stopping managing lists (if currently active)");
     this.stopUpdateCheckers();                    // Cancel pending updates
   }
-}
+};
 
 /**
  * Updates our internal tables from the update server
@@ -352,7 +352,7 @@ PROT_ListManager.prototype.checkForUpdates = function(updateUrl) {
   this.dbService_.getTables(BindToObject(this.makeUpdateRequest_, this,
                             updateUrl));
   return true;
-}
+};
 
 /**
  * Method that fires the actual HTTP update request.
@@ -482,7 +482,7 @@ PROT_ListManager.prototype.makeUpdateRequest_ = function(updateUrl, tableData) {
     // We were disabled between kicking off getTables and now.
     log("Not sending empty request");
   }
-}
+};
 
 PROT_ListManager.prototype.makeUpdateRequestForEntry_ = function(updateUrl,
                                                                  tableList,
@@ -512,7 +512,7 @@ PROT_ListManager.prototype.makeUpdateRequestForEntry_ = function(updateUrl,
     let provider = this.tablesData[table].provider;
     Services.obs.notifyObservers(null, "safebrowsing-update-begin", provider);
   }
-}
+};
 
 /**
  * Callback function if the update request succeeded.
@@ -579,7 +579,7 @@ PROT_ListManager.prototype.updateSuccess_ = function(tableList, updateUrl,
   Services.prefs.setCharPref(nextUpdatePref, targetTime.toString());
 
   Services.obs.notifyObservers(null, "safebrowsing-update-finished", "success");
-}
+};
 
 /**
  * Callback function if the update request succeeded.
@@ -593,7 +593,7 @@ PROT_ListManager.prototype.updateError_ = function(table, updateUrl, result) {
 
   Services.obs.notifyObservers(null, "safebrowsing-update-finished",
                                "update error: " + result);
-}
+};
 
 /**
  * Callback function when the download failed
@@ -620,7 +620,7 @@ PROT_ListManager.prototype.downloadError_ = function(table, updateUrl, status) {
 
   Services.obs.notifyObservers(null, "safebrowsing-update-finished",
                                "download error: " + status);
-}
+};
 
 /**
  * Get back-off time for the given provider.

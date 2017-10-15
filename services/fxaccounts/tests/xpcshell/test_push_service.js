@@ -358,7 +358,7 @@ add_test(function observePushTopicPasswordChanged() {
 
   pushService._onPasswordChanged = function() {
     run_next_test();
-  }
+  };
 
   pushService.observe(msg, mockPushService.pushTopic, FXA_PUSH_SCOPE_ACCOUNT_UPDATE);
 });
@@ -381,7 +381,7 @@ add_test(function observePushTopicPasswordReset() {
 
   pushService._onPasswordChanged = function() {
     run_next_test();
-  }
+  };
 
   pushService.observe(msg, mockPushService.pushTopic, FXA_PUSH_SCOPE_ACCOUNT_UPDATE);
 });
