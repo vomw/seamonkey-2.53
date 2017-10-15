@@ -126,7 +126,7 @@ add_task(async function test_refreshState_unconfigured() {
   UIStateInternal.fxAccounts = {
     getSignedInUser: () => Promise.resolve(null),
     getSignedInUserProfile
-  }
+  };
 
   let state = await UIState.refresh();
 
@@ -175,7 +175,7 @@ add_task(async function test_refreshState_loginFailed() {
   UIStateInternal.fxAccounts = {
     getSignedInUser: () => Promise.resolve({ verified: true, email: "foo@bar.com" }),
     getSignedInUserProfile
-  }
+  };
 
   let state = await UIState.refresh();
 
@@ -281,7 +281,7 @@ function observeUIUpdate() {
       Services.obs.removeObserver(obs, aTopic);
       const state = UIState.get();
       resolve(state);
-    }
+    };
     Services.obs.addObserver(obs, UIState.ON_UPDATE);
   });
 }

@@ -84,7 +84,7 @@ MockStorageManager.prototype = {
     this.accountData = null;
     return Promise.resolve();
   }
-}
+};
 
 function MockFxAccountsClient() {
   this._email = "nobody@example.com";
@@ -130,7 +130,7 @@ function MockFxAccountsClient() {
 }
 MockFxAccountsClient.prototype = {
   __proto__: FxAccountsClient.prototype
-}
+};
 
 /*
  * We need to mock the FxAccounts module's interfaces to external
@@ -270,7 +270,7 @@ add_task(async function test_set_signed_in_user_deletes_previous_device() {
   account.internal.deleteDeviceRegistration = () => {
     deleteDeviceRegistrationCalled = true;
     return Promise.resolve(true);
-  }
+  };
 
   await account.setSignedInUser(credentials);
   do_check_true(deleteDeviceRegistrationCalled);
@@ -546,7 +546,7 @@ add_test(function test_pollEmailStatus_start_verified() {
     fxa.internal.getUserAccountData().then(user => {
       fxa.internal.fxAccountsClient._email = test_user.email;
       fxa.internal.fxAccountsClient._verified = true;
-      const mock = sinon.mock(fxa.internal)
+      const mock = sinon.mock(fxa.internal);
       mock.expects("_scheduleNextPollEmailStatus").never();
       fxa.internal.startPollEmailStatus(fxa.internal.currentAccountState, user.sessionToken, "start").then(() => {
         mock.verify();
@@ -566,7 +566,7 @@ add_test(function test_pollEmailStatus_start() {
 
   fxa.setSignedInUser(test_user).then(() => {
     fxa.internal.getUserAccountData().then(user => {
-      const mock = sinon.mock(fxa.internal)
+      const mock = sinon.mock(fxa.internal);
       mock.expects("_scheduleNextPollEmailStatus").once()
           .withArgs(fxa.internal.currentAccountState, user.sessionToken, 123456, "start");
       fxa.internal.startPollEmailStatus(fxa.internal.currentAccountState, user.sessionToken, "start").then(() => {
@@ -589,7 +589,7 @@ add_test(function test_pollEmailStatus_start_subsequent() {
 
   fxa.setSignedInUser(test_user).then(() => {
     fxa.internal.getUserAccountData().then(user => {
-      const mock = sinon.mock(fxa.internal)
+      const mock = sinon.mock(fxa.internal);
       mock.expects("_scheduleNextPollEmailStatus").once()
           .withArgs(fxa.internal.currentAccountState, user.sessionToken, 654321, "start");
       fxa.internal.startPollEmailStatus(fxa.internal.currentAccountState, user.sessionToken, "start").then(() => {
@@ -610,7 +610,7 @@ add_test(function test_pollEmailStatus_browser_startup() {
 
   fxa.setSignedInUser(test_user).then(() => {
     fxa.internal.getUserAccountData().then(user => {
-      const mock = sinon.mock(fxa.internal)
+      const mock = sinon.mock(fxa.internal);
       mock.expects("_scheduleNextPollEmailStatus").once()
           .withArgs(fxa.internal.currentAccountState, user.sessionToken, 654321, "browser-startup");
       fxa.internal.startPollEmailStatus(fxa.internal.currentAccountState, user.sessionToken, "browser-startup").then(() => {
@@ -628,7 +628,7 @@ add_test(function test_pollEmailStatus_push() {
 
   fxa.setSignedInUser(test_user).then(() => {
     fxa.internal.getUserAccountData().then(user => {
-      const mock = sinon.mock(fxa.internal)
+      const mock = sinon.mock(fxa.internal);
       mock.expects("_scheduleNextPollEmailStatus").never();
       fxa.internal.startPollEmailStatus(fxa.internal.currentAccountState, user.sessionToken, "push").then(() => {
         mock.verify();
@@ -740,7 +740,7 @@ add_task(async function test_getKeys_invalid_token() {
 add_test(function test_fetchAndUnwrapKeys_no_token() {
   let fxa = new MockFxAccounts();
   let user = getTestUser("lettuce.protheroe");
-  delete user.keyFetchToken
+  delete user.keyFetchToken;
 
   makeObserver(ONLOGOUT_NOTIFICATION, function() {
     log.debug("test_fetchAndUnwrapKeys_no_token observed logout");
@@ -757,7 +757,7 @@ add_test(function test_fetchAndUnwrapKeys_no_token() {
     error => {
       log.info("setSignedInUser correctly rejected");
     }
-  )
+  );
 });
 
 // Alice (User A) signs up but never verifies her email.  Then Bob (User B)
@@ -991,7 +991,7 @@ add_test(function test_accountStatus() {
                  }
                );
             }
-          )
+          );
         }
       );
     }
@@ -1215,7 +1215,7 @@ add_test(function test_getOAuthToken() {
            do_check_eq(result, "token");
            run_next_test();
         }
-      )
+      );
     }
   );
 
@@ -1248,7 +1248,7 @@ add_test(function test_getOAuthTokenScoped() {
            do_check_eq(result, "token");
            run_next_test();
         }
-      )
+      );
     }
   );
 

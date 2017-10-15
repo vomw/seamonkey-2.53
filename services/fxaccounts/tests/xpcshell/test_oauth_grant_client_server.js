@@ -29,7 +29,7 @@ function destroy(request, response) {
   sis.close();
   let token = body.token;
   ok(activeTokens.delete(token));
-  print("after destroy have", activeTokens.size, "tokens left.")
+  print("after destroy have", activeTokens.size, "tokens left.");
   response.setStatusLine("1.1", 200, "OK");
   response.write("{}");
 }
