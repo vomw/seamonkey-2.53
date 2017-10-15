@@ -242,7 +242,7 @@ this.TabCrashHandler = {
    */
   onSelectedBrowserCrash(browser) {
     if (!browser.isRemoteBrowser) {
-      Cu.reportError("Selected crashed browser is not remote.")
+      Cu.reportError("Selected crashed browser is not remote.");
       return;
     }
     if (!browser.frameLoader) {
@@ -554,7 +554,7 @@ this.TabCrashHandler = {
 
     return this.childMap.get(this.browserMap.get(browser));
   },
-}
+};
 
 /**
  * This component is responsible for scanning the pending

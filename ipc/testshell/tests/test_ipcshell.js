@@ -22,7 +22,7 @@ function run_test() {
               do_check_eq(cmp, result);
               do_test_finished(); 
           });
-    })
+    });
 }
 load('test_ipcshell_child.js');
 

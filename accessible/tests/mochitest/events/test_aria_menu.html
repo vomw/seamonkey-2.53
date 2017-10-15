@@ -36,15 +36,13 @@
       this.eventSeq.push(new invokerChecker(EVENT_MENU_START, getNode(aMenuBarID)));
       this.eventSeq.push(new invokerChecker(EVENT_FOCUS, getNode(aMenuID)));
 
-      this.invoke = function focusMenu_invoke()
-      {
+      this.invoke = function focusMenu_invoke() {
         getNode(aMenuID).focus();
-      }
+      };
 
-      this.getID = function focusMenu_getID()
-      {
+      this.getID = function focusMenu_getID() {
         return "focus menu '" + aMenuID + "'";
-      }
+      };
     }
 
     function showMenu(aMenuID, aParentMenuID, aHow)
@@ -86,8 +84,7 @@
         new invokerChecker(EVENT_REORDER, getNode(aParentMenuID))
       ];
 
-      this.invoke = function closeMenu_invoke()
-      {
+      this.invoke = function closeMenu_invoke() {
         // Store menu accessible reference while menu is still open.
         this.menu = getAccessible(this.menuNode);
 
@@ -96,14 +93,13 @@
           this.menuNode.style.display = "none";
         else
           this.menuNode.style.visibility = "hidden";
-      }
+      };
 
-      this.getID = function closeMenu_getID()
-      {
+      this.getID = function closeMenu_getID() {
         return "Close ARIA menu " + aMenuID + " by " +
           (aHow == kViaDisplayStyle ? "display" : "visibility") +
           " style tricks";
-      }
+      };
 
       function getMenu(aThisObj)
       {
@@ -121,15 +117,13 @@
         new invokerChecker(EVENT_MENU_END, getNode(aMenuBarID))
       ];
 
-      this.invoke = function focusInsideMenu_invoke()
-      {
+      this.invoke = function focusInsideMenu_invoke() {
         getNode(aMenuID).focus();
-      }
+      };
 
-      this.getID = function focusInsideMenu_getID()
-      {
+      this.getID = function focusInsideMenu_getID() {
         return "focus menu '" + aMenuID + "'";
-      }
+      };
     }
 
     function blurMenu(aMenuBarID)
@@ -141,10 +135,9 @@
 
       this.__proto__ = new synthClick("outsidemenu", eventSeq);
 
-      this.getID = function blurMenu_getID()
-      {
+      this.getID = function blurMenu_getID() {
         return "blur menu";
-      }
+      }:
     }
 
     ////////////////////////////////////////////////////////////////////////////

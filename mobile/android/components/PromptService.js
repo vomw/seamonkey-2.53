@@ -522,7 +522,7 @@ InternalPrompt.prototype = {
         }
         self._doAsyncPrompt();
       }
-    }
+    };
 
     Services.tm.dispatchToMainThread(runnable);
   },
@@ -628,9 +628,9 @@ var PromptUtils = {
   },
 
   canSaveLogin: function pu_canSaveLogin(aHostname, aSavePassword) {
-    let canSave = !this._inPrivateBrowsing && this.pwmgr.getLoginSavingEnabled(aHostname)
+    let canSave = !this._inPrivateBrowsing && this.pwmgr.getLoginSavingEnabled(aHostname);
     if (aSavePassword)
-      canSave = canSave && (aSavePassword == Ci.nsIAuthPrompt.SAVE_PASSWORD_PERMANENTLY)
+      canSave = canSave && (aSavePassword == Ci.nsIAuthPrompt.SAVE_PASSWORD_PERMANENTLY);
     return canSave;
   },
 
