@@ -152,7 +152,7 @@ add_task(async function() {
           reject("Clipboard Data did not contain an image, was " + clipboardData.getData("text/html"));
         }
         resolve();
-      }, true)
+      }, true);
 
       const utils = content.QueryInterface(Ci.nsIInterfaceRequestor)
                            .getInterface(Ci.nsIDOMWindowUtils);

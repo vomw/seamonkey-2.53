@@ -291,18 +291,18 @@
         testAccessibleTree("t2_container1", tree);
 
         getNode("t2_container2").removeChild(getNode("t2_container3"));
-      }
+      };
 
       this.finalCheck = function removeA11eteiner_finalCheck() {
         var tree =
           { SECTION: [
           ] };
         testAccessibleTree("t2_container1", tree);
-      }
+      };
 
       this.getID = function removeA11eteiner_getID() {
         return "Remove an accessible DOM element containing an element referred by ARIA owns";
-      }
+      };
     }
 
     /**
@@ -317,7 +317,7 @@
 
       this.invoke = function stealFromOtherARIAOwns_invoke() {
         getNode("t3_container3").setAttribute("aria-owns", "t3_child t3_child2");
-      }
+      };
 
       this.finalCheck = function stealFromOtherARIAOwns_finalCheck() {
         var tree =
@@ -338,11 +338,11 @@
             ] }
           ] };
         testAccessibleTree("t3_container3", tree);
-      }
+      };
 
       this.getID = function stealFromOtherARIAOwns_getID() {
         return "Steal an element from other ARIA owns element";
-      }
+      };
     }
 
     function appendElToRecacheChildren() {
@@ -352,9 +352,9 @@
 
       this.invoke = function appendElToRecacheChildren_invoke() {
         var div = document.createElement("div");
-        div.setAttribute("role", "radio")
+        div.setAttribute("role", "radio");
         getNode("t3_container3").appendChild(div);
-      }
+      };
 
       this.finalCheck = function appendElToRecacheChildren_finalCheck() {
         var tree =
@@ -368,11 +368,11 @@
             { CHECKBUTTON: [ ] } // ARIA owned
           ] };
         testAccessibleTree("t3_container3", tree);
-      }
+      };
 
       this.getID = function appendElToRecacheChildren_getID() {
         return "Append a child under @aria-owns element to trigger children recache";
-      }
+      };
     }
 
     function showHiddenElement() {
@@ -388,7 +388,7 @@
         testAccessibleTree("t4_container1", tree);
 
         getNode("t4_child1").style.display = "block";
-      }
+      };
 
       this.finalCheck = function showHiddenElement_finalCheck() {
         var tree =
@@ -397,27 +397,27 @@
             { RADIOBUTTON: [] }
           ] };
         testAccessibleTree("t4_container1", tree);
-      }
+      };
 
       this.getID = function showHiddenElement_getID() {
         return "Show hidden ARIA owns referred element";
-      }
+      };
     }
 
     function rearrangeARIAOwns(aContainer, aAttr, aIdList, aRoleList) {
       this.eventSeq = [];
-      for (let id of aIdList) {
+      for (var id of aIdList) {
         this.eventSeq.push(new invokerChecker(EVENT_HIDE, getNode(id)));
       }
 
-      for (let id of aIdList) {
+      for (var id of aIdList) {
         this.eventSeq.push(new invokerChecker(EVENT_SHOW, getNode(id)));
       }
       this.eventSeq.push(new invokerChecker(EVENT_REORDER, getNode(aContainer)));
 
       this.invoke = function rearrangeARIAOwns_invoke() {
         getNode(aContainer).setAttribute("aria-owns", aAttr);
-      }
+      };
 
       this.finalCheck = function rearrangeARIAOwns_finalCheck() {
         var tree = { SECTION: [ ] };
@@ -427,11 +427,11 @@
           tree.SECTION.push(ch);
         }
         testAccessibleTree(aContainer, tree);
-      }
+      };
 
       this.getID = function rearrangeARIAOwns_getID() {
         return `Rearrange @aria-owns attribute to '${aAttr}'`;
-      }
+      };
     }
 
     function removeNotARIAOwnedEl(aContainer, aChild) {
