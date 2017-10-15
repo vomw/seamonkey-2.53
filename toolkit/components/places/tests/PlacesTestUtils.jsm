@@ -333,7 +333,7 @@ this.PlacesTestUtils = Object.freeze({
                 PlacesUtils[type].removeObserver(proxifiedObserver);
                 resolve();
               }
-            }
+            };
           if (name == "skipTags" || name == "skipDescendantsOnItemRemoval") {
             return false;
           }
