@@ -380,7 +380,7 @@ var gMainPane = {
     if (document.getElementById(prefName).locked)
       return;
 
-    useCurrent.disabled = !tabs.length
+    useCurrent.disabled = !tabs.length;
   },
 
   _getTabsForHomePage() {

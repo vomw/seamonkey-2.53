@@ -276,7 +276,7 @@ var Settings = {
 
     // eslint-disable-next-line no-unsanitized/property
     homeExplanation.innerHTML = explanation;
-    this.attachObservers()
+    this.attachObservers();
   },
 
   convertStringToLink(string) {
@@ -962,7 +962,7 @@ var StackRenderer = {
     for (let i = 0; i < aStacks.length; ++i) {
       let stack = aStacks[i];
       aRenderHeader(i);
-      this.renderStack(div, stack)
+      this.renderStack(div, stack);
     }
   },
 
@@ -1066,7 +1066,7 @@ function SymbolicationRequest_fetchSymbols() {
   this.symbolRequest.setRequestHeader("Connection", "close");
   this.symbolRequest.onreadystatechange = this.handleSymbolResponse.bind(this);
   this.symbolRequest.send(requestJSON);
-}
+};
 
 var ChromeHangs = {
 
@@ -1516,7 +1516,7 @@ var GenericSubsection = {
       let section = ev.target;
       showSubSection(section);
     });
-    subCategory.appendChild(document.createTextNode(title))
+    subCategory.appendChild(document.createTextNode(title));
     category.appendChild(subCategory);
   },
 
@@ -1558,10 +1558,10 @@ var GenericSubsection = {
     let subsections = document.querySelectorAll(".category-subsection");
     subsections.forEach((el) => {
       el.parentElement.removeChild(el);
-    })
+    });
   },
 
-}
+};
 
 var GenericTable = {
 
@@ -2110,7 +2110,7 @@ var HistogramSection = {
       }
     }
   },
-}
+};
 
 var KeyedHistogramSection = {
   render(aPayload) {
@@ -2145,7 +2145,7 @@ var KeyedHistogramSection = {
       }
     }
   },
-}
+};
 
 var SessionInformation = {
   render(aPayload) {
@@ -2160,7 +2160,7 @@ var SessionInformation = {
       infoSection.appendChild(table);
     }
   },
-}
+};
 
 var SimpleMeasurements = {
   render(aPayload) {
@@ -2221,7 +2221,7 @@ var SimpleMeasurements = {
 
     return result;
   },
-}
+};
 
 function renderProcessList(ping, selectEl) {
   removeAllChildNodes(selectEl);
@@ -2268,7 +2268,7 @@ function renderPayloadList(ping) {
 
   if (!ping.payload.childPayloads) {
     listEl.disabled = true;
-    return
+    return;
   }
   listEl.disabled = false;
 

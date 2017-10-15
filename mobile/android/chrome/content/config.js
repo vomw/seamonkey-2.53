@@ -87,7 +87,7 @@ var NewPrefDialog = {
     }
 
     // If item already in list, it's being changed, else added
-    let item = AboutConfig._list.filter(i => { return i.name == aPrefName });
+    let item = AboutConfig._list.filter(i => { return i.name == aPrefName; });
     if (item.length) {
       this._positiveButton.textContent = gStringBundle.GetStringFromName("newPref.changeButton");
     } else {
@@ -178,7 +178,7 @@ var NewPrefDialog = {
   toggleBoolValue: function AC_toggleBoolValue() {
     this._booleanValue.value = (this._booleanValue.value == "true" ? "false" : "true");
   }
-}
+};
 
 
 /* ============================== AboutConfig ==============================
@@ -667,5 +667,5 @@ Pref.prototype = {
       this.li.querySelector(".pref-name").setAttribute("locked", true);
     }
   }
-}
+};
 

@@ -45,17 +45,15 @@
         new invokerChecker(EVENT_REORDER, this.containerNode)
       ];
 
-      this.invoke = function insertBinding_invoke()
-      {
+      this.invoke = function insertBinding_invoke() {
         var span = document.createElement("span");
         span.setAttribute("style", "-moz-binding:url(#button)");
         this.containerNode.appendChild(span);
-      }
+      };
 
-      this.getID = function insertBinding_getID()
-      {
+      this.getID = function insertBinding_getID() {
         return "insert button binding";
-      }
+      };
     }
 
     /**

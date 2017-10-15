@@ -5,7 +5,7 @@
 this.EXPORTED_SYMBOLS = ["PageMenuParent", "PageMenuChild"];
 
 this.PageMenu = function PageMenu() {
-}
+};
 
 PageMenu.prototype = {
   PAGEMENU_ATTR: "pagemenu",
@@ -237,11 +237,11 @@ PageMenu.prototype = {
       }
     }
   }
-}
+};
 
 // This object is expected to be used from a parent process.
 this.PageMenuParent = function PageMenuParent() {
-}
+};
 
 PageMenuParent.prototype = {
   __proto__: PageMenu.prototype,
@@ -273,11 +273,11 @@ PageMenuParent.prototype = {
   addToPopup(aMenu, aBrowser, aPopup) {
     return this.buildAndAttachMenuWithObject(aMenu, aBrowser, aPopup);
   }
-}
+};
 
 // This object is expected to be used from a child process.
 this.PageMenuChild = function PageMenuChild() {
-}
+};
 
 PageMenuChild.prototype = {
   __proto__: PageMenu.prototype,
@@ -312,4 +312,4 @@ PageMenuChild.prototype = {
       this._builder = null;
     }
   }
-}
+};

@@ -142,7 +142,7 @@ this.makeIdentityConfig = function(overrides) {
     }
   }
   return result;
-}
+};
 
 this.makeFxAccountsInternalMock = function(config) {
   return {
@@ -198,7 +198,7 @@ this.configureFxAccountIdentity = function(authService,
   // logged in user of the mockFXA service.
   authService._signedInUser = config.fxaccount.user;
   authService._account = config.fxaccount.user.email;
-}
+};
 
 this.configureIdentity = async function(identityOverrides, server) {
   let config = makeIdentityConfig(identityOverrides, server);

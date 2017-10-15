@@ -184,7 +184,7 @@ AutoCompleteSearch.prototype = {
   createInstance(outer, iid) {
     return this.QueryInterface(iid);
   }
-}
+};
 
 
 

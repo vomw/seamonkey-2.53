@@ -367,5 +367,5 @@ DownloadItem.prototype = {
 
 window.addEventListener("DOMContentLoaded", event => {
     contextMenu.init();
-    downloadLists.init()
+    downloadLists.init();
 });

@@ -219,7 +219,7 @@ var PocketContextMenu = {
     }
     menu.hidden = !showSaveLinkToPocket;
   }
-}
+};
 
 // PocketReader
 // Listen for reader mode setup and add our button to the reader toolbar
@@ -482,7 +482,7 @@ var PocketOverlay = {
     utils.removeSheet(gPocketStyleURI, this._sheetType);
   }
 
-}
+};
 
 // use enabled pref as a way for tests (e.g. test_contextmenu.html) to disable
 // the addon when running.

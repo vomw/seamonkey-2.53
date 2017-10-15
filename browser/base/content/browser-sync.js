@@ -352,7 +352,7 @@ var gSync = {
 
       clients.forEach(clientId => this.sendTabToDevice(url, clientId, title));
       BrowserPageActions.panelNode.hidePopup();
-    }
+    };
 
     function addTargetDevice(clientId, name, clientType) {
       const targetDevice = createDeviceNodeFn(clientId, name, clientType);

@@ -28,15 +28,13 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=429547
         new focusChecker(aItemID)
       ];
 
-      this.invoke = function changeARIAActiveDescendant_invoke()
-      {
+      this.invoke = function changeARIAActiveDescendant_invoke() {
         getNode(aID).setAttribute("aria-activedescendant", aItemID);
-      }
+      };
 
-      this.getID = function changeARIAActiveDescendant_getID()
-      {
+      this.getID = function changeARIAActiveDescendant_getID() {
         return "change aria-activedescendant on " + aItemID;
-      }
+      };
     }
 
     function insertItemNFocus(aID, aNewItemID)
@@ -46,8 +44,7 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=429547
         new focusChecker(aNewItemID)
       ];
 
-      this.invoke = function insertItemNFocus_invoke()
-      {
+      this.invoke = function insertItemNFocus_invoke() {
         var container  = getNode(aID);
         var itemNode = document.createElement("div");
         itemNode.setAttribute("id", aNewItemID);
@@ -55,12 +52,11 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=429547
         container.appendChild(itemNode);
 
         container.setAttribute("aria-activedescendant", aNewItemID);
-      }
+      };
 
-      this.getID = function insertItemNFocus_getID()
-      {
+      this.getID = function insertItemNFocus_getID() {
         return "insert new node and focus it with ID: " + aNewItemID;
-      }
+      };
     }
 
     var gQueue = null;

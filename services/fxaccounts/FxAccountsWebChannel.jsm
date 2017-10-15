@@ -560,4 +560,4 @@ this.EnsureFxAccountsWebChannel = function() {
       log.error("Failed to create FxA WebChannel", ex);
     }
   }
-}
+};

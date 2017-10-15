@@ -225,7 +225,7 @@ var TPS = {
         case "weave:service:sync:start":
           // Ensure that the sync operation has been started by TPS
           if (!this._triggeredSync) {
-            this.DumpError("Automatic sync got triggered, which is not allowed.")
+            this.DumpError("Automatic sync got triggered, which is not allowed.");
           }
 
           this._syncActive = true;

@@ -5,7 +5,7 @@
 "use strict";
 
 Cu.import("resource://gre/modules/Services.jsm");
-const FileUtils = Cu.import("resource://gre/modules/FileUtils.jsm").FileUtils
+const FileUtils = Cu.import("resource://gre/modules/FileUtils.jsm").FileUtils;
 const gEnv = Cc["@mozilla.org/process/environment;1"]
                .getService(Ci.nsIEnvironment);
 const gDashboard = Cc["@mozilla.org/network/dashboard;1"]
@@ -151,7 +151,7 @@ function displayRcwnStats(data) {
     "avgShort",
     "avgLong",
     "stddevLong",
-  ]
+  ];
 
   for (let typeIndex in perfStatTypes) {
     for (let statFieldIndex in perfStatFieldNames) {

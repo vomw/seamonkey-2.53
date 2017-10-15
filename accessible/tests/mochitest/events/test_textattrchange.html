@@ -37,8 +37,7 @@
         new invokerChecker(EVENT_TEXT_ATTRIBUTE_CHANGED, this.DOMNode)
       ];
 
-      this.invoke = function spelledTextInvoker_invoke()
-      {
+      this.invoke = function spelledTextInvoker_invoke() {
         var editor = this.DOMNode.QueryInterface(nsIDOMNSEditableElement).editor;
         var spellChecker = new InlineSpellChecker(editor);
         spellChecker.enabled = true;
@@ -47,10 +46,9 @@
         //spellchecker.enableRealTimeSpell = true;
 
         this.DOMNode.value = "valid text inalid tixt";
-      }
+      };
 
-      this.finalCheck = function spelledTextInvoker_finalCheck()
-      {
+      this.finalCheck = function spelledTextInvoker_finalCheck() {
         var defAttrs = buildDefaultTextAttrs(this.DOMNode, kInputFontSize,
                                              kNormalFontWeight,
                                              kInputFontFamily);
@@ -65,12 +63,11 @@
         testTextAttrs(aID, 11, misspelledAttrs, defAttrs, 11, 17);
         testTextAttrs(aID, 17, attrs, defAttrs, 17, 18);
         testTextAttrs(aID, 18, misspelledAttrs, defAttrs, 18, 22);
-      }
+      };
 
-      this.getID = function spelledTextInvoker_getID()
-      {
+      this.getID = function spelledTextInvoker_getID() {
         return "text attribute change for misspelled text";
-      }
+      };
     }
 
     /**

@@ -8,21 +8,22 @@ function grid(aTableIdentifier)
   this.getRowCount = function getRowCount()
   {
     return this.table.rows.length - (this.table.tHead ? 1 : 0);
-  }
+  };
+
   this.getColsCount = function getColsCount()
   {
     return this.table.rows[0].cells.length;
-  }
+  };
 
   this.getRowAtIndex = function getRowAtIndex(aIndex)
   {
     return this.table.rows[this.table.tHead ? aIndex + 1 : aIndex];
-  }
+  };
 
   this.getMaxIndex = function getMaxIndex()
   {
     return this.getRowCount() * this.getColsCount() - 1;
-  }
+  };
 
   this.getCellAtIndex = function getCellAtIndex(aIndex)
   {
@@ -33,7 +34,7 @@ function grid(aTableIdentifier)
 
     var row = this.getRowAtIndex(rowIdx);
     return row.cells[colIdx];
-  }
+  };
 
   this.getIndexByCell = function getIndexByCell(aCell)
   {
@@ -45,7 +46,7 @@ function grid(aTableIdentifier)
 
     var colsCount = this.getColsCount();
     return rowIdx * colsCount + colIdx;
-  }
+  };
 
   this.getCurrentCell = function getCurrentCell()
   {
@@ -59,13 +60,13 @@ function grid(aTableIdentifier)
       }
     }
     return null;
-  }
+  };
 
   this.initGrid = function initGrid()
   {
     this.table.addEventListener("keypress", this);
     this.table.addEventListener("click", this);
-  }
+  };
 
   this.handleEvent = function handleEvent(aEvent)
   {
@@ -73,7 +74,7 @@ function grid(aTableIdentifier)
       this.handleKeyEvent(aEvent);
     else
       this.handleClickEvent(aEvent);
-  }
+  };
 
   this.handleKeyEvent = function handleKeyEvent(aEvent)
   {
@@ -126,7 +127,7 @@ function grid(aTableIdentifier)
         }
         break;
     }
-  }
+  };
 
   this.handleClickEvent = function handleClickEvent(aEvent)
   {
@@ -141,7 +142,7 @@ function grid(aTableIdentifier)
       cell.setAttribute("tabindex", "0");
       cell.focus();
     }
-  }
+  };
 
   this.table = getNode(aTableIdentifier);
   this.initGrid();
