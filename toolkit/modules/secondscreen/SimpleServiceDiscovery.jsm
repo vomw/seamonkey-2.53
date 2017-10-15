@@ -427,4 +427,4 @@ var SimpleServiceDiscovery = {
       discovery.stopDiscovery();
     }
   },
-}
+};

@@ -125,7 +125,7 @@ FlushableStorageAppender.prototype = {
     }
     log.trace("finished copy to", fullOutputFileName);
   },
-}
+};
 
 // The public LogManager object.
 function LogManager(prefRoot, logNames, logFilePrefix) {
@@ -172,13 +172,13 @@ LogManager.prototype = {
           }
         }
         appender.level = level;
-      }
+      };
       this._prefs.observe(prefName, observer, this);
       this._prefObservers.push([prefName, observer]);
       // and call the observer now with the current pref value.
       observer(this._prefs.get(prefName));
       return observer;
-    }
+    };
 
     this._observeConsolePref = setupAppender(consoleAppender, "log.appender.console", Log.Level.Fatal, true);
     this._observeDumpPref = setupAppender(dumpAppender, "log.appender.dump", Log.Level.Error, true);
