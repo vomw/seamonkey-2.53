@@ -40,7 +40,7 @@ class VROculusSession
   NS_INLINE_DECL_REFCOUNTING(VROculusSession);
 public:
   VROculusSession();
-  void Refresh();
+  void Refresh(bool aForceRefresh = false);
   bool IsTrackingReady() const;
   bool IsRenderReady() const;
   ovrSession Get();
@@ -65,6 +65,7 @@ private:
   // The timestamp of the last ending presentation
   TimeStamp mLastPresentationEnd;
   TimeStamp mPresentationStart;
+  bool mDrawBlack;
 
   ~VROculusSession();
   void Uninitialize(bool aUnloadLib);
