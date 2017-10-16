@@ -41,8 +41,7 @@ ChannelMediaDecoder::ResourceCallback::Connect(ChannelMediaDecoder* aDecoder)
   mDecoder = aDecoder;
   DecoderDoctorLogger::LinkParentAndChild(
     "ChannelMediaDecoder::ResourceCallback", this, "decoder", mDecoder);
-  mTimer = do_CreateInstance("@mozilla.org/timer;1");
-  mTimer->SetTarget(mAbstractMainThread->AsEventTarget());
+  mTimer = NS_NewTimer(mAbstractMainThread->AsEventTarget());
 }
 
 void
