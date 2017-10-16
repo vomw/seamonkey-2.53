@@ -154,9 +154,9 @@ dependencies = [
 
 [[package]]
 name = "bincode"
-version = "0.9.1"
+version = "0.9.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9d3fb369af639822830328794eba2501b3479652fcd021b2aeb1ed4984202afd"
+checksum = "9a6301db0b49fb63551bc15b5ae348147101cdf323242b93ec7546d5002ff1af"
 dependencies = [
  "byteorder",
  "serde",
@@ -1814,7 +1814,7 @@ name = "webrender"
 version = "0.53.0"
 dependencies = [
  "app_units",
- "bincode 0.9.1",
+ "bincode 0.9.2",
  "bitflags 1.0.0",
  "byteorder",
  "core-foundation",
@@ -1841,7 +1841,7 @@ name = "webrender_api"
 version = "0.53.0"
 dependencies = [
  "app_units",
- "bincode 0.9.1",
+ "bincode 0.9.2",
  "bitflags 1.0.0",
  "byteorder",
  "core-foundation",
