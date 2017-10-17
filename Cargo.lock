@@ -1399,12 +1399,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "pdqsort"
-version = "0.1.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ceca1642c89148ca05611cc775a0c383abef355fc4907c4e95f49f7b09d6287c"
-
-[[package]]
 name = "peeking_take_while"
 version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1892,7 +1886,6 @@ dependencies = [
  "ordered-float",
  "owning_ref",
  "parking_lot",
- "pdqsort",
  "precomputed-hash",
  "rayon",
  "regex",
