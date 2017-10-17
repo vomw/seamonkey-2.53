@@ -355,6 +355,7 @@ MediaSourceTrackDemuxer::Reset()
       if (!self->mManager) {
         return;
       }
+      MOZ_ASSERT(self->OnTaskQueue());
       self->mManager->Seek(self->mType, TimeUnit::Zero(), TimeUnit::Zero());
       {
         MonitorAutoLock mon(self->mMonitor);
@@ -398,8 +399,8 @@ MediaSourceTrackDemuxer::BreakCycles()
   RefPtr<MediaSourceTrackDemuxer> self = this;
   nsCOMPtr<nsIRunnable> task =
     NS_NewRunnableFunction("MediaSourceTrackDemuxer::BreakCycles", [self]() {
-      self->mParent = nullptr;
       self->DetachManager();
+      self->mParent = nullptr;
     });
   mParent->GetTaskQueue()->Dispatch(task.forget());
 }
@@ -412,6 +413,8 @@ MediaSourceTrackDemuxer::DoSeek(const TimeUnit& aTime)
       MediaResult(NS_ERROR_DOM_MEDIA_FATAL_ERR,
                   RESULT_DETAIL("manager is detached.")), __func__);
   }
+
+  MOZ_ASSERT(OnTaskQueue());
   TimeIntervals buffered = mManager->Buffered(mType);
   // Fuzz factor represents a +/- threshold. So when seeking it allows the gap
   // to be twice as big as the fuzz value. We only want to allow EOS_FUZZ gap.
@@ -464,6 +467,8 @@ MediaSourceTrackDemuxer::DoGetSamples(int32_t aNumSamples)
       MediaResult(NS_ERROR_DOM_MEDIA_FATAL_ERR,
                   RESULT_DETAIL("manager is detached.")), __func__);
   }
+
+  MOZ_ASSERT(OnTaskQueue());
   if (mReset) {
     // If a seek (or reset) was recently performed, we ensure that the data
     // we are about to retrieve is still available.
@@ -517,6 +522,8 @@ MediaSourceTrackDemuxer::DoSkipToNextRandomAccessPoint(
       SkipFailureHolder(MediaResult(NS_ERROR_DOM_MEDIA_FATAL_ERR,
                         RESULT_DETAIL("manager is detached.")), 0), __func__);
   }
+
+  MOZ_ASSERT(OnTaskQueue());
   uint32_t parsed = 0;
   // Ensure that the data we are about to skip to is still available.
   TimeIntervals buffered = mManager->Buffered(mType);
@@ -540,12 +547,14 @@ MediaSourceTrackDemuxer::DoSkipToNextRandomAccessPoint(
 bool
 MediaSourceTrackDemuxer::HasManager(TrackBuffersManager* aManager) const
 {
+  MOZ_ASSERT(OnTaskQueue());
   return mManager == aManager;
 }
 
 void
 MediaSourceTrackDemuxer::DetachManager()
 {
+  MOZ_ASSERT(OnTaskQueue());
   mManager = nullptr;
 }
 
