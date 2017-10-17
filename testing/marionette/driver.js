@@ -14,10 +14,7 @@ ChromeUtils.import("chrome://marionette/content/accessibility.js");
 ChromeUtils.import("chrome://marionette/content/addon.js");
 ChromeUtils.import("chrome://marionette/content/assert.js");
 ChromeUtils.import("chrome://marionette/content/atom.js");
-const {
-  browser,
-  WindowState,
-} = ChromeUtils.import("chrome://marionette/content/browser.js", {});
+const {browser} = ChromeUtils.import("chrome://marionette/content/browser.js", {});
 ChromeUtils.import("chrome://marionette/content/capture.js");
 ChromeUtils.import("chrome://marionette/content/cert.js");
 ChromeUtils.import("chrome://marionette/content/cookie.js");
@@ -49,6 +46,7 @@ const {
   PollPromise,
   TimedPromise,
 } = ChromeUtils.import("chrome://marionette/content/sync.js", {});
+const {WindowState} = ChromeUtils.import("chrome://marionette/content/wm.js", {});
 
 Cu.importGlobalProperties(["URL"]);
 
