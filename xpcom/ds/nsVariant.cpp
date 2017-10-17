@@ -251,8 +251,6 @@ CloneArray(uint16_t aInType, const nsIID* aInIID,
   NS_ASSERTION(aOutCount, "bad param");
   NS_ASSERTION(aOutValue, "bad param");
 
-  uint32_t allocatedValueCount = 0;
-  nsresult rv = NS_OK;
   uint32_t i;
 
   // First we figure out the size of the elements for the new u.array.
@@ -375,13 +373,10 @@ CloneArray(uint16_t aInType, const nsIID* aInIID,
       for (i = aInCount; i > 0; --i) {
         nsID* idp = *(inp++);
         if (idp) {
-          if (!(*(outp++) = (nsID*)nsMemory::Clone((char*)idp, sizeof(nsID)))) {
-            goto bad;
-          }
+          *(outp++) = idp->Clone();
         } else {
           *(outp++) = nullptr;
         }
-        allocatedValueCount++;
       }
       break;
     }
@@ -396,7 +391,6 @@ CloneArray(uint16_t aInType, const nsIID* aInIID,
         } else {
           *(outp++) = nullptr;
         }
-        allocatedValueCount++;
       }
       break;
     }
@@ -411,7 +405,6 @@ CloneArray(uint16_t aInType, const nsIID* aInIID,
         } else {
           *(outp++) = nullptr;
         }
-        allocatedValueCount++;
       }
       break;
     }
@@ -435,18 +428,6 @@ CloneArray(uint16_t aInType, const nsIID* aInIID,
   *aOutType = aInType;
   *aOutCount = aInCount;
   return NS_OK;
-
-bad:
-  if (*aOutValue) {
-    char** p = (char**)*aOutValue;
-    for (i = allocatedValueCount; i > 0; ++p, --i)
-      if (*p) {
-        free(*p);
-      }
-    free((char*)*aOutValue);
-    *aOutValue = nullptr;
-  }
-  return rv;
 }
 
 /***************************************************************************/
@@ -1159,10 +1140,7 @@ nsDiscriminatedUnion::ConvertToInterface(nsIID** aIID,
       return NS_ERROR_CANNOT_CONVERT_DATA;
   }
 
-  *aIID = (nsIID*)nsMemory::Clone(piid, sizeof(nsIID));
-  if (!*aIID) {
-    return NS_ERROR_OUT_OF_MEMORY;
-  }
+  *aIID = piid->Clone();
 
   if (u.iface.mInterfaceValue) {
     return u.iface.mInterfaceValue->QueryInterface(*piid, aInterface);
