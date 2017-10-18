@@ -79,10 +79,6 @@ user_pref("security.view-source.reachable-from-inner-protocol", true);
 // Skip data reporting policy notifications.
 user_pref("datareporting.policy.dataSubmissionPolicyBypassNotification", true);
 
-// Ensure that telemetry is disabled, so we don't connect to the telemetry
-// server in the middle of the tests.
-user_pref("toolkit.telemetry.enabled", false);
-user_pref("toolkit.telemetry.unified", false);
 // Likewise for safebrowsing.
 user_pref("browser.safebrowsing.phishing.enabled", false);
 user_pref("browser.safebrowsing.malware.enabled", false);
