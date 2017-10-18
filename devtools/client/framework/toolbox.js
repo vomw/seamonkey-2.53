@@ -115,6 +115,7 @@ function Toolbox(target, selectedTool, hostType, contentWindow, frameId) {
 
   this._toolRegistered = this._toolRegistered.bind(this);
   this._toolUnregistered = this._toolUnregistered.bind(this);
+  this._onWillNavigate = this._onWillNavigate.bind(this);
   this._refreshHostTitle = this._refreshHostTitle.bind(this);
   this._toggleNoAutohide = this._toggleNoAutohide.bind(this);
   this.showFramesMenu = this.showFramesMenu.bind(this);
@@ -164,6 +165,7 @@ function Toolbox(target, selectedTool, hostType, contentWindow, frameId) {
 
   EventEmitter.decorate(this);
 
+  this._target.on("will-navigate", this._onWillNavigate);
   this._target.on("navigate", this._refreshHostTitle);
   this._target.on("frame-update", this._updateFrames);
   this._target.on("inspect-object", this._onInspectObject);
@@ -1984,6 +1986,17 @@ Toolbox.prototype = {
   },
 
   /**
+   * Fired when user just started navigating away to another web page.
+   */
+  async _onWillNavigate() {
+    let toolId = this.currentToolId;
+    // For now, only inspector fires "reloaded" event
+    if (toolId != "inspector") {
+      return;
+    }
+  },
+
+  /**
    * Refresh the host's title.
    */
   _refreshHostTitle: function () {
@@ -2556,6 +2569,7 @@ Toolbox.prototype = {
     this.emit("destroy");
 
     this._target.off("inspect-object", this._onInspectObject);
+    this._target.off("will-navigate", this._onWillNavigate);
     this._target.off("navigate", this._refreshHostTitle);
     this._target.off("frame-update", this._updateFrames);
     this.off("select", this._refreshHostTitle);
