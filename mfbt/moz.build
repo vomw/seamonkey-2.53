@@ -92,6 +92,7 @@ EXPORTS.mozilla = [
     'TemplateLib.h',
     'TextUtils.h',
     'ThreadLocal.h',
+    'ThreadSafeWeakPtr.h',
     'ToString.h',
     'Tuple.h',
     'TypedEnumBits.h',
