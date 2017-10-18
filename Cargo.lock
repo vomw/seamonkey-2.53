@@ -734,7 +734,6 @@ checksum = "8be18de09a56b60ed0edf84bc9df007e30040691af7acd1c41874faac5895bfb"
 name = "hashglobe"
 version = "0.1.0"
 dependencies = [
- "heapsize",
  "libc",
 ]
 
@@ -920,6 +919,7 @@ dependencies = [
  "cssparser",
  "euclid",
  "hashglobe",
+ "kernel32-sys",
  "servo_arc",
  "smallbitvec",
  "smallvec",
