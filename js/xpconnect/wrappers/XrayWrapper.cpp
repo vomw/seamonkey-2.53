@@ -1396,7 +1396,7 @@ EnsureXrayExpandoObject(JSContext* cx, JS::HandleObject wrapper)
     MOZ_ASSERT(GetXrayTraits(wrapper) == &DOMXrayTraits::singleton);
     MOZ_ASSERT(IsXrayWrapper(wrapper));
 
-    RootedObject target(cx, DOMXrayTraits::singleton.getTargetObject(wrapper));
+    RootedObject target(cx, DOMXrayTraits::getTargetObject(wrapper));
     return DOMXrayTraits::singleton.ensureExpandoObject(cx, wrapper, target);
 }
 
@@ -1698,7 +1698,7 @@ XPCWrappedNativeXrayTraits::enumerateNames(JSContext* cx, HandleObject wrapper, 
     // Force all native properties to be materialized onto the wrapped native.
     AutoIdVector wnProps(cx);
     {
-        RootedObject target(cx, singleton.getTargetObject(wrapper));
+        RootedObject target(cx, getTargetObject(wrapper));
         JSAutoCompartment ac(cx, target);
         if (!js::GetPropertyKeys(cx, target, flags, &wnProps))
             return false;
@@ -2106,7 +2106,7 @@ XrayWrapper<Base, Traits>::getPropertyDescriptor(JSContext* cx, HandleObject wra
 {
     assertEnteredPolicy(cx, wrapper, id, BaseProxyHandler::GET | BaseProxyHandler::SET |
                                          BaseProxyHandler::GET_PROPERTY_DESCRIPTOR);
-    RootedObject target(cx, XrayTraits::getTargetObject(wrapper));
+    RootedObject target(cx, Traits::getTargetObject(wrapper));
     RootedObject holder(cx, Traits::singleton.ensureHolder(cx, wrapper));
 
     if (!holder)
@@ -2195,7 +2195,7 @@ XrayWrapper<Base, Traits>::getOwnPropertyDescriptor(JSContext* cx, HandleObject 
 {
     assertEnteredPolicy(cx, wrapper, id, BaseProxyHandler::GET | BaseProxyHandler::SET |
                                          BaseProxyHandler::GET_PROPERTY_DESCRIPTOR);
-    RootedObject target(cx, XrayTraits::getTargetObject(wrapper));
+    RootedObject target(cx, Traits::getTargetObject(wrapper));
     RootedObject holder(cx, Traits::singleton.ensureHolder(cx, wrapper));
     if (!holder)
         return false;
@@ -2307,7 +2307,7 @@ XrayWrapper<Base, Traits>::defineProperty(JSContext* cx, HandleObject wrapper,
 
     // We're placing an expando. The expando objects live in the target
     // compartment, so we need to enter it.
-    RootedObject target(cx, Traits::singleton.getTargetObject(wrapper));
+    RootedObject target(cx, Traits::getTargetObject(wrapper));
     JSAutoCompartment ac(cx, target);
     JS_MarkCrossZoneId(cx, id);
 
@@ -2612,7 +2612,7 @@ XrayWrapper<Base, Traits>::getPropertyKeys(JSContext* cx, HandleObject wrapper, 
 
     // Enumerate expando properties first. Note that the expando object lives
     // in the target compartment.
-    RootedObject target(cx, Traits::singleton.getTargetObject(wrapper));
+    RootedObject target(cx, Traits::getTargetObject(wrapper));
     RootedObject expando(cx);
     if (!Traits::singleton.getExpandoObject(cx, target, wrapper, &expando))
         return false;
