@@ -51,6 +51,7 @@ CppUnitTests([
     'TestSplayTree',
     'TestTemplateLib',
     'TestTextUtils',
+    'TestThreadSafeWeakPtr',
     'TestTuple',
     'TestTypedEnum',
     'TestTypeTraits',
