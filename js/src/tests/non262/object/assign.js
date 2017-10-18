@@ -50,7 +50,8 @@ function testToObject() {
     // Technically an embedding could have this as extension acting differently
     // from ours, so a feature-test is inadequate.  We can move this subtest
     // into extensions/ if that ever matters.
-    if (typeof objectEmulatingUndefined === "function") {
+    if (typeof createIsHTMLDDA === "function") {
+        var falsyObject = createIsHTMLDDA();
         var falsyObject = objectEmulatingUndefined();
         falsyObject.foo = 7;
 
