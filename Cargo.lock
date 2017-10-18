@@ -200,6 +200,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4efd02e230a02e18f92fc2735f44597385ed02ad8f831e7c1c1156ee5e1ab3a5"
 
 [[package]]
+name = "bitflags"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f5cde24d1b2e2216a726368b2363a273739c91f4e3eb4e0dd12d672d396ad989"
+
+[[package]]
 name = "bitreader"
 version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1702,7 +1708,7 @@ name = "u2fhid"
 version = "0.1.0"
 dependencies = [
  "base64",
- "bitflags 0.9.1",
+ "bitflags 1.0.0",
  "boxfnonce",
  "core-foundation-sys 0.5.1",
  "env_logger",
@@ -1809,7 +1815,7 @@ version = "0.52.1"
 dependencies = [
  "app_units",
  "bincode 0.9.1",
- "bitflags 0.9.1",
+ "bitflags 1.0.0",
  "byteorder",
  "core-foundation",
  "core-graphics",
@@ -1836,7 +1842,7 @@ version = "0.52.1"
 dependencies = [
  "app_units",
  "bincode 0.9.1",
- "bitflags 0.9.1",
+ "bitflags 1.0.0",
  "byteorder",
  "core-foundation",
  "core-graphics",
