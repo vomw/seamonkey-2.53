@@ -248,6 +248,11 @@ public:
 
   void DispatchMicroTaskRunnable(already_AddRefed<MicroTaskRunnable> aRunnable);
 
+  bool IsInStableOrMetaStableState()
+  {
+    return mDoingStableStates;
+  }
+
   // Storage for watching rejected promises waiting for some client to
   // consume their rejection.
   // Promises in this list have been rejected in the last turn of the
