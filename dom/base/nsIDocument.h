@@ -1825,6 +1825,12 @@ public:
   void SetIsTopLevelContentDocument(bool aIsTopLevelContentDocument)
   {
     mIsTopLevelContentDocument = aIsTopLevelContentDocument;
+    // When a document is set as TopLevelContentDocument, it must be
+    // allowpaymentrequest. We handle the false case while a document is appended
+    // in SetSubDocumentFor
+    if (aIsTopLevelContentDocument) {
+      SetAllowPaymentRequest(true);
+    }
   }
 
   bool IsContentDocument() const { return mIsContentDocument; }
@@ -3200,6 +3206,9 @@ public:
     --mIgnoreOpensDuringUnloadCounter;
   }
 
+  virtual bool AllowPaymentRequest() const = 0;
+  virtual void SetAllowPaymentRequest(bool aAllowPaymentRequest) = 0;
+
   // ResizeObserver usage.
   virtual void AddResizeObserver(mozilla::dom::ResizeObserver&) = 0;
   virtual void RemoveResizeObserver(mozilla::dom::ResizeObserver&) = 0;
@@ -3542,6 +3551,9 @@ protected:
   // True if any CSP violation reports for this doucment will be buffered in
   // mBufferedCSPViolations instead of being sent immediately.
   bool mBufferingCSPViolations : 1;
+
+  // True if the document is allowed to use PaymentRequest.
+  bool mAllowPaymentRequest : 1;
 
   // True if unsafe HTML fragments should be allowed in chrome-privileged
   // documents.
