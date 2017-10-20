@@ -19,7 +19,6 @@ const BLANK_URL_FOR_CLEARING = "data:text/html;charset=UTF-8,%3C%21%2D%2DCLEAR%2
 ChromeUtils.import("resource://gre/modules/Timer.jsm");
 ChromeUtils.import("chrome://reftest/content/AsyncSpellCheckTestHelper.jsm");
 ChromeUtils.import("resource://gre/modules/Services.jsm");
-ChromeUtils.import('resource://gre/modules/XPCOMUtils.jsm');
 
 var gBrowserIsRemote;
 var gIsWebRenderEnabled;
