@@ -1,0 +1,23 @@
+--- WorkerThread.cpp
++++ WorkerThread.cpp
+@@ -62,18 +62,18 @@ private:
+   {
+     mWorkerPrivate->AssertIsOnWorkerThread();
+   }
+ 
+   NS_DECL_NSITHREADOBSERVER
+ };
+ 
+ WorkerThread::WorkerThread()
+-  : nsThread(WrapNotNull(new ThreadEventQueue<mozilla::EventQueue>(
+-                           MakeUnique<mozilla::EventQueue>())),
++  : nsThread(MakeNotNull<ThreadEventQueue<mozilla::EventQueue>*>(
++               MakeUnique<mozilla::EventQueue>()),
+              nsThread::NOT_MAIN_THREAD,
+              kWorkerStackSize)
+   , mLock("WorkerThread::mLock")
+   , mWorkerPrivateCondVar(mLock, "WorkerThread::mWorkerPrivateCondVar")
+   , mWorkerPrivate(nullptr)
+   , mOtherThreadsDispatchingViaEventTarget(0)
+ #ifdef DEBUG
+   , mAcceptingNonWorkerRunnables(true)

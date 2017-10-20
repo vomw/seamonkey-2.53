@@ -1,0 +1,62 @@
+--- gfxFontFamilyList.h
++++ gfxFontFamilyList.h
+@@ -256,36 +256,36 @@ class FontFamilyList {
+ public:
+     FontFamilyList()
+         : mFontlist(WrapNotNull(SharedFontList::sEmpty.get()))
+         , mDefaultFontType(eFamily_none)
+     {
+     }
+ 
+     explicit FontFamilyList(FontFamilyType aGenericType)
+-        : mFontlist(WrapNotNull(new SharedFontList(aGenericType)))
++        : mFontlist(MakeNotNull<SharedFontList*>(aGenericType))
+         , mDefaultFontType(eFamily_none)
+     {
+     }
+ 
+     FontFamilyList(const nsAString& aFamilyName,
+                    QuotedName aQuoted)
+-        : mFontlist(WrapNotNull(new SharedFontList(aFamilyName, aQuoted)))
++        : mFontlist(MakeNotNull<SharedFontList*>(aFamilyName, aQuoted))
+         , mDefaultFontType(eFamily_none)
+     {
+     }
+ 
+     explicit FontFamilyList(const FontFamilyName& aName)
+-        : mFontlist(WrapNotNull(new SharedFontList(aName)))
++        : mFontlist(MakeNotNull<SharedFontList*>(aName))
+         , mDefaultFontType(eFamily_none)
+     {
+     }
+ 
+     explicit FontFamilyList(nsTArray<FontFamilyName>&& aNames)
+-        : mFontlist(WrapNotNull(new SharedFontList(Move(aNames))))
++        : mFontlist(MakeNotNull<SharedFontList*>(Move(aNames)))
+     {
+     }
+ 
+     FontFamilyList(const FontFamilyList& aOther)
+         : mFontlist(aOther.mFontlist)
+         , mDefaultFontType(aOther.mDefaultFontType)
+     {
+     }
+@@ -293,17 +293,17 @@ public:
+     explicit FontFamilyList(NotNull<SharedFontList*> aFontList)
+         : mFontlist(aFontList)
+         , mDefaultFontType(eFamily_none)
+     {
+     }
+ 
+     void SetFontlist(nsTArray<FontFamilyName>&& aNames)
+     {
+-        mFontlist = WrapNotNull(new SharedFontList(Move(aNames)));
++        mFontlist = MakeNotNull<SharedFontList*>(Move(aNames));
+     }
+ 
+     void SetFontlist(NotNull<SharedFontList*> aFontlist)
+     {
+         mFontlist = aFontlist;
+     }
+ 
+     uint32_t Length() const {
