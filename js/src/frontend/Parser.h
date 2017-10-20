@@ -335,14 +335,6 @@ class ParserBase : public StrictModeGetter
 
     void addTelemetry(DeprecatedLanguageExtension e);
 
-    bool allowsForEachIn() {
-#if !JS_HAS_FOR_EACH_IN
-        return false;
-#else
-        return options().forEachStatementOption;
-#endif
-    }
-
     bool hasValidSimpleStrictParameterNames();
 
 
@@ -656,7 +648,6 @@ class Parser final
     MOZ_MUST_USE bool warningAt(uint32_t offset, unsigned errorNumber, ...);
 
     bool warnOnceAboutExprClosure();
-    bool warnOnceAboutForEach();
 
     /*
      * If extra warnings are enabled, report the given warning at the current

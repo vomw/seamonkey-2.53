@@ -81,10 +81,7 @@ function forOfStmt(lhs, rhs, body) {
     return Pattern({ type: "ForOfStatement", left: lhs, right: rhs, body: body });
 }
 function forInStmt(lhs, rhs, body) {
-    return Pattern({ type: "ForInStatement", left: lhs, right: rhs, body: body, each: false });
-}
-function forEachInStmt(lhs, rhs, body) {
-    return Pattern({ type: "ForInStatement", left: lhs, right: rhs, body: body, each: true });
+    return Pattern({ type: "ForInStatement", left: lhs, right: rhs, body: body });
 }
 function breakStmt(lab) {
     return Pattern({ type: "BreakStatement", label: lab });
@@ -252,9 +249,6 @@ function template(raw, cooked, ...args) {
     return Pattern([{ type: "CallSiteObject", raw: raw, cooked: cooked}, ...args]);
 }
 
-function compEachBlock(left, right) {
-    return Pattern({ type: "ComprehensionBlock", left: left, right: right, each: true, of: false });
-}
 function arrPatt(elts) {
     return Pattern({ type: "ArrayPattern", elements: elts });
 }

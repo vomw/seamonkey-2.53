@@ -63,7 +63,6 @@
     macro(as, as, TokenKind::As) \
     macro(async, async, TokenKind::Async) \
     macro(await, await, TokenKind::Await) \
-    macro(each, each, TokenKind::Each) \
     macro(from, from, TokenKind::From) \
     macro(get, get, TokenKind::Get) \
     macro(let, let, TokenKind::Let) \
