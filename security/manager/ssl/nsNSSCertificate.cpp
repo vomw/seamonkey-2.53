@@ -625,7 +625,7 @@ nsNSSCertificate::GetChain(nsIArray** _rvChain)
        !CERT_LIST_END(node, nssChain.get());
        node = CERT_LIST_NEXT(node)) {
     nsCOMPtr<nsIX509Cert> cert = nsNSSCertificate::Create(node->cert);
-    array->AppendElement(cert, false);
+    array->AppendElement(cert);
   }
   *_rvChain = array;
   NS_IF_ADDREF(*_rvChain);
