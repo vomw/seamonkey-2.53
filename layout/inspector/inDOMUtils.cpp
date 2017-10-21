@@ -259,7 +259,7 @@ inDOMUtils::GetCSSStyleRules(nsIDOMElement *aElement,
       if (decl) {
         css::Rule* owningRule = decl->GetOwningRule();
         if (owningRule) {
-          rules->AppendElement(owningRule, /*weak =*/ false);
+          rules->AppendElement(owningRule);
         }
       }
     }
@@ -281,7 +281,7 @@ inDOMUtils::GetCSSStyleRules(nsIDOMElement *aElement,
     // Find matching rules in the table.
     for (const RawServoStyleRule* rawRule : Reversed(rawRuleList)) {
       if (ServoStyleRule* rule = map->Lookup(rawRule)) {
-        rules->AppendElement(static_cast<css::Rule*>(rule), false);
+        rules->AppendElement(static_cast<css::Rule*>(rule));
       } else {
         MOZ_ASSERT_UNREACHABLE("We should be able to map a raw rule to a rule");
       }
@@ -1058,7 +1058,7 @@ inDOMUtils::GetBindingURLs(nsIDOMElement *aElement, nsIArray **_retval)
   nsXBLBinding *binding = content->GetXBLBinding();
 
   while (binding) {
-    urls->AppendElement(binding->PrototypeBinding()->BindingURI(), false);
+    urls->AppendElement(binding->PrototypeBinding()->BindingURI());
     binding = binding->GetBaseBinding();
   }
 
