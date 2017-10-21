@@ -3816,6 +3816,10 @@ nsLayoutUtils::PaintFrame(gfxContext* aRenderingContext, nsIFrame* aFrame,
         merged = retainedBuilder->AttemptPartialUpdate(aBackstop);
       }
 
+      if (merged && gfxPrefs::LayoutDisplayListBuildTwice()) {
+        merged = false;
+      }
+
       if (!merged) {
         list.DeleteAll(&builder);
         builder.EnterPresShell(aFrame);
