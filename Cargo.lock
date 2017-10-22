@@ -674,6 +674,7 @@ dependencies = [
  "encoding_glue",
  "geckoservo",
  "mp4parse_capi",
+ "netwerk_helper",
  "nserror",
  "nsstring",
  "rust_url_capi",
@@ -1029,6 +1030,14 @@ dependencies = [
  "libc",
  "winapi",
  "ws2_32-sys",
+]
+
+[[package]]
+name = "netwerk_helper"
+version = "0.0.1"
+dependencies = [
+ "nserror",
+ "nsstring",
 ]
 
 [[package]]
