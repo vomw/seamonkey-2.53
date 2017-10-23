@@ -16,7 +16,7 @@ path = "lib.rs"
 doctest = false
 
 [features]
-gecko = ["malloc_size_of", "malloc_size_of_derive", "nsstring_vendor", "num_cpus",
+gecko = ["malloc_size_of", "malloc_size_of_derive", "nsstring", "num_cpus",
          "style_traits/gecko", "fallible/known_system_malloc"]
 use_bindgen = ["bindgen", "regex", "toml"]
 servo = ["serde", "heapsize", "heapsize_derive",
@@ -27,7 +27,7 @@ servo = ["serde", "heapsize", "heapsize_derive",
          #"arrayvec/use_union"
 
          "servo_url"]
-gecko_debug = ["nsstring_vendor/gecko_debug"]
+gecko_debug = ["nsstring/gecko_debug"]
 
 [dependencies]
 app_units = "0.5.6"
@@ -53,7 +53,7 @@ log = "0.3"
 malloc_size_of = { path = "../malloc_size_of", optional=true }
 malloc_size_of_derive = { path = "../malloc_size_of_derive", optional=true }
 matches = "0.1"
-nsstring_vendor = {path = "gecko_bindings/nsstring_vendor", optional = true}
+nsstring = {path = "../../support/gecko/nsstring", optional = true}
 num_cpus = {version = "1.1.0", optional = true}
 num-integer = "0.1.32"
 num-traits = "0.1.32"
