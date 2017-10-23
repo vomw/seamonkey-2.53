@@ -18,9 +18,8 @@ int32_t nsHtml5Portability::checkedAdd(int32_t a, int32_t b) {
 }
 
 nsIAtom*
-nsHtml5Portability::newLocalNameFromBuffer(char16_t* buf, int32_t offset, int32_t length, nsHtml5AtomTable* interner)
+nsHtml5Portability::newLocalNameFromBuffer(char16_t* buf,  int32_t length, nsHtml5AtomTable* interner)
 {
-  NS_ASSERTION(!offset, "The offset should always be zero here.");
   NS_ASSERTION(interner, "Didn't get an atom service.");
   return interner->GetAtom(nsDependentSubstring(buf, buf + length));
 }
@@ -106,9 +105,9 @@ nsHtml5Portability::newLocalFromLocal(nsIAtom* local, nsHtml5AtomTable* interner
 }
 
 bool
-nsHtml5Portability::localEqualsBuffer(nsIAtom* local, char16_t* buf, int32_t offset, int32_t length)
+nsHtml5Portability::localEqualsBuffer(nsIAtom* local, char16_t* buf, int32_t length)
 {
-  return local->Equals(buf + offset, length);
+  return local->Equals(buf, length);
 }
 
 bool
