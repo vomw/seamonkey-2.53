@@ -2837,7 +2837,8 @@ Gecko_AddBufferToCrashReport(const void* addr, size_t len)
   cr->RegisterAppMemory((uint64_t) addr, len);
 }
 
-void Gecko_AnnotateCrashReport(const char* key_str, const char* value_str)
+void
+Gecko_AnnotateCrashReport(const char* key_str, const char* value_str)
 {
   MOZ_ASSERT(NS_IsMainThread());
   nsDependentCString key(key_str);
@@ -2845,4 +2846,20 @@ void Gecko_AnnotateCrashReport(const char* key_str, const char* value_str)
   nsCOMPtr<nsICrashReporter> cr = do_GetService("@mozilla.org/toolkit/crash-reporter;1");
   NS_ENSURE_TRUE_VOID(cr);
   cr->AnnotateCrashReport(key, value);
+}
+
+void
+Gecko_ContentList_AppendAll(
+  nsSimpleContentList* aList,
+  const Element** aElements,
+  size_t aLength)
+{
+  MOZ_ASSERT(aElements);
+  MOZ_ASSERT(aLength);
+  MOZ_ASSERT(aList);
+
+  aList->SetCapacity(aLength);
+  for (size_t i = 0; i < aLength; ++i) {
+    aList->AppendElement(const_cast<Element*>(aElements[i]));
+  }
 }
