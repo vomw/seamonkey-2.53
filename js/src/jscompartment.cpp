@@ -13,7 +13,6 @@
 
 #include "jscntxt.h"
 #include "jsfriendapi.h"
-#include "jsgc.h"
 #include "jsiter.h"
 #include "jswatchpoint.h"
 #include "jswrapper.h"
