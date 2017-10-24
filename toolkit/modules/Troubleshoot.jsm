@@ -69,6 +69,7 @@ const PREFS_WHITELIST = [
   "layers.",
   "layout.css.dpi",
   "layout.css.servo.",
+  "layout.display-list.",
   "media.",
   "mousewheel.",
   "network.",
