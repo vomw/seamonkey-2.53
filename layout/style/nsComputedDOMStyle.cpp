@@ -906,6 +906,9 @@ nsComputedDOMStyle::GetFlushTarget(nsIDocument* aDocument) const
   // will use the caller document's style), but it can be complicated and should
   // be an edge case, so we just don't bother to do the optimization in this
   // case.
+  //
+  // FIXME(emilio): This is likely to want GetComposedDoc() instead of
+  // OwnerDoc().
   if (aDocument != mContent->OwnerDoc()) {
     return FlushTarget::Normal;
   }
