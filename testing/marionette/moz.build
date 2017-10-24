@@ -12,3 +12,5 @@ XPCSHELL_TESTS_MANIFESTS += ["unit.ini"]
 
 with Files("**"):
     BUG_COMPONENT = ("Testing", "Marionette")
+
+SPHINX_TREES["marionette"] = "doc"
