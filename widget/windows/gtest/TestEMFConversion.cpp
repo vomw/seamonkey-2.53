@@ -12,6 +12,7 @@
 #include "nsAppDirectoryServiceDefs.h"
 #include "nsDirectoryServiceDefs.h"
 #include "nsString.h"
+#include "mozilla/Unused.h"
 
 typedef void (__stdcall *FPDF_InitLibrary_fn)();
 typedef void (__stdcall *FPDF_DestroyLibrary_fn)();
@@ -108,7 +109,7 @@ GetFileContents(const nsAutoString aFile, Vector<char>& aBuf)
     return 0;
   }
 
-  aBuf.initCapacity(size);
+  Unused << aBuf.initCapacity(size);
   uint32_t len = static_cast<uint32_t>(size);
   uint32_t read = 0;
   uint32_t haveRead = 0;
