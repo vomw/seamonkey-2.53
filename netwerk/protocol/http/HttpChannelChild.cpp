@@ -697,6 +697,12 @@ HttpChannelChild::DoOnStartRequest(nsIRequest* aRequest,
     return;
   }
 
+
+  if (mSynthesizedResponsePump && mLoadFlags & LOAD_CALL_CONTENT_SNIFFERS) {
+    mSynthesizedResponsePump->PeekStream(CallTypeSniffers,
+                                         static_cast<nsIChannel*>(this));
+  }
+
   if (mListener) {
     nsCOMPtr<nsIStreamListener> listener(mListener);
     rv = listener->OnStartRequest(aRequest, aContext);
