@@ -1004,7 +1004,7 @@ nsTreeSanitizer::MustFlatten(int32_t aNamespace, nsIAtom* aLocal)
 }
 
 bool
-nsTreeSanitizer::IsURL(nsIAtom*** aURLs, nsIAtom* aLocalName)
+nsTreeSanitizer::IsURL(nsIAtom** const* aURLs, nsIAtom* aLocalName)
 {
   nsIAtom** atomPtrPtr;
   while ((atomPtrPtr = *aURLs)) {
@@ -1172,7 +1172,7 @@ nsTreeSanitizer::SanitizeStyleSheet(const nsAString& aOriginal,
 void
 nsTreeSanitizer::SanitizeAttributes(mozilla::dom::Element* aElement,
                                     nsTHashtable<nsISupportsHashKey>* aAllowed,
-                                    nsIAtom*** aURLs,
+                                    nsIAtom** const* aURLs,
                                     bool aAllowXLink,
                                     bool aAllowStyle,
                                     bool aAllowDangerousSrc)
@@ -1439,14 +1439,14 @@ nsTreeSanitizer::SanitizeChildren(nsINode* aRoot)
         if (ns == kNameSpaceID_XHTML) {
           SanitizeAttributes(elt,
                              sAttributesHTML,
-                             (nsIAtom***)kURLAttributesHTML,
+                             kURLAttributesHTML,
                              false,
                              mAllowStyles,
                              false);
         } else {
           SanitizeAttributes(elt,
                              sAttributesSVG,
-                             (nsIAtom***)kURLAttributesSVG,
+                             kURLAttributesSVG,
                              true,
                              mAllowStyles,
                              false);
@@ -1478,21 +1478,21 @@ nsTreeSanitizer::SanitizeChildren(nsINode* aRoot)
       if (ns == kNameSpaceID_XHTML) {
         SanitizeAttributes(elt,
                            sAttributesHTML,
-                           (nsIAtom***)kURLAttributesHTML,
+                           kURLAttributesHTML,
                            false, mAllowStyles,
                            (nsGkAtoms::img == localName) &&
                            !mCidEmbedsOnly);
       } else if (ns == kNameSpaceID_SVG) {
         SanitizeAttributes(elt,
                            sAttributesSVG,
-                           (nsIAtom***)kURLAttributesSVG,
+                           kURLAttributesSVG,
                            true,
                            mAllowStyles,
                            false);
       } else {
         SanitizeAttributes(elt,
                            sAttributesMathML,
-                           (nsIAtom***)kURLAttributesMathML,
+                           kURLAttributesMathML,
                            true,
                            false,
                            false);
