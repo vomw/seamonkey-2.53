@@ -13,8 +13,6 @@
 #include "nsGkAtoms.h"
 #include "nsStaticAtom.h"
 
-using namespace mozilla;
-
 // define storage for all atoms
 #define GK_ATOM(name_, value_) nsIAtom* nsGkAtoms::name_;
 #include "nsGkAtomList.h"
