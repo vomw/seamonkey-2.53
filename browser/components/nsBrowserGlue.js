@@ -1110,6 +1110,12 @@ BrowserGlue.prototype = {
 
     Services.tm.idleDispatchToMainThread(() => {
       SafeBrowsing.init();
+
+     // Login reputation depends on the Safe Browsing API.
+     if (Services.prefs.getBoolPref("browser.safebrowsing.passwords.enabled")) {
+       Cc["@mozilla.org/reputationservice/login-reputation-service;1"]
+         .getService(Ci.ILoginReputationService);
+     }
     }, 5000);
 
     this._sanitizer.onStartup();
