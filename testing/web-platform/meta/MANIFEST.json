@@ -94479,6 +94479,42 @@
      {}
     ]
    ],
+   "css/CSS2/visufx/overflow-propagation-001a.html": [
+    [
+     "/css/CSS2/visufx/overflow-propagation-001a.html",
+     [
+      [
+       "/css/CSS2/visufx/support/overflow-propagation-001-ref.html",
+       "=="
+      ]
+     ],
+     {}
+    ]
+   ],
+   "css/CSS2/visufx/overflow-propagation-001b.html": [
+    [
+     "/css/CSS2/visufx/overflow-propagation-001b.html",
+     [
+      [
+       "/css/CSS2/visufx/support/overflow-propagation-001-ref.html",
+       "=="
+      ]
+     ],
+     {}
+    ]
+   ],
+   "css/CSS2/visufx/overflow-propagation-001c.html": [
+    [
+     "/css/CSS2/visufx/overflow-propagation-001c.html",
+     [
+      [
+       "/css/CSS2/visufx/support/overflow-propagation-001-ref.html",
+       "=="
+      ]
+     ],
+     {}
+    ]
+   ],
    "css/CSS2/visufx/visibility-005.xht": [
     [
      "/css/CSS2/visufx/visibility-005.xht",
@@ -222288,6 +222324,11 @@
     ]
    ],
    "css/CSS2/visufx/support/60x60-gg-rr.png": [
+    [
+     {}
+    ]
+   ],
+   "css/CSS2/visufx/support/overflow-propagation-001-ref.html": [
     [
      {}
     ]
@@ -413403,7 +413444,7 @@
    "support"
   ],
   "XMLHttpRequest/resources/auth2/corsenabled.py": [
-   "a70576e6ae82a030c6776923082e5aa50fad0078",
+   "4136b00b543096216f9f1ad1314c7062dda04179",
    "support"
   ],
   "XMLHttpRequest/resources/auth3/auth.py": [
@@ -413423,11 +413464,11 @@
    "support"
   ],
   "XMLHttpRequest/resources/auth7/corsenabled.py": [
-   "3f8fe382e3aa4ffe0e7c1ecb4571a55866bba27f",
+   "cbc1e4a39cc2e999ef7bd4053a600e8b0d515bb5",
    "support"
   ],
   "XMLHttpRequest/resources/auth8/corsenabled-no-authorize.py": [
-   "c3add811ecf33bf3452fe471d27756dc152db81f",
+   "523fbc134ecfee5b13e4ef93508712847fc4e396",
    "support"
   ],
   "XMLHttpRequest/resources/auth9/auth.py": [
@@ -490642,12 +490683,28 @@
    "d71b8aa84a63f7579a5f33b05960571e24417110",
    "reftest"
   ],
+  "css/CSS2/visufx/overflow-propagation-001a.html": [
+   "3aaba555d04ae9a0f6ee48aa7ac8fc4600554645",
+   "reftest"
+  ],
+  "css/CSS2/visufx/overflow-propagation-001b.html": [
+   "c582c21c5fb8079047d6a2350351fede33c0f6db",
+   "reftest"
+  ],
+  "css/CSS2/visufx/overflow-propagation-001c.html": [
+   "57062d2e0eb9077f965183aaed2a4c18675585a7",
+   "reftest"
+  ],
   "css/CSS2/visufx/shape-spaces-001.xht": [
    "2449b8843064386c9854436bbc59eccb695b9578",
    "visual"
   ],
   "css/CSS2/visufx/support/60x60-gg-rr.png": [
    "e4843d42a26189132e1bdd53e8618521330baeca",
+   "support"
+  ],
+  "css/CSS2/visufx/support/overflow-propagation-001-ref.html": [
+   "b5df0a9c23e9556ade5179681452a40b913d392d",
    "support"
   ],
   "css/CSS2/visufx/visibility-001.xht": [
