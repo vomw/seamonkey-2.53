@@ -770,10 +770,10 @@ public:
   /**
    * Returns true if aParent can contain a child of type aTag.
    */
-  bool CanContain(nsINode& aParent, nsIContent& aChild);
-  bool CanContainTag(nsINode& aParent, nsIAtom& aTag);
-  bool TagCanContain(nsIAtom& aParentTag, nsIContent& aChild);
-  virtual bool TagCanContainTag(nsIAtom& aParentTag, nsIAtom& aChildTag);
+  bool CanContain(nsINode& aParent, nsIContent& aChild) const;
+  bool CanContainTag(nsINode& aParent, nsIAtom& aTag) const;
+  bool TagCanContain(nsIAtom& aParentTag, nsIContent& aChild) const;
+  virtual bool TagCanContainTag(nsIAtom& aParentTag, nsIAtom& aChildTag) const;
 
   /**
    * Returns true if aNode is our root node.

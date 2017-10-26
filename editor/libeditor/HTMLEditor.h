@@ -294,7 +294,7 @@ public:
    * returns true if aParentTag can contain a child of type aChildTag.
    */
   virtual bool TagCanContainTag(nsIAtom& aParentTag,
-                                nsIAtom& aChildTag) override;
+                                nsIAtom& aChildTag) const override;
 
   /**
    * Returns true if aNode is a container.

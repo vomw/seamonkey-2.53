@@ -3475,7 +3475,7 @@ HTMLEditor::EndOperation()
 
 bool
 HTMLEditor::TagCanContainTag(nsIAtom& aParentTag,
-                             nsIAtom& aChildTag)
+                             nsIAtom& aChildTag) const
 {
   int32_t childTagEnum;
   // XXX Should this handle #cdata-section too?
