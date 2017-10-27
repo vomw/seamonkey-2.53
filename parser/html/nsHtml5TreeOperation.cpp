@@ -41,6 +41,7 @@
 #include "nsIHTMLDocument.h"
 #include "mozilla/Likely.h"
 #include "nsTextNode.h"
+#include "nsHtml5AutoPauseUpdate.h"
 
 using namespace mozilla;
 
