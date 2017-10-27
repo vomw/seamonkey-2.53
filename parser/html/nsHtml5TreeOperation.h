@@ -554,6 +554,9 @@ class nsHtml5TreeOperation final {
                      bool* aStreamEnded);
 
   private:
+    nsHtml5TreeOperation(const nsHtml5TreeOperation&) = delete;
+    nsHtml5TreeOperation& operator=(const nsHtml5TreeOperation&) = delete;
+
     // possible optimization:
     // Make the queue take items the size of pointer and make the op code
     // decide how many operands it dequeues after it.
