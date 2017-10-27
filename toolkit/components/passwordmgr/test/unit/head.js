@@ -11,6 +11,7 @@ ChromeUtils.import("resource://gre/modules/Services.jsm");
 ChromeUtils.import("resource://gre/modules/LoginRecipes.jsm");
 ChromeUtils.import("resource://gre/modules/LoginHelper.jsm");
 ChromeUtils.import("resource://testing-common/FileTestUtils.jsm");
+ChromeUtils.import("resource://testing-common/LoginTestUtils.jsm");
 ChromeUtils.import("resource://testing-common/MockDocument.jsm");
 
 ChromeUtils.defineModuleGetter(this, "DownloadPaths",
@@ -24,10 +25,6 @@ const LoginInfo =
       Components.Constructor("@mozilla.org/login-manager/loginInfo;1",
                              "nsILoginInfo", "init");
 
-// Import LoginTestUtils.jsm as LoginTestUtils.
-ChromeUtils.defineModuleGetter(this, "LoginTestUtils",
-                               "resource://testing-common/LoginTestUtils.jsm");
-LoginTestUtils.Assert = Assert;
 const TestData = LoginTestUtils.testData;
 const newPropertyBag = LoginHelper.newPropertyBag;
 
