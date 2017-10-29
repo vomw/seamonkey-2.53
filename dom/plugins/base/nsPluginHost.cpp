@@ -11,7 +11,9 @@
 #include <cstdlib>
 #include <stdio.h>
 #include "nsPluginLogging.h"
+#include "mozilla/ClearOnShutdown.h"
 #include "nsXULAppAPI.h"
+
 
 using namespace mozilla;
 
@@ -19,7 +21,7 @@ LazyLogModule nsPluginLogging::gNPNLog(NPN_LOG_NAME);
 LazyLogModule nsPluginLogging::gNPPLog(NPP_LOG_NAME);
 LazyLogModule nsPluginLogging::gPluginLog(PLUGIN_LOG_NAME);
 
-nsPluginHost *nsPluginHost::sInst;
+StaticRefPtr<nsPluginHost> nsPluginHost::sInst;
 
 nsPluginHost::nsPluginHost() : mPluginEpoch(0) {
 
@@ -56,13 +58,10 @@ nsPluginHost::GetInst()
 {
   if (!sInst) {
     sInst = new nsPluginHost();
-    if (!sInst)
-      return nullptr;
-    NS_ADDREF(sInst);
+    ClearOnShutdown(&sInst);
   }
 
-  RefPtr<nsPluginHost> inst = sInst;
-  return inst.forget();
+  return do_AddRef(sInst);
 }
 
 bool
