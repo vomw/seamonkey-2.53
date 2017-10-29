@@ -1,0 +1,20 @@
+--- ApplicationReputation.cpp
++++ ApplicationReputation.cpp
+@@ -1551,16 +1551,17 @@ NS_IMPL_ISUPPORTS(ApplicationReputationS
+ 
+ ApplicationReputationService*
+   ApplicationReputationService::gApplicationReputationService = nullptr;
+ 
+ already_AddRefed<ApplicationReputationService>
+ ApplicationReputationService::GetSingleton()
+ {
+   if (!gApplicationReputationService) {
++    // Note: This is cleared in the new ApplicationReputationService destructor.
+     gApplicationReputationService = new ApplicationReputationService();
+   }
+   return do_AddRef(gApplicationReputationService);
+ }
+ 
+ ApplicationReputationService::ApplicationReputationService()
+ {
+   LOG(("Application reputation service started up"));

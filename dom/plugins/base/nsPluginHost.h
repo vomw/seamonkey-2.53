@@ -6,6 +6,8 @@
 #ifndef nsPluginHost_h_
 #define nsPluginHost_h_
 
+#include "mozilla/StaticPtr.h"
+
 #include "nsCOMPtr.h"
 #include "prlink.h"
 #include "nsIPluginTag.h"
@@ -105,7 +107,7 @@ private:
 
   // We need to hold a global ptr to ourselves because we register for
   // two different CIDs for some reason...
-  static nsPluginHost* sInst;
+  static mozilla::StaticRefPtr<nsPluginHost> sInst;
 };
 
 #endif // nsPluginHost_h_
