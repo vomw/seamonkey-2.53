@@ -85,12 +85,12 @@ LoginManagerPromptFactory.prototype = {
     var prompt = this._asyncPrompts[hashKey];
     var prompter = prompt.prompter;
     var [hostname, httpRealm] = prompter._getAuthTarget(prompt.channel, prompt.authInfo);
-    var hasLogins = (prompter._pwmgr.countLogins(hostname, null, httpRealm) > 0);
+    var hasLogins = (Services.logins.countLogins(hostname, null, httpRealm) > 0);
     if (!hasLogins && LoginHelper.schemeUpgrades && hostname.startsWith("https://")) {
       let httpHostname = hostname.replace(/^https:\/\//, "http://");
-      hasLogins = (prompter._pwmgr.countLogins(httpHostname, null, httpRealm) > 0);
+      hasLogins = (Services.logins.countLogins(httpHostname, null, httpRealm) > 0);
     }
-    if (hasLogins && prompter._pwmgr.uiBusy) {
+    if (hasLogins && Services.logins.uiBusy) {
       this.log("_doAsyncPrompt:run bypassed, master password UI busy");
       return;
     }
@@ -249,30 +249,10 @@ LoginManagerPrompter.prototype = {
   _browser: null,
   _opener: null,
 
-  __pwmgr: null, // Password Manager service
-  get _pwmgr() {
-    if (!this.__pwmgr)
-      this.__pwmgr = Cc["@mozilla.org/login-manager;1"].
-                     getService(Ci.nsILoginManager);
-    return this.__pwmgr;
-  },
-
-  __promptService: null, // Prompt service for user interaction
-  get _promptService() {
-    if (!this.__promptService)
-      this.__promptService =
-          Cc["@mozilla.org/embedcomp/prompt-service;1"].
-          getService(Ci.nsIPromptService2);
-    return this.__promptService;
-  },
-
-
   __strBundle: null, // String bundle for L10N
   get _strBundle() {
     if (!this.__strBundle) {
-      var bunService = Cc["@mozilla.org/intl/stringbundle;1"].
-                       getService(Ci.nsIStringBundleService);
-      this.__strBundle = bunService.createBundle(
+      this.__strBundle = Services.strings.createBundle(
                   "chrome://passwordmgr/locale/passwordmgr.properties");
       if (!this.__strBundle)
         throw new Error("String bundle for Login Manager not present!");
@@ -331,7 +311,7 @@ LoginManagerPrompter.prototype = {
       aResult.value = aDefaultText;
     }
 
-    return this._promptService.prompt(this._chromeWindow,
+    return Services.prompt.prompt(this._chromeWindow,
            aDialogTitle, aText, aResult, null, {});
   },
 
@@ -361,15 +341,15 @@ LoginManagerPrompter.prototype = {
       else
         canRememberLogin = (aSavePassword ==
                             Ci.nsIAuthPrompt.SAVE_PASSWORD_PERMANENTLY) &&
-                           this._pwmgr.getLoginSavingEnabled(hostname);
+                           Services.logins.getLoginSavingEnabled(hostname);
 
       // if checkBoxLabel is null, the checkbox won't be shown at all.
       if (canRememberLogin)
         checkBoxLabel = this._getLocalizedString("rememberPassword");
 
       // Look for existing logins.
-      var foundLogins = this._pwmgr.findLogins({}, hostname, null,
-                                  realm);
+      var foundLogins = Services.logins.findLogins({}, hostname, null,
+                                                   realm);
 
       // XXX Like the original code, we can't deal with multiple
       // account selection. (bug 227632)
@@ -393,7 +373,7 @@ LoginManagerPrompter.prototype = {
       }
     }
 
-    var ok = this._promptService.promptUsernameAndPassword(this._chromeWindow,
+    var ok = Services.prompt.promptUsernameAndPassword(this._chromeWindow,
                 aDialogTitle, aText, aUsername, aPassword,
                 checkBoxLabel, checkBox);
 
@@ -419,7 +399,7 @@ LoginManagerPrompter.prototype = {
     if (!selectedLogin) {
       // add as new
       this.log("New login seen for " + realm);
-      this._pwmgr.addLogin(newLogin);
+      Services.logins.addLogin(newLogin);
     } else if (aPassword.value != selectedLogin.password) {
       // update password
       this.log("Updating password for  " + realm);
@@ -459,7 +439,7 @@ LoginManagerPrompter.prototype = {
     if (hostname && !this._inPrivateBrowsing) {
       var canRememberLogin = (aSavePassword ==
                               Ci.nsIAuthPrompt.SAVE_PASSWORD_PERMANENTLY) &&
-                             this._pwmgr.getLoginSavingEnabled(hostname);
+                             Services.logins.getLoginSavingEnabled(hostname);
 
       // if checkBoxLabel is null, the checkbox won't be shown at all.
       if (canRememberLogin)
@@ -467,8 +447,8 @@ LoginManagerPrompter.prototype = {
 
       if (!aPassword.value) {
         // Look for existing logins.
-        var foundLogins = this._pwmgr.findLogins({}, hostname, null,
-                                          realm);
+        var foundLogins = Services.logins.findLogins({}, hostname, null,
+                                                     realm);
 
         // XXX Like the original code, we can't deal with multiple
         // account selection (bug 227632). We can deal with finding the
@@ -484,9 +464,9 @@ LoginManagerPrompter.prototype = {
       }
     }
 
-    var ok = this._promptService.promptPassword(this._chromeWindow, aDialogTitle,
-                                                aText, aPassword,
-                                                checkBoxLabel, checkBox);
+    var ok = Services.prompt.promptPassword(this._chromeWindow, aDialogTitle,
+                                            aText, aPassword,
+                                            checkBoxLabel, checkBox);
 
     if (ok && checkBox.value && hostname && aPassword.value) {
       var newLogin = Cc["@mozilla.org/login-manager/loginInfo;1"].
@@ -496,7 +476,7 @@ LoginManagerPrompter.prototype = {
 
       this.log("New login seen for " + realm);
 
-      this._pwmgr.addLogin(newLogin);
+      Services.logins.addLogin(newLogin);
     }
 
     return ok;
@@ -597,7 +577,7 @@ LoginManagerPrompter.prototype = {
         checkbox.value = true;
       }
 
-      var canRememberLogin = this._pwmgr.getLoginSavingEnabled(hostname);
+      var canRememberLogin = Services.logins.getLoginSavingEnabled(hostname);
       if (this._inPrivateBrowsing)
         canRememberLogin = false;
 
@@ -616,9 +596,9 @@ LoginManagerPrompter.prototype = {
     if (!ok) {
       if (this._chromeWindow)
         PromptUtils.fireDialogEvent(this._chromeWindow, "DOMWillOpenModalDialog", this._browser);
-      ok = this._promptService.promptAuth(this._chromeWindow,
-                                          aChannel, aLevel, aAuthInfo,
-                                          checkboxLabel, checkbox);
+      ok = Services.prompt2.promptAuth(this._chromeWindow,
+                                       aChannel, aLevel, aAuthInfo,
+                                       checkboxLabel, checkbox);
     }
 
     // If there's a notification box, use it to allow the user to
@@ -655,7 +635,7 @@ LoginManagerPrompter.prototype = {
         if (notifyObj)
           this._showSaveLoginNotification(notifyObj, newLogin);
         else
-          this._pwmgr.addLogin(newLogin);
+          Services.logins.addLogin(newLogin);
       } else if (password != selectedLogin.password) {
         this.log("Updating password for " + username +
                  " @ " + hostname + " (" + httpRealm + ")");
@@ -1092,11 +1072,6 @@ LoginManagerPrompter.prototype = {
                                   "rememberPasswordMsgNoUsername",
                                   [displayHost]);
 
-    // The callbacks in |buttons| have a closure to access the variables
-    // in scope here; set one to |this._pwmgr| so we can get back to pwmgr
-    // without a getService() call.
-    var pwmgr = this._pwmgr;
-
     // Notification is a PopupNotification
     if (aNotifyObj == this._getPopupNote()) {
       this._showLoginCaptureDoorhanger(aLogin, "password-save");
@@ -1112,7 +1087,7 @@ LoginManagerPrompter.prototype = {
           accessKey: rememberButtonAccessKey,
           popup:     null,
           callback(aNotifyObj, aButton) {
-            pwmgr.addLogin(aLogin);
+            Services.logins.addLogin(aLogin);
           }
         },
 
@@ -1122,7 +1097,7 @@ LoginManagerPrompter.prototype = {
           accessKey: neverButtonAccessKey,
           popup:     null,
           callback(aNotifyObj, aButton) {
-            pwmgr.setLoginSavingEnabled(aLogin.hostname, false);
+            Services.logins.setLoginSavingEnabled(aLogin.hostname, false);
           }
         },
 
@@ -1200,21 +1175,21 @@ LoginManagerPrompter.prototype = {
                                     "notNowButtonText");
 
     this.log("Prompting user to save/ignore login");
-    var userChoice = this._promptService.confirmEx(this._chromeWindow,
-                                        dialogTitle, dialogText,
-                                        buttonFlags, rememberButtonText,
-                                        notNowButtonText, neverButtonText,
-                                        null, {});
+    var userChoice = Services.prompt.confirmEx(this._chromeWindow,
+                                               dialogTitle, dialogText,
+                                               buttonFlags, rememberButtonText,
+                                               notNowButtonText, neverButtonText,
+                                               null, {});
     //  Returns:
     //   0 - Save the login
     //   1 - Ignore the login this time
     //   2 - Never save logins for this site
     if (userChoice == 2) {
       this.log("Disabling " + aLogin.hostname + " logins by request.");
-      this._pwmgr.setLoginSavingEnabled(aLogin.hostname, false);
+      Services.logins.setLoginSavingEnabled(aLogin.hostname, false);
     } else if (userChoice == 0) {
       this.log("Saving login for " + aLogin.hostname);
-      this._pwmgr.addLogin(aLogin);
+      Services.logins.addLogin(aLogin);
     } else {
       // userChoice == 1 --> just ignore the login.
       this.log("Ignoring login.");
@@ -1270,11 +1245,6 @@ LoginManagerPrompter.prototype = {
     var notificationText = this._getLocalizedString("updatePasswordMsg",
                                                     [displayHost]);
 
-    // The callbacks in |buttons| have a closure to access the variables
-    // in scope here; set one to |this._pwmgr| so we can get back to pwmgr
-    // without a getService() call.
-    var self = this;
-
     // Notification is a PopupNotification
     if (aNotifyObj == this._getPopupNote()) {
       aOldLogin.hostname = aNewLogin.hostname;
@@ -1294,7 +1264,7 @@ LoginManagerPrompter.prototype = {
           accessKey: changeButtonAccessKey,
           popup:     null,
           callback(aNotifyObj, aButton) {
-            self._updateLogin(aOldLogin, aNewLogin);
+            Services.logins._updateLogin(aOldLogin, aNewLogin);
           }
         },
 
@@ -1337,10 +1307,10 @@ LoginManagerPrompter.prototype = {
                                 "passwordChangeTitle");
 
     // returns 0 for yes, 1 for no.
-    var ok = !this._promptService.confirmEx(this._chromeWindow,
-                            dialogTitle, dialogText, buttonFlags,
-                            null, null, null,
-                            null, {});
+    var ok = !Services.prompt.confirmEx(this._chromeWindow,
+                                        dialogTitle, dialogText, buttonFlags,
+                                        null, null, null,
+                                        null, {});
     if (ok) {
       this.log("Updating password for user " + aOldLogin.username);
       this._updateLogin(aOldLogin, aNewLogin);
@@ -1372,10 +1342,10 @@ LoginManagerPrompter.prototype = {
 
     // If user selects ok, outparam.value is set to the index
     // of the selected username.
-    var ok = this._promptService.select(this._chromeWindow,
-                            dialogTitle, dialogText,
-                            usernames.length, usernames,
-                            selectedIndex);
+    var ok = Services.prompt.select(this._chromeWindow,
+                                    dialogTitle, dialogText,
+                                    usernames.length, usernames,
+                                    selectedIndex);
     if (ok) {
       // Now that we know which login to use, modify its password.
       var selectedLogin = logins[selectedIndex.value];
@@ -1414,7 +1384,7 @@ LoginManagerPrompter.prototype = {
     }
     propBag.setProperty("timeLastUsed", now);
     propBag.setProperty("timesUsedIncrement", 1);
-    this._pwmgr.modifyLogin(login, propBag);
+    Services.logins.modifyLogin(login, propBag);
   },
 
   /**
@@ -1588,13 +1558,11 @@ LoginManagerPrompter.prototype = {
   _getShortDisplayHost(aURIString) {
     var displayHost;
 
-    var eTLDService = Cc["@mozilla.org/network/effective-tld-service;1"].
-                      getService(Ci.nsIEffectiveTLDService);
     var idnService = Cc["@mozilla.org/network/idn-service;1"].
                      getService(Ci.nsIIDNService);
     try {
       var uri = Services.io.newURI(aURIString);
-      var baseDomain = eTLDService.getBaseDomain(uri);
+      var baseDomain = Services.eTLD.getBaseDomain(uri);
       displayHost = idnService.convertToDisplayIDN(baseDomain, {});
     } catch (e) {
       this.log("_getShortDisplayHost couldn't process " + aURIString);
