@@ -3,6 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");
+Cu.import("resource://gre/modules/Services.jsm");
 
 const nsISupports              = Ci.nsISupports;
 
@@ -85,11 +86,7 @@ nsDefaultCLH.prototype = {
     try {
       var singletonWindowType =
                               prefs.getCharPref("toolkit.singletonWindowType");
-      var windowMediator =
-                Cc["@mozilla.org/appshell/window-mediator;1"]
-                  .getService(Ci.nsIWindowMediator);
-
-      var win = windowMediator.getMostRecentWindow(singletonWindowType);
+      var win = Services.wm.getMostRecentWindow(singletonWindowType);
       if (win) {
         win.focus();
         cmdLine.preventDefault = true;
