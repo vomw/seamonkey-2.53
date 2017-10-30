@@ -20,9 +20,7 @@ let windowData, testWindow;
 
 add_task(async function setup() {
   let chromeScript = SpecialPowers.loadChromeScript(function() {
-    let cache = Cc["@mozilla.org/netwerk/cache-storage-service;1"]
-                  .getService(Ci.nsICacheStorageService);
-    cache.clear();
+    Services.cache2.clear();
   });
   chromeScript.destroy();
 
