@@ -1,0 +1,20 @@
+--- moz.build
++++ moz.build
+@@ -16,17 +16,16 @@ XPIDL_SOURCES += [
+     'nsIDOMHTMLHtmlElement.idl',
+     'nsIDOMHTMLInputElement.idl',
+     'nsIDOMHTMLMediaElement.idl',
+     'nsIDOMHTMLOptionElement.idl',
+     'nsIDOMHTMLOptionsCollection.idl',
+     'nsIDOMHTMLScriptElement.idl',
+     'nsIDOMHTMLSelectElement.idl',
+     'nsIDOMHTMLSourceElement.idl',
+-    'nsIDOMHTMLTextAreaElement.idl',
+     'nsIDOMMozBrowserFrame.idl',
+     'nsIDOMTimeRanges.idl',
+     'nsIDOMValidityState.idl',
+     'nsIMozBrowserFrame.idl',
+ ]
+ 
+ XPIDL_MODULE = 'dom_html'
+ 
