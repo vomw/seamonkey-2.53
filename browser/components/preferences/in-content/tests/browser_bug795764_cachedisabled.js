@@ -19,8 +19,7 @@ function test() {
     ["browser.cache.offline.enable", false],
     ["browser.cache.disk.enable", false],
     ["browser.cache.memory.enable", false],
-    ["browser.storageManager.enabled", true],
-    ["browser.preferences.offlineGroup.enabled", true]
+    ["browser.storageManager.enabled", true]
   ]}).then(() => open_preferences(runTest));
 }
 

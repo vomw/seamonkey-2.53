@@ -703,10 +703,6 @@ pref("browser.preferences.search", true);
 // Use the new in-content about:preferences in Nightly only for now
 pref("browser.preferences.useOldOrganization", false);
 
-// We prefer the storage manager (see browser.storageManager.enabled)
-// over the old offlineGroup UI. Removing the offline group UI is bug 1399808.
-pref("browser.preferences.offlineGroup.enabled", false);
-
 pref("browser.preferences.defaultPerformanceSettings.enabled", true);
 
 pref("browser.download.show_plugins_in_list", true);
