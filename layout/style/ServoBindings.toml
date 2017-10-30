@@ -129,7 +129,7 @@ rusty-enums = [
     "nsMediaFeature_RangeType",
     "nsMediaFeature_ValueType",
     "nsresult",
-    "nsAtom_AtomKind",
+    "nsIAtom_AtomKind",
     "nsStyleImageLayers_LayerType",
     "nsStyleImageOrientation_Angles",
     "nsTimingFunction_Type",
