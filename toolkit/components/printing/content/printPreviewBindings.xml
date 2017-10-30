@@ -292,11 +292,11 @@
         <body>
         <![CDATA[
           var value = Math.round(aValue);
-          var promptService = Cc["@mozilla.org/embedcomp/prompt-service;1"].getService(Ci.nsIPromptService);
           var promptStr = this.mScaleLabel.value;
           var renameTitle = this.mCustomTitle;
           var result = {value};
-          var confirmed = promptService.prompt(window, renameTitle, promptStr, result, null, {value});
+          let {Services} = Cu.import("resource://gre/modules/Services.jsm", {});
+          var confirmed = Services.prompt.prompt(window, renameTitle, promptStr, result, null, {value});
           if (!confirmed || (!result.value) || (result.value == "") || result.value == value) {
             return -1;
           }
