@@ -382,8 +382,7 @@ ScaledFontMac::GetWRFontInstanceOptions(Maybe<wr::FontInstanceOptions>* aOutOpti
     GetVariationsForCTFont(mCTFont, aOutVariations);
 
     wr::FontInstancePlatformOptions platformOptions;
-    // FIXME with later webrender
-    // platformOptions.font_smoothing = mUseFontSmoothing;
+    platformOptions.font_smoothing = mUseFontSmoothing;
     *aOutPlatformOptions = Some(platformOptions);
     return true;
 }
