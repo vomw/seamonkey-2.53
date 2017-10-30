@@ -1,0 +1,89 @@
+--- browser_extension_controlled.js
++++ browser_extension_controlled.js
+@@ -43,30 +43,32 @@ function waitForMutation(target, opts, c
+       }
+     });
+     observer.observe(target, opts);
+   });
+ }
+ 
+ function waitForMessageChange(messageId, cb) {
+   return waitForMutation(
++    // eslint-disable-next-line mozilla/no-cpows-in-tests
+     gBrowser.contentDocument.getElementById(messageId),
+     { attributes: true, attributeFilter: ["hidden"] }, cb);
+ }
+ 
+ function waitForMessageHidden(messageId) {
+   return waitForMessageChange(messageId, target => target.hidden);
+ }
+ 
+ function waitForMessageShown(messageId) {
+   return waitForMessageChange(messageId, target => !target.hidden);
+ }
+ 
+ add_task(async function testExtensionControlledHomepage() {
+   await openPreferencesViaOpenPreferencesAPI("paneGeneral", {leaveOpen: true});
++  // eslint-disable-next-line mozilla/no-cpows-in-tests
+   let doc = gBrowser.contentDocument;
+   is(gBrowser.currentURI.spec, "about:preferences#general",
+      "#general should be in the URI for about:preferences");
+   let homepagePref = () => Services.prefs.getCharPref("browser.startup.homepage");
+   let originalHomepagePref = homepagePref();
+   let extensionHomepage = "https://developer.mozilla.org/";
+   let controlledContent = doc.getElementById("browserHomePageExtensionContent");
+ 
+@@ -106,16 +108,17 @@ add_task(async function testExtensionCon
+   // Do the uninstall now that the enable code has been run.
+   addon.uninstall();
+ 
+   await BrowserTestUtils.removeTab(gBrowser.selectedTab);
+ });
+ 
+ add_task(async function testPrefLockedHomepage() {
+   await openPreferencesViaOpenPreferencesAPI("paneGeneral", {leaveOpen: true});
++  // eslint-disable-next-line mozilla/no-cpows-in-tests
+   let doc = gBrowser.contentDocument;
+   is(gBrowser.currentURI.spec, "about:preferences#general",
+      "#general should be in the URI for about:preferences");
+ 
+   let homePagePref = "browser.startup.homepage";
+   let buttonPrefs = [
+     "pref.browser.homepage.disable_button.current_page",
+     "pref.browser.homepage.disable_button.bookmark_page",
+@@ -237,16 +240,17 @@ add_task(async function testPrefLockedHo
+   is(controlledContent.hidden, true,
+      "The extension controlled message is hidden when unlocked with no extension");
+ 
+   await BrowserTestUtils.removeTab(gBrowser.selectedTab);
+ });
+ 
+ add_task(async function testExtensionControlledNewTab() {
+   await openPreferencesViaOpenPreferencesAPI("paneGeneral", {leaveOpen: true});
++  // eslint-disable-next-line mozilla/no-cpows-in-tests
+   let doc = gBrowser.contentDocument;
+   is(gBrowser.currentURI.spec, "about:preferences#general",
+      "#general should be in the URI for about:preferences");
+ 
+   let controlledContent = doc.getElementById("browserNewTabExtensionContent");
+ 
+   // The new tab is set to the default and message is hidden.
+   ok(!aboutNewTabService.newTabURL.startsWith("moz-extension:"), "new tab is not set");
+@@ -276,16 +280,17 @@ add_task(async function testExtensionCon
+   await BrowserTestUtils.removeTab(gBrowser.selectedTab);
+   let addon = await AddonManager.getAddonByID("@set_newtab");
+   addon.uninstall();
+ });
+ 
+ add_task(async function testExtensionControlledHomepageUninstalledAddon() {
+   async function checkHomepageEnabled() {
+     await openPreferencesViaOpenPreferencesAPI("paneGeneral", {leaveOpen: true});
++    // eslint-disable-next-line mozilla/no-cpows-in-tests
+     let doc = gBrowser.contentDocument;
+     is(gBrowser.currentURI.spec, "about:preferences#general",
+       "#general should be in the URI for about:preferences");
+     let controlledContent = doc.getElementById("browserHomePageExtensionContent");
+ 
+     // The homepage is enabled.
+     let homepageInut = doc.getElementById("browserHomePage");
+     is(homepageInut.disabled, false, "The homepage input is enabled");

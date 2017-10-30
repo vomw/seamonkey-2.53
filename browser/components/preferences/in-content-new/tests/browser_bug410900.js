@@ -22,8 +22,10 @@ function test() {
               getService(Ci.nsIHandlerService);
   hserv.store(info);
 
+  /* eslint-disable mozilla/no-cpows-in-tests */
   openPreferencesViaOpenPreferencesAPI("general", {leaveOpen: true}).then(
       () => runTest(gBrowser.selectedBrowser.contentWindow)
+  /* eslint-enable mozilla/no-cpows-in-tests */
   );
 }
 

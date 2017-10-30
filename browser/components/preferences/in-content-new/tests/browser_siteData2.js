@@ -3,6 +3,8 @@ const { SiteDataManager } = ChromeUtils.import("resource:///modules/SiteDataMana
 
 const REMOVE_DIALOG_URL = "chrome://browser/content/preferences/siteDataRemoveSelected.xul";
 
+/* eslint-disable mozilla/no-cpows-in-tests */
+
 function promiseSettingsDialogClose() {
   return new Promise(resolve => {
     let win = gBrowser.selectedBrowser.contentWindow;

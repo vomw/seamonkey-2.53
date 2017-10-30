@@ -33,8 +33,10 @@ function test() {
 
 function middleClickTest(win) {
   let browser = win.gBrowser.selectedBrowser;
+  /* eslint-disable mozilla/no-cpows-in-tests */
   let tree = browser.contentDocument.getElementById("tabList");
   is(tree.view.rowCount, 3, "There should be three items");
+  /* eslint-enable mozilla/no-cpows-in-tests */
 
   // click on the first tab item
   var rect = tree.treeBoxObject.getCoordsForCellItem(1, tree.columns[1], "text");
