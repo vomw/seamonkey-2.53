@@ -3,6 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 Cu.import("resource://gre/modules/AppConstants.jsm");
+Cu.import("resource://gre/modules/Services.jsm");
 
 function AppPicker() {}
 
@@ -96,15 +97,8 @@ AppPicker.prototype =
     * Retrieve the moz-icon for the app
     */
     getFileIconURL: function getFileIconURL(file) {
-      var ios = Cc["@mozilla.org/network/io-service;1"].
-                getService(Ci.nsIIOService);
-
-      if (!ios) return "";
-      const nsIFileProtocolHandler =
-        Ci.nsIFileProtocolHandler;
-
-      var fph = ios.getProtocolHandler("file")
-                .QueryInterface(nsIFileProtocolHandler);
+      var fph = Services.io.getProtocolHandler("file")
+                .QueryInterface(Ci.nsIFileProtocolHandler);
       if (!fph) return "";
 
       var urlSpec = fph.getURLSpecFromFile(file);
@@ -180,8 +174,6 @@ AppPicker.prototype =
       fp.init(window, this._incomingParams.title, nsIFilePicker.modeOpen);
       fp.appendFilters(nsIFilePicker.filterApps);
 
-      var fileLoc = Cc["@mozilla.org/file/directory_service;1"]
-                            .getService(Ci.nsIProperties);
       var startLocation;
       if (AppConstants.platform == "win") {
         startLocation = "ProgF"; // Program Files
@@ -191,7 +183,7 @@ AppPicker.prototype =
         startLocation = "Home";
       }
       fp.displayDirectory =
-        fileLoc.get(startLocation, Ci.nsILocalFile);
+        Services.dirsvc.get(startLocation, Ci.nsIFile);
 
       fp.open(rv => {
           if (rv == nsIFilePicker.returnOK && fp.file) {
