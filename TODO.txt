@@ -1,0 +1,1 @@
+1408481-58a1.patch  Fix gfx/2d/ScaledFontMac.cpp. Uncomment font_smoothing. Needs later webrender from 2017/10/27.
