@@ -67,6 +67,9 @@ if (AppConstants.platform === "android") {
   Services.io.offline = true;
 }
 
+// function clearCache() {
+//+  Services.cache2.clear();
+
 var promiseConsoleOutput = async function(task) {
   const DONE = `=== console listener ${Math.random()} done ===`;
 
