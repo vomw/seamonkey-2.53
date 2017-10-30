@@ -18,6 +18,7 @@
  */
 
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");
+Cu.import("resource://gre/modules/Services.jsm");
 
 const DEBUG = false; /* set to true to enable debug messages */
 var debug;
@@ -124,10 +125,7 @@ nsFilePicker.prototype = {
     if (!this.mFilesEnumerator)
       return null;
 
-      var ioService = Cc["@mozilla.org/network/io-service;1"]
-                    .getService(Ci.nsIIOService);
-
-    return this.mFileURL = ioService.newFileURI(this.file);
+    return this.mFileURL = Services.io.newFileURI(this.file);
   },
 
   /* attribute wstring defaultString; */
@@ -208,9 +206,7 @@ nsFilePicker.prototype = {
   },
 
   open(aFilePickerShownCallback) {
-    var tm = Cc["@mozilla.org/thread-manager;1"]
-               .getService(Ci.nsIThreadManager);
-    tm.dispatchToMainThread(() => {
+    Services.tm.dispatchToMainThread(() => {
       let result = Ci.nsIFilePicker.returnCancel;
       try {
         result = this.show();
