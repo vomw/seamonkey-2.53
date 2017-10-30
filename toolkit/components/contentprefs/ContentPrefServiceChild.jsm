@@ -8,6 +8,7 @@
 this.EXPORTED_SYMBOLS = [ "ContentPrefServiceChild" ];
 
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");
+Cu.import("resource://gre/modules/Services.jsm");
 Cu.import("resource://gre/modules/ContentPrefUtils.jsm");
 Cu.import("resource://gre/modules/ContentPrefStore.jsm");
 
@@ -49,9 +50,6 @@ var ContentPrefServiceChild = {
   // Map from pref name -> set of observers
   _observers: new Map(),
 
-  _mm: Cc["@mozilla.org/childprocessmessagemanager;1"]
-         .getService(Ci.nsIMessageSender),
-
   _getRandomId() {
     return Cc["@mozilla.org/uuid-generator;1"]
              .getService(Ci.nsIUUIDGenerator).generateUUID().toString();
@@ -61,9 +59,9 @@ var ContentPrefServiceChild = {
   _requests: new Map(),
 
   init() {
-    this._mm.addMessageListener("ContentPrefs:HandleResult", this);
-    this._mm.addMessageListener("ContentPrefs:HandleError", this);
-    this._mm.addMessageListener("ContentPrefs:HandleCompletion", this);
+    Services.cpmm.addMessageListener("ContentPrefs:HandleResult", this);
+    Services.cpmm.addMessageListener("ContentPrefs:HandleError", this);
+    Services.cpmm.addMessageListener("ContentPrefs:HandleCompletion", this);
   },
 
   receiveMessage(msg) {
@@ -104,7 +102,7 @@ var ContentPrefServiceChild = {
     let requestId = this._getRandomId();
     let data = { call, args, requestId };
 
-    this._mm.sendAsyncMessage("ContentPrefs:FunctionCall", data);
+    Services.cpmm.sendAsyncMessage("ContentPrefs:FunctionCall", data);
 
     this._requests.set(requestId, new CallbackCaller(callback));
   },
@@ -119,12 +117,12 @@ var ContentPrefServiceChild = {
       set = new Set();
       if (this._observers.size === 0) {
         // This is the first observer of any kind. Start listening for changes.
-        this._mm.addMessageListener("ContentPrefs:NotifyObservers", this);
+        Services.cpmm.addMessageListener("ContentPrefs:NotifyObservers", this);
       }
 
       // This is the first observer for this name. Start listening for changes
       // to it.
-      this._mm.sendAsyncMessage("ContentPrefs:AddObserverForName", { name });
+      Services.cpmm.sendAsyncMessage("ContentPrefs:AddObserverForName", { name });
       this._observers.set(name, set);
     }
 
@@ -139,13 +137,13 @@ var ContentPrefServiceChild = {
     set.delete(observer);
     if (set.size === 0) {
       // This was the last observer for this name. Stop listening for changes.
-      this._mm.sendAsyncMessage("ContentPrefs:RemoveObserverForName", { name });
+      Services.cpmm.sendAsyncMessage("ContentPrefs:RemoveObserverForName", { name });
 
       this._observers.delete(name);
       if (this._observers.size === 0) {
         // This was the last observer for this process. Stop listing for all
         // changes.
-        this._mm.removeMessageListener("ContentPrefs:NotifyObservers", this);
+        Services.cpmm.removeMessageListener("ContentPrefs:NotifyObservers", this);
       }
     }
   },
