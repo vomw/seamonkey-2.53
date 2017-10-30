@@ -189,12 +189,6 @@ checksum = "aad18937a628ec6abcd26d1489012cc0e18c21798210f491af69ded9b881106d"
 
 [[package]]
 name = "bitflags"
-version = "0.8.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1370e9fc2a6ae53aea8b7a5110edbd08836ed87c88736dfabccade1c2b44bff4"
-
-[[package]]
-name = "bitflags"
 version = "0.9.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4efd02e230a02e18f92fc2735f44597385ed02ad8f831e7c1c1156ee5e1ab3a5"
@@ -1108,7 +1102,7 @@ dependencies = [
 name = "nsstring"
 version = "0.1.0"
 dependencies = [
- "bitflags 0.8.2",
+ "bitflags 1.0.0",
 ]
 
 [[package]]
@@ -1434,7 +1428,7 @@ checksum = "c79eb2c3ac4bc2507cda80e7f3ac5b88bd8eae4c0914d5663e6a8933994be918"
 name = "selectors"
 version = "0.19.0"
 dependencies = [
- "bitflags 0.7.0",
+ "bitflags 1.0.0",
  "cssparser",
  "fnv",
  "log 0.3.9",
@@ -1543,7 +1537,7 @@ dependencies = [
  "arrayvec",
  "atomic_refcell",
  "bindgen",
- "bitflags 0.7.0",
+ "bitflags 1.0.0",
  "byteorder",
  "cfg-if",
  "cssparser",
@@ -1598,7 +1592,7 @@ name = "style_traits"
 version = "0.0.1"
 dependencies = [
  "app_units",
- "bitflags 0.7.0",
+ "bitflags 1.0.0",
  "cssparser",
  "euclid",
  "malloc_size_of",
