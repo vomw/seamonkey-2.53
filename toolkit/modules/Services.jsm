@@ -85,6 +85,7 @@ var initTable = {
   obs: ["@mozilla.org/observer-service;1", "nsIObserverService"],
   perms: ["@mozilla.org/permissionmanager;1", "nsIPermissionManager"],
   prompt: ["@mozilla.org/embedcomp/prompt-service;1", "nsIPromptService"],
+  prompt2: ["@mozilla.org/embedcomp/prompt-service;1", "nsIPromptService2"],
   scriptloader: ["@mozilla.org/moz/jssubscript-loader;1", "mozIJSSubScriptLoader"],
   scriptSecurityManager: ["@mozilla.org/scriptsecuritymanager;1", "nsIScriptSecurityManager"],
   storage: ["@mozilla.org/storage/service;1", "mozIStorageService"],
