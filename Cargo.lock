@@ -1855,6 +1855,7 @@ dependencies = [
  "bincode 0.8.0",
  "euclid",
  "gleam",
+ "log 0.3.9",
  "rayon",
  "thread_profiler",
  "webrender",
