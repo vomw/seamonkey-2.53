@@ -1,0 +1,29 @@
+--- main.js
++++ main.js
+@@ -1336,25 +1336,17 @@ var gMainPane = {
+     Services.prefs.removeObserver(PREF_AUDIO_FEED_SELECTED_READER, this);
+ 
+     Services.prefs.removeObserver(PREF_CONTAINERS_EXTENSION, this);
+   },
+ 
+ 
+   // nsISupports
+ 
+-  QueryInterface(aIID) {
+-    if (aIID.equals(Ci.nsIObserver) ||
+-      aIID.equals(Ci.nsIDOMEventListener ||
+-        aIID.equals(Ci.nsISupports)))
+-      return this;
+-
+-    throw Cr.NS_ERROR_NO_INTERFACE;
+-  },
+-
++  QueryInterface: XPCOMUtils.generateQI([Ci.nsIObserver, Ci.nsIDOMEventListener]),
+ 
+   // nsIObserver
+ 
+   async observe(aSubject, aTopic, aData) {
+     if (aTopic == "nsPref:changed") {
+       if (aData == PREF_CONTAINERS_EXTENSION) {
+         this.readBrowserContainersCheckbox();
+         return;
