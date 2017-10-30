@@ -102,15 +102,13 @@ add_task(async function test_setup() {
 function check_telemetry(aCount,
                          aShouldBlockCount,
                          aListCounts) {
-  let count = Cc["@mozilla.org/base/telemetry;1"]
-                .getService(Ci.nsITelemetry)
-                .getHistogramById("APPLICATION_REPUTATION_COUNT")
-                .snapshot();
+  let count = Services.telemetry
+                      .getHistogramById("APPLICATION_REPUTATION_COUNT")
+                      .snapshot();
   do_check_eq(count.counts[1], aCount);
-  let local = Cc["@mozilla.org/base/telemetry;1"]
-                .getService(Ci.nsITelemetry)
-                .getHistogramById("APPLICATION_REPUTATION_LOCAL")
-                .snapshot();
+  let local = Services.telemetry
+                      .getHistogramById("APPLICATION_REPUTATION_LOCAL")
+                      .snapshot();
   do_check_eq(local.counts[ALLOW_LIST], aListCounts[ALLOW_LIST],
               "Allow list counts don't match");
   do_check_eq(local.counts[BLOCK_LIST], aListCounts[BLOCK_LIST],
@@ -118,10 +116,9 @@ function check_telemetry(aCount,
   do_check_eq(local.counts[NO_LIST], aListCounts[NO_LIST],
               "No list counts don't match");
 
-  let shouldBlock = Cc["@mozilla.org/base/telemetry;1"]
-                .getService(Ci.nsITelemetry)
-                .getHistogramById("APPLICATION_REPUTATION_SHOULD_BLOCK")
-                .snapshot();
+  let shouldBlock = Services.telemetry
+                            .getHistogramById("APPLICATION_REPUTATION_SHOULD_BLOCK")
+                            .snapshot();
   // SHOULD_BLOCK = true
   do_check_eq(shouldBlock.counts[1], aShouldBlockCount);
   // Sanity check that SHOULD_BLOCK total adds up to the COUNT.
@@ -129,18 +126,15 @@ function check_telemetry(aCount,
 }
 
 function get_telemetry_counts() {
-  let count = Cc["@mozilla.org/base/telemetry;1"]
-                .getService(Ci.nsITelemetry)
-                .getHistogramById("APPLICATION_REPUTATION_COUNT")
-                .snapshot();
-  let local = Cc["@mozilla.org/base/telemetry;1"]
-                .getService(Ci.nsITelemetry)
-                .getHistogramById("APPLICATION_REPUTATION_LOCAL")
-                .snapshot();
-  let shouldBlock = Cc["@mozilla.org/base/telemetry;1"]
-                .getService(Ci.nsITelemetry)
-                .getHistogramById("APPLICATION_REPUTATION_SHOULD_BLOCK")
-                .snapshot();
+  let count = Services.telemetry
+                      .getHistogramById("APPLICATION_REPUTATION_COUNT")
+                      .snapshot();
+  let local = Services.telemetry
+                      .getHistogramById("APPLICATION_REPUTATION_LOCAL")
+                      .snapshot();
+  let shouldBlock = Services.telemetry
+                            .getHistogramById("APPLICATION_REPUTATION_SHOULD_BLOCK")
+                            .snapshot();
   return { total: count.counts[1],
            shouldBlock: shouldBlock.counts[1],
            listCounts: local.counts };
