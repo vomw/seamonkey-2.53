@@ -18,6 +18,9 @@ TEST_HARNESS_FILES['web-platform'].certs = [
     'certs/web-platform.test.pem',
 ]
 
+with Files("moz.build"):
+    BUG_COMPONENT = ("Testing", "web-platform-tests")
+
 with Files("update/**"):
     BUG_COMPONENT = ("Testing", "web-platform-tests")
 
