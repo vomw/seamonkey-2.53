@@ -19,10 +19,10 @@ function ContentPrefService() {
   // was due to a temporary condition (like being out of disk space).
   this._dbInit();
 
-  this._observerSvc.addObserver(this, "last-pb-context-exited");
+  Services.obs.addObserver(this, "last-pb-context-exited");
 
   // Observe shutdown so we can shut down the database connection.
-  this._observerSvc.addObserver(this, "xpcom-shutdown");
+  Services.obs.addObserver(this, "xpcom-shutdown");
 }
 
 Cu.import("resource://gre/modules/ContentPrefStore.jsm");
@@ -68,15 +68,6 @@ ContentPrefService.prototype = {
 
   // Convenience Getters
 
-  // Observer Service
-  __observerSvc: null,
-  get _observerSvc() {
-    if (!this.__observerSvc)
-      this.__observerSvc = Cc["@mozilla.org/observer-service;1"].
-                           getService(Ci.nsIObserverService);
-    return this.__observerSvc;
-  },
-
   // Console Service
   __consoleSvc: null,
   get _consoleSvc() {
@@ -86,21 +77,12 @@ ContentPrefService.prototype = {
     return this.__consoleSvc;
   },
 
-  // Preferences Service
-  __prefSvc: null,
-  get _prefSvc() {
-    if (!this.__prefSvc)
-      this.__prefSvc = Cc["@mozilla.org/preferences-service;1"].
-                       getService(Ci.nsIPrefBranch);
-    return this.__prefSvc;
-  },
-
 
   // Destruction
 
   _destroy: function ContentPrefService__destroy() {
-    this._observerSvc.removeObserver(this, "xpcom-shutdown");
-    this._observerSvc.removeObserver(this, "last-pb-context-exited");
+    Services.obs.removeObserver(this, "xpcom-shutdown");
+    Services.obs.removeObserver(this, "last-pb-context-exited");
 
     // Finalize statements which may have been used asynchronously.
     // FIXME(696499): put them in an object cache like other components.
@@ -180,8 +162,6 @@ ContentPrefService.prototype = {
     delete this._genericObservers;
     delete this.__consoleSvc;
     delete this.__grouper;
-    delete this.__observerSvc;
-    delete this.__prefSvc;
   },
 
 
@@ -207,7 +187,6 @@ ContentPrefService.prototype = {
   // nsIContentPrefService
 
   getPref: function ContentPrefService_getPref(aGroup, aName, aContext, aCallback) {
-    warnDeprecated();
 
     if (!aName)
       throw Components.Exception("aName cannot be null or an empty string",
@@ -234,8 +213,6 @@ ContentPrefService.prototype = {
   },
 
   setPref: function ContentPrefService_setPref(aGroup, aName, aValue, aContext) {
-    warnDeprecated();
-
     // If the pref is already set to the value, there's nothing more to do.
     var currentValue = this.getPref(aGroup, aName, aContext);
     if (typeof currentValue != "undefined") {
@@ -274,16 +251,12 @@ ContentPrefService.prototype = {
   },
 
   hasPref: function ContentPrefService_hasPref(aGroup, aName, aContext) {
-    warnDeprecated();
-
     // XXX If consumers end up calling this method regularly, then we should
     // optimize this to query the database directly.
     return (typeof this.getPref(aGroup, aName, aContext) != "undefined");
   },
 
   hasCachedPref: function ContentPrefService_hasCachedPref(aGroup, aName, aContext) {
-    warnDeprecated();
-
     if (!aName)
       throw Components.Exception("aName cannot be null or an empty string",
                                  Cr.NS_ERROR_ILLEGAL_VALUE);
@@ -294,8 +267,6 @@ ContentPrefService.prototype = {
   },
 
   removePref: function ContentPrefService_removePref(aGroup, aName, aContext) {
-    warnDeprecated();
-
     // If there's no old value, then there's nothing to remove.
     if (!this.hasPref(aGroup, aName, aContext))
       return;
@@ -330,8 +301,6 @@ ContentPrefService.prototype = {
   },
 
   removeGroupedPrefs: function ContentPrefService_removeGroupedPrefs(aContext) {
-    warnDeprecated();
-
     // will not delete global preferences
     if (aContext && aContext.usePrivateBrowsing) {
         // keep only global prefs
@@ -354,8 +323,6 @@ ContentPrefService.prototype = {
   },
 
   removePrefsByName: function ContentPrefService_removePrefsByName(aName, aContext) {
-    warnDeprecated();
-
     if (!aName)
       throw Components.Exception("aName cannot be null or an empty string",
                                  Cr.NS_ERROR_ILLEGAL_VALUE);
@@ -411,8 +378,6 @@ ContentPrefService.prototype = {
   },
 
   getPrefs: function ContentPrefService_getPrefs(aGroup, aContext) {
-    warnDeprecated();
-
     var group = this._parseGroupParam(aGroup);
     if (aContext && aContext.usePrivateBrowsing) {
         let prefs = Cc["@mozilla.org/hash-property-bag;1"].
@@ -430,8 +395,6 @@ ContentPrefService.prototype = {
   },
 
   getPrefsByName: function ContentPrefService_getPrefsByName(aName, aContext) {
-    warnDeprecated();
-
     if (!aName)
       throw Components.Exception("aName cannot be null or an empty string",
                                  Cr.NS_ERROR_ILLEGAL_VALUE);
@@ -456,7 +419,6 @@ ContentPrefService.prototype = {
   _genericObservers: [],
 
   addObserver: function ContentPrefService_addObserver(aName, aObserver) {
-    warnDeprecated();
     this._addObserver.apply(this, arguments);
   },
 
@@ -474,7 +436,6 @@ ContentPrefService.prototype = {
   },
 
   removeObserver: function ContentPrefService_removeObserver(aName, aObserver) {
-    warnDeprecated();
     this._removeObserver.apply(this, arguments);
   },
 
@@ -535,7 +496,6 @@ ContentPrefService.prototype = {
   },
 
   get grouper() {
-    warnDeprecated();
     return this._grouper;
   },
   __grouper: null,
@@ -547,7 +507,6 @@ ContentPrefService.prototype = {
   },
 
   get DBConnection() {
-    warnDeprecated();
     return this._dbConnection;
   },
 
@@ -1023,28 +982,22 @@ ContentPrefService.prototype = {
   // initialized, since it won't be initialized until at the end of _dbInit.
 
   _dbInit: function ContentPrefService__dbInit() {
-    var dirService = Cc["@mozilla.org/file/directory_service;1"].
-                     getService(Ci.nsIProperties);
-    var dbFile = dirService.get("ProfD", Ci.nsIFile);
+    var dbFile = Services.dirsvc.get("ProfD", Ci.nsIFile);
     dbFile.append("content-prefs.sqlite");
-
-    var dbService = Cc["@mozilla.org/storage/service;1"].
-                    getService(Ci.mozIStorageService);
 
     var dbConnection;
 
     if (!dbFile.exists())
-      dbConnection = this._dbCreate(dbService, dbFile);
+      dbConnection = this._dbCreate(dbFile);
     else {
       try {
-        dbConnection = dbService.openDatabase(dbFile);
+        dbConnection = Services.storage.openDatabase(dbFile);
       } catch (e) {
         // If the connection isn't ready after we open the database, that means
         // the database has been corrupted, so we back it up and then recreate it.
         if (e.result != Cr.NS_ERROR_FILE_CORRUPTED)
           throw e;
-        dbConnection = this._dbBackUpAndRecreate(dbService, dbFile,
-                                                 dbConnection);
+        dbConnection = this._dbBackUpAndRecreate(dbFile, dbConnection);
       }
 
       // Get the version of the schema in the file.
@@ -1057,7 +1010,7 @@ ContentPrefService.prototype = {
           this._dbMigrate(dbConnection, version, this._dbVersion);
         } catch (ex) {
           Cu.reportError("error migrating DB: " + ex + "; backing up and recreating");
-          dbConnection = this._dbBackUpAndRecreate(dbService, dbFile, dbConnection);
+          dbConnection = this._dbBackUpAndRecreate(dbFile, dbConnection);
         }
       }
     }
@@ -1074,14 +1027,14 @@ ContentPrefService.prototype = {
     // toolkit.storage.synchronous pref to 1 (NORMAL synchronization) or 2
     // (FULL synchronization), in which case mozStorageConnection::Initialize
     // will use that value, and we won't override it here.
-    if (!this._prefSvc.prefHasUserValue("toolkit.storage.synchronous"))
+    if (!Services.prefs.prefHasUserValue("toolkit.storage.synchronous"))
       dbConnection.executeSimpleSQL("PRAGMA synchronous = OFF");
 
     this._dbConnection = dbConnection;
   },
 
-  _dbCreate: function ContentPrefService__dbCreate(aDBService, aDBFile) {
-    var dbConnection = aDBService.openDatabase(aDBFile);
+  _dbCreate: function ContentPrefService__dbCreate(aDBFile) {
+    var dbConnection = Services.storage.openDatabase(aDBFile);
 
     try {
       this._dbCreateSchema(dbConnection);
@@ -1119,10 +1072,9 @@ ContentPrefService.prototype = {
     }
   },
 
-  _dbBackUpAndRecreate: function ContentPrefService__dbBackUpAndRecreate(aDBService,
-                                                                         aDBFile,
+  _dbBackUpAndRecreate: function ContentPrefService__dbBackUpAndRecreate(aDBFile,
                                                                          aDBConnection) {
-    aDBService.backupDatabaseFile(aDBFile, "content-prefs.sqlite.corrupt");
+    Services.storage.backupDatabaseFile(aDBFile, "content-prefs.sqlite.corrupt");
 
     // Close the database, ignoring the "already closed" exception, if any.
     // It'll be open if we're here because of a migration failure but closed
@@ -1131,7 +1083,7 @@ ContentPrefService.prototype = {
 
     aDBFile.remove(false);
 
-    let dbConnection = this._dbCreate(aDBService, aDBFile);
+    let dbConnection = this._dbCreate(aDBFile);
 
     return dbConnection;
   },
@@ -1215,13 +1167,6 @@ ContentPrefService.prototype = {
                                Cr.NS_ERROR_ILLEGAL_VALUE);
   },
 };
-
-function warnDeprecated() {
-  let Deprecated = Cu.import("resource://gre/modules/Deprecated.jsm", {}).Deprecated;
-  Deprecated.warning("nsIContentPrefService is deprecated. Please use nsIContentPrefService2 instead.",
-                     "https://developer.mozilla.org/en-US/docs/XPCOM_Interface_Reference/nsIContentPrefService2",
-                     Components.stack.caller);
-}
 
 
 function HostnameGrouper() {}

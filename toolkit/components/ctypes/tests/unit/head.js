@@ -128,5 +128,5 @@ function must_throw(f, expected) {
 }
 
 function get_os() {
-  return Cc["@mozilla.org/xre/app-info;1"].getService(Ci.nsIXULRuntime).OS;
+  return Services.appinfo.OS;
 }

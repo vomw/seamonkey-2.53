@@ -3,13 +3,13 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");
+Cu.import("resource://gre/modules/Services.jsm");
 
 const mozIntlHelper =
   Cc["@mozilla.org/mozintlhelper;1"].getService(Ci.mozIMozIntlHelper);
-const localeSvc =
-  Cc["@mozilla.org/intl/localeservice;1"].getService(Ci.mozILocaleService);
 const osPrefs =
-  Cc["@mozilla.org/intl/ospreferences;1"].getService(Ci.mozIOSPreferences);
+   Cc["@mozilla.org/intl/ospreferences;1"].getService(Ci.mozIOSPreferences);
+ 
 
 /**
  * This helper function retrives currently used app locales, allowing
@@ -18,7 +18,7 @@ const osPrefs =
  */
 function getLocales(locales) {
   if (!locales) {
-    return localeSvc.getRegionalPrefsLocales();
+    return Services.locale.getRegionalPrefsLocales();
   }
   return locales;
 }
