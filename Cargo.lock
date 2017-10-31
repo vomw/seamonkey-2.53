@@ -1852,7 +1852,6 @@ name = "webrender_bindings"
 version = "0.1.0"
 dependencies = [
  "app_units",
- "bincode 0.8.0",
  "euclid",
  "gleam",
  "log 0.3.9",
