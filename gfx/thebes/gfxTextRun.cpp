@@ -2044,8 +2044,8 @@ gfxFontGroup::GetDefaultFont()
                  "invalid default font returned by GetDefaultFont");
 
     if (defaultFamily) {
-        gfxFontEntry *fe = defaultFamily->FindFontForStyle(mStyle,
-                                                           needsBold);
+        gfxFontEntry *fe =
+            defaultFamily->FindFontForStyle(mStyle, needsBold, true);
         if (fe) {
             mDefaultFont = fe->FindOrMakeFont(&mStyle, needsBold);
         }
@@ -2067,8 +2067,8 @@ gfxFontGroup::GetDefaultFont()
         pfl->GetFontFamilyList(familyList);
         numFonts = familyList.Length();
         for (uint32_t i = 0; i < numFonts; ++i) {
-            gfxFontEntry *fe = familyList[i]->FindFontForStyle(mStyle,
-                                                               needsBold);
+            gfxFontEntry *fe =
+                familyList[i]->FindFontForStyle(mStyle, needsBold, true);
             if (fe) {
                 mDefaultFont = fe->FindOrMakeFont(&mStyle, needsBold);
                 if (mDefaultFont) {
