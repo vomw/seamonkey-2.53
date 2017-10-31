@@ -170,13 +170,9 @@ class ParserBase : public StrictModeGetter
     const char* getFilename() const { return anyChars.getFilename(); }
     TokenPos pos() const { return anyChars.currentToken().pos; }
 
-    // Determine whether |yield| is a valid name in the current context, or
-    // whether it's prohibited due to strictness, JS version, or occurrence
-    // inside a star generator.
+    // Determine whether |yield| is a valid name in the current context.
     bool yieldExpressionsSupported() {
-      return (options().isProbablySystemOrAddonCode && !pc->isAsync()) ||
-             pc->isStarGenerator() ||
-             pc->isLegacyGenerator();
+        return pc->isStarGenerator();
     }
 
     virtual bool strictMode() { return pc->sc()->strict(); }
@@ -513,7 +509,6 @@ class Parser final
 
     bool warnOnceAboutExprClosure();
     bool warnOnceAboutForEach();
-    bool warnOnceAboutLegacyGenerator();
 
     /*
      * If extra warnings are enabled, report the given warning at the current
