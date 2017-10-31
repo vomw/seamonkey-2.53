@@ -8736,7 +8736,7 @@ EstablishPreconditions(JSContext* cx, AsmJSParser& parser)
         break;
     }
 
-    if (parser.pc->isStarGenerator() || parser.pc->isLegacyGenerator())
+    if (parser.pc->isStarGenerator())
         return TypeFailureWarning(parser, "Disabled by generator context");
 
     if (parser.pc->isAsync())
