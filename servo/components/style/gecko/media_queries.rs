@@ -619,9 +619,9 @@ impl Expression {
                     if unsafe { structs::StylePrefs_sWebkitPrefixedAliasesEnabled } &&
                        starts_with_ignore_ascii_case(feature_name, "-webkit-") {
                         feature_name = &feature_name[8..];
-                        flags |= structs::nsMediaFeature_RequirementFlags::eHasWebkitPrefix as u8;
+                        flags |= structs::nsMediaFeature_RequirementFlags_eHasWebkitPrefix;
                         if unsafe { structs::StylePrefs_sWebkitDevicePixelRatioEnabled } {
-                            flags |= structs::nsMediaFeature_RequirementFlags::eWebkitDevicePixelRatioPrefEnabled as u8;
+                            flags |= structs::nsMediaFeature_RequirementFlags_eWebkitDevicePixelRatioPrefEnabled;
                         }
                     }
 
