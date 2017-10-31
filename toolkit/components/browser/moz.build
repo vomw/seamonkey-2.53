@@ -19,7 +19,6 @@ XPIDL_SOURCES += [
     'nsIWebBrowserChromeFocus.idl',
     'nsIWebBrowserFocus.idl',
     'nsIWebBrowserSetup.idl',
-    'nsIWebBrowserStream.idl',
 ]
 
 if CONFIG['NS_PRINTING']:
@@ -31,7 +30,6 @@ if CONFIG['NS_PRINTING']:
 XPIDL_MODULE = 'webBrowser_core'
 
 UNIFIED_SOURCES += [
-    'nsEmbedStream.cpp',
     'nsWebBrowser.cpp',
     'nsWebBrowserContentPolicy.cpp',
 ]
