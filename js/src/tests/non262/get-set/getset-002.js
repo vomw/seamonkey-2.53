@@ -29,8 +29,6 @@ var t = {
 
 function test(t)
 {
-  enterFunc ("test");
-   
   printStatus ("Basic Getter/ Setter test (object literal notation)");
 
   reportCompare ("<initial y>", t._y, "y prototype check");
@@ -46,5 +44,4 @@ function test(t)
   var d = new Date();
   t.y = d;
   reportCompare (d, t.y, "y getter, after date set");
-
 }       
