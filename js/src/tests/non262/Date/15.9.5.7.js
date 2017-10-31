@@ -26,7 +26,6 @@
 */
 //-----------------------------------------------------------------------------
 var SECTION = "15.9.5.7";
-var VERSION = "ECMA_3"; 
 var TITLE   = "Date.prototype.toLocaleTimeString()";
   
 var status = '';
