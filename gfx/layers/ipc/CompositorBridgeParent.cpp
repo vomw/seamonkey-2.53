@@ -1566,7 +1566,7 @@ CompositorBridgeParent::RecvNotifyChildRecreated(const uint64_t& aChild,
   MonitorAutoLock lock(*sIndirectLayerTreesLock);
 
   if (sIndirectLayerTrees.find(aChild) != sIndirectLayerTrees.end()) {
-    // Invalid to register the same layer tree twice.
+    NS_WARNING("Invalid to register the same layer tree twice");
     return IPC_FAIL_NO_REASON(this);
   }
 
