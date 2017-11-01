@@ -87,4 +87,14 @@ var TestUtils = {
     ctx.drawWindow(win, left, top, width, height, "#fff");
     return canvas.toDataURL();
   }
+
+  shuffle(array) {
+    let results = [];
+    for (let i = 0; i < array.length; ++i) {
+      let randomIndex = Math.floor(Math.random() * (i + 1));
+      results[i] = results[randomIndex];
+      results[randomIndex] = array[i];
+    }
+    return results;
+  },
 };
