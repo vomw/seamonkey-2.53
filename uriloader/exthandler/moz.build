@@ -80,6 +80,9 @@ if CONFIG['MOZ_ENABLE_DBUS']:
     UNIFIED_SOURCES += [
         'nsDBusHandlerApp.cpp',
     ]
+    EXPORTS.mozilla += [
+        'DBusHelpers.h',
+    ]
 
 EXTRA_COMPONENTS += [
     'nsHandlerService-json.js',
