@@ -253,6 +253,7 @@ bool
 HTMLObjectElement::ParseAttribute(int32_t aNamespaceID,
                                   nsIAtom *aAttribute,
                                   const nsAString &aValue,
+                                  nsIPrincipal* aMaybeScriptedPrincipal,
                                   nsAttrValue &aResult)
 {
   if (aNamespaceID == kNameSpaceID_None) {
@@ -265,7 +266,7 @@ HTMLObjectElement::ParseAttribute(int32_t aNamespaceID,
   }
 
   return nsGenericHTMLFormElement::ParseAttribute(aNamespaceID, aAttribute,
-                                                  aValue, aResult);
+                                                  aValue, aMaybeScriptedPrincipal, aResult);
 }
 
 void
