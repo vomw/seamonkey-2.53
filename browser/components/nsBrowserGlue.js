@@ -2712,7 +2712,8 @@ var JawsScreenReaderVersionCheck = {
 
   _checkVersionAndPrompt() {
     // This executes a JAWS version check.
-    if (!Services.appinfo.shouldBlockIncompatJaws) {
+    if (!Services.appinfo.shouldBlockIncompatJaws ||
+        AppConstants.NIGHTLY_BUILD) {
       return;
     }
 
