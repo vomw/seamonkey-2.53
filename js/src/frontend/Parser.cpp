@@ -3892,7 +3892,7 @@ Parser<ParseHandler, CharT>::functionStmt(uint32_t toStringStart, YieldHandling 
     if (!tokenStream.getToken(&tt))
         return null();
 
-    GeneratorKind generatorKind = GeneratorKind::NotGenerator;;
+    GeneratorKind generatorKind = GeneratorKind::NotGenerator;
     if (tt == TokenKind::Mul) {
         generatorKind = GeneratorKind::Generator;
         if (!tokenStream.getToken(&tt))
@@ -3965,7 +3965,7 @@ Parser<ParseHandler, CharT>::functionExpr(uint32_t toStringStart, InvokedPredict
         return null();
 
     if (tt == TokenKind::Mul) {
-        generatorKind = GeneratorKind::Generator;;
+        generatorKind = GeneratorKind::Generator;
         if (!tokenStream.getToken(&tt))
             return null();
     }
