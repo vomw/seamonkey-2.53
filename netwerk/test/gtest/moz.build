@@ -6,6 +6,7 @@
 
 UNIFIED_SOURCES += [
     'TestBase64Stream.cpp',
+    'TestBufferedInputStream.cpp',
     'TestHeaders.cpp',
     'TestHttpAuthUtils.cpp',
     'TestPartiallySeekableInputStream.cpp',
@@ -15,6 +16,11 @@ UNIFIED_SOURCES += [
 
 TEST_DIRS += [
     'parse-ftp',
+]
+
+LOCAL_INCLUDES += [
+    '/netwerk/base',
+    '/xpcom/tests/gtest',
 ]
 
 include('/ipc/chromium/chromium-config.mozbuild')
