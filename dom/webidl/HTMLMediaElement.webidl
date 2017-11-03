@@ -113,7 +113,7 @@ partial interface HTMLMediaElement {
   Promise<DOMString> mozRequestDebugLog();
 
   [Pref="media.test.dumpDebugInfo"]
-  void mozDumpDebugInfo();
+  Promise<void> mozDumpDebugInfo();
 
   attribute MediaStream? srcObject;
 
