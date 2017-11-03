@@ -80,8 +80,7 @@ public:
   FillGlyphs(ScaledFont* aFont,
              const GlyphBuffer& aBuffer,
              const Pattern& aPattern,
-             const DrawOptions& aOptions,
-             const GlyphRenderingOptions* aRenderingOptions) override
+             const DrawOptions& aOptions) override
   {
     // FIXME: figure out which of these asserts are real
     MOZ_RELEASE_ASSERT(aOptions.mCompositionOp == CompositionOp::OP_OVER);
@@ -93,8 +92,6 @@ public:
 
     // Make sure the font exists
     MOZ_RELEASE_ASSERT(aFont);
-
-    // FIXME(?): Deal with AA on the DrawOptions, and the GlyphRenderingOptions
 
     if (mCurrentlyDrawing != Phase::eGlyphs &&
         mCurrentlyDrawing != Phase::eEmphasisMarks) {
@@ -349,11 +346,10 @@ public:
                     const GlyphBuffer& aBuffer,
                     const Pattern& aPattern,
                     const StrokeOptions& aStrokeOptions,
-                    const DrawOptions& aOptions,
-                    const GlyphRenderingOptions* aRenderingOptions) override {
+                    const DrawOptions& aOptions) override {
     MOZ_ASSERT(mCurrentlyDrawing == Phase::eGlyphs);
     mCurrentTarget->StrokeGlyphs(aFont, aBuffer, aPattern,
-                                 aStrokeOptions, aOptions, aRenderingOptions);
+                                 aStrokeOptions, aOptions);
   }
 
   void Mask(const Pattern &aSource,
