@@ -2255,6 +2255,15 @@ nsDocument::MaybeDowngradePrincipal(nsIPrincipal* aPrincipal)
     return nullptr;
   }
 
+// Bug 1412345
+//   if (basePrin->Is<ExpandedPrincipal>()) {
+//+    MOZ_DIAGNOSTIC_ASSERT(false, "Should never try to create a document with "
+//+                                 "an expanded principal");
+//+
+//     auto* expanded = basePrin->As<ExpandedPrincipal>();
+//-
+//-    MOZ_ASSERT(expanded->WhiteList().Length() > 0);
+
   if (!sChromeInContentPrefCached) {
     sChromeInContentPrefCached = true;
     Preferences::AddBoolVarCache(&sChromeInContentAllowed,
