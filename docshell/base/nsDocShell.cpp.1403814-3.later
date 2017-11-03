@@ -1,0 +1,22 @@
+--- nsDocShell.cpp
++++ nsDocShell.cpp
+@@ -10103,16 +10090,19 @@ nsDocShell::InternalLoad(nsIURI* aURI,
+ 
+         nsCOMPtr<nsIDocShellTreeItem> parent;
+         treeItem->GetSameTypeParent(getter_AddRefs(parent));
+         parent.swap(treeItem);
+       } while (treeItem);
+     }
+   }
+ 
++  nsIDocument* doc = mContentViewer ? mContentViewer->GetDocument()
++                                    : nullptr;
++
+   const bool isDocumentAuxSandboxed = doc &&
+     (doc->GetSandboxFlags() & SANDBOXED_AUXILIARY_NAVIGATION);
+ 
+   if (aURI && mLoadURIDelegate &&
+       (!targetDocShell || targetDocShell == static_cast<nsIDocShell*>(this))) {
+     // Dispatch only load requests for the current or a new window to the
+     // delegate, e.g., to allow for GeckoView apps to handle the load event
+     // outside of Gecko.
