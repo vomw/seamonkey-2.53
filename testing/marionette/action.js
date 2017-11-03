@@ -15,7 +15,6 @@ const {
 } = ChromeUtils.import("chrome://marionette/content/error.js", {});
 ChromeUtils.import("chrome://marionette/content/event.js");
 const {pprint} = ChromeUtils.import("chrome://marionette/content/format.js", {});
-ChromeUtils.import("chrome://marionette/content/interaction.js");
 
 this.EXPORTED_SYMBOLS = ["action"];
 
@@ -1010,8 +1009,7 @@ action.dispatch = function(chain, window) {
 action.dispatchTickActions = function(
     tickActions, tickDuration, window) {
   let pendingEvents = tickActions.map(toEvents(tickDuration, window));
-  return Promise.all(pendingEvents).then(
-      () => interaction.flushEventLoop(window));
+  return Promise.all(pendingEvents);
 };
 
 /**
