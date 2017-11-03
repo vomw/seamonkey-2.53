@@ -395,7 +395,8 @@ LoadInfoToLoadInfoArgs(nsILoadInfo *aLoadInfo,
       aLoadInfo->AncestorOuterWindowIDs(),
       aLoadInfo->CorsUnsafeHeaders(),
       aLoadInfo->GetForcePreflight(),
-      aLoadInfo->GetIsPreflight()
+      aLoadInfo->GetIsPreflight(),
+      aLoadInfo->GetLoadTriggeredFromExternal()
       );
 
   return NS_OK;
@@ -498,7 +499,8 @@ LoadInfoArgsToLoadInfo(const OptionalLoadInfoArgs& aOptionalLoadInfoArgs,
                           loadInfoArgs.ancestorOuterWindowIDs(),
                           loadInfoArgs.corsUnsafeHeaders(),
                           loadInfoArgs.forcePreflight(),
-                          loadInfoArgs.isPreflight()
+                          loadInfoArgs.isPreflight(),
+                          loadInfoArgs.loadTriggeredFromExternal()
                           );
 
    loadInfo.forget(outLoadInfo);
