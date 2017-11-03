@@ -100,8 +100,6 @@ public:
              const Pattern& aPattern,
              const DrawOptions& aOptions) override
   {
-    // FIXME(?): Deal with GlyphRenderingOptions
-
     // Make sure we're only given boring color patterns
     MOZ_RELEASE_ASSERT(aOptions.mCompositionOp == CompositionOp::OP_OVER);
     MOZ_RELEASE_ASSERT(aOptions.mAlpha == 1.0f);
