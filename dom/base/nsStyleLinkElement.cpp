@@ -523,6 +523,7 @@ nsStyleLinkElement::DoUpdateStyleSheet(nsIDocument* aOldDocument,
     nsresult rv = NS_OK;
     if (!nsStyleUtil::CSPAllowsInlineStyle(thisContent,
                                            thisContent->NodePrincipal(),
+                                           nullptr,
                                            doc->GetDocumentURI(),
                                            mLineNumber, text, &rv)) {
       if (NS_FAILED(rv)) {
