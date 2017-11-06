@@ -2352,10 +2352,10 @@ class ICGetProp_Fallback : public ICMonitoredFallbackStub
       protected:
         CodeOffset bailoutReturnOffset_;
         bool hasReceiver_;
-        MOZ_MUST_USE bool generateStubCode(MacroAssembler& masm);
-        void postGenerateStubCode(MacroAssembler& masm, Handle<JitCode*> code);
+        MOZ_MUST_USE bool generateStubCode(MacroAssembler& masm) override;
+        void postGenerateStubCode(MacroAssembler& masm, Handle<JitCode*> code) override;
 
-        virtual int32_t getKey() const {
+        virtual int32_t getKey() const override {
             return static_cast<int32_t>(engine_) |
                   (static_cast<int32_t>(kind) << 1) |
                   (static_cast<int32_t>(hasReceiver_) << 17);
@@ -2367,7 +2367,7 @@ class ICGetProp_Fallback : public ICMonitoredFallbackStub
             hasReceiver_(hasReceiver)
         { }
 
-        ICStub* getStub(ICStubSpace* space) {
+        ICStub* getStub(ICStubSpace* space) override {
             return newStub<ICGetProp_Fallback>(space, getStubCode());
         }
     };

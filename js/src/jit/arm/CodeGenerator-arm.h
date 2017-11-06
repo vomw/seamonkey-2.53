@@ -214,51 +214,51 @@ class CodeGeneratorARM : public CodeGeneratorShared
     CodeGeneratorARM(MIRGenerator* gen, LIRGraph* graph, MacroAssembler* masm);
 
   public:
-    void visitBox(LBox* box);
-    void visitBoxFloatingPoint(LBoxFloatingPoint* box);
-    void visitUnbox(LUnbox* unbox);
-    void visitValue(LValue* value);
-    void visitDouble(LDouble* ins);
-    void visitFloat32(LFloat32* ins);
+    void visitBox(LBox* box) override;
+    void visitBoxFloatingPoint(LBoxFloatingPoint* box) override;
+    void visitUnbox(LUnbox* unbox) override;
+    void visitValue(LValue* value) override;
+    void visitDouble(LDouble* ins) override;
+    void visitFloat32(LFloat32* ins) override;
 
-    void visitGuardShape(LGuardShape* guard);
-    void visitGuardObjectGroup(LGuardObjectGroup* guard);
-    void visitGuardClass(LGuardClass* guard);
+    void visitGuardShape(LGuardShape* guard) override;
+    void visitGuardObjectGroup(LGuardObjectGroup* guard) override;
+    void visitGuardClass(LGuardClass* guard) override;
 
-    void visitNegI(LNegI* lir);
-    void visitNegD(LNegD* lir);
-    void visitNegF(LNegF* lir);
-    void visitLoadTypedArrayElementStatic(LLoadTypedArrayElementStatic* ins);
-    void visitStoreTypedArrayElementStatic(LStoreTypedArrayElementStatic* ins);
-    void visitAtomicTypedArrayElementBinop(LAtomicTypedArrayElementBinop* lir);
-    void visitAtomicTypedArrayElementBinopForEffect(LAtomicTypedArrayElementBinopForEffect* lir);
-    void visitCompareExchangeTypedArrayElement(LCompareExchangeTypedArrayElement* lir);
-    void visitAtomicExchangeTypedArrayElement(LAtomicExchangeTypedArrayElement* lir);
-    void visitWasmSelect(LWasmSelect* ins);
-    void visitWasmReinterpret(LWasmReinterpret* ins);
+    void visitNegI(LNegI* lir) override;
+    void visitNegD(LNegD* lir) override;
+    void visitNegF(LNegF* lir) override;
+    void visitLoadTypedArrayElementStatic(LLoadTypedArrayElementStatic* ins) override;
+    void visitStoreTypedArrayElementStatic(LStoreTypedArrayElementStatic* ins) override;
+    void visitAtomicTypedArrayElementBinop(LAtomicTypedArrayElementBinop* lir) override;
+    void visitAtomicTypedArrayElementBinopForEffect(LAtomicTypedArrayElementBinopForEffect* lir) override;
+    void visitCompareExchangeTypedArrayElement(LCompareExchangeTypedArrayElement* lir) override;
+    void visitAtomicExchangeTypedArrayElement(LAtomicExchangeTypedArrayElement* lir) override;
+    void visitWasmSelect(LWasmSelect* ins) override;
+    void visitWasmReinterpret(LWasmReinterpret* ins) override;
     void emitWasmCall(LWasmCallBase* ins);
-    void visitWasmLoad(LWasmLoad* ins);
-    void visitWasmLoadI64(LWasmLoadI64* ins);
-    void visitWasmUnalignedLoad(LWasmUnalignedLoad* ins);
-    void visitWasmUnalignedLoadI64(LWasmUnalignedLoadI64* ins);
-    void visitWasmAddOffset(LWasmAddOffset* ins);
-    void visitWasmStore(LWasmStore* ins);
-    void visitWasmStoreI64(LWasmStoreI64* ins);
-    void visitWasmUnalignedStore(LWasmUnalignedStore* ins);
-    void visitWasmUnalignedStoreI64(LWasmUnalignedStoreI64* ins);
-    void visitAsmJSLoadHeap(LAsmJSLoadHeap* ins);
-    void visitAsmJSStoreHeap(LAsmJSStoreHeap* ins);
-    void visitWasmCompareExchangeHeap(LWasmCompareExchangeHeap* ins);
-    void visitWasmAtomicExchangeHeap(LWasmAtomicExchangeHeap* ins);
-    void visitWasmAtomicBinopHeap(LWasmAtomicBinopHeap* ins);
-    void visitWasmAtomicBinopHeapForEffect(LWasmAtomicBinopHeapForEffect* ins);
-    void visitWasmStackArg(LWasmStackArg* ins);
-    void visitWasmTruncateToInt32(LWasmTruncateToInt32* ins);
-    void visitOutOfLineWasmTruncateCheck(OutOfLineWasmTruncateCheck* ool);
-    void visitCopySignD(LCopySignD* ins);
-    void visitCopySignF(LCopySignF* ins);
+    void visitWasmLoad(LWasmLoad* ins) override;
+    void visitWasmLoadI64(LWasmLoadI64* ins) override;
+    void visitWasmUnalignedLoad(LWasmUnalignedLoad* ins) override;
+    void visitWasmUnalignedLoadI64(LWasmUnalignedLoadI64* ins) override;
+    void visitWasmAddOffset(LWasmAddOffset* ins) override;
+    void visitWasmStore(LWasmStore* ins) override;
+    void visitWasmStoreI64(LWasmStoreI64* ins) override;
+    void visitWasmUnalignedStore(LWasmUnalignedStore* ins) override;
+    void visitWasmUnalignedStoreI64(LWasmUnalignedStoreI64* ins) override;
+    void visitAsmJSLoadHeap(LAsmJSLoadHeap* ins) override;
+    void visitAsmJSStoreHeap(LAsmJSStoreHeap* ins) override;
+    void visitWasmCompareExchangeHeap(LWasmCompareExchangeHeap* ins) override;
+    void visitWasmAtomicExchangeHeap(LWasmAtomicExchangeHeap* ins) override;
+    void visitWasmAtomicBinopHeap(LWasmAtomicBinopHeap* ins) override;
+    void visitWasmAtomicBinopHeapForEffect(LWasmAtomicBinopHeapForEffect* ins) override;
+    void visitWasmStackArg(LWasmStackArg* ins) override;
+    void visitWasmTruncateToInt32(LWasmTruncateToInt32* ins) override;
+    void visitOutOfLineWasmTruncateCheck(OutOfLineWasmTruncateCheck* ool) override;
+    void visitCopySignD(LCopySignD* ins) override;
+    void visitCopySignF(LCopySignF* ins) override;
 
-    void visitMemoryBarrier(LMemoryBarrier* ins);
+    void visitMemoryBarrier(LMemoryBarrier* ins) override;
 
     void generateInvalidateEpilogue();
 
@@ -275,35 +275,35 @@ class CodeGeneratorARM : public CodeGeneratorShared
     void atomicBinopToTypedIntArray(AtomicOp op, Scalar::Type arrayType, const S& value,
                                     const T& mem, Register flagTemp);
 
-    void visitWasmAtomicLoadI64(LWasmAtomicLoadI64* lir);
-    void visitWasmAtomicStoreI64(LWasmAtomicStoreI64* lir);
-    void visitWasmCompareExchangeI64(LWasmCompareExchangeI64* lir);
-    void visitWasmAtomicBinopI64(LWasmAtomicBinopI64* lir);
-    void visitWasmAtomicExchangeI64(LWasmAtomicExchangeI64* lir);
+    void visitWasmAtomicLoadI64(LWasmAtomicLoadI64* lir) override;
+    void visitWasmAtomicStoreI64(LWasmAtomicStoreI64* lir) override;
+    void visitWasmCompareExchangeI64(LWasmCompareExchangeI64* lir) override;
+    void visitWasmAtomicBinopI64(LWasmAtomicBinopI64* lir) override;
+    void visitWasmAtomicExchangeI64(LWasmAtomicExchangeI64* lir) override;
 
   protected:
-    void visitEffectiveAddress(LEffectiveAddress* ins);
-    void visitUDiv(LUDiv* ins);
-    void visitUMod(LUMod* ins);
-    void visitSoftUDivOrMod(LSoftUDivOrMod* ins);
+    void visitEffectiveAddress(LEffectiveAddress* ins) override;
+    void visitUDiv(LUDiv* ins) override;
+    void visitUMod(LUMod* ins) override;
+    void visitSoftUDivOrMod(LSoftUDivOrMod* ins) override;
 
   public:
     // Unimplemented SIMD instructions
-    void visitSimdSplatX4(LSimdSplatX4* lir) { MOZ_CRASH("NYI"); }
-    void visitSimd128Int(LSimd128Int* ins) { MOZ_CRASH("NYI"); }
-    void visitSimd128Float(LSimd128Float* ins) { MOZ_CRASH("NYI"); }
-    void visitSimdReinterpretCast(LSimdReinterpretCast* ins) { MOZ_CRASH("NYI"); }
-    void visitSimdExtractElementI(LSimdExtractElementI* ins) { MOZ_CRASH("NYI"); }
-    void visitSimdExtractElementF(LSimdExtractElementF* ins) { MOZ_CRASH("NYI"); }
-    void visitSimdGeneralShuffleI(LSimdGeneralShuffleI* lir) { MOZ_CRASH("NYI"); }
-    void visitSimdGeneralShuffleF(LSimdGeneralShuffleF* lir) { MOZ_CRASH("NYI"); }
-    void visitSimdSwizzleI(LSimdSwizzleI* lir) { MOZ_CRASH("NYI"); }
-    void visitSimdSwizzleF(LSimdSwizzleF* lir) { MOZ_CRASH("NYI"); }
-    void visitSimdBinaryCompIx4(LSimdBinaryCompIx4* lir) { MOZ_CRASH("NYI"); }
-    void visitSimdBinaryCompFx4(LSimdBinaryCompFx4* lir) { MOZ_CRASH("NYI"); }
-    void visitSimdBinaryArithIx4(LSimdBinaryArithIx4* lir) { MOZ_CRASH("NYI"); }
-    void visitSimdBinaryArithFx4(LSimdBinaryArithFx4* lir) { MOZ_CRASH("NYI"); }
-    void visitSimdBinaryBitwise(LSimdBinaryBitwise* lir) { MOZ_CRASH("NYI"); }
+    void visitSimdSplatX4(LSimdSplatX4* lir) override { MOZ_CRASH("NYI"); }
+    void visitSimd128Int(LSimd128Int* ins) override { MOZ_CRASH("NYI"); }
+    void visitSimd128Float(LSimd128Float* ins) override { MOZ_CRASH("NYI"); }
+    void visitSimdReinterpretCast(LSimdReinterpretCast* ins) override { MOZ_CRASH("NYI"); }
+    void visitSimdExtractElementI(LSimdExtractElementI* ins) override { MOZ_CRASH("NYI"); }
+    void visitSimdExtractElementF(LSimdExtractElementF* ins) override { MOZ_CRASH("NYI"); }
+    void visitSimdGeneralShuffleI(LSimdGeneralShuffleI* lir) override { MOZ_CRASH("NYI"); }
+    void visitSimdGeneralShuffleF(LSimdGeneralShuffleF* lir) override { MOZ_CRASH("NYI"); }
+    void visitSimdSwizzleI(LSimdSwizzleI* lir) override { MOZ_CRASH("NYI"); }
+    void visitSimdSwizzleF(LSimdSwizzleF* lir) override { MOZ_CRASH("NYI"); }
+    void visitSimdBinaryCompIx4(LSimdBinaryCompIx4* lir) override { MOZ_CRASH("NYI"); }
+    void visitSimdBinaryCompFx4(LSimdBinaryCompFx4* lir) override { MOZ_CRASH("NYI"); }
+    void visitSimdBinaryArithIx4(LSimdBinaryArithIx4* lir) override { MOZ_CRASH("NYI"); }
+    void visitSimdBinaryArithFx4(LSimdBinaryArithFx4* lir) override { MOZ_CRASH("NYI"); }
+    void visitSimdBinaryBitwise(LSimdBinaryBitwise* lir) override { MOZ_CRASH("NYI"); }
 };
 
 typedef CodeGeneratorARM CodeGeneratorSpecific;

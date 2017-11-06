@@ -625,7 +625,7 @@ namespace sigslot {
 			}
 		}
 
-		void slot_disconnect(has_slots_interface* pslot)
+		void slot_disconnect(has_slots_interface* pslot) override
 		{
 			lock_block<mt_policy> lock(this);
 			typename connections_list::iterator it = m_connected_slots.begin();
@@ -1249,7 +1249,7 @@ namespace sigslot {
 			}
 		}
 
-		void slot_duplicate(const has_slots_interface* oldtarget, has_slots_interface* newtarget)
+		void slot_duplicate(const has_slots_interface* oldtarget, has_slots_interface* newtarget) override
 		{
 			lock_block<mt_policy> lock(this);
 			typename connections_list::iterator it = m_connected_slots.begin();
@@ -1334,7 +1334,7 @@ namespace sigslot {
 			}
 		}
 
-		void slot_disconnect(has_slots_interface* pslot)
+		void slot_disconnect(has_slots_interface* pslot) override
 		{
 			lock_block<mt_policy> lock(this);
 			typename connections_list::iterator it = m_connected_slots.begin();
@@ -1389,7 +1389,7 @@ namespace sigslot {
 			}
 		}
 
-		void slot_duplicate(const has_slots_interface* oldtarget, has_slots_interface* newtarget)
+		void slot_duplicate(const has_slots_interface* oldtarget, has_slots_interface* newtarget) override
 		{
 			lock_block<mt_policy> lock(this);
 			typename connections_list::iterator it = m_connected_slots.begin();
@@ -1474,7 +1474,7 @@ namespace sigslot {
 			}
 		}
 
-		void slot_disconnect(has_slots_interface* pslot)
+		void slot_disconnect(has_slots_interface* pslot) override
 		{
 			lock_block<mt_policy> lock(this);
 			typename connections_list::iterator it = m_connected_slots.begin();
@@ -1529,7 +1529,7 @@ namespace sigslot {
 			}
 		}
 
-		void slot_duplicate(const has_slots_interface* oldtarget, has_slots_interface* newtarget)
+		void slot_duplicate(const has_slots_interface* oldtarget, has_slots_interface* newtarget) override
 		{
 			lock_block<mt_policy> lock(this);
 			typename connections_list::iterator it = m_connected_slots.begin();
@@ -1614,7 +1614,7 @@ namespace sigslot {
 			}
 		}
 
-		void slot_disconnect(has_slots_interface* pslot)
+		void slot_disconnect(has_slots_interface* pslot) override
 		{
 			lock_block<mt_policy> lock(this);
 			typename connections_list::iterator it = m_connected_slots.begin();
@@ -1670,7 +1670,7 @@ namespace sigslot {
 			}
 		}
 
-		void slot_duplicate(const has_slots_interface* oldtarget, has_slots_interface* newtarget)
+		void slot_duplicate(const has_slots_interface* oldtarget, has_slots_interface* newtarget) override
 		{
 			lock_block<mt_policy> lock(this);
 			typename connections_list::iterator it = m_connected_slots.begin();
@@ -1755,7 +1755,7 @@ namespace sigslot {
 			}
 		}
 
-		void slot_disconnect(has_slots_interface* pslot)
+		void slot_disconnect(has_slots_interface* pslot) override
 		{
 			lock_block<mt_policy> lock(this);
 			typename connections_list::iterator it = m_connected_slots.begin();

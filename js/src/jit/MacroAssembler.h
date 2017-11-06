@@ -321,7 +321,6 @@ class MacroAssembler : public MacroAssemblerSpecific
             ptr_(ptr)
         { }
 
-        // If porting bug 1428535 don't add override
         void emit(MacroAssembler& masm);
     };
 

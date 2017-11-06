@@ -3598,7 +3598,7 @@ class BaseCompiler final : public BaseCompilerInterface
             off(off)
         {}
 
-        virtual void generate(MacroAssembler* masm) {
+        virtual void generate(MacroAssembler* masm) override {
             bool isFloat = src.tag == AnyReg::F32;
             FloatRegister fsrc = isFloat ? static_cast<FloatRegister>(src.f32())
                                          : static_cast<FloatRegister>(src.f64());
@@ -3670,7 +3670,7 @@ class BaseCompiler final : public BaseCompilerInterface
             off(off)
         {}
 
-        virtual void generate(MacroAssembler* masm) {
+        virtual void generate(MacroAssembler* masm) override {
 #if defined(JS_CODEGEN_X86) || defined(JS_CODEGEN_X64)
             if (src.tag == AnyReg::F32)
                 masm->outOfLineWasmTruncateFloat32ToInt64(src.f32(), isUnsigned, off, rejoin());
