@@ -110,7 +110,7 @@ public:
              ? mNextContinuation
              : nullptr;
   }
-  void SetNextInFlow(nsIFrame* aNextInFlow) final
+  void SetNextInFlow(nsIFrame* aNextInFlow) final override
   {
     NS_ASSERTION(!aNextInFlow || Type() == aNextInFlow->Type(),
                  "setting a next in flow with incorrect type!");
@@ -131,15 +131,15 @@ public:
       aNextInFlow->AddStateBits(NS_FRAME_IS_FLUID_CONTINUATION);
     }
   }
-  nsTextFrame* LastInFlow() const final;
-  nsTextFrame* LastContinuation() const final;
+  nsTextFrame* LastInFlow() const final override;
+  nsTextFrame* LastContinuation() const final override;
 
-  nsSplittableType GetSplittableType() const final
+  nsSplittableType GetSplittableType() const final override
   {
     return NS_FRAME_SPLITTABLE;
   }
 
-  bool IsFrameOfType(uint32_t aFlags) const final
+  bool IsFrameOfType(uint32_t aFlags) const final override
   {
     // Set the frame state bit for text frames to mark them as replaced.
     // XXX kipp: temporary
@@ -237,7 +237,7 @@ public:
 
   bool IsEmpty() override;
   bool IsSelfEmpty() override { return IsEmpty(); }
-  nscoord GetLogicalBaseline(mozilla::WritingMode aWritingMode) const final;
+  nscoord GetLogicalBaseline(mozilla::WritingMode aWritingMode) const final override;
 
   bool HasSignificantTerminalNewline() const override;
 
