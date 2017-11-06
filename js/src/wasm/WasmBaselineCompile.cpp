@@ -2176,7 +2176,7 @@ class BaseCompiler final : public BaseCompilerInterface
     //    register on demand to free up one we need, thus avoiding the
     //    sync.  That type of fix would go into needI32().
 
-    void sync() final {
+    void sync() final override {
         size_t start = 0;
         size_t lim = stk_.length();
 
