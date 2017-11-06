@@ -1,0 +1,26 @@
+--- urlbarBindings.xml
++++ urlbarBindings.xml
+@@ -1809,21 +1809,23 @@ file, You can obtain one at http://mozil
+            results to the input field. -->
+       <property name="margins"
+                 onget="return this._margins;">
+         <setter>
+           <![CDATA[
+           this._margins = val;
+ 
+           if (val) {
++            /* eslint-disable no-multi-spaces */
+             let paddingInCSS =
+                 3   // .autocomplete-richlistbox padding-left/right
+               + 6   // .ac-site-icon margin-inline-start
+               + 16  // .ac-site-icon width
+               + 6;  // .ac-site-icon margin-inline-end
++            /* eslint-enable no-multi-spaces */
+             let actualVal = Math.round(val.start) - paddingInCSS;
+             let actualValEnd = Math.round(val.end);
+             this.style.setProperty("--item-padding-start", actualVal + "px");
+             this.style.setProperty("--item-padding-end", actualValEnd + "px");
+           } else {
+             this.style.removeProperty("--item-padding-start");
+             this.style.removeProperty("--item-padding-end");
+           }
