@@ -1015,7 +1015,7 @@ class StopRequestEvent : public NeckoTargetChannelEvent<HttpChannelChild>
   , mTiming(timing)
   , mResponseTrailers(aResponseTrailers) {}
 
-  void Run() { mChild->OnStopRequest(mChannelStatus, mTiming, mResponseTrailers); }
+  void Run() override { mChild->OnStopRequest(mChannelStatus, mTiming, mResponseTrailers); }
 
  private:
   nsresult mChannelStatus;
