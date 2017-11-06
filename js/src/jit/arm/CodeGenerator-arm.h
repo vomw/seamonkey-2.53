@@ -107,89 +107,89 @@ class CodeGeneratorARM : public CodeGeneratorShared
 
   public:
     // Instruction visitors.
-    virtual void visitMinMaxD(LMinMaxD* ins);
-    virtual void visitMinMaxF(LMinMaxF* ins);
-    virtual void visitAbsD(LAbsD* ins);
-    virtual void visitAbsF(LAbsF* ins);
-    virtual void visitSqrtD(LSqrtD* ins);
-    virtual void visitSqrtF(LSqrtF* ins);
-    virtual void visitAddI(LAddI* ins);
-    virtual void visitSubI(LSubI* ins);
-    virtual void visitBitNotI(LBitNotI* ins);
-    virtual void visitBitOpI(LBitOpI* ins);
+    virtual void visitMinMaxD(LMinMaxD* ins) override;
+    virtual void visitMinMaxF(LMinMaxF* ins) override;
+    virtual void visitAbsD(LAbsD* ins) override;
+    virtual void visitAbsF(LAbsF* ins) override;
+    virtual void visitSqrtD(LSqrtD* ins) override;
+    virtual void visitSqrtF(LSqrtF* ins) override;
+    virtual void visitAddI(LAddI* ins) override;
+    virtual void visitSubI(LSubI* ins) override;
+    virtual void visitBitNotI(LBitNotI* ins) override;
+    virtual void visitBitOpI(LBitOpI* ins) override;
 
-    virtual void visitMulI(LMulI* ins);
+    virtual void visitMulI(LMulI* ins) override;
 
-    virtual void visitDivI(LDivI* ins);
-    virtual void visitSoftDivI(LSoftDivI* ins);
-    virtual void visitDivPowTwoI(LDivPowTwoI* ins);
-    virtual void visitModI(LModI* ins);
-    virtual void visitSoftModI(LSoftModI* ins);
-    virtual void visitModPowTwoI(LModPowTwoI* ins);
-    virtual void visitModMaskI(LModMaskI* ins);
-    virtual void visitPowHalfD(LPowHalfD* ins);
-    virtual void visitShiftI(LShiftI* ins);
-    virtual void visitShiftI64(LShiftI64* ins);
-    virtual void visitUrshD(LUrshD* ins);
+    virtual void visitDivI(LDivI* ins) override;
+    virtual void visitSoftDivI(LSoftDivI* ins) override;
+    virtual void visitDivPowTwoI(LDivPowTwoI* ins) override;
+    virtual void visitModI(LModI* ins) override;
+    virtual void visitSoftModI(LSoftModI* ins) override;
+    virtual void visitModPowTwoI(LModPowTwoI* ins) override;
+    virtual void visitModMaskI(LModMaskI* ins) override;
+    virtual void visitPowHalfD(LPowHalfD* ins) override;
+    virtual void visitShiftI(LShiftI* ins) override;
+    virtual void visitShiftI64(LShiftI64* ins) override;
+    virtual void visitUrshD(LUrshD* ins) override;
 
-    virtual void visitClzI(LClzI* ins);
-    virtual void visitCtzI(LCtzI* ins);
-    virtual void visitPopcntI(LPopcntI* ins);
+    virtual void visitClzI(LClzI* ins) override;
+    virtual void visitCtzI(LCtzI* ins) override;
+    virtual void visitPopcntI(LPopcntI* ins) override;
 
-    virtual void visitTestIAndBranch(LTestIAndBranch* test);
-    virtual void visitCompare(LCompare* comp);
-    virtual void visitCompareAndBranch(LCompareAndBranch* comp);
-    virtual void visitTestDAndBranch(LTestDAndBranch* test);
-    virtual void visitTestFAndBranch(LTestFAndBranch* test);
-    virtual void visitCompareD(LCompareD* comp);
-    virtual void visitCompareF(LCompareF* comp);
-    virtual void visitCompareDAndBranch(LCompareDAndBranch* comp);
-    virtual void visitCompareFAndBranch(LCompareFAndBranch* comp);
-    virtual void visitCompareB(LCompareB* lir);
-    virtual void visitCompareBAndBranch(LCompareBAndBranch* lir);
-    virtual void visitCompareBitwise(LCompareBitwise* lir);
-    virtual void visitCompareBitwiseAndBranch(LCompareBitwiseAndBranch* lir);
-    virtual void visitBitAndAndBranch(LBitAndAndBranch* baab);
-    virtual void visitWasmUint32ToDouble(LWasmUint32ToDouble* lir);
-    virtual void visitWasmUint32ToFloat32(LWasmUint32ToFloat32* lir);
-    virtual void visitNotI(LNotI* ins);
-    virtual void visitNotD(LNotD* ins);
-    virtual void visitNotF(LNotF* ins);
+    virtual void visitTestIAndBranch(LTestIAndBranch* test) override;
+    virtual void visitCompare(LCompare* comp) override;
+    virtual void visitCompareAndBranch(LCompareAndBranch* comp) override;
+    virtual void visitTestDAndBranch(LTestDAndBranch* test) override;
+    virtual void visitTestFAndBranch(LTestFAndBranch* test) override;
+    virtual void visitCompareD(LCompareD* comp) override;
+    virtual void visitCompareF(LCompareF* comp) override;
+    virtual void visitCompareDAndBranch(LCompareDAndBranch* comp) override;
+    virtual void visitCompareFAndBranch(LCompareFAndBranch* comp) override;
+    virtual void visitCompareB(LCompareB* lir) override;
+    virtual void visitCompareBAndBranch(LCompareBAndBranch* lir) override;
+    virtual void visitCompareBitwise(LCompareBitwise* lir) override;
+    virtual void visitCompareBitwiseAndBranch(LCompareBitwiseAndBranch* lir) override;
+    virtual void visitBitAndAndBranch(LBitAndAndBranch* baab) override;
+    virtual void visitWasmUint32ToDouble(LWasmUint32ToDouble* lir) override;
+    virtual void visitWasmUint32ToFloat32(LWasmUint32ToFloat32* lir) override;
+    virtual void visitNotI(LNotI* ins) override;
+    virtual void visitNotD(LNotD* ins) override;
+    virtual void visitNotF(LNotF* ins) override;
 
-    virtual void visitMathD(LMathD* math);
-    virtual void visitMathF(LMathF* math);
-    virtual void visitFloor(LFloor* lir);
-    virtual void visitFloorF(LFloorF* lir);
-    virtual void visitCeil(LCeil* lir);
-    virtual void visitCeilF(LCeilF* lir);
-    virtual void visitRound(LRound* lir);
-    virtual void visitRoundF(LRoundF* lir);
-    virtual void visitTruncateDToInt32(LTruncateDToInt32* ins);
-    virtual void visitTruncateFToInt32(LTruncateFToInt32* ins);
+    virtual void visitMathD(LMathD* math) override;
+    virtual void visitMathF(LMathF* math) override;
+    virtual void visitFloor(LFloor* lir) override;
+    virtual void visitFloorF(LFloorF* lir) override;
+    virtual void visitCeil(LCeil* lir) override;
+    virtual void visitCeilF(LCeilF* lir) override;
+    virtual void visitRound(LRound* lir) override;
+    virtual void visitRoundF(LRoundF* lir) override;
+    virtual void visitTruncateDToInt32(LTruncateDToInt32* ins) override;
+    virtual void visitTruncateFToInt32(LTruncateFToInt32* ins) override;
 
-    virtual void visitWrapInt64ToInt32(LWrapInt64ToInt32* lir);
-    virtual void visitExtendInt32ToInt64(LExtendInt32ToInt64* lir);
-    virtual void visitSignExtendInt64(LSignExtendInt64* ins);
-    virtual void visitAddI64(LAddI64* lir);
-    virtual void visitSubI64(LSubI64* lir);
-    virtual void visitMulI64(LMulI64* lir);
-    virtual void visitDivOrModI64(LDivOrModI64* lir);
-    virtual void visitUDivOrModI64(LUDivOrModI64* lir);
-    virtual void visitCompareI64(LCompareI64* lir);
-    virtual void visitCompareI64AndBranch(LCompareI64AndBranch* lir);
-    virtual void visitBitOpI64(LBitOpI64* lir);
-    virtual void visitRotateI64(LRotateI64* lir);
-    virtual void visitWasmStackArgI64(LWasmStackArgI64* lir);
-    virtual void visitWasmSelectI64(LWasmSelectI64* lir);
-    virtual void visitWasmReinterpretFromI64(LWasmReinterpretFromI64* lir);
-    virtual void visitWasmReinterpretToI64(LWasmReinterpretToI64* lir);
-    virtual void visitPopcntI64(LPopcntI64* ins);
-    virtual void visitClzI64(LClzI64* ins);
-    virtual void visitCtzI64(LCtzI64* ins);
-    virtual void visitNotI64(LNotI64* ins);
-    virtual void visitWasmTruncateToInt64(LWasmTruncateToInt64* ins);
-    virtual void visitInt64ToFloatingPointCall(LInt64ToFloatingPointCall* lir);
-    virtual void visitTestI64AndBranch(LTestI64AndBranch* lir);
+    virtual void visitWrapInt64ToInt32(LWrapInt64ToInt32* lir) override;
+    virtual void visitExtendInt32ToInt64(LExtendInt32ToInt64* lir) override;
+    virtual void visitSignExtendInt64(LSignExtendInt64* ins) override;
+    virtual void visitAddI64(LAddI64* lir) override;
+    virtual void visitSubI64(LSubI64* lir) override;
+    virtual void visitMulI64(LMulI64* lir) override;
+    virtual void visitDivOrModI64(LDivOrModI64* lir) override;
+    virtual void visitUDivOrModI64(LUDivOrModI64* lir) override;
+    virtual void visitCompareI64(LCompareI64* lir) override;
+    virtual void visitCompareI64AndBranch(LCompareI64AndBranch* lir) override;
+    virtual void visitBitOpI64(LBitOpI64* lir) override;
+    virtual void visitRotateI64(LRotateI64* lir) override;
+    virtual void visitWasmStackArgI64(LWasmStackArgI64* lir) override;
+    virtual void visitWasmSelectI64(LWasmSelectI64* lir) override;
+    virtual void visitWasmReinterpretFromI64(LWasmReinterpretFromI64* lir) override;
+    virtual void visitWasmReinterpretToI64(LWasmReinterpretToI64* lir) override;
+    virtual void visitPopcntI64(LPopcntI64* ins) override;
+    virtual void visitClzI64(LClzI64* ins) override;
+    virtual void visitCtzI64(LCtzI64* ins) override;
+    virtual void visitNotI64(LNotI64* ins) override;
+    virtual void visitWasmTruncateToInt64(LWasmTruncateToInt64* ins) override;
+    virtual void visitInt64ToFloatingPointCall(LInt64ToFloatingPointCall* lir) override;
+    virtual void visitTestI64AndBranch(LTestI64AndBranch* lir) override;
 
     // Out of line visitors.
     void visitOutOfLineBailout(OutOfLineBailout* ool);
@@ -318,7 +318,7 @@ class OutOfLineBailout : public OutOfLineCodeBase<CodeGeneratorARM>
         frameSize_(frameSize)
     { }
 
-    void accept(CodeGeneratorARM* codegen);
+    void accept(CodeGeneratorARM* codegen) override;
 
     LSnapshot* snapshot() const {
         return snapshot_;
