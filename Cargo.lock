@@ -55,47 +55,56 @@ dependencies = [
 
 [[package]]
 name = "audioipc"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bincode 0.8.0",
  "bytes",
  "cubeb-core",
  "error-chain",
+ "futures",
+ "iovec",
  "libc",
  "log 0.3.9",
  "memmap",
- "mio",
- "mio-uds",
+ "scoped-tls",
  "serde",
  "serde_derive",
+ "tokio-core",
+ "tokio-io",
+ "tokio-uds",
 ]
 
 [[package]]
 name = "audioipc-client"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "audioipc",
  "cubeb-backend",
  "cubeb-core",
+ "futures",
+ "futures-cpupool",
  "libc",
  "log 0.3.9",
+ "tokio-core",
+ "tokio-uds",
 ]
 
 [[package]]
 name = "audioipc-server"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "audioipc",
  "bytes",
  "cubeb",
  "cubeb-core",
  "error-chain",
+ "futures",
  "lazycell",
  "libc",
  "log 0.3.9",
- "mio",
- "mio-uds",
  "slab",
+ "tokio-core",
+ "tokio-uds",
 ]
 
 [[package]]
@@ -360,7 +369,7 @@ dependencies = [
 
 [[package]]
 name = "cubeb"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "cubeb-core",
  "libcubeb-sys",
@@ -584,6 +593,16 @@ name = "futures"
 version = "0.1.13"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "55f0008e13fc853f79ea8fc86e931486860d4c4c156cdffb59fa5f7fa833660a"
+
+[[package]]
+name = "futures-cpupool"
+version = "0.1.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a283c84501e92cade5ea673a2a7ca44f71f209ccdd302a3e0896f50083d2c5ff"
+dependencies = [
+ "futures",
+ "num_cpus",
+]
 
 [[package]]
 name = "fxhash"
@@ -1351,6 +1370,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "scoped-tls"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "332ffa32bf586782a3efaeb58f127980944bbc8c4d6913a86107ac2a5ab24b28"
+
+[[package]]
 name = "scopeguard"
 version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1603,6 +1628,50 @@ dependencies = [
  "libc",
  "redox_syscall",
  "winapi",
+]
+
+[[package]]
+name = "tokio-core"
+version = "0.1.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "febd81b3e2ef615c6c8077347b33f3f3deec3d708ecd08194c9707b7a1eccfc9"
+dependencies = [
+ "bytes",
+ "futures",
+ "iovec",
+ "log 0.3.9",
+ "mio",
+ "scoped-tls",
+ "slab",
+ "tokio-io",
+]
+
+[[package]]
+name = "tokio-io"
+version = "0.1.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b9532748772222bf70297ec0e2ad0f17213b4a7dd0e6afb68e0a0768f69f4e4f"
+dependencies = [
+ "bytes",
+ "futures",
+ "log 0.4.1",
+]
+
+[[package]]
+name = "tokio-uds"
+version = "0.1.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "65ae5d255ce739e8537221ed2942e0445f4b3b813daebac1c0050ddaaa3587f9"
+dependencies = [
+ "bytes",
+ "futures",
+ "iovec",
+ "libc",
+ "log 0.3.9",
+ "mio",
+ "mio-uds",
+ "tokio-core",
+ "tokio-io",
 ]
 
 [[package]]
