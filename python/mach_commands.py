@@ -96,6 +96,8 @@ class MachCommands(MachCommandBase):
 
         if test_objects is None:
             from moztest.resolve import TestResolver
+            # Fix patch for bug 1451501
+            # + from moztest.resolve import TestResolver
             resolver = self._spawn(TestResolver)
             # If we were given test paths, try to find tests matching them.
             test_objects = resolver.resolve_tests(paths=tests, flavor='python')
