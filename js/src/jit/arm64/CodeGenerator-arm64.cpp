@@ -264,7 +264,7 @@ class js::jit::OutOfLineTableSwitch : public OutOfLineCodeBase<CodeGeneratorARM6
     MTableSwitch* mir_;
     Vector<CodeLabel, 8, JitAllocPolicy> codeLabels_;
 
-    void accept(CodeGeneratorARM64* codegen) {
+    void accept(CodeGeneratorARM64* codegen) override {
         codegen->visitOutOfLineTableSwitch(this);
     }
 
