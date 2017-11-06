@@ -2019,7 +2019,7 @@ public:
   {
   }
 
-  NS_IMETHOD Run() final
+  NS_IMETHOD Run() final override
   {
     MOZ_ASSERT(!mRequestProxy || NS_IsMainThread(),
                "If mRequestProxy is non-null, we need to run on main thread!");
@@ -2202,7 +2202,7 @@ CachedBorderImageData::GetCachedSVGViewportSize()
 struct PurgeCachedImagesTask : mozilla::Runnable
 {
   PurgeCachedImagesTask() : mozilla::Runnable("PurgeCachedImagesTask") {}
-  NS_IMETHOD Run() final
+  NS_IMETHOD Run() final override
   {
     mSubImages.Clear();
     return NS_OK;
