@@ -534,7 +534,7 @@ nsStyleLinkElement::DoUpdateStyleSheet(nsIDocument* aOldDocument,
 
     // Parse the style sheet.
     return doc->CSSLoader()->
-      LoadInlineStyle(thisContent, text, mLineNumber,
+      LoadInlineStyle(thisContent, text, triggeringPrincipal, mLineNumber,
                       title, media, referrerPolicy, scopeElement,
                       aObserver);
   }
