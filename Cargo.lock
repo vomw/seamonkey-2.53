@@ -1842,6 +1842,8 @@ name = "webrender_bindings"
 version = "0.1.0"
 dependencies = [
  "app_units",
+ "core-foundation",
+ "core-graphics",
  "dwrote",
  "euclid",
  "gleam",
