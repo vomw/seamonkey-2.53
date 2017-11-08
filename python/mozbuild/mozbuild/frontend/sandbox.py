@@ -110,6 +110,7 @@ class Sandbox(dict):
         'True': True,
         'sorted': alphabetical_sorted,
         'int': int,
+        'tuple': tuple,
     })
 
     def __init__(self, context, finder=default_finder):
