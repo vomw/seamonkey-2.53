@@ -45,11 +45,9 @@ var ForgetAboutSite = {
     let promises = [];
     // Cache
     promises.push((async function() {
-      let cs = Cc["@mozilla.org/netwerk/cache-storage-service;1"].
-               getService(Ci.nsICacheStorageService);
       // NOTE: there is no way to clear just that domain, so we clear out
       //       everything)
-      cs.clear();
+      Services.cache2.clear();
     })().catch(ex => {
       throw new Error("Exception thrown while clearing the cache: " + ex);
     }));
@@ -66,12 +64,10 @@ var ForgetAboutSite = {
     // Cookies
     // Need to maximize the number of cookies cleaned here
     promises.push((async function() {
-      let cm = Cc["@mozilla.org/cookiemanager;1"].
-               getService(Ci.nsICookieManager2);
-      let enumerator = cm.getCookiesWithOriginAttributes(JSON.stringify({}), aDomain);
+      let enumerator = Services.cookies.getCookiesWithOriginAttributes(JSON.stringify({}), aDomain);
       while (enumerator.hasMoreElements()) {
         let cookie = enumerator.getNext().QueryInterface(Ci.nsICookie);
-        cm.remove(cookie.host, cookie.name, cookie.path, false, cookie.originAttributes);
+        Services.cookies.remove(cookie.host, cookie.name, cookie.path, false, cookie.originAttributes);
       }
     })().catch(ex => {
       throw new Error("Exception thrown while clearning cookies: " + ex);
@@ -98,13 +94,11 @@ var ForgetAboutSite = {
 
     // Passwords
     promises.push((async function() {
-      let lm = Cc["@mozilla.org/login-manager;1"].
-               getService(Ci.nsILoginManager);
       // Clear all passwords for domain
-      let logins = lm.getAllLogins();
+      let logins = Services.logins.getAllLogins();
       for (let i = 0; i < logins.length; i++)
         if (hasRootDomain(logins[i].hostname, aDomain))
-          lm.removeLogin(logins[i]);
+          Services.logins.removeLogin(logins[i]);
     })().catch(ex => {
       // XXXehsan: is there a better way to do this rather than this
       // hacky comparison?
@@ -114,16 +108,14 @@ var ForgetAboutSite = {
     }));
 
     // Permissions
-    let pm = Cc["@mozilla.org/permissionmanager;1"].
-             getService(Ci.nsIPermissionManager);
     // Enumerate all of the permissions, and if one matches, remove it
-    let enumerator = pm.enumerator;
+    let enumerator = Services.perms.enumerator;
     while (enumerator.hasMoreElements()) {
       let perm = enumerator.getNext().QueryInterface(Ci.nsIPermission);
       promises.push(new Promise((resolve, reject) => {
         try {
           if (hasRootDomain(perm.principal.URI.host, aDomain)) {
-            pm.removePermission(perm);
+            Services.perms.removePermission(perm);
           }
         } catch (ex) {
           // Ignore entry
@@ -135,8 +127,6 @@ var ForgetAboutSite = {
 
     // Offline Storages
     promises.push((async function() {
-      let qms = Cc["@mozilla.org/dom/quota-manager-service;1"].
-                getService(Ci.nsIQuotaManagerService);
       // delete data from both HTTP and HTTPS sites
       let httpURI = NetUtil.newURI("http://" + aDomain);
       let httpsURI = NetUtil.newURI("https://" + aDomain);
@@ -147,8 +137,8 @@ var ForgetAboutSite = {
                                    .createCodebasePrincipal(httpURI, {});
       let httpsPrincipal = Services.scriptSecurityManager
                                    .createCodebasePrincipal(httpsURI, {});
-      qms.clearStoragesForPrincipal(httpPrincipal, null, true);
-      qms.clearStoragesForPrincipal(httpsPrincipal, null, true);
+      Services.qms.clearStoragesForPrincipal(httpPrincipal, null, true);
+      Services.qms.clearStoragesForPrincipal(httpsPrincipal, null, true);
     })().catch(ex => {
       throw new Error("Exception occured while clearing offline storages: " + ex);
     }));

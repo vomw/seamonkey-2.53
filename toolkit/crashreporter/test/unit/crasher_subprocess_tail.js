@@ -3,12 +3,10 @@
 // Let the event loop process a bit before crashing.
 if (shouldDelay) {
   let shouldCrashNow = false;
-  let tm = Cc["@mozilla.org/thread-manager;1"]
-             .getService(Ci.nsIThreadManager);
+ 
+  Services.tm.dispatchToMainThread({ run: () => { shouldCrashNow = true; } });
 
-  tm.dispatchToMainThread({ run: () => { shouldCrashNow = true; } })
-
-  tm.spinEventLoopUntil(() => shouldCrashNow);
+  Services.tm.spinEventLoopUntil(() => shouldCrashNow);
 }
 
 // now actually crash

@@ -1,7 +1,7 @@
+ChromeUtils.import("resource://gre/modules/Services.jsm");
+
 // enable crash reporting first
-var cwd = Cc["@mozilla.org/file/directory_service;1"]
-      .getService(Ci.nsIProperties)
-      .get("CurWorkD", Ci.nsIFile);
+var cwd = Services.dirsvc.get("CurWorkD", Ci.nsIFile);
 
 // get the temp dir
 var env = Cc["@mozilla.org/process/environment;1"].getService(Ci.nsIEnvironment);
@@ -16,17 +16,14 @@ var crashReporter =
 crashReporter.UpdateCrashEventsDir();
 
 // Setting the minidump path is not allowed in content processes
-var processType = Cc["@mozilla.org/xre/runtime;1"].
-      getService(Ci.nsIXULRuntime).processType;
+var processType = Services.appinfo.processType;
 if (processType == Ci.nsIXULRuntime.PROCESS_TYPE_DEFAULT) {
   crashReporter.minidumpPath = _tmpd;
 }
 
-var ios = Cc["@mozilla.org/network/io-service;1"]
-            .getService(Ci.nsIIOService);
-var protocolHandler = ios.getProtocolHandler("resource")
-                        .QueryInterface(Ci.nsIResProtocolHandler);
-var curDirURI = ios.newFileURI(cwd);
+var protocolHandler = Services.io.getProtocolHandler("resource")
+                              .QueryInterface(Ci.nsIResProtocolHandler);
+var curDirURI = Services.io.newFileURI(cwd);
 protocolHandler.setSubstitution("test", curDirURI);
 ChromeUtils.import("resource://test/CrashTestUtils.jsm");
 var crashType = CrashTestUtils.CRASH_INVALID_POINTER_DEREF;

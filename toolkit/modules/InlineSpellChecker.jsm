@@ -8,6 +8,8 @@ var gLanguageBundle;
 var gRegionBundle;
 const MAX_UNDO_STACK_DEPTH = 1;
 
+ChromeUtils.import("resource://gre/modules/Services.jsm");
+
 function InlineSpellChecker(aEditor) {
   this.init(aEditor);
   this.mAddedWordStack = []; // We init this here to preserve it between init/uninit calls
@@ -254,11 +256,9 @@ InlineSpellChecker.prototype = {
 
     if (!gLanguageBundle) {
       // Create the bundles for language and region names.
-      var bundleService = Cc["@mozilla.org/intl/stringbundle;1"]
-                            .getService(Ci.nsIStringBundleService);
-      gLanguageBundle = bundleService.createBundle(
+      gLanguageBundle = Services.strings.createBundle(
           "chrome://global/locale/languageNames.properties");
-      gRegionBundle = bundleService.createBundle(
+      gRegionBundle = Services.strings.createBundle(
           "chrome://global/locale/regionNames.properties");
     }
 
