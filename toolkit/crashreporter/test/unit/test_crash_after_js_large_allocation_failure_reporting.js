@@ -13,9 +13,7 @@ function run_test() {
         CrashTestUtils.crash(crashType);
       }
 
-      var observerService = Cc["@mozilla.org/observer-service;1"]
-        .getService(Ci.nsIObserverService);
-      observerService.addObserver(crashWhileReporting, "memory-pressure");
+      Services.obs.addObserver(crashWhileReporting, "memory-pressure");
       Cu.getJSTestingFunctions().reportLargeAllocationFailure();
     },
     function(mdump, extra) {

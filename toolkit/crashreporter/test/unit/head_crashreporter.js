@@ -37,15 +37,13 @@ function getEventDir() {
  */
 function do_crash(setup, callback, canReturnZero) {
   // get current process filename (xpcshell)
-  let ds = Cc["@mozilla.org/file/directory_service;1"]
-    .getService(Ci.nsIProperties);
-  let bin = ds.get("XREExeF", Ci.nsIFile);
+  let bin = Services.dirsvc.get("XREExeF", Ci.nsIFile);
   if (!bin.exists()) {
     // weird, can't find xpcshell binary?
     do_throw("Can't find xpcshell binary!");
   }
   // get Gre dir (GreD)
-  let greD = ds.get("GreD", Ci.nsIFile);
+  let greD = Services.dirsvc.get("GreD", Ci.nsIFile);
   let headfile = do_get_file("crasher_subprocess_head.js");
   let tailfile = do_get_file("crasher_subprocess_tail.js");
   // run xpcshell -g GreD -f head -e "some setup code" -f tail
@@ -107,9 +105,7 @@ function runMinidumpAnalyzer(dumpFile, additionalArgs) {
   }
 
   // find minidump-analyzer executable.
-  let ds = Cc["@mozilla.org/file/directory_service;1"]
-             .getService(Ci.nsIProperties);
-  let bin = ds.get("XREExeF", Ci.nsIFile);
+  let bin = Services.dirsvc.get("XREExeF", Ci.nsIFile);
   ok(bin && bin.exists());
   bin = bin.parent;
   ok(bin && bin.exists());

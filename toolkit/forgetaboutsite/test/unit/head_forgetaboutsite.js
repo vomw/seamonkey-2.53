@@ -4,7 +4,8 @@
 
 /* import-globals-from ../../../../dom/push/test/xpcshell/head.js */
 
-var dirSvc = Cc["@mozilla.org/file/directory_service;1"].getService(Ci.nsIProperties);
+ChromeUtils.import("resource://gre/modules/Services.jsm");
+
 var profileDir = do_get_profile();
 
 /**
@@ -19,7 +20,7 @@ function cleanUp() {
   ];
 
   for (let i = 0; i < files.length; i++) {
-    let file = dirSvc.get("ProfD", Ci.nsIFile);
+    let file = Services.dirsvc.get("ProfD", Ci.nsIFile);
     file.append(files[i]);
     if (file.exists())
       file.remove(false);
