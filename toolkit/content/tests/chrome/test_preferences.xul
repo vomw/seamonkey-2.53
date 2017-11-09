@@ -152,8 +152,6 @@
         file_data:    GetXULElement(aPrefWindow, "tests.static_preference_file"   ).value,
         wstring: Cc["@mozilla.org/pref-localizedstring;1"]
                    .createInstance(Ci.nsIPrefLocalizedString),
-        unichar: Cc["@mozilla.org/supports-string;1"]
-                   .createInstance(Ci.nsISupportsString),
         file:    Cc["@mozilla.org/file/local;1"]
                    .createInstance(Ci.nsIFile)
       }
