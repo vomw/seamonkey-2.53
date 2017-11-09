@@ -11,6 +11,9 @@
 
   ChromeUtils.import("resource://gre/modules/Services.jsm");
 
+  // XXX Bug 1418959 - For some reason, using Services.strings here causes
+  // about:plugins to leak when running browser_aboutURLs.js.
+  // eslint-disable-next-line mozilla/use-services
   var strBundleService = Cc["@mozilla.org/intl/stringbundle;1"].getService(Ci.nsIStringBundleService);
   var pluginsbundle = strBundleService.createBundle("chrome://global/locale/plugins.properties");
 

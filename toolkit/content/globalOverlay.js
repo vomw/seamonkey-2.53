@@ -8,9 +8,7 @@ function closeWindow(aClose, aPromptFunction) {
   // Closing the last window doesn't quit the application on OS X.
   if (AppConstants.platform != "macosx") {
     var windowCount = 0;
-    var wm = Cc["@mozilla.org/appshell/window-mediator;1"]
-               .getService(Ci.nsIWindowMediator);
-    var e = wm.getEnumerator(null);
+    var e = Services.wm.getEnumerator(null);
 
     while (e.hasMoreElements()) {
       var w = e.getNext();
@@ -39,14 +37,10 @@ function closeWindow(aClose, aPromptFunction) {
 }
 
 function canQuitApplication(aData) {
-  var os = Cc["@mozilla.org/observer-service;1"]
-             .getService(Ci.nsIObserverService);
-  if (!os) return true;
-
   try {
     var cancelQuit = Cc["@mozilla.org/supports-PRBool;1"]
-                              .createInstance(Ci.nsISupportsPRBool);
-    os.notifyObservers(cancelQuit, "quit-application-requested", aData || null);
+                       .createInstance(Ci.nsISupportsPRBool);
+    Services.obs.notifyObservers(cancelQuit, "quit-application-requested", aData || null);
 
     // Something aborted the quit process.
     if (cancelQuit.data)
@@ -59,10 +53,7 @@ function goQuitApplication() {
   if (!canQuitApplication())
     return false;
 
-  var appStartup = Cc["@mozilla.org/toolkit/app-startup;1"].
-                     getService(Ci.nsIAppStartup);
-
-  appStartup.quit(Ci.nsIAppStartup.eAttemptQuit);
+  Services.startup.quit(Ci.nsIAppStartup.eAttemptQuit);
   return true;
 }
 
