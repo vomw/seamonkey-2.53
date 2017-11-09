@@ -10,6 +10,10 @@
 
 var EXPORTED_SYMBOLS = ["NS_ASSERT"];
 
+ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
+ChromeUtils.defineModuleGetter(this, "Services",
+                               "resource://gre/modules/Services.jsm");
+
 var gTraceOnAssert = false;
 
 /**
@@ -34,9 +38,7 @@ function NS_ASSERT(condition, message) {
     return;
 
   var releaseBuild = true;
-  var defB = Cc["@mozilla.org/preferences-service;1"]
-               .getService(Ci.nsIPrefService)
-               .getDefaultBranch(null);
+  var defB = Services.prefs.getDefaultBranch(null);
   try {
     switch (defB.getCharPref("app.update.channel")) {
       case "nightly":
