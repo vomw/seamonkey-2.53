@@ -41,9 +41,13 @@ HOST_SOURCES += [
     'VariableUsageHelpers.cpp',
 ]
 
-# if CONFIG['ENABLE_MOZSEARCH_PLUGIN']:
-# -    UNIFIED_SOURCES += [
-# +    HOST_SOURCES += [
+if CONFIG['ENABLE_MOZSEARCH_PLUGIN']:
+    HOST_SOURCES += [
+        'mozsearch-plugin/FileOperations.cpp',
+        'mozsearch-plugin/JSONFormatter.cpp',
+        'mozsearch-plugin/MozsearchIndexer.cpp',
+        'mozsearch-plugin/StringOperations.cpp',
+    ]
 
 GENERATED_FILES += ['ThirdPartyPaths.cpp']
 third_party_paths = GENERATED_FILES['ThirdPartyPaths.cpp']
