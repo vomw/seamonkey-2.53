@@ -48,9 +48,9 @@ function run_test() {
   do_check_throws(function() {
     pb.setCharPref(null, null); },  Cr.NS_ERROR_INVALID_ARG);
   do_check_throws(function() {
-    pb.getComplexValue(null, Ci.nsISupportsString); },  Cr.NS_ERROR_INVALID_ARG);
+    pb.getStringPref(null); },  Cr.NS_ERROR_INVALID_ARG);
   do_check_throws(function() {
-    pb.setComplexValue(null, Ci.nsISupportsString, pb); },  Cr.NS_ERROR_INVALID_ARG);
+    pb.setStringPref(null, null); },  Cr.NS_ERROR_INVALID_ARG);
   do_check_throws(function() {
     pb.clearUserPref(null); },  Cr.NS_ERROR_INVALID_ARG);
   do_check_throws(function() {
