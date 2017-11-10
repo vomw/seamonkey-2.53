@@ -265,7 +265,6 @@ PushNodeChildren(ParseNode* pn, NodeStack* stack)
       case ParseNodeKind::NewTarget:
       case ParseNodeKind::SetThis:
       case ParseNodeKind::For:
-      case ParseNodeKind::ComprehensionFor:
       case ParseNodeKind::With: {
         MOZ_ASSERT(pn->isArity(PN_BINARY));
         stack->push(pn->pn_left);
@@ -450,7 +449,6 @@ PushNodeChildren(ParseNode* pn, NodeStack* stack)
       case ParseNodeKind::New:
       case ParseNodeKind::Call:
       case ParseNodeKind::SuperCall:
-      case ParseNodeKind::GenExp:
       case ParseNodeKind::Array:
       case ParseNodeKind::Object:
       case ParseNodeKind::TemplateStringList:
@@ -465,20 +463,6 @@ PushNodeChildren(ParseNode* pn, NodeStack* stack)
       case ParseNodeKind::ParamsBody:
       case ParseNodeKind::ClassMethodList:
         return PushListNodeChildren(pn, stack);
-
-      // Array comprehension nodes are lists with a single child:
-      // ParseNodeKind::ComprehensionFor for comprehensions, ParseNodeKind::LexicalScope for legacy
-      // comprehensions.  Probably this should be a non-list eventually.
-      case ParseNodeKind::ArrayComp: {
-#ifdef DEBUG
-        MOZ_ASSERT(pn->isKind(ParseNodeKind::ArrayComp));
-        MOZ_ASSERT(pn->isArity(PN_LIST));
-        MOZ_ASSERT(pn->pn_count == 1);
-        MOZ_ASSERT(pn->pn_head->isKind(ParseNodeKind::LexicalScope) ||
-                   pn->pn_head->isKind(ParseNodeKind::ComprehensionFor));
-#endif
-        return PushListNodeChildren(pn, stack);
-      }
 
       case ParseNodeKind::Label:
       case ParseNodeKind::Dot:
