@@ -65,7 +65,6 @@ class ObjectBox;
     F(While) \
     F(DoWhile) \
     F(For) \
-    F(ComprehensionFor) \
     F(Break) \
     F(Continue) \
     F(Var) \
@@ -86,9 +85,6 @@ class ObjectBox;
     F(InitialYield) \
     F(Yield) \
     F(YieldStar) \
-    F(GenExp) \
-    F(ArrayComp) \
-    F(ArrayPush) \
     F(LexicalScope) \
     F(Let) \
     F(Import) \
@@ -236,12 +232,8 @@ IsTypeofKind(ParseNodeKind kind)
  * <Statements>
  * StatementList list   pn_head: list of pn_count statements
  * If       ternary     pn_kid1: cond, pn_kid2: then, pn_kid3: else or null.
- *                            In body of a comprehension or desugared generator
- *                            expression, pn_kid2 is Yield, ArrayPush,
- *                            or (if the push was optimized away) empty
- *                            StatementList.
  * Switch   binary      pn_left: discriminant
- *                          pn_right: list of Case nodes, with at most one
+ *                      pn_right: list of Case nodes, with at most one
  *                            default node, or if there are let bindings
  *                            in the top level of the switch body's cases, a
  *                            LexicalScope node that contains the list of
@@ -256,8 +248,6 @@ IsTypeofKind(ParseNodeKind kind)
  * For      binary      pn_left: either ForIn (for-in statement),
  *                            ForOf (for-of) or ForHead (for(;;))
  *                          pn_right: body
- * ComprehensionFor;     pn_left: either ForIn or ForOf
- *              binary      pn_right: body
  * ForIn    ternary     pn_kid1: declaration or expression to left of 'in'
  *                          pn_kid2: null
  *                          pn_kid3: object expr to right of 'in'
@@ -379,8 +369,6 @@ IsTypeofKind(ParseNodeKind kind)
  * Call     list        pn_head: list of call, arg1, arg2, ... argN
  *                          pn_count: 1 + N (where N is number of args)
  *                          call is a MEMBER expr naming a callable object
- * GenExp   list        Exactly like Call, used for the implicit call
- *                          in the desugaring of a generator-expression.
  * Array    list        pn_head: list of pn_count array element exprs
  *                          [,,] holes are represented by Elision nodes
  *                          pn_xflags: PN_ENDCOMMA if extra comma at end
@@ -423,11 +411,6 @@ IsTypeofKind(ParseNodeKind kind)
  * Yield,       unary   pn_kid: expr or null
  * YieldStar,
  * Await
- * ArrayComp    list    pn_count: 1
- *                          pn_head: list of 1 element, which is block
- *                          enclosing for loop(s) and optionally
- *                          if-guarded ArrayPush
- * ArrayPush    unary   pn_kid: array comprehension expression
  * Nop          nullary
  */
 enum ParseNodeArity
@@ -551,7 +534,7 @@ class ParseNode
             ParseNode*  left;
             ParseNode*  right;
             union {
-                unsigned iflags;        /* JSITER_* flags for ParseNodeKind::{ComprehensionFor,}For node */
+                unsigned iflags;        /* JSITER_* flags for ParseNodeKind::For node */
                 bool isStatic;          /* only for ParseNodeKind::ClassMethod */
                 uint32_t offset;        /* for the emitter's use on ParseNodeKind::Case nodes */
             };
@@ -710,22 +693,6 @@ class ParseNode
         }
 
         return false;
-    }
-
-    ParseNode* generatorExpr() const {
-        MOZ_ASSERT(isKind(ParseNodeKind::GenExp));
-
-        ParseNode* callee = this->pn_head;
-        MOZ_ASSERT(callee->isKind(ParseNodeKind::Function));
-
-        ParseNode* paramsBody = callee->pn_body;
-        MOZ_ASSERT(paramsBody->isKind(ParseNodeKind::ParamsBody));
-
-        ParseNode* body = paramsBody->last();
-        MOZ_ASSERT(body->isKind(ParseNodeKind::StatementList));
-        MOZ_ASSERT(body->last()->isKind(ParseNodeKind::LexicalScope) ||
-                   body->last()->isKind(ParseNodeKind::ComprehensionFor));
-        return body->last();
     }
 
     /*
@@ -944,7 +911,7 @@ struct CodeNode : public ParseNode
         MOZ_ASSERT_IF(kind == ParseNodeKind::Module, op == JSOP_NOP);
         MOZ_ASSERT(op == JSOP_NOP || // statement, module
                    op == JSOP_LAMBDA_ARROW || // arrow function
-                   op == JSOP_LAMBDA); // expression, method, comprehension, accessor, &c.
+                   op == JSOP_LAMBDA); // expression, method, accessor, &c.
         MOZ_ASSERT(!pn_body);
         MOZ_ASSERT(!pn_objbox);
     }
