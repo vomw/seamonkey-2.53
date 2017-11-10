@@ -222,7 +222,6 @@ PushNodeChildren(ParseNode* pn, NodeStack* stack)
       case ParseNodeKind::PreDecrement:
       case ParseNodeKind::PostDecrement:
       case ParseNodeKind::ComputedName:
-      case ParseNodeKind::ArrayPush:
       case ParseNodeKind::Spread:
       case ParseNodeKind::MutateProto:
       case ParseNodeKind::Export:

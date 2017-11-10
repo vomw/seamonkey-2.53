@@ -439,7 +439,6 @@ class NameResolver
           case ParseNodeKind::PreDecrement:
           case ParseNodeKind::PostDecrement:
           case ParseNodeKind::ComputedName:
-          case ParseNodeKind::ArrayPush:
           case ParseNodeKind::Spread:
           case ParseNodeKind::MutateProto:
           case ParseNodeKind::Export:
@@ -477,7 +476,6 @@ class NameResolver
           case ParseNodeKind::While:
           case ParseNodeKind::Switch:
           case ParseNodeKind::For:
-          case ParseNodeKind::ComprehensionFor:
           case ParseNodeKind::ClassMethod:
           case ParseNodeKind::SetThis:
             MOZ_ASSERT(cur->isArity(PN_BINARY));
@@ -703,7 +701,6 @@ class NameResolver
           case ParseNodeKind::New:
           case ParseNodeKind::Call:
           case ParseNodeKind::SuperCall:
-          case ParseNodeKind::GenExp:
           case ParseNodeKind::Array:
           case ParseNodeKind::StatementList:
           case ParseNodeKind::ParamsBody:
@@ -717,19 +714,6 @@ class NameResolver
                 if (!resolve(element, prefix))
                     return false;
             }
-            break;
-
-          // Array comprehension nodes are lists with a single child:
-          // ParseNodeKind::ComprehensionFor for comprehensions, ParseNodeKind::LexicalScope for
-          // legacy comprehensions.  Probably this should be a non-list
-          // eventually.
-          case ParseNodeKind::ArrayComp:
-            MOZ_ASSERT(cur->isArity(PN_LIST));
-            MOZ_ASSERT(cur->pn_count == 1);
-            MOZ_ASSERT(cur->pn_head->isKind(ParseNodeKind::LexicalScope) ||
-                       cur->pn_head->isKind(ParseNodeKind::ComprehensionFor));
-            if (!resolve(cur->pn_head, prefix))
-                return false;
             break;
 
           case ParseNodeKind::Object:
