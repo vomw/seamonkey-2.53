@@ -6,10 +6,9 @@
 /* import-globals-from ../../../toolkit/components/extensions/ext-toolkit.js */
 
 ChromeUtils.import("resource://gre/modules/Services.jsm");
-Cu.importGlobalProperties(["fetch", "TextEncoder", "TextDecoder"]);
+Cu.importGlobalProperties(["TextEncoder", "TextDecoder"]);
 
 ChromeUtils.defineModuleGetter(this, "OS", "resource://gre/modules/osfile.jsm");
-ChromeUtils.defineModuleGetter(this, "ParseSymbols", "resource:///modules/ParseSymbols.jsm");
 ChromeUtils.defineModuleGetter(this, "Subprocess", "resource://gre/modules/Subprocess.jsm");
 
 const PREF_ASYNC_STACK = "javascript.options.asyncstack";

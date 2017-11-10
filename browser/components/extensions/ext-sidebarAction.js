@@ -5,11 +5,6 @@
 // The ext-* files are imported into the same scopes.
 /* import-globals-from ext-browser.js */
 
-ChromeUtils.defineModuleGetter(this, "CustomizableUI",
-                               "resource:///modules/CustomizableUI.jsm");
-ChromeUtils.defineModuleGetter(this, "Services",
-                               "resource://gre/modules/Services.jsm");
-
 ChromeUtils.import("resource://gre/modules/ExtensionParent.jsm");
 
 var {
