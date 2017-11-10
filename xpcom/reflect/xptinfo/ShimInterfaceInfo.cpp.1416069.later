@@ -1,0 +1,66 @@
+--- ShimInterfaceInfo.cpp
++++ ShimInterfaceInfo.cpp
+@@ -40,22 +40,20 @@
+ #include "nsIDOMElement.h"
+ #include "nsIDOMEvent.h"
+ #include "nsIDOMEventTarget.h"
+ #include "nsIDOMFileList.h"
+ #include "nsIDOMFocusEvent.h"
+ #include "nsIDOMFormData.h"
+ #include "nsIDOMGeoPositionError.h"
+ #include "nsIDOMHistory.h"
+-#include "nsIDOMHTMLBaseElement.h"
+ #include "nsIDOMHTMLCollection.h"
+ #include "nsIDOMHTMLDocument.h"
+ #include "nsIDOMHTMLElement.h"
+ #include "nsIDOMHTMLFormElement.h"
+-#include "nsIDOMHTMLHtmlElement.h"
+ #include "nsIDOMHTMLInputElement.h"
+ #include "nsIDOMHTMLMediaElement.h"
+ #include "nsIDOMKeyEvent.h"
+ #include "nsIDOMMediaList.h"
+ #include "nsIDOMMouseEvent.h"
+ #include "nsIDOMMouseScrollEvent.h"
+ #include "nsIDOMMutationEvent.h"
+ #include "nsIDOMMozNamedAttrMap.h"
+@@ -136,17 +134,16 @@
+ #include "mozilla/dom/EventTargetBinding.h"
+ #include "mozilla/dom/FileListBinding.h"
+ #include "mozilla/dom/FocusEventBinding.h"
+ #include "mozilla/dom/FormDataBinding.h"
+ #include "mozilla/dom/FrameLoaderBinding.h"
+ #include "mozilla/dom/HistoryBinding.h"
+ #include "mozilla/dom/HTMLAnchorElementBinding.h"
+ #include "mozilla/dom/HTMLAreaElementBinding.h"
+-#include "mozilla/dom/HTMLBaseElementBinding.h"
+ #include "mozilla/dom/HTMLButtonElementBinding.h"
+ #include "mozilla/dom/HTMLCollectionBinding.h"
+ #include "mozilla/dom/HTMLDocumentBinding.h"
+ #include "mozilla/dom/HTMLElementBinding.h"
+ #include "mozilla/dom/HTMLFormElementBinding.h"
+ #include "mozilla/dom/HTMLFrameSetElementBinding.h"
+ #include "mozilla/dom/HTMLHtmlElementBinding.h"
+ #include "mozilla/dom/HTMLInputElementBinding.h"
+@@ -288,22 +285,20 @@ const ComponentsInterfaceShimEntry kComp
+   DEFINE_SHIM(Event),
+   DEFINE_SHIM(EventTarget),
+   DEFINE_SHIM(FileList),
+   DEFINE_SHIM(FocusEvent),
+   DEFINE_SHIM(FormData),
+   DEFINE_SHIM_WITH_CUSTOM_INTERFACE(nsIFrameLoader, FrameLoader),
+   DEFINE_SHIM_WITH_CUSTOM_INTERFACE(nsIDOMGeoPositionError, PositionError),
+   DEFINE_SHIM(History),
+-  DEFINE_SHIM(HTMLBaseElement),
+   DEFINE_SHIM(HTMLCollection),
+   DEFINE_SHIM(HTMLDocument),
+   DEFINE_SHIM(HTMLElement),
+   DEFINE_SHIM(HTMLFormElement),
+-  DEFINE_SHIM(HTMLHtmlElement),
+   DEFINE_SHIM(HTMLInputElement),
+   DEFINE_SHIM(HTMLMediaElement),
+   DEFINE_SHIM(KeyEvent),
+   DEFINE_SHIM_WITH_CUSTOM_INTERFACE(nsIListBoxObject, ListBoxObject),
+   DEFINE_SHIM(MediaList),
+   DEFINE_SHIM_WITH_CUSTOM_INTERFACE(nsIMenuBoxObject, MenuBoxObject),
+   DEFINE_SHIM(MouseEvent),
+   DEFINE_SHIM(MouseScrollEvent),
