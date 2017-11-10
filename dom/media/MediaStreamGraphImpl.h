@@ -425,6 +425,7 @@ public:
    */
   void SetStreamOrderDirty()
   {
+    MOZ_ASSERT(OnGraphThreadOrNotRunning());
     mStreamOrderDirty = true;
   }
 
