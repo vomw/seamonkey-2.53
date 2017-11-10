@@ -117,7 +117,6 @@ UNIFIED_SOURCES += [
     'nsNSSErrors.cpp',
     'nsNSSIOLayer.cpp',
     'nsNSSModule.cpp',
-    'nsNSSShutDown.cpp',
     'nsNSSU2FToken.cpp',
     'nsNSSVersion.cpp',
     'nsNTLMAuthModule.cpp',
