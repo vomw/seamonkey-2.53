@@ -553,9 +553,9 @@ dependencies = [
 
 [[package]]
 name = "euclid"
-version = "0.15.2"
+version = "0.15.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "50c9e4c3b53de731815135191f0b77969bea953211b8bbd3cc3083a7b10e190e"
+checksum = "f5ed7d77e46f6600f490463ad7b6349c3ebb2d2319af56e679e279e4c66495d9"
 dependencies = [
  "heapsize",
  "log 0.3.9",
