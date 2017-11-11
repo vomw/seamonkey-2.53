@@ -689,10 +689,12 @@ CheckGrayMarkingTracer::checkCell(Cell* cell)
         fprintf(stderr, "\n");
         dumpCellPath();
 
+#ifdef DEBUG
         if (cell->is<JSObject>()) {
             fprintf(stderr, "\n");
             DumpObject(cell->as<JSObject>(), stderr);
         }
+#endif
     }
 }
 
