@@ -41,13 +41,6 @@ textarea {
   resize: none;
 }
 
-button {
-  font-size: 1.2em;
-  padding: 3px 2em;
-  margin-inline-start: 10px;
-  margin-inline-end: 0;
-}
-
 input,
 select {
   box-sizing: border-box;
