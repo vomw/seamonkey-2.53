@@ -210,8 +210,10 @@ already_AddRefed<SharedThreadPool> GetMediaThreadPool(MediaThreadType aType)
       break;
   }
 
+
+  static const uint32_t kMediaThreadPoolDefaultCount = 4;
   RefPtr<SharedThreadPool> pool = SharedThreadPool::
-    Get(nsDependentCString(name), MediaPrefs::MediaThreadPoolDefaultCount());
+    Get(nsDependentCString(name), kMediaThreadPoolDefaultCount);
 
   // Ensure a larger stack for platform decoder threads
   if (aType == MediaThreadType::PLATFORM_DECODER) {
