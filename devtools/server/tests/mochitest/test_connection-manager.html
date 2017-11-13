@@ -22,7 +22,7 @@ window.onload = function () {
   const Services = require("Services");
 
   DebuggerServer.init();
-  DebuggerServer.registerActors({ browser: true, root: true, tab: true });
+  DebuggerServer.registerAllActors();
 
   const {
     ConnectionManager,
