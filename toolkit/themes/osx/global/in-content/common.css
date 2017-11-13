@@ -130,3 +130,7 @@ xul|textbox[type="search"]:not([searchbutton]) > .textbox-input-box > .textbox-s
   margin-inline-end: 5px;
 }
 
+html|button {
+  /* XUL button min-width */
+  min-width: 79px;
+}
