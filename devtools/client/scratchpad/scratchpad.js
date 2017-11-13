@@ -2184,7 +2184,7 @@ ScratchpadWindow.prototype = Heritage.extend(ScratchpadTab.prototype, {
   {
     if (!DebuggerServer.initialized) {
       DebuggerServer.init();
-      DebuggerServer.addBrowserActors();
+      DebuggerServer.registerActors({ browser: true, root: true, tab: true });
     }
     DebuggerServer.allowChromeProcess = true;
 
