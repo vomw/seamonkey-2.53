@@ -33,6 +33,7 @@ mfbt_src_cppsrcs = [
 mfbt_nonunified_src_lcppsrcs = [
     'Compression.cpp',
     'decimal/Decimal.cpp',
+    'lz4.c',
 ]
 
 mfbt_nonunified_src_cppsrcs = [
