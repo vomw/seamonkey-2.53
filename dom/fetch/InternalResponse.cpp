@@ -35,13 +35,14 @@ InternalResponse::InternalResponse(uint16_t aStatus,
   , mHeaders(new InternalHeaders(HeadersGuardEnum::Response))
   , mBodySize(UNKNOWN_BODY_SIZE)
   , mPaddingSize(UNKNOWN_PADDING_SIZE)
+  , mErrorCode(NS_OK)
   , mCredentialsMode(aCredentialsMode) {}
 
 already_AddRefed<InternalResponse>
 InternalResponse::FromIPC(const IPCInternalResponse& aIPCResponse)
 {
   if (aIPCResponse.type() == ResponseType::Error) {
-    return InternalResponse::NetworkError();
+    return InternalResponse::NetworkError(aIPCResponse.errorCode());
   }
 
   RefPtr<InternalResponse> response =
