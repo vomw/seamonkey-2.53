@@ -16,6 +16,7 @@
 #include "nsIComponentManager.h"
 #include "nsIServiceManager.h"
 #include "nsPIDOMWindow.h"
+#include "nsXULAppAPI.h"
 
 #if 0
 NS_IMPL_ADDREF(nsPrintProgress)
@@ -161,6 +162,10 @@ NS_IMETHODIMP nsPrintProgress::GetProcessCanceledByUser(bool *aProcessCanceledBy
 }
 NS_IMETHODIMP nsPrintProgress::SetProcessCanceledByUser(bool aProcessCanceledByUser)
 {
+  if (XRE_IsE10sParentProcess()) {
+    MOZ_ASSERT(m_observer);
+    m_observer->Observe(nullptr, "cancelled", nullptr);
+  }
   m_processCanceled = aProcessCanceledByUser;
   OnStateChange(nullptr, nullptr, nsIWebProgressListener::STATE_STOP, NS_OK);
   return NS_OK;
