@@ -265,9 +265,7 @@ impl Atom {
     #[inline]
     pub unsafe fn from_addrefed(ptr: *mut nsIAtom) -> Self {
         assert!(!ptr.is_null());
-        unsafe {
-            Atom(WeakAtom::new(ptr))
-        }
+        Atom(WeakAtom::new(ptr))
     }
 
     /// Convert this atom into an addrefed nsIAtom pointer.
