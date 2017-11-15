@@ -3541,6 +3541,7 @@ PeerConnectionImpl::BuildStatsQuery_m(
           NS_ConvertASCIItoUTF16(localDescription.c_str()));
       query->report->mRemoteSdp.Construct(
           NS_ConvertASCIItoUTF16(remoteDescription.c_str()));
+      query->report->mOfferer.Construct(mJsepSession->IsOfferer());
     }
   }
 
