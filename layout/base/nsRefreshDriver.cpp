@@ -1778,9 +1778,6 @@ nsRefreshDriver::Tick(TimeStamp aNowTime)
       RunFrameRequestCallbacks(aNowTime);
 
       if (mPresContext && mPresContext->GetPresShell()) {
-#ifdef MOZ_GECKO_PROFILER
-        Maybe<AutoProfilerTracing> tracingStyleFlush;
-#endif
         AutoTArray<nsIPresShell*, 16> observers;
         observers.AppendElements(mStyleFlushObservers);
         for (uint32_t j = observers.Length();
@@ -1790,13 +1787,6 @@ nsRefreshDriver::Tick(TimeStamp aNowTime)
           nsIPresShell* shell = observers[j - 1];
           if (!mStyleFlushObservers.RemoveElement(shell))
             continue;
-
-#ifdef MOZ_GECKO_PROFILER
-          if (!tracingStyleFlush) {
-            tracingStyleFlush.emplace("Paint", "Styles", Move(mStyleCause));
-            mStyleCause = nullptr;
-          }
-#endif
 
           nsCOMPtr<nsIPresShell> shellKungFuDeathGrip(shell);
           shell->mObservingStyleFlushes = false;
@@ -1813,9 +1803,6 @@ nsRefreshDriver::Tick(TimeStamp aNowTime)
       }
     } else if  (i == 2) {
       // This is the FlushType::Layout case.
-#ifdef MOZ_GECKO_PROFILER
-      Maybe<AutoProfilerTracing> tracingLayoutFlush;
-#endif
       AutoTArray<nsIPresShell*, 16> observers;
       observers.AppendElements(mLayoutFlushObservers);
       for (uint32_t j = observers.Length();
@@ -1825,13 +1812,6 @@ nsRefreshDriver::Tick(TimeStamp aNowTime)
         nsIPresShell* shell = observers[j - 1];
         if (!mLayoutFlushObservers.RemoveElement(shell))
           continue;
-
-#ifdef MOZ_GECKO_PROFILER
-        if (!tracingLayoutFlush) {
-          tracingLayoutFlush.emplace("Paint", "Reflow", Move(mReflowCause));
-          mReflowCause = nullptr;
-        }
-#endif
 
         nsCOMPtr<nsIPresShell> shellKungFuDeathGrip(shell);
         shell->mObservingLayoutFlushes = false;
