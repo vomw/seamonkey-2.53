@@ -20,7 +20,13 @@ function run_test()
 
 add_test(function test_defaultLocale() {
   const defaultLocale = localeService.defaultLocale;
-  Assert.ok(defaultLocale === "en-US", "Default locale is en-US");
+  Assert.ok(defaultLocale.length !== 0, "Default locale is not empty");
+  run_next_test();
+});
+
+add_test(function test_lastFallbackLocale() {
+  const lastFallbackLocale = localeService.lastFallbackLocale;
+  Assert.ok(lastFallbackLocale === "en-US", "Last fallback locale is en-US");
   run_next_test();
 });
 
