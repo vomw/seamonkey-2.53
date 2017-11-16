@@ -870,13 +870,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "lru_cache"
-version = "0.0.1"
-dependencies = [
- "arrayvec",
-]
-
-[[package]]
 name = "malloc_size_of"
 version = "0.0.1"
 dependencies = [
@@ -1499,7 +1492,6 @@ dependencies = [
  "kernel32-sys",
  "lazy_static",
  "log 0.3.9",
- "lru_cache",
  "malloc_size_of",
  "malloc_size_of_derive",
  "matches",
@@ -1521,6 +1513,7 @@ dependencies = [
  "style_traits",
  "time",
  "toml",
+ "uluru",
  "unicode-bidi",
  "unicode-segmentation",
  "walkdir",
@@ -1661,6 +1654,15 @@ dependencies = [
  "runloop",
  "rust-crypto",
  "winapi",
+]
+
+[[package]]
+name = "uluru"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cd28fce445fd48f4e2c10ab0d3d8f6a646b11fd2b05228fa94fc83cf69ad6e98"
+dependencies = [
+ "arrayvec",
 ]
 
 [[package]]
