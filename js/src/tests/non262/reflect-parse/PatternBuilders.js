@@ -129,10 +129,6 @@ function catchClause(id, body) {
 function tryStmt(body, handler, fin) {
     return Pattern({ type: "TryStatement", block: body, handler: handler, finalizer: fin });
 }
-function letStmt(head, body) {
-    return Pattern({ type: "LetStatement", head: head, body: body });
-}
-
 function superProp(id) {
     return dotExpr(Pattern({ type: "Super" }), id);
 }
@@ -256,38 +252,9 @@ function template(raw, cooked, ...args) {
     return Pattern([{ type: "CallSiteObject", raw: raw, cooked: cooked}, ...args]);
 }
 
-function compExpr(body, blocks, filter, style) {
-    if (style == "legacy" || !filter)
-        return Pattern({ type: "ComprehensionExpression", body, blocks, filter, style });
-    else
-        return Pattern({ type: "ComprehensionExpression", body, blocks: blocks.concat(compIf(filter)), filter: null, style });
-}
-function genExpr(body, blocks, filter, style) {
-    if (style == "legacy" || !filter)
-        return Pattern({ type: "GeneratorExpression", body, blocks, filter, style });
-    else
-        return Pattern({ type: "GeneratorExpression", body, blocks: blocks.concat(compIf(filter)), filter: null, style });
-}
-function graphExpr(idx, body) {
-    return Pattern({ type: "GraphExpression", index: idx, expression: body });
-}
-function idxExpr(idx) {
-    return Pattern({ type: "GraphIndexExpression", index: idx });
-}
-
-function compBlock(left, right) {
-    return Pattern({ type: "ComprehensionBlock", left: left, right: right, each: false, of: false });
-}
 function compEachBlock(left, right) {
     return Pattern({ type: "ComprehensionBlock", left: left, right: right, each: true, of: false });
 }
-function compOfBlock(left, right) {
-    return Pattern({ type: "ComprehensionBlock", left: left, right: right, each: false, of: true });
-}
-function compIf(test) {
-    return Pattern({ type: "ComprehensionIf", test: test });
-}
-
 function arrPatt(elts) {
     return Pattern({ type: "ArrayPattern", elements: elts });
 }
