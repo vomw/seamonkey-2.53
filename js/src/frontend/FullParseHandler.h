@@ -710,10 +710,6 @@ class FullParseHandler
         return newBinary(kind, lhs, rhs);
     }
 
-    bool isUnparenthesizedCommaExpression(ParseNode* node) {
-        return node->isKind(ParseNodeKind::Comma) && !node->isInParens();
-    }
-
     bool isUnparenthesizedAssignment(Node node) {
         if (node->isKind(ParseNodeKind::Assign) && !node->isInParens()) {
             // ParseNodeKind::Assign is also (mis)used for things like
