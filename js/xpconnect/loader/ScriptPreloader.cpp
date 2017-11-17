@@ -1005,7 +1005,7 @@ ScriptPreloader::DecodeNextBatch(size_t chunkSize)
     JSContext* cx = jsapi.cx();
     JSAutoCompartment ac(cx, CompilationScope(cx));
 
-    JS::CompileOptions options(cx, JSVERSION_DEFAULT);
+    JS::CompileOptions options(cx);
     options.setNoScriptRval(true)
            .setSourceIsLazy(true);
 
