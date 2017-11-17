@@ -1,0 +1,28 @@
+--- mozJSSubScriptLoader.cpp
++++ mozJSSubScriptLoader.cpp
+@@ -89,23 +89,21 @@ mozJSSubScriptLoader::~mozJSSubScriptLoa
+ 
+ NS_IMPL_ISUPPORTS(mozJSSubScriptLoader, mozIJSSubScriptLoader)
+ 
+ #define JSSUB_CACHE_PREFIX(aType) "jssubloader/" aType
+ 
+ static void
+ SubscriptCachePath(JSContext* cx, nsIURI* uri, JS::HandleObject targetObj, nsACString& cachePath)
+ {
+-    // StartupCache must distinguish between non-syntactic vs global, as well as
+-    // javascript version when computing the cache key.
++    // StartupCache must distinguish between non-syntactic vs global when
++    // computing the cache key.
+     bool hasNonSyntacticScope = !JS_IsGlobalObject(targetObj);
+-    JSVersion version = JS_GetVersion(cx);
+     cachePath.Assign(hasNonSyntacticScope ? JSSUB_CACHE_PREFIX("non-syntactic")
+                                           : JSSUB_CACHE_PREFIX("global"));
+-    cachePath.AppendPrintf("/%d", version);
+     PathifyURI(uri, cachePath);
+ }
+ 
+ static void
+ ReportError(JSContext* cx, const nsACString& msg)
+ {
+     NS_ConvertUTF8toUTF16 ucMsg(msg);
+ 
