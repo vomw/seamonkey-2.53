@@ -169,7 +169,11 @@ class MarionetteProtocol(Protocol):
             self.load_runner(protocol)
 
     def wait(self):
-        socket_timeout = self.marionette.client.sock.gettimeout()
+        try:
+            socket_timeout = self.marionette.client.socket_timeout
+        except AttributeError:
+            # This can happen if there was a crash
+            return
         if socket_timeout:
             self.marionette.timeout.script = socket_timeout / 2
 
