@@ -31,6 +31,14 @@ class TestMarionette(MarionetteTestCase):
         self.assertRaises(socket.timeout, self.marionette.raise_for_port, timeout=5)
         self.assertLess(time.time() - start_time, 5)
 
+    def test_client_socket_uses_expected_socket_timeout(self):
+        current_socket_timeout = self.marionette.socket_timeout
+
+        self.assertEqual(current_socket_timeout,
+                         self.marionette.client.socket_timeout)
+        self.assertEqual(current_socket_timeout,
+                         self.marionette.client._sock.gettimeout())
+
 
 class TestContext(MarionetteTestCase):
 
