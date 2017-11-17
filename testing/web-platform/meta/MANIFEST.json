@@ -335529,6 +335529,12 @@
      {}
     ]
    ],
+   "custom-elements/reactions/with-exceptions.html": [
+    [
+     "/custom-elements/reactions/with-exceptions.html",
+     {}
+    ]
+   ],
    "custom-elements/upgrading.html": [
     [
      "/custom-elements/upgrading.html",
@@ -574593,6 +574599,10 @@
   "custom-elements/reactions/resources/reactions.js": [
    "e966b6c608ee9b4183e040b8be7adb2b73722c7b",
    "support"
+  ],
+  "custom-elements/reactions/with-exceptions.html": [
+   "b72ee82a3d98c61683e62c4834f54269898e12d5",
+   "testharness"
   ],
   "custom-elements/resources/custom-elements-helpers.js": [
    "accaee861d319e0caf00356521479dc5951ac162",
