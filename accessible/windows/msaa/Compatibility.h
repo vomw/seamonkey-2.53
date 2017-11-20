@@ -45,6 +45,11 @@ public:
    */
   static uint16_t GetActCtxResourceId();
 
+  /**
+   * return true if a known, non-UIA a11y consumer is present
+   */
+  static bool HasKnownNonUiaConsumer();
+
 private:
   Compatibility();
   Compatibility(const Compatibility&);
@@ -77,6 +82,7 @@ private:
 
 private:
   static uint32_t sConsumers;
+  static void InitConsumers();
 };
 
 } // a11y namespace
