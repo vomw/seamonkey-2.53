@@ -25,8 +25,6 @@
  * ]
  */
 
-/* exported FormAutofillParent */
-
 "use strict";
 
 var EXPORTED_SYMBOLS = ["FormAutofillParent"];
