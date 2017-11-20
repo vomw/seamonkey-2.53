@@ -8,8 +8,8 @@
 
 #include "MainThreadUtils.h"
 #include "mozilla/a11y/Accessible.h"
-#include "mozilla/a11y/Platform.h"
 #include "mozilla/a11y/Compatibility.h"
+#include "mozilla/a11y/Platform.h"
 #include "mozilla/Assertions.h"
 #include "mozilla/mscom/MainThreadRuntime.h"
 #include "mozilla/mscom/Registration.h"
