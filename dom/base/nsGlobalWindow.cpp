@@ -3445,6 +3445,8 @@ nsGlobalWindow::EnsureClientSource()
 {
   MOZ_DIAGNOSTIC_ASSERT(mDoc);
 
+  bool newClientSource = false;
+
   nsCOMPtr<nsIChannel> channel = mDoc->GetChannel();
   nsCOMPtr<nsILoadInfo> loadInfo = channel ? channel->GetLoadInfo() : nullptr;
 
@@ -3457,6 +3459,7 @@ nsGlobalWindow::EnsureClientSource()
     if (reservedClient) {
       mClientSource.reset();
       mClientSource = Move(reservedClient);
+      newClientSource = true;
     }
   }
 
@@ -3470,6 +3473,9 @@ nsGlobalWindow::EnsureClientSource()
     nsIDocShell* docshell = GetDocShell();
     if (docshell) {
       mClientSource = docshell->TakeInitialClientSource();
+      if (mClientSource) {
+        newClientSource = true;
+      }
     }
   }
  
@@ -3485,6 +3491,13 @@ nsGlobalWindow::EnsureClientSource()
     if (NS_WARN_IF(!mClientSource)) {
       return NS_ERROR_FAILURE;
     }
+    newClientSource = true;
+  }
+
+  // Its possible that we got a client just after being frozen in
+  // the bfcache.  In that case freeze the client immediately.
+  if (newClientSource && IsFrozen()) {
+    mClientSource->Freeze();
   }
 
   return NS_OK;
@@ -12410,6 +12423,9 @@ nsGlobalWindow::FreezeInternal()
   mozilla::dom::workers::FreezeWorkersForWindow(AsInner());
 
   mTimeoutManager->Freeze();
+  if (mClientSource) {
+    mClientSource->Freeze();
+  }
 
   NotifyDOMWindowFrozen(this);
 }
@@ -12439,6 +12455,9 @@ nsGlobalWindow::ThawInternal()
     return;
   }
 
+  if (mClientSource) {
+    mClientSource->Thaw();
+  }
   mTimeoutManager->Thaw();
 
   mozilla::dom::workers::ThawWorkersForWindow(AsInner());
