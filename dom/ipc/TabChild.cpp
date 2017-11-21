@@ -2974,8 +2974,15 @@ TabChild::MakeHidden()
     ClearCachedResources();
   }
 
-  if (nsCOMPtr<nsIPresShell> shell = GetPresShell()) {
-    shell->SetIsActive(false);
+  nsCOMPtr<nsIDocShell> docShell = do_GetInterface(WebNavigation());
+  if (docShell) {
+    // We don't use TabChildBase::GetPresShell()
+    // here because that would create a content viewer if one doesn't exist yet.
+    // Creating a content viewer can cause JS to run, which we want to avoid.
+    // nsIDocShell::GetPresShell returns null if no content viewer exists yet.
+    if (nsCOMPtr<nsIPresShell> presShell = docShell->GetPresShell()) {
+      presShell->SetIsActive(false);
+    }
   }
 
   if (mPuppetWidget) {
