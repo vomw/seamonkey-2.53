@@ -357,12 +357,10 @@ BasePrincipal::AddonHasPermission(const nsIAtom* aPerm)
 }
 
 nsIPrincipal*
-BasePrincipal::PrincipalToInherit(nsIURI* aRequestedURI,
-                                  bool aAllowIfInheritsPrincipal)
+BasePrincipal::PrincipalToInherit(nsIURI* aRequestedURI)
 {
   if (Is<ExpandedPrincipal>()) {
-    return As<ExpandedPrincipal>()->PrincipalToInherit(aRequestedURI,
-                                                       aAllowIfInheritsPrincipal);
+    return As<ExpandedPrincipal>()->PrincipalToInherit(aRequestedURI);
   }
   return this;
 }
