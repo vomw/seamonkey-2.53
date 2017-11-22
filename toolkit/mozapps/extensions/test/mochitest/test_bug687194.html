@@ -20,10 +20,10 @@
     function childFrameScript() {
       "use strict";
 
-      var ios =
-          Cc["@mozilla.org/network/io-service;1"]
-            .getService(Ci.nsIIOService);
-      /* global Ci, addMessageListener */
+      /* global Ci, Cu, addMessageListener */
+
+      ChromeUtils.import("resource://gre/modules/Services.jsm");
+
       let cr =
           Cc["@mozilla.org/chrome/chrome-registry;1"]
             .getService(Ci.nsIXULChromeRegistry);
@@ -31,7 +31,7 @@
         let result;
         let threw = false;
         try {
-            let uri = ios.newURI(message.data.URI);
+            let uri = Services.io.newURI(message.data.URI);
             result = cr.convertChromeURL(uri).spec;
         } catch (e) {
             threw = true;
