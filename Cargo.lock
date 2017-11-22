@@ -330,6 +330,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "cose"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ec10816629f38fa557f08e199a3474fab954f4c8d2645550367235afa6e5646b"
+
+[[package]]
+name = "cose-c"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "07cc8bb85ec2e93541ef9369b85a4b6fb7732bc7f4854d317eab20e726b0fc2f"
+dependencies = [
+ "cose",
+]
+
+[[package]]
 name = "cssparser"
 version = "0.22.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -668,6 +683,7 @@ version = "0.1.0"
 dependencies = [
  "audioipc-client",
  "audioipc-server",
+ "cose-c",
  "cubeb",
  "cubeb-backend",
  "cubeb-core",
