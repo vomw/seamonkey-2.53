@@ -12,7 +12,7 @@ import sys
 import histogram_tools
 import itertools
 
-banner = """/* This file is auto-generated, see gen-histogram-data.py.  */
+banner = """/* This file is auto-generated, see gen_histogram_data.py.  */
 """
 
 
