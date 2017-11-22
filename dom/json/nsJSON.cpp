@@ -212,9 +212,10 @@ nsJSON::DecodeInternal(JSContext* cx,
   // The ::Decode function is deprecated [Bug 675797] and the following
   // channel is never openend, so it does not matter what securityFlags
   // we pass to NS_NewInputStreamChannel here.
+  nsCOMPtr<nsIInputStream> tmpStream = aStream;
   rv = NS_NewInputStreamChannel(getter_AddRefs(jsonChannel),
                                 mURI,
-                                aStream,
+                                tmpStream.forget(),
                                 nullPrincipal,
                                 nsILoadInfo::SEC_REQUIRE_SAME_ORIGIN_DATA_IS_BLOCKED,
                                 nsIContentPolicy::TYPE_OTHER,
