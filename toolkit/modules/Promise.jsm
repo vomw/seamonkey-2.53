@@ -89,6 +89,7 @@ var EXPORTED_SYMBOLS = [
  * -----------------------------------------------------------------------------
  */
 
+// eslint-disable-next-line mozilla/use-services
 Cc["@mozilla.org/moz/jssubscript-loader;1"]
   .getService(Ci.mozIJSSubScriptLoader)
   .loadSubScript("resource://gre/modules/Promise-backend.js", this);
