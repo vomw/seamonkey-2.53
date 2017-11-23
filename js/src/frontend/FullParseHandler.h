@@ -689,6 +689,12 @@ class FullParseHandler
         return newBinary(ParseNodeKind::Colon, key, fn, AccessorTypeToJSOp(atype));
     }
 
+    bool isExpressionClosure(ParseNode* node) const {
+        return node->isKind(ParseNodeKind::Function) &&
+               node->pn_funbox->isExprBody() &&
+               !node->pn_funbox->isArrow();
+    }
+
     void setFunctionFormalParametersAndBody(ParseNode* pn, ParseNode* kid) {
         MOZ_ASSERT_IF(kid, kid->isKind(ParseNodeKind::ParamsBody));
         pn->pn_body = kid;
