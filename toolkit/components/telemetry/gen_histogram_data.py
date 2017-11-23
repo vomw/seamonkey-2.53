@@ -9,7 +9,7 @@ from __future__ import print_function
 from shared_telemetry_utils import StringTable, static_assert, ParserError
 
 import sys
-import histogram_tools
+import parse_histograms
 import itertools
 
 banner = """/* This file is auto-generated, see gen_histogram_data.py.  */
@@ -147,7 +147,7 @@ def write_debug_histogram_ranges(output, histograms):
         ranges = []
         try:
             ranges = histogram.ranges()
-        except histogram_tools.DefinitionException:
+        except parse_histograms.DefinitionException:
             pass
         ranges_lengths.append(len(ranges))
         # Note that we do not test cpp_guard here.  We do this so we
@@ -183,7 +183,7 @@ def write_debug_histogram_ranges(output, histograms):
 
 def main(output, *filenames):
     try:
-        histograms = list(histogram_tools.from_files(filenames))
+        histograms = list(parse_histograms.from_files(filenames))
     except ParserError as ex:
         print("\nError processing histograms:\n" + str(ex) + "\n")
         sys.exit(1)
