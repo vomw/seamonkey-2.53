@@ -1844,7 +1844,6 @@ dependencies = [
  "rayon",
  "thread_profiler",
  "webrender",
- "webrender_api",
 ]
 
 [[package]]
