@@ -21,7 +21,10 @@ function run_test() {
     propVal = chan1.getPropertyAsInterface("baseURI",
                                            Ci.nsIURI);
     haveProp = true;
-  } catch (e if e.result == Cr.NS_ERROR_NOT_AVAILABLE) {
+  } catch (e) {
+    if (e.result != Cr.NS_ERROR_NOT_AVAILABLE) {
+      throw e;
+    }
     // Property shouldn't be there.
   }
   Assert.equal(propVal, null);
