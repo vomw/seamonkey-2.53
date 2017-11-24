@@ -37,12 +37,10 @@ function goQuitApplication() {
   var forceQuit;
 
   if (kAppStartup in Cc) {
-    appService = Cc[kAppStartup]
-                   .getService(Ci.nsIAppStartup);
+    appService = Services.startup;
     forceQuit  = Ci.nsIAppStartup.eForceQuit;
   } else if (kAppShell in Cc) {
-    appService = Cc[kAppShell]
-                   .getService(Ci.nsIAppShellService);
+    appService = Services.appShell;
     forceQuit = Ci.nsIAppShellService.eForceQuit;
   } else {
     throw new Error("goQuitApplication: no AppStartup/appShell");
