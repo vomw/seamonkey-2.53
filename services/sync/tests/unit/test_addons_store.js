@@ -294,12 +294,6 @@ add_test(function test_addon_syncability() {
 
   Assert.ok(!store.isSourceURITrusted(null));
 
-  function createURI(s) {
-    let service = Cc["@mozilla.org/network/io-service;1"]
-                  .getService(Ci.nsIIOService);
-    return service.newURI(s);
-  }
-
   let trusted = [
     "https://addons.mozilla.org/foo",
     "https://other.example.com/foo"
@@ -312,20 +306,20 @@ add_test(function test_addon_syncability() {
   ];
 
   for (let uri of trusted) {
-    Assert.ok(store.isSourceURITrusted(createURI(uri)));
+    Assert.ok(store.isSourceURITrusted(Services.io.newURI(uri)));
   }
 
   for (let uri of untrusted) {
-    Assert.ok(!store.isSourceURITrusted(createURI(uri)));
+    Assert.ok(!store.isSourceURITrusted(Services.io.newURI(uri)));
   }
 
   Svc.Prefs.set("addons.trustedSourceHostnames", "");
   for (let uri of trusted) {
-    Assert.ok(!store.isSourceURITrusted(createURI(uri)));
+    Assert.ok(!store.isSourceURITrusted(Services.io.newURI(uri)));
   }
 
   Svc.Prefs.set("addons.trustedSourceHostnames", "addons.mozilla.org");
-  Assert.ok(store.isSourceURITrusted(createURI("https://addons.mozilla.org/foo")));
+  Assert.ok(store.isSourceURITrusted(Services.io.newURI("https://addons.mozilla.org/foo")));
 
   Svc.Prefs.reset("addons.trustedSourceHostnames");
 
@@ -355,9 +349,7 @@ add_test(function test_ignore_hotfixes() {
   Assert.ok(!store.isAddonSyncable(dummy));
 
   // Verify that int values don't throw off checking.
-  let prefSvc = Cc["@mozilla.org/preferences-service;1"]
-                .getService(Ci.nsIPrefService)
-                .getBranch("extensions.");
+  let prefSvc = Services.prefs.getBranch("extensions.");
   // Need to delete pref before changing type.
   prefSvc.deleteBranch("hotfix.id");
   prefSvc.setIntPref("hotfix.id", 0xdeadbeef);
