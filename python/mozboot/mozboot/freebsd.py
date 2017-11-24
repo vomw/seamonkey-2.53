@@ -20,6 +20,7 @@ class FreeBSDBootstrapper(BaseBootstrapper):
             'mercurial',
             'pkgconf',
             'rust',
+            'py%s%s-sqlite3' % sys.version_info[0:2],
             'watchman',
             'zip',
         ]
@@ -35,6 +36,9 @@ class FreeBSDBootstrapper(BaseBootstrapper):
             'v4l_compat',
             'yasm',
         ]
+
+        if not self.which('as'):
+            self.packages.append('binutils')
 
         if not self.which('unzip'):
             self.packages.append('unzip')
