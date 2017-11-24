@@ -689,9 +689,9 @@ CheckGrayMarkingTracer::checkCell(Cell* cell)
         fprintf(stderr, "\n");
         dumpCellPath();
 
-        if (cell->getTraceKind() == JS::TraceKind::Object) {
+        if (cell->is<JSObject>()) {
             fprintf(stderr, "\n");
-            DumpObject(static_cast<JSObject*>(cell), stderr);
+            DumpObject(cell->as<JSObject>(), stderr);
         }
     }
 }
