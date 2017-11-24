@@ -3049,7 +3049,7 @@ public:
    * definition.
    */
   static nsresult NewXULOrHTMLElement(Element** aResult, mozilla::dom::NodeInfo* aNodeInfo,
-                                      mozilla::dom::FromParser aFromParser, const nsAString* aIs,
+                                      mozilla::dom::FromParser aFromParser, nsIAtom* aIsAtom,
                                       mozilla::dom::CustomElementDefinition* aDefinition);
 
   /**
