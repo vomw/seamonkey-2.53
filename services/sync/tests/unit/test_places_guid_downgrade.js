@@ -9,8 +9,6 @@ ChromeUtils.import("resource://services-sync/engines/bookmarks.js");
 ChromeUtils.import("resource://services-sync/service.js");
 
 const kDBName = "places.sqlite";
-const storageSvc = Cc["@mozilla.org/storage/service;1"]
-                     .getService(Ci.mozIStorageService);
 
 const fxuri = Utils.makeURI("http://getfirefox.com/");
 const tburi = Utils.makeURI("http://getthunderbird.com/");
@@ -46,7 +44,7 @@ add_test(function test_initial_state() {
   // it to be.
   let dbFile = gSyncProfile.clone();
   dbFile.append(kDBName);
-  let db = storageSvc.openUnsharedDatabase(dbFile);
+  let db = Services.storage.openUnsharedDatabase(dbFile);
 
   let stmt = db.createStatement("PRAGMA journal_mode");
   Assert.ok(stmt.executeStep());

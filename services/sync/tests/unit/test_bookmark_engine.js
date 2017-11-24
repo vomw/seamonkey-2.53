@@ -238,10 +238,7 @@ async function test_restoreOrImport(aReplace) {
     let bmk1_guid = await store.GUIDForId(bmk1_id);
     _(`Get Firefox!: ${bmk1_id}, ${bmk1_guid}`);
 
-    let dirSvc = Cc["@mozilla.org/file/directory_service;1"]
-      .getService(Ci.nsIProperties);
-
-    let backupFile = dirSvc.get("TmpD", Ci.nsIFile);
+    let backupFile = Services.dirsvc.get("TmpD", Ci.nsIFile);
 
     _("Make a backup.");
     backupFile.append("t_b_e_" + Date.now() + ".json");
