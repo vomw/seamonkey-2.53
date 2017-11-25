@@ -505,6 +505,7 @@ private:
 
     void MaybeWarnAboutAppCache();
 
+    void SetOriginHeader();
     void SetDoNotTrack();
 
     already_AddRefed<nsChannelClassifier> GetOrCreateChannelClassifier();
