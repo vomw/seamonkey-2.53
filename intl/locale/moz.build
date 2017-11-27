@@ -12,10 +12,8 @@ if toolkit == 'windows':
     DIRS += ['windows']
 elif toolkit == 'cocoa':
     DIRS += ['mac']
-else:
-    DIRS += ['unix']
-    if 'gtk' in CONFIG['MOZ_WIDGET_TOOLKIT']:
-        DIRS += ['gtk']
+elif 'gtk' in CONFIG['MOZ_WIDGET_TOOLKIT']:
+    DIRS += ['gtk']
 
 XPIDL_SOURCES += [
     'mozILocaleService.idl',
@@ -28,7 +26,6 @@ XPIDL_MODULE = 'locale'
 EXPORTS += [
     'DateTimeFormat.h',
     'nsCollationCID.h',
-    'nsIPlatformCharset.h',
     'nsLanguageAtomService.h',
     'nsUConvPropertySearch.h',
 ]
