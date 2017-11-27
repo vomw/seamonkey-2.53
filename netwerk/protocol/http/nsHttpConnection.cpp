@@ -119,13 +119,7 @@ nsHttpConnection::~nsHttpConnection()
     if ((mFastOpenStatus != TFO_FAILED) &&
         (mFastOpenStatus != TFO_HTTP) &&
         ((mFastOpenStatus != TFO_DISABLED) ||
-#if defined(_WIN64) && defined(WIN95)
-         (gHttpHandler->UseFastOpen() &&
-          gSocketTransportService &&
-          gSocketTransportService->HasFileDesc2PlatformOverlappedIOHandleFunc()))) {
-#else
          gHttpHandler->UseFastOpen())) {
-#endif
     }
 }
 
