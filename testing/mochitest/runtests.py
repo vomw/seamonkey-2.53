@@ -1622,6 +1622,9 @@ toolbar#nav-bar {
         if hasattr(options, "topobjdir"):
             browserEnv["MOZ_DEVELOPER_OBJ_DIR"] = options.topobjdir
 
+        if options.dmd:
+            browserEnv["DMD"] = os.environ.get('DMD', '1')
+
         # These variables are necessary for correct application startup; change
         # via the commandline at your own risk.
         browserEnv["XPCOM_DEBUG_BREAK"] = "stack"
