@@ -153,12 +153,7 @@ exports.set = function(aData, aDataType) {
       let container;
 
       try {
-        let input = Cc["@mozilla.org/io/string-input-stream;1"].
-                      createInstance(Ci.nsIStringInputStream);
-
-        input.setData(image, image.length);
-
-        container = imageTools.decodeImage(input, flavor);
+        container = imageTools.decodeImageBuffer(image, image.length, flavor);
       }
       catch (e) {
         throw new Error("Unable to decode data given in a valid image.");
