@@ -1257,7 +1257,7 @@ nsSocketTransport::BuildSocket(PRFileDesc *&fd, bool &proxyTransparent, bool &us
             SOCKET_LOG(("  error pushing io layer [%u:%s rv=%" PRIx32 "]\n", i, mTypes[i],
                         static_cast<uint32_t>(rv)));
             if (fd) {
-                CloseSocket(fd, mSocketTransportService); 
+                CloseSocket(fd);
             }
         }
     }
@@ -1451,7 +1451,7 @@ nsSocketTransport::InitiateSocket()
     // inform socket transport about this newly created socket...
     rv = mSocketTransportService->AttachSocket(fd, this);
     if (NS_FAILED(rv)) {
-        CloseSocket(fd, mSocketTransportService);
+        CloseSocket(fd);
         return rv;
     }
     mAttached = true;
@@ -1936,7 +1936,7 @@ public:
 
   NS_IMETHOD Run() override
   {
-    nsSocketTransport::CloseSocket(mFD, gSocketTransportService);
+    nsSocketTransport::CloseSocket(mFD);
     return NS_OK;
   }
 private:
@@ -1971,7 +1971,7 @@ nsSocketTransport::ReleaseFD_Locked(PRFileDesc *fd)
           SOCKET_LOG(("Intentional leak"));
         } else if (OnSocketThread()) {
             SOCKET_LOG(("nsSocketTransport: calling PR_Close [this=%p]\n", this));
-            CloseSocket(mFD, mSocketTransportService);
+            CloseSocket(mFD);
         } else {
             // Can't PR_Close() a socket off STS thread. Thunk it to STS to die
             STS_PRCloseOnSocketTransport(mFD);
@@ -3409,63 +3409,14 @@ nsSocketTransport::PRFileDescAutoLock::SetKeepaliveVals(bool aEnabled,
 }
 
 void
-nsSocketTransport::CloseSocket(PRFileDesc *aFd, nsSocketTransportService *aSTS)
+nsSocketTransport::CloseSocket(PRFileDesc *aFd)
 {
 
 #if defined(XP_WIN)
     AttachShutdownLayer(aFd);
 #endif
 
-#if defined(_WIN64) && defined(WIN95)
-    bool canClose = false;
-    if (aSTS->HasFileDesc2PlatformOverlappedIOHandleFunc()) {
-      LPOVERLAPPED ol = nullptr;
-      if (aSTS->CallFileDesc2PlatformOverlappedIOHandleFunc(aFd, (void**)&ol) == PR_SUCCESS) {
-        SOCKET_LOG(("nsSocketTransport::CloseSocket - we have an overlapped "
-                    "structure=%p aFd=%p\n", ol, aFd));
-        PROsfd osfd = PR_FileDesc2NativeHandle(aFd);
-        if (CancelIo((HANDLE) osfd) == TRUE) {
-            SOCKET_LOG(("nsSocketTransport::CloseSocket - "
-                        "CancelIo succeeded\n"));
-        } else {
-            int err = WSAGetLastError();
-            SOCKET_LOG(("nsSocketTransport::CloseSocket - "
-                        "CancelIo failed err=%x\n", err));
-        }
-
-        DWORD rvSent;
-        if (GetOverlappedResult((HANDLE) osfd, ol, &rvSent, FALSE) == TRUE) {
-            SOCKET_LOG(("nsSocketTransport::CloseSocket - "
-                        "GetOverlappedResult done\n"));
-            canClose = true;
-        } else {
-            int err = WSAGetLastError();
-            SOCKET_LOG(("nsSocketTransport::CloseSocket - "
-                        "GetOverlappedResult err=%x\n", err));
-            if (err != ERROR_IO_PENDING) {
-                canClose = true;
-            }
-        }
-
-      } else {
-        SOCKET_LOG(("nsSocketTransport::CloseSocket - no overlapped struct\n"));
-        canClose = true;
-      }
-    } else {
-      SOCKET_LOG(("nsSocketTransport::CloseSocket - there is no "
-                  "PR_FileDesc2PlatformOverlappedIOHandle function.\n"));
-      canClose = true;
-    }
-
-    if (canClose) {
-        PR_Close(aFd);
-    } else {
-        aSTS->AddOverlappedPendingSocket(aFd);
-    }
-#else
     PR_Close(aFd);
-#endif
-
 }
 
 NS_IMETHODIMP
