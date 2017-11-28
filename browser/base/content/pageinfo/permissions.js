@@ -45,9 +45,7 @@ function onLoadPermission(uri, principal) {
 
     for (var i of gPermissions)
       initRow(i);
-    var os = Cc["@mozilla.org/observer-service;1"]
-               .getService(Ci.nsIObserverService);
-    os.addObserver(permissionObserver, "perm-changed");
+    Services.obs.addObserver(permissionObserver, "perm-changed");
     onUnloadRegistry.push(onUnloadPermission);
     permTab.hidden = false;
   } else
@@ -55,9 +53,7 @@ function onLoadPermission(uri, principal) {
 }
 
 function onUnloadPermission() {
-  var os = Cc["@mozilla.org/observer-service;1"]
-             .getService(Ci.nsIObserverService);
-  os.removeObserver(permissionObserver, "perm-changed");
+  Services.obs.removeObserver(permissionObserver, "perm-changed");
 
   if (gUsageRequest) {
     gUsageRequest.cancel();

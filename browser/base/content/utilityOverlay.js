@@ -825,9 +825,7 @@ function openTroubleshootingPage() {
  * Opens the feedback page for this version of the application.
  */
 function openFeedbackPage() {
-  var url = Cc["@mozilla.org/toolkit/URLFormatterService;1"]
-              .getService(Ci.nsIURLFormatter)
-              .formatURLPref("app.feedback.baseURL");
+  var url = Services.urlFormatter.formatURLPref("app.feedback.baseURL");
   openUILinkIn(url, "tab");
 }
 
@@ -915,9 +913,7 @@ function openNewWindowWith(aURL, aDocument, aPostData, aAllowThirdPartyFixup,
 }
 
 function getHelpLinkURL(aHelpTopic) {
-  var url = Cc["@mozilla.org/toolkit/URLFormatterService;1"]
-              .getService(Ci.nsIURLFormatter)
-              .formatURLPref("app.support.baseURL");
+  var url = Services.urlFormatter.formatURLPref("app.support.baseURL");
   return url + aHelpTopic;
 }
 

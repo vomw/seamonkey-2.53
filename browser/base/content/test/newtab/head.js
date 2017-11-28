@@ -19,9 +19,7 @@ var tmp = {};
 ChromeUtils.import("resource://gre/modules/NewTabUtils.jsm", tmp);
 ChromeUtils.import("resource:///modules/DirectoryLinksProvider.jsm", tmp);
 ChromeUtils.import("resource://testing-common/PlacesTestUtils.jsm", tmp);
-Cc["@mozilla.org/moz/jssubscript-loader;1"]
-  .getService(Ci.mozIJSSubScriptLoader)
-  .loadSubScript("chrome://browser/content/sanitize.js", tmp);
+Services.scriptloader.loadSubScript("chrome://browser/content/sanitize.js", tmp);
 var {NewTabUtils, Sanitizer, DirectoryLinksProvider, PlacesTestUtils} = tmp;
 
 var gWindow = window;
