@@ -461,12 +461,6 @@ interface nsIXPConnect : nsISupports
      */
     void GarbageCollect(in uint32_t reason);
 
-    /**
-     * Signals a good place to do an incremental GC slice, because the
-     * browser is drawing a frame.
-     */
-    void NotifyDidPaint();
-
 %{C++
     /**
      * Get the object principal for this wrapper.  Note that this may well end
