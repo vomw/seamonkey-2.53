@@ -23,7 +23,7 @@ if CONFIG['MOZ_PULSEAUDIO']:
 if CONFIG['MOZ_RUST_SIMD']:
     gkrust_features += ['simd-accel']
 
-# This feature is only supported on Linux and this check needs to
-# match XP_LINUX.
-if CONFIG['OS_ARCH'] == 'Linux':
+# This feature is only supported on Linux and macOS, and this check needs to
+# match MOZ_CUBEB_REMOTING in CubebUtils.cpp.
+if CONFIG['OS_ARCH'] == 'Linux' or CONFIG['OS_ARCH'] == 'Darwin':
     gkrust_features += ['cubeb-remoting']
