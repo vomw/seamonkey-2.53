@@ -208,8 +208,6 @@ function promiseCheckChildNoFocusedElement(browser) {
   }
 
   return ContentTask.spawn(browser, { }, async function() {
-    const fm = Cc["@mozilla.org/focus-manager;1"].
-                          getService(Ci.nsIFocusManager);
-    Assert.equal(fm.focusedElement, null, "There should be no focused element");
+    Assert.equal(Services.focus.focusedElement, null, "There should be no focused element");
   });
 }

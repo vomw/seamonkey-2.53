@@ -148,15 +148,11 @@ var security = {
    * Open the cookie manager window
    */
   viewCookies() {
-    var wm = Cc["@mozilla.org/appshell/window-mediator;1"]
-               .getService(Ci.nsIWindowMediator);
-    var win = wm.getMostRecentWindow("Browser:Cookies");
-    var eTLDService = Cc["@mozilla.org/network/effective-tld-service;1"].
-                      getService(Ci.nsIEffectiveTLDService);
+    var win = Services.wm.getMostRecentWindow("Browser:Cookies");
 
     var eTLD;
     try {
-      eTLD = eTLDService.getBaseDomain(this.uri);
+      eTLD = Services.eTLD.getBaseDomain(this.uri);
     } catch (e) {
       // getBaseDomain will fail if the host is an IP address or is empty
       eTLD = this.uri.asciiHost;
@@ -333,10 +329,7 @@ function viewCertHelper(parent, cert) {
  * Return true iff we have cookies for uri
  */
 function hostHasCookies(uri) {
-  var cookieManager = Cc["@mozilla.org/cookiemanager;1"]
-                        .getService(Ci.nsICookieManager2);
-
-  return cookieManager.countCookiesFromHost(uri.asciiHost) > 0;
+  return Services.cookies.countCookiesFromHost(uri.asciiHost) > 0;
 }
 
 /**
@@ -344,9 +337,7 @@ function hostHasCookies(uri) {
  * saved passwords
  */
 function realmHasPasswords(uri) {
-  var passwordManager = Cc["@mozilla.org/login-manager;1"]
-                          .getService(Ci.nsILoginManager);
-  return passwordManager.countLogins(uri.prePath, "", "") > 0;
+  return Services.logins.countLogins(uri.prePath, "", "") > 0;
 }
 
 /**
