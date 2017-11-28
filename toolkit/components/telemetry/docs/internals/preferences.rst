@@ -29,10 +29,6 @@ Preferences
   If ``RELEASE_OR_BETA`` is set, ``MOZ_TELEMETRY_ON_BY_DEFAULT`` gets set, which means this pref will default to ``true``.
   This is overridden by the preferences code on the "beta" channel, the pref also defaults to ``true`` there.
 
-``datareporting.healthreport.uploadEnabled``
-
-  Send the data we record if user has consented to FHR. This preference is controlled through the `Preferences` dialog.
-
 ``toolkit.telemetry.archive.enabled``
 
   Allow pings to be archived locally. This can only be enabled if ``unified`` is on.
