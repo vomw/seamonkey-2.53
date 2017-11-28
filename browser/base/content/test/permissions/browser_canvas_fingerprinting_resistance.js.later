@@ -1,0 +1,21 @@
+@@ -2,19 +2,17 @@
+  * When "privacy.resistFingerprinting" is set to true, user permission is
+  * required for canvas data extraction.
+  * This tests whether the site permission prompt for canvas data extraction
+  * works properly.
+  */
+ "use strict";
+ 
+ const kUrl = "https://example.com/";
+-const kPrincipal = Components.classes["@mozilla.org/scriptsecuritymanager;1"]
+-    .getService(Ci.nsIScriptSecurityManager)
+-    .createCodebasePrincipal(Services.io.newURI(kUrl), {});
++const kPrincipal = Services.scriptSecurityManager.createCodebasePrincipal(Services.io.newURI(kUrl), {});
+ const kPermission = "canvas/extractData";
+ 
+ function initTab() {
+   let contentWindow = content.wrappedJSObject;
+ 
+   let drawCanvas = (fillStyle, id) => {
+     let contentDocument = contentWindow.document;
+     let width = 64, height = 64;
