@@ -1,0 +1,31 @@
+@@ -21,19 +21,17 @@ add_task(async function setup() {
+   ]});
+ });
+ 
+ add_task(async function() {
+   info("Check that clearing cookies does not clear storage");
+ 
+   await withSnippetsMap(
+     () => {
+-      Cc["@mozilla.org/observer-service;1"]
+-        .getService(Ci.nsIObserverService)
+-        .notifyObservers(null, "cookie-changed", "cleared");
++      Services.obs.notifyObservers(null, "cookie-changed", "cleared");
+     },
+     function() {
+       isnot(content.gSnippetsMap.get("snippets-last-update"), null,
+             "snippets-last-update should have a value");
+     });
+ });
+ 
+ add_task(async function() {
+@@ -230,9 +228,8 @@ async function withSnippetsMap(setupFn, 
+     await promise;
+ 
+     await ContentTask.spawn(browser, testArgs, testFn);
+     if (parentFn) {
+       await parentFn();
+     }
+   });
+ }
+-
