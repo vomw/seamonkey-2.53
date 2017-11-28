@@ -670,7 +670,14 @@ RespondWithHandler::ResolvedCallback(JSContext* aCx, JS::Handle<JS::Value> aValu
 
   if (mRequestMode == RequestMode::Same_origin &&
       response->Type() == ResponseType::Cors) {
-    // XXXtt: quirkResponse, will be implement in the follow-up patch.
+    // XXXtt: Will have a pref to enable the quirk response in bug 1419684.
+    // The variadic template provided by StringArrayAppender requires exactly
+    // an nsString.
+    NS_ConvertUTF8toUTF16 responseURL(ir->GetUnfilteredURL());
+    autoCancel.SetCancelMessage(
+      NS_LITERAL_CSTRING("CorsResponseForSameOriginRequest"), mRequestURL,
+      responseURL);
+    return;
   }
 
   // Propagate the URL to the content if the request mode is not "navigate".
