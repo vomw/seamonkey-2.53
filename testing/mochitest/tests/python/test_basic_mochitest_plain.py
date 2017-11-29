@@ -31,8 +31,6 @@ def test_output_pass(runtests):
 
 
 def test_output_fail(runtests):
-    from runtests import build_obj
-
     status, lines = runtests('test_fail.html')
     assert status == 1
 
@@ -42,17 +40,8 @@ def test_output_fail(runtests):
 
     lines = filter_action('test_status', lines)
 
-    # If we are running with a build_obj, the failed status will be
-    # logged a second time at the end of the run.
-    if build_obj:
-        assert len(lines) == 2
-    else:
-        assert len(lines) == 1
+    assert len(lines) == 1
     assert lines[0]['status'] == 'FAIL'
-
-    if build_obj:
-        assert set(lines[0].keys()) == set(lines[1].keys())
-        assert set(lines[0].values()) == set(lines[1].values())
 
 
 def test_output_crash(runtests):
@@ -76,8 +65,7 @@ def test_output_crash(runtests):
 @pytest.mark.skip_mozinfo("!debug")
 def test_output_assertion(runtests):
     status, lines = runtests('test_assertion.html')
-    # TODO: mochitest should return non-zero here
-    assert status == 0
+    assert status == 1
 
     tbpl_status, log_level = get_mozharness_status(lines, status)
     assert tbpl_status == TBPL_WARNING
