@@ -6354,7 +6354,6 @@ Parser<ParseHandler, CharT>::forStatement(YieldHandling yieldHandling)
         // Parse the rest of the for-in/of head.
         if (headKind == ParseNodeKind::ForIn) {
             stmt.refineForKind(StatementKind::ForInLoop);
-            iflags |= JSITER_ENUMERATE;
         } else {
             stmt.refineForKind(StatementKind::ForOfLoop);
         }
