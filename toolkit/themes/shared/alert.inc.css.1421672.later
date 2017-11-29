@@ -1,0 +1,31 @@
+--- alert.inc.css
++++ alert.inc.css
+@@ -39,22 +39,28 @@
+     opacity: 1;
+   }
+   to {
+     opacity: 0;
+   }
+ }
+ 
+ @keyframes alert-clicked-animation {
++  from {
++    opacity: 1;
++  }
+   to {
+     opacity: 0;
+   }
+ }
+ 
+ @keyframes alert-closing-animation {
++  from {
++    opacity: 1;
++  }
+   to {
+     opacity: 0;
+   }
+ }
+ 
+ #alertIcon {
+   margin-top: 6px;
+   margin-inline-start: 8px;
