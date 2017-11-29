@@ -4,7 +4,7 @@
 
 "use strict";
 
-ChromeUtils.import("resource://formautofill/FormAutofillParent.jsm");
+let {FormAutofillParent} = ChromeUtils.import("resource://formautofill/FormAutofillParent.jsm", {});
 ChromeUtils.import("resource://formautofill/ProfileStorage.jsm");
 
 add_task(async function test_activeStatus_init() {
