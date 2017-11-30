@@ -64,6 +64,7 @@ private:
   static int32_t* XLINK_NS;
 public:
   static nsIAtom** ALL_NO_PREFIX;
+
 private:
   static nsIAtom** XMLNS_PREFIX;
   static nsIAtom** XLINK_PREFIX;
@@ -71,6 +72,7 @@ private:
   static nsIAtom** SVG_DIFFERENT(nsIAtom* name, nsIAtom* camel);
   static nsIAtom** MATH_DIFFERENT(nsIAtom* name, nsIAtom* camel);
   static nsIAtom** COLONIFIED_LOCAL(nsIAtom* name, nsIAtom* suffix);
+
 public:
   static nsIAtom** SAME_LOCAL(nsIAtom* name);
   inline static int32_t levelOrderBinarySearch(jArray<int32_t, int32_t> data,
@@ -158,6 +160,7 @@ private:
   nsIAtom** prefix;
   bool custom;
   nsHtml5AttributeName(int32_t* uri, nsIAtom** local, nsIAtom** prefix);
+
 public:
   nsHtml5AttributeName();
   inline bool isInterned() { return !custom; }
