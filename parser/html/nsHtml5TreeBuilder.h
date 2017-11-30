@@ -568,6 +568,7 @@ protected:
                                nsHtml5String systemIdentifier);
   void elementPushed(int32_t ns, nsIAtom* name, nsIContentHandle* node);
   void elementPopped(int32_t ns, nsIAtom* name, nsIContentHandle* node);
+
 public:
   inline bool cdataSectionAllowed()
   {
@@ -582,6 +583,7 @@ public:
                           int32_t ns,
                           nsIContentHandle* node,
                           bool quirks);
+
 protected:
   nsIContentHandle* currentNode();
 public:
