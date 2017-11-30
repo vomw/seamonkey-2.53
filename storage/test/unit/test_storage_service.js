@@ -9,7 +9,7 @@ const BACKUP_FILE_NAME = "test_storage.sqlite.backup";
 
 function test_openSpecialDatabase_invalid_arg() {
   try {
-    getService().openSpecialDatabase("abcd");
+    Services.storage.openSpecialDatabase("abcd");
     do_throw("We should not get here!");
   } catch (e) {
     print(e);
@@ -20,7 +20,7 @@ function test_openSpecialDatabase_invalid_arg() {
 
 function test_openDatabase_null_file() {
   try {
-    getService().openDatabase(null);
+    Services.storage.openDatabase(null);
     do_throw("We should not get here!");
   } catch (e) {
     print(e);
@@ -31,7 +31,7 @@ function test_openDatabase_null_file() {
 
 function test_openUnsharedDatabase_null_file() {
   try {
-    getService().openUnsharedDatabase(null);
+    Services.storage.openUnsharedDatabase(null);
     do_throw("We should not get here!");
   } catch (e) {
     print(e);
@@ -44,7 +44,7 @@ function test_openDatabase_file_DNE() {
   // the file should be created after calling
   var db = getTestDB();
   Assert.ok(!db.exists());
-  getService().openDatabase(db);
+  Services.storage.openDatabase(db);
   Assert.ok(db.exists());
 }
 
@@ -52,7 +52,7 @@ function test_openDatabase_file_exists() {
   // it should already exist from our last test
   var db = getTestDB();
   Assert.ok(db.exists());
-  getService().openDatabase(db);
+  Services.storage.openDatabase(db);
   Assert.ok(db.exists());
 }
 
@@ -77,14 +77,14 @@ function test_fake_db_throws_with_openDatabase() {
 function test_backup_not_new_filename() {
   const fname = getTestDB().leafName;
 
-  var backup = getService().backupDatabaseFile(getTestDB(), fname);
+  var backup = Services.storage.backupDatabaseFile(getTestDB(), fname);
   Assert.notEqual(fname, backup.leafName);
 
   backup.remove(false);
 }
 
 function test_backup_new_filename() {
-  var backup = getService().backupDatabaseFile(getTestDB(), BACKUP_FILE_NAME);
+  var backup = Services.storage.backupDatabaseFile(getTestDB(), BACKUP_FILE_NAME);
   Assert.equal(BACKUP_FILE_NAME, backup.leafName);
 
   backup.remove(false);
@@ -98,7 +98,7 @@ function test_backup_new_folder() {
   parentDir.create(Ci.nsIFile.DIRECTORY_TYPE, 0o755);
   Assert.ok(parentDir.exists());
 
-  var backup = getService().backupDatabaseFile(getTestDB(), BACKUP_FILE_NAME,
+  var backup = Services.storage.backupDatabaseFile(getTestDB(), BACKUP_FILE_NAME,
                                                parentDir);
   Assert.equal(BACKUP_FILE_NAME, backup.leafName);
   Assert.ok(parentDir.equals(backup.parent));
@@ -126,4 +126,3 @@ function run_test() {
 
   cleanup();
 }
-
