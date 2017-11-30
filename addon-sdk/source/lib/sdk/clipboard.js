@@ -153,7 +153,8 @@ exports.set = function(aData, aDataType) {
       let container;
 
       try {
-        container = imageTools.decodeImageBuffer(image, image.length, flavor);
+        container = imageTools.decodeImageFromBuffer(image, image.length,
+                                                     flavor);
       }
       catch (e) {
         throw new Error("Unable to decode data given in a valid image.");
