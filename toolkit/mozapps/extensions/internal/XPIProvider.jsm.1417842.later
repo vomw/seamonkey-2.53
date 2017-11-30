@@ -1,0 +1,21 @@
+--- XPIProvider.jsm
++++ XPIProvider.jsm
+@@ -6369,17 +6369,17 @@ class BuiltInInstallLocation extends Dir
+   /**
+    * Read the manifest of allowed add-ons and build a mapping between ID and URI
+    * for each.
+    */
+   _readAddons() {
+     let manifest;
+     try {
+       let url = Services.io.newURI(BUILT_IN_ADDONS_URI);
+-      let data = Cu.readURI(url);
++      let data = Cu.readUTF8URI(url);
+       manifest = JSON.parse(data);
+     } catch (e) {
+       logger.warn("List of valid built-in add-ons could not be parsed.", e);
+       return;
+     }
+ 
+     if (!("system" in manifest)) {
+       logger.warn("No list of valid system add-ons found.");
