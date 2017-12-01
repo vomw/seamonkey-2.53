@@ -484,9 +484,9 @@ dependencies = [
 
 [[package]]
 name = "dwrote"
-version = "0.4.0"
+version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "36e3b27cd0b8a68e00f07e8d8e1e4f4d8a6b8b873290a734f63bd56d792d23e1"
+checksum = "a207eb7b40e25d1d28dc679f451d321fb6954b73ceaa47986702575865469461"
 dependencies = [
  "gdi32-sys",
  "kernel32-sys",
@@ -724,9 +724,9 @@ dependencies = [
 
 [[package]]
 name = "gleam"
-version = "0.4.14"
+version = "0.4.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8bd6aa276bc0bf40348728e916a82f8f9cc10b1922cabf9f2fe9cd5e8b98d55b"
+checksum = "dff613336334932baaa2759d001f14e06ea1a08a247c05962d1423aa0e89ee99"
 dependencies = [
  "gl_generator",
  "pkg-config",
@@ -1789,7 +1789,7 @@ dependencies = [
 
 [[package]]
 name = "webrender"
-version = "0.54.0"
+version = "0.55.0"
 dependencies = [
  "app_units",
  "bincode 0.9.2",
@@ -1815,7 +1815,7 @@ dependencies = [
 
 [[package]]
 name = "webrender_api"
-version = "0.54.0"
+version = "0.55.0"
 dependencies = [
  "app_units",
  "bincode 0.9.2",
