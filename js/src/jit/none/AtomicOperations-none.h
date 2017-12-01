@@ -118,19 +118,4 @@ js::jit::AtomicOperations::memmoveSafeWhenRacy(void* dest, const void* src, size
     MOZ_CRASH();
 }
 
-template<size_t nbytes>
-inline void
-js::jit::RegionLock::acquire(void* addr)
-{
-    (void)spinlock;             // Remove a lot of "unused" warnings.
-    MOZ_CRASH();
-}
-
-template<size_t nbytes>
-inline void
-js::jit::RegionLock::release(void* addr)
-{
-    MOZ_CRASH();
-}
-
 #endif // jit_none_AtomicOperations_none_h
