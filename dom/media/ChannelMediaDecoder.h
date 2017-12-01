@@ -140,7 +140,7 @@ private:
   // at any time.
   MediaStatistics GetStatistics();
 
-  bool ShouldThrottleDownload();
+  bool ShouldThrottleDownload(const MediaStatistics& aStats);
 
   WatchManager<ChannelMediaDecoder> mWatchManager;
 
