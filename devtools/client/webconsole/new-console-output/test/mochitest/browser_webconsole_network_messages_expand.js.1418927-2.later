@@ -1,0 +1,43 @@
+--- browser_webconsole_network_messages_expand.js
++++ browser_webconsole_network_messages_expand.js
+@@ -242,16 +242,20 @@ function testEmptyTimings(messageNode) {
+ }
+ 
+ async function testTimings(messageNode) {
+   let timingsTab = messageNode.querySelector("#timings-tab");
+   ok(timingsTab, "Timings tab is available");
+ 
+   // Select Timings tab and check the content.
+   timingsTab.click();
++  await waitUntil(() => {
++    return !!messageNode.querySelector(
++      "#timings-panel .timings-container .timings-label");
++  });
+   let timingsContent = messageNode.querySelector(
+     "#timings-panel .timings-container .timings-label");
+   ok(timingsContent, "Timings content is available");
+   ok(timingsContent.textContent, "Timings text is available");
+ }
+ 
+ // Stack Trace
+ 
+@@ -294,15 +298,19 @@ async function waitForRequestUpdates(too
+   return new Promise(resolve => {
+     ui.jsterm.hud.on("network-message-updated", () => {
+       info("network-message-updated received");
+       resolve();
+     });
+   });
+ }
+ 
++/**
++ * Wait until all lazily fetch requests in netmonitor get finsished.
++ * Otherwise test will be shutdown too early and cause failure.
++ */
+ async function waitForLazyRequests(toolbox) {
+   let {ui} = toolbox.getCurrentPanel().hud;
+   let proxy = ui.jsterm.hud.proxy;
+   return waitUntil(() => {
+     return !proxy.networkDataProvider.lazyRequestData.size;
+   });
+ }
