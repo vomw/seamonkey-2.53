@@ -369,7 +369,7 @@ dependencies = [
  "phf",
  "procedural-masquerade",
  "quote",
- "smallvec",
+ "smallvec 0.6.0",
  "syn",
 ]
 
@@ -567,7 +567,7 @@ name = "fallible"
 version = "0.0.1"
 dependencies = [
  "hashglobe",
- "smallvec",
+ "smallvec 0.6.0",
 ]
 
 [[package]]
@@ -665,7 +665,7 @@ dependencies = [
  "parking_lot",
  "selectors",
  "servo_arc",
- "smallvec",
+ "smallvec 0.6.0",
  "style",
  "style_traits",
 ]
@@ -928,7 +928,7 @@ dependencies = [
  "hashglobe",
  "servo_arc",
  "smallbitvec",
- "smallvec",
+ "smallvec 0.6.0",
 ]
 
 [[package]]
@@ -1183,7 +1183,7 @@ dependencies = [
  "kernel32-sys",
  "libc",
  "rand",
- "smallvec",
+ "smallvec 0.6.0",
  "winapi",
 ]
 
@@ -1427,7 +1427,7 @@ dependencies = [
  "phf_codegen",
  "precomputed-hash",
  "servo_arc",
- "smallvec",
+ "smallvec 0.6.0",
 ]
 
 [[package]]
@@ -1501,6 +1501,12 @@ checksum = "79b776f00dfe01df905fa3b2eaa1659522e99e3fc4a7b1334171622205c4bdcf"
 
 [[package]]
 name = "smallvec"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "872c0ff227000041c520cca51e883b858d388ab0ecf646bab76f065cebaec025"
+
+[[package]]
+name = "smallvec"
 version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "44db0ecb22921ef790d17ae13a3f6d15784183ff5f2a01aa32098c7498d2b4b9"
@@ -1554,7 +1560,7 @@ dependencies = [
  "selectors",
  "servo_arc",
  "smallbitvec",
- "smallvec",
+ "smallvec 0.6.0",
  "style_derive",
  "style_traits",
  "time",
@@ -1803,11 +1809,12 @@ dependencies = [
  "freetype",
  "fxhash",
  "gleam",
- "lazy_static 0.2.11",
+ "lazy_static 1.0.0",
  "log 0.3.9",
  "num-traits 0.1.41",
  "plane-split",
  "rayon",
+ "smallvec 0.5.0",
  "thread_profiler",
  "time",
  "webrender_api",
