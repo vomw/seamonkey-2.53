@@ -204,22 +204,17 @@ ContainsHoistedDeclaration(JSContext* cx, ParseNode* node, bool* result)
         if (*result)
             return true;
 
-        if (ParseNode* catchList = node->pn_kid2) {
-            for (ParseNode* lexicalScope = catchList->pn_head;
-                 lexicalScope;
-                 lexicalScope = lexicalScope->pn_next)
-            {
-                MOZ_ASSERT(lexicalScope->isKind(PNK_LEXICALSCOPE));
+        if (ParseNode* catchScope = node->pn_kid2) {
+            MOZ_ASSERT(catchScope->isKind(PNK_LEXICALSCOPE));
 
-                ParseNode* catchNode = lexicalScope->pn_expr;
-                MOZ_ASSERT(catchNode->isKind(PNK_CATCH));
+            ParseNode* catchNode = catchScope->pn_expr;
+            MOZ_ASSERT(catchNode->isKind(PNK_CATCH));
 
-                ParseNode* catchStatements = catchNode->pn_kid3;
-                if (!ContainsHoistedDeclaration(cx, catchStatements, result))
-                    return false;
-                if (*result)
-                    return true;
-            }
+            ParseNode* catchStatements = catchNode->pn_right;
+            if (!ContainsHoistedDeclaration(cx, catchStatements, result))
+                return false;
+            if (*result)
+                return true;
         }
 
         if (ParseNode* finallyBlock = node->pn_kid3)
@@ -389,7 +384,6 @@ ContainsHoistedDeclaration(JSContext* cx, ParseNode* node, bool* result)
       case PNK_GENEXP:
       case PNK_ARRAYCOMP:
       case PNK_PARAMSBODY:
-      case PNK_CATCHLIST:
       case PNK_CATCH:
       case PNK_FORIN:
       case PNK_FOROF:
@@ -1247,8 +1241,8 @@ FoldTry(JSContext* cx, ParseNode* node, Parser<FullParseHandler, char16_t>& pars
     if (!Fold(cx, &statements, parser, inGenexpLambda))
         return false;
 
-    if (ParseNode*& catchList = node->pn_kid2) {
-        if (!Fold(cx, &catchList, parser, inGenexpLambda))
+    if (ParseNode*& catchScope = node->pn_kid2) {
+        if (!Fold(cx, &catchScope, parser, inGenexpLambda))
             return false;
     }
 
@@ -1265,19 +1259,14 @@ FoldCatch(JSContext* cx, ParseNode* node, Parser<FullParseHandler, char16_t>& pa
           bool inGenexpLambda)
 {
     MOZ_ASSERT(node->isKind(PNK_CATCH));
-    MOZ_ASSERT(node->isArity(PN_TERNARY));
+    MOZ_ASSERT(node->isArity(PN_BINARY));
 
-    if (ParseNode*& declPattern = node->pn_kid1) {
+    if (ParseNode*& declPattern = node->pn_left) {
         if (!Fold(cx, &declPattern, parser, inGenexpLambda))
             return false;
     }
 
-    if (ParseNode*& cond = node->pn_kid2) {
-        if (!FoldCondition(cx, &cond, parser, inGenexpLambda))
-            return false;
-    }
-
-    if (ParseNode*& statements = node->pn_kid3) {
+    if (ParseNode*& statements = node->pn_right) {
         if (!Fold(cx, &statements, parser, inGenexpLambda))
             return false;
     }
@@ -1777,7 +1766,6 @@ Fold(JSContext* cx, ParseNode** pnp, Parser<FullParseHandler, char16_t>& parser,
       case PNK_ARRAYCOMP:
       case PNK_STATEMENTLIST:
       case PNK_CLASSMETHODLIST:
-      case PNK_CATCHLIST:
       case PNK_TEMPLATE_STRING_LIST:
       case PNK_VAR:
       case PNK_CONST:
