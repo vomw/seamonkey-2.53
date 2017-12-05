@@ -19,6 +19,7 @@ bool StylePrefs::sControlCharVisibility;
 bool StylePrefs::sFramesTimingFunctionEnabled;
 bool StylePrefs::sUnprefixedFullscreenApiEnabled;
 bool StylePrefs::sMozDocumentEnabledInContent;
+bool StylePrefs::sGridTemplateSubgridValueEnabled;
 
 /* static */ void
 StylePrefs::Init()
@@ -41,6 +42,8 @@ StylePrefs::Init()
                                "full-screen-api.unprefix.enabled");
   Preferences::AddBoolVarCache(&sMozDocumentEnabledInContent,
                                "layout.css.moz-document.content.enabled");
+  Preferences::AddBoolVarCache(&sGridTemplateSubgridValueEnabled,
+                               "layout.css.grid-template-subgrid-value.enabled");
 }
 
 } // namespace mozilla
