@@ -82,7 +82,7 @@ private:
     nsresult endHTMLElement(nsIContent* aElement);
     void processHTTPEquiv(nsIAtom* aHeader, const nsString& aValue);
     nsresult createHTMLElement(nsIAtom* aName,
-                               nsIContent** aResult);
+                               mozilla::dom::Element** aResult);
 
     nsresult attributeInternal(nsIAtom* aPrefix, nsIAtom* aLocalName,
                                int32_t aNsID, const nsString& aValue);
