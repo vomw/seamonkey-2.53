@@ -17,6 +17,12 @@ class nsITransformObserver;
 class nsIDocument;
 class nsIContent;
 
+namespace mozilla {
+namespace dom {
+class Element;
+}
+}
+
 class txMozillaTextOutput : public txAOutputXMLEventHandler
 {
 public:
@@ -31,7 +37,7 @@ public:
                                   bool aLoadedAsData);
 
 private:
-    nsresult createXHTMLElement(nsIAtom* aName, nsIContent** aResult);
+    nsresult createXHTMLElement(nsIAtom* aName, mozilla::dom::Element** aResult);
 
     nsCOMPtr<nsIContent> mTextParent;
     nsWeakPtr mObserver;

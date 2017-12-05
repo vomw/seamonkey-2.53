@@ -15,6 +15,15 @@ interface nsIRDFResource;
 interface nsIRDFCompositeDataSource;
 interface nsIDOMDataTransfer;
 
+%{C++
+namespace mozilla {
+namespace dom {
+class Element;
+}
+}
+%}
+[ptr] native Element (mozilla::dom::Element);
+
 /**
  * A template builder, given an input source of data, a template, and a
  * reference point, generates a list of results from the input, and copies
@@ -288,7 +297,7 @@ interface nsIXULTemplateBuilder : nsISupports
      * generated even if it is closed. If false, the element will only
      * generate its contents if it is open. This behaviour is used with menus.
      */
-    [noscript] void createContents(in nsIContent aElement,
+    [noscript] void createContents(in Element aElement,
                                    in boolean aForceCreation);
 
     /**
