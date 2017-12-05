@@ -12,22 +12,19 @@
 
 [package]
 name = "smallvec"
-version = "0.4.5"
+version = "0.6.0"
 authors = ["Simon Sapin <simon.sapin@exyr.org>"]
 description = "'Small vector' optimization: store up to a small number of items on the stack"
 documentation = "http://doc.servo.org/smallvec/"
 readme = "README.md"
 keywords = ["small", "vec", "vector", "stack", "no_std"]
+categories = ["data-structures"]
 license = "MPL-2.0"
 repository = "https://github.com/servo/rust-smallvec"
 
 [lib]
 name = "smallvec"
 path = "lib.rs"
-[dependencies.heapsize]
-version = "0.4"
-optional = true
-
 [dependencies.serde]
 version = "1"
 optional = true
@@ -36,5 +33,4 @@ version = "0.8"
 
 [features]
 default = ["std"]
-heapsizeof = ["heapsize", "std"]
 std = []
