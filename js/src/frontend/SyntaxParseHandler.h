@@ -336,7 +336,7 @@ class SyntaxParseHandler
     }
 
     Node newThrowStatement(Node expr, const TokenPos& pos) { return NodeThrow; }
-    Node newTryStatement(uint32_t begin, Node body, Node catchList, Node finallyBlock) {
+    Node newTryStatement(uint32_t begin, Node body, Node catchScope, Node finallyBlock) {
         return NodeGeneric;
     }
     Node newDebuggerStatement(const TokenPos& pos) { return NodeGeneric; }
@@ -348,8 +348,9 @@ class SyntaxParseHandler
 
     Node newPropertyByValue(Node pn, Node kid, uint32_t end) { return NodeElement; }
 
-    MOZ_MUST_USE bool addCatchBlock(Node catchList, Node letBlock, Node catchName,
-                                    Node catchGuard, Node catchBody) { return true; }
+    MOZ_MUST_USE bool setupCatchScope(Node letBlock, Node catchName, Node catchBody) {
+        return true;
+    }
 
     MOZ_MUST_USE bool setLastFunctionFormalParameterDefault(Node funcpn, Node pn) { return true; }
 
@@ -446,10 +447,6 @@ class SyntaxParseHandler
         // rejected.  Use NodeUnparenthesizedName so the SyntaxParseHandler
         // Parser::cloneLeftHandSide can assert it sees only this.
         return NodeUnparenthesizedName;
-    }
-
-    Node newCatchList(const TokenPos& pos) {
-        return NodeGeneric;
     }
 
     Node newCommaExpressionList(Node kid) {

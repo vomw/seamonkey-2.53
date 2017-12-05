@@ -123,11 +123,11 @@ function caseClause(test, stmts) {
 function defaultClause(stmts) {
     return Pattern({ type: "SwitchCase", test: null, consequent: stmts });
 }
-function catchClause(id, guard, body) {
-    return Pattern({ type: "CatchClause", param: id, guard: guard, body: body });
+function catchClause(id, body) {
+    return Pattern({ type: "CatchClause", param: id, body: body });
 }
-function tryStmt(body, guarded, unguarded, fin) {
-    return Pattern({ type: "TryStatement", block: body, guardedHandlers: guarded, handler: unguarded, finalizer: fin });
+function tryStmt(body, handler, fin) {
+    return Pattern({ type: "TryStatement", block: body, handler: handler, finalizer: fin });
 }
 function letStmt(head, body) {
     return Pattern({ type: "LetStatement", head: head, body: body });
