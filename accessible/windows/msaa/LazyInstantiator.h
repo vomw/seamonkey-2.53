@@ -11,7 +11,6 @@
 #include "mozilla/mscom/Ptr.h"
 #include "mozilla/RefPtr.h"
 #include "nsString.h"
-#include "nsThreadUtils.h"
 
 #include <oleacc.h>
 
@@ -84,38 +83,7 @@ private:
   bool IsBlockedInjection();
   bool ShouldInstantiate(const DWORD aClientTid);
 
-  bool GetClientExecutableName(const DWORD aClientTid, nsIFile** aOutClientExe);
-  class AccumulateRunnable final : public Runnable {
-  public:
-    explicit AccumulateRunnable(LazyInstantiator* aObj)
-      : Runnable("mozilla::a11y::LazyInstantiator::AccumulateRunnable")
-      , mObj(aObj)
-    {
-      MOZ_ASSERT(NS_IsMainThread());
-      aObj->AddRef();
-    }
-
-    void SetData(const nsAString& aData)
-    {
-      mData = aData;
-    }
-
-    NS_IMETHOD Run() override
-    {
-      mObj->AccumulateStatistics(mData);
-      return NS_OK;
-    }
-
-  private:
-    mscom::STAUniquePtr<LazyInstantiator> mObj;
-    nsString                              mData;
-  };
-
-  friend class AccumulateRunnable;
-
-  void AppendVersionInfo(nsIFile* aClientExe, nsAString& aStrToAppend);
-  void GatherStatistics(nsIFile* aClientExe, AccumulateRunnable* aRunnable);
-  void AccumulateStatistics(const nsString& aValue);
+  DWORD GetClientPid(const DWORD aClientTid);
 
   /**
    * @return S_OK if we have a valid mRealRoot to invoke methods on
@@ -147,7 +115,6 @@ private:
   RootAccessibleWrap* mWeakRootAccWrap;
   IAccessible*        mWeakAccessible;
   IDispatch*          mWeakDispatch;
-  nsCOMPtr<nsIThread> mStatisticsThread;
 };
 
 } // namespace a11y
