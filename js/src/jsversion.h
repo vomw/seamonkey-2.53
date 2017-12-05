@@ -12,7 +12,6 @@
  */
 #define JS_HAS_OBJ_PROTO_PROP   1       /* has o.__proto__ etc. */
 #define JS_HAS_TOSOURCE         1       /* has Object/Array toSource method */
-#define JS_HAS_CATCH_GUARD      1       /* has exception handling catch guard */
 #define JS_HAS_UNEVAL           1       /* has uneval() top-level function */
 #define JS_HAS_FOR_EACH_IN      1       /* has for each (lhs in iterable) */
 #define JS_HAS_EXPR_CLOSURES    1       /* has function (formals) listexpr */
