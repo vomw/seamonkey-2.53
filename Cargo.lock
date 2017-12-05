@@ -336,9 +336,9 @@ dependencies = [
 
 [[package]]
 name = "cssparser"
-version = "0.22.0"
+version = "0.23.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "44313341610282488e1156ad1fedebca51c54766c87a041d0287b10499c04ba1"
+checksum = "8a807ac3ab7a217829c2a3b65732b926b2befe6a35f33b4bf8b503692430f223"
 dependencies = [
  "cssparser-macros",
  "dtoa-short",
@@ -1469,9 +1469,9 @@ checksum = "79b776f00dfe01df905fa3b2eaa1659522e99e3fc4a7b1334171622205c4bdcf"
 
 [[package]]
 name = "smallvec"
-version = "0.4.5"
+version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f90c5e5fe535e48807ab94fc611d323935f39d4660c52b26b96446a7b33aef10"
+checksum = "44db0ecb22921ef790d17ae13a3f6d15784183ff5f2a01aa32098c7498d2b4b9"
 
 [[package]]
 name = "stable_deref_trait"
