@@ -173,7 +173,7 @@ dependencies = [
  "clang-sys",
  "clap",
  "env_logger",
- "lazy_static",
+ "lazy_static 0.2.11",
  "log 0.3.9",
  "peeking_take_while",
  "quote",
@@ -440,7 +440,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1486a8b00b45062c997f767738178b43219133dd0c8c826cb811e60563810821"
 dependencies = [
  "ident_case",
- "lazy_static",
+ "lazy_static 0.2.11",
  "quote",
  "syn",
 ]
@@ -489,7 +489,7 @@ checksum = "36e3b27cd0b8a68e00f07e8d8e1e4f4d8a6b8b873290a734f63bd56d792d23e1"
 dependencies = [
  "gdi32-sys",
  "kernel32-sys",
- "lazy_static",
+ "lazy_static 0.2.11",
  "libc",
  "serde",
  "serde_derive",
@@ -798,7 +798,7 @@ dependencies = [
  "env_logger",
  "glob",
  "heapsize",
- "lazy_static",
+ "lazy_static 0.2.11",
  "libc",
  "log 0.3.9",
  "mozjs_sys",
@@ -828,6 +828,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "76f033c7ad61445c5b347c7382dd1237847eb1bce590fe50365dcb33d546be73"
 
 [[package]]
+name = "lazy_static"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c8f31047daa365f19be14b47c29df4f7c3b581832407daabe6ae77397619237d"
+
+[[package]]
 name = "lazycell"
 version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -853,7 +859,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "be99f814beb3e9503a786a592c909692bb6d4fc5a695f6ed7987223acfbd5194"
 dependencies = [
  "kernel32-sys",
- "lazy_static",
+ "lazy_static 0.2.11",
  "winapi",
 ]
 
@@ -871,7 +877,7 @@ dependencies = [
 name = "libudev-sys"
 version = "0.1.3"
 dependencies = [
- "lazy_static",
+ "lazy_static 0.2.11",
  "libc",
 ]
 
@@ -1311,7 +1317,7 @@ checksum = "e2c21a92a5dca958fb030787c1158446c6deb7f976399b72fa8074603f169e2a"
 dependencies = [
  "coco",
  "futures",
- "lazy_static",
+ "lazy_static 0.2.11",
  "libc",
  "num_cpus",
  "rand",
@@ -1532,7 +1538,7 @@ dependencies = [
  "itertools",
  "itoa",
  "kernel32-sys",
- "lazy_static",
+ "lazy_static 1.0.0",
  "log 0.3.9",
  "malloc_size_of",
  "malloc_size_of_derive",
@@ -1799,7 +1805,7 @@ dependencies = [
  "freetype",
  "fxhash",
  "gleam",
- "lazy_static",
+ "lazy_static 0.2.11",
  "log 0.3.9",
  "num-traits 0.1.41",
  "plane-split",
