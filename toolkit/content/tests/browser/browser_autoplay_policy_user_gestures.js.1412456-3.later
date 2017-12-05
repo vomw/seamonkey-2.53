@@ -1,0 +1,62 @@
+--- browser_autoplay_policy_user_gestures.js
++++ browser_autoplay_policy_user_gestures.js
+@@ -15,17 +15,18 @@ var UserGestureTests = [
+ function setup_test_preference() {
+   return SpecialPowers.pushPrefEnv({"set": [
+     ["media.autoplay.enabled", false],
+     ["media.autoplay.enabled.user-gestures-needed", true]
+   ]});
+ }
+ 
+ function simulateUserGesture(gesture, targetBrowser) {
+-  let targetElement = targetBrowser.contentDocument.documentElement;
++  // eslint-disable-next-line mozilla/no-cpows-in-tests
++  let targetElement = targetBrowser.contentDocumentAsCPOW.documentElement;
+   info(`- simulate ${gesture.type} event -`);
+   switch (gesture.type) {
+     case UserGestures.MOUSE_CLICK:
+       return BrowserTestUtils.synthesizeMouseAtCenter(targetElement, {button: 0},
+                                                       targetBrowser);
+     case UserGestures.MOUSE_MOVE:
+       return BrowserTestUtils.synthesizeMouseAtCenter(targetElement, {type: "mousemove"},
+                                                       targetBrowser);
+@@ -37,17 +38,18 @@ function simulateUserGesture(gesture, ta
+   }
+ }
+ 
+ async function test_play_without_user_gesture() {
+   info("- open new tab -");
+   let tab = await BrowserTestUtils.openNewForegroundTab(window.gBrowser,
+                                                         "about:blank");
+   info("- create autoplay video -");
+-  let document = tab.linkedBrowser.contentDocument;
++  // eslint-disable-next-line mozilla/no-cpows-in-tests
++  let document = tab.linkedBrowser.contentDocumentAsCPOW;
+   let video = document.createElement("video");
+   video.src = FILE;
+   video.autoplay = true;
+   let canplayPromise = once(video, "canplaythrough");
+   document.body.appendChild(video);
+ 
+   info("- can't autoplay without user activation -");
+   await canplayPromise;
+@@ -62,17 +64,18 @@ async function test_play_without_user_ge
+   await BrowserTestUtils.removeTab(tab);
+ }
+ 
+ async function test_play_with_user_gesture(gesture) {
+   info("- open new tab -");
+   let tab = await BrowserTestUtils.openNewForegroundTab(window.gBrowser,
+                                                         "about:blank");
+   info("- create autoplay video -");
+-  let document = tab.linkedBrowser.contentDocument;
++  // eslint-disable-next-line mozilla/no-cpows-in-tests
++  let document = tab.linkedBrowser.contentDocumentAsCPOW;
+   let video = document.createElement("video");
+   video.src = FILE;
+   document.body.appendChild(video);
+ 
+   info("- simulate user gesture -");
+   await simulateUserGesture(gesture, tab.linkedBrowser);
+ 
+   info("- call play() -");

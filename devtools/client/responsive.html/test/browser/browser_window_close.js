@@ -9,7 +9,7 @@ add_task(async function () {
   let newWindow = await newWindowPromise;
 
   newWindow.focus();
-  await once(newWindow.gBrowser, "load", true);
+  await BrowserTestUtils.browserLoaded(newWindow.gBrowser.selectedBrowser);
 
   let tab = newWindow.gBrowser.selectedTab;
   await openRDM(tab);

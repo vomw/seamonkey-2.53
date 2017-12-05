@@ -1,0 +1,22 @@
+--- browser_aboutnewtab_process_selection.js
++++ browser_aboutnewtab_process_selection.js
+@@ -12,17 +12,18 @@ add_task(async function(){
+ });
+ 
+ // Ensure that the preloaded browser exists, and it's finished loading.
+ async function ensurePreloaded(gBrowser) {
+   gBrowser._createPreloadBrowser();
+   // We cannot use the regular BrowserTestUtils helper for waiting here, since that
+   // would try to insert the preloaded browser, which would only break things.
+   await BrowserTestUtils.waitForCondition( () => {
+-    return gBrowser._preloadedBrowser.contentDocument.readyState == "complete";
++    let doc = gBrowser._preloadedBrowser.contentDocumentAsCPOW;
++    return doc && doc.readyState == "complete";
+   });
+ }
+ 
+ add_task(async function(){
+   // This test is only relevant in e10s.
+   if (!gMultiProcessBrowser)
+     return;
+ 
