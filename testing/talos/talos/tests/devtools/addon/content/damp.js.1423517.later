@@ -1,0 +1,63 @@
+--- damp.js
++++ damp.js
+@@ -226,29 +233,46 @@ Damp.prototype = {
+    * @param label String
+    *        Test title, displayed everywhere in PerfHerder, DevTools Perf Dashboard, ...
+    *
+    * @return object
+    *         With a `done` method, to be called whenever the test is finished running
+    *         and we should record its duration.
+    */
+   runTest(label) {
++    if (DEBUG_ALLOCATIONS) {
++      if (!this.allocationTracker) {
++        this.allocationTracker = this.startAllocationTracker();
++      }
++      // Flush the current allocations before running the test
++      this.allocationTracker.flushAllocations();
++    }
++
+     let startLabel = label + ".start";
+     performance.mark(startLabel);
+     let start = performance.now();
+ 
+     return {
+       done: () => {
+         let end = performance.now();
+         let duration = end - start;
+         performance.measure(label, startLabel);
+         this._results.push({
+           name: label,
+           value: duration
+         });
++
++        if (DEBUG_ALLOCATIONS == "normal") {
++          this._results.push({
++            name: label + ".allocations",
++            value: this.allocationTracker.countAllocations()
++          });
++        } else if (DEBUG_ALLOCATIONS == "verbose") {
++          this.allocationTracker.logAllocationSites();
++        }
+       }
+     };
+   },
+ 
+   addTab(url) {
+     return new Promise((resolve, reject) => {
+       let tab = this._win.gBrowser.selectedTab = this._win.gBrowser.addTab(url);
+       let browser = tab.linkedBrowser;
+@@ -1087,11 +1119,13 @@ async _consoleOpenWithCachedMessagesTest
+         sequenceArray.push(tests[config.subtests[i]]);
+       }
+     }
+ 
+     // Free memory before running the first test, otherwise we may have a GC
+     // related to Firefox startup or DAMP setup during the first test.
+     garbageCollect().then(() => {
+       this._doSequence(sequenceArray, this._doneInternal);
++    }).catch(e => {
++      dump("Exception while running DAMP tests: " + e + "\n" + e.stack + "\n");
+     });
+   }
+ };
