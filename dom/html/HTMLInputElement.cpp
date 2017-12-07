@@ -4137,7 +4137,7 @@ HTMLInputElement::ShouldPreventDOMActivateDispatch(EventTarget* aOriginalTarget)
     return false;
   }
 
-  nsCOMPtr<nsIContent> target = do_QueryInterface(aOriginalTarget);
+  nsCOMPtr<Element> target = do_QueryInterface(aOriginalTarget);
   if (!target) {
     return false;
   }

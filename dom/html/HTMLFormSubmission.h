@@ -8,8 +8,8 @@
 #define mozilla_dom_HTMLFormSubmission_h
 
 #include "mozilla/Attributes.h"
+#include "mozilla/dom/Element.h"
 #include "nsCOMPtr.h"
-#include "nsIContent.h"
 #include "mozilla/Encoding.h"
 #include "nsString.h"
 
@@ -96,7 +96,7 @@ public:
    */
   void GetCharset(nsACString& aCharset) { mEncoding->Name(aCharset); }
 
-  nsIContent* GetOriginatingElement() const
+  Element* GetOriginatingElement() const
   {
     return mOriginatingElement.get();
   }
@@ -127,7 +127,7 @@ protected:
   HTMLFormSubmission(nsIURI* aActionURL,
                      const nsAString& aTarget,
                      mozilla::NotNull<const mozilla::Encoding*> aEncoding,
-                     nsIContent* aOriginatingElement)
+                     Element* aOriginatingElement)
     : mActionURL(aActionURL)
     , mTarget(aTarget)
     , mEncoding(aEncoding)
@@ -146,7 +146,7 @@ protected:
   mozilla::NotNull<const mozilla::Encoding*> mEncoding;
 
   // Originating element.
-  nsCOMPtr<nsIContent> mOriginatingElement;
+  RefPtr<Element> mOriginatingElement;
 };
 
 class EncodingFormSubmission : public HTMLFormSubmission
@@ -155,7 +155,7 @@ public:
   EncodingFormSubmission(nsIURI* aActionURL,
                          const nsAString& aTarget,
                          mozilla::NotNull<const mozilla::Encoding*> aEncoding,
-                         nsIContent* aOriginatingElement);
+                         Element* aOriginatingElement);
 
   virtual ~EncodingFormSubmission();
 
@@ -185,7 +185,7 @@ public:
   FSMultipartFormData(nsIURI* aActionURL,
                       const nsAString& aTarget,
                       mozilla::NotNull<const mozilla::Encoding*> aEncoding,
-                      nsIContent* aOriginatingElement);
+                      Element* aOriginatingElement);
   ~FSMultipartFormData();
 
   virtual nsresult

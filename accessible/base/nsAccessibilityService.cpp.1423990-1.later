@@ -1,0 +1,29 @@
+--- nsAccessibilityService.cpp
++++ nsAccessibilityService.cpp
+@@ -256,32 +261,35 @@ New_HTMLTableHeaderCell(nsIContent* aCon
+   return nullptr;
+ }
+ 
+ #ifdef MOZ_XUL
+ static Accessible*
+ New_MaybeImageOrToolbarButtonAccessible(nsIContent* aContent,
+                                         Accessible* aContext)
+ {
+-  if (aContent->HasAttr(kNameSpaceID_None, nsGkAtoms::onclick)) {
++  if (aContent->IsElement() &&
++      aContent->AsElement()->HasAttr(kNameSpaceID_None, nsGkAtoms::onclick)) {
+     return new XULToolbarButtonAccessible(aContent, aContext->Document());
+   }
+ 
+   // Don't include nameless images in accessible tree.
+-  if (!aContent->HasAttr(kNameSpaceID_None, nsGkAtoms::tooltiptext)) {
++  if (!aContent->IsElement() ||
++      !aContent->AsElement()->HasAttr(kNameSpaceID_None, nsGkAtoms::tooltiptext)) {
+     return nullptr;
+   }
+ 
+   return new ImageAccessibleWrap(aContent, aContext->Document());
+ }
+ static Accessible*
+ New_MenuSeparator(nsIContent* aContent, Accessible* aContext)
+   { return new XULMenuSeparatorAccessible(aContent, aContext->Document()); }

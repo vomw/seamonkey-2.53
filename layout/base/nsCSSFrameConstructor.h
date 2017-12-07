@@ -68,7 +68,7 @@ public:
   }
 
   // get the alternate text for a content node
-  static void GetAlternateTextFor(nsIContent* aContent,
+  static void GetAlternateTextFor(mozilla::dom::Element* aContent,
                                   nsIAtom* aTag,  // content object's tag
                                   nsAString& aAltText);
 
@@ -471,7 +471,7 @@ private:
    * @param [out] aNewContent the content node we create
    * @param [out] aNewFrame the new frame we create
    */
-  void CreateAttributeContent(nsIContent* aParentContent,
+  void CreateAttributeContent(mozilla::dom::Element* aParentContent,
                               nsIFrame* aParentFrame,
                               int32_t aAttrNamespace,
                               nsIAtom* aAttrName,
@@ -499,14 +499,14 @@ private:
    * @param aContentIndex is the index of the content item to create
    */
   already_AddRefed<nsIContent> CreateGeneratedContent(nsFrameConstructorState& aState,
-                                                      nsIContent*     aParentContent,
+                                                      mozilla::dom::Element* aParentContent,
                                                       nsStyleContext* aStyleContext,
                                                       uint32_t        aContentIndex);
 
   // aFrame may be null; this method doesn't use it directly in any case.
   void CreateGeneratedContentItem(nsFrameConstructorState&   aState,
                                   nsContainerFrame*          aFrame,
-                                  nsIContent*                aContent,
+                                  mozilla::dom::Element*     aContent,
                                   nsStyleContext*            aStyleContext,
                                   CSSPseudoElementType       aPseudoElement,
                                   FrameConstructionItemList& aItems);

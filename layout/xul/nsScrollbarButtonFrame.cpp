@@ -114,9 +114,9 @@ nsScrollbarButtonFrame::HandleButtonPress(nsPresContext* aPresContext,
   if (scrollbar == nullptr)
     return false;
 
-  static nsIContent::AttrValuesArray strings[] = { &nsGkAtoms::increment,
-                                                   &nsGkAtoms::decrement,
-                                                   nullptr };
+  static Element::AttrValuesArray strings[] = { &nsGkAtoms::increment,
+                                                &nsGkAtoms::decrement,
+                                                nullptr };
   int32_t index = mContent->AsElement()->FindAttrValueIn(kNameSpaceID_None,
                                                          nsGkAtoms::type,
                                                          strings, eCaseMatters);
