@@ -30,7 +30,7 @@ def GeckoBinary(linkage='dependent', msvcrt='dynamic', mozglue=None):
     elif msvcrt == 'static':
         USE_STATIC_LIBS = True
         xpcomglue = 'xpcomglue_staticruntime'
-        if not CONFIG['GNU_CC']:
+        if CONFIG['CC_TYPE'] not in ('clang', 'gcc'):
             mozglue = None
             if linkage == 'dependent':
                 USE_LIBS += [
@@ -59,7 +59,7 @@ def GeckoBinary(linkage='dependent', msvcrt='dynamic', mozglue=None):
             USE_LIBS += ['mozglue']
             DEFINES['MOZ_HAS_MOZGLUE'] = True
             if CONFIG['MOZ_GLUE_IN_PROGRAM']:
-                if CONFIG['GNU_CC']:
+                if CONFIG['CC_TYPE'] in ('clang', 'gcc'):
                     LDFLAGS += ['-rdynamic']
                 if CONFIG['MOZ_MEMORY']:
                     USE_LIBS += ['memory']
