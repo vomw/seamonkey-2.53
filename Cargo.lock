@@ -31,12 +31,11 @@ dependencies = [
 
 [[package]]
 name = "arrayvec"
-version = "0.3.23"
+version = "0.4.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "699e63a93b79d717e8c3b5eb1b28b7780d0d6d9e59a72eb769291c83b0c8dc67"
+checksum = "2f0ef4a9820019a0c91d918918c93dc71d469f581a49b47ddc1d285d4270bbe2"
 dependencies = [
  "nodrop",
- "odds",
 ]
 
 [[package]]
@@ -1040,12 +1039,9 @@ dependencies = [
 
 [[package]]
 name = "nodrop"
-version = "0.1.9"
+version = "0.1.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "52cd74cd09beba596430cc6e3091b74007169a56246e1262f0ba451ea95117b2"
-dependencies = [
- "odds",
-]
+checksum = "9a2228dca57108069a5262f2ed8bd2e82496d2e074a06d1ccc7ce1687b6ae0a2"
 
 [[package]]
 name = "nom"
@@ -1103,12 +1099,6 @@ checksum = "83df569ffd47dbf87f36bead512632f89e90882b8e7a14286d0471daf6b72de9"
 dependencies = [
  "libc",
 ]
-
-[[package]]
-name = "odds"
-version = "0.2.25"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c3df9b730298cea3a1c3faa90b7e2f9df3a9c400d0936d6015e6165734eefcba"
 
 [[package]]
 name = "ordered-float"
@@ -1678,9 +1668,9 @@ dependencies = [
 
 [[package]]
 name = "uluru"
-version = "0.1.0"
+version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cd28fce445fd48f4e2c10ab0d3d8f6a646b11fd2b05228fa94fc83cf69ad6e98"
+checksum = "519130f0ea964ba540a9d8af1373738c2226f1d465eda07e61db29feb5479db9"
 dependencies = [
  "arrayvec",
 ]
