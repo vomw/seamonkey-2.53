@@ -10,7 +10,7 @@
 #include <time.h>
 #include "gtest/MozGtestFriend.h"
 #include "nsIScriptableDateFormat.h"
-#include "nsStringGlue.h"
+#include "nsString.h"
 #include "prtime.h"
 #ifdef ENABLE_INTL_API
 #include "unicode/udat.h"
