@@ -13,9 +13,9 @@ dependencies = [
 
 [[package]]
 name = "ansi_term"
-version = "0.9.0"
+version = "0.10.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "23ac7c30002a5accbf7e8987d0632fa6de155b7c3d39d0067317a391e00a2ef6"
+checksum = "6b3568b48b7cefa6b8ce125f9bb4989e52fbcc29ebea88df04cc7c5f12f70455"
 
 [[package]]
 name = "app_units"
@@ -195,9 +195,9 @@ checksum = "4efd02e230a02e18f92fc2735f44597385ed02ad8f831e7c1c1156ee5e1ab3a5"
 
 [[package]]
 name = "bitflags"
-version = "1.0.0"
+version = "1.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f5cde24d1b2e2216a726368b2363a273739c91f4e3eb4e0dd12d672d396ad989"
+checksum = "b3c30d3802dfb7281680d6285f2ccdaa8c2d8fee41f93805dba5c4cf50dc23cf"
 
 [[package]]
 name = "bitreader"
@@ -255,17 +255,15 @@ dependencies = [
 
 [[package]]
 name = "clap"
-version = "2.25.0"
+version = "2.29.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "867a885995b4184be051b70a592d4d70e32d7a188db6e8dff626af286a962771"
+checksum = "110d43e343eb29f4f51c1db31beb879d546db27998577e5715270a54bcf41d3f"
 dependencies = [
  "ansi_term",
  "atty",
- "bitflags 0.9.1",
+ "bitflags 1.0.1",
  "strsim",
- "term_size",
  "textwrap",
- "unicode-segmentation",
  "unicode-width",
  "vec_map",
 ]
@@ -825,9 +823,9 @@ checksum = "d5a08e2a31d665af8f1ca437eab6d00a93c9d62a549f73f9ed8fc2e55b5a91a7"
 
 [[package]]
 name = "lazy_static"
-version = "0.2.8"
+version = "0.2.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3b37545ab726dd833ec6420aaba8231c5b320814b9029ad585555d2a03e94fbf"
+checksum = "76f033c7ad61445c5b347c7382dd1237847eb1bce590fe50365dcb33d546be73"
 
 [[package]]
 name = "lazycell"
@@ -837,9 +835,9 @@ checksum = "ce12306c4739d86ee97c23139f3a34ddf0387bbf181bc7929d287025a8c3ef6b"
 
 [[package]]
 name = "libc"
-version = "0.2.24"
+version = "0.2.33"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "38f5c2b18a287cf78b4097db62e20f43cace381dc76ae5c0a3073067f78b7ddc"
+checksum = "5ba3df4dcb460b9dfbd070d41c94c19209620c191b0340b929ce748a2bcd42d2"
 
 [[package]]
 name = "libcubeb-sys"
@@ -937,9 +935,9 @@ checksum = "efd7622e3022e1a6eaa602c4cea8912254e5582c9c692e9167714182244801b1"
 
 [[package]]
 name = "memchr"
-version = "1.0.1"
+version = "1.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1dbccc0e46f1ea47b9f17e6d67c5a96bd27030519c519c9c91327e31275a47b4"
+checksum = "148fab2e51b4f1cfc66da2a7c32981d1d3c083a803978268bb11fe4b86925e7a"
 dependencies = [
  "libc",
 ]
@@ -1088,7 +1086,7 @@ dependencies = [
 name = "nsstring"
 version = "0.1.0"
 dependencies = [
- "bitflags 1.0.0",
+ "bitflags 1.0.1",
 ]
 
 [[package]]
@@ -1121,9 +1119,9 @@ checksum = "e7de20f146db9d920c45ee8ed8f71681fd9ade71909b48c3acbd766aa504cf10"
 
 [[package]]
 name = "num_cpus"
-version = "1.6.0"
+version = "1.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "83df569ffd47dbf87f36bead512632f89e90882b8e7a14286d0471daf6b72de9"
+checksum = "514f0d73e64be53ff320680ca671b64fe3fb91da01e1ae2ddc99eb51d453b20d"
 dependencies = [
  "libc",
 ]
@@ -1414,7 +1412,7 @@ checksum = "c79eb2c3ac4bc2507cda80e7f3ac5b88bd8eae4c0914d5663e6a8933994be918"
 name = "selectors"
 version = "0.19.0"
 dependencies = [
- "bitflags 1.0.0",
+ "bitflags 1.0.1",
  "cssparser",
  "fnv",
  "log 0.3.9",
@@ -1523,7 +1521,7 @@ dependencies = [
  "arrayvec",
  "atomic_refcell",
  "bindgen",
- "bitflags 1.0.0",
+ "bitflags 1.0.1",
  "byteorder",
  "cfg-if",
  "cssparser",
@@ -1578,7 +1576,7 @@ name = "style_traits"
 version = "0.0.1"
 dependencies = [
  "app_units",
- "bitflags 1.0.0",
+ "bitflags 1.0.1",
  "cssparser",
  "euclid",
  "malloc_size_of",
@@ -1618,23 +1616,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "term_size"
-version = "0.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e2b6b55df3198cc93372e85dd2ed817f0e38ce8cc0f22eb32391bfad9c4bf209"
-dependencies = [
- "kernel32-sys",
- "libc",
- "winapi",
-]
-
-[[package]]
 name = "textwrap"
-version = "0.6.0"
+version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f86300c3e7416ee233abd7cda890c492007a3980f941f79185c753a701257167"
+checksum = "c0b59b6b4b44d867f1370ef1bd91bfb262bf07bf0ae65c202ea2fbc16153b693"
 dependencies = [
- "term_size",
  "unicode-width",
 ]
 
@@ -1687,7 +1673,7 @@ name = "u2fhid"
 version = "0.1.0"
 dependencies = [
  "base64",
- "bitflags 1.0.0",
+ "bitflags 1.0.1",
  "boxfnonce",
  "core-foundation-sys 0.5.1",
  "env_logger",
@@ -1803,7 +1789,7 @@ version = "0.53.1"
 dependencies = [
  "app_units",
  "bincode 0.9.2",
- "bitflags 1.0.0",
+ "bitflags 1.0.1",
  "byteorder",
  "core-foundation",
  "core-graphics",
@@ -1829,7 +1815,7 @@ version = "0.53.1"
 dependencies = [
  "app_units",
  "bincode 0.9.2",
- "bitflags 1.0.0",
+ "bitflags 1.0.1",
  "byteorder",
  "core-foundation",
  "core-graphics",
