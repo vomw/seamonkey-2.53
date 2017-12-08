@@ -19,6 +19,7 @@
 #include "nsIDOMStorageManager.h"
 #include "mozilla/dom/ClientManager.h"
 #include "mozilla/dom/ClientSource.h"
+#include "mozilla/dom/ClientState.h"
 #include "mozilla/dom/LocalStorage.h"
 #include "mozilla/dom/Storage.h"
 #include "mozilla/dom/IdleRequest.h"
@@ -4425,6 +4426,12 @@ Maybe<ClientInfo>
 nsPIDOMWindowInner::GetClientInfo() const
 {
   return Move(nsGlobalWindow::Cast(this)->GetClientInfo());
+}
+
+Maybe<ClientState>
+nsPIDOMWindowInner::GetClientState() const
+{
+  return Move(nsGlobalWindow::Cast(this)->GetClientState());
 }
 
 Maybe<ServiceWorkerDescriptor>
@@ -12624,6 +12631,21 @@ nsGlobalWindow::GetClientInfo() const
     clientInfo.emplace(mClientSource->Info());
   }
   return Move(clientInfo);
+}
+
+Maybe<ClientState>
+nsGlobalWindow::GetClientState() const
+{
+  MOZ_ASSERT(NS_IsMainThread());
+  Maybe<ClientState> clientState;
+  if (mClientSource) {
+    ClientState state;
+    nsresult rv = mClientSource->SnapshotState(&state);
+    if (NS_SUCCEEDED(rv)) {
+      clientState.emplace(state);
+    }
+  }
+  return Move(clientState);
 }
 
 Maybe<ServiceWorkerDescriptor>
