@@ -705,15 +705,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "heapsize"
-version = "0.4.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4c7593b1522161003928c959c20a2ca421c68e940d63d75573316a009e48a6d4"
-dependencies = [
- "kernel32-sys",
-]
-
-[[package]]
 name = "ident_case"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -763,7 +754,6 @@ dependencies = [
  "cmake",
  "env_logger",
  "glob",
- "heapsize",
  "lazy_static 0.2.11",
  "libc",
  "log 0.3.9",
