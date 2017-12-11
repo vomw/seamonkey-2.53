@@ -1,4 +1,5 @@
 ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 /* global registerAppManifest */
 
@@ -19,9 +20,7 @@ const kConsoleListener = {
 };
 
 function run_test() {
-  let cs = Cc["@mozilla.org/consoleservice;1"]
-             .getService(Ci.nsIConsoleService);
-  cs.registerListener(kConsoleListener);
+  Services.console.registerListener(kConsoleListener);
 
   let manifest = do_get_file("components/bug656331.manifest");
   registerAppManifest(manifest);
@@ -29,10 +28,9 @@ function run_test() {
   Assert.equal(false, "{f18fb09b-28b4-4435-bc5b-8027f18df743}" in Components.classesByID);
 
   do_test_pending();
-  Cc["@mozilla.org/thread-manager;1"]
-    .getService(Ci.nsIThreadManager).dispatchToMainThread(function() {
-      cs.unregisterListener(kConsoleListener);
-      Assert.ok(gFound);
-      do_test_finished();
-    });
+  Services.tm.dispatchToMainThread(function() {
+    Services.console.unregisterListener(kConsoleListener);
+    Assert.ok(gFound);
+    do_test_finished();
+  });
 }

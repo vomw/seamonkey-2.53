@@ -49,7 +49,6 @@ module.exports = {
       "dom/indexedDB/**",
       "extensions/pref/**",
       "tools/profiler/**",
-      "xpcom/**"
     ],
     "rules": {
       "mozilla/use-services": "off",

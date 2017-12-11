@@ -7,7 +7,7 @@ var SupportsString = CC("@mozilla.org/supports-string;1", "nsISupportsString");
 
 function create_n_element_array(n) {
   var arr = new MutableArray();
-   for (let i = 0; i < n; i++) {
+  for (let i = 0; i < n; i++) {
     let str = new SupportsString();
     str.data = "element " + i;
     arr.appendElement(str);
