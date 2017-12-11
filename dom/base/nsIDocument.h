@@ -1522,6 +1522,8 @@ public:
     return window ? window->WindowID() : 0;
   }
 
+  bool IsTopLevelWindowInactive() const;
+
   /**
    * Get the script loader for this document
    */
@@ -2613,17 +2615,7 @@ public:
    * Document state bits have the form NS_DOCUMENT_STATE_* and are declared in
    * nsIDocument.h.
    */
-  mozilla::EventStates GetDocumentState()
-  {
-    UpdatePossiblyStaleDocumentState();
-    return ThreadSafeGetDocumentState();
-  }
-
-  // GetDocumentState() mutates the state due to lazy resolution;
-  // and can't be used during parallel traversal. Use this instead,
-  // and ensure GetDocumentState() has been called first.
-  // This will assert if the state is stale.
-  mozilla::EventStates ThreadSafeGetDocumentState() const
+  mozilla::EventStates GetDocumentState() const
   {
     return mDocumentState;
   }
@@ -3257,9 +3249,9 @@ protected:
     return mChildDocumentUseCounters[aUseCounter];
   }
 
-private:
-  void UpdatePossiblyStaleDocumentState();
+  void UpdateDocumentStates(mozilla::EventStates);
 
+private:
   mutable std::bitset<eDeprecatedOperationCount> mDeprecationWarnedAbout;
   mutable std::bitset<eDocumentWarningCount> mDocWarningWarnedAbout;
 
@@ -3420,7 +3412,6 @@ protected:
   mozilla::UniquePtr<mozilla::dom::ResizeObserverController> mResizeObserverController;
 
   mozilla::EventStates mDocumentState;
-  mozilla::EventStates mGotDocumentState;
 
   // True if BIDI is enabled.
   bool mBidiEnabled : 1;
