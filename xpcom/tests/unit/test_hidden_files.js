@@ -23,4 +23,3 @@ function run_test() {
   Assert.ok(createUNIXHiddenFile());
   Assert.ok(hiddenUnixFile.isHidden());
 }
-

@@ -75,4 +75,3 @@ function run_test() {
   }
   strictEqual(xpcomObject.method3, undefined);
 }
-
