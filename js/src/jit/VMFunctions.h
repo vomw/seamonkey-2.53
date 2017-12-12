@@ -885,6 +885,9 @@ bool
 SetNativeDataProperty(JSContext* cx, JSObject* obj, PropertyName* name, Value* val);
 
 bool
+HasNativeElement(JSContext* cx, NativeObject* obj, int32_t index, Value* vp);
+
+bool
 ObjectHasGetterSetter(JSContext* cx, JSObject* obj, Shape* propShape);
 
 JSString*
