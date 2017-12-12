@@ -1197,7 +1197,6 @@ IonCacheIRCompiler::emitCallProxyHasOwnResult()
     return true;
 }
 
-
 bool
 IonCacheIRCompiler::emitLoadUnboxedPropertyResult()
 {
