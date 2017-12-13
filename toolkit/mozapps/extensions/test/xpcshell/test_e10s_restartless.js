@@ -465,16 +465,6 @@ add_task(async function() {
   await promiseRestartManager();
 });
 
-// The hotfix is unaffected
-add_task(async function() {
-  gAppInfo.browserTabsRemoteAutostart = true;
-  Services.prefs.setBoolPref("extensions.e10sBlocksEnabling", true);
-  Services.prefs.setCharPref("extensions.hotfix.id", ID);
-  Services.prefs.setBoolPref("extensions.hotfix.cert.checkAttributes", false);
-
-  await check_normal(true);
-});
-
 // Test non-restarless add-on should block multi
 add_task(async function() {
   await promiseInstallAllFiles([do_get_addon("test_install1")], true);

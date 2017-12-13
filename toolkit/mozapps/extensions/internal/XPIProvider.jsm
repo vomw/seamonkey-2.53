@@ -95,7 +95,6 @@ const PREF_EM_MIN_COMPAT_PLATFORM_VERSION = "extensions.minCompatiblePlatformVer
 
 const PREF_CHECKCOMAT_THEMEOVERRIDE   = "extensions.checkCompatibility.temporaryThemeOverride_minAppVersion";
 
-const PREF_EM_HOTFIX_ID               = "extensions.hotfix.id";
 const PREF_EM_LAST_APP_BUILD_ID       = "extensions.lastAppBuildId";
 
 const OBSOLETE_PREFERENCES = [
@@ -4029,11 +4028,6 @@ var XPIProvider = {
         aAddon.type != "webextension-theme")
       return false;
 
-    // The hotfix is exempt
-    let hotfixID = Services.prefs.getStringPref(PREF_EM_HOTFIX_ID, undefined);
-    if (hotfixID && hotfixID == aAddon.id)
-      return false;
-
     // The default theme is exempt
     if (aAddon.type == "theme" &&
         aAddon.internalName == XPIProvider.defaultSkin)
@@ -4064,11 +4058,6 @@ var XPIProvider = {
     // WebExtensions have type = "webextension" or type="webextension-theme",
     // so they won't block multi.
     if (aAddon.type != "extension")
-      return false;
-
-    // The hotfix is exempt
-    let hotfixID = Services.prefs.getStringPref(PREF_EM_HOTFIX_ID, undefined);
-    if (hotfixID && hotfixID == aAddon.id)
       return false;
 
     // System add-ons are exempt
@@ -5674,14 +5663,10 @@ AddonWrapper.prototype = {
     return addon._installLocation.isSystem;
   },
 
-  // Returns true if Firefox Sync should sync this addon. Only non-hotfixes
-  // directly in the profile are considered syncable.
+  // Returns true if Firefox Sync should sync this addon. Only addons
+  // in the profile install location are considered syncable.
   get isSyncable() {
     let addon = addonFor(this);
-    let hotfixID = Services.prefs.getStringPref(PREF_EM_HOTFIX_ID, undefined);
-    if (hotfixID && hotfixID == addon.id) {
-      return false;
-    }
     return (addon._installLocation.name == KEY_APP_PROFILE);
   },
 
