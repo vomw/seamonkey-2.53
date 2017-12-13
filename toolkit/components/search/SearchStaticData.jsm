@@ -8,7 +8,7 @@
  * search engine definition files, so that localizers don't need to update them
  * when a change is made.
  *
- * This separate module is also easily overridable, in case a hotfix is needed.
+ * This separate module is also easily overridable.
  * No high-level processing logic is applied here.
  */
 
