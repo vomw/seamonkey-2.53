@@ -11,8 +11,7 @@ Generally these are considered to be built-in features to Firefox, and the
 fact that they are extensions and can be updated restartlessly are implementation
 details as far as users are concerned.
 
-If you'd like to ship an add-on with Firefox or as an update (either to an existing
-feature or as a "hotfix" to patch critical problems in the wild) please contact the
+If you'd like to ship an add-on with Firefox or as an update please contact the
 GoFaster team: https://mail.mozilla.org/listinfo/gofaster
 
 The add-ons themselves are either legacy Firefox add-ons or WebExtensions.
