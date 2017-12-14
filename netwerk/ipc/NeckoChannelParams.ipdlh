@@ -204,6 +204,7 @@ struct CookieStruct
   int64_t   expiry;
   int64_t   lastAccessed;
   int64_t   creationTime;
+  bool      isHttpOnly;
   bool      isSession;
   bool      isSecure;
 };
