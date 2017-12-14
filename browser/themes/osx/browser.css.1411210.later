@@ -1,0 +1,21 @@
+--- browser.css
++++ browser.css
+@@ -86,17 +86,17 @@
+  * doesn't reverse the order of the items in the titlebar in RTL mode. */
+ .titlebar-placeholder[type="caption-buttons"],
+ #titlebar-buttonbox {
+   margin-left: 12px;
+ }
+ 
+ /* The fullscreen button doesnt show on Yosemite(10.10) or above so dont give it a
+    border there */
+-@media not all and (-moz-mac-yosemite-theme) {
++@media (-moz-mac-yosemite-theme: 0) {
+   .titlebar-placeholder[type="fullscreen-button"] {
+     margin-right: 4px;
+   }
+ }
+ 
+ #main-window:not([tabsintitlebar]) > #titlebar {
+   height: 22px; /* The native titlebar on OS X is 22px tall. */
+ }
