@@ -54,6 +54,7 @@ function run_test() {
     invokedCallback = false;
     callback = function() { invokedCallback = true; };
     imported(this, 42, tobecloned, native, mixed, callback);
+    equal(imported.length, 6);
     ok(invokedCallback);
   }.toSource() + ")()", subsb);
 
