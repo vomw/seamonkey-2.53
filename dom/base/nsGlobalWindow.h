@@ -1596,8 +1596,6 @@ public:
                            const nsAString &aPopupWindowFeatures);
   void FireOfflineStatusEventIfChanged();
 
-  bool GetIsPrerendered();
-
 private:
   void ReportLargeAllocStatus();
 

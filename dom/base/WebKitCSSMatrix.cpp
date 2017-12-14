@@ -11,6 +11,7 @@
 #include "mozilla/Preferences.h"
 #include "nsPresContext.h"
 #include "RuleNodeCacheConditions.h"
+#include "nsGlobalWindow.h"
 
 namespace mozilla {
 namespace dom {
