@@ -284,9 +284,6 @@ var Harness = {
 
   // nsIWindowMediatorListener
 
-  onWindowTitleChange(window, title) {
-  },
-
   onOpenWindow(window) {
     var domwindow = window.QueryInterface(Ci.nsIInterfaceRequestor)
                           .getInterface(Ci.nsIDOMWindow);
