@@ -48,6 +48,12 @@ TEST_SUITES = {
         'mach_command': 'check-spidermonkey',
         'kwargs': {'valgrind': False},
     },
+    # TODO(ato): integrate geckodriver tests with moz.build
+    'geckodriver': {
+        'mach_command': 'geckodriver-test',
+        'aliases': ('testing/geckodriver',),
+        'kwargs': {},
+    },
     'mochitest-a11y': {
         'mach_command': 'mochitest',
         'kwargs': {'flavor': 'a11y', 'test_paths': None},
@@ -128,7 +134,7 @@ TEST_FLAVORS = {
     },
     'reftest': {
         'mach_command': 'reftest',
-        'kwargs': {'tests': []}
+        'kwargs': {'tests': []},
     },
     'steeplechase': {},
     'xpcshell': {
