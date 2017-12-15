@@ -64,7 +64,6 @@ function waitForViewSourceWindow() {
         }, {once: true});
       },
       onCloseWindow() {},
-      onWindowTitleChange() {}
     };
     Services.wm.addListener(windowListener);
   });

@@ -1,0 +1,20 @@
+--- browser_test_data_download.js
++++ browser_test_data_download.js
+@@ -12,17 +12,16 @@ function addWindowListener(aURL, aCallba
+       var domwindow = aXULWindow.QueryInterface(Ci.nsIInterfaceRequestor)
+                                 .getInterface(Ci.nsIDOMWindow);
+       waitForFocus(function() {
+         is(domwindow.document.location.href, aURL, "should have seen the right window open");
+         aCallback(domwindow);
+       }, domwindow);
+     },
+     onCloseWindow(aXULWindow) { },
+-    onWindowTitleChange(aXULWindow, aNewTitle) { }
+   });
+ }
+ 
+ function test() {
+   waitForExplicitFinish();
+   Services.prefs.setBoolPref("security.data_uri.block_toplevel_data_uri_navigations", true);
+   registerCleanupFunction(function() {
+     Services.prefs.clearUserPref("security.data_uri.block_toplevel_data_uri_navigations");
