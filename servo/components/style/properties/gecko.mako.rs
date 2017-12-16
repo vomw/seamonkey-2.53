@@ -3621,11 +3621,11 @@ fn static_assert() {
         if self.gecko.mWillChange.mBuffer.len() == 0 {
             T::Auto
         } else {
-            T::AnimateableFeatures(
-                self.gecko.mWillChange.mBuffer.iter().map(|gecko_atom| {
-                    CustomIdent((*gecko_atom as *mut nsIAtom).into())
-                }).collect()
-            )
+            let custom_idents: Vec<CustomIdent> = self.gecko.mWillChange.mBuffer.iter().map(|gecko_atom| {
+                CustomIdent((*gecko_atom as *mut nsIAtom).into())
+            }).collect();
+
+            T::AnimateableFeatures(custom_idents.into_boxed_slice())
         }
     }
 
