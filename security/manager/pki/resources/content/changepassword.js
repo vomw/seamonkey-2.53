@@ -3,6 +3,9 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 "use strict";
 
+const { Services } =
+  ChromeUtils.import("resource://gre/modules/Services.jsm", {});
+
 const nsIPK11TokenDB = Ci.nsIPK11TokenDB;
 const nsPKCS11ModuleDB = "@mozilla.org/security/pkcs11moduledb;1";
 const nsIPKCS11ModuleDB = Ci.nsIPKCS11ModuleDB;
@@ -14,9 +17,7 @@ var tokenName = "";
 var pw1;
 
 function doPrompt(msg) {
-  let prompts = Cc["@mozilla.org/embedcomp/prompt-service;1"].
-    getService(Ci.nsIPromptService);
-  prompts.alert(window, null, msg);
+  Services.prompt.alert(window, null, msg);
 }
 
 function onLoad() {
