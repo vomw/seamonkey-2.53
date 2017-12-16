@@ -11,9 +11,7 @@ function resetPassword() {
   token.reset();
 
   try {
-    var loginManager = Cc["@mozilla.org/login-manager;1"].
-                       getService(Ci.nsILoginManager);
-    loginManager.removeAllLogins();
+    Services.logins.removeAllLogins();
   } catch (e) {
   }
 
