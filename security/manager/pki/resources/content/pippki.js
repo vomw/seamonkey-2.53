@@ -10,6 +10,9 @@
  * pippki UI js files.
  */
 
+const { Services } =
+  ChromeUtils.import("resource://gre/modules/Services.jsm", {});
+
 function setText(id, value) {
   let element = document.getElementById(id);
   if (!element) {
