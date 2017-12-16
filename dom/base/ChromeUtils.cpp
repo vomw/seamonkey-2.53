@@ -7,6 +7,7 @@
 
 #include "mozilla/Base64.h"
 #include "mozilla/BasePrincipal.h"
+#include "mozJSComponentLoader.h"
 
 namespace mozilla {
 namespace dom {
@@ -124,6 +125,50 @@ ChromeUtils::Base64URLDecode(GlobalObject& aGlobal,
     return;
   }
   aRetval.set(buffer);
+}
+
+/* static */ void
+ChromeUtils::Import(const GlobalObject& aGlobal,
+                    const nsAString& aResourceURI,
+                    const Optional<JS::Handle<JSObject*>>& aTargetObj,
+                    JS::MutableHandle<JSObject*> aRetval,
+                    ErrorResult& aRv)
+{
+
+  RefPtr<mozJSComponentLoader> moduleloader = mozJSComponentLoader::Get();
+  MOZ_ASSERT(moduleloader);
+
+  NS_ConvertUTF16toUTF8 registryLocation(aResourceURI);
+
+  JSContext* cx = aGlobal.Context();
+  JS::Rooted<JS::Value> targetObj(cx);
+  uint8_t optionalArgc;
+  if (aTargetObj.WasPassed()) {
+    targetObj.setObjectOrNull(aTargetObj.Value());
+    optionalArgc = 1;
+  } else {
+    targetObj.setUndefined();
+    optionalArgc = 0;
+  }
+
+  JS::Rooted<JS::Value> retval(cx);
+  nsresult rv = moduleloader->Import(registryLocation, targetObj, cx,
+                                     optionalArgc, &retval);
+  if (NS_FAILED(rv)) {
+    aRv.Throw(rv);
+    return;
+  }
+
+  // Import() on the component loader can return NS_OK while leaving an
+  // exception on the JSContext.  Check for that case.
+  if (JS_IsExceptionPending(cx)) {
+    aRv.NoteJSContextException(cx);
+    return;
+  }
+
+  // Now we better have an object.
+  MOZ_ASSERT(retval.isObject());
+  aRetval.set(&retval.toObject());
 }
 
 /* static */ void
