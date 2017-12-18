@@ -9,9 +9,8 @@
 
 #include "mozilla/Move.h"
 
+#include "js/TypeDecls.h"
 #include "threading/ProtectedData.h"
-
-struct JSRuntime;
 
 namespace js {
 
