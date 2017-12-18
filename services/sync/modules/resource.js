@@ -503,7 +503,7 @@ function ChannelNotificationListener(headersToCopy) {
   this._headersToCopy = headersToCopy;
 
   this._log = Log.repository.getLogger(this._logName);
-  this._log.level = Log.Level[Svc.Prefs.get("log.logger.network.resources")];
+  this._log.manageLevelFromPref("services.sync.log.logger.network.resources");
 }
 ChannelNotificationListener.prototype = {
   _logName: "Sync.Resource",
