@@ -11,11 +11,9 @@
 
 #include "ds/LifoAlloc.h"
 
-#include "vm/Printer.h"
+#include "js/TypeDecls.h"
 
-struct JSCompartment;
-class JSScript;
-class JSObject;
+#include "vm/Printer.h"
 
 namespace js {
 
