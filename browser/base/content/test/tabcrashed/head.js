@@ -98,6 +98,18 @@ function getPropertyBagValue(bag, key) {
 }
 
 /**
+ * Monkey patches TabCrashHandler.getDumpID to return null in order to test
+ * about:tabcrashed when a dump is not available.
+ */
+function prepareNoDump() {
+  let originalGetDumpID = TabCrashHandler.getDumpID;
+  TabCrashHandler.getDumpID = function(browser) { return null; };
+  registerCleanupFunction(() => {
+    TabCrashHandler.getDumpID = originalGetDumpID;
+  });
+}
+
+/**
  * Sets up the browser to send crash reports to the local crash report
  * testing server.
  */
