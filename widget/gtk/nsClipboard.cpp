@@ -53,7 +53,7 @@ clipboard_get_cb(GtkClipboard *aGtkClipboard,
 void
 clipboard_clear_cb(GtkClipboard *aGtkClipboard,
                    gpointer user_data);
-                   
+
 static void
 ConvertHTMLtoUCS2          (guchar             *data,
                             int32_t             dataLength,
@@ -235,13 +235,13 @@ nsClipboard::SetData(nsITransferable *aTransferable,
             gtk_target_list_add(list, atom, 0, 0);
         }
     }
-    
+
     // Get GTK clipboard (CLIPBOARD or PRIMARY)
     GtkClipboard *gtkClipboard = gtk_clipboard_get(GetSelectionAtom(aWhichClipboard));
-  
+
     gint numTargets;
     GtkTargetEntry *gtkTargets = gtk_target_table_new_from_list(list, &numTargets);
-          
+
     // Set getcallback and request to store data after an application exit
     if (gtkTargets &&
         gtk_clipboard_set_with_data(gtkClipboard, gtkTargets, numTargets,
@@ -249,7 +249,7 @@ nsClipboard::SetData(nsITransferable *aTransferable,
     {
         // We managed to set-up the clipboard so update internal state
         // We have to set it now because gtk_clipboard_set_with_data() calls clipboard_clear_cb()
-        // which reset our internal state 
+        // which reset our internal state
         if (aWhichClipboard == kSelectionClipboard) {
             mSelectionOwner = aOwner;
             mSelectionTransferable = aTransferable;
@@ -262,13 +262,13 @@ nsClipboard::SetData(nsITransferable *aTransferable,
 
         rv = NS_OK;
     }
-    else {  
+    else {
         rv = NS_ERROR_FAILURE;
     }
 
     gtk_target_table_free(gtkTargets, numTargets);
     gtk_target_list_unref(list);
-  
+
     return rv;
 }
 
@@ -341,9 +341,9 @@ nsClipboard::GetData(nsITransferable *aTransferable, int32_t aWhichClipboard)
                     continue;
 
                 nsCOMPtr<nsIInputStream> byteStream;
-                NS_NewByteInputStream(getter_AddRefs(byteStream), 
+                NS_NewByteInputStream(getter_AddRefs(byteStream),
                                       (const char*)gtk_selection_data_get_data(selectionData),
-                                      gtk_selection_data_get_length(selectionData), 
+                                      gtk_selection_data_get_length(selectionData),
                                       NS_ASSIGNMENT_COPY);
                 aTransferable->SetTransferData(flavorStr.get(), byteStream, sizeof(nsIInputStream*));
                 gtk_selection_data_free(selectionData);
@@ -437,7 +437,7 @@ nsClipboard::HasDataMatchingFlavors(const char** aFlavorList, uint32_t aLength,
     gint n_targets = 0;
     GdkAtom *targets = nullptr;
 
-    if (!gtk_selection_data_get_targets(selection_data, 
+    if (!gtk_selection_data_get_targets(selection_data,
                                         &targets, &n_targets) ||
         !n_targets)
         return NS_OK;
@@ -446,7 +446,7 @@ nsClipboard::HasDataMatchingFlavors(const char** aFlavorList, uint32_t aLength,
     // provided type.
     for (uint32_t i = 0; i < aLength && !*_retval; i++) {
         // We special case text/unicode here.
-        if (!strcmp(aFlavorList[i], kUnicodeMime) && 
+        if (!strcmp(aFlavorList[i], kUnicodeMime) &&
             gtk_selection_data_targets_include_text(selection_data)) {
             *_retval = true;
             break;
@@ -518,7 +518,7 @@ nsClipboard::GetTransferable(int32_t aWhichClipboard)
         retval = mSelectionTransferable.get();
     else
         retval = mGlobalTransferable.get();
-        
+
     return retval;
 }
 
@@ -571,7 +571,7 @@ nsClipboard::SelectionGetEvent(GtkClipboard     *aClipboard,
                                     &len);
         if (!item || NS_FAILED(rv))
             return;
-        
+
         nsCOMPtr<nsISupportsString> wideString;
         wideString = do_QueryInterface(item);
         if (!wideString)
@@ -582,7 +582,7 @@ nsClipboard::SelectionGetEvent(GtkClipboard     *aClipboard,
         char *utf8string = ToNewUTF8String(ucs2string);
         if (!utf8string)
             return;
-        
+
         gtk_selection_data_set_text (aSelectionData, utf8string,
                                      strlen(utf8string));
 
@@ -657,7 +657,7 @@ nsClipboard::SelectionGetEvent(GtkClipboard     *aClipboard,
             primitive_data = (guchar *)buffer;
             len += sizeof(prefix);
         }
-  
+
         gtk_selection_data_set(aSelectionData, selectionTarget,
                                8, /* 8 bits in a unit */
                                (const guchar *)primitive_data, len);
@@ -665,7 +665,7 @@ nsClipboard::SelectionGetEvent(GtkClipboard     *aClipboard,
     }
 
     g_free(target_name);
-                           
+
 }
 
 void
@@ -820,7 +820,7 @@ void GetHTMLCharset(guchar * data, int32_t dataLength, nsCString& str)
             valueStart = end;
             start = end;
             htmlStr.EndReading(end);
-          
+
             if (FindCharInReadable('"', start, end))
                 valueEnd = start;
         }
@@ -882,7 +882,7 @@ checkEventProc(Display *display, XEvent *event, XPointer arg)
         (event->xany.type == PropertyNotify &&
          event->xproperty.atom == context->selAtom)) {
 
-        GdkWindow *cbWindow = 
+        GdkWindow *cbWindow =
             gdk_x11_window_lookup_for_display(gdk_x11_lookup_xdisplay(display),
                                               event->xany.window);
         if (cbWindow) {
