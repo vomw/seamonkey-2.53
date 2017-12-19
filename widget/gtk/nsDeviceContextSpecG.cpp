@@ -15,7 +15,7 @@
 #include "nsPrintfCString.h"
 #include "nsReadableUtils.h"
 #include "nsStringEnumerator.h"
-#include "nsIServiceManager.h" 
+#include "nsIServiceManager.h"
 #include "nsThreadUtils.h"
 
 #include "nsPSPrinters.h"
@@ -365,7 +365,7 @@ NS_IMETHODIMP nsPrinterEnumeratorGTK::GetPrinterNameList(nsIStringEnumerator **a
 {
   NS_ENSURE_ARG_POINTER(aPrinterNameList);
   *aPrinterNameList = nullptr;
-  
+
   nsresult rv = GlobalPrinters::GetInstance()->InitializeGlobalPrinters();
   if (NS_FAILED(rv)) {
     return rv;
@@ -377,7 +377,7 @@ NS_IMETHODIMP nsPrinterEnumeratorGTK::GetPrinterNameList(nsIStringEnumerator **a
     GlobalPrinters::GetInstance()->FreeGlobalPrinters();
     return NS_ERROR_OUT_OF_MEMORY;
   }
-  
+
   uint32_t count = 0;
   while( count < numPrinters )
   {
@@ -408,10 +408,10 @@ NS_IMETHODIMP nsPrinterEnumeratorGTK::InitPrintSettingsFromPrinter(const char16_
   /* Set filename */
   nsAutoCString filename;
   const char *path;
-  
+
   if (!(path = PR_GetEnv("PWD")))
     path = PR_GetEnv("HOME");
-  
+
   if (path)
     filename = nsPrintfCString("%s/mozilla.pdf", path);
   else
@@ -422,7 +422,7 @@ NS_IMETHODIMP nsPrinterEnumeratorGTK::InitPrintSettingsFromPrinter(const char16_
 
   aPrintSettings->SetIsInitializedFromPrinter(true);
 
-  return NS_OK;    
+  return NS_OK;
 }
 
 //----------------------------------------------------------------------
@@ -466,16 +466,16 @@ void GlobalPrinters::FreeGlobalPrinters()
   if (mGlobalPrinterList) {
     delete mGlobalPrinterList;
     mGlobalPrinterList = nullptr;
-  }  
+  }
 }
 
-void 
+void
 GlobalPrinters::GetDefaultPrinterName(char16_t **aDefaultPrinterName)
 {
   *aDefaultPrinterName = nullptr;
-  
+
   bool allocate = !GlobalPrinters::GetInstance()->PrintersAreAllocated();
-  
+
   if (allocate) {
     nsresult rv = GlobalPrinters::GetInstance()->InitializeGlobalPrinters();
     if (NS_FAILED(rv)) {
@@ -486,11 +486,11 @@ GlobalPrinters::GetDefaultPrinterName(char16_t **aDefaultPrinterName)
 
   if (GlobalPrinters::GetInstance()->GetNumPrinters() == 0)
     return;
-  
+
   *aDefaultPrinterName = ToNewUnicode(*GlobalPrinters::GetInstance()->GetStringAt(0));
 
-  if (allocate) {  
+  if (allocate) {
     GlobalPrinters::GetInstance()->FreeGlobalPrinters();
-  }  
+  }
 }
 
