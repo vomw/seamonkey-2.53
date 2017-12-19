@@ -197,7 +197,6 @@ USE_LIBS += [ 'translator' ] # Grab the Angle shader translator.
 FINAL_LIBRARY = 'xul'
 LOCAL_INCLUDES += [
     '../workers',
-    # -    '/', # Allow including relpaths from root.
     '/dom/base',
     '/dom/html',
     '/dom/svg',
