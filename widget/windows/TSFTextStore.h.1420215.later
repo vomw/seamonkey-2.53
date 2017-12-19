@@ -1,0 +1,25 @@
+--- TSFTextStore.h
++++ TSFTextStore.h
+@@ -246,16 +246,22 @@ public:
+   static bool IsIMM_IMEActive();
+ 
+   /**
+    * Returns true if active TIP is MS-IME for Japanese.
+    */
+   static bool IsMSJapaneseIMEActive();
+ l
+   /**
++   * Returns true if active TIP or IME is a black listed one and we should
++   * set input scope of URL bar to IS_DEFAULT rather than IS_URL.
++   */
++  static bool ShouldSetInputScopeOfURLBarToDefault();
++
++  /**
+    * Returns true if TSF may crash if GetSelection() returns E_FAIL.
+    */
+   static bool DoNotReturnErrorFromGetSelection();
+ 
+ #ifdef DEBUG
+   // Returns true when keyboard layout has IME (TIP).
+   static bool     CurrentKeyboardLayoutHasIME();
+ #endif // #ifdef DEBUG
