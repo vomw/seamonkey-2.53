@@ -1,0 +1,92 @@
+--- browser.js
++++ browser.js
+@@ -5547,33 +5547,33 @@ function displaySecurityInfo() {
+ 
+ // Adds additional drag space to the window by listening to
+ // the corresponding preference.
+ var gDragSpaceObserver = {
+   pref: "browser.tabs.extraDragSpace",
+ 
+   init() {
+     this.update();
+-    gPrefService.addObserver(this.pref, this);
++    Services.prefs.addObserver(this.pref, this);
+   },
+ 
+   uninit() {
+-    gPrefService.removeObserver(this.pref, this);
++    Services.prefs.removeObserver(this.pref, this);
+   },
+ 
+   observe(aSubject, aTopic, aPrefName) {
+     if (aTopic != "nsPref:changed" || aPrefName != this.pref) {
+       return;
+     }
+ 
+     this.update();
+   },
+ 
+   update() {
+-    if (gPrefService.getBoolPref(this.pref)) {
++    if (Services.prefs.getBoolPref(this.pref)) {
+       document.documentElement.setAttribute("extradragspace", "true");
+     } else {
+       document.documentElement.removeAttribute("extradragspace");
+     }
+     TabsInTitlebar.updateAppearance(true);
+   },
+ };
+ 
+@@ -8162,17 +8162,17 @@ function getTabModalPromptBox(aWindow) {
+ /* DEPRECATED */
+ function getBrowser() {
+   return gBrowser;
+ }
+ 
+ const gAccessibilityServiceIndicator = {
+   init() {
+     // Pref to enable accessibility service indicator.
+-    gPrefService.addObserver("accessibility.indicator.enabled", this);
++    Services.prefs.addObserver("accessibility.indicator.enabled", this);
+     // Accessibility service init/shutdown event.
+     Services.obs.addObserver(this, "a11y-init-or-shutdown");
+     this.update(Services.appinfo.accessibilityEnabled);
+   },
+ 
+   update(accessibilityEnabled = false) {
+     if (this.enabled && accessibilityEnabled) {
+       this._active = true;
+@@ -8197,31 +8197,31 @@ const gAccessibilityServiceIndicator = {
+     } else if (topic === "a11y-init-or-shutdown") {
+       // When "a11y-init-or-shutdown" event is fired, "1" indicates that
+       // accessibility service is started and "0" that it is shut down.
+       this.update(data === "1");
+     }
+   },
+ 
+   get enabled() {
+-    return gPrefService.getBoolPref("accessibility.indicator.enabled");
++    return Services.prefs.getBoolPref("accessibility.indicator.enabled");
+   },
+ 
+   handleEvent({ key, type }) {
+     if ((type === "keypress" && [" ", "Enter"].includes(key)) ||
+          type === "click") {
+       let a11yServicesSupportURL =
+         Services.urlFormatter.formatURLPref("accessibility.support.url");
+       gBrowser.selectedTab = gBrowser.addTab(a11yServicesSupportURL);
+       Services.telemetry.scalarSet("a11y.indicator_acted_on", true);
+     }
+   },
+ 
+   uninit() {
+-    gPrefService.removeObserver("accessibility.indicator.enabled", this);
++    Services.prefs.removeObserver("accessibility.indicator.enabled", this);
+     Services.obs.removeObserver(this, "a11y-init-or-shutdown");
+     this.update();
+   }
+ };
+ 
+ var gPrivateBrowsingUI = {
+   init: function PBUI_init() {
+     // Do nothing for normal windows
