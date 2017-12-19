@@ -1319,6 +1319,8 @@ public:
 
   mozilla::dom::Performance* GetPerformance();
 
+  bool ShouldReportForServiceWorkerScope(const nsAString& aScope);
+
   void UpdateTopInnerWindow();
 
   virtual bool IsInSyncOperation() override
