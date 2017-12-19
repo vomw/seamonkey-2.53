@@ -12598,17 +12598,19 @@ nsGlobalWindow::SyncStateFromParentWindow()
   }
 }
 
-template<typename Method>
-void
-nsGlobalWindow::CallOnChildren(Method aMethod)
+template<typename Method, typename... Args>
+nsGlobalWindow::CallState
+nsGlobalWindow::CallOnChildren(Method aMethod, Args& ...aArgs)
 {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(IsInnerWindow());
   MOZ_ASSERT(AsInner()->IsCurrentInnerWindow());
 
+  CallState state = CallState::Continue;
+
   nsCOMPtr<nsIDocShell> docShell = GetDocShell();
   if (!docShell) {
-    return;
+    return state;
   }
 
   int32_t childCount = 0;
@@ -12634,8 +12636,19 @@ nsGlobalWindow::CallOnChildren(Method aMethod)
       continue;
     }
 
-    (inner->*aMethod)();
+    // Call the child method using our helper CallChild() template method.
+    // This allows us to handle both void returning methods and methods
+    // that return CallState explicitly.  For void returning methods we
+    // assume CallState::Continue.
+    typedef decltype((inner->*aMethod)(aArgs...)) returnType;
+    state = CallChild<returnType>(inner, aMethod, aArgs...);
+
+    if (state == CallState::Stop) {
+      return state;
+    }
   }
+
+  return state;
 }
 
 Maybe<ClientInfo>
