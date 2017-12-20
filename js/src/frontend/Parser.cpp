@@ -3777,7 +3777,7 @@ GeneralParser<ParseHandler, CharT>::functionFormalParametersAndBody(InHandling i
             }
 
 #if JS_HAS_EXPR_CLOSURES
-            addTelemetry(DeprecatedLanguageExtension::ExpressionClosure);
+            this->addTelemetry(DeprecatedLanguageExtension::ExpressionClosure);
             if (!warnOnceAboutExprClosure())
                 return false;
 #else
@@ -6296,14 +6296,14 @@ GeneralParser<ParseHandler, CharT>::forStatement(YieldHandling yieldHandling)
     IteratorKind iterKind = IteratorKind::Sync;
     unsigned iflags = 0;
 
-    if (allowsForEachIn()) {
+    if (this->allowsForEachIn()) {
         bool matched;
         if (!tokenStream.matchToken(&matched, TokenKind::Each))
             return null();
         if (matched) {
             iflags = JSITER_FOREACH;
             isForEach = true;
-            addTelemetry(DeprecatedLanguageExtension::ForEach);
+            this->addTelemetry(DeprecatedLanguageExtension::ForEach);
             if (!warnOnceAboutForEach())
                 return null();
         }
