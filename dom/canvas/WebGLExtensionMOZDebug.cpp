@@ -29,7 +29,6 @@ WebGLExtensionMOZDebug::GetParameter(JSContext* cx, GLenum pname,
      return;
 
     const auto& gl = mContext->gl;
-    gl->MakeCurrent();
 
     switch (pname) {
     case LOCAL_GL_EXTENSIONS:
