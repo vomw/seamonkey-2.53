@@ -1697,6 +1697,11 @@ public:
   // Inner windows only.
   void UpdateCanvasFocus(bool aFocusChanged, nsIContent* aNewContent);
 
+  // See PromiseWindowProxy.h for an explanation.
+  // Inner windows only.
+  void AddPendingPromise(mozilla::dom::Promise* aPromise);
+  void RemovePendingPromise(mozilla::dom::Promise* aPromise);
+
 public:
   virtual already_AddRefed<nsPIWindowRoot> GetTopWindowRoot() override;
 
@@ -2039,6 +2044,8 @@ protected:
 #ifdef ENABLE_INTL_API
   RefPtr<mozilla::dom::IntlUtils> mIntlUtils;
 #endif
+
+  nsTArray<RefPtr<mozilla::dom::Promise>> mPendingPromises; // Inner windows only
 
   friend class nsDOMScriptableHelper;
   friend class nsDOMWindowUtils;
