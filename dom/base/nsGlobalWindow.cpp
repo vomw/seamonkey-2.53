@@ -14304,7 +14304,7 @@ nsGlobalWindow::Orientation(CallerType aCallerType) const
 }
 #endif
 
-Console*
+already_AddRefed<Console>
 nsGlobalWindow::GetConsole(ErrorResult& aRv)
 {
   MOZ_RELEASE_ASSERT(IsInnerWindow());
@@ -14316,7 +14316,8 @@ nsGlobalWindow::GetConsole(ErrorResult& aRv)
     }
   }
 
-  return mConsole;
+  RefPtr<Console> console = mConsole;
+  return console.forget();
 }
 
 bool
