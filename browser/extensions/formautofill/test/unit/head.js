@@ -94,7 +94,7 @@ function runHeuristicsTest(patterns, fixturePathPrefix) {
 
   patterns.forEach(testPattern => {
     add_task(async function() {
-      do_print("Starting test fixture: " + testPattern.fixturePath);
+      info("Starting test fixture: " + testPattern.fixturePath);
       let file = do_get_file(fixturePathPrefix + testPattern.fixturePath);
       let doc = MockDocument.createTestDocumentFromFile("http://localhost:8080/test/", file);
 
@@ -111,7 +111,7 @@ function runHeuristicsTest(patterns, fixturePathPrefix) {
 
       forms.forEach((form, formIndex) => {
         let formInfo = FormAutofillHeuristics.getFormInfo(form);
-        do_print("FieldName Prediction Results: " + formInfo.map(i => i.fieldName));
+        info("FieldName Prediction Results: " + formInfo.map(i => i.fieldName));
         Assert.equal(formInfo.length, testPattern.expectedResult[formIndex].length, "Expected field count.");
         formInfo.forEach((field, fieldIndex) => {
           let expectedField = testPattern.expectedResult[formIndex][fieldIndex];
@@ -178,7 +178,7 @@ add_task(async function head_initialize() {
   Services.prefs.setBoolPref("dom.forms.autocomplete.formautofill", true);
 
   // Clean up after every test.
-  do_register_cleanup(function head_cleanup() {
+  registerCleanupFunction(function head_cleanup() {
     Services.prefs.clearUserPref("extensions.formautofill.available");
     Services.prefs.clearUserPref("extensions.formautofill.heuristics.enabled");
     Services.prefs.clearUserPref("dom.forms.autocomplete.formautofill");

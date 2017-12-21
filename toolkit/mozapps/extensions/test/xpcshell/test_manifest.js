@@ -557,6 +557,6 @@ function run_test() {
     Assert.equal(a26.optionsType, AddonManager.OPTIONS_TYPE_INLINE_INFO);
     Assert.notEqual(a26.optionsURL, null);
 
-    do_execute_soon(do_test_finished);
+    executeSoon(do_test_finished);
   });
 }

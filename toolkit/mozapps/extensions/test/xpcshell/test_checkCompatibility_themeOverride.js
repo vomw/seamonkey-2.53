@@ -62,7 +62,7 @@ function run_test_1() {
     Assert.ok(!a2.isCompatible);
     Assert.ok(a1.appDisabled);
 
-    do_execute_soon(run_test_2);
+    executeSoon(run_test_2);
   });
 }
 
@@ -88,6 +88,6 @@ function run_test_2() {
     Assert.ok(!a2.isCompatible);
     Assert.ok(!a2.appDisabled);
 
-    do_execute_soon(do_test_finished);
+    executeSoon(do_test_finished);
   });
 }
