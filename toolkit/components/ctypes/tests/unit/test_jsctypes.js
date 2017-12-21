@@ -1928,14 +1928,14 @@ function run_FunctionType_tests() {
                createInstance(Ci.nsIPrincipal);
     var s = new Cu.Sandbox(sp);
     s.ctypes = ctypes;
-    s.do_check_eq = do_check_eq;
-    s.do_check_true = do_check_true;
+    s.equal = equal;
+    s.ok = ok;
     Cu.evalInSandbox("var f5_t = ctypes.FunctionType(ctypes.default_abi, ctypes.int, [ctypes.int]);", s);
-    Cu.evalInSandbox("Assert.equal(f5_t.toSource(), 'ctypes.FunctionType(ctypes.default_abi, ctypes.int, [ctypes.int])');", s);
-    Cu.evalInSandbox("Assert.equal(f5_t.name, 'int(int)');", s);
+    Components.utils.evalInSandbox("equal(f5_t.toSource(), 'ctypes.FunctionType(ctypes.default_abi, ctypes.int, [ctypes.int])');", s);
+    Components.utils.evalInSandbox("equal(f5_t.name, 'int(int)');", s);
     Cu.evalInSandbox("function f5(aArg) { return 5; };", s);
     Cu.evalInSandbox("var f = f5_t.ptr(f5);", s);
-    Cu.evalInSandbox("Assert.ok(f(6) == 5);", s);
+    Components.utils.evalInSandbox("ok(f(6) == 5);", s);
   }
 }
 
