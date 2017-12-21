@@ -458,9 +458,9 @@ add_task(async function test_clone_no_optional_param_async() {
 
   let adb2 = await asyncClone(adb1);
   info("Testing that the cloned db is a mozIStorageAsyncConnection " +
-           "and not a mozIStorageConnection");
+       "and not a mozIStorageConnection");
   Assert.ok(adb2 instanceof Ci.mozIStorageAsyncConnection);
-  Assert.equal(false, adb1 instanceof Ci.mozIStorageConnection);
+  Assert.equal(false, adb2 instanceof Ci.mozIStorageConnection);
 
   info("Inserting data into source db");
   let stmt = adb1.
