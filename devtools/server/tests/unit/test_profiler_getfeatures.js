@@ -22,10 +22,10 @@ function run_test() {
 
 function test_getfeatures(client, actor, callback) {
   client.request({ to: actor, type: "getFeatures" }, response => {
-    do_check_eq(typeof response.features, "object");
-    do_check_true(response.features.length >= 1);
-    do_check_eq(typeof response.features[0], "string");
-    do_check_true(response.features.indexOf("js") != -1);
+    Assert.equal(typeof response.features, "object");
+    Assert.ok(response.features.length >= 1);
+    Assert.equal(typeof response.features[0], "string");
+    Assert.ok(response.features.indexOf("js") != -1);
     callback();
   });
 }

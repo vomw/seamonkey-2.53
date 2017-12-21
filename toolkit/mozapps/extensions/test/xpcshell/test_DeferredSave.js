@@ -149,8 +149,8 @@ add_task(async function test_basic_save_succeeds() {
   let data = "Test 1 Data";
 
   await tester.save(data);
-  do_check_eq(tester.writtenData, data);
-  do_check_eq(1, tester.saver.totalSaves);
+  Assert.equal(tester.writtenData, data);
+  Assert.equal(1, tester.saver.totalSaves);
 });
 
 // Two saves called during the same event loop, both with callbacks
@@ -165,15 +165,15 @@ add_task(async function test_two_saves() {
   // first save should not resolve until after the second one is called,
   // so we can't just yield this promise
   tester.save(firstData).then(count => {
-    do_check_eq(secondData, tester.writtenData);
-    do_check_false(firstCallback_happened);
+    Assert.equal(secondData, tester.writtenData);
+    Assert.ok(!firstCallback_happened);
     firstCallback_happened = true;
   }, do_report_unexpected_exception);
 
   await tester.save(secondData);
-  do_check_true(firstCallback_happened);
-  do_check_eq(secondData, tester.writtenData);
-  do_check_eq(1, tester.saver.totalSaves);
+  Assert.ok(firstCallback_happened);
+  Assert.equal(secondData, tester.writtenData);
+  Assert.equal(1, tester.saver.totalSaves);
 });
 
 // Two saves called with a delay in between, both with callbacks
@@ -188,9 +188,9 @@ add_task(async function test_two_saves_delay() {
   let secondData = "Modified data to save with delay";
 
   tester.save(firstData).then(count => {
-    do_check_false(firstCallback_happened);
-    do_check_true(delayDone);
-    do_check_eq(secondData, tester.writtenData);
+    Assert.ok(!firstCallback_happened);
+    Assert.ok(delayDone);
+    Assert.equal(secondData, tester.writtenData);
     firstCallback_happened = true;
   }, do_report_unexpected_exception);
 
@@ -206,10 +206,10 @@ add_task(async function test_two_saves_delay() {
   activeTimer.callback();
   // now wait for the DeferredSave to finish saving
   await saving;
-  do_check_true(firstCallback_happened);
-  do_check_eq(secondData, tester.writtenData);
-  do_check_eq(1, tester.saver.totalSaves);
-  do_check_eq(0, tester.saver.overlappedSaves);
+  Assert.ok(firstCallback_happened);
+  Assert.equal(secondData, tester.writtenData);
+  Assert.equal(1, tester.saver.totalSaves);
+  Assert.equal(0, tester.saver.overlappedSaves);
 });
 
 // Test case where OS.File immediately reports an error when the write begins
@@ -225,15 +225,15 @@ add_task(async function test_error_immediate() {
   setQuickMockTimer();
   await tester.save("test_error_immediate", writeFail).then(
     count => do_throw("Did not get expected error"),
-    error => do_check_eq(testError.message, error.message)
+    error => Assert.equal(testError.message, error.message)
     );
-  do_check_eq(testError, tester.lastError);
+  Assert.equal(testError, tester.lastError);
 
   // This write should succeed and clear the error
   await tester.save("test_error_immediate succeeds");
-  do_check_eq(null, tester.lastError);
+  Assert.equal(null, tester.lastError);
   // The failed save attempt counts in our total
-  do_check_eq(2, tester.saver.totalSaves);
+  Assert.equal(2, tester.saver.totalSaves);
 });
 
 // Save one set of changes, then while the write is in progress, modify the
@@ -256,9 +256,9 @@ add_task(async function dirty_while_writing() {
     do_print("First save");
     tester.save(firstData, writeCallback).then(
       count => {
-        do_check_false(firstCallback_happened);
-        do_check_false(secondCallback_happened);
-        do_check_eq(tester.writtenData, firstData);
+        Assert.ok(!firstCallback_happened);
+        Assert.ok(!secondCallback_happened);
+        Assert.equal(tester.writtenData, firstData);
         firstCallback_happened = true;
       }, do_report_unexpected_exception);
 
@@ -273,9 +273,9 @@ add_task(async function dirty_while_writing() {
 
   tester.save(secondData).then(
     count => {
-      do_check_true(firstCallback_happened);
-      do_check_false(secondCallback_happened);
-      do_check_eq(tester.writtenData, thirdData);
+      Assert.ok(firstCallback_happened);
+      Assert.ok(!secondCallback_happened);
+      Assert.equal(tester.writtenData, thirdData);
       secondCallback_happened = true;
     }, do_report_unexpected_exception);
 
@@ -289,11 +289,11 @@ add_task(async function dirty_while_writing() {
 
   // Now let everything else finish
   await thirdWrite;
-  do_check_true(firstCallback_happened);
-  do_check_true(secondCallback_happened);
-  do_check_eq(tester.writtenData, thirdData);
-  do_check_eq(2, tester.saver.totalSaves);
-  do_check_eq(1, tester.saver.overlappedSaves);
+  Assert.ok(firstCallback_happened);
+  Assert.ok(secondCallback_happened);
+  Assert.equal(tester.writtenData, thirdData);
+  Assert.equal(2, tester.saver.totalSaves);
+  Assert.equal(1, tester.saver.overlappedSaves);
 });
 
 // A write callback for the OS.File.writeAtomic mock that rejects write attempts
@@ -319,7 +319,7 @@ add_task(async function flush_after_save() {
 
   await tester.save(dataToSave);
   await tester.flush(disabled_write_callback);
-  do_check_eq(1, tester.saver.totalSaves);
+  Assert.equal(1, tester.saver.totalSaves);
 });
 
 // Flush while a write is in progress, but the in-memory data is clean
@@ -336,7 +336,7 @@ add_task(async function flush_during_write() {
     setQuickMockTimer();
     tester.save(dataToSave, writeCallback).then(
       count => {
-        do_check_false(firstCallback_happened);
+        Assert.ok(!firstCallback_happened);
         firstCallback_happened = true;
       }, do_report_unexpected_exception);
 
@@ -349,8 +349,8 @@ add_task(async function flush_during_write() {
 
   // now wait for the flush to finish
   await flushing;
-  do_check_true(firstCallback_happened);
-  do_check_eq(1, tester.saver.totalSaves);
+  Assert.ok(firstCallback_happened);
+  Assert.equal(1, tester.saver.totalSaves);
 });
 
 // Flush while dirty but write not in progress
@@ -364,9 +364,9 @@ add_task(async function flush_while_dirty() {
 
   tester.save(firstData, write_then_disable).then(
     count => {
-      do_check_false(firstCallback_happened);
+      Assert.ok(!firstCallback_happened);
       firstCallback_happened = true;
-      do_check_eq(tester.writtenData, firstData);
+      Assert.equal(tester.writtenData, firstData);
     }, do_report_unexpected_exception);
 
   // Wait for the timer to be set, but don't trigger it so the write won't start
@@ -375,16 +375,16 @@ add_task(async function flush_while_dirty() {
   let flushing = tester.flush();
 
   // Make sure the timer was cancelled
-  do_check_true(activeTimer.isCancelled);
+  Assert.ok(activeTimer.isCancelled);
 
   // Also make sure that data changed after the flush call
   // (even without a saveChanges() call) doesn't get written
   tester.dataToSave = "Flush while dirty, invalid data";
 
   await flushing;
-  do_check_true(firstCallback_happened);
-  do_check_eq(tester.writtenData, firstData);
-  do_check_eq(1, tester.saver.totalSaves);
+  Assert.ok(firstCallback_happened);
+  Assert.equal(tester.writtenData, firstData);
+  Assert.equal(1, tester.saver.totalSaves);
 });
 
 // And the grand finale - modify the data, start writing,
@@ -407,8 +407,8 @@ add_task(async function flush_writing_dirty() {
 
   tester.save(firstData, writeCallback).then(
     count => {
-      do_check_false(firstCallback_happened);
-      do_check_eq(tester.writtenData, firstData);
+      Assert.ok(!firstCallback_happened);
+      Assert.equal(tester.writtenData, firstData);
       firstCallback_happened = true;
     }, do_report_unexpected_exception);
 
@@ -422,25 +422,25 @@ add_task(async function flush_writing_dirty() {
   // after the second save completes, there should not be another write
   tester.save(secondData, write_then_disable).then(
     count => {
-      do_check_true(firstCallback_happened);
-      do_check_false(secondCallback_happened);
-      do_check_eq(tester.writtenData, secondData);
+      Assert.ok(firstCallback_happened);
+      Assert.ok(!secondCallback_happened);
+      Assert.equal(tester.writtenData, secondData);
       secondCallback_happened = true;
     }, do_report_unexpected_exception);
 
   let flushing = tester.flush(write_then_disable);
   // Flush should have cancelled our timer
-  do_check_true(activeTimer.isCancelled);
+  Assert.ok(activeTimer.isCancelled);
   tester.dataToSave = "Flush, invalid data: changed late";
   // complete the first write
   writer.resolve(firstData.length);
   // now wait for the second write / flush to complete
   await flushing;
-  do_check_true(firstCallback_happened);
-  do_check_true(secondCallback_happened);
-  do_check_eq(tester.writtenData, secondData);
-  do_check_eq(2, tester.saver.totalSaves);
-  do_check_eq(1, tester.saver.overlappedSaves);
+  Assert.ok(firstCallback_happened);
+  Assert.ok(secondCallback_happened);
+  Assert.equal(tester.writtenData, secondData);
+  Assert.equal(2, tester.saver.totalSaves);
+  Assert.equal(1, tester.saver.overlappedSaves);
 });
 
 // A data provider callback that throws an error the first
@@ -464,7 +464,7 @@ add_task(async function data_throw() {
   let tester = DeferredSaveTester(badDataProvider);
   await tester.save("data_throw").then(
     count => do_throw("Expected serialization failure"),
-    error => do_check_eq(error.message, expectedDataError));
+    error => Assert.equal(error.message, expectedDataError));
 });
 
 // Now, throws during flush
@@ -478,18 +478,18 @@ add_task(async function data_throw_during_flush() {
   tester.save("data_throw_during_flush", disabled_write_callback).then(
     count => do_throw("Expected serialization failure"),
     error => {
-      do_check_false(firstCallback_happened);
-      do_check_eq(error.message, expectedDataError);
+      Assert.ok(!firstCallback_happened);
+      Assert.equal(error.message, expectedDataError);
       firstCallback_happened = true;
     });
 
   // flush() will cancel the timer
   await tester.flush(disabled_write_callback).then(
     count => do_throw("Expected serialization failure"),
-    error => do_check_eq(error.message, expectedDataError)
+    error => Assert.equal(error.message, expectedDataError)
     );
 
-  do_check_true(firstCallback_happened);
+  Assert.ok(firstCallback_happened);
 });
 
 // Try to reproduce race condition. The observed sequence of events:
@@ -528,18 +528,18 @@ add_task(async function delay_flush_race() {
   // complete the first write
   writer.resolve(firstData.length);
   await firstSave;
-  do_check_eq(tester.writtenData, firstData);
+  Assert.equal(tester.writtenData, firstData);
 
   tester.save(thirdData);
   let flushing = tester.flush();
 
   await secondSave;
-  do_check_eq(tester.writtenData, thirdData);
+  Assert.equal(tester.writtenData, thirdData);
 
   await flushing;
-  do_check_eq(tester.writtenData, thirdData);
+  Assert.equal(tester.writtenData, thirdData);
 
   // Our DeferredSave should not have a _timer here; if it
   // does, the bug caused a reschedule
-  do_check_eq(null, tester.saver._timer);
+  Assert.equal(null, tester.saver._timer);
 });

@@ -23,7 +23,7 @@ var RecommendedCallback = {
   searchSucceeded(addons, length, total) {
     dump("loaded");
     // Search is complete
-    do_check_eq(length, RESULTS.length);
+    Assert.equal(length, RESULTS.length);
 
     for (var i = 0; i < length; i++) {
       if (addons[i].averageRating != RESULTS[i])
@@ -52,7 +52,7 @@ function run_test() {
   Services.prefs.setCharPref(PREF_GETADDONS_GETRECOMMENDED, "http://localhost:" +
                              gPort + "/data/test_bug424262.xml");
 
-  do_check_neq(AddonRepository, null);
+  Assert.notEqual(AddonRepository, null);
 
   do_test_pending();
   // Pull some results.

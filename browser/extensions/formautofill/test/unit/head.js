@@ -81,7 +81,7 @@ async function initProfileStorage(fileName, records) {
   let onChanged = TestUtils.topicObserved("formautofill-storage-changed",
                                           (subject, data) => data == "add");
   for (let record of records) {
-    do_check_true(profileStorage.addresses.add(record));
+    Assert.ok(profileStorage.addresses.add(record));
     await onChanged;
   }
   await profileStorage._saveImmediately();

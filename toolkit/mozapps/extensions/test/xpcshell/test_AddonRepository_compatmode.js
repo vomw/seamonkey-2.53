@@ -38,9 +38,9 @@ function run_test_1() {
 
   AddonRepository.searchAddons("test", 6, {
     searchSucceeded(aAddons) {
-      do_check_neq(aAddons, null);
-      do_check_eq(aAddons.length, 1);
-      do_check_eq(aAddons[0].id, "compatmode-normal@tests.mozilla.org");
+      Assert.notEqual(aAddons, null);
+      Assert.equal(aAddons.length, 1);
+      Assert.equal(aAddons[0].id, "compatmode-normal@tests.mozilla.org");
 
       run_test_2();
     },
@@ -57,9 +57,9 @@ function run_test_2() {
 
   AddonRepository.searchAddons("test", 6, {
     searchSucceeded(aAddons) {
-      do_check_neq(aAddons, null);
-      do_check_eq(aAddons.length, 1);
-      do_check_eq(aAddons[0].id, "compatmode-strict@tests.mozilla.org");
+      Assert.notEqual(aAddons, null);
+      Assert.equal(aAddons.length, 1);
+      Assert.equal(aAddons[0].id, "compatmode-strict@tests.mozilla.org");
 
       run_test_3();
     },
@@ -76,9 +76,9 @@ function run_test_3() {
 
   AddonRepository.searchAddons("test", 6, {
     searchSucceeded(aAddons) {
-      do_check_neq(aAddons, null);
-      do_check_eq(aAddons.length, 1);
-      do_check_eq(aAddons[0].id, "compatmode-ignore@tests.mozilla.org");
+      Assert.notEqual(aAddons, null);
+      Assert.equal(aAddons.length, 1);
+      Assert.equal(aAddons[0].id, "compatmode-ignore@tests.mozilla.org");
 
       end_test();
     },

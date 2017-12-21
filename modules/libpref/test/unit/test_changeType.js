@@ -25,9 +25,9 @@ function run_test() {
   defaultBranch.setCharPref("TypeTest.existing.char", "hey");
 
   // The user branch reads back the expected default
-  do_check_eq(userBranch.getBoolPref("TypeTest.existing.bool"), true);
-  do_check_eq(userBranch.getIntPref("TypeTest.existing.int"), 23);
-  do_check_eq(userBranch.getCharPref("TypeTest.existing.char"), "hey");
+  Assert.equal(userBranch.getBoolPref("TypeTest.existing.bool"), true);
+  Assert.equal(userBranch.getIntPref("TypeTest.existing.int"), 23);
+  Assert.equal(userBranch.getCharPref("TypeTest.existing.char"), "hey");
 
   // All the combinations of attempted type changes
   do_check_throws(function() {
@@ -49,15 +49,15 @@ function run_test() {
   let pref = "TypeTest.user";
   userBranch.setBoolPref(pref, true);
   userBranch.setCharPref(pref, "yay");
-  do_check_eq(userBranch.getCharPref(pref), "yay");
+  Assert.equal(userBranch.getCharPref(pref), "yay");
   userBranch.setIntPref(pref, 7);
-  do_check_eq(userBranch.getIntPref(pref), 7);
+  Assert.equal(userBranch.getIntPref(pref), 7);
   userBranch.setBoolPref(pref, false);
-  do_check_eq(userBranch.getBoolPref(pref), false);
+  Assert.equal(userBranch.getBoolPref(pref), false);
   userBranch.setIntPref(pref, 8);
-  do_check_eq(userBranch.getIntPref(pref), 8);
+  Assert.equal(userBranch.getIntPref(pref), 8);
   userBranch.setCharPref(pref, "whee");
-  do_check_eq(userBranch.getCharPref(pref), "whee");
+  Assert.equal(userBranch.getCharPref(pref), "whee");
   userBranch.setBoolPref(pref, true);
-  do_check_eq(userBranch.getBoolPref(pref), true);
+  Assert.equal(userBranch.getBoolPref(pref), true);
 }

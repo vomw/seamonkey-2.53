@@ -331,7 +331,7 @@ const ADDON_IDS = ["softblock1@tests.mozilla.org",
 var WindowWatcher = {
   openWindow(parent, url, name, features, openArgs) {
     // Should be called to list the newly blocklisted items
-    do_check_eq(url, URI_EXTENSION_BLOCKLIST_DIALOG);
+    Assert.equal(url, URI_EXTENSION_BLOCKLIST_DIALOG);
 
     // Simulate auto-disabling any softblocks
     var list = openArgs.wrappedJSObject.list;
@@ -480,37 +480,37 @@ function Pmanual_update(aVersion) {
 // Checks that an add-ons properties match expected values
 function check_addon(aAddon, aExpectedVersion, aExpectedUserDisabled,
                      aExpectedSoftDisabled, aExpectedState) {
-  do_check_neq(aAddon, null);
+  Assert.notEqual(aAddon, null);
   do_print("Testing " + aAddon.id + " version " + aAddon.version + " user "
            + aAddon.userDisabled + " soft " + aAddon.softDisabled
            + " perms " + aAddon.permissions);
 
-  do_check_eq(aAddon.version, aExpectedVersion);
-  do_check_eq(aAddon.blocklistState, aExpectedState);
-  do_check_eq(aAddon.userDisabled, aExpectedUserDisabled);
-  do_check_eq(aAddon.softDisabled, aExpectedSoftDisabled);
+  Assert.equal(aAddon.version, aExpectedVersion);
+  Assert.equal(aAddon.blocklistState, aExpectedState);
+  Assert.equal(aAddon.userDisabled, aExpectedUserDisabled);
+  Assert.equal(aAddon.softDisabled, aExpectedSoftDisabled);
   if (aAddon.softDisabled)
-    do_check_true(aAddon.userDisabled);
+    Assert.ok(aAddon.userDisabled);
 
   if (aExpectedState == Ci.nsIBlocklistService.STATE_BLOCKED) {
     do_print("blocked, PERM_CAN_ENABLE " + aAddon.id);
-    do_check_false(hasFlag(aAddon.permissions, AddonManager.PERM_CAN_ENABLE));
+    Assert.ok(!hasFlag(aAddon.permissions, AddonManager.PERM_CAN_ENABLE));
     do_print("blocked, PERM_CAN_DISABLE " + aAddon.id);
-    do_check_false(hasFlag(aAddon.permissions, AddonManager.PERM_CAN_DISABLE));
+    Assert.ok(!hasFlag(aAddon.permissions, AddonManager.PERM_CAN_DISABLE));
   } else if (aAddon.userDisabled) {
     do_print("userDisabled, PERM_CAN_ENABLE " + aAddon.id);
-    do_check_true(hasFlag(aAddon.permissions, AddonManager.PERM_CAN_ENABLE));
+    Assert.ok(hasFlag(aAddon.permissions, AddonManager.PERM_CAN_ENABLE));
     do_print("userDisabled, PERM_CAN_DISABLE " + aAddon.id);
-    do_check_false(hasFlag(aAddon.permissions, AddonManager.PERM_CAN_DISABLE));
+    Assert.ok(!hasFlag(aAddon.permissions, AddonManager.PERM_CAN_DISABLE));
   } else {
     do_print("other, PERM_CAN_ENABLE " + aAddon.id);
-    do_check_false(hasFlag(aAddon.permissions, AddonManager.PERM_CAN_ENABLE));
+    Assert.ok(!hasFlag(aAddon.permissions, AddonManager.PERM_CAN_ENABLE));
     if (aAddon.type != "theme") {
       do_print("other, PERM_CAN_DISABLE " + aAddon.id);
-      do_check_true(hasFlag(aAddon.permissions, AddonManager.PERM_CAN_DISABLE));
+      Assert.ok(hasFlag(aAddon.permissions, AddonManager.PERM_CAN_DISABLE));
     }
   }
-  do_check_eq(aAddon.appDisabled, aExpectedState == Ci.nsIBlocklistService.STATE_BLOCKED);
+  Assert.equal(aAddon.appDisabled, aExpectedState == Ci.nsIBlocklistService.STATE_BLOCKED);
 
   let willBeActive = aAddon.isActive;
   if (hasFlag(aAddon.pendingOperations, AddonManager.PENDING_DISABLE))
@@ -519,9 +519,9 @@ function check_addon(aAddon, aExpectedVersion, aExpectedUserDisabled,
     willBeActive = true;
 
   if (aExpectedUserDisabled || aExpectedState == Ci.nsIBlocklistService.STATE_BLOCKED) {
-    do_check_false(willBeActive);
+    Assert.ok(!willBeActive);
   } else {
-    do_check_true(willBeActive);
+    Assert.ok(willBeActive);
   }
 }
 
@@ -563,7 +563,7 @@ add_task(async function run_app_update_test() {
   check_addon(s5, "1.0", false, false, Ci.nsIBlocklistService.STATE_NOT_BLOCKED);
   check_addon(h, "1.0", false, false, Ci.nsIBlocklistService.STATE_NOT_BLOCKED);
   check_addon(r, "1.0", false, false, Ci.nsIBlocklistService.STATE_NOT_BLOCKED);
-  do_check_eq(Services.prefs.getCharPref("general.skins.selectedSkin"), "test/1.0");
+  Assert.equal(Services.prefs.getCharPref("general.skins.selectedSkin"), "test/1.0");
 });
 
 add_task(async function app_update_step_2() {
@@ -578,7 +578,7 @@ add_task(async function app_update_step_2() {
   check_addon(s5, "1.0", true, false, Ci.nsIBlocklistService.STATE_SOFTBLOCKED);
   check_addon(h, "1.0", false, false, Ci.nsIBlocklistService.STATE_BLOCKED);
   check_addon(r, "1.0", false, false, Ci.nsIBlocklistService.STATE_BLOCKED);
-  do_check_eq(Services.prefs.getCharPref("general.skins.selectedSkin"), "classic/1.0");
+  Assert.equal(Services.prefs.getCharPref("general.skins.selectedSkin"), "classic/1.0");
 
   s2.userDisabled = false;
   s2.userDisabled = true;
@@ -601,7 +601,7 @@ add_task(async function app_update_step_3() {
   check_addon(s5, "1.0", true, false, Ci.nsIBlocklistService.STATE_SOFTBLOCKED);
   check_addon(h, "1.0", false, false, Ci.nsIBlocklistService.STATE_BLOCKED);
   check_addon(r, "1.0", false, false, Ci.nsIBlocklistService.STATE_BLOCKED);
-  do_check_eq(Services.prefs.getCharPref("general.skins.selectedSkin"), "classic/1.0");
+  Assert.equal(Services.prefs.getCharPref("general.skins.selectedSkin"), "classic/1.0");
 });
 
 add_task(async function app_update_step_4() {
@@ -616,7 +616,7 @@ add_task(async function app_update_step_4() {
   check_addon(s5, "1.0", true, false, Ci.nsIBlocklistService.STATE_NOT_BLOCKED);
   check_addon(h, "1.0", false, false, Ci.nsIBlocklistService.STATE_NOT_BLOCKED);
   check_addon(r, "1.0", false, false, Ci.nsIBlocklistService.STATE_NOT_BLOCKED);
-  do_check_eq(Services.prefs.getCharPref("general.skins.selectedSkin"), "classic/1.0");
+  Assert.equal(Services.prefs.getCharPref("general.skins.selectedSkin"), "classic/1.0");
 
   s1.userDisabled = false;
   s2.userDisabled = false;
@@ -639,7 +639,7 @@ add_task(async function run_app_update_schema_test() {
   check_addon(s5, "1.0", false, false, Ci.nsIBlocklistService.STATE_NOT_BLOCKED);
   check_addon(h, "1.0", false, false, Ci.nsIBlocklistService.STATE_NOT_BLOCKED);
   check_addon(r, "1.0", false, false, Ci.nsIBlocklistService.STATE_NOT_BLOCKED);
-  do_check_eq(Services.prefs.getCharPref("general.skins.selectedSkin"), "test/1.0");
+  Assert.equal(Services.prefs.getCharPref("general.skins.selectedSkin"), "test/1.0");
 });
 
 add_task(async function update_schema_2() {
@@ -658,7 +658,7 @@ add_task(async function update_schema_2() {
   check_addon(s5, "1.0", true, false, Ci.nsIBlocklistService.STATE_SOFTBLOCKED);
   check_addon(h, "1.0", false, false, Ci.nsIBlocklistService.STATE_BLOCKED);
   check_addon(r, "1.0", false, false, Ci.nsIBlocklistService.STATE_BLOCKED);
-  do_check_eq(Services.prefs.getCharPref("general.skins.selectedSkin"), "classic/1.0");
+  Assert.equal(Services.prefs.getCharPref("general.skins.selectedSkin"), "classic/1.0");
 
   s2.userDisabled = false;
   s2.userDisabled = true;
@@ -684,7 +684,7 @@ add_task(async function update_schema_3() {
   check_addon(s5, "1.0", true, false, Ci.nsIBlocklistService.STATE_SOFTBLOCKED);
   check_addon(h, "1.0", false, false, Ci.nsIBlocklistService.STATE_BLOCKED);
   check_addon(r, "1.0", false, false, Ci.nsIBlocklistService.STATE_BLOCKED);
-  do_check_eq(Services.prefs.getCharPref("general.skins.selectedSkin"), "classic/1.0");
+  Assert.equal(Services.prefs.getCharPref("general.skins.selectedSkin"), "classic/1.0");
 });
 
 add_task(async function update_schema_4() {
@@ -702,7 +702,7 @@ add_task(async function update_schema_4() {
   check_addon(s5, "1.0", true, false, Ci.nsIBlocklistService.STATE_SOFTBLOCKED);
   check_addon(h, "1.0", false, false, Ci.nsIBlocklistService.STATE_BLOCKED);
   check_addon(r, "1.0", false, false, Ci.nsIBlocklistService.STATE_BLOCKED);
-  do_check_eq(Services.prefs.getCharPref("general.skins.selectedSkin"), "classic/1.0");
+  Assert.equal(Services.prefs.getCharPref("general.skins.selectedSkin"), "classic/1.0");
 });
 
 add_task(async function update_schema_5() {
@@ -721,7 +721,7 @@ add_task(async function update_schema_5() {
   check_addon(s5, "1.0", true, false, Ci.nsIBlocklistService.STATE_NOT_BLOCKED);
   check_addon(h, "1.0", false, false, Ci.nsIBlocklistService.STATE_NOT_BLOCKED);
   check_addon(r, "1.0", false, false, Ci.nsIBlocklistService.STATE_NOT_BLOCKED);
-  do_check_eq(Services.prefs.getCharPref("general.skins.selectedSkin"), "classic/1.0");
+  Assert.equal(Services.prefs.getCharPref("general.skins.selectedSkin"), "classic/1.0");
 
   s1.userDisabled = false;
   s2.userDisabled = false;
@@ -744,7 +744,7 @@ add_task(async function run_blocklist_update_test() {
   check_addon(s5, "1.0", false, false, Ci.nsIBlocklistService.STATE_NOT_BLOCKED);
   check_addon(h, "1.0", false, false, Ci.nsIBlocklistService.STATE_NOT_BLOCKED);
   check_addon(r, "1.0", false, false, Ci.nsIBlocklistService.STATE_NOT_BLOCKED);
-  do_check_eq(Services.prefs.getCharPref("general.skins.selectedSkin"), "test/1.0");
+  Assert.equal(Services.prefs.getCharPref("general.skins.selectedSkin"), "test/1.0");
 
   await Pload_blocklist("blocklist_update2.xml");
   await promiseRestartManager();
@@ -758,7 +758,7 @@ add_task(async function run_blocklist_update_test() {
   check_addon(s5, "1.0", true, false, Ci.nsIBlocklistService.STATE_SOFTBLOCKED);
   check_addon(h, "1.0", false, false, Ci.nsIBlocklistService.STATE_BLOCKED);
   check_addon(r, "1.0", false, false, Ci.nsIBlocklistService.STATE_BLOCKED);
-  do_check_eq(Services.prefs.getCharPref("general.skins.selectedSkin"), "classic/1.0");
+  Assert.equal(Services.prefs.getCharPref("general.skins.selectedSkin"), "classic/1.0");
 
   s2.userDisabled = false;
   s2.userDisabled = true;
@@ -780,7 +780,7 @@ add_task(async function run_blocklist_update_test() {
   check_addon(s5, "1.0", true, false, Ci.nsIBlocklistService.STATE_SOFTBLOCKED);
   check_addon(h, "1.0", false, false, Ci.nsIBlocklistService.STATE_BLOCKED);
   check_addon(r, "1.0", false, false, Ci.nsIBlocklistService.STATE_BLOCKED);
-  do_check_eq(Services.prefs.getCharPref("general.skins.selectedSkin"), "classic/1.0");
+  Assert.equal(Services.prefs.getCharPref("general.skins.selectedSkin"), "classic/1.0");
 
   await Pload_blocklist("blocklist_update1.xml");
   await promiseRestartManager();
@@ -794,7 +794,7 @@ add_task(async function run_blocklist_update_test() {
   check_addon(s5, "1.0", true, false, Ci.nsIBlocklistService.STATE_NOT_BLOCKED);
   check_addon(h, "1.0", false, false, Ci.nsIBlocklistService.STATE_NOT_BLOCKED);
   check_addon(r, "1.0", false, false, Ci.nsIBlocklistService.STATE_NOT_BLOCKED);
-  do_check_eq(Services.prefs.getCharPref("general.skins.selectedSkin"), "classic/1.0");
+  Assert.equal(Services.prefs.getCharPref("general.skins.selectedSkin"), "classic/1.0");
 
   s1.userDisabled = false;
   s2.userDisabled = false;
@@ -817,7 +817,7 @@ add_task(async function run_addon_change_test() {
   check_addon(s5, "1.0", false, false, Ci.nsIBlocklistService.STATE_NOT_BLOCKED);
   check_addon(h, "1.0", false, false, Ci.nsIBlocklistService.STATE_NOT_BLOCKED);
   check_addon(r, "1.0", false, false, Ci.nsIBlocklistService.STATE_NOT_BLOCKED);
-  do_check_eq(Services.prefs.getCharPref("general.skins.selectedSkin"), "test/1.0");
+  Assert.equal(Services.prefs.getCharPref("general.skins.selectedSkin"), "test/1.0");
 });
 
 add_task(async function run_addon_change_2() {
@@ -849,7 +849,7 @@ add_task(async function run_addon_change_2() {
   check_addon(s5, "2.0", true, false, Ci.nsIBlocklistService.STATE_SOFTBLOCKED);
   check_addon(h, "2.0", false, false, Ci.nsIBlocklistService.STATE_BLOCKED);
   check_addon(r, "2.0", false, false, Ci.nsIBlocklistService.STATE_BLOCKED);
-  do_check_eq(Services.prefs.getCharPref("general.skins.selectedSkin"), "classic/1.0");
+  Assert.equal(Services.prefs.getCharPref("general.skins.selectedSkin"), "classic/1.0");
 
   s2.userDisabled = false;
   s2.userDisabled = true;
@@ -889,7 +889,7 @@ add_task(async function run_addon_change_3() {
   check_addon(s5, "3.0", true, false, Ci.nsIBlocklistService.STATE_SOFTBLOCKED);
   check_addon(h, "3.0", false, false, Ci.nsIBlocklistService.STATE_BLOCKED);
   check_addon(r, "3.0", false, false, Ci.nsIBlocklistService.STATE_BLOCKED);
-  do_check_eq(Services.prefs.getCharPref("general.skins.selectedSkin"), "classic/1.0");
+  Assert.equal(Services.prefs.getCharPref("general.skins.selectedSkin"), "classic/1.0");
 });
 
 add_task(async function run_addon_change_4() {
@@ -921,7 +921,7 @@ add_task(async function run_addon_change_4() {
   check_addon(s5, "1.0", true, false, Ci.nsIBlocklistService.STATE_NOT_BLOCKED);
   check_addon(h, "1.0", false, false, Ci.nsIBlocklistService.STATE_NOT_BLOCKED);
   check_addon(r, "1.0", false, false, Ci.nsIBlocklistService.STATE_NOT_BLOCKED);
-  do_check_eq(Services.prefs.getCharPref("general.skins.selectedSkin"), "classic/1.0");
+  Assert.equal(Services.prefs.getCharPref("general.skins.selectedSkin"), "classic/1.0");
 
   s1.userDisabled = false;
   s2.userDisabled = false;
@@ -1278,7 +1278,7 @@ add_task(async function run_local_install_test() {
 
   let aInstalls = await AddonManager.getAllInstalls();
   // Should have finished all installs without needing to restart
-  do_check_eq(aInstalls.length, 0);
+  Assert.equal(aInstalls.length, 0);
 
   let [s1, s2, s3, /* s4 */, /* s5 */, h, r] = await promiseAddonsByIDs(ADDON_IDS);
 

@@ -14,11 +14,11 @@ function test_matches() {
   }
 
   function pass({url, pattern}) {
-    do_check_true(test(url, pattern), `Expected match: ${JSON.stringify(pattern)}, ${url}`);
+    Assert.ok(test(url, pattern), `Expected match: ${JSON.stringify(pattern)}, ${url}`);
   }
 
   function fail({url, pattern}) {
-    do_check_false(test(url, pattern), `Expected no match: ${JSON.stringify(pattern)}, ${url}`);
+    Assert.ok(!test(url, pattern), `Expected no match: ${JSON.stringify(pattern)}, ${url}`);
   }
 
   // Invalid pattern.

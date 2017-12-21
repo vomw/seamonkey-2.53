@@ -21,6 +21,6 @@ function run_test() {
 
   let expected = "foo=b";
   let actual = cs.getCookieStringFromHttp(uri, null, null);
-  do_check_eq(actual, expected);
+  Assert.equal(actual, expected);
 }
 

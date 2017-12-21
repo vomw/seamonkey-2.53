@@ -33,7 +33,7 @@ add_task(async function test_nocache() {
   // Check that search.json has been created.
   let cacheFile = gProfD.clone();
   cacheFile.append(CACHE_FILENAME);
-  do_check_true(cacheFile.exists());
+  Assert.ok(cacheFile.exists());
 
   // Add engine and wait for cache update
   await addTestEngines([
@@ -52,7 +52,7 @@ add_task(async function test_nocache() {
       break;
     }
   }
-  do_check_true(found);
+  Assert.ok(found);
 
   removeCacheFile();
 });
