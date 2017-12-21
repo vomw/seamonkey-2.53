@@ -1,8 +1,8 @@
 function run_test() {
   var sb = new Cu.Sandbox('http://www.example.com',
                           { wantGlobalProperties: ["URL"] });
-  sb.do_check_eq = do_check_eq;
-  Cu.evalInSandbox('Assert.equal(new URL("http://www.example.com").host, "www.example.com");',
+  sb.equal = equal;
+  Cu.evalInSandbox('equal(new URL("http://www.example.com").host, "www.example.com");',
                    sb);
   Cu.importGlobalProperties(["URL"]);
   Assert.equal(new URL("http://www.example.com").host, "www.example.com");

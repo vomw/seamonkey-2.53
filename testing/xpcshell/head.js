@@ -869,10 +869,6 @@ function _do_check_eq(left, right, stack, todo) {
   do_report_result(left == right, text, stack, todo);
 }
 
-function Assert.equal(left, right, stack) {
-  Assert.equal(left, right);
-}
-
 function todo_check_eq(left, right, stack) {
   if (!stack)
       stack = Components.stack.caller;
@@ -880,19 +876,11 @@ function todo_check_eq(left, right, stack) {
   _do_check_eq(left, right, stack, true);
 }
 
-function Assert.ok(condition, stack) {
-  Assert.ok(condition, stack);
-}
-
 function todo_check_true(condition, stack) {
   if (!stack)
     stack = Components.stack.caller;
 
   todo_check_eq(condition, true, stack);
-}
-
-function Assert.ok(!condition, stack) {
-  Assert.ok(!condition, stack);
 }
 
 function todo_check_false(condition, stack) {
