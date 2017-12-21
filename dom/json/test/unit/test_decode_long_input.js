@@ -25,5 +25,5 @@ var z = nativeJSON.decode(y);
 function run_test()
 {
   for (var i in x)
-    do_check_eq(x[i], z[i]);
+    Assert.equal(x[i], z[i]);
 }

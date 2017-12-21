@@ -99,11 +99,11 @@ add_task(async function test_syncStartup_emptyOrOutdatedGlobalsResetsSync() {
   try {
 
     // Confirm initial environment
-    do_check_eq(engine._tracker.changedIDs.rekolok, undefined);
+    Assert.equal(engine._tracker.changedIDs.rekolok, undefined);
     let metaGlobal = await Service.recordManager.get(engine.metaURL);
-    do_check_eq(metaGlobal.payload.engines, undefined);
-    do_check_true(!!collection.payload("flying"));
-    do_check_true(!!collection.payload("scotsman"));
+    Assert.equal(metaGlobal.payload.engines, undefined);
+    Assert.ok(!!collection.payload("flying"));
+    Assert.ok(!!collection.payload("scotsman"));
 
     engine.lastSync = Date.now() / 1000;
     engine.lastSyncLocal = Date.now();
@@ -114,13 +114,13 @@ add_task(async function test_syncStartup_emptyOrOutdatedGlobalsResetsSync() {
 
     // The meta/global WBO has been filled with data about the engine
     let engineData = metaGlobal.payload.engines.rotary;
-    do_check_eq(engineData.version, engine.version);
-    do_check_eq(engineData.syncID, engine.syncID);
+    Assert.equal(engineData.version, engine.version);
+    Assert.equal(engineData.syncID, engine.syncID);
 
     // Sync was reset and server data was wiped
-    do_check_eq(engine.lastSync, 0);
-    do_check_eq(collection.payload("flying"), undefined);
-    do_check_eq(collection.payload("scotsman"), undefined);
+    Assert.equal(engine.lastSync, 0);
+    Assert.equal(collection.payload("flying"), undefined);
+    Assert.equal(collection.payload("scotsman"), undefined);
 
   } finally {
     await cleanAndGo(engine, server);
@@ -148,7 +148,7 @@ add_task(async function test_syncStartup_serverHasNewerVersion() {
     } catch (ex) {
       error = ex;
     }
-    do_check_eq(error.failureCode, VERSION_OUT_OF_DATE);
+    Assert.equal(error.failureCode, VERSION_OUT_OF_DATE);
 
   } finally {
     await cleanAndGo(engine, server);
@@ -173,18 +173,18 @@ add_task(async function test_syncStartup_syncIDMismatchResetsClient() {
   try {
 
     // Confirm initial environment
-    do_check_eq(engine.syncID, "fake-guid-00");
-    do_check_eq(engine._tracker.changedIDs.rekolok, undefined);
+    Assert.equal(engine.syncID, "fake-guid-00");
+    Assert.equal(engine._tracker.changedIDs.rekolok, undefined);
 
     engine.lastSync = Date.now() / 1000;
     engine.lastSyncLocal = Date.now();
     await engine._syncStartup();
 
     // The engine has assumed the server's syncID
-    do_check_eq(engine.syncID, "foobar");
+    Assert.equal(engine.syncID, "foobar");
 
     // Sync was reset
-    do_check_eq(engine.lastSync, 0);
+    Assert.equal(engine.lastSync, 0);
 
   } finally {
     await cleanAndGo(engine, server);
@@ -207,7 +207,7 @@ add_task(async function test_processIncoming_emptyServer() {
 
     // Merely ensure that this code path is run without any errors
     await engine._processIncoming();
-    do_check_eq(engine.lastSync, 0);
+    Assert.equal(engine.lastSync, 0);
 
   } finally {
     await cleanAndGo(engine, server);
@@ -251,23 +251,23 @@ add_task(async function test_processIncoming_createFromServer() {
   try {
 
     // Confirm initial environment
-    do_check_eq(engine.lastSync, 0);
-    do_check_eq(engine.lastModified, null);
-    do_check_eq(engine._store.items.flying, undefined);
-    do_check_eq(engine._store.items.scotsman, undefined);
-    do_check_eq(engine._store.items["../pathological"], undefined);
+    Assert.equal(engine.lastSync, 0);
+    Assert.equal(engine.lastModified, null);
+    Assert.equal(engine._store.items.flying, undefined);
+    Assert.equal(engine._store.items.scotsman, undefined);
+    Assert.equal(engine._store.items["../pathological"], undefined);
 
     await engine._syncStartup();
     await engine._processIncoming();
 
     // Timestamps of last sync and last server modification are set.
-    do_check_true(engine.lastSync > 0);
-    do_check_true(engine.lastModified > 0);
+    Assert.ok(engine.lastSync > 0);
+    Assert.ok(engine.lastModified > 0);
 
     // Local records have been created from the server data.
-    do_check_eq(engine._store.items.flying, "LNER Class A3 4472");
-    do_check_eq(engine._store.items.scotsman, "Flying Scotsman");
-    do_check_eq(engine._store.items["../pathological"], "Pathological Case");
+    Assert.equal(engine._store.items.flying, "LNER Class A3 4472");
+    Assert.equal(engine._store.items.scotsman, "Flying Scotsman");
+    Assert.equal(engine._store.items["../pathological"], "Pathological Case");
 
   } finally {
     await cleanAndGo(engine, server);
@@ -344,41 +344,41 @@ add_task(async function test_processIncoming_reconcile() {
   try {
 
     // Confirm initial environment
-    do_check_eq(engine._store.items.newrecord, undefined);
-    do_check_eq(engine._store.items.newerserver, "New data, but not as new as server!");
-    do_check_eq(engine._store.items.olderidentical, "Older but identical");
-    do_check_eq(engine._store.items.updateclient, "Got data?");
-    do_check_eq(engine._store.items.nukeme, "Nuke me!");
-    do_check_true(engine._tracker.changedIDs.olderidentical > 0);
+    Assert.equal(engine._store.items.newrecord, undefined);
+    Assert.equal(engine._store.items.newerserver, "New data, but not as new as server!");
+    Assert.equal(engine._store.items.olderidentical, "Older but identical");
+    Assert.equal(engine._store.items.updateclient, "Got data?");
+    Assert.equal(engine._store.items.nukeme, "Nuke me!");
+    Assert.ok(engine._tracker.changedIDs.olderidentical > 0);
 
     await engine._syncStartup();
     await engine._processIncoming();
 
     // Timestamps of last sync and last server modification are set.
-    do_check_true(engine.lastSync > 0);
-    do_check_true(engine.lastModified > 0);
+    Assert.ok(engine.lastSync > 0);
+    Assert.ok(engine.lastModified > 0);
 
     // The new record is created.
-    do_check_eq(engine._store.items.newrecord, "New stuff...");
+    Assert.equal(engine._store.items.newrecord, "New stuff...");
 
     // The 'newerserver' record is updated since the server data is newer.
-    do_check_eq(engine._store.items.newerserver, "New data!");
+    Assert.equal(engine._store.items.newerserver, "New data!");
 
     // The data for 'olderidentical' is identical on the server, so
     // it's no longer marked as changed anymore.
-    do_check_eq(engine._store.items.olderidentical, "Older but identical");
-    do_check_eq(engine._tracker.changedIDs.olderidentical, undefined);
+    Assert.equal(engine._store.items.olderidentical, "Older but identical");
+    Assert.equal(engine._tracker.changedIDs.olderidentical, undefined);
 
     // Updated with server data.
-    do_check_eq(engine._store.items.updateclient, "Get this!");
+    Assert.equal(engine._store.items.updateclient, "Get this!");
 
     // The incoming ID is preferred.
-    do_check_eq(engine._store.items.original, undefined);
-    do_check_eq(engine._store.items.duplication, "Original Entry");
-    do_check_neq(engine._delete.ids.indexOf("original"), -1);
+    Assert.equal(engine._store.items.original, undefined);
+    Assert.equal(engine._store.items.duplication, "Original Entry");
+    Assert.notEqual(engine._delete.ids.indexOf("original"), -1);
 
     // The 'nukeme' record marked as deleted is removed.
-    do_check_eq(engine._store.items.nukeme, undefined);
+    Assert.equal(engine._store.items.nukeme, undefined);
   } finally {
     await cleanAndGo(engine, server);
   }
@@ -404,17 +404,17 @@ add_task(async function test_processIncoming_reconcile_local_deleted() {
   server.insertWBO(user, "rotary", wbo);
 
   await engine._store.create({id: "DUPE_LOCAL", denomination: "local"});
-  do_check_true((await engine._store.itemExists("DUPE_LOCAL")));
-  do_check_eq("DUPE_LOCAL", (await engine._findDupe({id: "DUPE_INCOMING"})));
+  Assert.ok((await engine._store.itemExists("DUPE_LOCAL")));
+  Assert.equal("DUPE_LOCAL", (await engine._findDupe({id: "DUPE_INCOMING"})));
 
   await engine._sync();
 
   do_check_attribute_count(engine._store.items, 1);
-  do_check_true("DUPE_INCOMING" in engine._store.items);
+  Assert.ok("DUPE_INCOMING" in engine._store.items);
 
   let collection = server.getCollection(user, "rotary");
-  do_check_eq(1, collection.count());
-  do_check_neq(undefined, collection.wbo("DUPE_INCOMING"));
+  Assert.equal(1, collection.count());
+  Assert.notEqual(undefined, collection.wbo("DUPE_INCOMING"));
 
   await cleanAndGo(engine, server);
 });
@@ -433,7 +433,7 @@ add_task(async function test_processIncoming_reconcile_equivalent() {
   server.insertWBO(user, "rotary", wbo);
 
   engine._store.items = {entry: "denomination"};
-  do_check_true((await engine._store.itemExists("entry")));
+  Assert.ok((await engine._store.itemExists("entry")));
 
   await engine._sync();
 
@@ -462,9 +462,9 @@ add_task(async function test_processIncoming_reconcile_locally_deleted_dupe_new(
   // Simulate a locally-deleted item.
   engine._store.items = {};
   engine._tracker.addChangedID("DUPE_LOCAL", now + 3);
-  do_check_false((await engine._store.itemExists("DUPE_LOCAL")));
-  do_check_false((await engine._store.itemExists("DUPE_INCOMING")));
-  do_check_eq("DUPE_LOCAL", (await engine._findDupe({id: "DUPE_INCOMING"})));
+  Assert.ok(!(await engine._store.itemExists("DUPE_LOCAL")));
+  Assert.ok(!(await engine._store.itemExists("DUPE_INCOMING")));
+  Assert.equal("DUPE_LOCAL", (await engine._findDupe({id: "DUPE_INCOMING"})));
 
   await engine._sync();
 
@@ -472,11 +472,11 @@ add_task(async function test_processIncoming_reconcile_locally_deleted_dupe_new(
   // as deleted.
   do_check_empty(engine._store.items);
   let collection = server.getCollection(user, "rotary");
-  do_check_eq(1, collection.count());
+  Assert.equal(1, collection.count());
   wbo = collection.wbo("DUPE_INCOMING");
-  do_check_neq(null, wbo);
+  Assert.notEqual(null, wbo);
   let payload = JSON.parse(JSON.parse(wbo.payload).ciphertext);
-  do_check_true(payload.deleted);
+  Assert.ok(payload.deleted);
 
   await cleanAndGo(engine, server);
 });
@@ -500,22 +500,22 @@ add_task(async function test_processIncoming_reconcile_locally_deleted_dupe_old(
   // Simulate a locally-deleted item.
   engine._store.items = {};
   engine._tracker.addChangedID("DUPE_LOCAL", now + 1);
-  do_check_false((await engine._store.itemExists("DUPE_LOCAL")));
-  do_check_false((await engine._store.itemExists("DUPE_INCOMING")));
-  do_check_eq("DUPE_LOCAL", (await engine._findDupe({id: "DUPE_INCOMING"})));
+  Assert.ok(!(await engine._store.itemExists("DUPE_LOCAL")));
+  Assert.ok(!(await engine._store.itemExists("DUPE_INCOMING")));
+  Assert.equal("DUPE_LOCAL", (await engine._findDupe({id: "DUPE_INCOMING"})));
 
   await engine._sync();
 
   // Since the remote change is newer, the incoming item should exist locally.
   do_check_attribute_count(engine._store.items, 1);
-  do_check_true("DUPE_INCOMING" in engine._store.items);
-  do_check_eq("incoming", engine._store.items.DUPE_INCOMING);
+  Assert.ok("DUPE_INCOMING" in engine._store.items);
+  Assert.equal("incoming", engine._store.items.DUPE_INCOMING);
 
   let collection = server.getCollection(user, "rotary");
-  do_check_eq(1, collection.count());
+  Assert.equal(1, collection.count());
   wbo = collection.wbo("DUPE_INCOMING");
   let payload = JSON.parse(JSON.parse(wbo.payload).ciphertext);
-  do_check_eq("incoming", payload.denomination);
+  Assert.equal("incoming", payload.denomination);
 
   await cleanAndGo(engine, server);
 });
@@ -536,23 +536,23 @@ add_task(async function test_processIncoming_reconcile_changed_dupe() {
 
   await engine._store.create({id: "DUPE_LOCAL", denomination: "local"});
   engine._tracker.addChangedID("DUPE_LOCAL", now + 3);
-  do_check_true((await engine._store.itemExists("DUPE_LOCAL")));
-  do_check_eq("DUPE_LOCAL", (await engine._findDupe({id: "DUPE_INCOMING"})));
+  Assert.ok((await engine._store.itemExists("DUPE_LOCAL")));
+  Assert.equal("DUPE_LOCAL", (await engine._findDupe({id: "DUPE_INCOMING"})));
 
   await engine._sync();
 
   // The ID should have been changed to incoming.
   do_check_attribute_count(engine._store.items, 1);
-  do_check_true("DUPE_INCOMING" in engine._store.items);
+  Assert.ok("DUPE_INCOMING" in engine._store.items);
 
   // On the server, the local ID should be deleted and the incoming ID should
   // have its payload set to what was in the local record.
   let collection = server.getCollection(user, "rotary");
-  do_check_eq(1, collection.count());
+  Assert.equal(1, collection.count());
   wbo = collection.wbo("DUPE_INCOMING");
-  do_check_neq(undefined, wbo);
+  Assert.notEqual(undefined, wbo);
   let payload = JSON.parse(JSON.parse(wbo.payload).ciphertext);
-  do_check_eq("local", payload.denomination);
+  Assert.equal("local", payload.denomination);
 
   await cleanAndGo(engine, server);
 });
@@ -574,23 +574,23 @@ add_task(async function test_processIncoming_reconcile_changed_dupe_new() {
 
   await engine._store.create({id: "DUPE_LOCAL", denomination: "local"});
   engine._tracker.addChangedID("DUPE_LOCAL", now + 1);
-  do_check_true((await engine._store.itemExists("DUPE_LOCAL")));
-  do_check_eq("DUPE_LOCAL", (await engine._findDupe({id: "DUPE_INCOMING"})));
+  Assert.ok((await engine._store.itemExists("DUPE_LOCAL")));
+  Assert.equal("DUPE_LOCAL", (await engine._findDupe({id: "DUPE_INCOMING"})));
 
   await engine._sync();
 
   // The ID should have been changed to incoming.
   do_check_attribute_count(engine._store.items, 1);
-  do_check_true("DUPE_INCOMING" in engine._store.items);
+  Assert.ok("DUPE_INCOMING" in engine._store.items);
 
   // On the server, the local ID should be deleted and the incoming ID should
   // have its payload retained.
   let collection = server.getCollection(user, "rotary");
-  do_check_eq(1, collection.count());
+  Assert.equal(1, collection.count());
   wbo = collection.wbo("DUPE_INCOMING");
-  do_check_neq(undefined, wbo);
+  Assert.notEqual(undefined, wbo);
   let payload = JSON.parse(JSON.parse(wbo.payload).ciphertext);
-  do_check_eq("incoming", payload.denomination);
+  Assert.equal("incoming", payload.denomination);
   await cleanAndGo(engine, server);
 });
 
@@ -641,21 +641,21 @@ add_task(async function test_processIncoming_resume_toFetch() {
   try {
 
     // Confirm initial environment
-    do_check_eq(engine._store.items.flying, undefined);
-    do_check_eq(engine._store.items.scotsman, undefined);
-    do_check_eq(engine._store.items.rekolok, undefined);
+    Assert.equal(engine._store.items.flying, undefined);
+    Assert.equal(engine._store.items.scotsman, undefined);
+    Assert.equal(engine._store.items.rekolok, undefined);
 
     await engine._syncStartup();
     await engine._processIncoming();
 
     // Local records have been created from the server data.
-    do_check_eq(engine._store.items.flying, "LNER Class A3 4472");
-    do_check_eq(engine._store.items.scotsman, "Flying Scotsman");
-    do_check_eq(engine._store.items.rekolok, "Rekonstruktionslokomotive");
-    do_check_eq(engine._store.items.failed0, "Record No. 0");
-    do_check_eq(engine._store.items.failed1, "Record No. 1");
-    do_check_eq(engine._store.items.failed2, "Record No. 2");
-    do_check_eq(engine.previousFailed.length, 0);
+    Assert.equal(engine._store.items.flying, "LNER Class A3 4472");
+    Assert.equal(engine._store.items.scotsman, "Flying Scotsman");
+    Assert.equal(engine._store.items.rekolok, "Rekonstruktionslokomotive");
+    Assert.equal(engine._store.items.failed0, "Record No. 0");
+    Assert.equal(engine._store.items.failed1, "Record No. 1");
+    Assert.equal(engine._store.items.failed2, "Record No. 2");
+    Assert.equal(engine.previousFailed.length, 0);
   } finally {
     await cleanAndGo(engine, server);
   }
@@ -705,10 +705,10 @@ add_task(async function test_processIncoming_applyIncomingBatchSize_smaller() {
 
     // Records have been applied and the expected failures have failed.
     do_check_attribute_count(engine._store.items, APPLY_BATCH_SIZE - 1 - 2);
-    do_check_eq(engine.toFetch.length, 0);
-    do_check_eq(engine.previousFailed.length, 2);
-    do_check_eq(engine.previousFailed[0], "record-no-0");
-    do_check_eq(engine.previousFailed[1], "record-no-8");
+    Assert.equal(engine.toFetch.length, 0);
+    Assert.equal(engine.previousFailed.length, 2);
+    Assert.equal(engine.previousFailed[0], "record-no-0");
+    Assert.equal(engine.previousFailed[1], "record-no-8");
 
   } finally {
     await cleanAndGo(engine, server);
@@ -728,7 +728,7 @@ add_task(async function test_processIncoming_applyIncomingBatchSize_multiple() {
   engine._store._applyIncomingBatch = engine._store.applyIncomingBatch;
   engine._store.applyIncomingBatch = async function(records) {
     batchCalls += 1;
-    do_check_eq(records.length, APPLY_BATCH_SIZE);
+    Assert.equal(records.length, APPLY_BATCH_SIZE);
     await this._applyIncomingBatch.apply(this, arguments);
   };
 
@@ -759,7 +759,7 @@ add_task(async function test_processIncoming_applyIncomingBatchSize_multiple() {
     await engine._processIncoming();
 
     // Records have been applied in 3 batches.
-    do_check_eq(batchCalls, 3);
+    Assert.equal(batchCalls, 3);
     do_check_attribute_count(engine._store.items, APPLY_BATCH_SIZE * 3);
 
   } finally {
@@ -803,9 +803,9 @@ add_task(async function test_processIncoming_notify_count() {
                                          syncID: engine.syncID}};
   try {
     // Confirm initial environment.
-    do_check_eq(engine.lastSync, 0);
-    do_check_eq(engine.toFetch.length, 0);
-    do_check_eq(engine.previousFailed.length, 0);
+    Assert.equal(engine.lastSync, 0);
+    Assert.equal(engine.toFetch.length, 0);
+    Assert.equal(engine.previousFailed.length, 0);
     do_check_empty(engine._store.items);
 
     let called = 0;
@@ -823,31 +823,31 @@ add_task(async function test_processIncoming_notify_count() {
 
     // Confirm failures.
     do_check_attribute_count(engine._store.items, 12);
-    do_check_eq(engine.previousFailed.length, 3);
-    do_check_eq(engine.previousFailed[0], "record-no-0");
-    do_check_eq(engine.previousFailed[1], "record-no-5");
-    do_check_eq(engine.previousFailed[2], "record-no-10");
+    Assert.equal(engine.previousFailed.length, 3);
+    Assert.equal(engine.previousFailed[0], "record-no-0");
+    Assert.equal(engine.previousFailed[1], "record-no-5");
+    Assert.equal(engine.previousFailed[2], "record-no-10");
 
     // There are newly failed records and they are reported.
-    do_check_eq(called, 1);
-    do_check_eq(counts.failed, 3);
-    do_check_eq(counts.applied, 15);
-    do_check_eq(counts.newFailed, 3);
-    do_check_eq(counts.succeeded, 12);
+    Assert.equal(called, 1);
+    Assert.equal(counts.failed, 3);
+    Assert.equal(counts.applied, 15);
+    Assert.equal(counts.newFailed, 3);
+    Assert.equal(counts.succeeded, 12);
 
     // Sync again, 1 of the failed items are the same, the rest didn't fail.
     await engine._processIncoming();
 
     // Confirming removed failures.
     do_check_attribute_count(engine._store.items, 14);
-    do_check_eq(engine.previousFailed.length, 1);
-    do_check_eq(engine.previousFailed[0], "record-no-0");
+    Assert.equal(engine.previousFailed.length, 1);
+    Assert.equal(engine.previousFailed[0], "record-no-0");
 
-    do_check_eq(called, 2);
-    do_check_eq(counts.failed, 1);
-    do_check_eq(counts.applied, 3);
-    do_check_eq(counts.newFailed, 0);
-    do_check_eq(counts.succeeded, 2);
+    Assert.equal(called, 2);
+    Assert.equal(counts.failed, 1);
+    Assert.equal(counts.applied, 3);
+    Assert.equal(counts.newFailed, 0);
+    Assert.equal(counts.succeeded, 2);
 
     Svc.Obs.remove("weave:engine:sync:applied", onApplied);
   } finally {
@@ -892,15 +892,15 @@ add_task(async function test_processIncoming_previousFailed() {
                                          syncID: engine.syncID}};
   try {
     // Confirm initial environment.
-    do_check_eq(engine.lastSync, 0);
-    do_check_eq(engine.toFetch.length, 0);
-    do_check_eq(engine.previousFailed.length, 0);
+    Assert.equal(engine.lastSync, 0);
+    Assert.equal(engine.toFetch.length, 0);
+    Assert.equal(engine.previousFailed.length, 0);
     do_check_empty(engine._store.items);
 
     // Initial failed items in previousFailed to be reset.
     let previousFailed = [Utils.makeGUID(), Utils.makeGUID(), Utils.makeGUID()];
     engine.previousFailed = previousFailed;
-    do_check_eq(engine.previousFailed, previousFailed);
+    Assert.equal(engine.previousFailed, previousFailed);
 
     // Do sync.
     await engine._syncStartup();
@@ -908,15 +908,15 @@ add_task(async function test_processIncoming_previousFailed() {
 
     // Expected result: 4 sync batches with 2 failures each => 8 failures
     do_check_attribute_count(engine._store.items, 6);
-    do_check_eq(engine.previousFailed.length, 8);
-    do_check_eq(engine.previousFailed[0], "record-no-0");
-    do_check_eq(engine.previousFailed[1], "record-no-1");
-    do_check_eq(engine.previousFailed[2], "record-no-4");
-    do_check_eq(engine.previousFailed[3], "record-no-5");
-    do_check_eq(engine.previousFailed[4], "record-no-8");
-    do_check_eq(engine.previousFailed[5], "record-no-9");
-    do_check_eq(engine.previousFailed[6], "record-no-12");
-    do_check_eq(engine.previousFailed[7], "record-no-13");
+    Assert.equal(engine.previousFailed.length, 8);
+    Assert.equal(engine.previousFailed[0], "record-no-0");
+    Assert.equal(engine.previousFailed[1], "record-no-1");
+    Assert.equal(engine.previousFailed[2], "record-no-4");
+    Assert.equal(engine.previousFailed[3], "record-no-5");
+    Assert.equal(engine.previousFailed[4], "record-no-8");
+    Assert.equal(engine.previousFailed[5], "record-no-9");
+    Assert.equal(engine.previousFailed[6], "record-no-12");
+    Assert.equal(engine.previousFailed[7], "record-no-13");
 
     // Sync again with the same failed items (records 0, 1, 8, 9).
     await engine._processIncoming();
@@ -924,17 +924,17 @@ add_task(async function test_processIncoming_previousFailed() {
     // A second sync with the same failed items should not add the same items again.
     // Items that did not fail a second time should no longer be in previousFailed.
     do_check_attribute_count(engine._store.items, 10);
-    do_check_eq(engine.previousFailed.length, 4);
-    do_check_eq(engine.previousFailed[0], "record-no-0");
-    do_check_eq(engine.previousFailed[1], "record-no-1");
-    do_check_eq(engine.previousFailed[2], "record-no-8");
-    do_check_eq(engine.previousFailed[3], "record-no-9");
+    Assert.equal(engine.previousFailed.length, 4);
+    Assert.equal(engine.previousFailed[0], "record-no-0");
+    Assert.equal(engine.previousFailed[1], "record-no-1");
+    Assert.equal(engine.previousFailed[2], "record-no-8");
+    Assert.equal(engine.previousFailed[3], "record-no-9");
 
     // Refetched items that didn't fail the second time are in engine._store.items.
-    do_check_eq(engine._store.items["record-no-4"], "Record No. 4");
-    do_check_eq(engine._store.items["record-no-5"], "Record No. 5");
-    do_check_eq(engine._store.items["record-no-12"], "Record No. 12");
-    do_check_eq(engine._store.items["record-no-13"], "Record No. 13");
+    Assert.equal(engine._store.items["record-no-4"], "Record No. 4");
+    Assert.equal(engine._store.items["record-no-5"], "Record No. 5");
+    Assert.equal(engine._store.items["record-no-12"], "Record No. 12");
+    Assert.equal(engine._store.items["record-no-13"], "Record No. 13");
   } finally {
     await cleanAndGo(engine, server);
   }
@@ -1010,9 +1010,9 @@ add_task(async function test_processIncoming_failed_records() {
   try {
 
     // Confirm initial environment
-    do_check_eq(engine.lastSync, 0);
-    do_check_eq(engine.toFetch.length, 0);
-    do_check_eq(engine.previousFailed.length, 0);
+    Assert.equal(engine.lastSync, 0);
+    Assert.equal(engine.toFetch.length, 0);
+    Assert.equal(engine.previousFailed.length, 0);
     do_check_empty(engine._store.items);
 
     let observerSubject;
@@ -1031,17 +1031,17 @@ add_task(async function test_processIncoming_failed_records() {
                              NUMBER_OF_RECORDS - BOGUS_RECORDS.length);
 
     // Ensure that the bogus records will be fetched again on the next sync.
-    do_check_eq(engine.previousFailed.length, BOGUS_RECORDS.length);
+    Assert.equal(engine.previousFailed.length, BOGUS_RECORDS.length);
     engine.previousFailed.sort();
     BOGUS_RECORDS.sort();
     for (let i = 0; i < engine.previousFailed.length; i++) {
-      do_check_eq(engine.previousFailed[i], BOGUS_RECORDS[i]);
+      Assert.equal(engine.previousFailed[i], BOGUS_RECORDS[i]);
     }
 
     // Ensure the observer was notified
-    do_check_eq(observerData, engine.name);
-    do_check_eq(observerSubject.failed, BOGUS_RECORDS.length);
-    do_check_eq(observerSubject.newFailed, BOGUS_RECORDS.length);
+    Assert.equal(observerData, engine.name);
+    Assert.equal(observerSubject.failed, BOGUS_RECORDS.length);
+    Assert.equal(observerSubject.newFailed, BOGUS_RECORDS.length);
 
     // Testing batching of failed item fetches.
     // Try to sync again. Ensure that we split the request into chunks to avoid
@@ -1057,11 +1057,11 @@ add_task(async function test_processIncoming_failed_records() {
 
     // There are 8 bad records, so this needs 3 fetches.
     _("Test batching with ID batch size 3, normal mobile batch size.");
-    do_check_eq((await batchDownload(3)), 3);
+    Assert.equal((await batchDownload(3)), 3);
 
     // Now see with a more realistic limit.
     _("Test batching with sufficient ID batch size.");
-    do_check_eq((await batchDownload(BOGUS_RECORDS.length)), 1);
+    Assert.equal((await batchDownload(BOGUS_RECORDS.length)), 1);
   } finally {
     await cleanAndGo(engine, server);
   }
@@ -1114,8 +1114,8 @@ add_task(async function test_processIncoming_decrypt_failed() {
   try {
 
     // Confirm initial state
-    do_check_eq(engine.toFetch.length, 0);
-    do_check_eq(engine.previousFailed.length, 0);
+    Assert.equal(engine.toFetch.length, 0);
+    Assert.equal(engine.previousFailed.length, 0);
 
     let observerSubject;
     let observerData;
@@ -1127,20 +1127,20 @@ add_task(async function test_processIncoming_decrypt_failed() {
 
     engine.lastSync = collection.wbo("nojson").modified - 1;
     let ping = await sync_engine_and_validate_telem(engine, true);
-    do_check_eq(ping.engines[0].incoming.applied, 2);
-    do_check_eq(ping.engines[0].incoming.failed, 4);
-    do_check_eq(ping.engines[0].incoming.newFailed, 4);
+    Assert.equal(ping.engines[0].incoming.applied, 2);
+    Assert.equal(ping.engines[0].incoming.failed, 4);
+    Assert.equal(ping.engines[0].incoming.newFailed, 4);
 
-    do_check_eq(engine.previousFailed.length, 4);
-    do_check_eq(engine.previousFailed[0], "nojson");
-    do_check_eq(engine.previousFailed[1], "nojson2");
-    do_check_eq(engine.previousFailed[2], "nodecrypt");
-    do_check_eq(engine.previousFailed[3], "nodecrypt2");
+    Assert.equal(engine.previousFailed.length, 4);
+    Assert.equal(engine.previousFailed[0], "nojson");
+    Assert.equal(engine.previousFailed[1], "nojson2");
+    Assert.equal(engine.previousFailed[2], "nodecrypt");
+    Assert.equal(engine.previousFailed[3], "nodecrypt2");
 
     // Ensure the observer was notified
-    do_check_eq(observerData, engine.name);
-    do_check_eq(observerSubject.applied, 2);
-    do_check_eq(observerSubject.failed, 4);
+    Assert.equal(observerData, engine.name);
+    Assert.equal(observerSubject.applied, 2);
+    Assert.equal(observerSubject.failed, 4);
 
   } finally {
     await promiseClean(engine, server);
@@ -1179,26 +1179,26 @@ add_task(async function test_uploadOutgoing_toEmptyServer() {
   try {
 
     // Confirm initial environment
-    do_check_eq(engine.lastSyncLocal, 0);
-    do_check_eq(collection.payload("flying"), undefined);
-    do_check_eq(collection.payload("scotsman"), undefined);
+    Assert.equal(engine.lastSyncLocal, 0);
+    Assert.equal(collection.payload("flying"), undefined);
+    Assert.equal(collection.payload("scotsman"), undefined);
 
     await engine._syncStartup();
     await engine._uploadOutgoing();
 
     // Local timestamp has been set.
-    do_check_true(engine.lastSyncLocal > 0);
+    Assert.ok(engine.lastSyncLocal > 0);
 
     // Ensure the marked record ('scotsman') has been uploaded and is
     // no longer marked.
-    do_check_eq(collection.payload("flying"), undefined);
-    do_check_true(!!collection.payload("scotsman"));
-    do_check_eq(JSON.parse(collection.wbo("scotsman").data.ciphertext).id,
+    Assert.equal(collection.payload("flying"), undefined);
+    Assert.ok(!!collection.payload("scotsman"));
+    Assert.equal(JSON.parse(collection.wbo("scotsman").data.ciphertext).id,
                 "scotsman");
-    do_check_eq(engine._tracker.changedIDs.scotsman, undefined);
+    Assert.equal(engine._tracker.changedIDs.scotsman, undefined);
 
     // The 'flying' record wasn't marked so it wasn't uploaded
-    do_check_eq(collection.payload("flying"), undefined);
+    Assert.equal(collection.payload("flying"), undefined);
 
   } finally {
     await cleanAndGo(engine, server);
@@ -1235,9 +1235,9 @@ async function test_uploadOutgoing_max_record_payload_bytes(allowSkippedRecord) 
 
   try {
     // Confirm initial environment
-    do_check_eq(engine.lastSyncLocal, 0);
-    do_check_eq(collection.payload("flying"), undefined);
-    do_check_eq(collection.payload("scotsman"), undefined);
+    Assert.equal(engine.lastSyncLocal, 0);
+    Assert.equal(collection.payload("flying"), undefined);
+    Assert.equal(collection.payload("scotsman"), undefined);
 
     await engine._syncStartup();
     await engine._uploadOutgoing();
@@ -1249,9 +1249,9 @@ async function test_uploadOutgoing_max_record_payload_bytes(allowSkippedRecord) 
     await engine.trackRemainingChanges();
 
     // Check we uploaded the other record to the server
-    do_check_true(collection.payload("scotsman"));
+    Assert.ok(collection.payload("scotsman"));
     // And that we won't try to upload the huge record next time.
-    do_check_eq(engine._tracker.changedIDs.flying, undefined);
+    Assert.equal(engine._tracker.changedIDs.flying, undefined);
 
   } catch (e) {
     if (allowSkippedRecord) {
@@ -1261,10 +1261,10 @@ async function test_uploadOutgoing_max_record_payload_bytes(allowSkippedRecord) 
     await engine.trackRemainingChanges();
 
     // Check that we will try to upload the huge record next time
-    do_check_eq(engine._tracker.changedIDs.flying, 1000);
+    Assert.equal(engine._tracker.changedIDs.flying, 1000);
   } finally {
     // Check we didn't upload the oversized record to the server
-    do_check_eq(collection.payload("flying"), undefined);
+    Assert.equal(collection.payload("flying"), undefined);
     await cleanAndGo(engine, server);
   }
 }
@@ -1315,26 +1315,26 @@ add_task(async function test_uploadOutgoing_failed() {
   try {
 
     // Confirm initial environment
-    do_check_eq(engine.lastSyncLocal, 0);
-    do_check_eq(collection.payload("flying"), undefined);
-    do_check_eq(engine._tracker.changedIDs.flying, FLYING_CHANGED);
-    do_check_eq(engine._tracker.changedIDs.scotsman, SCOTSMAN_CHANGED);
-    do_check_eq(engine._tracker.changedIDs.peppercorn, PEPPERCORN_CHANGED);
+    Assert.equal(engine.lastSyncLocal, 0);
+    Assert.equal(collection.payload("flying"), undefined);
+    Assert.equal(engine._tracker.changedIDs.flying, FLYING_CHANGED);
+    Assert.equal(engine._tracker.changedIDs.scotsman, SCOTSMAN_CHANGED);
+    Assert.equal(engine._tracker.changedIDs.peppercorn, PEPPERCORN_CHANGED);
 
     engine.enabled = true;
     await sync_engine_and_validate_telem(engine, true);
 
     // Local timestamp has been set.
-    do_check_true(engine.lastSyncLocal > 0);
+    Assert.ok(engine.lastSyncLocal > 0);
 
     // Ensure the 'flying' record has been uploaded and is no longer marked.
-    do_check_true(!!collection.payload("flying"));
-    do_check_eq(engine._tracker.changedIDs.flying, undefined);
+    Assert.ok(!!collection.payload("flying"));
+    Assert.equal(engine._tracker.changedIDs.flying, undefined);
 
     // The 'scotsman' and 'peppercorn' records couldn't be uploaded so
     // they weren't cleared from the tracker.
-    do_check_eq(engine._tracker.changedIDs.scotsman, SCOTSMAN_CHANGED);
-    do_check_eq(engine._tracker.changedIDs.peppercorn, PEPPERCORN_CHANGED);
+    Assert.equal(engine._tracker.changedIDs.scotsman, SCOTSMAN_CHANGED);
+    Assert.equal(engine._tracker.changedIDs.peppercorn, PEPPERCORN_CHANGED);
 
   } finally {
     await promiseClean(engine, server);
@@ -1359,9 +1359,9 @@ add_task(async function test_uploadOutgoing_MAX_UPLOAD_RECORDS() {
       // batch related headers at all (as the first response did not provide
       // a batch ID)
       if (noOfUploads == 0) {
-        do_check_eq(request.queryString, "batch=true");
+        Assert.equal(request.queryString, "batch=true");
       } else {
-        do_check_eq(request.queryString, "");
+        Assert.equal(request.queryString, "");
       }
       noOfUploads++;
       return orig.call(this, data, request);
@@ -1390,18 +1390,18 @@ add_task(async function test_uploadOutgoing_MAX_UPLOAD_RECORDS() {
   try {
 
     // Confirm initial environment.
-    do_check_eq(noOfUploads, 0);
+    Assert.equal(noOfUploads, 0);
 
     await engine._syncStartup();
     await engine._uploadOutgoing();
 
     // Ensure all records have been uploaded.
     for (i = 0; i < 234; i++) {
-      do_check_true(!!collection.payload("record-no-" + i));
+      Assert.ok(!!collection.payload("record-no-" + i));
     }
 
     // Ensure that the uploads were performed in batches of MAX_UPLOAD_RECORDS.
-    do_check_eq(noOfUploads, Math.ceil(234 / MAX_UPLOAD_RECORDS));
+    Assert.equal(noOfUploads, Math.ceil(234 / MAX_UPLOAD_RECORDS));
 
   } finally {
     await cleanAndGo(engine, server);
@@ -1446,10 +1446,10 @@ async function createRecordFailTelemetry(allowSkippedRecord) {
   let ping;
   try {
     // Confirm initial environment
-    do_check_eq(engine.lastSyncLocal, 0);
-    do_check_eq(collection.payload("flying"), undefined);
-    do_check_eq(engine._tracker.changedIDs.flying, FLYING_CHANGED);
-    do_check_eq(engine._tracker.changedIDs.scotsman, SCOTSMAN_CHANGED);
+    Assert.equal(engine.lastSyncLocal, 0);
+    Assert.equal(collection.payload("flying"), undefined);
+    Assert.equal(engine._tracker.changedIDs.flying, FLYING_CHANGED);
+    Assert.equal(engine._tracker.changedIDs.scotsman, SCOTSMAN_CHANGED);
 
     engine.enabled = true;
     ping = await sync_engine_and_validate_telem(engine, true, onErrorPing => {
@@ -1461,27 +1461,27 @@ async function createRecordFailTelemetry(allowSkippedRecord) {
     }
 
     // Ensure the 'flying' record has been uploaded and is no longer marked.
-    do_check_true(!!collection.payload("flying"));
-    do_check_eq(engine._tracker.changedIDs.flying, undefined);
+    Assert.ok(!!collection.payload("flying"));
+    Assert.equal(engine._tracker.changedIDs.flying, undefined);
   } catch (err) {
     if (allowSkippedRecord) {
       do_throw("should not get here");
     }
 
     // Ensure the 'flying' record has not been uploaded and is still marked
-    do_check_false(collection.payload("flying"));
-    do_check_true(engine._tracker.changedIDs.flying);
+    Assert.ok(!collection.payload("flying"));
+    Assert.ok(engine._tracker.changedIDs.flying);
   } finally {
     // Local timestamp has been set.
-    do_check_true(engine.lastSyncLocal > 0);
+    Assert.ok(engine.lastSyncLocal > 0);
 
     // We reported in telemetry that we failed a record
-    do_check_eq(ping.engines[0].outgoing[0].failed, 1);
+    Assert.equal(ping.engines[0].outgoing[0].failed, 1);
 
     // In any case, the 'scotsman' record couldn't be created so it wasn't
     // uploaded nor it was not cleared from the tracker.
-    do_check_false(collection.payload("scotsman"));
-    do_check_eq(engine._tracker.changedIDs.scotsman, SCOTSMAN_CHANGED);
+    Assert.ok(!collection.payload("scotsman"));
+    Assert.equal(engine._tracker.changedIDs.scotsman, SCOTSMAN_CHANGED);
 
     engine._store.createRecord = oldCreateRecord;
     await promiseClean(engine, server);
@@ -1548,7 +1548,7 @@ add_task(async function test_syncFinish_noDelete() {
 
   // _syncFinish() will reset the engine's score.
   await engine._syncFinish();
-  do_check_eq(engine.score, 0);
+  Assert.equal(engine.score, 0);
   server.stop(run_next_test);
 });
 
@@ -1579,12 +1579,12 @@ add_task(async function test_syncFinish_deleteByIds() {
 
     // The 'flying' and 'rekolok' records were deleted while the
     // 'scotsman' one wasn't.
-    do_check_eq(collection.payload("flying"), undefined);
-    do_check_true(!!collection.payload("scotsman"));
-    do_check_eq(collection.payload("rekolok"), undefined);
+    Assert.equal(collection.payload("flying"), undefined);
+    Assert.ok(!!collection.payload("scotsman"));
+    Assert.equal(collection.payload("rekolok"), undefined);
 
     // The deletion todo list has been reset.
-    do_check_eq(engine._delete.ids, undefined);
+    Assert.equal(engine._delete.ids, undefined);
 
   } finally {
     await cleanAndGo(engine, server);
@@ -1626,7 +1626,7 @@ add_task(async function test_syncFinish_deleteLotsInBatches() {
   try {
 
     // Confirm initial environment
-    do_check_eq(noOfUploads, 0);
+    Assert.equal(noOfUploads, 0);
 
     // Declare what we want to have deleted: all records no. 100 and
     // up and all records that are less than 200 mins old (which are
@@ -1644,17 +1644,17 @@ add_task(async function test_syncFinish_deleteLotsInBatches() {
     for (i = 0; i < 234; i++) {
       let id = "record-no-" + i;
       if (i <= 90 || i >= 100) {
-        do_check_eq(collection.payload(id), undefined);
+        Assert.equal(collection.payload(id), undefined);
       } else {
-        do_check_true(!!collection.payload(id));
+        Assert.ok(!!collection.payload(id));
       }
     }
 
     // The deletion was done in batches
-    do_check_eq(noOfUploads, 2 + 1);
+    Assert.equal(noOfUploads, 2 + 1);
 
     // The deletion todo list has been reset.
-    do_check_eq(engine._delete.ids, undefined);
+    Assert.equal(engine._delete.ids, undefined);
 
   } finally {
     await cleanAndGo(engine, server);
@@ -1716,7 +1716,7 @@ add_task(async function test_sync_partialUpload() {
     ok(!!error);
 
     // The timestamp has been updated.
-    do_check_true(engine.lastSyncLocal > 456);
+    Assert.ok(engine.lastSyncLocal > 456);
 
     for (let i = 0; i < 234; i++) {
       let id = "record-no-" + i;
@@ -1725,9 +1725,9 @@ add_task(async function test_sync_partialUpload() {
       // * records no. 200 and higher couldn't be uploaded because we failed
       //   hard on the 3rd upload.
       if ((i == 23) || (i == 42) || (i >= 200))
-        do_check_eq(engine._tracker.changedIDs[id], i);
+        Assert.equal(engine._tracker.changedIDs[id], i);
       else
-        do_check_false(id in engine._tracker.changedIDs);
+        Assert.ok(!id in engine._tracker.changedIDs);
     }
 
   } finally {
@@ -1754,7 +1754,7 @@ add_task(async function test_canDecrypt_noCryptoKeys() {
   let engine = makeRotaryEngine();
   try {
 
-    do_check_false((await engine.canDecrypt()));
+    Assert.ok(!(await engine.canDecrypt()));
 
   } finally {
     await cleanAndGo(engine, server);
@@ -1779,7 +1779,7 @@ add_task(async function test_canDecrypt_true() {
   let engine = makeRotaryEngine();
   try {
 
-    do_check_true((await engine.canDecrypt()));
+    Assert.ok((await engine.canDecrypt()));
 
   } finally {
     await cleanAndGo(engine, server);
@@ -1831,11 +1831,11 @@ add_task(async function test_syncapplied_observer() {
 
     do_check_attribute_count(engine._store.items, 10);
 
-    do_check_eq(numApplyCalls, 1);
-    do_check_eq(engine_name, "rotary");
-    do_check_eq(count.applied, 10);
+    Assert.equal(numApplyCalls, 1);
+    Assert.equal(engine_name, "rotary");
+    Assert.equal(count.applied, 10);
 
-    do_check_true(Service.scheduler.hasIncomingItems);
+    Assert.ok(Service.scheduler.hasIncomingItems);
   } finally {
     await cleanAndGo(engine, server);
     Service.scheduler.hasIncomingItems = false;

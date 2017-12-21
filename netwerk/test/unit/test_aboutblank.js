@@ -24,9 +24,9 @@ function run_test() {
   } catch (e if e.result == Cr.NS_ERROR_NOT_AVAILABLE) {
     // Property shouldn't be there.
   }
-  do_check_eq(propVal, null);
-  do_check_eq(haveProp, false);
-  do_check_eq(chan2.getPropertyAsInterface("baseURI",
+  Assert.equal(propVal, null);
+  Assert.equal(haveProp, false);
+  Assert.equal(chan2.getPropertyAsInterface("baseURI",
                                            Ci.nsIURI),
               base);
 }

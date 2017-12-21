@@ -178,30 +178,30 @@ add_task(async function test() {
   installFakePAC();
   let proxiedRes = new Resource(server.baseURI + "/open");
   let content = await proxiedRes.get();
-  do_check_true(pacFetched);
-  do_check_true(fetched);
-  do_check_eq(content, "This path exists");
+  Assert.ok(pacFetched);
+  Assert.ok(fetched);
+  Assert.equal(content, "This path exists");
   pacFetched = fetched = false;
   uninstallFakePAC();
 
   _("Resource object members");
   let res = new Resource(server.baseURI + "/open");
-  do_check_true(res.uri instanceof Ci.nsIURI);
-  do_check_eq(res.uri.spec, server.baseURI + "/open");
-  do_check_eq(res.spec, server.baseURI + "/open");
-  do_check_eq(typeof res.headers, "object");
-  do_check_eq(typeof res.authenticator, "object");
+  Assert.ok(res.uri instanceof Ci.nsIURI);
+  Assert.equal(res.uri.spec, server.baseURI + "/open");
+  Assert.equal(res.spec, server.baseURI + "/open");
+  Assert.equal(typeof res.headers, "object");
+  Assert.equal(typeof res.authenticator, "object");
   // Initially res.data is null since we haven't performed a GET or
   // PUT/POST request yet.
-  do_check_eq(res.data, null);
+  Assert.equal(res.data, null);
 
   _("GET a non-password-protected resource");
   content = await res.get();
-  do_check_eq(content, "This path exists");
-  do_check_eq(content.status, 200);
-  do_check_true(content.success);
+  Assert.equal(content, "This path exists");
+  Assert.equal(content.status, 200);
+  Assert.ok(content.success);
   // res.data has been updated with the result from the request
-  do_check_eq(res.data, content);
+  Assert.equal(res.data, content);
 
   // Observe logging messages.
   logger = res._log;
@@ -221,18 +221,18 @@ add_task(async function test() {
   } catch (ex) {
     didThrow = true;
   }
-  do_check_true(didThrow);
-  do_check_eq(debugMessages.length, 1);
-  do_check_eq(debugMessages[0],
+  Assert.ok(didThrow);
+  Assert.equal(debugMessages.length, 1);
+  Assert.equal(debugMessages[0],
               "Parse fail: Response body starts: \"\"This path exists\"\".");
   logger.debug = dbg;
 
   _("GET a password protected resource (test that it'll fail w/o pass, no throw)");
   let res2 = new Resource(server.baseURI + "/protected");
   content = await res2.get();
-  do_check_eq(content, "This path exists and is protected - failed");
-  do_check_eq(content.status, 401);
-  do_check_false(content.success);
+  Assert.equal(content, "This path exists and is protected - failed");
+  Assert.equal(content.status, 401);
+  Assert.ok(!content.success);
 
   _("GET a password protected resource");
   let res3 = new Resource(server.baseURI + "/protected");
@@ -241,138 +241,138 @@ add_task(async function test() {
   configureFxAccountIdentity(browseridManager, identityConfig);
   let auth = browseridManager.getResourceAuthenticator();
   res3.authenticator = auth;
-  do_check_eq(res3.authenticator, auth);
+  Assert.equal(res3.authenticator, auth);
   content = await res3.get();
-  do_check_eq(content, "This path exists and is protected");
-  do_check_eq(content.status, 200);
-  do_check_true(content.success);
+  Assert.equal(content, "This path exists and is protected");
+  Assert.equal(content.status, 200);
+  Assert.ok(content.success);
 
   _("GET a non-existent resource (test that it'll fail, but not throw)");
   let res4 = new Resource(server.baseURI + "/404");
   content = await res4.get();
-  do_check_eq(content, "File not found");
-  do_check_eq(content.status, 404);
-  do_check_false(content.success);
+  Assert.equal(content, "File not found");
+  Assert.equal(content.status, 404);
+  Assert.ok(!content.success);
 
   // Check some headers of the 404 response
-  do_check_eq(content.headers.connection, "close");
-  do_check_eq(content.headers.server, "httpd.js");
-  do_check_eq(content.headers["content-length"], 14);
+  Assert.equal(content.headers.connection, "close");
+  Assert.equal(content.headers.server, "httpd.js");
+  Assert.equal(content.headers["content-length"], 14);
 
   _("PUT to a resource (string)");
   let res5 = new Resource(server.baseURI + "/upload");
   content = await res5.put(JSON.stringify(sample_data));
-  do_check_eq(content, "Valid data upload via PUT");
-  do_check_eq(content.status, 200);
-  do_check_eq(res5.data, content);
+  Assert.equal(content, "Valid data upload via PUT");
+  Assert.equal(content.status, 200);
+  Assert.equal(res5.data, content);
 
   _("PUT to a resource (object)");
   content = await res5.put(sample_data);
-  do_check_eq(content, "Valid data upload via PUT");
-  do_check_eq(content.status, 200);
-  do_check_eq(res5.data, content);
+  Assert.equal(content, "Valid data upload via PUT");
+  Assert.equal(content.status, 200);
+  Assert.equal(res5.data, content);
 
   _("PUT without data arg (uses resource.data) (string)");
   res5.data = JSON.stringify(sample_data);
   content = await res5.put();
-  do_check_eq(content, "Valid data upload via PUT");
-  do_check_eq(content.status, 200);
-  do_check_eq(res5.data, content);
+  Assert.equal(content, "Valid data upload via PUT");
+  Assert.equal(content.status, 200);
+  Assert.equal(res5.data, content);
 
   _("PUT without data arg (uses resource.data) (object)");
   res5.data = sample_data;
   content = await res5.put();
-  do_check_eq(content, "Valid data upload via PUT");
-  do_check_eq(content.status, 200);
-  do_check_eq(res5.data, content);
+  Assert.equal(content, "Valid data upload via PUT");
+  Assert.equal(content.status, 200);
+  Assert.equal(res5.data, content);
 
   _("POST to a resource (string)");
   content = await res5.post(JSON.stringify(sample_data));
-  do_check_eq(content, "Valid data upload via POST");
-  do_check_eq(content.status, 200);
-  do_check_eq(res5.data, content);
+  Assert.equal(content, "Valid data upload via POST");
+  Assert.equal(content.status, 200);
+  Assert.equal(res5.data, content);
 
   _("POST to a resource (object)");
   content = await res5.post(sample_data);
-  do_check_eq(content, "Valid data upload via POST");
-  do_check_eq(content.status, 200);
-  do_check_eq(res5.data, content);
+  Assert.equal(content, "Valid data upload via POST");
+  Assert.equal(content.status, 200);
+  Assert.equal(res5.data, content);
 
   _("POST without data arg (uses resource.data) (string)");
   res5.data = JSON.stringify(sample_data);
   content = await res5.post();
-  do_check_eq(content, "Valid data upload via POST");
-  do_check_eq(content.status, 200);
-  do_check_eq(res5.data, content);
+  Assert.equal(content, "Valid data upload via POST");
+  Assert.equal(content.status, 200);
+  Assert.equal(res5.data, content);
 
   _("POST without data arg (uses resource.data) (object)");
   res5.data = sample_data;
   content = await res5.post();
-  do_check_eq(content, "Valid data upload via POST");
-  do_check_eq(content.status, 200);
-  do_check_eq(res5.data, content);
+  Assert.equal(content, "Valid data upload via POST");
+  Assert.equal(content.status, 200);
+  Assert.equal(res5.data, content);
 
   _("DELETE a resource");
   let res6 = new Resource(server.baseURI + "/delete");
   content = await res6.delete();
-  do_check_eq(content, "This resource has been deleted");
-  do_check_eq(content.status, 200);
+  Assert.equal(content, "This resource has been deleted");
+  Assert.equal(content.status, 200);
 
   _("JSON conversion of response body");
   let res7 = new Resource(server.baseURI + "/json");
   content = await res7.get();
-  do_check_eq(content, JSON.stringify(sample_data));
-  do_check_eq(content.status, 200);
-  do_check_eq(JSON.stringify(content.obj), JSON.stringify(sample_data));
+  Assert.equal(content, JSON.stringify(sample_data));
+  Assert.equal(content.status, 200);
+  Assert.equal(JSON.stringify(content.obj), JSON.stringify(sample_data));
 
   _("X-Weave-Timestamp header updates AsyncResource.serverTime");
   // Before having received any response containing the
   // X-Weave-Timestamp header, AsyncResource.serverTime is null.
-  do_check_eq(AsyncResource.serverTime, null);
+  Assert.equal(AsyncResource.serverTime, null);
   let res8 = new Resource(server.baseURI + "/timestamp");
   content = await res8.get();
-  do_check_eq(AsyncResource.serverTime, TIMESTAMP);
+  Assert.equal(AsyncResource.serverTime, TIMESTAMP);
 
   _("GET: no special request headers");
   let res9 = new Resource(server.baseURI + "/headers");
   content = await res9.get();
-  do_check_eq(content, "{}");
+  Assert.equal(content, "{}");
 
   _("PUT: Content-Type defaults to text/plain");
   content = await res9.put("data");
-  do_check_eq(content, JSON.stringify({"content-type": "text/plain"}));
+  Assert.equal(content, JSON.stringify({"content-type": "text/plain"}));
 
   _("POST: Content-Type defaults to text/plain");
   content = await res9.post("data");
-  do_check_eq(content, JSON.stringify({"content-type": "text/plain"}));
+  Assert.equal(content, JSON.stringify({"content-type": "text/plain"}));
 
   _("setHeader(): setting simple header");
   res9.setHeader("X-What-Is-Weave", "awesome");
-  do_check_eq(res9.headers["x-what-is-weave"], "awesome");
+  Assert.equal(res9.headers["x-what-is-weave"], "awesome");
   content = await res9.get();
-  do_check_eq(content, JSON.stringify({"x-what-is-weave": "awesome"}));
+  Assert.equal(content, JSON.stringify({"x-what-is-weave": "awesome"}));
 
   _("setHeader(): setting multiple headers, overwriting existing header");
   res9.setHeader("X-WHAT-is-Weave", "more awesomer");
   res9.setHeader("X-Another-Header", "hello world");
-  do_check_eq(res9.headers["x-what-is-weave"], "more awesomer");
-  do_check_eq(res9.headers["x-another-header"], "hello world");
+  Assert.equal(res9.headers["x-what-is-weave"], "more awesomer");
+  Assert.equal(res9.headers["x-another-header"], "hello world");
   content = await res9.get();
-  do_check_eq(content, JSON.stringify({"x-another-header": "hello world",
+  Assert.equal(content, JSON.stringify({"x-another-header": "hello world",
                                        "x-what-is-weave": "more awesomer"}));
 
   _("Setting headers object");
   res9.headers = {};
   content = await res9.get();
-  do_check_eq(content, "{}");
+  Assert.equal(content, "{}");
 
   _("PUT/POST: override default Content-Type");
   res9.setHeader("Content-Type", "application/foobar");
-  do_check_eq(res9.headers["content-type"], "application/foobar");
+  Assert.equal(res9.headers["content-type"], "application/foobar");
   content = await res9.put("data");
-  do_check_eq(content, JSON.stringify({"content-type": "application/foobar"}));
+  Assert.equal(content, JSON.stringify({"content-type": "application/foobar"}));
   content = await res9.post("data");
-  do_check_eq(content, JSON.stringify({"content-type": "application/foobar"}));
+  Assert.equal(content, JSON.stringify({"content-type": "application/foobar"}));
 
 
   _("X-Weave-Backoff header notifies observer");
@@ -384,7 +384,7 @@ add_task(async function test() {
 
   let res10 = new Resource(server.baseURI + "/backoff");
   content = await res10.get();
-  do_check_eq(backoffInterval, 600);
+  Assert.equal(backoffInterval, 600);
 
 
   _("X-Weave-Quota-Remaining header notifies observer on successful requests.");
@@ -396,13 +396,13 @@ add_task(async function test() {
 
   res10 = new Resource(server.baseURI + "/quota-error");
   content = await res10.get();
-  do_check_eq(content.status, 400);
-  do_check_eq(quotaValue, undefined); // HTTP 400, so no observer notification.
+  Assert.equal(content.status, 400);
+  Assert.equal(quotaValue, undefined); // HTTP 400, so no observer notification.
 
   res10 = new Resource(server.baseURI + "/quota-notice");
   content = await res10.get();
-  do_check_eq(content.status, 200);
-  do_check_eq(quotaValue, 1048576);
+  Assert.equal(content.status, 200);
+  Assert.equal(quotaValue, 1048576);
 
 
   _("Error handling in _request() preserves exception information");
@@ -413,9 +413,9 @@ add_task(async function test() {
   } catch (ex) {
     error = ex;
   }
-  do_check_eq(error.result, Cr.NS_ERROR_CONNECTION_REFUSED);
-  do_check_eq(error.message, "NS_ERROR_CONNECTION_REFUSED");
-  do_check_eq(typeof error.stack, "string");
+  Assert.equal(error.result, Cr.NS_ERROR_CONNECTION_REFUSED);
+  Assert.equal(error.message, "NS_ERROR_CONNECTION_REFUSED");
+  Assert.equal(typeof error.stack, "string");
 
   _("Checking handling of errors in onProgress.");
   let res18 = new Resource(server.baseURI + "/json");
@@ -434,11 +434,11 @@ add_task(async function test() {
   }
 
   // It throws and logs.
-  do_check_eq(error.result, Cr.NS_ERROR_MALFORMED_URI);
-  do_check_eq(error.message, "NS_ERROR_MALFORMED_URI");
+  Assert.equal(error.result, Cr.NS_ERROR_MALFORMED_URI);
+  Assert.equal(error.message, "NS_ERROR_MALFORMED_URI");
   // Note the strings haven't been formatted yet, but that's OK for this test.
-  do_check_eq(warnings.pop(), "${action} request to ${url} failed: ${ex}");
-  do_check_eq(warnings.pop(),
+  Assert.equal(warnings.pop(), "${action} request to ${url} failed: ${ex}");
+  Assert.equal(warnings.pop(),
               "Got exception calling onProgress handler during fetch of " +
               server.baseURI + "/json");
 
@@ -459,10 +459,10 @@ add_task(async function test() {
   }
 
   // It throws and logs.
-  do_check_eq(error.result, Cr.NS_ERROR_XPC_JAVASCRIPT_ERROR_WITH_DETAILS);
-  do_check_eq(error.message, "NS_ERROR_XPC_JAVASCRIPT_ERROR_WITH_DETAILS");
-  do_check_eq(warnings.pop(), "${action} request to ${url} failed: ${ex}");
-  do_check_eq(warnings.pop(),
+  Assert.equal(error.result, Cr.NS_ERROR_XPC_JAVASCRIPT_ERROR_WITH_DETAILS);
+  Assert.equal(error.message, "NS_ERROR_XPC_JAVASCRIPT_ERROR_WITH_DETAILS");
+  Assert.equal(warnings.pop(), "${action} request to ${url} failed: ${ex}");
+  Assert.equal(warnings.pop(),
               "Got exception calling onProgress handler during fetch of " +
               server.baseURI + "/json");
 
@@ -477,7 +477,7 @@ add_task(async function test() {
   } catch (ex) {
     error = ex;
   }
-  do_check_eq(error.result, Cr.NS_ERROR_NET_TIMEOUT);
+  Assert.equal(error.result, Cr.NS_ERROR_NET_TIMEOUT);
 
   _("Testing URI construction.");
   let args = [];
@@ -492,6 +492,6 @@ add_task(async function test() {
   let uri2 = Utils.makeURI("http://foo/")
                   .QueryInterface(Ci.nsIURL);
   uri2.query = query;
-  do_check_eq(uri1.query, uri2.query);
+  Assert.equal(uri1.query, uri2.query);
   server.stop(do_test_finished);
 });

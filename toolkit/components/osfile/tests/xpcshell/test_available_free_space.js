@@ -28,11 +28,11 @@ add_task(async function() {
   let dir = OS.Constants.Path.profileDir;
 
   // Sanity checking for the test
-  do_check_true((await OS.File.exists(dir)));
+  Assert.ok((await OS.File.exists(dir)));
 
   // Query for available bytes for user
   let availableBytes = await OS.File.getAvailableFreeSpace(dir);
 
-  do_check_true(!!availableBytes);
-  do_check_true(availableBytes > 0);
+  Assert.ok(!!availableBytes);
+  Assert.ok(availableBytes > 0);
 });

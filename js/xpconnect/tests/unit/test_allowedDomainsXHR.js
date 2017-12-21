@@ -26,11 +26,11 @@ function checkResults(xhr)
   if (xhr.readyState != 4)
     return false;
 
-  do_check_eq(xhr.status, 200);
-  do_check_eq(xhr.responseText, httpbody);
+  Assert.equal(xhr.status, 200);
+  Assert.equal(xhr.responseText, httpbody);
 
   var root_node = xhr.responseXML.getElementsByTagName('root').item(0);
-  do_check_eq(root_node.firstChild.data, "0123456789");
+  Assert.equal(root_node.firstChild.data, "0123456789");
   return true;
 }
 
@@ -58,20 +58,20 @@ function run_test()
   // Test sync XHR sending
   Cu.evalInSandbox('var createXHR = ' + createXHR.toString(), sb);
   var res = Cu.evalInSandbox('var sync = createXHR("4444/simple"); sync.send(null); sync', sb);
-  do_check_true(checkResults(res));
+  Assert.ok(checkResults(res));
 
   var principal = res.responseXML.nodePrincipal;
-  do_check_true(principal.isCodebasePrincipal);
+  Assert.ok(principal.isCodebasePrincipal);
   var requestURL = "http://localhost:4444/simple";
-  do_check_eq(principal.URI.spec, requestURL);
+  Assert.equal(principal.URI.spec, requestURL);
 
   // negative test sync XHR sending (to ensure that the xhr do not have chrome caps, see bug 779821)
   try {
     Cu.evalInSandbox('var createXHR = ' + createXHR.toString(), sb);
     var res = Cu.evalInSandbox('var sync = createXHR("4445/negative"); sync.send(null); sync', sb);
-    do_check_false(true, "XHR created from sandbox should not have chrome caps");
+    Assert.ok(!true, "XHR created from sandbox should not have chrome caps");
   } catch (e) {
-    do_check_true(true);
+    Assert.ok(true);
   }
 
   // Test redirect handling.
@@ -80,12 +80,12 @@ function run_test()
   // triggering principal, this should work.
   Cu.evalInSandbox('var createXHR = ' + createXHR.toString(), sb);
   var res = Cu.evalInSandbox('var sync = createXHR("4444/redirect"); sync.send(null); sync', sb);
-  do_check_true(checkResults(res));
+  Assert.ok(checkResults(res));
 
   var principal = res.responseXML.nodePrincipal;
-  do_check_true(principal.isCodebasePrincipal);
+  Assert.ok(principal.isCodebasePrincipal);
   var requestURL = "http://localhost:4444/simple";
-  do_check_eq(principal.URI.spec, requestURL);
+  Assert.equal(principal.URI.spec, requestURL);
 
   httpserver2.stop(finishIfDone);
   httpserver3.stop(finishIfDone);

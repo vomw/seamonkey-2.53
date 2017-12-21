@@ -14,21 +14,21 @@ function run_test() {
 
   let file = dir.clone();
   file.append("bug645970.xml");
-  do_check_true(file.exists());
+  Assert.ok(file.exists());
 
-  do_check_false(Services.search.isInitialized);
+  Assert.ok(!Services.search.isInitialized);
 
   Services.search.init(function search_initialized(aStatus) {
-    do_check_true(Components.isSuccessCode(aStatus));
-    do_check_true(Services.search.isInitialized);
+    Assert.ok(Components.isSuccessCode(aStatus));
+    Assert.ok(Services.search.isInitialized);
 
     // test the engine is loaded ok.
     let engine = Services.search.getEngineByName("bug645970");
-    do_check_neq(engine, null);
+    Assert.notEqual(engine, null);
 
     // remove the engine and verify the file has been removed too.
     Services.search.removeEngine(engine);
-    do_check_false(file.exists());
+    Assert.ok(!file.exists());
 
     do_test_finished();
   });

@@ -32,13 +32,13 @@ add_task(async function test_ignore_specials() {
   // Belt...
   let record = new BookmarkFolder("bookmarks", "toolbar", "folder");
   record.deleted = true;
-  do_check_neq(null, (await store.idForGUID("toolbar")));
+  Assert.notEqual(null, (await store.idForGUID("toolbar")));
 
   await store.applyIncoming(record);
   await store.deletePending();
 
   // Ensure that the toolbar exists.
-  do_check_neq(null, (await store.idForGUID("toolbar")));
+  Assert.notEqual(null, (await store.idForGUID("toolbar")));
 
   // This will fail painfully in getItemType if the deletion worked.
   await engine._buildGUIDMap();
@@ -46,7 +46,7 @@ add_task(async function test_ignore_specials() {
   // Braces...
   await store.remove(record);
   await store.deletePending();
-  do_check_neq(null, (await store.idForGUID("toolbar")));
+  Assert.notEqual(null, (await store.idForGUID("toolbar")));
   await engine._buildGUIDMap();
 
   await store.wipe();
@@ -56,7 +56,7 @@ add_task(async function test_bookmark_create() {
   try {
     _("Ensure the record isn't present yet.");
     let ids = PlacesUtils.bookmarks.getBookmarkIdsForURI(fxuri, {});
-    do_check_eq(ids.length, 0);
+    Assert.equal(ids.length, 0);
 
     _("Let's create a new record.");
     let fxrecord = new Bookmark("bookmarks", "get-firefox1");
@@ -72,29 +72,29 @@ add_task(async function test_bookmark_create() {
 
     _("Verify it has been created correctly.");
     let id = await store.idForGUID(fxrecord.id);
-    do_check_eq((await store.GUIDForId(id)), fxrecord.id);
-    do_check_eq(PlacesUtils.bookmarks.getItemType(id),
+    Assert.equal((await store.GUIDForId(id)), fxrecord.id);
+    Assert.equal(PlacesUtils.bookmarks.getItemType(id),
                 PlacesUtils.bookmarks.TYPE_BOOKMARK);
-    do_check_true(PlacesUtils.bookmarks.getBookmarkURI(id).equals(fxuri));
-    do_check_eq(PlacesUtils.bookmarks.getItemTitle(id), fxrecord.title);
-    do_check_eq(PlacesUtils.annotations.getItemAnnotation(id, "bookmarkProperties/description"),
+    Assert.ok(PlacesUtils.bookmarks.getBookmarkURI(id).equals(fxuri));
+    Assert.equal(PlacesUtils.bookmarks.getItemTitle(id), fxrecord.title);
+    Assert.equal(PlacesUtils.annotations.getItemAnnotation(id, "bookmarkProperties/description"),
                 fxrecord.description);
-    do_check_eq(PlacesUtils.bookmarks.getFolderIdForItem(id),
+    Assert.equal(PlacesUtils.bookmarks.getFolderIdForItem(id),
                 PlacesUtils.bookmarks.toolbarFolder);
-    do_check_eq(PlacesUtils.bookmarks.getKeywordForBookmark(id), fxrecord.keyword);
+    Assert.equal(PlacesUtils.bookmarks.getKeywordForBookmark(id), fxrecord.keyword);
 
     _("Have the store create a new record object. Verify that it has the same data.");
     let newrecord = await store.createRecord(fxrecord.id);
-    do_check_true(newrecord instanceof Bookmark);
+    Assert.ok(newrecord instanceof Bookmark);
     for (let property of ["type", "bmkUri", "description", "title",
                           "keyword", "parentName", "parentid"]) {
-      do_check_eq(newrecord[property], fxrecord[property]);
+      Assert.equal(newrecord[property], fxrecord[property]);
     }
-    do_check_true(Utils.deepEquals(newrecord.tags.sort(),
+    Assert.ok(Utils.deepEquals(newrecord.tags.sort(),
                                    fxrecord.tags.sort()));
 
     _("The calculated sort index is based on frecency data.");
-    do_check_true(newrecord.sortindex >= 150);
+    Assert.ok(newrecord.sortindex >= 150);
 
     _("Create a record with some values missing.");
     let tbrecord = new Bookmark("bookmarks", "thunderbird1");
@@ -105,21 +105,21 @@ add_task(async function test_bookmark_create() {
 
     _("Verify it has been created correctly.");
     id = await store.idForGUID(tbrecord.id);
-    do_check_eq((await store.GUIDForId(id)), tbrecord.id);
-    do_check_eq(PlacesUtils.bookmarks.getItemType(id),
+    Assert.equal((await store.GUIDForId(id)), tbrecord.id);
+    Assert.equal(PlacesUtils.bookmarks.getItemType(id),
                 PlacesUtils.bookmarks.TYPE_BOOKMARK);
-    do_check_true(PlacesUtils.bookmarks.getBookmarkURI(id).equals(tburi));
-    do_check_eq(PlacesUtils.bookmarks.getItemTitle(id), "");
+    Assert.ok(PlacesUtils.bookmarks.getBookmarkURI(id).equals(tburi));
+    Assert.equal(PlacesUtils.bookmarks.getItemTitle(id), "");
     let error;
     try {
       PlacesUtils.annotations.getItemAnnotation(id, "bookmarkProperties/description");
     } catch (ex) {
       error = ex;
     }
-    do_check_eq(error.result, Cr.NS_ERROR_NOT_AVAILABLE);
-    do_check_eq(PlacesUtils.bookmarks.getFolderIdForItem(id),
+    Assert.equal(error.result, Cr.NS_ERROR_NOT_AVAILABLE);
+    Assert.equal(PlacesUtils.bookmarks.getFolderIdForItem(id),
                 PlacesUtils.bookmarks.toolbarFolder);
-    do_check_eq(PlacesUtils.bookmarks.getKeywordForBookmark(id), null);
+    Assert.equal(PlacesUtils.bookmarks.getKeywordForBookmark(id), null);
   } finally {
     _("Clean up.");
     await store.wipe();
@@ -152,8 +152,8 @@ add_task(async function test_bookmark_update() {
       PlacesUtils.annotations.getItemAnnotation(
         bmk1_id, "bookmarkProperties/description");
     }, Cr.NS_ERROR_NOT_AVAILABLE);
-    do_check_eq(PlacesUtils.bookmarks.getItemTitle(bmk1_id), "");
-    do_check_eq(PlacesUtils.bookmarks.getKeywordForBookmark(bmk1_id), null);
+    Assert.equal(PlacesUtils.bookmarks.getItemTitle(bmk1_id), "");
+    Assert.equal(PlacesUtils.bookmarks.getKeywordForBookmark(bmk1_id), null);
   } finally {
     _("Clean up.");
     await store.wipe();
@@ -170,9 +170,9 @@ add_task(async function test_bookmark_createRecord() {
 
     _("Verify that the record is created accordingly.");
     let record = await store.createRecord(bmk1_guid);
-    do_check_eq(record.title, "");
-    do_check_eq(record.description, null);
-    do_check_eq(record.keyword, null);
+    Assert.equal(record.title, "");
+    Assert.equal(record.description, null);
+    Assert.equal(record.keyword, null);
 
   } finally {
     _("Clean up.");
@@ -191,20 +191,20 @@ add_task(async function test_folder_create() {
 
     _("Verify it has been created correctly.");
     let id = await store.idForGUID(folder.id);
-    do_check_eq(PlacesUtils.bookmarks.getItemType(id),
+    Assert.equal(PlacesUtils.bookmarks.getItemType(id),
                 PlacesUtils.bookmarks.TYPE_FOLDER);
-    do_check_eq(PlacesUtils.bookmarks.getItemTitle(id), folder.title);
-    do_check_eq(PlacesUtils.bookmarks.getFolderIdForItem(id),
+    Assert.equal(PlacesUtils.bookmarks.getItemTitle(id), folder.title);
+    Assert.equal(PlacesUtils.bookmarks.getFolderIdForItem(id),
                 PlacesUtils.bookmarks.toolbarFolder);
 
     _("Have the store create a new record object. Verify that it has the same data.");
     let newrecord = await store.createRecord(folder.id);
-    do_check_true(newrecord instanceof BookmarkFolder);
+    Assert.ok(newrecord instanceof BookmarkFolder);
     for (let property of ["title", "parentName", "parentid"])
-      do_check_eq(newrecord[property], folder[property]);
+      Assert.equal(newrecord[property], folder[property]);
 
     _("Folders have high sort index to ensure they're synced first.");
-    do_check_eq(newrecord.sortindex, 1000000);
+    Assert.equal(newrecord.sortindex, 1000000);
   } finally {
     _("Clean up.");
     await store.wipe();
@@ -226,17 +226,17 @@ add_task(async function test_folder_createRecord() {
 
     _("Create a record for the folder and verify basic properties.");
     let record = await store.createRecord(folder1_guid);
-    do_check_true(record instanceof BookmarkFolder);
-    do_check_eq(record.title, "Folder1");
-    do_check_eq(record.parentid, "toolbar");
-    do_check_eq(record.parentName, "Bookmarks Toolbar");
+    Assert.ok(record instanceof BookmarkFolder);
+    Assert.equal(record.title, "Folder1");
+    Assert.equal(record.parentid, "toolbar");
+    Assert.equal(record.parentName, "Bookmarks Toolbar");
 
     _("Verify the folder's children. Ensures that the bookmarks were given GUIDs.");
     let bmk1_guid = await store.GUIDForId(bmk1_id);
     let bmk2_guid = await store.GUIDForId(bmk2_id);
-    do_check_eq(record.children.length, 2);
-    do_check_eq(record.children[0], bmk1_guid);
-    do_check_eq(record.children[1], bmk2_guid);
+    Assert.equal(record.children.length, 2);
+    Assert.equal(record.children[0], bmk1_guid);
+    Assert.equal(record.children[1], bmk2_guid);
 
   } finally {
     _("Clean up.");
@@ -264,10 +264,10 @@ add_task(async function test_deleted() {
     } catch (ex) {
       error = ex;
     }
-    do_check_eq(error.result, Cr.NS_ERROR_ILLEGAL_VALUE);
+    Assert.equal(error.result, Cr.NS_ERROR_ILLEGAL_VALUE);
 
     let newrec = await store.createRecord(bmk1_guid);
-    do_check_eq(newrec.deleted, true);
+    Assert.equal(newrec.deleted, true);
 
   } finally {
     _("Clean up.");
@@ -290,13 +290,13 @@ add_task(async function test_move_folder() {
 
     _("Get a record, reparent it and apply it to the store.");
     let record = await store.createRecord(bmk_guid);
-    do_check_eq(record.parentid, folder1_guid);
+    Assert.equal(record.parentid, folder1_guid);
     record.parentid = folder2_guid;
     await store.applyIncoming(record);
 
     _("Verify the new parent.");
     let new_folder_id = PlacesUtils.bookmarks.getFolderIdForItem(bmk_id);
-    do_check_eq((await store.GUIDForId(new_folder_id)), folder2_guid);
+    Assert.equal((await store.GUIDForId(new_folder_id)), folder2_guid);
   } finally {
     _("Clean up.");
     await store.wipe();
@@ -318,12 +318,12 @@ add_task(async function test_move_order() {
     let bmk2_guid = await store.GUIDForId(bmk2_id);
 
     _("Verify order.");
-    do_check_eq(PlacesUtils.bookmarks.getItemIndex(bmk1_id), 0);
-    do_check_eq(PlacesUtils.bookmarks.getItemIndex(bmk2_id), 1);
+    Assert.equal(PlacesUtils.bookmarks.getItemIndex(bmk1_id), 0);
+    Assert.equal(PlacesUtils.bookmarks.getItemIndex(bmk2_id), 1);
     let toolbar = await store.createRecord("toolbar");
-    do_check_eq(toolbar.children.length, 2);
-    do_check_eq(toolbar.children[0], bmk1_guid);
-    do_check_eq(toolbar.children[1], bmk2_guid);
+    Assert.equal(toolbar.children.length, 2);
+    Assert.equal(toolbar.children[0], bmk1_guid);
+    Assert.equal(toolbar.children[1], bmk2_guid);
 
     _("Move bookmarks around.");
     store._childrenToOrder = {};
@@ -336,8 +336,8 @@ add_task(async function test_move_order() {
     delete store._childrenToOrder;
 
     _("Verify new order.");
-    do_check_eq(PlacesUtils.bookmarks.getItemIndex(bmk2_id), 0);
-    do_check_eq(PlacesUtils.bookmarks.getItemIndex(bmk1_id), 1);
+    Assert.equal(PlacesUtils.bookmarks.getItemIndex(bmk2_id), 0);
+    Assert.equal(PlacesUtils.bookmarks.getItemIndex(bmk1_id), 1);
 
   } finally {
     Svc.Obs.notify("weave:engine:stop-tracking");
@@ -354,7 +354,7 @@ add_task(async function test_orphan() {
       PlacesUtils.bookmarks.toolbarFolder, fxuri,
       PlacesUtils.bookmarks.DEFAULT_INDEX, "Get Firefox!");
     let bmk1_guid = await store.GUIDForId(bmk1_id);
-    do_check_eq(PlacesUtils.bookmarks.getFolderIdForItem(bmk1_id),
+    Assert.equal(PlacesUtils.bookmarks.getFolderIdForItem(bmk1_id),
                 PlacesUtils.bookmarks.toolbarFolder);
     let error;
     try {
@@ -362,7 +362,7 @@ add_task(async function test_orphan() {
     } catch (ex) {
       error = ex;
     }
-    do_check_eq(error.result, Cr.NS_ERROR_NOT_AVAILABLE);
+    Assert.equal(error.result, Cr.NS_ERROR_NOT_AVAILABLE);
 
     _("Apply a server record that is the same but refers to non-existent folder.");
     let record = await store.createRecord(bmk1_guid);
@@ -370,9 +370,9 @@ add_task(async function test_orphan() {
     await store.applyIncoming(record);
 
     _("Verify that bookmark has been flagged as orphan, has not moved.");
-    do_check_eq(PlacesUtils.bookmarks.getFolderIdForItem(bmk1_id),
+    Assert.equal(PlacesUtils.bookmarks.getFolderIdForItem(bmk1_id),
                 PlacesUtils.bookmarks.toolbarFolder);
-    do_check_eq(PlacesUtils.annotations.getItemAnnotation(bmk1_id, PARENT_ANNO),
+    Assert.equal(PlacesUtils.annotations.getItemAnnotation(bmk1_id, PARENT_ANNO),
                 "non-existent");
 
   } finally {
@@ -397,7 +397,7 @@ add_task(async function test_reparentOrphans() {
     await store.applyIncoming(record);
 
     _("Verify that is has been marked as an orphan even though it couldn't be moved into itself.");
-    do_check_eq(PlacesUtils.annotations.getItemAnnotation(folder1_id, PARENT_ANNO),
+    Assert.equal(PlacesUtils.annotations.getItemAnnotation(folder1_id, PARENT_ANNO),
                 folder1_guid);
 
   } finally {

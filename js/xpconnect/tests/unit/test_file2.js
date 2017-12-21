@@ -19,14 +19,14 @@ add_task(async function() {
   var f2 = await File.createFromNsIFile(file);
 
   // do some tests
-  do_check_true(f1 instanceof File, "Should be a DOM File");
-  do_check_true(f2 instanceof File, "Should be a DOM File");
+  Assert.ok(f1 instanceof File, "Should be a DOM File");
+  Assert.ok(f2 instanceof File, "Should be a DOM File");
 
-  do_check_true(f1.name == "xpcshell.ini", "Should be the right file");
-  do_check_true(f2.name == "xpcshell.ini", "Should be the right file");
+  Assert.ok(f1.name == "xpcshell.ini", "Should be the right file");
+  Assert.ok(f2.name == "xpcshell.ini", "Should be the right file");
 
-  do_check_true(f1.type == "", "Should be the right type");
-  do_check_true(f2.type == "", "Should be the right type");
+  Assert.ok(f1.type == "", "Should be the right type");
+  Assert.ok(f2.type == "", "Should be the right type");
 
   var threw = false;
   try {
@@ -35,7 +35,7 @@ add_task(async function() {
   } catch (e) {
     threw = true;
   }
-  do_check_true(threw, "No ctor arguments should throw");
+  Assert.ok(threw, "No ctor arguments should throw");
 
   var threw = false;
   try {
@@ -44,7 +44,7 @@ add_task(async function() {
   } catch (e) {
     threw = true;
   }
-  do_check_true(threw, "Passing a random object should fail");
+  Assert.ok(threw, "Passing a random object should fail");
 
   var threw = false
   try {
@@ -56,5 +56,5 @@ add_task(async function() {
   } catch (e) {
     threw = true;
   }
-  do_check_true(threw, "Can't create a File object for a directory");
+  Assert.ok(threw, "Can't create a File object for a directory");
 });

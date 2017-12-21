@@ -18,18 +18,18 @@ function testStringEncode()
 {
   var obj1 = {a:1};
   var obj2 = {foo:"bar"};
-  do_check_eq(nativeJSON.encode(obj1), '{"a":1}');
-  do_check_eq(nativeJSON.encode(obj2), '{"foo":"bar"}');
+  Assert.equal(nativeJSON.encode(obj1), '{"a":1}');
+  Assert.equal(nativeJSON.encode(obj2), '{"foo":"bar"}');
 
-  do_check_eq(nativeJSON.encode(), null);
+  Assert.equal(nativeJSON.encode(), null);
 
   // useless roots are dropped
-  do_check_eq(nativeJSON.encode(null), null);
-  do_check_eq(nativeJSON.encode(""), null);
-  do_check_eq(nativeJSON.encode(undefined), null);
-  do_check_eq(nativeJSON.encode(5), null);
-  do_check_eq(nativeJSON.encode(function(){}), null);
-  do_check_eq(nativeJSON.encode(dump), null);
+  Assert.equal(nativeJSON.encode(null), null);
+  Assert.equal(nativeJSON.encode(""), null);
+  Assert.equal(nativeJSON.encode(undefined), null);
+  Assert.equal(nativeJSON.encode(5), null);
+  Assert.equal(nativeJSON.encode(function(){}), null);
+  Assert.equal(nativeJSON.encode(dump), null);
 
   // All other testing should occur in js/src/tests/ecma_5/JSON/ using
   // the otherwise-exactly-identical JSON.stringify.
@@ -38,15 +38,15 @@ function testStringEncode()
 function testToJSON() {
   var obj1 = {a:1};
   var obj2 = {foo:"bar"};
-  do_check_eq(nativeJSON.encode({toJSON: () => obj1}), '{"a":1}');
-  do_check_eq(nativeJSON.encode({toJSON: () => obj2}), '{"foo":"bar"}');
+  Assert.equal(nativeJSON.encode({toJSON: () => obj1}), '{"a":1}');
+  Assert.equal(nativeJSON.encode({toJSON: () => obj2}), '{"foo":"bar"}');
 
-  do_check_eq(nativeJSON.encode({toJSON: () => null}), null);
-  do_check_eq(nativeJSON.encode({toJSON: () => ""}), null);
-  do_check_eq(nativeJSON.encode({toJSON: () => undefined }), null);
-  do_check_eq(nativeJSON.encode({toJSON: () => 5}), null);
-  do_check_eq(nativeJSON.encode({toJSON: () => function(){}}), null);
-  do_check_eq(nativeJSON.encode({toJSON: () => dump}), null);
+  Assert.equal(nativeJSON.encode({toJSON: () => null}), null);
+  Assert.equal(nativeJSON.encode({toJSON: () => ""}), null);
+  Assert.equal(nativeJSON.encode({toJSON: () => undefined }), null);
+  Assert.equal(nativeJSON.encode({toJSON: () => 5}), null);
+  Assert.equal(nativeJSON.encode({toJSON: () => function(){}}), null);
+  Assert.equal(nativeJSON.encode({toJSON: () => dump}), null);
 }
 
 function testThrowingToJSON() {
@@ -59,7 +59,7 @@ function testThrowingToJSON() {
     var y = nativeJSON.encode(obj1);
     throw "didn't throw";
   } catch (ex) {
-    do_check_eq(ex, "uh oh");
+    Assert.equal(ex, "uh oh");
   }
 
   var obj2 = {
@@ -71,7 +71,7 @@ function testThrowingToJSON() {
     var y = nativeJSON.encode(obj2);
     throw "didn't throw";
   } catch (ex) {
-    do_check_eq(ex, "crash and burn");
+    Assert.equal(ex, "crash and burn");
   }
 }
 
@@ -110,14 +110,14 @@ function testOutputStreams() {
       var utf8File = writeToFile(pair[1], "UTF-8", false);
 
       // all ascii with no BOMs, so this will work
-      do_check_eq(utf8File.fileSize, pair[0].length);
+      Assert.equal(utf8File.fileSize, pair[0].length);
     }
   }
 
   // check BOMs
   // the clone() calls are there to work around -- bug 410005
   var f = writeToFile({},"UTF-8", true).clone();
-  do_check_eq(f.fileSize, 5);
+  Assert.equal(f.fileSize, 5);
 
   outputDir.remove(true);
 }

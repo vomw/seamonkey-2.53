@@ -105,7 +105,7 @@ add_task(async function bad_record_allIDs() {
       PlacesUtils.bookmarks.DEFAULT_INDEX,
       null);
 
-  do_check_true(badRecordID > 0);
+  Assert.ok(badRecordID > 0);
   _("Record is " + badRecordID);
   _("Type: " + PlacesUtils.bookmarks.getItemType(badRecordID));
 
@@ -113,8 +113,8 @@ add_task(async function bad_record_allIDs() {
   let all = await fetchAllSyncIds();
 
   _("All IDs: " + JSON.stringify([...all]));
-  do_check_true(all.has("menu"));
-  do_check_true(all.has("toolbar"));
+  Assert.ok(all.has("menu"));
+  Assert.ok(all.has("toolbar"));
 
   _("Clean up.");
   PlacesUtils.bookmarks.removeItem(badRecordID);
@@ -178,12 +178,12 @@ add_task(async function test_processIncoming_error_orderChildren() {
     // Verify that the bookmark order has been applied.
     folder1_record = await store.createRecord(folder1_guid);
     let new_children = folder1_record.children;
-    do_check_eq(new_children.length, 2);
-    do_check_eq(new_children[0], folder1_payload.children[0]);
-    do_check_eq(new_children[1], folder1_payload.children[1]);
+    Assert.equal(new_children.length, 2);
+    Assert.equal(new_children[0], folder1_payload.children[0]);
+    Assert.equal(new_children[1], folder1_payload.children[1]);
 
-    do_check_eq(PlacesUtils.bookmarks.getItemIndex(bmk1_id), 1);
-    do_check_eq(PlacesUtils.bookmarks.getItemIndex(bmk2_id), 0);
+    Assert.equal(PlacesUtils.bookmarks.getItemIndex(bmk1_id), 1);
+    Assert.equal(PlacesUtils.bookmarks.getItemIndex(bmk2_id), 0);
 
   } finally {
     await store.wipe();
@@ -249,15 +249,15 @@ add_task(async function test_restorePromptsReupload() {
       error = ex;
       _("Got error: " + Log.exceptionStr(ex));
     }
-    do_check_true(!error);
+    Assert.ok(!error);
 
     _("Verify that there's only one bookmark on the server, and it's Thunderbird.");
     // Of course, there's also the Bookmarks Toolbar and Bookmarks Menu...
     let wbos = collection.keys(function(id) {
       return ["menu", "toolbar", "mobile", "unfiled", folder1_guid].indexOf(id) == -1;
     });
-    do_check_eq(wbos.length, 1);
-    do_check_eq(wbos[0], bmk2_guid);
+    Assert.equal(wbos.length, 1);
+    Assert.equal(wbos[0], bmk2_guid);
 
     _("Now restore from a backup.");
     await BookmarkJSONUtils.importFromFile(backupFile, true);
@@ -275,16 +275,16 @@ add_task(async function test_restorePromptsReupload() {
       if (PlacesUtils.bookmarks.getItemType(id) == PlacesUtils.bookmarks.TYPE_BOOKMARK) {
         let uri = PlacesUtils.bookmarks.getBookmarkURI(id);
         _("Found URI " + uri.spec + " for GUID " + guid);
-        do_check_eq(uri.spec, fxuri.spec);
+        Assert.equal(uri.spec, fxuri.spec);
         newFX = guid;   // Save the new GUID after restore.
         found = true;   // Only runs if the above check passes.
       }
     }
     _("We found it: " + found);
-    do_check_true(found);
+    Assert.ok(found);
 
     _("Have the correct number of IDs locally, too.");
-    do_check_eq(count, ["menu", "toolbar", "mobile", "unfiled", folder1_id, bmk1_id].length);
+    Assert.equal(count, ["menu", "toolbar", "mobile", "unfiled", folder1_id, bmk1_id].length);
 
     _("Sync again. This'll wipe bookmarks from the server.");
     try {
@@ -293,7 +293,7 @@ add_task(async function test_restorePromptsReupload() {
       error = ex;
       _("Got error: " + Log.exceptionStr(ex));
     }
-    do_check_true(!error);
+    Assert.ok(!error);
 
     _("Verify that there's only one bookmark on the server, and it's Firefox.");
     // Of course, there's also the Bookmarks Toolbar and Bookmarks Menu...
@@ -309,14 +309,14 @@ add_task(async function test_restorePromptsReupload() {
                                  (wbo.id != "mobile"));
                        });
 
-    do_check_eq(bookmarkWBOs.length, 1);
-    do_check_eq(bookmarkWBOs[0].id, newFX);
-    do_check_eq(bookmarkWBOs[0].bmkUri, fxuri.spec);
-    do_check_eq(bookmarkWBOs[0].title, "Get Firefox!");
+    Assert.equal(bookmarkWBOs.length, 1);
+    Assert.equal(bookmarkWBOs[0].id, newFX);
+    Assert.equal(bookmarkWBOs[0].bmkUri, fxuri.spec);
+    Assert.equal(bookmarkWBOs[0].title, "Get Firefox!");
 
     _("Our old friend Folder 1 is still in play.");
-    do_check_eq(folderWBOs.length, 1);
-    do_check_eq(folderWBOs[0].title, "Folder 1");
+    Assert.equal(folderWBOs.length, 1);
+    Assert.equal(folderWBOs[0].title, "Folder 1");
 
   } finally {
     await store.wipe();
@@ -386,8 +386,8 @@ add_task(async function test_mismatched_types() {
     _("Applied old. It's a folder.");
     let oldID = await store.idForGUID(oldR.id);
     _("Old ID: " + oldID);
-    do_check_eq(bms.getItemType(oldID), bms.TYPE_FOLDER);
-    do_check_false(PlacesUtils.annotations
+    Assert.equal(bms.getItemType(oldID), bms.TYPE_FOLDER);
+    Assert.ok(!PlacesUtils.annotations
                               .itemHasAnnotation(oldID, PlacesUtils.LMANNO_FEEDURI));
 
     await store.applyIncoming(newR);
@@ -395,8 +395,8 @@ add_task(async function test_mismatched_types() {
     _("New ID: " + newID);
 
     _("Applied new. It's a livemark.");
-    do_check_eq(bms.getItemType(newID), bms.TYPE_FOLDER);
-    do_check_true(PlacesUtils.annotations
+    Assert.equal(bms.getItemType(newID), bms.TYPE_FOLDER);
+    Assert.ok(PlacesUtils.annotations
                              .itemHasAnnotation(newID, PlacesUtils.LMANNO_FEEDURI));
 
   } finally {
@@ -445,8 +445,8 @@ add_task(async function test_bookmark_guidMap_fail() {
   } catch (ex) {
     err = ex;
   }
-  do_check_eq(err.code, Engine.prototype.eEngineAbortApplyIncoming);
-  do_check_eq(err.cause, "Nooo");
+  Assert.equal(err.code, Engine.prototype.eEngineAbortApplyIncoming);
+  Assert.equal(err.cause, "Nooo");
 
   _("We get an error and abort during processIncoming.");
   err = undefined;
@@ -455,7 +455,7 @@ add_task(async function test_bookmark_guidMap_fail() {
   } catch (ex) {
     err = ex;
   }
-  do_check_eq(err, "Nooo");
+  Assert.equal(err, "Nooo");
 
   PlacesUtils.promiseBookmarksTree = pbt;
   await PlacesSyncUtils.bookmarks.reset();
@@ -526,12 +526,12 @@ add_task(async function test_misreconciled_root() {
   // Let's find out where the toolbar is right now.
   let toolbarBefore = await store.createRecord("toolbar", "bookmarks");
   let toolbarIDBefore = await store.idForGUID("toolbar");
-  do_check_neq(-1, toolbarIDBefore);
+  Assert.notEqual(-1, toolbarIDBefore);
 
   let parentGUIDBefore = toolbarBefore.parentid;
   let parentIDBefore = await store.idForGUID(parentGUIDBefore);
-  do_check_neq(-1, parentIDBefore);
-  do_check_eq("string", typeof(parentGUIDBefore));
+  Assert.notEqual(-1, parentIDBefore);
+  Assert.equal("string", typeof(parentGUIDBefore));
 
   _("Current parent: " + parentGUIDBefore + " (" + parentIDBefore + ").");
 
@@ -556,9 +556,9 @@ add_task(async function test_misreconciled_root() {
   let toolbarAfter = await store.createRecord("toolbar", "bookmarks");
   let parentGUIDAfter = toolbarAfter.parentid;
   let parentIDAfter = await store.idForGUID(parentGUIDAfter);
-  do_check_eq((await store.GUIDForId(toolbarIDBefore)), "toolbar");
-  do_check_eq(parentGUIDBefore, parentGUIDAfter);
-  do_check_eq(parentIDBefore, parentIDAfter);
+  Assert.equal((await store.GUIDForId(toolbarIDBefore)), "toolbar");
+  Assert.equal(parentGUIDBefore, parentGUIDAfter);
+  Assert.equal(parentIDBefore, parentIDAfter);
 
   await store.wipe();
   await PlacesSyncUtils.bookmarks.reset();

@@ -24,9 +24,9 @@ add_task(async function test_url_attributes() {
   Service.clusterURL = "https://cluster/1.1/foo/";
   let engine = await makeSteamEngine();
   try {
-    do_check_eq(engine.storageURL, "https://cluster/1.1/foo/storage/");
-    do_check_eq(engine.engineURL, "https://cluster/1.1/foo/storage/steam");
-    do_check_eq(engine.metaURL, "https://cluster/1.1/foo/storage/meta/global");
+    Assert.equal(engine.storageURL, "https://cluster/1.1/foo/storage/");
+    Assert.equal(engine.engineURL, "https://cluster/1.1/foo/storage/steam");
+    Assert.equal(engine.metaURL, "https://cluster/1.1/foo/storage/meta/global");
   } finally {
     Svc.Prefs.resetBranch("");
   }
@@ -38,15 +38,15 @@ add_task(async function test_syncID() {
   let engine = await makeSteamEngine();
   try {
     // Ensure pristine environment
-    do_check_eq(Svc.Prefs.get("steam.syncID"), undefined);
+    Assert.equal(Svc.Prefs.get("steam.syncID"), undefined);
 
     // Performing the first get on the attribute will generate a new GUID.
-    do_check_eq(engine.syncID, "fake-guid-00");
-    do_check_eq(Svc.Prefs.get("steam.syncID"), "fake-guid-00");
+    Assert.equal(engine.syncID, "fake-guid-00");
+    Assert.equal(Svc.Prefs.get("steam.syncID"), "fake-guid-00");
 
     Svc.Prefs.set("steam.syncID", Utils.makeGUID());
-    do_check_eq(Svc.Prefs.get("steam.syncID"), "fake-guid-01");
-    do_check_eq(engine.syncID, "fake-guid-01");
+    Assert.equal(Svc.Prefs.get("steam.syncID"), "fake-guid-01");
+    Assert.equal(engine.syncID, "fake-guid-01");
   } finally {
     Svc.Prefs.resetBranch("");
   }
@@ -58,25 +58,25 @@ add_task(async function test_lastSync() {
   let engine = await makeSteamEngine();
   try {
     // Ensure pristine environment
-    do_check_eq(Svc.Prefs.get("steam.lastSync"), undefined);
-    do_check_eq(engine.lastSync, 0);
-    do_check_eq(Svc.Prefs.get("steam.lastSyncLocal"), undefined);
-    do_check_eq(engine.lastSyncLocal, 0);
+    Assert.equal(Svc.Prefs.get("steam.lastSync"), undefined);
+    Assert.equal(engine.lastSync, 0);
+    Assert.equal(Svc.Prefs.get("steam.lastSyncLocal"), undefined);
+    Assert.equal(engine.lastSyncLocal, 0);
 
     // Floats are properly stored as floats and synced with the preference
     engine.lastSync = 123.45;
-    do_check_eq(engine.lastSync, 123.45);
-    do_check_eq(Svc.Prefs.get("steam.lastSync"), "123.45");
+    Assert.equal(engine.lastSync, 123.45);
+    Assert.equal(Svc.Prefs.get("steam.lastSync"), "123.45");
 
     // Integer is properly stored
     engine.lastSyncLocal = 67890;
-    do_check_eq(engine.lastSyncLocal, 67890);
-    do_check_eq(Svc.Prefs.get("steam.lastSyncLocal"), "67890");
+    Assert.equal(engine.lastSyncLocal, 67890);
+    Assert.equal(Svc.Prefs.get("steam.lastSyncLocal"), "67890");
 
     // resetLastSync() resets the value (and preference) to 0
     engine.resetLastSync();
-    do_check_eq(engine.lastSync, 0);
-    do_check_eq(Svc.Prefs.get("steam.lastSync"), "0");
+    Assert.equal(engine.lastSync, 0);
+    Assert.equal(Svc.Prefs.get("steam.lastSync"), "0");
   } finally {
     Svc.Prefs.resetBranch("");
   }
@@ -89,24 +89,24 @@ add_task(async function test_toFetch() {
   let engine = await makeSteamEngine();
   try {
     // Ensure pristine environment
-    do_check_eq(engine.toFetch.length, 0);
+    Assert.equal(engine.toFetch.length, 0);
 
     // Write file to disk
     let toFetch = [Utils.makeGUID(), Utils.makeGUID(), Utils.makeGUID()];
     engine.toFetch = toFetch;
-    do_check_eq(engine.toFetch, toFetch);
+    Assert.equal(engine.toFetch, toFetch);
     // toFetch is written asynchronously
     await Async.promiseYield();
     let fakefile = syncTesting.fakeFilesystem.fakeContents[filename];
-    do_check_eq(fakefile, JSON.stringify(toFetch));
+    Assert.equal(fakefile, JSON.stringify(toFetch));
 
     // Read file from disk
     toFetch = [Utils.makeGUID(), Utils.makeGUID()];
     syncTesting.fakeFilesystem.fakeContents[filename] = JSON.stringify(toFetch);
     await engine.loadToFetch();
-    do_check_eq(engine.toFetch.length, 2);
-    do_check_eq(engine.toFetch[0], toFetch[0]);
-    do_check_eq(engine.toFetch[1], toFetch[1]);
+    Assert.equal(engine.toFetch.length, 2);
+    Assert.equal(engine.toFetch[0], toFetch[0]);
+    Assert.equal(engine.toFetch[1], toFetch[1]);
   } finally {
     Svc.Prefs.resetBranch("");
   }
@@ -119,24 +119,24 @@ add_task(async function test_previousFailed() {
   let engine = await makeSteamEngine();
   try {
     // Ensure pristine environment
-    do_check_eq(engine.previousFailed.length, 0);
+    Assert.equal(engine.previousFailed.length, 0);
 
     // Write file to disk
     let previousFailed = [Utils.makeGUID(), Utils.makeGUID(), Utils.makeGUID()];
     engine.previousFailed = previousFailed;
-    do_check_eq(engine.previousFailed, previousFailed);
+    Assert.equal(engine.previousFailed, previousFailed);
     // previousFailed is written asynchronously
     await Async.promiseYield();
     let fakefile = syncTesting.fakeFilesystem.fakeContents[filename];
-    do_check_eq(fakefile, JSON.stringify(previousFailed));
+    Assert.equal(fakefile, JSON.stringify(previousFailed));
 
     // Read file from disk
     previousFailed = [Utils.makeGUID(), Utils.makeGUID()];
     syncTesting.fakeFilesystem.fakeContents[filename] = JSON.stringify(previousFailed);
     await engine.loadPreviousFailed();
-    do_check_eq(engine.previousFailed.length, 2);
-    do_check_eq(engine.previousFailed[0], previousFailed[0]);
-    do_check_eq(engine.previousFailed[1], previousFailed[1]);
+    Assert.equal(engine.previousFailed.length, 2);
+    Assert.equal(engine.previousFailed[0], previousFailed[0]);
+    Assert.equal(engine.previousFailed[1], previousFailed[1]);
   } finally {
     Svc.Prefs.resetBranch("");
   }
@@ -148,9 +148,9 @@ add_task(async function test_resetClient() {
   let engine = await makeSteamEngine();
   try {
     // Ensure pristine environment
-    do_check_eq(Svc.Prefs.get("steam.lastSync"), undefined);
-    do_check_eq(Svc.Prefs.get("steam.lastSyncLocal"), undefined);
-    do_check_eq(engine.toFetch.length, 0);
+    Assert.equal(Svc.Prefs.get("steam.lastSync"), undefined);
+    Assert.equal(Svc.Prefs.get("steam.lastSyncLocal"), undefined);
+    Assert.equal(engine.toFetch.length, 0);
 
     engine.lastSync = 123.45;
     engine.lastSyncLocal = 67890;
@@ -158,10 +158,10 @@ add_task(async function test_resetClient() {
     engine.previousFailed = [Utils.makeGUID(), Utils.makeGUID(), Utils.makeGUID()];
 
     await engine.resetClient();
-    do_check_eq(engine.lastSync, 0);
-    do_check_eq(engine.lastSyncLocal, 0);
-    do_check_eq(engine.toFetch.length, 0);
-    do_check_eq(engine.previousFailed.length, 0);
+    Assert.equal(engine.lastSync, 0);
+    Assert.equal(engine.lastSyncLocal, 0);
+    Assert.equal(engine.toFetch.length, 0);
+    Assert.equal(engine.previousFailed.length, 0);
   } finally {
     Svc.Prefs.resetBranch("");
   }
@@ -186,9 +186,9 @@ add_task(async function test_wipeServer() {
 
     _("Wipe server data and reset client.");
     await engine.wipeServer();
-    do_check_eq(steamCollection.payload, undefined);
-    do_check_eq(engine.lastSync, 0);
-    do_check_eq(engine.toFetch.length, 0);
+    Assert.equal(steamCollection.payload, undefined);
+    Assert.equal(engine.lastSync, 0);
+    Assert.equal(engine.toFetch.length, 0);
 
   } finally {
     steamServer.stop(do_test_finished);

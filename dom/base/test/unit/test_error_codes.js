@@ -21,7 +21,7 @@ var asyncXHR = {
   },
   onError: function doAsyncRequest_onError(event) {
     var request = event.target.channel.QueryInterface(Ci.nsIRequest);
-    do_check_eq(request.status, gExpectedStatus);
+    Assert.equal(request.status, gExpectedStatus);
     gNextTestFunc();
   }
 }

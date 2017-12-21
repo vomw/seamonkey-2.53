@@ -92,7 +92,7 @@ function makeListener(headerIdx, bodyIdx) {
       try {
         var chan = request.QueryInterface(Ci.nsIChannel);
 
-        do_check_eq(chan.status, Cr.NS_OK);
+        Assert.equal(chan.status, Cr.NS_OK);
         
         var type = chan.contentType;
 
@@ -110,7 +110,7 @@ function makeListener(headerIdx, bodyIdx) {
                      bodyList[bodyIdx][1] +
                    "].");
         }
-        do_check_eq(expectedType, type);
+        Assert.equal(expectedType, type);
       } catch (e) {
         do_throw("Unexpected exception: " + e);
       }

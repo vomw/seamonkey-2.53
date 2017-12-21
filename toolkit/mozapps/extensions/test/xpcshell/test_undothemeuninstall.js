@@ -50,10 +50,10 @@ add_task(async function checkDefault() {
 
   let d = await promiseAddonByID("default@tests.mozilla.org");
 
-  do_check_neq(d, null);
-  do_check_true(d.isActive);
-  do_check_false(d.userDisabled);
-  do_check_eq(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "classic/1.0");
+  Assert.notEqual(d, null);
+  Assert.ok(d.isActive);
+  Assert.ok(!d.userDisabled);
+  Assert.equal(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "classic/1.0");
 });
 
 // Tests that uninstalling an enabled theme offers the option to undo
@@ -64,8 +64,8 @@ add_task(async function uninstallEnabledOffersUndo() {
 
   let t1 = await promiseAddonByID("theme1@tests.mozilla.org");
 
-  do_check_neq(t1, null);
-  do_check_true(t1.userDisabled);
+  Assert.notEqual(t1, null);
+  Assert.ok(t1.userDisabled);
 
   t1.userDisabled = false;
 
@@ -74,17 +74,17 @@ add_task(async function uninstallEnabledOffersUndo() {
   let d = null;
   [ t1, d ] = await promiseAddonsByIDs(["theme1@tests.mozilla.org",
                                         "default@tests.mozilla.org"]);
-  do_check_neq(d, null);
-  do_check_false(d.isActive);
-  do_check_true(d.userDisabled);
-  do_check_eq(d.pendingOperations, AddonManager.PENDING_NONE);
+  Assert.notEqual(d, null);
+  Assert.ok(!d.isActive);
+  Assert.ok(d.userDisabled);
+  Assert.equal(d.pendingOperations, AddonManager.PENDING_NONE);
 
-  do_check_neq(t1, null);
-  do_check_true(t1.isActive);
-  do_check_false(t1.userDisabled);
-  do_check_eq(t1.pendingOperations, AddonManager.PENDING_NONE);
+  Assert.notEqual(t1, null);
+  Assert.ok(t1.isActive);
+  Assert.ok(!t1.userDisabled);
+  Assert.equal(t1.pendingOperations, AddonManager.PENDING_NONE);
 
-  do_check_eq(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "theme1");
+  Assert.equal(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "theme1");
 
   prepare_test({
     "default@tests.mozilla.org": [
@@ -97,29 +97,29 @@ add_task(async function uninstallEnabledOffersUndo() {
   t1.uninstall(true);
   ensure_test_completed();
 
-  do_check_neq(d, null);
-  do_check_false(d.isActive);
-  do_check_false(d.userDisabled);
-  do_check_eq(d.pendingOperations, AddonManager.PENDING_ENABLE);
+  Assert.notEqual(d, null);
+  Assert.ok(!d.isActive);
+  Assert.ok(!d.userDisabled);
+  Assert.equal(d.pendingOperations, AddonManager.PENDING_ENABLE);
 
-  do_check_true(t1.isActive);
-  do_check_false(t1.userDisabled);
-  do_check_true(hasFlag(t1.pendingOperations, AddonManager.PENDING_UNINSTALL));
+  Assert.ok(t1.isActive);
+  Assert.ok(!t1.userDisabled);
+  Assert.ok(hasFlag(t1.pendingOperations, AddonManager.PENDING_UNINSTALL));
 
-  do_check_eq(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "theme1");
+  Assert.equal(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "theme1");
 
   await promiseRestartManager();
 
   [ t1, d ] = await promiseAddonsByIDs(["theme1@tests.mozilla.org",
                                         "default@tests.mozilla.org"]);
-  do_check_neq(d, null);
-  do_check_true(d.isActive);
-  do_check_false(d.userDisabled);
-  do_check_eq(d.pendingOperations, AddonManager.PENDING_NONE);
+  Assert.notEqual(d, null);
+  Assert.ok(d.isActive);
+  Assert.ok(!d.userDisabled);
+  Assert.equal(d.pendingOperations, AddonManager.PENDING_NONE);
 
-  do_check_eq(t1, null);
+  Assert.equal(t1, null);
 
-  do_check_eq(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "classic/1.0");
+  Assert.equal(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "classic/1.0");
 });
 
 // Tests that uninstalling an enabled theme can be undone
@@ -130,8 +130,8 @@ add_task(async function canUndoUninstallEnabled() {
 
   let t1 = await promiseAddonByID("theme1@tests.mozilla.org");
 
-  do_check_neq(t1, null);
-  do_check_true(t1.userDisabled);
+  Assert.notEqual(t1, null);
+  Assert.ok(t1.userDisabled);
 
   t1.userDisabled = false;
 
@@ -141,17 +141,17 @@ add_task(async function canUndoUninstallEnabled() {
   [ t1, d ] = await promiseAddonsByIDs(["theme1@tests.mozilla.org",
                                         "default@tests.mozilla.org"]);
 
-  do_check_neq(d, null);
-  do_check_false(d.isActive);
-  do_check_true(d.userDisabled);
-  do_check_eq(d.pendingOperations, AddonManager.PENDING_NONE);
+  Assert.notEqual(d, null);
+  Assert.ok(!d.isActive);
+  Assert.ok(d.userDisabled);
+  Assert.equal(d.pendingOperations, AddonManager.PENDING_NONE);
 
-  do_check_neq(t1, null);
-  do_check_true(t1.isActive);
-  do_check_false(t1.userDisabled);
-  do_check_eq(t1.pendingOperations, AddonManager.PENDING_NONE);
+  Assert.notEqual(t1, null);
+  Assert.ok(t1.isActive);
+  Assert.ok(!t1.userDisabled);
+  Assert.equal(t1.pendingOperations, AddonManager.PENDING_NONE);
 
-  do_check_eq(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "theme1");
+  Assert.equal(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "theme1");
 
   prepare_test({
     "default@tests.mozilla.org": [
@@ -164,16 +164,16 @@ add_task(async function canUndoUninstallEnabled() {
   t1.uninstall(true);
   ensure_test_completed();
 
-  do_check_neq(d, null);
-  do_check_false(d.isActive);
-  do_check_false(d.userDisabled);
-  do_check_eq(d.pendingOperations, AddonManager.PENDING_ENABLE);
+  Assert.notEqual(d, null);
+  Assert.ok(!d.isActive);
+  Assert.ok(!d.userDisabled);
+  Assert.equal(d.pendingOperations, AddonManager.PENDING_ENABLE);
 
-  do_check_true(t1.isActive);
-  do_check_false(t1.userDisabled);
-  do_check_true(hasFlag(t1.pendingOperations, AddonManager.PENDING_UNINSTALL));
+  Assert.ok(t1.isActive);
+  Assert.ok(!t1.userDisabled);
+  Assert.ok(hasFlag(t1.pendingOperations, AddonManager.PENDING_UNINSTALL));
 
-  do_check_eq(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "theme1");
+  Assert.equal(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "theme1");
 
   prepare_test({
     "default@tests.mozilla.org": [
@@ -186,32 +186,32 @@ add_task(async function canUndoUninstallEnabled() {
   t1.cancelUninstall();
   ensure_test_completed();
 
-  do_check_neq(d, null);
-  do_check_false(d.isActive);
-  do_check_true(d.userDisabled);
-  do_check_eq(d.pendingOperations, AddonManager.PENDING_NONE);
+  Assert.notEqual(d, null);
+  Assert.ok(!d.isActive);
+  Assert.ok(d.userDisabled);
+  Assert.equal(d.pendingOperations, AddonManager.PENDING_NONE);
 
-  do_check_neq(t1, null);
-  do_check_true(t1.isActive);
-  do_check_false(t1.userDisabled);
-  do_check_eq(t1.pendingOperations, AddonManager.PENDING_NONE);
+  Assert.notEqual(t1, null);
+  Assert.ok(t1.isActive);
+  Assert.ok(!t1.userDisabled);
+  Assert.equal(t1.pendingOperations, AddonManager.PENDING_NONE);
 
   await promiseRestartManager();
 
   [ t1, d ] = await promiseAddonsByIDs(["theme1@tests.mozilla.org",
                                         "default@tests.mozilla.org"]);
 
-  do_check_neq(d, null);
-  do_check_false(d.isActive);
-  do_check_true(d.userDisabled);
-  do_check_eq(d.pendingOperations, AddonManager.PENDING_NONE);
+  Assert.notEqual(d, null);
+  Assert.ok(!d.isActive);
+  Assert.ok(d.userDisabled);
+  Assert.equal(d.pendingOperations, AddonManager.PENDING_NONE);
 
-  do_check_neq(t1, null);
-  do_check_true(t1.isActive);
-  do_check_false(t1.userDisabled);
-  do_check_eq(t1.pendingOperations, AddonManager.PENDING_NONE);
+  Assert.notEqual(t1, null);
+  Assert.ok(t1.isActive);
+  Assert.ok(!t1.userDisabled);
+  Assert.equal(t1.pendingOperations, AddonManager.PENDING_NONE);
 
-  do_check_eq(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "theme1");
+  Assert.equal(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "theme1");
 
   t1.uninstall();
   await promiseRestartManager();
@@ -226,17 +226,17 @@ add_task(async function uninstallDisabledOffersUndo() {
   let [ t1, d ] = await promiseAddonsByIDs(["theme1@tests.mozilla.org",
                                             "default@tests.mozilla.org"]);
 
-  do_check_neq(d, null);
-  do_check_true(d.isActive);
-  do_check_false(d.userDisabled);
-  do_check_eq(d.pendingOperations, AddonManager.PENDING_NONE);
+  Assert.notEqual(d, null);
+  Assert.ok(d.isActive);
+  Assert.ok(!d.userDisabled);
+  Assert.equal(d.pendingOperations, AddonManager.PENDING_NONE);
 
-  do_check_neq(t1, null);
-  do_check_false(t1.isActive);
-  do_check_true(t1.userDisabled);
-  do_check_eq(t1.pendingOperations, AddonManager.PENDING_NONE);
+  Assert.notEqual(t1, null);
+  Assert.ok(!t1.isActive);
+  Assert.ok(t1.userDisabled);
+  Assert.equal(t1.pendingOperations, AddonManager.PENDING_NONE);
 
-  do_check_eq(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "classic/1.0");
+  Assert.equal(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "classic/1.0");
 
   prepare_test({
     "theme1@tests.mozilla.org": [
@@ -246,30 +246,30 @@ add_task(async function uninstallDisabledOffersUndo() {
   t1.uninstall(true);
   ensure_test_completed();
 
-  do_check_neq(d, null);
-  do_check_true(d.isActive);
-  do_check_false(d.userDisabled);
-  do_check_eq(d.pendingOperations, AddonManager.PENDING_NONE);
+  Assert.notEqual(d, null);
+  Assert.ok(d.isActive);
+  Assert.ok(!d.userDisabled);
+  Assert.equal(d.pendingOperations, AddonManager.PENDING_NONE);
 
-  do_check_false(t1.isActive);
-  do_check_true(t1.userDisabled);
-  do_check_true(hasFlag(t1.pendingOperations, AddonManager.PENDING_UNINSTALL));
+  Assert.ok(!t1.isActive);
+  Assert.ok(t1.userDisabled);
+  Assert.ok(hasFlag(t1.pendingOperations, AddonManager.PENDING_UNINSTALL));
 
-  do_check_eq(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "classic/1.0");
+  Assert.equal(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "classic/1.0");
 
   await promiseRestartManager();
 
   [ t1, d ] = await promiseAddonsByIDs(["theme1@tests.mozilla.org",
                                         "default@tests.mozilla.org"]);
 
-  do_check_neq(d, null);
-  do_check_true(d.isActive);
-  do_check_false(d.userDisabled);
-  do_check_eq(d.pendingOperations, AddonManager.PENDING_NONE);
+  Assert.notEqual(d, null);
+  Assert.ok(d.isActive);
+  Assert.ok(!d.userDisabled);
+  Assert.equal(d.pendingOperations, AddonManager.PENDING_NONE);
 
-  do_check_eq(t1, null);
+  Assert.equal(t1, null);
 
-  do_check_eq(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "classic/1.0");
+  Assert.equal(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "classic/1.0");
 });
 
 // Tests that uninstalling a disabled theme can be undone
@@ -281,17 +281,17 @@ add_task(async function canUndoUninstallDisabled() {
   let [ t1, d ] = await promiseAddonsByIDs(["theme1@tests.mozilla.org",
                                             "default@tests.mozilla.org"]);
 
-  do_check_neq(d, null);
-  do_check_true(d.isActive);
-  do_check_false(d.userDisabled);
-  do_check_eq(d.pendingOperations, AddonManager.PENDING_NONE);
+  Assert.notEqual(d, null);
+  Assert.ok(d.isActive);
+  Assert.ok(!d.userDisabled);
+  Assert.equal(d.pendingOperations, AddonManager.PENDING_NONE);
 
-  do_check_neq(t1, null);
-  do_check_false(t1.isActive);
-  do_check_true(t1.userDisabled);
-  do_check_eq(t1.pendingOperations, AddonManager.PENDING_NONE);
+  Assert.notEqual(t1, null);
+  Assert.ok(!t1.isActive);
+  Assert.ok(t1.userDisabled);
+  Assert.equal(t1.pendingOperations, AddonManager.PENDING_NONE);
 
-  do_check_eq(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "classic/1.0");
+  Assert.equal(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "classic/1.0");
 
   prepare_test({
     "theme1@tests.mozilla.org": [
@@ -301,16 +301,16 @@ add_task(async function canUndoUninstallDisabled() {
   t1.uninstall(true);
   ensure_test_completed();
 
-  do_check_neq(d, null);
-  do_check_true(d.isActive);
-  do_check_false(d.userDisabled);
-  do_check_eq(d.pendingOperations, AddonManager.PENDING_NONE);
+  Assert.notEqual(d, null);
+  Assert.ok(d.isActive);
+  Assert.ok(!d.userDisabled);
+  Assert.equal(d.pendingOperations, AddonManager.PENDING_NONE);
 
-  do_check_false(t1.isActive);
-  do_check_true(t1.userDisabled);
-  do_check_true(hasFlag(t1.pendingOperations, AddonManager.PENDING_UNINSTALL));
+  Assert.ok(!t1.isActive);
+  Assert.ok(t1.userDisabled);
+  Assert.ok(hasFlag(t1.pendingOperations, AddonManager.PENDING_UNINSTALL));
 
-  do_check_eq(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "classic/1.0");
+  Assert.equal(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "classic/1.0");
 
   prepare_test({
     "theme1@tests.mozilla.org": [
@@ -320,32 +320,32 @@ add_task(async function canUndoUninstallDisabled() {
   t1.cancelUninstall();
   ensure_test_completed();
 
-  do_check_neq(d, null);
-  do_check_true(d.isActive);
-  do_check_false(d.userDisabled);
-  do_check_eq(d.pendingOperations, AddonManager.PENDING_NONE);
+  Assert.notEqual(d, null);
+  Assert.ok(d.isActive);
+  Assert.ok(!d.userDisabled);
+  Assert.equal(d.pendingOperations, AddonManager.PENDING_NONE);
 
-  do_check_neq(t1, null);
-  do_check_false(t1.isActive);
-  do_check_true(t1.userDisabled);
-  do_check_eq(t1.pendingOperations, AddonManager.PENDING_NONE);
+  Assert.notEqual(t1, null);
+  Assert.ok(!t1.isActive);
+  Assert.ok(t1.userDisabled);
+  Assert.equal(t1.pendingOperations, AddonManager.PENDING_NONE);
 
   await promiseRestartManager();
 
   [ t1, d ] = await promiseAddonsByIDs(["theme1@tests.mozilla.org",
                                         "default@tests.mozilla.org"]);
 
-  do_check_neq(d, null);
-  do_check_true(d.isActive);
-  do_check_false(d.userDisabled);
-  do_check_eq(d.pendingOperations, AddonManager.PENDING_NONE);
+  Assert.notEqual(d, null);
+  Assert.ok(d.isActive);
+  Assert.ok(!d.userDisabled);
+  Assert.equal(d.pendingOperations, AddonManager.PENDING_NONE);
 
-  do_check_neq(t1, null);
-  do_check_false(t1.isActive);
-  do_check_true(t1.userDisabled);
-  do_check_eq(t1.pendingOperations, AddonManager.PENDING_NONE);
+  Assert.notEqual(t1, null);
+  Assert.ok(!t1.isActive);
+  Assert.ok(t1.userDisabled);
+  Assert.equal(t1.pendingOperations, AddonManager.PENDING_NONE);
 
-  do_check_eq(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "classic/1.0");
+  Assert.equal(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "classic/1.0");
 
   t1.uninstall();
   await promiseRestartManager();
@@ -428,17 +428,17 @@ add_task(async function uninstallLWTOffersUndo() {
   let [ t1, d ] = yield promiseAddonsByIDs(["theme1@personas.mozilla.org",
                                             "default@tests.mozilla.org"]);
 
-  do_check_neq(d, null);
-  do_check_false(d.isActive);
-  do_check_true(d.userDisabled);
-  do_check_eq(d.pendingOperations, AddonManager.PENDING_NONE);
+  Assert.notEqual(d, null);
+  Assert.ok(!d.isActive);
+  Assert.ok(d.userDisabled);
+  Assert.equal(d.pendingOperations, AddonManager.PENDING_NONE);
 
-  do_check_neq(t1, null);
-  do_check_true(t1.isActive);
-  do_check_false(t1.userDisabled);
-  do_check_eq(t1.pendingOperations, AddonManager.PENDING_NONE);
+  Assert.notEqual(t1, null);
+  Assert.ok(t1.isActive);
+  Assert.ok(!t1.userDisabled);
+  Assert.equal(t1.pendingOperations, AddonManager.PENDING_NONE);
 
-  do_check_eq(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "classic/1.0");
+  Assert.equal(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "classic/1.0");
 
   prepare_test({
     "default@tests.mozilla.org": [
@@ -451,29 +451,29 @@ add_task(async function uninstallLWTOffersUndo() {
   t1.uninstall(true);
   ensure_test_completed();
 
-  do_check_neq(d, null);
-  do_check_false(d.isActive);
-  do_check_false(d.userDisabled);
-  do_check_eq(d.pendingOperations, AddonManager.PENDING_ENABLE);
+  Assert.notEqual(d, null);
+  Assert.ok(!d.isActive);
+  Assert.ok(!d.userDisabled);
+  Assert.equal(d.pendingOperations, AddonManager.PENDING_ENABLE);
 
-  do_check_true(t1.isActive);
-  do_check_false(t1.userDisabled);
-  do_check_true(hasFlag(t1.pendingOperations, AddonManager.PENDING_UNINSTALL));
+  Assert.ok(t1.isActive);
+  Assert.ok(!t1.userDisabled);
+  Assert.ok(hasFlag(t1.pendingOperations, AddonManager.PENDING_UNINSTALL));
 
-  do_check_eq(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "classic/1.0");
+  Assert.equal(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "classic/1.0");
 
   yield promiseRestartManager();
 
   [ t1, d ] = yield promiseAddonsByIDs(["theme1@personas.mozilla.org",
                                         "default@tests.mozilla.org"]);
 
-  do_check_neq(d, null);
-  do_check_true(d.isActive);
-  do_check_false(d.userDisabled);
-  do_check_eq(d.pendingOperations, AddonManager.PENDING_NONE);
+  Assert.notEqual(d, null);
+  Assert.ok(d.isActive);
+  Assert.ok(!d.userDisabled);
+  Assert.equal(d.pendingOperations, AddonManager.PENDING_NONE);
 
-  do_check_eq(t1, null);
+  Assert.equal(t1, null);
 
-  do_check_eq(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "classic/1.0");
+  Assert.equal(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "classic/1.0");
   */
 });

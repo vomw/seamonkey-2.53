@@ -14,12 +14,12 @@ let TestObserver = {
   QueryInterface: XPCOMUtils.generateQI([Ci.nsIObserver, Ci.nsISupportsWeakReference]),
 
   observe(subject, topic, data) {
-    do_check_eq(topic, "satchel-storage-changed");
-    do_check_eq(data, expectedNotification);
+    Assert.equal(topic, "satchel-storage-changed");
+    Assert.equal(data, expectedNotification);
 
     let verifySubjectIsGuid = () => {
-      do_check_true(subject instanceof Ci.nsISupportsString);
-      do_check_true(isGUID.test(subject.toString()));
+      Assert.ok(subject instanceof Ci.nsISupportsString);
+      Assert.ok(isGUID.test(subject.toString()));
       lastGUID = subject.toString();
     };
 
@@ -32,7 +32,7 @@ let TestObserver = {
         if (subjectIsGuid) {
           verifySubjectIsGuid();
         } else {
-          do_check_eq(null, subject);
+          Assert.equal(null, subject);
         }
         break;
       default:
@@ -69,7 +69,7 @@ function* run_test_steps() {
 
     yield updateEntry("remove", null, null, next_test);
     yield countEntries(null, null, function(num) {
-      do_check_false(num, "Checking initial DB is empty");
+      Assert.ok(!num, "Checking initial DB is empty");
       next_test();
     });
 
@@ -84,10 +84,10 @@ function* run_test_steps() {
     expectedData = entry1;
 
     yield updateEntry("add", entry1[0], entry1[1], next_test);
-    do_check_eq(expectedNotification, null); // check that observer got a notification
+    Assert.equal(expectedNotification, null); // check that observer got a notification
 
     yield countEntries(entry1[0], entry1[1], function(num) {
-      do_check_true(num > 0);
+      Assert.ok(num > 0);
       next_test();
     });
 
@@ -100,11 +100,11 @@ function* run_test_steps() {
     // will update previous entry
     yield updateEntry("update", entry1[0], entry1[1], next_test);
     yield countEntries(entry1[0], entry1[1], function(num) {
-      do_check_true(num > 0);
+      Assert.ok(num > 0);
       next_test();
     });
 
-    do_check_eq(expectedNotification, null);
+    Assert.equal(expectedNotification, null);
 
     /* ========== 4 ========== */
     testnum++;
@@ -131,9 +131,9 @@ function* run_test_steps() {
     });
     subjectIsGuid = false;
 
-    do_check_eq(expectedNotification, null);
+    Assert.equal(expectedNotification, null);
     yield countEntries(entry1[0], entry1[1], function(num) {
-      do_check_false(num, "doesn't exist after remove");
+      Assert.ok(!num, "doesn't exist after remove");
       next_test();
     });
 
@@ -145,7 +145,7 @@ function* run_test_steps() {
     expectedData = null; // no data expected
     yield updateEntry("remove", null, null, next_test);
 
-    do_check_eq(expectedNotification, null);
+    Assert.equal(expectedNotification, null);
 
     /* ========== 6 ========== */
     testnum++;
@@ -155,7 +155,7 @@ function* run_test_steps() {
     expectedData = null;
     yield updateEntry("remove", null, null, next_test);
 
-    do_check_eq(expectedNotification, null);
+    Assert.equal(expectedNotification, null);
 
     /* ========== 7 ========== */
     testnum++;
@@ -165,7 +165,7 @@ function* run_test_steps() {
     expectedData = "field2";
     yield updateEntry("remove", null, "field2", next_test);
 
-    do_check_eq(expectedNotification, null);
+    Assert.equal(expectedNotification, null);
 
     /* ========== 8 ========== */
     testnum++;
@@ -189,7 +189,7 @@ function* run_test_steps() {
       },
     });
 
-    do_check_eq(expectedNotification, null);
+    Assert.equal(expectedNotification, null);
 
     Services.obs.removeObserver(TestObserver, "satchel-storage-changed");
 
