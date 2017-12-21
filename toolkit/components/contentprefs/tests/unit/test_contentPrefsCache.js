@@ -21,7 +21,7 @@ function testCacheWorks(uri, prefName) {
   const NEW_VALUE = 5;
 
   cps.setPref(uri, prefName, CACHED_VALUE);
-  do_check_eq(cps.getPref(uri, prefName), CACHED_VALUE);
+  Assert.equal(cps.getPref(uri, prefName), CACHED_VALUE);
 
   // Now change the value directly through the DB and check
   // that the cached value is different
@@ -39,15 +39,15 @@ function testCacheWorks(uri, prefName) {
   let dbValue = selectValue("SELECT value FROM prefs WHERE id = :param1", "value", prefId);
   let cacheValue = cps.getPref(uri, prefName);
 
-  do_check_eq(dbValue, NEW_VALUE);
-  do_check_eq(cacheValue, CACHED_VALUE);
-  do_check_neq(cacheValue, dbValue);
+  Assert.equal(dbValue, NEW_VALUE);
+  Assert.equal(cacheValue, CACHED_VALUE);
+  Assert.notEqual(cacheValue, dbValue);
 
   do_test_pending();
   cps.getPref(uri, prefName, function(value) {
-    do_check_eq(dbValue, NEW_VALUE);
-    do_check_eq(value, CACHED_VALUE);
-    do_check_neq(value, dbValue);
+    Assert.equal(dbValue, NEW_VALUE);
+    Assert.equal(value, CACHED_VALUE);
+    Assert.notEqual(value, dbValue);
     do_test_finished();
   });
 }
@@ -56,7 +56,7 @@ function testHasCachedPrefFunction(uri, prefName) {
   const STARTING_VALUE = 3;
   const NEW_VALUE = 5;
 
-  do_check_false(isCached(uri, prefName));
+  Assert.ok(!isCached(uri, prefName));
 
   cps.setPref(uri, prefName, STARTING_VALUE);
 
@@ -65,10 +65,10 @@ function testHasCachedPrefFunction(uri, prefName) {
   let prefId = selectValue("SELECT id FROM prefs WHERE groupID = :param1 AND settingID = :param2",
                        "id", groupId, settingId);
 
-  do_check_neq(prefId, undefined);
+  Assert.notEqual(prefId, undefined);
 
   let originalValue = selectValue("SELECT value FROM prefs WHERE id = :param1", "value", prefId);
-  do_check_eq(originalValue, STARTING_VALUE);
+  Assert.equal(originalValue, STARTING_VALUE);
 
   let stmt = cps.DBConnection.createStatement("UPDATE prefs SET value = :value WHERE id = :id");
   stmt.params.value = NEW_VALUE;
@@ -76,16 +76,16 @@ function testHasCachedPrefFunction(uri, prefName) {
   stmt.execute();
 
   let newValue = selectValue("SELECT value FROM prefs WHERE id = :param1", "value", prefId);
-  do_check_eq(newValue, NEW_VALUE);
+  Assert.equal(newValue, NEW_VALUE);
 
   let cachedValue = cps.getPref(uri, prefName);
-  do_check_eq(cachedValue, STARTING_VALUE);
-  do_check_true(isCached(uri, prefName));
+  Assert.equal(cachedValue, STARTING_VALUE);
+  Assert.ok(isCached(uri, prefName));
 }
 
 function testSetCaches(uri, prefName) {
   cps.setPref(uri, prefName, 0);
-  do_check_true(isCached(uri, prefName));
+  Assert.ok(isCached(uri, prefName));
 }
 
 function testRemovePrefs(uri, prefName) {
@@ -93,45 +93,45 @@ function testRemovePrefs(uri, prefName) {
   /* removePref */
   cps.setPref("www1." + uri, prefName, 1);
 
-  do_check_eq(cps.getPref("www1." + uri, prefName), 1);
+  Assert.equal(cps.getPref("www1." + uri, prefName), 1);
 
   cps.removePref("www1." + uri, prefName);
 
-  do_check_false(isCached("www1." + uri, prefName));
-  do_check_false(cps.hasPref("www1." + uri, prefName));
-  do_check_neq(cps.getPref("www1." + uri, prefName), 1);
+  Assert.ok(!isCached("www1." + uri, prefName));
+  Assert.ok(!cps.hasPref("www1." + uri, prefName));
+  Assert.notEqual(cps.getPref("www1." + uri, prefName), 1);
 
   /* removeGroupedPrefs */
   cps.setPref("www2." + uri, prefName, 2);
   cps.setPref("www3." + uri, prefName, 3);
 
-  do_check_eq(cps.getPref("www2." + uri, prefName), 2);
-  do_check_eq(cps.getPref("www3." + uri, prefName), 3);
+  Assert.equal(cps.getPref("www2." + uri, prefName), 2);
+  Assert.equal(cps.getPref("www3." + uri, prefName), 3);
 
   cps.removeGroupedPrefs();
 
-  do_check_false(isCached("www2." + uri, prefName));
-  do_check_false(isCached("www3." + uri, prefName));
-  do_check_false(cps.hasPref("www2." + uri, prefName));
-  do_check_false(cps.hasPref("www3." + uri, prefName));
-  do_check_neq(cps.getPref("www2." + uri, prefName), 2);
-  do_check_neq(cps.getPref("www3." + uri, prefName), 3);
+  Assert.ok(!isCached("www2." + uri, prefName));
+  Assert.ok(!isCached("www3." + uri, prefName));
+  Assert.ok(!cps.hasPref("www2." + uri, prefName));
+  Assert.ok(!cps.hasPref("www3." + uri, prefName));
+  Assert.notEqual(cps.getPref("www2." + uri, prefName), 2);
+  Assert.notEqual(cps.getPref("www3." + uri, prefName), 3);
 
   /* removePrefsByName */
   cps.setPref("www4." + uri, prefName, 4);
   cps.setPref("www5." + uri, prefName, 5);
 
-  do_check_eq(cps.getPref("www4." + uri, prefName), 4);
-  do_check_eq(cps.getPref("www5." + uri, prefName), 5);
+  Assert.equal(cps.getPref("www4." + uri, prefName), 4);
+  Assert.equal(cps.getPref("www5." + uri, prefName), 5);
 
   cps.removePrefsByName(prefName);
 
-  do_check_false(isCached("www4." + uri, prefName));
-  do_check_false(isCached("www5." + uri, prefName));
-  do_check_false(cps.hasPref("www4." + uri, prefName));
-  do_check_false(cps.hasPref("www5." + uri, prefName));
-  do_check_neq(cps.getPref("www4." + uri, prefName), 4);
-  do_check_neq(cps.getPref("www5." + uri, prefName), 5);
+  Assert.ok(!isCached("www4." + uri, prefName));
+  Assert.ok(!isCached("www5." + uri, prefName));
+  Assert.ok(!cps.hasPref("www4." + uri, prefName));
+  Assert.ok(!cps.hasPref("www5." + uri, prefName));
+  Assert.notEqual(cps.getPref("www4." + uri, prefName), 4);
+  Assert.notEqual(cps.getPref("www5." + uri, prefName), 5);
 }
 
 function testGetCaches(uri, prefName) {
@@ -165,11 +165,11 @@ function testGetCaches(uri, prefName) {
   // Second time should get the value from cache
   let cacheValue = cps.getPref(uri, prefName);
 
-  do_check_eq(VALUE, dbValue);
-  do_check_eq(VALUE, svcValue);
-  do_check_eq(VALUE, cacheValue);
+  Assert.equal(VALUE, dbValue);
+  Assert.equal(VALUE, svcValue);
+  Assert.equal(VALUE, cacheValue);
 
-  do_check_true(isCached(uri, prefName));
+  Assert.ok(isCached(uri, prefName));
 }
 
 function testTypeConversions(uri, prefName) {
@@ -177,41 +177,41 @@ function testTypeConversions(uri, prefName) {
 
   cps.setPref(uri, prefName, true);
   value = cps.getPref(uri, prefName);
-  do_check_true(value === 1);
+  Assert.ok(value === 1);
 
   cps.setPref(uri, prefName, false);
   value = cps.getPref(uri, prefName);
-  do_check_true(value === 0);
+  Assert.ok(value === 0);
 
   cps.setPref(uri, prefName, null);
   value = cps.getPref(uri, prefName);
-  do_check_true(value === null);
+  Assert.ok(value === null);
 
   cps.setPref(uri, prefName, undefined);
   value = cps.getPref(uri, prefName);
-  do_check_true(value === null);
+  Assert.ok(value === null);
 }
 
 function testNonExistingPrefCachesAsUndefined(uri, prefName) {
 
-  do_check_false(isCached(uri, prefName));
+  Assert.ok(!isCached(uri, prefName));
 
   // Cache the pref
   let value = cps.getPref(uri, prefName);
-  do_check_true(value === undefined);
+  Assert.ok(value === undefined);
 
-  do_check_true(isCached(uri, prefName));
+  Assert.ok(isCached(uri, prefName));
 
   // Cached pref
   value = cps.getPref(uri, prefName);
-  do_check_true(value === undefined);
+  Assert.ok(value === undefined);
 }
 
 function testCacheEviction(uri, prefName) {
 
   cps.setPref(uri, prefName, 5);
-  do_check_eq(cps.getPref(uri, prefName), 5);
-  do_check_true(isCached(uri, prefName));
+  Assert.equal(cps.getPref(uri, prefName), 5);
+  Assert.ok(isCached(uri, prefName));
 
   // try to evict value from cache by adding various other entries
   const ENTRIES_TO_ADD = 200;
@@ -220,7 +220,7 @@ function testCacheEviction(uri, prefName) {
     cps.setPref(uriToAdd, prefName, 0);
   }
 
-  do_check_false(isCached(uri, prefName));
+  Assert.ok(!isCached(uri, prefName));
 
 }
 

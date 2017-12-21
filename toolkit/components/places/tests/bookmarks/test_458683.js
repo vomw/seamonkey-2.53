@@ -36,7 +36,7 @@ var invalidTagChildTest = {
     var result = PlacesUtils.history.executeQuery(query, options);
     var tagRoot = result.root;
     tagRoot.containerOpen = true;
-    do_check_eq(tagRoot.childCount, 1);
+    Assert.equal(tagRoot.childCount, 1);
     var tagNode = tagRoot.getChild(0)
                           .QueryInterface(Ci.nsINavHistoryContainerResultNode);
     this._tagItemId = tagNode.itemId;
@@ -72,18 +72,18 @@ var invalidTagChildTest = {
     toolbar.containerOpen = true;
 
     // test for our bookmark
-    do_check_eq(toolbar.childCount, 1);
+    Assert.equal(toolbar.childCount, 1);
     for (var i = 0; i < toolbar.childCount; i++) {
       var folderNode = toolbar.getChild(0);
-      do_check_eq(folderNode.type, folderNode.RESULT_TYPE_URI);
-      do_check_eq(folderNode.title, this._itemTitle);
+      Assert.equal(folderNode.type, folderNode.RESULT_TYPE_URI);
+      Assert.equal(folderNode.title, this._itemTitle);
     }
     toolbar.containerOpen = false;
 
     // test for our tag
     var tags = PlacesUtils.tagging.getTagsForURI(PlacesUtils._uri(this._itemUrl));
-    do_check_eq(tags.length, 1);
-    do_check_eq(tags[0], this._tag);
+    Assert.equal(tags.length, 1);
+    Assert.equal(tags[0], this._tag);
   }
 };
 tests.push(invalidTagChildTest);

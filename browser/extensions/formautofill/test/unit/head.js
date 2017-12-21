@@ -89,7 +89,7 @@ function getTempFile(leafName) {
 
   // Get a file reference under the temporary directory for this test file.
   let file = FileUtils.getFile("TmpD", [finalLeafName]);
-  do_check_false(file.exists());
+  Assert.ok(!file.exists());
 
   do_register_cleanup(function() {
     if (file.exists()) {
@@ -113,7 +113,7 @@ async function initProfileStorage(fileName, records) {
   let onChanged = TestUtils.topicObserved("formautofill-storage-changed",
                                           (subject, data) => data == "add");
   for (let record of records) {
-    do_check_true(profileStorage.addresses.add(record));
+    Assert.ok(profileStorage.addresses.add(record));
     await onChanged;
   }
   await profileStorage._saveImmediately();

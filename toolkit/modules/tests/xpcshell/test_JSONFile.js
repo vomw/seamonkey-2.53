@@ -40,7 +40,7 @@ function getTempFile(aLeafName) {
 
   // Get a file reference under the temporary directory for this test file.
   let file = FileUtils.getFile("TmpD", [leafName]);
-  do_check_false(file.exists());
+  Assert.ok(!file.exists());
 
   do_register_cleanup(function() {
     if (file.exists()) {
@@ -71,7 +71,7 @@ add_task(async function test_save_reload() {
 
   await storeForSave.load();
 
-  do_check_true(storeForSave.dataReady);
+  Assert.ok(storeForSave.dataReady);
   do_check_matches(storeForSave.data, {});
 
   Object.assign(storeForSave.data, TEST_DATA);
@@ -131,7 +131,7 @@ add_task(async function test_load_with_dataPostProcessor() {
 
   await storeForLoad.load();
 
-  do_check_eq(storeForLoad.data.test, random);
+  Assert.equal(storeForLoad.data.test, random);
 });
 
 add_task(async function test_load_with_dataPostProcessor_fails() {
@@ -144,7 +144,7 @@ add_task(async function test_load_with_dataPostProcessor_fails() {
 
   await Assert.rejects(store.load(), /dataPostProcessor fails\./);
 
-  do_check_false(store.dataReady);
+  Assert.ok(!store.dataReady);
 });
 
 add_task(async function test_load_sync_with_dataPostProcessor_fails() {
@@ -157,7 +157,7 @@ add_task(async function test_load_sync_with_dataPostProcessor_fails() {
 
   Assert.throws(() => store.ensureDataReady(), /dataPostProcessor fails\./);
 
-  do_check_false(store.dataReady);
+  Assert.ok(!store.dataReady);
 });
 
 /**
@@ -196,11 +196,11 @@ add_task(async function test_load_string_malformed() {
   await store.load();
 
   // A backup file should have been created.
-  do_check_true(await OS.File.exists(store.path + ".corrupt"));
+  Assert.ok(await OS.File.exists(store.path + ".corrupt"));
   await OS.File.remove(store.path + ".corrupt");
 
   // The store should be ready to accept new data.
-  do_check_true(store.dataReady);
+  Assert.ok(store.dataReady);
   do_check_matches(store.data, {});
 });
 
@@ -221,11 +221,11 @@ add_task(async function test_load_string_malformed_sync() {
   store.ensureDataReady();
 
   // A backup file should have been created.
-  do_check_true(await OS.File.exists(store.path + ".corrupt"));
+  Assert.ok(await OS.File.exists(store.path + ".corrupt"));
   await OS.File.remove(store.path + ".corrupt");
 
   // The store should be ready to accept new data.
-  do_check_true(store.dataReady);
+  Assert.ok(store.dataReady);
   do_check_matches(store.data, {});
 });
 
@@ -315,7 +315,7 @@ add_task(async function test_finalize() {
   let promiseFinalize = storeForSave.finalize();
   await Assert.rejects(storeForSave.finalize(), /has already been finalized$/);
   await promiseFinalize;
-  do_check_false(storeForSave.dataReady);
+  Assert.ok(!storeForSave.dataReady);
 
   // Finalization removes the blocker, so waiting should not log an unhandled
   // error even though the object has been explicitly finalized.
@@ -347,7 +347,7 @@ add_task(async function test_finalize_on_shutdown() {
   // finalization on shutdown because we expect most consumers to rely on the
   // latter. However, this behavior can be safely changed if needed.
   await Assert.rejects(storeForSave.finalize(), /has already been finalized$/);
-  do_check_false(storeForSave.dataReady);
+  Assert.ok(!storeForSave.dataReady);
 
   let storeForLoad = new JSONFile({ path });
   await storeForLoad.load();

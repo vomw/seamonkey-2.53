@@ -41,24 +41,24 @@ function run_test() {
   var pref = "xpcshell.urlformatter.test";
   Services.prefs.setStringPref(pref, upperUrlRaw);
 
-  do_check_eq(formatter.formatURL(upperUrlRaw), ulUrlRef);
-  do_check_eq(formatter.formatURLPref(pref), ulUrlRef);
+  Assert.equal(formatter.formatURL(upperUrlRaw), ulUrlRef);
+  Assert.equal(formatter.formatURLPref(pref), ulUrlRef);
   // Keys must be uppercase
-  do_check_neq(formatter.formatURL(lowerUrlRaw), ulUrlRef);
-  do_check_eq(formatter.formatURL(multiUrl), multiUrlRef);
+  Assert.notEqual(formatter.formatURL(lowerUrlRaw), ulUrlRef);
+  Assert.equal(formatter.formatURL(multiUrl), multiUrlRef);
   // Encoded strings must be kept as is (Bug 427304)
-  do_check_eq(formatter.formatURL(encodedUrl), encodedUrlRef);
+  Assert.equal(formatter.formatURL(encodedUrl), encodedUrlRef);
 
-  do_check_eq(formatter.formatURL(advancedUrl), advancedUrlRef);
+  Assert.equal(formatter.formatURL(advancedUrl), advancedUrlRef);
 
   for (let val of ["MOZILLA_API_KEY", "GOOGLE_LOCATION_SERVICE_API_KEY", "GOOGLE_SAFEBROWSING_API_KEY", "BING_API_CLIENTID", "BING_API_KEY"]) {
     let url = "http://test.mozilla.com/?val=%" + val + "%";
-    do_check_neq(formatter.formatURL(url), url);
+    Assert.notEqual(formatter.formatURL(url), url);
   }
 
   let url_sb = "http://test.mozilla.com/%GOOGLE_SAFEBROWSING_API_KEY%/?val=%GOOGLE_SAFEBROWSING_API_KEY%";
-  do_check_eq(formatter.trimSensitiveURLs(formatter.formatURL(url_sb)), "http://test.mozilla.com/[trimmed-google-api-key]/?val=[trimmed-google-api-key]");
+  Assert.equal(formatter.trimSensitiveURLs(formatter.formatURL(url_sb)), "http://test.mozilla.com/[trimmed-google-api-key]/?val=[trimmed-google-api-key]");
 
   let url_gls = "http://test.mozilla.com/%GOOGLE_LOCATION_SERVICE_API_KEY%/?val=%GOOGLE_LOCATION_SERVICE_API_KEY%";
-  do_check_eq(formatter.trimSensitiveURLs(formatter.formatURL(url_gls)), "http://test.mozilla.com/[trimmed-google-api-key]/?val=[trimmed-google-api-key]");
+  Assert.equal(formatter.trimSensitiveURLs(formatter.formatURL(url_gls)), "http://test.mozilla.com/[trimmed-google-api-key]/?val=[trimmed-google-api-key]");
 }

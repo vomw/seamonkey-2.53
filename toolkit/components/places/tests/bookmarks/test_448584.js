@@ -52,11 +52,11 @@ var invalidURITest = {
     toolbar.containerOpen = true;
 
     // test for our bookmark
-    do_check_eq(toolbar.childCount, aExpectValidItemsCount);
+    Assert.equal(toolbar.childCount, aExpectValidItemsCount);
     for (var i = 0; i < toolbar.childCount; i++) {
       var folderNode = toolbar.getChild(0);
-      do_check_eq(folderNode.type, folderNode.RESULT_TYPE_URI);
-      do_check_eq(folderNode.title, this._itemTitle);
+      Assert.equal(folderNode.type, folderNode.RESULT_TYPE_URI);
+      Assert.equal(folderNode.title, this._itemTitle);
     }
 
     // clean up

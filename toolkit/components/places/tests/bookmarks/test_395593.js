@@ -20,9 +20,9 @@ function check_queries_results(aQueries, aOptions, aExpectedItemIds) {
     dump("nodes[" + i + "]: " + root.getChild(0).title + "\n");
   }
 
-  do_check_eq(root.childCount, aExpectedItemIds.length);
+  Assert.equal(root.childCount, aExpectedItemIds.length);
   for (let i = 0; i < root.childCount; i++) {
-    do_check_eq(root.getChild(i).itemId, aExpectedItemIds[i]);
+    Assert.equal(root.getChild(i).itemId, aExpectedItemIds[i]);
   }
 
   root.containerOpen = false;

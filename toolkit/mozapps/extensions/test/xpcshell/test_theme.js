@@ -92,37 +92,37 @@ async function run_test() {
                                "theme1@tests.mozilla.org",
                                "theme2@tests.mozilla.org"],
                                function([d, t1, t2]) {
-    do_check_neq(d, null);
-    do_check_false(d.skinnable);
-    do_check_false(d.foreignInstall);
-    do_check_eq(d.signedState, undefined);
+    Assert.notEqual(d, null);
+    Assert.ok(!d.skinnable);
+    Assert.ok(!d.foreignInstall);
+    Assert.equal(d.signedState, undefined);
 
-    do_check_neq(t1, null);
-    do_check_false(t1.userDisabled);
-    do_check_false(t1.appDisabled);
-    do_check_eq(t1.signedState, undefined);
-    do_check_true(t1.isActive);
-    do_check_true(t1.skinnable);
-    do_check_true(t1.foreignInstall);
-    do_check_eq(t1.screenshots, null);
-    do_check_true(isThemeInAddonsList(profileDir, t1.id));
-    do_check_false(hasFlag(t1.permissions, AddonManager.PERM_CAN_DISABLE));
-    do_check_false(hasFlag(t1.permissions, AddonManager.PERM_CAN_ENABLE));
-    do_check_eq(t1.operationsRequiringRestart, AddonManager.OP_NEEDS_RESTART_UNINSTALL |
+    Assert.notEqual(t1, null);
+    Assert.ok(!t1.userDisabled);
+    Assert.ok(!t1.appDisabled);
+    Assert.equal(t1.signedState, undefined);
+    Assert.ok(t1.isActive);
+    Assert.ok(t1.skinnable);
+    Assert.ok(t1.foreignInstall);
+    Assert.equal(t1.screenshots, null);
+    Assert.ok(isThemeInAddonsList(profileDir, t1.id));
+    Assert.ok(!hasFlag(t1.permissions, AddonManager.PERM_CAN_DISABLE));
+    Assert.ok(!hasFlag(t1.permissions, AddonManager.PERM_CAN_ENABLE));
+    Assert.equal(t1.operationsRequiringRestart, AddonManager.OP_NEEDS_RESTART_UNINSTALL |
                                                AddonManager.OP_NEEDS_RESTART_DISABLE);
 
-    do_check_neq(t2, null);
-    do_check_true(t2.userDisabled);
-    do_check_false(t2.appDisabled);
-    do_check_eq(t2.signedState, undefined);
-    do_check_false(t2.isActive);
-    do_check_false(t2.skinnable);
-    do_check_true(t2.foreignInstall);
-    do_check_eq(t2.screenshots, null);
-    do_check_false(isThemeInAddonsList(profileDir, t2.id));
-    do_check_false(hasFlag(t2.permissions, AddonManager.PERM_CAN_DISABLE));
-    do_check_true(hasFlag(t2.permissions, AddonManager.PERM_CAN_ENABLE));
-    do_check_eq(t2.operationsRequiringRestart, AddonManager.OP_NEEDS_RESTART_ENABLE);
+    Assert.notEqual(t2, null);
+    Assert.ok(t2.userDisabled);
+    Assert.ok(!t2.appDisabled);
+    Assert.equal(t2.signedState, undefined);
+    Assert.ok(!t2.isActive);
+    Assert.ok(!t2.skinnable);
+    Assert.ok(t2.foreignInstall);
+    Assert.equal(t2.screenshots, null);
+    Assert.ok(!isThemeInAddonsList(profileDir, t2.id));
+    Assert.ok(!hasFlag(t2.permissions, AddonManager.PERM_CAN_DISABLE));
+    Assert.ok(hasFlag(t2.permissions, AddonManager.PERM_CAN_ENABLE));
+    Assert.equal(t2.operationsRequiringRestart, AddonManager.OP_NEEDS_RESTART_ENABLE);
 
     do_execute_soon(run_test_1);
   });
@@ -147,12 +147,12 @@ function run_test_1() {
     t2.userDisabled = false;
 
     ensure_test_completed();
-    do_check_false(hasFlag(t2.permissions, AddonManager.PERM_CAN_DISABLE));
-    do_check_false(hasFlag(t2.permissions, AddonManager.PERM_CAN_ENABLE));
+    Assert.ok(!hasFlag(t2.permissions, AddonManager.PERM_CAN_DISABLE));
+    Assert.ok(!hasFlag(t2.permissions, AddonManager.PERM_CAN_ENABLE));
 
-    do_check_true(t1.userDisabled);
-    do_check_false(hasFlag(t1.permissions, AddonManager.PERM_CAN_DISABLE));
-    do_check_true(hasFlag(t1.permissions, AddonManager.PERM_CAN_ENABLE));
+    Assert.ok(t1.userDisabled);
+    Assert.ok(!hasFlag(t1.permissions, AddonManager.PERM_CAN_DISABLE));
+    Assert.ok(hasFlag(t1.permissions, AddonManager.PERM_CAN_ENABLE));
 
     do_execute_soon(check_test_1);
   });
@@ -161,29 +161,29 @@ function run_test_1() {
 async function check_test_1() {
   await promiseRestartManager();
 
-  do_check_eq(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "theme2/1.0");
+  Assert.equal(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "theme2/1.0");
 
   AddonManager.getAddonsByIDs(["theme1@tests.mozilla.org",
                                "theme2@tests.mozilla.org"], function([t1, t2]) {
-    do_check_neq(t1, null);
-    do_check_true(t1.userDisabled);
-    do_check_false(t1.appDisabled);
-    do_check_false(t1.isActive);
-    do_check_false(isThemeInAddonsList(profileDir, t1.id));
-    do_check_false(hasFlag(t1.permissions, AddonManager.PERM_CAN_DISABLE));
-    do_check_true(hasFlag(t1.permissions, AddonManager.PERM_CAN_ENABLE));
-    do_check_eq(t1.operationsRequiringRestart, AddonManager.OP_NEEDS_RESTART_ENABLE);
+    Assert.notEqual(t1, null);
+    Assert.ok(t1.userDisabled);
+    Assert.ok(!t1.appDisabled);
+    Assert.ok(!t1.isActive);
+    Assert.ok(!isThemeInAddonsList(profileDir, t1.id));
+    Assert.ok(!hasFlag(t1.permissions, AddonManager.PERM_CAN_DISABLE));
+    Assert.ok(hasFlag(t1.permissions, AddonManager.PERM_CAN_ENABLE));
+    Assert.equal(t1.operationsRequiringRestart, AddonManager.OP_NEEDS_RESTART_ENABLE);
 
-    do_check_neq(t2, null);
-    do_check_false(t2.userDisabled);
-    do_check_false(t2.appDisabled);
-    do_check_true(t2.isActive);
-    do_check_true(isThemeInAddonsList(profileDir, t2.id));
-    do_check_false(hasFlag(t2.permissions, AddonManager.PERM_CAN_DISABLE));
-    do_check_false(hasFlag(t2.permissions, AddonManager.PERM_CAN_ENABLE));
-    do_check_eq(t2.operationsRequiringRestart, AddonManager.OP_NEEDS_RESTART_UNINSTALL |
+    Assert.notEqual(t2, null);
+    Assert.ok(!t2.userDisabled);
+    Assert.ok(!t2.appDisabled);
+    Assert.ok(t2.isActive);
+    Assert.ok(isThemeInAddonsList(profileDir, t2.id));
+    Assert.ok(!hasFlag(t2.permissions, AddonManager.PERM_CAN_DISABLE));
+    Assert.ok(!hasFlag(t2.permissions, AddonManager.PERM_CAN_ENABLE));
+    Assert.equal(t2.operationsRequiringRestart, AddonManager.OP_NEEDS_RESTART_UNINSTALL |
                                                AddonManager.OP_NEEDS_RESTART_DISABLE);
-    do_check_false(gLWThemeChanged);
+    Assert.ok(!gLWThemeChanged);
 
     do_execute_soon(run_test_2);
   });
@@ -198,21 +198,21 @@ async function run_test_2() {
 
   await promiseRestartManager();
 
-  do_check_eq(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "classic/1.0");
+  Assert.equal(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "classic/1.0");
 
   AddonManager.getAddonsByIDs(["theme1@tests.mozilla.org",
                                "theme2@tests.mozilla.org"], function([t1, t2]) {
-    do_check_neq(t1, null);
-    do_check_true(t1.userDisabled);
-    do_check_false(t1.appDisabled);
-    do_check_false(t1.isActive);
-    do_check_false(isThemeInAddonsList(profileDir, t1.id));
-    do_check_false(hasFlag(t1.permissions, AddonManager.PERM_CAN_DISABLE));
-    do_check_true(hasFlag(t1.permissions, AddonManager.PERM_CAN_ENABLE));
+    Assert.notEqual(t1, null);
+    Assert.ok(t1.userDisabled);
+    Assert.ok(!t1.appDisabled);
+    Assert.ok(!t1.isActive);
+    Assert.ok(!isThemeInAddonsList(profileDir, t1.id));
+    Assert.ok(!hasFlag(t1.permissions, AddonManager.PERM_CAN_DISABLE));
+    Assert.ok(hasFlag(t1.permissions, AddonManager.PERM_CAN_ENABLE));
 
-    do_check_eq(t2, null);
-    do_check_false(isThemeInAddonsList(profileDir, "theme2@tests.mozilla.org"));
-    do_check_false(gLWThemeChanged);
+    Assert.equal(t2, null);
+    Assert.ok(!isThemeInAddonsList(profileDir, "theme2@tests.mozilla.org"));
+    Assert.ok(!gLWThemeChanged);
 
     do_execute_soon(run_test_3);
   });
@@ -264,28 +264,28 @@ function run_test_3() {
   ensure_test_completed();
 
   AddonManager.getAddonByID("1@personas.mozilla.org", function(p1) {
-    do_check_neq(null, p1);
-    do_check_eq(p1.name, "Test LW Theme");
-    do_check_eq(p1.version, "1");
-    do_check_eq(p1.type, "theme");
-    do_check_eq(p1.description, "A test theme");
-    do_check_eq(p1.creator, "Mozilla");
-    do_check_eq(p1.homepageURL, "http://localhost/data/index.html");
-    do_check_eq(p1.iconURL, "http://localhost/data/icon.png");
-    do_check_eq(p1.screenshots.length, 1);
-    do_check_eq(p1.screenshots[0], "http://localhost/data/preview.png");
-    do_check_false(p1.appDisabled);
-    do_check_false(p1.userDisabled);
-    do_check_true(p1.isCompatible);
-    do_check_true(p1.providesUpdatesSecurely);
-    do_check_eq(p1.blocklistState, 0);
-    do_check_true(p1.isActive);
-    do_check_eq(p1.pendingOperations, 0);
-    do_check_eq(p1.permissions, AddonManager.PERM_CAN_UNINSTALL | AddonManager.PERM_CAN_DISABLE);
-    do_check_eq(p1.scope, AddonManager.SCOPE_PROFILE);
-    do_check_true("isCompatibleWith" in p1);
-    do_check_true("findUpdates" in p1);
-    do_check_eq(p1.installDate.getTime(), p1.updateDate.getTime());
+    Assert.notEqual(null, p1);
+    Assert.equal(p1.name, "Test LW Theme");
+    Assert.equal(p1.version, "1");
+    Assert.equal(p1.type, "theme");
+    Assert.equal(p1.description, "A test theme");
+    Assert.equal(p1.creator, "Mozilla");
+    Assert.equal(p1.homepageURL, "http://localhost/data/index.html");
+    Assert.equal(p1.iconURL, "http://localhost/data/icon.png");
+    Assert.equal(p1.screenshots.length, 1);
+    Assert.equal(p1.screenshots[0], "http://localhost/data/preview.png");
+    Assert.ok(!p1.appDisabled);
+    Assert.ok(!p1.userDisabled);
+    Assert.ok(p1.isCompatible);
+    Assert.ok(p1.providesUpdatesSecurely);
+    Assert.equal(p1.blocklistState, 0);
+    Assert.ok(p1.isActive);
+    Assert.equal(p1.pendingOperations, 0);
+    Assert.equal(p1.permissions, AddonManager.PERM_CAN_UNINSTALL | AddonManager.PERM_CAN_DISABLE);
+    Assert.equal(p1.scope, AddonManager.SCOPE_PROFILE);
+    Assert.ok("isCompatibleWith" in p1);
+    Assert.ok("findUpdates" in p1);
+    Assert.equal(p1.installDate.getTime(), p1.updateDate.getTime());
 
     // Should have been installed sometime in the last few seconds.
     let difference = Date.now() - p1.installDate.getTime();
@@ -301,13 +301,13 @@ function run_test_3() {
           seen = true;
         } else {
           dump("Checking theme " + a.id + "\n");
-          do_check_false(a.isActive);
-          do_check_true(a.userDisabled);
+          Assert.ok(!a.isActive);
+          Assert.ok(a.userDisabled);
         }
       });
-      do_check_true(seen);
+      Assert.ok(seen);
 
-      do_check_true(gLWThemeChanged);
+      Assert.ok(gLWThemeChanged);
       gLWThemeChanged = false;
 
       do_execute_soon(run_test_4);
@@ -349,13 +349,13 @@ function run_test_4() {
 
   AddonManager.getAddonsByIDs(["1@personas.mozilla.org",
                                "2@personas.mozilla.org"], function([p1, p2]) {
-    do_check_neq(null, p2);
-    do_check_false(p2.appDisabled);
-    do_check_false(p2.userDisabled);
-    do_check_true(p2.isActive);
-    do_check_eq(p2.pendingOperations, 0);
-    do_check_eq(p2.permissions, AddonManager.PERM_CAN_UNINSTALL | AddonManager.PERM_CAN_DISABLE);
-    do_check_eq(p2.installDate.getTime(), p2.updateDate.getTime());
+    Assert.notEqual(null, p2);
+    Assert.ok(!p2.appDisabled);
+    Assert.ok(!p2.userDisabled);
+    Assert.ok(p2.isActive);
+    Assert.equal(p2.pendingOperations, 0);
+    Assert.equal(p2.permissions, AddonManager.PERM_CAN_UNINSTALL | AddonManager.PERM_CAN_DISABLE);
+    Assert.equal(p2.installDate.getTime(), p2.updateDate.getTime());
 
     // Should have been installed sometime in the last few seconds.
     let difference = Date.now() - p2.installDate.getTime();
@@ -364,12 +364,12 @@ function run_test_4() {
     else if (difference < 0)
       do_throw("Add-on was installed " + difference + "ms in the future");
 
-    do_check_neq(null, p1);
-    do_check_false(p1.appDisabled);
-    do_check_true(p1.userDisabled);
-    do_check_false(p1.isActive);
-    do_check_eq(p1.pendingOperations, 0);
-    do_check_eq(p1.permissions, AddonManager.PERM_CAN_UNINSTALL | AddonManager.PERM_CAN_ENABLE);
+    Assert.notEqual(null, p1);
+    Assert.ok(!p1.appDisabled);
+    Assert.ok(p1.userDisabled);
+    Assert.ok(!p1.isActive);
+    Assert.equal(p1.pendingOperations, 0);
+    Assert.equal(p1.permissions, AddonManager.PERM_CAN_UNINSTALL | AddonManager.PERM_CAN_ENABLE);
 
     AddonManager.getAddonsByTypes(["theme"], function(addons) {
       let seen = false;
@@ -378,13 +378,13 @@ function run_test_4() {
           seen = true;
         } else {
           dump("Checking theme " + a.id + "\n");
-          do_check_false(a.isActive);
-          do_check_true(a.userDisabled);
+          Assert.ok(!a.isActive);
+          Assert.ok(a.userDisabled);
         }
       });
-      do_check_true(seen);
+      Assert.ok(seen);
 
-      do_check_true(gLWThemeChanged);
+      Assert.ok(gLWThemeChanged);
       gLWThemeChanged = false;
 
       do_execute_soon(run_test_5);
@@ -436,14 +436,14 @@ function run_test_5() {
 
     ensure_test_completed();
 
-    do_check_false(t2.isActive);
-    do_check_false(t2.userDisabled);
-    do_check_true(hasFlag(AddonManager.PENDING_ENABLE, t2.pendingOperations));
-    do_check_true(p2.isActive);
-    do_check_true(p2.userDisabled);
-    do_check_true(hasFlag(AddonManager.PENDING_DISABLE, p2.pendingOperations));
-    do_check_true(hasFlag(AddonManager.PERM_CAN_ENABLE, p2.permissions));
-    do_check_false(gLWThemeChanged);
+    Assert.ok(!t2.isActive);
+    Assert.ok(!t2.userDisabled);
+    Assert.ok(hasFlag(AddonManager.PENDING_ENABLE, t2.pendingOperations));
+    Assert.ok(p2.isActive);
+    Assert.ok(p2.userDisabled);
+    Assert.ok(hasFlag(AddonManager.PENDING_DISABLE, p2.pendingOperations));
+    Assert.ok(hasFlag(AddonManager.PERM_CAN_ENABLE, p2.permissions));
+    Assert.ok(!gLWThemeChanged);
 
     do_execute_soon(check_test_5);
   });
@@ -454,14 +454,14 @@ function check_test_5() {
 
   AddonManager.getAddonsByIDs(["2@personas.mozilla.org",
                                "theme2@tests.mozilla.org"], function([p2, t2]) {
-    do_check_true(t2.isActive);
-    do_check_false(t2.userDisabled);
-    do_check_false(hasFlag(AddonManager.PENDING_ENABLE, t2.pendingOperations));
-    do_check_false(p2.isActive);
-    do_check_true(p2.userDisabled);
-    do_check_false(hasFlag(AddonManager.PENDING_DISABLE, p2.pendingOperations));
+    Assert.ok(t2.isActive);
+    Assert.ok(!t2.userDisabled);
+    Assert.ok(!hasFlag(AddonManager.PENDING_ENABLE, t2.pendingOperations));
+    Assert.ok(!p2.isActive);
+    Assert.ok(p2.userDisabled);
+    Assert.ok(!hasFlag(AddonManager.PENDING_DISABLE, p2.pendingOperations));
 
-    do_check_true(gLWThemeChanged);
+    Assert.ok(gLWThemeChanged);
     gLWThemeChanged = false;
 
     do_execute_soon(run_test_6);
@@ -511,13 +511,13 @@ function run_test_6() {
 
     ensure_test_completed();
 
-    do_check_false(p2.isActive);
-    do_check_false(p2.userDisabled);
-    do_check_true(hasFlag(AddonManager.PENDING_ENABLE, p2.pendingOperations));
-    do_check_true(t2.isActive);
-    do_check_true(t2.userDisabled);
-    do_check_true(hasFlag(AddonManager.PENDING_DISABLE, t2.pendingOperations));
-    do_check_false(gLWThemeChanged);
+    Assert.ok(!p2.isActive);
+    Assert.ok(!p2.userDisabled);
+    Assert.ok(hasFlag(AddonManager.PENDING_ENABLE, p2.pendingOperations));
+    Assert.ok(t2.isActive);
+    Assert.ok(t2.userDisabled);
+    Assert.ok(hasFlag(AddonManager.PENDING_DISABLE, t2.pendingOperations));
+    Assert.ok(!gLWThemeChanged);
 
     do_execute_soon(check_test_6);
   });
@@ -528,14 +528,14 @@ function check_test_6() {
 
   AddonManager.getAddonsByIDs(["2@personas.mozilla.org",
                                "theme2@tests.mozilla.org"], function([p2, t2]) {
-    do_check_true(p2.isActive);
-    do_check_false(p2.userDisabled);
-    do_check_false(hasFlag(AddonManager.PENDING_ENABLE, p2.pendingOperations));
-    do_check_false(t2.isActive);
-    do_check_true(t2.userDisabled);
-    do_check_false(hasFlag(AddonManager.PENDING_DISABLE, t2.pendingOperations));
+    Assert.ok(p2.isActive);
+    Assert.ok(!p2.userDisabled);
+    Assert.ok(!hasFlag(AddonManager.PENDING_ENABLE, p2.pendingOperations));
+    Assert.ok(!t2.isActive);
+    Assert.ok(t2.userDisabled);
+    Assert.ok(!hasFlag(AddonManager.PENDING_DISABLE, t2.pendingOperations));
 
-    do_check_true(gLWThemeChanged);
+    Assert.ok(gLWThemeChanged);
     gLWThemeChanged = false;
 
     do_execute_soon(run_test_7);
@@ -555,8 +555,8 @@ function run_test_7() {
     p1.uninstall();
 
     ensure_test_completed();
-    do_check_eq(LightweightThemeManager.usedThemes.length, 1);
-    do_check_false(gLWThemeChanged);
+    Assert.equal(LightweightThemeManager.usedThemes.length, 1);
+    Assert.ok(!gLWThemeChanged);
 
     do_execute_soon(run_test_8);
   });
@@ -582,9 +582,9 @@ function run_test_8() {
     p2.uninstall();
 
     ensure_test_completed();
-    do_check_eq(LightweightThemeManager.usedThemes.length, 0);
+    Assert.equal(LightweightThemeManager.usedThemes.length, 0);
 
-    do_check_true(gLWThemeChanged);
+    Assert.ok(gLWThemeChanged);
     gLWThemeChanged = false;
 
     do_execute_soon(run_test_9);
@@ -606,8 +606,8 @@ function run_test_9() {
     ensure_test_completed();
 
     AddonManager.getAddonByID("theme1@tests.mozilla.org", function(newt1) {
-      do_check_eq(newt1, null);
-      do_check_false(gLWThemeChanged);
+      Assert.equal(newt1, null);
+      Assert.ok(!gLWThemeChanged);
 
       do_execute_soon(run_test_10);
     });
@@ -634,12 +634,12 @@ function run_test_10() {
 
     AddonManager.getAddonsByIDs(["default@tests.mozilla.org",
                                  "theme2@tests.mozilla.org"], function([d, t2]) {
-      do_check_true(t2.isActive);
-      do_check_false(t2.userDisabled);
-      do_check_false(t2.appDisabled);
-      do_check_false(d.isActive);
-      do_check_true(d.userDisabled);
-      do_check_false(d.appDisabled);
+      Assert.ok(t2.isActive);
+      Assert.ok(!t2.userDisabled);
+      Assert.ok(!t2.appDisabled);
+      Assert.ok(!d.isActive);
+      Assert.ok(d.userDisabled);
+      Assert.ok(!d.appDisabled);
 
       prepare_test({
         "theme2@tests.mozilla.org": [
@@ -653,7 +653,7 @@ function run_test_10() {
       t2.uninstall();
 
       ensure_test_completed();
-      do_check_false(gLWThemeChanged);
+      Assert.ok(!gLWThemeChanged);
 
       do_execute_soon(run_test_11);
     });
@@ -671,13 +671,13 @@ function run_test_11() {
   AddonManager.getInstallForFile(do_get_addon("test_theme"), function(install) {
     ensure_test_completed();
 
-    do_check_neq(install, null);
-    do_check_eq(install.type, "theme");
-    do_check_eq(install.version, "1.0");
-    do_check_eq(install.name, "Test Theme 1");
-    do_check_eq(install.state, AddonManager.STATE_DOWNLOADED);
-    do_check_true(install.addon.skinnable, true);
-    do_check_false(hasFlag(install.addon.operationsRequiringRestart, AddonManager.OP_NEEDS_RESTART_INSTALL));
+    Assert.notEqual(install, null);
+    Assert.equal(install.type, "theme");
+    Assert.equal(install.version, "1.0");
+    Assert.equal(install.name, "Test Theme 1");
+    Assert.equal(install.state, AddonManager.STATE_DOWNLOADED);
+    Assert.ok(install.addon.skinnable, true);
+    Assert.ok(!hasFlag(install.addon.operationsRequiringRestart, AddonManager.OP_NEEDS_RESTART_INSTALL));
 
     prepare_test({
       "theme1@tests.mozilla.org": [
@@ -694,12 +694,12 @@ function run_test_11() {
 
 function check_test_11() {
   AddonManager.getAddonByID("theme1@tests.mozilla.org", function(t1) {
-    do_check_neq(t1, null);
+    Assert.notEqual(t1, null);
     var previewSpec = do_get_addon_root_uri(profileDir, "theme1@tests.mozilla.org") + "preview.png";
-    do_check_eq(t1.screenshots.length, 1);
-    do_check_eq(t1.screenshots[0], previewSpec);
-    do_check_true(t1.skinnable);
-    do_check_false(gLWThemeChanged);
+    Assert.equal(t1.screenshots.length, 1);
+    Assert.equal(t1.screenshots[0], previewSpec);
+    Assert.ok(t1.skinnable);
+    Assert.ok(!gLWThemeChanged);
 
     do_execute_soon(run_test_12);
   });
@@ -714,12 +714,12 @@ function run_test_12() {
   AddonManager.getInstallForFile(do_get_addon("test_theme"), function(install) {
     ensure_test_completed();
 
-    do_check_neq(install, null);
-    do_check_eq(install.type, "theme");
-    do_check_eq(install.version, "1.0");
-    do_check_eq(install.name, "Test Theme 1");
-    do_check_eq(install.state, AddonManager.STATE_DOWNLOADED);
-    do_check_false(hasFlag(install.addon.operationsRequiringRestart, AddonManager.OP_NEEDS_RESTART_INSTALL));
+    Assert.notEqual(install, null);
+    Assert.equal(install.type, "theme");
+    Assert.equal(install.version, "1.0");
+    Assert.equal(install.name, "Test Theme 1");
+    Assert.equal(install.state, AddonManager.STATE_DOWNLOADED);
+    Assert.ok(!hasFlag(install.addon.operationsRequiringRestart, AddonManager.OP_NEEDS_RESTART_INSTALL));
 
     prepare_test({
       "theme1@tests.mozilla.org": [
@@ -736,8 +736,8 @@ function run_test_12() {
 
 function check_test_12() {
   AddonManager.getAddonByID("theme1@tests.mozilla.org", function(t1) {
-    do_check_neq(t1, null);
-    do_check_false(gLWThemeChanged);
+    Assert.notEqual(t1, null);
+    Assert.ok(!gLWThemeChanged);
 
     do_execute_soon(run_test_13);
   });
@@ -766,12 +766,12 @@ function run_test_13() {
     AddonManager.getInstallForFile(do_get_addon("test_theme"), function(install) {
       ensure_test_completed();
 
-      do_check_neq(install, null);
-      do_check_eq(install.type, "theme");
-      do_check_eq(install.version, "1.0");
-      do_check_eq(install.name, "Test Theme 1");
-      do_check_eq(install.state, AddonManager.STATE_DOWNLOADED);
-      do_check_true(hasFlag(install.addon.operationsRequiringRestart, AddonManager.OP_NEEDS_RESTART_INSTALL));
+      Assert.notEqual(install, null);
+      Assert.equal(install.type, "theme");
+      Assert.equal(install.version, "1.0");
+      Assert.equal(install.name, "Test Theme 1");
+      Assert.equal(install.state, AddonManager.STATE_DOWNLOADED);
+      Assert.ok(hasFlag(install.addon.operationsRequiringRestart, AddonManager.OP_NEEDS_RESTART_INSTALL));
 
       prepare_test({
         "theme1@tests.mozilla.org": [
@@ -790,9 +790,9 @@ function check_test_13() {
   restartManager();
 
   AddonManager.getAddonByID("theme1@tests.mozilla.org", callback_soon(function(t1) {
-    do_check_neq(t1, null);
-    do_check_true(t1.isActive);
-    do_check_false(gLWThemeChanged);
+    Assert.notEqual(t1, null);
+    Assert.ok(t1.isActive);
+    Assert.ok(!gLWThemeChanged);
     t1.uninstall();
     restartManager();
 
@@ -817,8 +817,8 @@ function run_test_14() {
   };
 
   AddonManager.getAddonByID("default@tests.mozilla.org", function(d) {
-    do_check_true(d.userDisabled);
-    do_check_false(d.isActive);
+    Assert.ok(d.userDisabled);
+    Assert.ok(!d.isActive);
 
     prepare_test({
       "1@personas.mozilla.org": [
@@ -834,10 +834,10 @@ function run_test_14() {
     d.userDisabled = false;
     ensure_test_completed();
 
-    do_check_false(d.userDisabled);
-    do_check_true(d.isActive);
+    Assert.ok(!d.userDisabled);
+    Assert.ok(d.isActive);
 
-    do_check_true(gLWThemeChanged);
+    Assert.ok(gLWThemeChanged);
     gLWThemeChanged = false;
 
     do_execute_soon(run_test_15);
@@ -854,30 +854,30 @@ function run_test_15() {
 
       restartManager();
 
-      do_check_eq(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "theme1/1.0");
+      Assert.equal(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "theme1/1.0");
       AddonManager.getAddonsByIDs(["default@tests.mozilla.org",
                                    "theme1@tests.mozilla.org"],
                                    callback_soon(function([d_2, t1_2]) {
-        do_check_true(d_2.userDisabled);
-        do_check_false(d_2.appDisabled);
-        do_check_false(d_2.isActive);
+        Assert.ok(d_2.userDisabled);
+        Assert.ok(!d_2.appDisabled);
+        Assert.ok(!d_2.isActive);
 
-        do_check_false(t1_2.userDisabled);
-        do_check_false(t1_2.appDisabled);
-        do_check_true(t1_2.isActive);
+        Assert.ok(!t1_2.userDisabled);
+        Assert.ok(!t1_2.appDisabled);
+        Assert.ok(t1_2.isActive);
 
         restartManager("2");
 
-        do_check_eq(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "theme1/1.0");
+        Assert.equal(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "theme1/1.0");
         AddonManager.getAddonsByIDs(["default@tests.mozilla.org",
                                      "theme1@tests.mozilla.org"], function([d_3, t1_3]) {
-          do_check_true(d_3.userDisabled);
-          do_check_false(d_3.appDisabled);
-          do_check_false(d_3.isActive);
+          Assert.ok(d_3.userDisabled);
+          Assert.ok(!d_3.appDisabled);
+          Assert.ok(!d_3.isActive);
 
-          do_check_false(t1_3.userDisabled);
-          do_check_false(t1_3.appDisabled);
-          do_check_true(t1_3.isActive);
+          Assert.ok(!t1_3.userDisabled);
+          Assert.ok(!t1_3.appDisabled);
+          Assert.ok(t1_3.isActive);
 
           do_execute_soon(run_test_16);
         });
@@ -891,16 +891,16 @@ function run_test_15() {
 function run_test_16() {
   restartManager("3");
 
-  do_check_eq(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "classic/1.0");
+  Assert.equal(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "classic/1.0");
   AddonManager.getAddonsByIDs(["default@tests.mozilla.org",
                                "theme1@tests.mozilla.org"], function([d, t1]) {
-    do_check_false(d.userDisabled);
-    do_check_false(d.appDisabled);
-    do_check_true(d.isActive);
+    Assert.ok(!d.userDisabled);
+    Assert.ok(!d.appDisabled);
+    Assert.ok(d.isActive);
 
-    do_check_true(t1.userDisabled);
-    do_check_true(t1.appDisabled);
-    do_check_false(t1.isActive);
+    Assert.ok(t1.userDisabled);
+    Assert.ok(t1.appDisabled);
+    Assert.ok(!t1.isActive);
 
     do_execute_soon(run_test_17);
   });
@@ -917,16 +917,16 @@ function run_test_17() {
 
   restartManager("3");
 
-  do_check_eq(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "classic/1.0");
+  Assert.equal(Services.prefs.getCharPref(PREF_GENERAL_SKINS_SELECTEDSKIN), "classic/1.0");
   AddonManager.getAddonsByIDs(["default@tests.mozilla.org",
                                "theme1@tests.mozilla.org"], function([d, t1]) {
-    do_check_false(d.userDisabled);
-    do_check_false(d.appDisabled);
-    do_check_true(d.isActive);
+    Assert.ok(!d.userDisabled);
+    Assert.ok(!d.appDisabled);
+    Assert.ok(d.isActive);
 
-    do_check_true(t1.userDisabled);
-    do_check_true(t1.appDisabled);
-    do_check_false(t1.isActive);
+    Assert.ok(t1.userDisabled);
+    Assert.ok(t1.appDisabled);
+    Assert.ok(!t1.isActive);
 
     do_execute_soon(run_test_18);
   });
@@ -944,13 +944,13 @@ function run_test_18() {
     AddonManager.getAddonsByIDs(["default@tests.mozilla.org",
                                  "theme1@tests.mozilla.org"],
                                  callback_soon(function([d_2, t1_2]) {
-      do_check_true(d_2.userDisabled);
-      do_check_false(d_2.appDisabled);
-      do_check_false(d_2.isActive);
+      Assert.ok(d_2.userDisabled);
+      Assert.ok(!d_2.appDisabled);
+      Assert.ok(!d_2.isActive);
 
-      do_check_false(t1_2.userDisabled);
-      do_check_false(t1_2.appDisabled);
-      do_check_true(t1_2.isActive);
+      Assert.ok(!t1_2.userDisabled);
+      Assert.ok(!t1_2.appDisabled);
+      Assert.ok(t1_2.isActive);
 
       prepare_test({
         "theme1@tests.mozilla.org": [
@@ -963,25 +963,25 @@ function run_test_18() {
       t1_2.userDisabled = true;
       ensure_test_completed();
 
-      do_check_false(d_2.userDisabled);
-      do_check_false(d_2.appDisabled);
-      do_check_false(d_2.isActive);
+      Assert.ok(!d_2.userDisabled);
+      Assert.ok(!d_2.appDisabled);
+      Assert.ok(!d_2.isActive);
 
-      do_check_true(t1_2.userDisabled);
-      do_check_false(t1_2.appDisabled);
-      do_check_true(t1_2.isActive);
+      Assert.ok(t1_2.userDisabled);
+      Assert.ok(!t1_2.appDisabled);
+      Assert.ok(t1_2.isActive);
 
       restartManager();
 
       AddonManager.getAddonsByIDs(["default@tests.mozilla.org",
                                    "theme1@tests.mozilla.org"], function([d_3, t1_3]) {
-        do_check_false(d_3.userDisabled);
-        do_check_false(d_3.appDisabled);
-        do_check_true(d_3.isActive);
+        Assert.ok(!d_3.userDisabled);
+        Assert.ok(!d_3.appDisabled);
+        Assert.ok(d_3.isActive);
 
-        do_check_true(t1_3.userDisabled);
-        do_check_false(t1_3.appDisabled);
-        do_check_false(t1_3.isActive);
+        Assert.ok(t1_3.userDisabled);
+        Assert.ok(!t1_3.appDisabled);
+        Assert.ok(!t1_3.isActive);
 
         do_execute_soon(run_test_19);
       });
@@ -995,13 +995,13 @@ function run_test_19() {
                                "1@personas.mozilla.org"], function([d, p1]) {
     p1.userDisabled = false;
 
-    do_check_true(d.userDisabled);
-    do_check_false(d.appDisabled);
-    do_check_false(d.isActive);
+    Assert.ok(d.userDisabled);
+    Assert.ok(!d.appDisabled);
+    Assert.ok(!d.isActive);
 
-    do_check_false(p1.userDisabled);
-    do_check_false(p1.appDisabled);
-    do_check_true(p1.isActive);
+    Assert.ok(!p1.userDisabled);
+    Assert.ok(!p1.appDisabled);
+    Assert.ok(p1.isActive);
 
     prepare_test({
       "1@personas.mozilla.org": [
@@ -1016,13 +1016,13 @@ function run_test_19() {
     p1.userDisabled = true;
     ensure_test_completed();
 
-    do_check_false(d.userDisabled);
-    do_check_false(d.appDisabled);
-    do_check_true(d.isActive);
+    Assert.ok(!d.userDisabled);
+    Assert.ok(!d.appDisabled);
+    Assert.ok(d.isActive);
 
-    do_check_true(p1.userDisabled);
-    do_check_false(p1.appDisabled);
-    do_check_false(p1.isActive);
+    Assert.ok(p1.userDisabled);
+    Assert.ok(!p1.appDisabled);
+    Assert.ok(!p1.isActive);
 
     do_execute_soon(run_test_20);
   });
@@ -1031,9 +1031,9 @@ function run_test_19() {
 // Tests that you cannot disable the default theme
 function run_test_20() {
   AddonManager.getAddonByID("default@tests.mozilla.org", function(d) {
-    do_check_false(d.userDisabled);
-    do_check_false(d.appDisabled);
-    do_check_true(d.isActive);
+    Assert.ok(!d.userDisabled);
+    Assert.ok(!d.appDisabled);
+    Assert.ok(d.isActive);
 
     try {
       d.userDisabled = true;
@@ -1068,11 +1068,11 @@ function run_test_21() {
     AddonManager.getAddonByID("1@personas.mozilla.org", function(p1) {
       AddonManager.addAddonListener({
         onEnabling(aAddon) {
-          do_check_false(hasFlag(aAddon.permissions, AddonManager.PERM_CAN_ENABLE));
-          do_check_true(hasFlag(aAddon.pendingOperations, AddonManager.PENDING_ENABLE));
+          Assert.ok(!hasFlag(aAddon.permissions, AddonManager.PERM_CAN_ENABLE));
+          Assert.ok(hasFlag(aAddon.pendingOperations, AddonManager.PENDING_ENABLE));
 
-          do_check_eq(aAddon.permissions, p1.permissions);
-          do_check_eq(aAddon.pendingOperations, p1.pendingOperations);
+          Assert.equal(aAddon.permissions, p1.permissions);
+          Assert.equal(aAddon.pendingOperations, p1.pendingOperations);
         }
       });
 
@@ -1100,13 +1100,13 @@ function run_test_22() {
 
   AddonManager.getAddonsByIDs(["default@tests.mozilla.org",
                                "1@personas.mozilla.org"], function([d, p1]) {
-    do_check_true(d.userDisabled);
-    do_check_false(d.appDisabled);
-    do_check_false(d.isActive);
+    Assert.ok(d.userDisabled);
+    Assert.ok(!d.appDisabled);
+    Assert.ok(!d.isActive);
 
-    do_check_false(p1.userDisabled);
-    do_check_false(p1.appDisabled);
-    do_check_true(p1.isActive);
+    Assert.ok(!p1.userDisabled);
+    Assert.ok(!p1.appDisabled);
+    Assert.ok(p1.isActive);
 
     writeInstallRDFForExtension({
       id: "theme3@tests.mozilla.org",
@@ -1124,13 +1124,13 @@ function run_test_22() {
 
     AddonManager.getAddonsByIDs(["default@tests.mozilla.org",
                                  "1@personas.mozilla.org"], function([d_2, p1_2]) {
-      do_check_true(d_2.userDisabled);
-      do_check_false(d_2.appDisabled);
-      do_check_false(d_2.isActive);
+      Assert.ok(d_2.userDisabled);
+      Assert.ok(!d_2.appDisabled);
+      Assert.ok(!d_2.isActive);
 
-      do_check_false(p1_2.userDisabled);
-      do_check_false(p1_2.appDisabled);
-      do_check_true(p1_2.isActive);
+      Assert.ok(!p1_2.userDisabled);
+      Assert.ok(!p1_2.appDisabled);
+      Assert.ok(p1_2.isActive);
 
       end_test();
     });
