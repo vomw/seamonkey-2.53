@@ -46,9 +46,9 @@ function DeferredSaveTester(aDataProvider) {
   // to do anything while the write is in progress; just completes the write
   // on the next event loop
   function writer(aTester) {
-    do_print("default write callback");
+    info("default write callback");
     let length = aTester.writtenData.length;
-    do_execute_soon(() => aTester.waDeferred.resolve(length));
+    executeSoon(() => aTester.waDeferred.resolve(length));
   }
 
   if (!aDataProvider)
@@ -59,7 +59,7 @@ function DeferredSaveTester(aDataProvider) {
   // Install a mock for OS.File.writeAtomic to let us control the async
   // behaviour of the promise
   DSContext.OS.File.writeAtomic = function mock_writeAtomic(aFile, aData, aOptions) {
-      do_print("writeAtomic: " + aFile + " data: '" + aData + "', " + aOptions.toSource());
+      info("writeAtomic: " + aFile + " data: '" + aData + "', " + aOptions.toSource());
       tester.writtenData = aData;
       tester.waDeferred = Promise.defer();
       tester.writeHandler(tester);
@@ -76,15 +76,15 @@ function DeferredSaveTester(aDataProvider) {
 function setQuickMockTimer() {
   let quickTimer = {
     initWithCallback(aFunction, aDelay, aType) {
-      do_print("Starting quick timer, delay = " + aDelay);
-      do_execute_soon(aFunction);
+      info("Starting quick timer, delay = " + aDelay);
+      executeSoon(aFunction);
     },
     cancel() {
       do_throw("Attempted to cancel a quickMockTimer");
     }
   };
   DSContext.MakeTimer = () => {
-    do_print("Creating quick timer");
+    info("Creating quick timer");
     return quickTimer;
   };
 }
@@ -108,7 +108,7 @@ function setPromiseMockTimer() {
       isCancelled: false,
 
       initWithCallback(aFunction, aDelay, aType) {
-        do_print("Starting timer, delay = " + aDelay);
+        info("Starting timer, delay = " + aDelay);
         this.callback = aFunction;
         this.delay = aDelay;
         this.type = aType;
@@ -117,7 +117,7 @@ function setPromiseMockTimer() {
         resolve(this);
       },
       cancel() {
-        do_print("Cancelled mock timer");
+        info("Cancelled mock timer");
         this.callback = null;
         this.delay = null;
         this.type = null;
@@ -127,7 +127,7 @@ function setPromiseMockTimer() {
       }
     };
     DSContext.MakeTimer = () => {
-      do_print("Creating mock timer");
+      info("Creating mock timer");
       return mockTimer;
     };
   });
@@ -253,7 +253,7 @@ add_task(async function dirty_while_writing() {
     }
 
     setQuickMockTimer();
-    do_print("First save");
+    info("First save");
     tester.save(firstData, writeCallback).then(
       count => {
         Assert.ok(!firstCallback_happened);
@@ -262,9 +262,9 @@ add_task(async function dirty_while_writing() {
         firstCallback_happened = true;
       }, do_report_unexpected_exception);
 
-    do_print("waiting for writer");
+    info("waiting for writer");
   });
-  do_print("Write started");
+  info("Write started");
 
   // Delay a bit, modify the data and call saveChanges, delay a bit more,
   // modify the data and call saveChanges again, another delay,
@@ -304,10 +304,10 @@ function disabled_write_callback(aTester) {
 // special write callback that disables itself to make sure
 // we don't try to write twice
 function write_then_disable(aTester) {
-  do_print("write_then_disable");
+  info("write_then_disable");
   let length = aTester.writtenData.length;
   aTester.writeHandler = disabled_write_callback;
-  do_execute_soon(() => aTester.waDeferred.resolve(length));
+  executeSoon(() => aTester.waDeferred.resolve(length));
 }
 
 // Flush tests. First, do an ordinary clean save and then call flush;

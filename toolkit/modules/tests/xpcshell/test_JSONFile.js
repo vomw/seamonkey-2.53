@@ -42,7 +42,7 @@ function getTempFile(aLeafName) {
   let file = FileUtils.getFile("TmpD", [leafName]);
   Assert.ok(!file.exists());
 
-  do_register_cleanup(function() {
+  registerCleanupFunction(function() {
     if (file.exists()) {
       file.remove(false);
     }

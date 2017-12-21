@@ -85,10 +85,10 @@ function wait_for_samples(client, actor, callback) {
     // Spin for the requested time, then take a sample.
     let start = Date.now();
 
-    do_print("Attempt: delay = " + delay);
+    info("Attempt: delay = " + delay);
     /* eslint-disable no-empty */
     while (Date.now() - start < delay) {}
-    do_print("Attempt: finished waiting.");
+    info("Attempt: finished waiting.");
 
     client.request({ to: actor, type: "getProfile" }, response => {
       // At this point, we may or may not have samples, depending on
@@ -97,12 +97,12 @@ function wait_for_samples(client, actor, callback) {
       if (response.profile.threads[0].samples.length == 0) {
         if (delay < MAX_WAIT_TIME) {
           // Double the spin-wait time and try again.
-          do_print("Attempt: no samples, going around again.");
+          info("Attempt: no samples, going around again.");
           attempt(delay * 2);
         } else {
           // We've waited long enough, so just fail.
-          do_print("Attempt: waited a long time, but no samples were collected.");
-          do_print("Giving up.");
+          info("Attempt: waited a long time, but no samples were collected.");
+          info("Giving up.");
           Assert.ok(false);
         }
         return;

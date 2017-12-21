@@ -63,7 +63,7 @@ function checkContent(request, buffer, context, isFromCache)
   if (isFromCache) {
     gIsFromCache++;
   }
-  do_execute_soon(() => { testGenerator.next(); });
+  executeSoon(() => { testGenerator.next(); });
 }
 
 function run_test() {
@@ -197,8 +197,8 @@ function *testSteps() {
   });
   yield undefined;
   equal(gResponseCounter, 11);
-  do_print("IsFromCache: " + gIsFromCache + "\n");
-  do_print("Number of 200 responses: " + g200Counter + "\n");
+  info("IsFromCache: " + gIsFromCache + "\n");
+  info("Number of 200 responses: " + g200Counter + "\n");
   equal(g304Counter, 4, "check number of 304 responses");
 
   // Set an increasingly high timeout to trigger opening the cache entry

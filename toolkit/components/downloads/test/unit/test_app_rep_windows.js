@@ -43,7 +43,7 @@ const remoteEnabledPref = "browser.safebrowsing.downloads.remote.enabled";
  */
 function getTempFile(aLeafName) {
   let file = FileUtils.getFile("TmpD", [aLeafName]);
-  do_register_cleanup(function GTF_cleanup() {
+  registerCleanupFunction(function GTF_cleanup() {
     if (file.exists()) {
       file.remove(false);
     }
@@ -142,9 +142,9 @@ function registerTableUpdate(aTable, aFilename) {
   gTables[aTable].push(redirectUrl);
 
   gHttpServer.registerPathHandler(redirectPath, function(request, response) {
-    do_print("Mock safebrowsing server handling request for " + redirectPath);
+    info("Mock safebrowsing server handling request for " + redirectPath);
     let contents = readFileToString(aFilename);
-    do_print("Length of " + aFilename + ": " + contents.length);
+    info("Length of " + aFilename + ": " + contents.length);
     response.setHeader("Content-Type",
                        "application/vnd.google.safebrowsing-update", false);
     response.setStatusLine(request.httpVersion, 200, "OK");
@@ -178,7 +178,7 @@ add_task(async function test_setup() {
   let originalReqLocales = Services.locale.getRequestedLocales();
   Services.locale.setRequestedLocales(["en-US"]);
 
-  do_register_cleanup(function() {
+  registerCleanupFunction(function() {
     Services.prefs.clearUserPref("browser.safebrowsing.malware.enabled");
     Services.prefs.clearUserPref("browser.safebrowsing.downloads.enabled");
     Services.prefs.clearUserPref("urlclassifier.downloadBlockTable");
@@ -208,12 +208,12 @@ add_task(async function test_setup() {
   });
 
   gHttpServer.registerPathHandler("/download", function(request, response) {
-    do_print("Querying remote server for verdict");
+    info("Querying remote server for verdict");
     response.setHeader("Content-Type", "application/octet-stream", false);
     let buf = NetUtil.readInputStreamToString(
       request.bodyInputStream,
       request.bodyInputStream.available());
-    do_print("Request length: " + buf.length);
+    info("Request length: " + buf.length);
     // A garbage response. By default this produces NS_CANNOT_CONVERT_DATA as
     // the callback status.
     let blob = "this is not a serialized protocol buffer (the length doesn't match our hard-coded values)";
@@ -231,7 +231,7 @@ add_task(async function test_setup() {
 
   gHttpServer.start(4444);
 
-  do_register_cleanup(function() {
+  registerCleanupFunction(function() {
     return (async function() {
       await new Promise(resolve => {
         gHttpServer.stop(resolve);
@@ -249,7 +249,7 @@ function processUpdateRequest() {
       response += "u:" + gTables[table][i] + "\n";
     }
   }
-  do_print("Returning update response: " + response);
+  info("Returning update response: " + response);
   return response;
 }
 
@@ -277,7 +277,7 @@ function waitForUpdates() {
       // Timeout of n:1000 is constructed in processUpdateRequest above and
       // passed back in the callback in nsIUrlClassifierStreamUpdater on success.
       Assert.equal("1000", aEvent);
-      do_print("All data processed");
+      info("All data processed");
       resolve(true);
     }
     // Just throw if we ever get an update or download error.

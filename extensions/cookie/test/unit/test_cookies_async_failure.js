@@ -26,7 +26,7 @@ function run_test() {
 }
 
 function finish_test() {
-  do_execute_soon(function() {
+  executeSoon(function() {
     test_generator.return();
     do_test_finished();
   });
@@ -145,7 +145,7 @@ function* run_test_1(generator)
 
   // ... and the DELETE statement to finish.
   while (do_count_cookies_in_db(db.db) == 2) {
-    do_execute_soon(function() {
+    executeSoon(function() {
       do_run_generator(sub_generator);
     });
     yield;
@@ -166,7 +166,7 @@ function* run_test_1(generator)
   // Wait for the cookie service to rename the old database and rebuild.
   new _observer(sub_generator, "cookie-db-rebuilding");
   yield;
-  do_execute_soon(function() { do_run_generator(sub_generator); });
+  executeSoon(function() { do_run_generator(sub_generator); });
   yield;
 
   // At this point, the cookies should still be in memory.
@@ -240,7 +240,7 @@ function* run_test_2(generator)
   // will be created and the database rebuilt.
   new _observer(sub_generator, "cookie-db-rebuilding");
   yield;
-  do_execute_soon(function() { do_run_generator(sub_generator); });
+  executeSoon(function() { do_run_generator(sub_generator); });
   yield;
 
   // At this point, the cookies should still be in memory.
@@ -320,7 +320,7 @@ function* run_test_3(generator)
   Assert.ok(!do_get_backup_file(profile).exists());
   new _observer(sub_generator, "cookie-db-rebuilding");
   yield;
-  do_execute_soon(function() { do_run_generator(sub_generator); });
+  executeSoon(function() { do_run_generator(sub_generator); });
   yield;
 
   // Close the profile.
@@ -350,7 +350,7 @@ function* run_test_3(generator)
   Assert.ok(!do_get_backup_file(profile).exists());
   new _observer(sub_generator, "cookie-db-rebuilding");
   yield;
-  do_execute_soon(function() { do_run_generator(sub_generator); });
+  executeSoon(function() { do_run_generator(sub_generator); });
   yield;
 
   // Close the profile.
@@ -411,7 +411,7 @@ function* run_test_4(generator)
   // rebuilt.
   new _observer(sub_generator, "cookie-db-rebuilding");
   yield;
-  do_execute_soon(function() { do_run_generator(sub_generator); });
+  executeSoon(function() { do_run_generator(sub_generator); });
   yield;
 
   // At this point, the cookies should still be in memory.
