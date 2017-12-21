@@ -322,11 +322,11 @@ function run_test() {
 
   // former prefs should have been replaced/lost
   do_check_throws(function() {
-    Assert.equal(pb.getBoolPref("ReadPref.bool"));}, Cr.NS_ERROR_UNEXPECTED);
+    pb.getBoolPref("ReadPref.bool");}, Cr.NS_ERROR_UNEXPECTED);
   do_check_throws(function() {
-    Assert.equal(pb.getIntPref("ReadPref.int"));}, Cr.NS_ERROR_UNEXPECTED);
+    pb.getIntPref("ReadPref.int");}, Cr.NS_ERROR_UNEXPECTED);
   do_check_throws(function() {
-    Assert.equal(pb.getCharPref("ReadPref.char"));}, Cr.NS_ERROR_UNEXPECTED);
+    pb.getCharPref("ReadPref.char");}, Cr.NS_ERROR_UNEXPECTED);
 
   // loaded prefs should read ok.
   pb = ps.getBranch("testPref.");
