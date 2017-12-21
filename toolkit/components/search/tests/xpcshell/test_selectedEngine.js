@@ -156,7 +156,7 @@ function run_test() {
 
   do_get_file("data/engine.xml").copyTo(engineDir, "engine.xml");
 
-  do_register_cleanup(function() {
+  registerCleanupFunction(function() {
     removeMetadata();
     removeCacheFile();
   });

@@ -83,7 +83,7 @@ function run_test_1() {
     ], function() {
       Assert.ok(addon.hasResource("install.rdf"));
       // spin to let the startup complete
-      do_execute_soon(check_test_1);
+      executeSoon(check_test_1);
     });
     install.install();
   });
@@ -145,7 +145,7 @@ function run_test_2() {
       Assert.ok(newb1.userDisabled);
       Assert.ok(!newb1.isActive);
 
-      do_execute_soon(run_test_3);
+      executeSoon(run_test_3);
     });
   });
 }
@@ -198,7 +198,7 @@ function run_test_4() {
       Assert.ok(!newb1.userDisabled);
       Assert.ok(newb1.isActive);
 
-      do_execute_soon(run_test_5);
+      executeSoon(run_test_5);
     });
   });
 }
@@ -257,7 +257,7 @@ function check_test_7() {
     AddonManager.getAddonByID("langpack-x-testing@tests.mozilla.org", function(newb1) {
       Assert.equal(newb1, null);
 
-      do_execute_soon(run_test_8);
+      executeSoon(run_test_8);
     });
   }));
 }
@@ -300,7 +300,7 @@ function run_test_8() {
 
       b2.uninstall();
       ensure_test_completed();
-      do_execute_soon(run_test_9);
+      executeSoon(run_test_9);
     });
   }));
 }

@@ -141,7 +141,7 @@ function exitPBMode(cps) {
 
 ContentPrefTest.deleteDatabase();
 
-do_register_cleanup(function() {
+registerCleanupFunction(function() {
   ContentPrefTest.deleteDatabase();
   ContentPrefTest.__dirSvc = null;
 });

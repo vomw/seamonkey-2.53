@@ -58,7 +58,7 @@ function areEqual(a, b) {
     Assert.equal(a, b);
     return true;
   }
-  do_print(a + " !== " + b);
+  info(a + " !== " + b);
   return false;
 }
 
@@ -71,7 +71,7 @@ add_task(async function test_DownloadHistory() {
   async function cleanup() {
     await PlacesUtils.history.clear();
   }
-  do_register_cleanup(cleanup);
+  registerCleanupFunction(cleanup);
   await cleanup();
 
   let testDownloads = [
@@ -157,7 +157,7 @@ add_task(async function test_DownloadHistory() {
       for (let i = 0; i < view.downloads.length; i++) {
         let download = view.downloads[i];
         let testDownload = testDownloads[i];
-        do_print("Checking download source " + download.source.url +
+        info("Checking download source " + download.source.url +
                  " with target " + download.target.path);
         if (!areEqual(download.succeeded, !!testDownload.succeeded) ||
             !areEqual(download.canceled, !!testDownload.canceled) ||

@@ -21,7 +21,7 @@ function cleanup() {
   aboutNewTabService.resetNewTabURL();
 }
 
-do_register_cleanup(cleanup);
+registerCleanupFunction(cleanup);
 
 /**
  * Test the overriding of the default URL

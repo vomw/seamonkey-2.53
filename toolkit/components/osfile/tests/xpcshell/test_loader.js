@@ -17,7 +17,7 @@ add_task(async function() {
   });
 
   let require = Loader.Require(loader, Loader.Module("module_test_loader", "foo"));
-  do_print("Require is ready");
+  info("Require is ready");
   try {
     require("module_test_loader");
   } catch (error) {
@@ -28,6 +28,6 @@ add_task(async function() {
     throw error;
   }
 
-  do_print("Require has worked");
+  info("Require has worked");
 });
 

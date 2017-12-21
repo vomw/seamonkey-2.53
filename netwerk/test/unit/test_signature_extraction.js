@@ -35,7 +35,7 @@ const TEST_FILE_NAME_1 = "test-backgroundfilesaver-1.txt";
  */
 function getTempFile(aLeafName) {
   let file = FileUtils.getFile("TmpD", [aLeafName]);
-  do_register_cleanup(function GTF_cleanup() {
+  registerCleanupFunction(function GTF_cleanup() {
     if (file.exists()) {
       file.remove(false);
     }
