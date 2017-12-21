@@ -294,9 +294,9 @@ var SEARCH_TEST = {
 
 // Test that actual results and expected results are equal
 function check_results(aActualAddons, aExpectedAddons, aAddonCount, aInstallNull) {
-  do_check_false(AddonRepository.isSearching);
+  Assert.ok(!AddonRepository.isSearching);
 
-  do_check_eq(aActualAddons.length, aAddonCount);
+  Assert.equal(aActualAddons.length, aAddonCount);
   do_check_addons(aActualAddons, aExpectedAddons, ADDON_PROPERTIES);
 
   // Additional tests
@@ -307,11 +307,11 @@ function check_results(aActualAddons, aExpectedAddons, aAddonCount, aInstallNull
     if (aActualAddon.name != "PASS")
       do_throw(aActualAddon.id + " - invalid add-on name " + aActualAddon.name);
 
-    do_check_eq(aActualAddon.install == null, !!aInstallNull || !aActualAddon.sourceURI);
+    Assert.equal(aActualAddon.install == null, !!aInstallNull || !aActualAddon.sourceURI);
 
     // Check that sourceURI property consistent within actual addon
     if (aActualAddon.install)
-      do_check_eq(aActualAddon.install.sourceURI.spec, aActualAddon.sourceURI.spec);
+      Assert.equal(aActualAddon.install.sourceURI.spec, aActualAddon.sourceURI.spec);
   });
 }
 
@@ -343,17 +343,17 @@ function complete_search(aSearch, aSearchCallback) {
 
   // Should fail because cancelled it immediately
   aSearch(failCallback);
-  do_check_true(AddonRepository.isSearching);
+  Assert.ok(AddonRepository.isSearching);
   AddonRepository.cancelSearch();
-  do_check_false(AddonRepository.isSearching);
+  Assert.ok(!AddonRepository.isSearching);
 
   aSearch(aSearchCallback);
-  do_check_true(AddonRepository.isSearching);
+  Assert.ok(AddonRepository.isSearching);
 
   // searchFailed should be called immediately because already searching
   aSearch(testCallback);
-  do_check_true(callbackCalled);
-  do_check_true(AddonRepository.isSearching);
+  Assert.ok(callbackCalled);
+  Assert.ok(AddonRepository.isSearching);
 }
 
 
@@ -434,7 +434,7 @@ function run_test_1() {
   function check_urls(aPreference, aGetURL, aTests) {
     aTests.forEach(function(aTest) {
       Services.prefs.setCharPref(aPreference, aTest.preferenceValue);
-      do_check_eq(aGetURL(aTest), aTest.expectedURL);
+      Assert.equal(aGetURL(aTest), aTest.expectedURL);
     });
   }
 
@@ -486,9 +486,9 @@ function run_test_1() {
   tests.forEach(function url_test(aTest) {
     if (aTest.initiallyUndefined) {
       // Preference is not defined by default
-      do_check_eq(Services.prefs.getPrefType(aTest.preference),
+      Assert.equal(Services.prefs.getPrefType(aTest.preference),
                   Services.prefs.PREF_INVALID);
-      do_check_eq(aTest.getURL(), DEFAULT_URL);
+      Assert.equal(aTest.getURL(), DEFAULT_URL);
     }
 
     check_urls(aTest.preference, aTest.getURL, aTest.urlTests);
@@ -507,7 +507,7 @@ function run_test_getAddonsByID_fails() {
     },
 
     searchFailed() {
-      do_check_false(AddonRepository.isSearching);
+      Assert.ok(!AddonRepository.isSearching);
       run_test_getAddonsByID_succeeds();
     }
   };
@@ -521,7 +521,7 @@ function run_test_getAddonsByID_fails() {
 function run_test_getAddonsByID_succeeds() {
   var callback = {
     searchSucceeded(aAddonsList, aAddonCount, aTotalResults) {
-      do_check_eq(aTotalResults, -1);
+      Assert.equal(aTotalResults, -1);
       check_results(aAddonsList, GET_RESULTS, aAddonCount, true);
       run_test_retrieveRecommended_fails();
     },
@@ -548,7 +548,7 @@ function run_test_retrieveRecommended_fails() {
     },
 
     searchFailed() {
-      do_check_false(AddonRepository.isSearching);
+      Assert.ok(!AddonRepository.isSearching);
       run_test_retrieveRecommended_succeed();
     }
   };
@@ -562,7 +562,7 @@ function run_test_retrieveRecommended_fails() {
 function run_test_retrieveRecommended_succeed() {
   var callback = {
     searchSucceeded(aAddonsList, aAddonCount, aTotalResults) {
-      do_check_eq(aTotalResults, -1);
+      Assert.equal(aTotalResults, -1);
       check_results(aAddonsList, SEARCH_RESULTS, aAddonCount);
       run_test_searchAddons_fails();
     },
@@ -588,7 +588,7 @@ function run_test_searchAddons_fails() {
     },
 
     searchFailed() {
-      do_check_false(AddonRepository.isSearching);
+      Assert.ok(!AddonRepository.isSearching);
       run_test_searchAddons_succeeds();
     }
   };
@@ -603,7 +603,7 @@ function run_test_searchAddons_fails() {
 function run_test_searchAddons_succeeds() {
   var callback = {
     searchSucceeded(aAddonsList, aAddonCount, aTotalResults) {
-      do_check_eq(aTotalResults, TOTAL_RESULTS);
+      Assert.equal(aTotalResults, TOTAL_RESULTS);
       check_results(aAddonsList, SEARCH_RESULTS, aAddonCount);
       end_test();
     },

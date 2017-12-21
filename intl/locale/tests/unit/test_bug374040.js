@@ -10,7 +10,7 @@ function test_full() {
 
     var dateStrJs = date.toLocaleString();
 
-    do_check_eq(dateStrXpcom, dateStrJs);
+    Assert.equal(dateStrXpcom, dateStrJs);
 
 }
 
@@ -26,7 +26,7 @@ function test_kTimeFormatSeconds() {
 
     var dateStrJs = date.toLocaleDateString()
 
-    do_check_eq(dateStrXpcom, dateStrJs);
+    Assert.equal(dateStrXpcom, dateStrJs);
 
 }
 

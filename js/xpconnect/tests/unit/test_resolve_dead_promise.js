@@ -12,28 +12,28 @@ function run_test()
   var rejectFun;
   var p2 = new sb.Promise((res, rej) => {rejectFun = rej});
   Cu.nukeSandbox(sb);
-  do_check_true(Cu.isDeadWrapper(sb), "sb should be dead");
-  do_check_true(Cu.isDeadWrapper(p1), "p1 should be dead");
-  do_check_true(Cu.isDeadWrapper(p2), "p2 should be dead");
+  Assert.ok(Cu.isDeadWrapper(sb), "sb should be dead");
+  Assert.ok(Cu.isDeadWrapper(p1), "p1 should be dead");
+  Assert.ok(Cu.isDeadWrapper(p2), "p2 should be dead");
 
   var exception;
 
   try{
     resolveFun(1);
-    do_check_true(false);
+    Assert.ok(false);
   } catch (e) {
     exception = e;
   }
-  do_check_true(exception.toString().includes("can't access dead object"),
+  Assert.ok(exception.toString().includes("can't access dead object"),
                 "Resolving dead wrapped promise should throw");
 
   exception = undefined;
   try{
     rejectFun(1);
-    do_check_true(false);
+    Assert.ok(false);
   } catch (e) {
     exception = e;
   }
-  do_check_true(exception.toString().includes("can't access dead object"),
+  Assert.ok(exception.toString().includes("can't access dead object"),
                 "Rejecting dead wrapped promise should throw");
 }

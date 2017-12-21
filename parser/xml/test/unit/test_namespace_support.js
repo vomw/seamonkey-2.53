@@ -28,25 +28,25 @@ function run_test() {
 
   var saxReader = Cc["@mozilla.org/saxparser/xmlreader;1"]
                     .createInstance(nsISAXXMLReader);
-  do_check_false(saxReader.getFeature(NS_PREFIX));
+  Assert.ok(!saxReader.getFeature(NS_PREFIX));
   saxReader.contentHandler = contentHandler;
   contentHandler.reset();
   saxReader.parseFromString(src, "application/xml");
-  do_check_eq(contentHandler.attrs.length, 1);
-  do_check_eq(contentHandler.attrs[0], "y");
+  Assert.equal(contentHandler.attrs.length, 1);
+  Assert.equal(contentHandler.attrs[0], "y");
 
   saxReader.setFeature(NS_PREFIX, true);
-  do_check_true(saxReader.getFeature(NS_PREFIX));
+  Assert.ok(saxReader.getFeature(NS_PREFIX));
   contentHandler.reset();
   saxReader.parseFromString(src, "application/xml");
-  do_check_eq(contentHandler.attrs.length, 2);
-  do_check_eq(contentHandler.attrs[0], "xmlns:a");
-  do_check_eq(contentHandler.attrs[1], "y");
+  Assert.equal(contentHandler.attrs.length, 2);
+  Assert.equal(contentHandler.attrs[0], "xmlns:a");
+  Assert.equal(contentHandler.attrs[1], "y");
 
   saxReader.setFeature(NS_PREFIX, false);
-  do_check_false(saxReader.getFeature(NS_PREFIX));
+  Assert.ok(!saxReader.getFeature(NS_PREFIX));
   contentHandler.reset();
   saxReader.parseFromString(src, "application/xml");
-  do_check_eq(contentHandler.attrs.length, 1);
-  do_check_eq(contentHandler.attrs[0], "y");
+  Assert.equal(contentHandler.attrs.length, 1);
+  Assert.equal(contentHandler.attrs[0], "y");
 }

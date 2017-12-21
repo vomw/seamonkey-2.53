@@ -3,7 +3,7 @@ function checkThrows(fn) {
     fn();
     ok(false, "Should have thrown");
   } catch (e) {
-    do_check_true(/denied|insecure/.test(e));
+    Assert.ok(/denied|insecure/.test(e));
   }
 }
 

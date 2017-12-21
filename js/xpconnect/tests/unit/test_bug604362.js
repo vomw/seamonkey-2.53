@@ -6,5 +6,5 @@ function run_test() {
   s.Cu = Cu;
   s.C = Components;
   s.do_check_neq = do_check_neq;
-  Cu.evalInSandbox("do_check_neq(Cu.import, undefined);", s);
+  Cu.evalInSandbox("Assert.notEqual(Cu.import, undefined);", s);
 }

@@ -101,7 +101,7 @@ function syncWithCacheIOThread(callback, force)
     asyncOpenCacheEntry(
       "http://nonexistententry/", "disk", Ci.nsICacheStorage.OPEN_READONLY, null,
       function(status, entry) {
-        do_check_eq(status, Cr.NS_ERROR_CACHE_KEY_NOT_FOUND);
+        Assert.equal(status, Cr.NS_ERROR_CACHE_KEY_NOT_FOUND);
         callback();
       });
   }
@@ -135,11 +135,11 @@ function asyncCheckCacheEntryPresence(key, where, shouldExist, continuation, app
     function(status, entry) {
       if (shouldExist) {
         dump("TEST-INFO | checking cache key " + key + " exists @ " + where);
-        do_check_eq(status, Cr.NS_OK);
-        do_check_true(!!entry);
+        Assert.equal(status, Cr.NS_OK);
+        Assert.ok(!!entry);
       } else {
         dump("TEST-INFO | checking cache key " + key + " doesn't exist @ " + where);
-        do_check_eq(status, Cr.NS_ERROR_CACHE_KEY_NOT_FOUND);
+        Assert.equal(status, Cr.NS_ERROR_CACHE_KEY_NOT_FOUND);
         do_check_null(entry);
       }
       continuation();

@@ -5,32 +5,32 @@
 function run_test() {   
   var scope = {};
   ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm", scope);
-  do_check_eq(typeof(scope.XPCOMUtils), "object");
-  do_check_eq(typeof(scope.XPCOMUtils.generateNSGetFactory), "function");
+  Assert.equal(typeof(scope.XPCOMUtils), "object");
+  Assert.equal(typeof(scope.XPCOMUtils.generateNSGetFactory), "function");
   
   // access module's global object directly without importing any
   // symbols
   var module = ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm",
                                   null);
-  do_check_eq(typeof(XPCOMUtils), "undefined");
-  do_check_eq(typeof(module), "object");
-  do_check_eq(typeof(module.XPCOMUtils), "object");
-  do_check_eq(typeof(module.XPCOMUtils.generateNSGetFactory), "function");
-  do_check_true(scope.XPCOMUtils == module.XPCOMUtils);
+  Assert.equal(typeof(XPCOMUtils), "undefined");
+  Assert.equal(typeof(module), "object");
+  Assert.equal(typeof(module.XPCOMUtils), "object");
+  Assert.equal(typeof(module.XPCOMUtils.generateNSGetFactory), "function");
+  Assert.ok(scope.XPCOMUtils == module.XPCOMUtils);
 
   // import symbols to our global object
-  do_check_eq(typeof(Cu.import), "function");
+  Assert.equal(typeof(Cu.import), "function");
   ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
-  do_check_eq(typeof(XPCOMUtils), "object");
-  do_check_eq(typeof(XPCOMUtils.generateNSGetFactory), "function");
+  Assert.equal(typeof(XPCOMUtils), "object");
+  Assert.equal(typeof(XPCOMUtils.generateNSGetFactory), "function");
   
   // try on a new object
   var scope2 = {};
   ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm", scope2);
-  do_check_eq(typeof(scope2.XPCOMUtils), "object");
-  do_check_eq(typeof(scope2.XPCOMUtils.generateNSGetFactory), "function");
+  Assert.equal(typeof(scope2.XPCOMUtils), "object");
+  Assert.equal(typeof(scope2.XPCOMUtils.generateNSGetFactory), "function");
   
-  do_check_true(scope2.XPCOMUtils == scope.XPCOMUtils);
+  Assert.ok(scope2.XPCOMUtils == scope.XPCOMUtils);
 
   // try on a new object using the resolved URL
   var res = Cc["@mozilla.org/network/protocol;1?name=resource"]
@@ -50,39 +50,39 @@ function run_test() {
       print("exception (expected): " + ex);
       didThrow = true;
   }
-  do_check_true(didThrow);
+  Assert.ok(didThrow);
  
   // try to create a component
   do_load_manifest("component_import.manifest");
   const contractID = "@mozilla.org/tests/module-importer;";
-  do_check_true((contractID + "1") in Cc);
+  Assert.ok((contractID + "1") in Cc);
   var foo = Cc[contractID + "1"]
               .createInstance(Ci.nsIClassInfo);
-  do_check_true(Boolean(foo));
-  do_check_true(foo.contractID == contractID + "1");
+  Assert.ok(Boolean(foo));
+  Assert.ok(foo.contractID == contractID + "1");
   // XXX the following check succeeds only if the test component wasn't
   //     already registered. Need to figure out a way to force registration
   //     (to manually force it, delete compreg.dat before running the test)
-  // do_check_true(foo.wrappedJSObject.postRegisterCalled);
+  // Assert.ok(foo.wrappedJSObject.postRegisterCalled);
 
   // Call getInterfaces to test line numbers in JS components.  But as long as
   // we're doing that, why not test what it returns too?
   // Kind of odd that this is not returning an array containing the
   // number... Or for that matter not returning an array containing an object?
   var interfaces = foo.getInterfaces({});
-  do_check_eq(interfaces, Ci.nsIClassInfo.number);
+  Assert.equal(interfaces, Ci.nsIClassInfo.number);
 
   // try to create a component by CID
   const cid = "{6b933fe6-6eba-4622-ac86-e4f654f1b474}";
-  do_check_true(cid in Components.classesByID);
+  Assert.ok(cid in Components.classesByID);
   foo = Components.classesByID[cid]
                   .createInstance(Ci.nsIClassInfo);
-  do_check_true(foo.contractID == contractID + "1");
+  Assert.ok(foo.contractID == contractID + "1");
 
   // try to create another component which doesn't directly implement QI
-  do_check_true((contractID + "2") in Cc);
+  Assert.ok((contractID + "2") in Cc);
   var bar = Cc[contractID + "2"]
               .createInstance(Ci.nsIClassInfo);
-  do_check_true(Boolean(bar));
-  do_check_true(bar.contractID == contractID + "2");
+  Assert.ok(Boolean(bar));
+  Assert.ok(bar.contractID == contractID + "2");
 }

@@ -72,29 +72,29 @@ add_task(async function test_annotation_uploaded() {
   let mostVisitedID = newSmartBookmark(parent, uri, -1, title, "MostVisited");
 
   _("New item ID: " + mostVisitedID);
-  do_check_true(!!mostVisitedID);
+  Assert.ok(!!mostVisitedID);
 
   let annoValue = PlacesUtils.annotations.getItemAnnotation(mostVisitedID,
                                               SMART_BOOKMARKS_ANNO);
   _("Anno: " + annoValue);
-  do_check_eq("MostVisited", annoValue);
+  Assert.equal("MostVisited", annoValue);
 
   let guid = await store.GUIDForId(mostVisitedID);
   _("GUID: " + guid);
-  do_check_true(!!guid);
+  Assert.ok(!!guid);
 
   _("Create record object and verify that it's sane.");
   let record = await store.createRecord(guid);
-  do_check_true(record instanceof Bookmark);
-  do_check_true(record instanceof BookmarkQuery);
+  Assert.ok(record instanceof Bookmark);
+  Assert.ok(record instanceof BookmarkQuery);
 
-  do_check_eq(record.bmkUri, uri.spec);
+  Assert.equal(record.bmkUri, uri.spec);
 
   _("Make sure the new record carries with it the annotation.");
-  do_check_eq("MostVisited", record.queryId);
+  Assert.equal("MostVisited", record.queryId);
 
   _("Our count has increased since we started.");
-  do_check_eq(smartBookmarkCount(), startCount + 1);
+  Assert.equal(smartBookmarkCount(), startCount + 1);
 
   _("Sync record to the server.");
   let collection = server.user("foo").collection("bookmarks");
@@ -104,18 +104,18 @@ add_task(async function test_annotation_uploaded() {
     let wbos = collection.keys(function(id) {
                  return ["menu", "toolbar", "mobile", "unfiled"].indexOf(id) == -1;
                });
-    do_check_eq(wbos.length, 1);
+    Assert.equal(wbos.length, 1);
 
     _("Verify that the server WBO has the annotation.");
     let serverGUID = wbos[0];
-    do_check_eq(serverGUID, guid);
+    Assert.equal(serverGUID, guid);
     let serverWBO = collection.wbo(serverGUID);
-    do_check_true(!!serverWBO);
+    Assert.ok(!!serverWBO);
     let body = JSON.parse(JSON.parse(serverWBO.payload).ciphertext);
-    do_check_eq(body.queryId, "MostVisited");
+    Assert.equal(body.queryId, "MostVisited");
 
     _("We still have the right count.");
-    do_check_eq(smartBookmarkCount(), startCount + 1);
+    Assert.equal(smartBookmarkCount(), startCount + 1);
 
     _("Clear local records; now we can't find it.");
 
@@ -128,28 +128,28 @@ add_task(async function test_annotation_uploaded() {
                                                  SMART_BOOKMARKS_ANNO);
     await store.wipe();
     await engine.resetClient();
-    do_check_eq(smartBookmarkCount(), startCount);
+    Assert.equal(smartBookmarkCount(), startCount);
 
     _("Sync. Verify that the downloaded record carries the annotation.");
     await sync_engine_and_validate_telem(engine, false);
 
     _("Verify that the Places DB now has an annotated bookmark.");
     _("Our count has increased again.");
-    do_check_eq(smartBookmarkCount(), startCount + 1);
+    Assert.equal(smartBookmarkCount(), startCount + 1);
 
     _("Find by GUID and verify that it's annotated.");
     let newID = await store.idForGUID(serverGUID);
     let newAnnoValue = PlacesUtils.annotations.getItemAnnotation(
       newID, SMART_BOOKMARKS_ANNO);
-    do_check_eq(newAnnoValue, "MostVisited");
-    do_check_eq(PlacesUtils.bookmarks.getBookmarkURI(newID).spec, uri.spec);
+    Assert.equal(newAnnoValue, "MostVisited");
+    Assert.equal(PlacesUtils.bookmarks.getBookmarkURI(newID).spec, uri.spec);
 
     _("Test updating.");
     let newRecord = await store.createRecord(serverGUID);
-    do_check_eq(newRecord.queryId, newAnnoValue);
+    Assert.equal(newRecord.queryId, newAnnoValue);
     newRecord.queryId = "LeastVisited";
     await store.update(newRecord);
-    do_check_eq("LeastVisited", PlacesUtils.annotations.getItemAnnotation(
+    Assert.equal("LeastVisited", PlacesUtils.annotations.getItemAnnotation(
       newID, SMART_BOOKMARKS_ANNO));
 
 
@@ -182,11 +182,11 @@ add_task(async function test_smart_bookmarks_duped() {
     await engine._syncStartup();
 
     _("Verify that mapDupe uses the anno, discovering a dupe regardless of URI.");
-    do_check_eq(mostVisitedGUID, (await engine._mapDupe(record)));
+    Assert.equal(mostVisitedGUID, (await engine._mapDupe(record)));
 
     record.bmkUri = "http://foo/";
-    do_check_eq(mostVisitedGUID, (await engine._mapDupe(record)));
-    do_check_neq(PlacesUtils.bookmarks.getBookmarkURI(mostVisitedID).spec,
+    Assert.equal(mostVisitedGUID, (await engine._mapDupe(record)));
+    Assert.notEqual(PlacesUtils.bookmarks.getBookmarkURI(mostVisitedID).spec,
                  record.bmkUri);
 
     _("Verify that different annos don't dupe.");
@@ -195,12 +195,12 @@ add_task(async function test_smart_bookmarks_duped() {
     other.parentName = "Bookmarks Toolbar";
     other.bmkUri = "place:foo";
     other.title = "";
-    do_check_eq(undefined, (await engine._findDupe(other)));
+    Assert.equal(undefined, (await engine._findDupe(other)));
 
     _("Handle records without a queryId entry.");
     record.bmkUri = uri;
     delete record.queryId;
-    do_check_eq(mostVisitedGUID, (await engine._mapDupe(record)));
+    Assert.equal(mostVisitedGUID, (await engine._mapDupe(record)));
 
     await engine._syncFinish();
 

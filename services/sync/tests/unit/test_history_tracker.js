@@ -70,7 +70,7 @@ async function cleanup() {
 add_task(async function test_empty() {
   _("Verify we've got an empty, disabled tracker to work with.");
   await verifyTrackerEmpty();
-  do_check_false(tracker._isTracking);
+  Assert.ok(!tracker._isTracking);
 
   await cleanup();
 });
@@ -110,7 +110,7 @@ add_task(async function test_start_tracking() {
 
   _("Score updated in test_start_tracking.");
   await verifyTrackedCount(1);
-  do_check_eq(tracker.score, SCORE_INCREMENT_SMALL);
+  Assert.equal(tracker.score, SCORE_INCREMENT_SMALL);
 
   await savePromise;
 
@@ -123,7 +123,7 @@ add_task(async function test_start_tracking_twice() {
   await startTracking();
   await addVisit("start_tracking_twice1");
   await verifyTrackedCount(1);
-  do_check_eq(tracker.score, SCORE_INCREMENT_SMALL);
+  Assert.equal(tracker.score, SCORE_INCREMENT_SMALL);
 
   _("Notifying twice won't do any harm.");
   await startTracking();
@@ -133,7 +133,7 @@ add_task(async function test_start_tracking_twice() {
 
   _("Score updated in test_start_tracking_twice.");
   await verifyTrackedCount(2);
-  do_check_eq(tracker.score, 2 * SCORE_INCREMENT_SMALL);
+  Assert.equal(tracker.score, 2 * SCORE_INCREMENT_SMALL);
 
   await cleanup();
 });
@@ -154,7 +154,7 @@ add_task(async function test_track_delete() {
   await Promise.all([scorePromise, visitRemovedPromise]);
 
   await verifyTrackedItems([guid]);
-  do_check_eq(tracker.score, SCORE_INCREMENT_XLARGE);
+  Assert.equal(tracker.score, SCORE_INCREMENT_XLARGE);
 
   await cleanup();
 });

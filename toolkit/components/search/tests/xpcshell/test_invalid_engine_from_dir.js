@@ -11,7 +11,7 @@ function run_test() {
   removeMetadata();
   removeCacheFile();
 
-  do_check_false(Services.search.isInitialized);
+  Assert.ok(!Services.search.isInitialized);
 
   let engineFile = gProfD.clone();
   engineFile.append("searchplugins");
@@ -25,8 +25,8 @@ function run_test() {
   Services.search.init(function search_initialized(aStatus) {
     // The invalid engine should have been skipped and should not
     // have caused an exception.
-    do_check_true(Components.isSuccessCode(aStatus));
-    do_check_true(Services.search.isInitialized);
+    Assert.ok(Components.isSuccessCode(aStatus));
+    Assert.ok(Services.search.isInitialized);
 
     removeMetadata();
     removeCacheFile();
