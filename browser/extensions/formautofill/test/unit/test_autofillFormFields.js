@@ -512,7 +512,7 @@ function do_test(testcases, testFn) {
             if (e.result != Cr.NS_ERROR_ABORT) {
               throw e;
             }
-            do_print("User canceled master password entry");
+            info("User canceled master password entry");
           }
           return string;
         };
