@@ -15,12 +15,8 @@ NO_NDK=1
 ac_add_options --with-gradle="$topsrcdir/gradle-dist/bin/gradle"
 export GRADLE_MAVEN_REPOSITORIES="file://$topsrcdir/jcenter","file://$topsrcdir/google"
 
-unset HOST_CC
-unset HOST_CXX
-unset RUSTC
-unset CARGO
+. "$topsrcdir/build/mozconfig.no-compile"
 
-ac_add_options --disable-compile-environment
 ac_add_options --disable-tests
 
 # From here on, like ../android-api-16/nightly.
