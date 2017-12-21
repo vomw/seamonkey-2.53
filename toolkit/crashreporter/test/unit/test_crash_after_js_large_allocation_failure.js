@@ -13,7 +13,7 @@ function run_test() {
     },
     function(mdump, extra) {
       Assert.equal(extra.TestingOOMCrash, "Yes");
-      Assert.ok(!"JSOutOfMemory" in extra);
+      Assert.equal(false, "JSOutOfMemory" in extra);
       Assert.equal(extra.JSLargeAllocationFailure, "Recovered");
     },
     true);
