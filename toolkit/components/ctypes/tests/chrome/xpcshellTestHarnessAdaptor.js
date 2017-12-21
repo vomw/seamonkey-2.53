@@ -45,7 +45,7 @@ var Assert = {
       do_throw(text, stack);
     }
   },
-  
+
   ok(condition, stack) {
     this.equal(condition, true, stack);
   }

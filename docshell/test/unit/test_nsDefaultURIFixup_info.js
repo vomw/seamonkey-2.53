@@ -571,7 +571,7 @@ function do_single_test_run() {
     expectKeywordLookup = expectKeywordLookup && (!affectedByDNSForSingleHosts || !gSingleWordHostLookup);
 
     for (let flags of flagInputs) {
-      let URII`nfo;
+      let URIInfo;
       let fixupURIOnly = null;
       try {
         fixupURIOnly = urifixup.createFixupURI(testInput, flags);
@@ -591,10 +591,10 @@ function do_single_test_run() {
       }
 
       info("Checking \"" + testInput + "\" with flags " + flags +
-               " (host lookup for single words: " + (gSingleWordHostLookup ? "yes" : "no") + ")");
+           " (host lookup for single words: " + (gSingleWordHostLookup ? "yes" : "no") + ")");
 
       // Both APIs should then also be using the same spec.
-      Assert.equal(!!fixupURIOnly, !!info.preferredURI);
+      Assert.equal(!!fixupURIOnly, !!URIInfo.preferredURI);
       if (fixupURIOnly) {
         Assert.equal(fixupURIOnly.spec, URIInfo.preferredURI.spec, "Fixed and preferred URI should match");
       }
@@ -607,7 +607,7 @@ function do_single_test_run() {
       if (makeAlternativeURI && alternativeURI != null) {
         Assert.equal(URIInfo.fixedURI.spec, alternativeURI, "should have gotten alternate URI");
       } else {
-        Assert.equal(URIInfo.fixedURI && info.fixedURI.spec, expectedFixedURI, "should get correct fixed URI");
+        Assert.equal(URIInfo.fixedURI && URIInfo.fixedURI.spec, expectedFixedURI, "should get correct fixed URI");
       }
 
       // Check booleans on input:
@@ -633,12 +633,12 @@ function do_single_test_run() {
             Assert.equal(URIInfo.preferredURI, null, "not expecting a preferred URI");
           }
         } else {
-          Assert.equal(URIInfo.preferredURI.spec, info.fixedURI.spec, "fixed URI should match");
+          Assert.equal(URIInfo.preferredURI.spec, URIInfo.fixedURI.spec, "fixed URI should match");
         }
       } else {
         // In these cases, we should never be doing a keyword lookup and
         // the fixed URI should be preferred:
-        let prefURI = URIInfo.preferredURI && URUIInfo.preferredURI.spec;
+        let prefURI = URIInfo.preferredURI && URIInfo.preferredURI.spec;
         let fixedURI = URIInfo.fixedURI && URIInfo.fixedURI.spec;
         Assert.equal(prefURI, fixedURI, "fixed URI should be same as expected");
       }
