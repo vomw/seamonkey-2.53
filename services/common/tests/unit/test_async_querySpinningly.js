@@ -26,7 +26,7 @@ let dbFile = Services.dirsvc.get("ProfD", Ci.nsIFile).clone();
 dbFile.append("formhistory.sqlite");
 let dbConnection = Services.storage.openUnsharedDatabase(dbFile);
 
-do_register_cleanup(() => {
+registerCleanupFunction(() => {
   let cb = Async.makeSpinningCallback();
   dbConnection.asyncClose(cb);
   return cb.wait();

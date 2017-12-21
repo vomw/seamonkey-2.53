@@ -75,7 +75,7 @@ function getTempFile(aLeafName)
   let file = FileUtils.getFile("TmpD", [leafName]);
   Assert.ok(!file.exists());
 
-  do_register_cleanup(function() {
+  registerCleanupFunction(function() {
     if (file.exists()) {
       file.remove(false);
     }
@@ -107,7 +107,7 @@ add_task(async function test_common_initialize()
   LoginTestUtils.clearData();
 
   // Clean up after every test.
-  do_register_cleanup(() => LoginTestUtils.clearData());
+  registerCleanupFunction(() => LoginTestUtils.clearData());
 });
 
 /**

@@ -124,12 +124,12 @@ async function run_test() {
     Assert.ok(hasFlag(t2.permissions, AddonManager.PERM_CAN_ENABLE));
     Assert.equal(t2.operationsRequiringRestart, AddonManager.OP_NEEDS_RESTART_ENABLE);
 
-    do_execute_soon(run_test_1);
+    executeSoon(run_test_1);
   });
 }
 
 function end_test() {
-  do_execute_soon(do_test_finished);
+  executeSoon(do_test_finished);
 }
 
 // Checks enabling one theme disables the others
@@ -154,7 +154,7 @@ function run_test_1() {
     Assert.ok(!hasFlag(t1.permissions, AddonManager.PERM_CAN_DISABLE));
     Assert.ok(hasFlag(t1.permissions, AddonManager.PERM_CAN_ENABLE));
 
-    do_execute_soon(check_test_1);
+    executeSoon(check_test_1);
   });
 }
 
@@ -185,7 +185,7 @@ async function check_test_1() {
                                                AddonManager.OP_NEEDS_RESTART_DISABLE);
     Assert.ok(!gLWThemeChanged);
 
-    do_execute_soon(run_test_2);
+    executeSoon(run_test_2);
   });
 }
 
@@ -214,7 +214,7 @@ async function run_test_2() {
     Assert.ok(!isThemeInAddonsList(profileDir, "theme2@tests.mozilla.org"));
     Assert.ok(!gLWThemeChanged);
 
-    do_execute_soon(run_test_3);
+    executeSoon(run_test_3);
   });
 }
 
@@ -310,7 +310,7 @@ function run_test_3() {
       Assert.ok(gLWThemeChanged);
       gLWThemeChanged = false;
 
-      do_execute_soon(run_test_4);
+      executeSoon(run_test_4);
     });
   });
 }
@@ -387,7 +387,7 @@ function run_test_4() {
       Assert.ok(gLWThemeChanged);
       gLWThemeChanged = false;
 
-      do_execute_soon(run_test_5);
+      executeSoon(run_test_5);
     });
   });
 }
@@ -445,7 +445,7 @@ function run_test_5() {
     Assert.ok(hasFlag(AddonManager.PERM_CAN_ENABLE, p2.permissions));
     Assert.ok(!gLWThemeChanged);
 
-    do_execute_soon(check_test_5);
+    executeSoon(check_test_5);
   });
 }
 
@@ -464,7 +464,7 @@ function check_test_5() {
     Assert.ok(gLWThemeChanged);
     gLWThemeChanged = false;
 
-    do_execute_soon(run_test_6);
+    executeSoon(run_test_6);
   });
 }
 
@@ -519,7 +519,7 @@ function run_test_6() {
     Assert.ok(hasFlag(AddonManager.PENDING_DISABLE, t2.pendingOperations));
     Assert.ok(!gLWThemeChanged);
 
-    do_execute_soon(check_test_6);
+    executeSoon(check_test_6);
   });
 }
 
@@ -538,7 +538,7 @@ function check_test_6() {
     Assert.ok(gLWThemeChanged);
     gLWThemeChanged = false;
 
-    do_execute_soon(run_test_7);
+    executeSoon(run_test_7);
   });
 }
 
@@ -558,7 +558,7 @@ function run_test_7() {
     Assert.equal(LightweightThemeManager.usedThemes.length, 1);
     Assert.ok(!gLWThemeChanged);
 
-    do_execute_soon(run_test_8);
+    executeSoon(run_test_8);
   });
 }
 
@@ -587,7 +587,7 @@ function run_test_8() {
     Assert.ok(gLWThemeChanged);
     gLWThemeChanged = false;
 
-    do_execute_soon(run_test_9);
+    executeSoon(run_test_9);
   });
 }
 
@@ -609,7 +609,7 @@ function run_test_9() {
       Assert.equal(newt1, null);
       Assert.ok(!gLWThemeChanged);
 
-      do_execute_soon(run_test_10);
+      executeSoon(run_test_10);
     });
   });
 }
@@ -655,7 +655,7 @@ function run_test_10() {
       ensure_test_completed();
       Assert.ok(!gLWThemeChanged);
 
-      do_execute_soon(run_test_11);
+      executeSoon(run_test_11);
     });
   }));
 }
@@ -701,7 +701,7 @@ function check_test_11() {
     Assert.ok(t1.skinnable);
     Assert.ok(!gLWThemeChanged);
 
-    do_execute_soon(run_test_12);
+    executeSoon(run_test_12);
   });
 }
 
@@ -739,7 +739,7 @@ function check_test_12() {
     Assert.notEqual(t1, null);
     Assert.ok(!gLWThemeChanged);
 
-    do_execute_soon(run_test_13);
+    executeSoon(run_test_13);
   });
 }
 
@@ -796,7 +796,7 @@ function check_test_13() {
     t1.uninstall();
     restartManager();
 
-    do_execute_soon(run_test_14);
+    executeSoon(run_test_14);
   }));
 }
 
@@ -840,7 +840,7 @@ function run_test_14() {
     Assert.ok(gLWThemeChanged);
     gLWThemeChanged = false;
 
-    do_execute_soon(run_test_15);
+    executeSoon(run_test_15);
   });
 }
 
@@ -879,7 +879,7 @@ function run_test_15() {
           Assert.ok(!t1_3.appDisabled);
           Assert.ok(t1_3.isActive);
 
-          do_execute_soon(run_test_16);
+          executeSoon(run_test_16);
         });
       }));
     }));
@@ -902,7 +902,7 @@ function run_test_16() {
     Assert.ok(t1.appDisabled);
     Assert.ok(!t1.isActive);
 
-    do_execute_soon(run_test_17);
+    executeSoon(run_test_17);
   });
 }
 
@@ -928,7 +928,7 @@ function run_test_17() {
     Assert.ok(t1.appDisabled);
     Assert.ok(!t1.isActive);
 
-    do_execute_soon(run_test_18);
+    executeSoon(run_test_18);
   });
 }
 
@@ -983,7 +983,7 @@ function run_test_18() {
         Assert.ok(!t1_3.appDisabled);
         Assert.ok(!t1_3.isActive);
 
-        do_execute_soon(run_test_19);
+        executeSoon(run_test_19);
       });
     }));
   }));
@@ -1024,7 +1024,7 @@ function run_test_19() {
     Assert.ok(!p1.appDisabled);
     Assert.ok(!p1.isActive);
 
-    do_execute_soon(run_test_20);
+    executeSoon(run_test_20);
   });
 }
 
@@ -1041,7 +1041,7 @@ function run_test_20() {
     } catch (e) {
     }
 
-    do_execute_soon(run_test_21);
+    executeSoon(run_test_21);
   });
 }
 
