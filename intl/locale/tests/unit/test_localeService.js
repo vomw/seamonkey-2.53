@@ -153,7 +153,7 @@ add_test(function test_isAppLocaleRTL() {
   run_next_test();
 });
 
-do_register_cleanup(() => {
+registerCleanupFunction(() => {
   Services.prefs.clearUserPref(PREF_SELECTED_LOCALE);
   Services.prefs.clearUserPref(PREF_MATCH_OS_LOCALE);
   Services.prefs.clearUserPref(PREF_OS_LOCALE, "en-US");

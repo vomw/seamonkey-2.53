@@ -1,6 +1,6 @@
 "use strict";
 
-do_print("starting tests");
+info("starting tests");
 
 ChromeUtils.import("resource://gre/modules/osfile.jsm");
 

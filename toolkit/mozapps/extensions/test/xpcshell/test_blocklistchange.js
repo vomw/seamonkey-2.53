@@ -481,7 +481,7 @@ function Pmanual_update(aVersion) {
 function check_addon(aAddon, aExpectedVersion, aExpectedUserDisabled,
                      aExpectedSoftDisabled, aExpectedState) {
   Assert.notEqual(aAddon, null);
-  do_print("Testing " + aAddon.id + " version " + aAddon.version + " user "
+  info("Testing " + aAddon.id + " version " + aAddon.version + " user "
            + aAddon.userDisabled + " soft " + aAddon.softDisabled
            + " perms " + aAddon.permissions);
 
@@ -493,20 +493,20 @@ function check_addon(aAddon, aExpectedVersion, aExpectedUserDisabled,
     Assert.ok(aAddon.userDisabled);
 
   if (aExpectedState == Ci.nsIBlocklistService.STATE_BLOCKED) {
-    do_print("blocked, PERM_CAN_ENABLE " + aAddon.id);
+    info("blocked, PERM_CAN_ENABLE " + aAddon.id);
     Assert.ok(!hasFlag(aAddon.permissions, AddonManager.PERM_CAN_ENABLE));
-    do_print("blocked, PERM_CAN_DISABLE " + aAddon.id);
+    info("blocked, PERM_CAN_DISABLE " + aAddon.id);
     Assert.ok(!hasFlag(aAddon.permissions, AddonManager.PERM_CAN_DISABLE));
   } else if (aAddon.userDisabled) {
-    do_print("userDisabled, PERM_CAN_ENABLE " + aAddon.id);
+    info("userDisabled, PERM_CAN_ENABLE " + aAddon.id);
     Assert.ok(hasFlag(aAddon.permissions, AddonManager.PERM_CAN_ENABLE));
-    do_print("userDisabled, PERM_CAN_DISABLE " + aAddon.id);
+    info("userDisabled, PERM_CAN_DISABLE " + aAddon.id);
     Assert.ok(!hasFlag(aAddon.permissions, AddonManager.PERM_CAN_DISABLE));
   } else {
-    do_print("other, PERM_CAN_ENABLE " + aAddon.id);
+    info("other, PERM_CAN_ENABLE " + aAddon.id);
     Assert.ok(!hasFlag(aAddon.permissions, AddonManager.PERM_CAN_ENABLE));
     if (aAddon.type != "theme") {
-      do_print("other, PERM_CAN_DISABLE " + aAddon.id);
+      info("other, PERM_CAN_DISABLE " + aAddon.id);
       Assert.ok(hasFlag(aAddon.permissions, AddonManager.PERM_CAN_DISABLE));
     }
   }
@@ -549,7 +549,7 @@ add_task(async function init() {
 // Starts with add-ons unblocked and then switches application versions to
 // change add-ons to blocked and back
 add_task(async function run_app_update_test() {
-  do_print("Test: " + arguments.callee.name);
+  info("Test: " + arguments.callee.name);
   await promiseRestartManager();
   await Pload_blocklist("app_update.xml");
   await promiseRestartManager();
@@ -627,7 +627,7 @@ add_task(async function app_update_step_4() {
 // change add-ons to blocked and back. A DB schema change is faked to force a
 // rebuild when the application version changes
 add_task(async function run_app_update_schema_test() {
-  do_print("Test: " + arguments.callee.name);
+  info("Test: " + arguments.callee.name);
   await promiseRestartManager();
 
   let [s1, s2, s3, s4, s5, h, r] = await promiseAddonsByIDs(ADDON_IDS);
@@ -731,7 +731,7 @@ add_task(async function update_schema_5() {
 // Starts with add-ons unblocked and then loads new blocklists to change add-ons
 // to blocked and back again.
 add_task(async function run_blocklist_update_test() {
-  do_print("Test: " + arguments.callee.name + "\n");
+  info("Test: " + arguments.callee.name + "\n");
   await Pload_blocklist("blocklist_update1.xml");
   await promiseRestartManager();
 
@@ -804,7 +804,7 @@ add_task(async function run_blocklist_update_test() {
 // Starts with add-ons unblocked and then new versions are installed outside of
 // the app to change them to blocked and back again.
 add_task(async function run_addon_change_test() {
-  do_print("Test: " + arguments.callee.name + "\n");
+  info("Test: " + arguments.callee.name + "\n");
   await Pload_blocklist("addon_change.xml");
   await promiseRestartManager();
 
@@ -931,7 +931,7 @@ add_task(async function run_addon_change_4() {
 // Starts with add-ons blocked and then new versions are installed outside of
 // the app to change them to unblocked.
 add_task(async function run_addon_change_2_test() {
-  do_print("Test: " + arguments.callee.name + "\n");
+  info("Test: " + arguments.callee.name + "\n");
   await promiseShutdownManager();
 
   getFileForAddon(profileDir, softblock1_1.id).remove(true);
@@ -1038,7 +1038,7 @@ add_task(async function addon_change_2_test_3() {
 // Add-ons are initially unblocked then attempts to upgrade to blocked versions
 // in the background which should fail
 add_task(async function run_background_update_test() {
-  do_print("Test: " + arguments.callee.name + "\n");
+  info("Test: " + arguments.callee.name + "\n");
   await promiseRestartManager();
 
   let [s1, s2, s3, s4, s5, h, r] = await promiseAddonsByIDs(ADDON_IDS);
@@ -1068,7 +1068,7 @@ add_task(async function run_background_update_test() {
 // Starts with add-ons blocked and then new versions are detected and installed
 // automatically for unblocked versions.
 add_task(async function run_background_update_2_test() {
-  do_print("Test: " + arguments.callee.name + "\n");
+  info("Test: " + arguments.callee.name + "\n");
   await promiseShutdownManager();
 
   getFileForAddon(profileDir, softblock1_1.id).remove(true);
@@ -1128,7 +1128,7 @@ add_task(async function run_background_update_2_test() {
 // Starts with add-ons blocked and then simulates the user upgrading them to
 // unblocked versions.
 add_task(async function run_manual_update_test() {
-  do_print("Test: " + arguments.callee.name + "\n");
+  info("Test: " + arguments.callee.name + "\n");
   await promiseRestartManager();
   await Pload_blocklist("manual_update.xml");
   await promiseRestartManager();
@@ -1182,7 +1182,7 @@ add_task(async function run_manual_update_test() {
 // Starts with add-ons blocked and then new versions are installed outside of
 // the app to change them to unblocked.
 add_task(async function run_manual_update_2_test() {
-  do_print("Test: " + arguments.callee.name + "\n");
+  info("Test: " + arguments.callee.name + "\n");
   await promiseShutdownManager();
 
   getFileForAddon(profileDir, softblock1_1.id).remove(true);
@@ -1253,7 +1253,7 @@ add_task(async function run_manual_update_2_test() {
 
 // Uses the API to install blocked add-ons from the local filesystem
 add_task(async function run_local_install_test() {
-  do_print("Test: " + arguments.callee.name + "\n");
+  info("Test: " + arguments.callee.name + "\n");
   await promiseShutdownManager();
 
   getFileForAddon(profileDir, softblock1_1.id).remove(true);

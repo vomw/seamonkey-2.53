@@ -539,7 +539,7 @@ add_task(async function test_reconcile_three_way_merge() {
   let profileStorage = await initProfileStorage(TEST_STORE_FILE_NAME);
 
   for (let test of RECONCILE_TESTCASES) {
-    do_print(test.description);
+    info(test.description);
 
     profileStorage.addresses.add(test.parent, {sourceSync: true});
 

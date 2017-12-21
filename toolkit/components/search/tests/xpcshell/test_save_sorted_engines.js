@@ -38,7 +38,7 @@ add_task(async function test_save_sorted_engines() {
 
   // Changes should be commited immediately
   await promiseAfterCache();
-  do_print("Commit complete after moveEngine");
+  info("Commit complete after moveEngine");
 
   // Check that the entries are placed as specified correctly
   let metadata = await promiseEngineMetadata();
@@ -48,7 +48,7 @@ add_task(async function test_save_sorted_engines() {
   // Test removing an engine
   search.removeEngine(engine1);
   await promiseAfterCache();
-  do_print("Commit complete after removeEngine");
+  info("Commit complete after removeEngine");
 
   // Check that the order of the remaining engine was updated correctly
   metadata = await promiseEngineMetadata();
@@ -58,7 +58,7 @@ add_task(async function test_save_sorted_engines() {
   search.addEngineWithDetails("foo", "", "foo", "", "GET",
                               "http://searchget/?search={searchTerms}");
   await promiseAfterCache();
-  do_print("Commit complete after addEngineWithDetails");
+  info("Commit complete after addEngineWithDetails");
 
   metadata = await promiseEngineMetadata();
   Assert.equal(metadata.foo.alias, "foo");
