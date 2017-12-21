@@ -54,8 +54,8 @@ function dumpFragment(aFragment) {
  * @return nsIDOMNode  The target node retrieved from the XPath.
  */
 function evalXPathInDocumentFragment(aContextNode, aPath) {
-  do_check_true(aContextNode instanceof Ci.nsIDOMDocumentFragment);
-  do_check_true(aContextNode.childNodes.length > 0);
+  Assert.ok(aContextNode instanceof Ci.nsIDOMDocumentFragment);
+  Assert.ok(aContextNode.childNodes.length > 0);
   if (aPath == ".") {
     return aContextNode;
   }
@@ -76,7 +76,7 @@ function evalXPathInDocumentFragment(aContextNode, aPath) {
   var bracketIndex = prefix.indexOf("[");
   if (bracketIndex != -1) {
     childIndex = Number(prefix.substring(bracketIndex + 1, prefix.indexOf("]")));
-    do_check_true(childIndex > 0);
+    Assert.ok(childIndex > 0);
     prefix = prefix.substr(0, bracketIndex);
   }
 
@@ -130,7 +130,7 @@ function evalXPathInDocumentFragment(aContextNode, aPath) {
                  targetType,
                  filter);
   var targetNode = walker.nextNode();
-  do_check_neq(targetNode, null);
+  Assert.notEqual(targetNode, null);
 
   // Apply our remaining xpath to the found node.
   var expr = aContextNode.ownerDocument.createExpression(realPath, null);
@@ -147,8 +147,8 @@ function evalXPathInDocumentFragment(aContextNode, aPath) {
  * @return Range object.
  */
 function getRange(aSourceNode, aFragment) {
-  do_check_true(aSourceNode instanceof Ci.nsIDOMElement);
-  do_check_true(aFragment instanceof Ci.nsIDOMDocumentFragment);
+  Assert.ok(aSourceNode instanceof Ci.nsIDOMElement);
+  Assert.ok(aFragment instanceof Ci.nsIDOMDocumentFragment);
   var doc = aSourceNode.ownerDocument;
 
   var containerPath = aSourceNode.getAttribute("startContainer");
@@ -175,9 +175,9 @@ function getParsedDocument(aPath) {
 }
 
 function processParsedDocument(doc) {
-  do_check_true(doc.documentElement.localName != "parsererror");
-  do_check_true(doc instanceof Ci.nsIDOMXPathEvaluator);
-  do_check_true(doc instanceof Ci.nsIDOMDocument);
+  Assert.ok(doc.documentElement.localName != "parsererror");
+  Assert.ok(doc instanceof Ci.nsIDOMXPathEvaluator);
+  Assert.ok(doc instanceof Ci.nsIDOMDocument);
 
   // Clean out whitespace.
   var walker = doc.createTreeWalker(doc,
@@ -228,12 +228,12 @@ function do_extract_test(doc) {
 
     // Validate the test is properly formatted for what this harness expects.
     var baseSource = currentTest.firstChild;
-    do_check_eq(baseSource.nodeName, "source");
+    Assert.equal(baseSource.nodeName, "source");
     var baseResult = baseSource.nextSibling;
-    do_check_eq(baseResult.nodeName, "result");
+    Assert.equal(baseResult.nodeName, "result");
     var baseExtract = baseResult.nextSibling;
-    do_check_eq(baseExtract.nodeName, "extract");
-    do_check_eq(baseExtract.nextSibling, null);
+    Assert.equal(baseExtract.nodeName, "extract");
+    Assert.equal(baseExtract.nextSibling, null);
 
     /* We do all our tests on DOM document fragments, derived from the test
        element's children.  This lets us rip the various fragments to shreds,
@@ -268,11 +268,11 @@ function do_extract_test(doc) {
     var cutFragment = baseRange.extractContents();
     dump("cutFragment: " + cutFragment + "\n");
     if (cutFragment) {
-      do_check_true(extractFrag.isEqualNode(cutFragment));
+      Assert.ok(extractFrag.isEqualNode(cutFragment));
     } else {
-      do_check_eq(extractFrag.firstChild, null);
+      Assert.equal(extractFrag.firstChild, null);
     }
-    do_check_true(baseFrag.isEqualNode(resultFrag));
+    Assert.ok(baseFrag.isEqualNode(resultFrag));
 
     dump("Ensure the original nodes weren't extracted - test " + i + "\n\n");
     var walker = doc.createTreeWalker(baseFrag,
@@ -287,12 +287,12 @@ function do_extract_test(doc) {
 
       if (walker.currentNode == endContainer) {
         // An end container node should not come before the start container node.
-        do_check_true(foundStart);
+        Assert.ok(foundStart);
         foundEnd = true;
         break;
       }
     } while (walker.nextNode())
-    do_check_true(foundEnd);
+    Assert.ok(foundEnd);
 
     /* Now, we reset our test for the deleteContents case.  This one differs
        from the extractContents case only in that there is no extracted document
@@ -305,7 +305,7 @@ function do_extract_test(doc) {
     var startContainer = baseRange.startContainer;
     var endContainer = baseRange.endContainer;
     baseRange.deleteContents();
-    do_check_true(baseFrag.isEqualNode(resultFrag));
+    Assert.ok(baseFrag.isEqualNode(resultFrag));
 
     dump("Ensure the original nodes weren't deleted - test " + i + "\n\n");
     walker = doc.createTreeWalker(baseFrag,
@@ -320,12 +320,12 @@ function do_extract_test(doc) {
 
       if (walker.currentNode == endContainer) {
         // An end container node should not come before the start container node.
-        do_check_true(foundStart);
+        Assert.ok(foundStart);
         foundEnd = true;
         break;
       }
     } while (walker.nextNode())
-    do_check_true(foundEnd);
+    Assert.ok(foundEnd);
 
     // Clean up after ourselves.
     walker = null;
@@ -366,7 +366,7 @@ function do_miscellaneous_tests(doc) {
       baseRange.setStart(null, 0);
       do_throw("Should have thrown NOT_OBJECT_ERR!");
     } catch (e) {
-      do_check_eq(e.constructor.name, "TypeError");
+      Assert.equal(e.constructor.name, "TypeError");
     }
 
     // Invalid start node
@@ -374,7 +374,7 @@ function do_miscellaneous_tests(doc) {
       baseRange.setStart({}, 0);
       do_throw("Should have thrown SecurityError!");
     } catch (e) {
-      do_check_eq(e.constructor.name, "TypeError");
+      Assert.equal(e.constructor.name, "TypeError");
     }
 
     // Invalid index
@@ -382,7 +382,7 @@ function do_miscellaneous_tests(doc) {
       baseRange.setStart(startContainer, -1);
       do_throw("Should have thrown IndexSizeError!");
     } catch (e) {
-      do_check_eq(e.name, "IndexSizeError");
+      Assert.equal(e.name, "IndexSizeError");
     }
   
     // Invalid index
@@ -393,21 +393,21 @@ function do_miscellaneous_tests(doc) {
       baseRange.setStart(startContainer, newOffset);
       do_throw("Should have thrown IndexSizeError!");
     } catch (e) {
-      do_check_eq(e.name, "IndexSizeError");
+      Assert.equal(e.name, "IndexSizeError");
     }
   
     newOffset--;
     // Valid index
     baseRange.setStart(startContainer, newOffset);
-    do_check_eq(baseRange.startContainer, baseRange.endContainer);
-    do_check_eq(baseRange.startOffset, newOffset);
-    do_check_true(baseRange.collapsed);
+    Assert.equal(baseRange.startContainer, baseRange.endContainer);
+    Assert.equal(baseRange.startOffset, newOffset);
+    Assert.ok(baseRange.collapsed);
 
     // Valid index
     baseRange.setEnd(startContainer, 0);
-    do_check_eq(baseRange.startContainer, baseRange.endContainer);
-    do_check_eq(baseRange.startOffset, 0);
-    do_check_true(baseRange.collapsed);
+    Assert.equal(baseRange.startContainer, baseRange.endContainer);
+    Assert.equal(baseRange.startOffset, 0);
+    Assert.ok(baseRange.collapsed);
   } else {
     do_throw("The first test should be a text-only range test.  Test is invalid.")
   }
@@ -429,28 +429,28 @@ function do_miscellaneous_tests(doc) {
   var externalRange = getRange(externalSource, externalFrag);
 
   baseRange.setEnd(externalRange.endContainer, 0);
-  do_check_eq(baseRange.startContainer, externalRange.endContainer);
-  do_check_eq(baseRange.startOffset, 0);
-  do_check_true(baseRange.collapsed);
+  Assert.equal(baseRange.startContainer, externalRange.endContainer);
+  Assert.equal(baseRange.startOffset, 0);
+  Assert.ok(baseRange.collapsed);
 
   /*
   // XXX ajvincent if rv == WRONG_DOCUMENT_ERR, return false?
-  do_check_false(baseRange.isPointInRange(startContainer, startOffset));
-  do_check_false(baseRange.isPointInRange(startContainer, startOffset + 1));
-  do_check_false(baseRange.isPointInRange(endContainer, endOffset));
+  Assert.ok(!baseRange.isPointInRange(startContainer, startOffset));
+  Assert.ok(!baseRange.isPointInRange(startContainer, startOffset + 1));
+  Assert.ok(!baseRange.isPointInRange(endContainer, endOffset));
   */
 
   // Requested by smaug:  A range involving a comment as a document child.
   doc = parser.parseFromString("<!-- foo --><foo/>", "application/xml");
-  do_check_true(doc instanceof Ci.nsIDOMDocument);
-  do_check_eq(doc.childNodes.length, 2);
+  Assert.ok(doc instanceof Ci.nsIDOMDocument);
+  Assert.equal(doc.childNodes.length, 2);
   baseRange = doc.createRange();
   baseRange.setStart(doc.firstChild, 1);
   baseRange.setEnd(doc.firstChild, 2);
   var frag = baseRange.extractContents();
-  do_check_eq(frag.childNodes.length, 1);
-  do_check_true(frag.firstChild instanceof Ci.nsIDOMComment);
-  do_check_eq(frag.firstChild.nodeValue, "f");
+  Assert.equal(frag.childNodes.length, 1);
+  Assert.ok(frag.firstChild instanceof Ci.nsIDOMComment);
+  Assert.equal(frag.firstChild.nodeValue, "f");
 
   /* smaug also requested attribute tests.  Sadly, those are not yet supported
      in ranges - see https://bugzilla.mozilla.org/show_bug.cgi?id=302775.

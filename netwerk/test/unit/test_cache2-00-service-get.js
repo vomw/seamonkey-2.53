@@ -4,12 +4,12 @@ function run_test()
   try {
     var serviceA = Cc["@mozilla.org/netwerk/cache-storage-service;1"]
                      .getService(Ci.nsICacheStorageService);
-    do_check_true(serviceA);
+    Assert.ok(serviceA);
     var serviceB = Cc["@mozilla.org/network/cache-storage-service;1"]
                      .getService(Ci.nsICacheStorageService);
-    do_check_true(serviceB);
+    Assert.ok(serviceB);
 
-    do_check_eq(serviceA, serviceB);
+    Assert.equal(serviceA, serviceB);
   } catch (ex) {
     do_throw("Cannot instantiate cache storage service: " + ex);
   }

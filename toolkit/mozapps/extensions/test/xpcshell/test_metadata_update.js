@@ -34,9 +34,9 @@ var WindowWatcher = {
   expected: false,
 
   openWindow(parent, url, name, features, args) {
-    do_check_true(Services.startup.interrupted);
-    do_check_eq(url, URI_EXTENSION_UPDATE_DIALOG);
-    do_check_true(this.expected);
+    Assert.ok(Services.startup.interrupted);
+    Assert.equal(url, URI_EXTENSION_UPDATE_DIALOG);
+    Assert.ok(this.expected);
     this.expected = false;
   },
 
@@ -90,13 +90,13 @@ add_task(async function checkFirstMetadata() {
   await AddonRepository.repopulateCache();
   do_print("Update done, getting last update");
   let lastUpdate = Services.prefs.getIntPref(PREF_METADATA_LASTUPDATE);
-  do_check_true(lastUpdate > 0);
+  Assert.ok(lastUpdate > 0);
 
   // Make sure updating metadata again updates the preference
   let oldUpdate = lastUpdate - 2 * DEFAULT_METADATA_UPDATETHRESHOLD_SEC;
   Services.prefs.setIntPref(PREF_METADATA_LASTUPDATE, oldUpdate);
   await AddonRepository.repopulateCache();
-  do_check_neq(oldUpdate, Services.prefs.getIntPref(PREF_METADATA_LASTUPDATE));
+  Assert.notEqual(oldUpdate, Services.prefs.getIntPref(PREF_METADATA_LASTUPDATE));
 });
 
 // First upgrade with no lastUpdate pref and no add-ons changing shows UI
@@ -105,7 +105,7 @@ add_task(async function upgrade_no_lastupdate() {
 
   WindowWatcher.expected = true;
   await promiseRestartManager("2");
-  do_check_false(WindowWatcher.expected);
+  Assert.ok(!WindowWatcher.expected);
 });
 
 // Upgrade with lastUpdate more than default threshold and no add-ons changing shows UI
@@ -116,7 +116,7 @@ add_task(async function upgrade_old_lastupdate() {
   WindowWatcher.expected = true;
   // upgrade, downgrade, it has the same effect on the code path under test
   await promiseRestartManager("1");
-  do_check_false(WindowWatcher.expected);
+  Assert.ok(!WindowWatcher.expected);
 });
 
 // Upgrade with lastUpdate less than default threshold and no add-ons changing doesn't show
@@ -126,7 +126,7 @@ add_task(async function upgrade_young_lastupdate() {
 
   WindowWatcher.expected = false;
   await promiseRestartManager("2");
-  do_check_false(WindowWatcher.expected);
+  Assert.ok(!WindowWatcher.expected);
 });
 
 // Repeat more-than and less-than but with updateThreshold preference set
@@ -140,7 +140,7 @@ add_task(async function upgrade_old_pref_lastupdate() {
 
   WindowWatcher.expected = true;
   await promiseRestartManager("1");
-  do_check_false(WindowWatcher.expected);
+  Assert.ok(!WindowWatcher.expected);
 });
 
 // Upgrade with lastUpdate less than pref threshold and no add-ons changing doesn't show
@@ -150,5 +150,5 @@ add_task(async function upgrade_young_pref_lastupdate() {
 
   WindowWatcher.expected = false;
   await promiseRestartManager("2");
-  do_check_false(WindowWatcher.expected);
+  Assert.ok(!WindowWatcher.expected);
 });

@@ -18,7 +18,7 @@ var observer = {
 
   observe: function(subject, topic, data) {
     if (topic == "timer-callback") {
-      do_check_eq(result, expected);
+      Assert.equal(result, expected);
 
       var observerService = Cc["@mozilla.org/observer-service;1"].getService(Ci.nsIObserverService);
       observerService.removeObserver(this, addedTopic);

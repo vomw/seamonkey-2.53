@@ -18,7 +18,7 @@ function run_test() {
 
   do_get_file("data/langpack-metadata.json").copyTo(gProfD, "search-metadata.json");
 
-  do_check_false(Services.search.isInitialized);
+  Assert.ok(!Services.search.isInitialized);
 
   run_next_test();
 }
@@ -28,10 +28,10 @@ add_task(async function async_init() {
   await asyncInit();
 
   let engine = Services.search.getEngineByName("bug645970");
-  do_check_neq(engine, null);
-  do_check_eq(engine.wrappedJSObject._id, "[app]/bug645970.xml");
+  Assert.notEqual(engine, null);
+  Assert.equal(engine.wrappedJSObject._id, "[app]/bug645970.xml");
 
   await commitPromise;
   let metadata = await promiseEngineMetadata();
-  do_check_eq(metadata.bug645970.alias, "lp");
+  Assert.equal(metadata.bug645970.alias, "lp");
 });

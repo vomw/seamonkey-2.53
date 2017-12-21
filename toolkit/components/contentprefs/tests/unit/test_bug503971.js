@@ -28,8 +28,8 @@ function do_check_thrown(aCallback) {
     aCallback();
     do_throw("NS_ERROR_ILLEGAL_VALUE should have been thrown here");
   } catch (e) {
-    do_check_eq(e.result, Cr.NS_ERROR_ILLEGAL_VALUE);
+    Assert.equal(e.result, Cr.NS_ERROR_ILLEGAL_VALUE);
     exThrown = true;
   }
-  do_check_true(exThrown);
+  Assert.ok(exThrown);
 }

@@ -1054,8 +1054,8 @@ function do_get_cwd() {
 function do_load_manifest(path) {
   var lf = do_get_file(path);
   const nsIComponentRegistrar = Ci.nsIComponentRegistrar;
-  do_check_true(Components.manager instanceof nsIComponentRegistrar);
-  // Previous do_check_true() is not a test check.
+  Assert.ok(Components.manager instanceof nsIComponentRegistrar);
+  // Previous Assert.ok() is not a test check.
   Components.manager.autoRegister(lf);
 }
 
@@ -1412,10 +1412,10 @@ function add_test(properties, func = properties, isTask = false) {
  * add_task(async function test() {
  *   let result = await Promise.resolve(true);
  *
- *   do_check_true(result);
+ *   Assert.ok(result);
  *
  *   let secondary = await someFunctionThatReturnsAPromise(result);
- *   do_check_eq(secondary, "expected value");
+ *   Assert.equal(secondary, "expected value");
  * });
  *
  * add_task(async function test_early_return() {
@@ -1426,7 +1426,7 @@ function add_test(properties, func = properties, isTask = false) {
  *     return;
  *   }
  *
- *   do_check_eq(result, "foo");
+ *   Assert.equal(result, "foo");
  * });
  *
  * add_task({

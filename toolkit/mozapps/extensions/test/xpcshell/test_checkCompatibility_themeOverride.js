@@ -52,15 +52,15 @@ function run_test_1() {
                                "addon2@tests.mozilla.org"],
                                function([a1, a2]) {
 
-    do_check_neq(a1, null);
-    do_check_false(a1.isActive);
-    do_check_false(a1.isCompatible);
-    do_check_true(a1.appDisabled);
+    Assert.notEqual(a1, null);
+    Assert.ok(!a1.isActive);
+    Assert.ok(!a1.isCompatible);
+    Assert.ok(a1.appDisabled);
 
-    do_check_neq(a2, null);
-    do_check_false(a2.isActive);
-    do_check_false(a2.isCompatible);
-    do_check_true(a1.appDisabled);
+    Assert.notEqual(a2, null);
+    Assert.ok(!a2.isActive);
+    Assert.ok(!a2.isCompatible);
+    Assert.ok(a1.appDisabled);
 
     do_execute_soon(run_test_2);
   });
@@ -78,15 +78,15 @@ function run_test_2() {
                                "addon2@tests.mozilla.org"],
                                function([a1, a2]) {
 
-    do_check_neq(a1, null);
-    do_check_false(a1.isActive);
-    do_check_false(a1.isCompatible);
-    do_check_true(a1.appDisabled);
+    Assert.notEqual(a1, null);
+    Assert.ok(!a1.isActive);
+    Assert.ok(!a1.isCompatible);
+    Assert.ok(a1.appDisabled);
 
-    do_check_neq(a2, null);
-    do_check_false(a2.isActive);
-    do_check_false(a2.isCompatible);
-    do_check_false(a2.appDisabled);
+    Assert.notEqual(a2, null);
+    Assert.ok(!a2.isActive);
+    Assert.ok(!a2.isCompatible);
+    Assert.ok(!a2.appDisabled);
 
     do_execute_soon(do_test_finished);
   });

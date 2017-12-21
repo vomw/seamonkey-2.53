@@ -48,17 +48,17 @@ var testData =
 
 function responseHandler(request, buffer)
 {
-    do_check_eq(buffer, testData[testNum].data);
-    do_check_eq(request.QueryInterface(Ci.nsIChannel).contentType,
-		testData[testNum].type);
-    do_check_eq(request.QueryInterface(Ci.nsIByteRangeRequest).isByteRangeRequest,
-		testData[testNum].isByteRangeRequest);
-    do_check_eq(request.QueryInterface(Ci.nsIByteRangeRequest).startRange,
-		testData[testNum].startRange);
-    do_check_eq(request.QueryInterface(Ci.nsIByteRangeRequest).endRange,
-		testData[testNum].endRange);
+    Assert.equal(buffer, testData[testNum].data);
+    Assert.equal(request.QueryInterface(Ci.nsIChannel).contentType,
+                 testData[testNum].type);
+    Assert.equal(request.QueryInterface(Ci.nsIByteRangeRequest).isByteRangeRequest,
+                 testData[testNum].isByteRangeRequest);
+    Assert.equal(request.QueryInterface(Ci.nsIByteRangeRequest).startRange,
+                 testData[testNum].startRange);
+    Assert.equal(request.QueryInterface(Ci.nsIByteRangeRequest).endRange,
+                 testData[testNum].endRange);
     if (++testNum == numTests)
-	httpserver.stop(do_test_finished);
+      httpserver.stop(do_test_finished);
 }
 
 var multipartListener = {

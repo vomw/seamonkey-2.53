@@ -35,7 +35,7 @@ function checkForUnusedGroups() {
                WHERE id NOT IN (SELECT DISTINCT groupID FROM prefs)
              `);
   stmt.executeStep();
-  do_check_eq(0, stmt.row.count);
+  Assert.equal(0, stmt.row.count);
   stmt.reset();
   stmt.finalize();
 }
@@ -46,7 +46,7 @@ function checkForUnusedSettings() {
                WHERE id NOT IN (SELECT DISTINCT settingID FROM prefs)
              `);
   stmt.executeStep();
-  do_check_eq(0, stmt.row.count);
+  Assert.equal(0, stmt.row.count);
   stmt.reset();
   stmt.finalize();
 }

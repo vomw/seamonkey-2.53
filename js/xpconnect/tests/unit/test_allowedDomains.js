@@ -20,18 +20,18 @@ function run_test() {
 
   var ret;
   ret = Cu.evalInSandbox("objA.prop1", sbMaster);
-  do_check_eq(ret, 200);
+  Assert.equal(ret, 200);
   ret = Cu.evalInSandbox("objB.prop1", sbMaster);
-  do_check_eq(ret, 200);
+  Assert.equal(ret, 200);
   ret = Cu.evalInSandbox("objSubset.prop1", sbMaster);
-  do_check_eq(ret, 200);
+  Assert.equal(ret, 200);
   
   function evalAndCatch(str, sb) {
     try {
       ret = Cu.evalInSandbox(str, sb);
-      do_check_true(false, "unexpected pass")
+      Assert.ok(false, "unexpected pass")
     } catch (e) {    
-      do_check_true(e.message && e.message.indexOf("Permission denied to access property") != -1);
+      Assert.ok(e.message && e.message.indexOf("Permission denied to access property") != -1);
     }  
   }
   
@@ -42,5 +42,5 @@ function run_test() {
   // Bug 777705:
   sbMaster.Components = Cu.getComponentsForScope(sbMaster);
   Cu.evalInSandbox("Components.interfaces", sbMaster);
-  do_check_true(true);
+  Assert.ok(true);
 }

@@ -20,13 +20,13 @@ function check_contiguous_indexes(aBookmarks) {
     let bmIndex = bs.getItemIndex(aBookmarkId);
     dump("Index: " + bmIndex + "\n");
     dump("Checking duplicates\n");
-    do_check_eq(indexes.indexOf(bmIndex), -1);
+    Assert.equal(indexes.indexOf(bmIndex), -1);
     dump("Checking out of range, found " + aBookmarks.length + " items\n");
-    do_check_true(bmIndex >= 0 && bmIndex < aBookmarks.length);
+    Assert.ok(bmIndex >= 0 && bmIndex < aBookmarks.length);
     indexes.push(bmIndex);
   });
   dump("Checking all valid indexes have been used\n");
-  do_check_eq(indexes.length, aBookmarks.length);
+  Assert.equal(indexes.length, aBookmarks.length);
 }
 
 // main

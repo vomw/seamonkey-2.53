@@ -9,7 +9,7 @@ const kSearchTerm = "foo";
 const kExtensionID = "extension@mozilla.com";
 
 add_task(async function test_addEngineWithExtensionID() {
-  do_check_false(Services.search.isInitialized);
+  Assert.ok(!Services.search.isInitialized);
 
   await asyncInit();
 
@@ -17,9 +17,9 @@ add_task(async function test_addEngineWithExtensionID() {
                                        kSearchEngineURL, kExtensionID);
 
   let engine = Services.search.getEngineByName(kSearchEngineID);
-  do_check_neq(engine, null);
+  Assert.notEqual(engine, null);
 
   let engines = Services.search.getEnginesByExtensionID(kExtensionID);
-  do_check_eq(engines.length, 1);
-  do_check_eq(engines[0], engine);
+  Assert.equal(engines.length, 1);
+  Assert.equal(engines[0], engine);
 });

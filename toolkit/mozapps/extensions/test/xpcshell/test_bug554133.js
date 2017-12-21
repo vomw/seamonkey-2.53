@@ -36,10 +36,10 @@ var TESTS = [
 var gCurrentTest = 0;
 var SearchCallback = {
   searchSucceeded(addons, length, total) {
-    do_check_false(AddonRepository.isSearching);
-    do_check_eq(addons.length, length);
-    do_check_eq(length, TESTS[gCurrentTest].length);
-    do_check_eq(total, TESTS[gCurrentTest].total);
+    Assert.ok(!AddonRepository.isSearching);
+    Assert.equal(addons.length, length);
+    Assert.equal(length, TESTS[gCurrentTest].length);
+    Assert.equal(total, TESTS[gCurrentTest].total);
 
     gCurrentTest++;
     run_current_test();
@@ -77,7 +77,7 @@ function run_test() {
   Services.prefs.setCharPref(PREF_GETADDONS_GETSEARCHRESULTS,
                              "http://localhost:" + gPort + "/data/test_%TERMS%.xml");
 
-  do_check_neq(AddonRepository, null);
+  Assert.notEqual(AddonRepository, null);
   gCurrentTest = 0;
   run_current_test();
 }

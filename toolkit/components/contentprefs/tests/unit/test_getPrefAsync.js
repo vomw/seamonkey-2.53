@@ -8,10 +8,10 @@ function run_test() {
   do_test_pending();
 
   cps.setPref(uri, "asynctest", "pie");
-  do_check_eq(cps.getPref(uri, "asynctest"), "pie");
+  Assert.equal(cps.getPref(uri, "asynctest"), "pie");
 
   cps.getPref(uri, "asynctest", function(aValue) {
-    do_check_eq(aValue, "pie");
+    Assert.equal(aValue, "pie");
     testCallbackObj();
   });
 }
@@ -19,7 +19,7 @@ function run_test() {
 function testCallbackObj() {
   cps.getPref(uri, "asynctest", {
     onResult(aValue) {
-      do_check_eq(aValue, "pie");
+      Assert.equal(aValue, "pie");
       cps.removePref(uri, "asynctest");
       testNoResult();
     }
@@ -28,7 +28,7 @@ function testCallbackObj() {
 
 function testNoResult() {
   cps.getPref(uri, "asynctest", function(aValue) {
-    do_check_eq(aValue, undefined);
+    Assert.equal(aValue, undefined);
     do_test_finished();
   });
 }

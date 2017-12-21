@@ -14,14 +14,14 @@ function run_test() {
 
   // add a bookmark to the new folder
   var bookmarkURI = uri("http://iasdjkf");
-  do_check_false(PlacesUtils.bookmarks.isBookmarked(bookmarkURI));
+  Assert.ok(!PlacesUtils.bookmarks.isBookmarked(bookmarkURI));
   var bookmarkId = PlacesUtils.bookmarks.insertBookmark(folderId, bookmarkURI,
                                                         DEFAULT_INDEX, "");
-  do_check_eq(PlacesUtils.bookmarks.getItemTitle(bookmarkId), "");
+  Assert.equal(PlacesUtils.bookmarks.getItemTitle(bookmarkId), "");
 
   // remove the folder using removeItem
   PlacesUtils.bookmarks.removeItem(folderId);
-  do_check_eq(PlacesUtils.bookmarks.getBookmarkIdsForURI(bookmarkURI).length, 0);
-  do_check_false(PlacesUtils.bookmarks.isBookmarked(bookmarkURI));
-  do_check_eq(PlacesUtils.bookmarks.getItemIndex(bookmarkId), -1);
+  Assert.equal(PlacesUtils.bookmarks.getBookmarkIdsForURI(bookmarkURI).length, 0);
+  Assert.ok(!PlacesUtils.bookmarks.isBookmarked(bookmarkURI));
+  Assert.equal(PlacesUtils.bookmarks.getItemIndex(bookmarkId), -1);
 }

@@ -137,7 +137,7 @@ async function compareToNode(aItem, aNode, aIsRootItem, aExcludedGuids = []) {
       if ("title" in aItem)
         compare_prop("title");
       else
-        do_check_null(aNode.title);
+        Assert.equal(null, aNode.title);
   }
 
   if (aIsRootItem)

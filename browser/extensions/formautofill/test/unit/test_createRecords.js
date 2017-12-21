@@ -174,7 +174,7 @@ for (let testcase of TESTCASES) {
 
     for (let type in testcase.expectedRecord) {
       if (!testcase.expectedRecord[type]) {
-        do_check_eq(record[type], undefined);
+        Assert.equal(record[type], undefined);
       } else {
         Assert.deepEqual(record[type].record, testcase.expectedRecord[type]);
       }

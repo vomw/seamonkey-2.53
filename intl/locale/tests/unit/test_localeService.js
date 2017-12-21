@@ -20,21 +20,21 @@ function run_test()
 
 add_test(function test_defaultLocale() {
   const defaultLocale = localeService.defaultLocale;
-  do_check_true(defaultLocale === "en-US", "Default locale is en-US");
+  Assert.ok(defaultLocale === "en-US", "Default locale is en-US");
   run_next_test();
 });
 
 add_test(function test_getAppLocalesAsLangTags() {
   const appLocale = localeService.getAppLocaleAsLangTag();
-  do_check_true(appLocale != "", "appLocale is non-empty");
+  Assert.ok(appLocale != "", "appLocale is non-empty");
 
   const appLocales = localeService.getAppLocalesAsLangTags();
-  do_check_true(Array.isArray(appLocales), "appLocales returns an array");
+  Assert.ok(Array.isArray(appLocales), "appLocales returns an array");
 
-  do_check_true(appLocale == appLocales[0], "appLocale matches first entry in appLocales");
+  Assert.ok(appLocale == appLocales[0], "appLocale matches first entry in appLocales");
 
   const enUSLocales = appLocales.filter(loc => loc === "en-US");
-  do_check_true(enUSLocales.length == 1, "en-US is present exactly one time");
+  Assert.ok(enUSLocales.length == 1, "en-US is present exactly one time");
 
   run_next_test();
 });
@@ -46,7 +46,7 @@ const REQ_LOC_CHANGE_EVENT = "intl:requested-locales-changed";
 
 add_test(function test_getRequestedLocales() {
   const requestedLocales = localeService.getRequestedLocales();
-  do_check_true(Array.isArray(requestedLocales), "requestedLocales returns an array");
+  Assert.ok(Array.isArray(requestedLocales), "requestedLocales returns an array");
 
   run_next_test();
 });
@@ -71,7 +71,7 @@ add_test(function test_getRequestedLocales_matchOS() {
       switch (aTopic) {
         case REQ_LOC_CHANGE_EVENT:
           const reqLocs = localeService.getRequestedLocales();
-          do_check_true(reqLocs[0] === osPrefs.systemLocale);
+          Assert.ok(reqLocs[0] === osPrefs.systemLocale);
           Services.obs.removeObserver(observer, REQ_LOC_CHANGE_EVENT);
           do_test_finished();
       }
@@ -100,7 +100,7 @@ add_test(function test_getRequestedLocales_matchOS() {
       switch (aTopic) {
         case REQ_LOC_CHANGE_EVENT:
           const reqLocs = localeService.getRequestedLocales();
-          do_check_true(reqLocs[0] === "sr-RU");
+          Assert.ok(reqLocs[0] === "sr-RU");
           Services.obs.removeObserver(observer, REQ_LOC_CHANGE_EVENT);
           do_test_finished();
       }
@@ -118,12 +118,12 @@ add_test(function test_getRequestedLocale() {
   Services.prefs.setCharPref(PREF_SELECTED_LOCALE, "tlh");
 
   let requestedLocale = localeService.getRequestedLocale();
-  do_check_true(requestedLocale === "tlh", "requestedLocale returns the right value");
+  Assert.ok(requestedLocale === "tlh", "requestedLocale returns the right value");
 
   Services.prefs.setCharPref(PREF_SELECTED_LOCALE, "");
 
   requestedLocale = localeService.getRequestedLocale();
-  do_check_true(requestedLocale === "", "requestedLocale returns empty value value");
+  Assert.ok(requestedLocale === "", "requestedLocale returns empty value value");
 
   Services.prefs.clearUserPref(PREF_MATCH_OS_LOCALE);
   Services.prefs.clearUserPref(PREF_SELECTED_LOCALE);
@@ -135,20 +135,20 @@ add_test(function test_setRequestedLocales() {
   localeService.setRequestedLocales([]);
 
   let matchOS = Services.prefs.getBoolPref(PREF_MATCH_OS_LOCALE);
-  do_check_true(matchOS === true);
+  Assert.ok(matchOS === true);
 
   localeService.setRequestedLocales(['de-AT']);
 
   matchOS = Services.prefs.getBoolPref(PREF_MATCH_OS_LOCALE);
-  do_check_true(matchOS === false);
+  Assert.ok(matchOS === false);
   let locales = localeService.getRequestedLocales();;
-  do_check_true(locales[0] === 'de-AT');
+  Assert.ok(locales[0] === 'de-AT');
 
   run_next_test();
 });
 
 add_test(function test_isAppLocaleRTL() {
-  do_check_true(typeof localeService.isAppLocaleRTL === 'boolean');
+  Assert.ok(typeof localeService.isAppLocaleRTL === 'boolean');
 
   run_next_test();
 });

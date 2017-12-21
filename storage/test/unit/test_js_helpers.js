@@ -22,7 +22,7 @@ function test_params_enumerate() {
   for (let name in stmt.params) {
     if (name == "QueryInterface")
       continue;
-    do_check_eq(name, expected[index++]);
+    Assert.equal(name, expected[index++]);
   }
 }
 
@@ -34,7 +34,7 @@ function test_params_prototype() {
   // Set a property on the prototype and make sure it exist (will not be a
   // bindable parameter, however).
   Object.getPrototypeOf(stmt.params).test = 2;
-  do_check_eq(stmt.params.test, 2);
+  Assert.equal(stmt.params.test, 2);
   stmt.finalize();
 }
 
@@ -43,12 +43,12 @@ function test_row_prototype() {
     "SELECT * FROM sqlite_master"
   );
 
-  do_check_true(stmt.executeStep());
+  Assert.ok(stmt.executeStep());
 
   // Set a property on the prototype and make sure it exists (will not be in the
   // results, however).
   Object.getPrototypeOf(stmt.row).test = 2;
-  do_check_eq(stmt.row.test, 2);
+  Assert.equal(stmt.row.test, 2);
 
   // Clean up after ourselves.
   delete Object.getPrototypeOf(stmt.row).test;
@@ -71,7 +71,7 @@ function test_params_gets_sync() {
 
   // Now make sure we didn't magically get any additional properties.
   let finalCount = Object.getOwnPropertyNames(stmt.params).length;
-  do_check_eq(originalCount + expected.length, finalCount);
+  Assert.equal(originalCount + expected.length, finalCount);
   */
 }
 
@@ -91,7 +91,7 @@ function test_params_gets_async() {
 
   // Now make sure we didn't magically get any additional properties.
   let finalCount = Object.getOwnPropertyNames(stmt.params).length;
-  do_check_eq(originalCount + expected.length, finalCount);
+  Assert.equal(originalCount + expected.length, finalCount);
   */
 }
 

@@ -44,7 +44,7 @@ add_task(async function test_getRecords() {
     formAutofillParent._getRecords({collectionName}, target);
     mock.verify();
     if (collection) {
-      do_check_eq(collection.getAll.called, true);
+      Assert.equal(collection.getAll.called, true);
     }
   });
 });

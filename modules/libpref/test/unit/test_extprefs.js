@@ -52,19 +52,19 @@ function run_test() {
   
   ps.readUserPrefsFromFile(prefFile);
 
-  do_check_true(ps.getBoolPref("testPref.bool1"));
+  Assert.ok(ps.getBoolPref("testPref.bool1"));
   ps.setBoolPref("testPref.bool1", false);
-  do_check_false(ps.getBoolPref("testPref.bool1"));
+  Assert.ok(!ps.getBoolPref("testPref.bool1"));
   
   dirSvc.registerProvider(extProvider);
   Services.obs.notifyObservers(null, "load-extension-defaults");
 
   // The extension default should be available.
-  do_check_true(ps.getBoolPref("testExtPref.bool"));
+  Assert.ok(ps.getBoolPref("testExtPref.bool"));
 
   // The extension default should not override existing user prefs
-  do_check_false(ps.getBoolPref("testPref.bool2"));
+  Assert.ok(!ps.getBoolPref("testPref.bool2"));
 
   // The extension default should not modify existing set values
-  do_check_false(ps.getBoolPref("testPref.bool1"));
+  Assert.ok(!ps.getBoolPref("testPref.bool1"));
 }
