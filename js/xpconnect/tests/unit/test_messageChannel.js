@@ -4,10 +4,10 @@
 add_task(async function() {
   let sb = new Cu.Sandbox('http://www.example.com',
                           { wantGlobalProperties: ["MessageChannel"] });
-  sb.do_check_true = do_check_true;
-  Cu.evalInSandbox('Assert.ok((new MessageChannel()) instanceof MessageChannel);',
-                   sb);
-  Cu.evalInSandbox('Assert.ok((new MessageChannel()).port1 instanceof MessagePort);',
+  sb.ok = ok;
+  Cu.evalInSandbox('ok((new MessageChannel()) instanceof MessageChannel);',
+                    sb);
+  Cu.evalInSandbox('ok((new MessageChannel()).port1 instanceof MessagePort);',
                    sb);
 
   Cu.importGlobalProperties(["MessageChannel"]);

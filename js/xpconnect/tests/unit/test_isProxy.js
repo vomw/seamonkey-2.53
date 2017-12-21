@@ -17,11 +17,10 @@ function run_test() {
 
   Assert.ok(!Cu.isProxy(sb));
 
-  sb.do_check_true = do_check_true;
-  sb.do_check_false = do_check_false;
+  sb.ok = ok;
   sb.p = p;
-  Cu.evalInSandbox('Assert.ok(isProxy(p));' +
-                   'Assert.ok(!isProxy({}));' +
-                   'Assert.ok(!isProxy(42));',
+  Cu.evalInSandbox('ok(isProxy(p));' +
+                   'ok(!isProxy({}));' +
+                   'ok(!isProxy(42));',
                    sb);
 }

@@ -23,35 +23,31 @@ function do_throw(message, stack) {
   throw message;
 }
 
-function Assert.notEqual(left, right, stack) {
-  if (left == right) {
-    var text = "do_check_neq failed";
-    try {
-      text += ": " + left + " == " + right;
-    } catch (e) {
+var Assert = {
+  notEqual(left, right, stack) {
+    if (left == right) {
+      var text = "Assert.notEqual failed";
+      try {
+        text += ": " + left + " == " + right;
+      } catch (e) {
+      }
+      do_throw(text, stack);
+    },
+
+  equal(left, right, stack) {
+    if (left != right) {
+      var text = "Assert.equal failed";
+      try {
+        text += ": " + left + " != " + right;
+      } catch (e) {
+      }
+      do_throw(text, stack);
     }
-    do_throw(text, stack);
+  },
+  
+  ok(condition, stack) {
+    this.equal(condition, true, stack);
   }
-}
-
-function Assert.equal(left, right, stack) {
-  if (left != right) {
-    var text = "do_check_eq failed";
-    try {
-      text += ": " + left + " != " + right;
-    } catch (e) {
-    }
-    do_throw(text, stack);
-  }
-}
-
-function Assert.ok(condition, stack) {
-  Assert.equal(condition, true, stack);
-}
-
-function Assert.ok(!condition, stack) {
-  Assert.equal(condition, false, stack);
-}
 
 function info(text) {
   dump("INFO: " + text + "\n");
