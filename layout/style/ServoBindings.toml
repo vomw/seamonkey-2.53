@@ -158,6 +158,7 @@ rusty-enums = [
     "StyleBasicShapeType",
     "nsStyleImageLayers_Size_DimensionType",
     "StyleStackSizing",
+    "StyleBorderImageRepeat",
     "StyleBoxPack",
     "StyleBoxOrient",
     "StyleBoxAlign",
