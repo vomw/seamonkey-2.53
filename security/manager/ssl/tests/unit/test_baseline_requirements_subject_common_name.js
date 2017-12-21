@@ -67,7 +67,7 @@ function run_test() {
 
   Services.prefs.setIntPref("security.pki.name_matching_mode", 1);
   info("current mode: fall back for notBefore < August 23, 2016, root " +
-           "not built-in");
+       "not built-in");
   checkCertOn25August2016(certFromFile("no-san-recent"),
                           PRErrorCodeSuccess);
   checkCertOn25August2016(certFromFile("no-san-old"),
@@ -83,7 +83,7 @@ function run_test() {
 
   Services.prefs.setIntPref("security.pki.name_matching_mode", 2);
   info("current mode: fall back for notBefore < August 23, 2015, root " +
-           "not built-in");
+       "not built-in");
   checkCertOn25August2016(certFromFile("no-san-recent"),
                           PRErrorCodeSuccess);
   checkCertOn25August2016(certFromFile("no-san-old"),
@@ -138,7 +138,7 @@ function run_test() {
     // Only fall back if notBefore < 23 August 2016
     Services.prefs.setIntPref("security.pki.name_matching_mode", 1);
     info("current mode: fall back for notBefore < August 23, 2016, root " +
-             "built-in");
+         "built-in");
     checkCertOn25August2016(certFromFile("no-san-recent"),
                             SSL_ERROR_BAD_CERT_DOMAIN);
     checkCertOn25August2016(certFromFile("no-san-old"),
@@ -155,7 +155,7 @@ function run_test() {
     // Only fall back if notBefore < 23 August 2015
     Services.prefs.setIntPref("security.pki.name_matching_mode", 2);
     info("current mode: fall back for notBefore < August 23, 2015, root " +
-             "built-in");
+         "built-in");
     checkCertOn25August2016(certFromFile("no-san-recent"),
                             SSL_ERROR_BAD_CERT_DOMAIN);
     checkCertOn25August2016(certFromFile("no-san-old"),
