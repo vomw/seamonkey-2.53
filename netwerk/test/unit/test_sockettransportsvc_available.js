@@ -4,5 +4,5 @@ function run_test() {
                 .getService(Ci.nsISocketTransportService);
   } catch(e) {}
 
-  do_check_true(!!sts);
+  Assert.ok(!!sts);
 }

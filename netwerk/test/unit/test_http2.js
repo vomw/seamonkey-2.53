@@ -54,10 +54,10 @@ Http2CheckListener.prototype = {
       do_throw("Channel succeeded unexpectedly!");
     }
 
-    do_check_true(request instanceof Ci.nsIHttpChannel);
-    do_check_eq(request.requestSucceeded, this.shouldSucceed);
+    Assert.ok(request instanceof Ci.nsIHttpChannel);
+    Assert.equal(request.requestSucceeded, this.shouldSucceed);
     if (this.shouldSucceed) {
-      do_check_eq(request.responseStatus, 200);
+      Assert.equal(request.responseStatus, 200);
     }
   },
 
@@ -69,16 +69,16 @@ Http2CheckListener.prototype = {
   },
 
   onStopRequest: function testOnStopRequest(request, ctx, status) {
-    do_check_true(this.onStartRequestFired);
+    Assert.ok(this.onStartRequestFired);
     if (this.expected != -1) {
-      do_check_eq(this.accum, this.expected);
+      Assert.equal(this.accum, this.expected);
     }
     if (this.shouldSucceed) {
-      do_check_true(Components.isSuccessCode(status));
-      do_check_true(this.onDataAvailableFired);
-      do_check_true(this.isHttp2Connection == this.shouldBeHttp2);
+      Assert.ok(Components.isSuccessCode(status));
+      Assert.ok(this.onDataAvailableFired);
+      Assert.ok(this.isHttp2Connection == this.shouldBeHttp2);
     } else {
-      do_check_false(Components.isSuccessCode(status));
+      Assert.ok(!Components.isSuccessCode(status));
     }
 
     run_next_test();
@@ -95,7 +95,7 @@ var completed_channels = [];
 function register_completed_channel(listener) {
   completed_channels.push(listener);
   if (completed_channels.length == 2) {
-    do_check_neq(completed_channels[0].streamID, completed_channels[1].streamID);
+    Assert.notEqual(completed_channels[0].streamID, completed_channels[1].streamID);
     run_next_test();
     do_test_finished();
   }
@@ -118,10 +118,10 @@ Http2MultiplexListener.prototype.onDataAvailable = function(request, ctx, stream
 };
 
 Http2MultiplexListener.prototype.onStopRequest = function(request, ctx, status) {
-  do_check_true(this.onStartRequestFired);
-  do_check_true(this.onDataAvailableFired);
-  do_check_true(this.isHttp2Connection);
-  do_check_true(this.buffer == multiplexContent);
+  Assert.ok(this.onStartRequestFired);
+  Assert.ok(this.onDataAvailableFired);
+  Assert.ok(this.isHttp2Connection);
+  Assert.ok(this.buffer == multiplexContent);
 
   // This is what does most of the hard work for us
   register_completed_channel(this);
@@ -140,7 +140,7 @@ Http2HeaderListener.prototype.onDataAvailable = function(request, ctx, stream, o
   this.onDataAvailableFired = true;
   this.isHttp2Connection = checkIsHttp2(request);
   var hvalue = request.getResponseHeader(this.name);
-  do_check_neq(hvalue, "");
+  Assert.notEqual(hvalue, "");
   this.callback(hvalue);
   read_stream(stream, cnt);
 };
@@ -157,7 +157,7 @@ Http2PushListener.prototype.onDataAvailable = function(request, ctx, stream, off
   if (request.originalURI.spec == "https://localhost:" + serverPort + "/push.js"  ||
       request.originalURI.spec == "https://localhost:" + serverPort + "/push2.js" ||
       request.originalURI.spec == "https://localhost:" + serverPort + "/push5.js") {
-    do_check_eq(request.getResponseHeader("pushed"), this.shouldBePushed ? "yes" : "no");
+    Assert.equal(request.getResponseHeader("pushed"), this.shouldBePushed ? "yes" : "no");
   }
   read_stream(stream, cnt);
 };
@@ -167,7 +167,7 @@ const pullHdrTxt = pushHdrTxt.split('').reverse().join('');
 
 function checkContinuedHeaders(getHeader, headerPrefix, headerText) {
   for (var i = 0; i < 265; i++) {
-    do_check_eq(getHeader(headerPrefix + 1), headerText);
+    Assert.equal(getHeader(headerPrefix + 1), headerText);
   }
 }
 
@@ -199,10 +199,10 @@ Http2ContinuedHeaderListener.prototype.onDataAvailable = function (request, ctx,
 };
 
 Http2ContinuedHeaderListener.prototype.onStopRequest = function (request, ctx, status) {
-  do_check_true(this.onStartRequestFired);
-  do_check_true(Components.isSuccessCode(status));
-  do_check_true(this.onDataAvailableFired);
-  do_check_true(this.isHttp2Connection);
+  Assert.ok(this.onStartRequestFired);
+  Assert.ok(Components.isSuccessCode(status));
+  Assert.ok(this.onDataAvailableFired);
+  Assert.ok(this.isHttp2Connection);
 
   --this.onStopsLeft;
   if (this.onStopsLeft === 0) {
@@ -212,8 +212,8 @@ Http2ContinuedHeaderListener.prototype.onStopRequest = function (request, ctx, s
 };
 
 Http2ContinuedHeaderListener.prototype.onPush = function(associatedChannel, pushChannel) {
-  do_check_eq(associatedChannel.originalURI.spec, "https://localhost:" + serverPort + "/continuedheaders");
-  do_check_eq(pushChannel.getRequestHeader("x-pushed-request"), "true");
+  Assert.equal(associatedChannel.originalURI.spec, "https://localhost:" + serverPort + "/continuedheaders");
+  Assert.equal(pushChannel.getRequestHeader("x-pushed-request"), "true");
   checkContinuedHeaders(pushChannel.getRequestHeader, "X-Push-Test-Header-", pushHdrTxt);
 
   pushChannel.asyncOpen2(this);
@@ -231,16 +231,16 @@ Http2BigListener.prototype.onDataAvailable = function(request, ctx, stream, off,
   this.buffer = this.buffer.concat(read_stream(stream, cnt));
   // We know the server should send us the same data as our big post will be,
   // so the md5 should be the same
-  do_check_eq(bigListenerMD5, request.getResponseHeader("X-Expected-MD5"));
+  Assert.equal(bigListenerMD5, request.getResponseHeader("X-Expected-MD5"));
 };
 
 Http2BigListener.prototype.onStopRequest = function(request, ctx, status) {
-  do_check_true(this.onStartRequestFired);
-  do_check_true(this.onDataAvailableFired);
-  do_check_true(this.isHttp2Connection);
+  Assert.ok(this.onStartRequestFired);
+  Assert.ok(this.onDataAvailableFired);
+  Assert.ok(this.isHttp2Connection);
 
   // Don't want to flood output, so don't use do_check_eq
-  do_check_true(this.buffer == bigListenerData);
+  Assert.ok(this.buffer == bigListenerData);
 
   run_next_test();
   do_test_finished();
@@ -259,10 +259,10 @@ Http2HugeSuspendedListener.prototype.onDataAvailable = function(request, ctx, st
 };
 
 Http2HugeSuspendedListener.prototype.onStopRequest = function(request, ctx, status) {
-  do_check_true(this.onStartRequestFired);
-  do_check_true(this.onDataAvailableFired);
-  do_check_true(this.isHttp2Connection);
-  do_check_eq(this.count, 1024 * 1024 * 1); // 1mb of data expected
+  Assert.ok(this.onStartRequestFired);
+  Assert.ok(this.onDataAvailableFired);
+  Assert.ok(this.isHttp2Connection);
+  Assert.equal(this.count, 1024 * 1024 * 1); // 1mb of data expected
   run_next_test();
   do_test_finished();
 };
@@ -279,7 +279,7 @@ Http2PostListener.prototype.onDataAvailable = function(request, ctx, stream, off
   this.onDataAvailableFired = true;
   this.isHttp2Connection = checkIsHttp2(request);
   read_stream(stream, cnt);
-  do_check_eq(this.expected_md5, request.getResponseHeader("X-Calculated-MD5"));
+  Assert.equal(this.expected_md5, request.getResponseHeader("X-Calculated-MD5"));
 };
 
 function makeChan(url) {
@@ -301,9 +301,9 @@ ResumeStalledChannelListener.prototype = {
     if (!Components.isSuccessCode(request.status))
       do_throw("Channel should have a success code! (" + request.status + ")");
 
-    do_check_true(request instanceof Ci.nsIHttpChannel);
-    do_check_eq(request.responseStatus, 200);
-    do_check_eq(request.requestSucceeded, true);
+    Assert.ok(request instanceof Ci.nsIHttpChannel);
+    Assert.equal(request.responseStatus, 200);
+    Assert.equal(request.requestSucceeded, true);
   },
 
   onDataAvailable: function testOnDataAvailable(request, ctx, stream, off, cnt) {
@@ -313,10 +313,10 @@ ResumeStalledChannelListener.prototype = {
   },
 
   onStopRequest: function testOnStopRequest(request, ctx, status) {
-    do_check_true(this.onStartRequestFired);
-    do_check_true(Components.isSuccessCode(status));
-    do_check_true(this.onDataAvailableFired);
-    do_check_true(this.isHttp2Connection == this.shouldBeHttp2);
+    Assert.ok(this.onStartRequestFired);
+    Assert.ok(Components.isSuccessCode(status));
+    Assert.ok(this.onDataAvailableFired);
+    Assert.ok(this.isHttp2Connection == this.shouldBeHttp2);
     this.resumable.resume();
   }
 };
@@ -374,8 +374,8 @@ function checkXhr(xhr) {
     return;
   }
 
-  do_check_eq(xhr.status, 200);
-  do_check_eq(checkIsHttp2(xhr), true);
+  Assert.equal(xhr.status, 200);
+  Assert.equal(checkIsHttp2(xhr), true);
   run_next_test();
   do_test_finished();
 }
@@ -401,9 +401,9 @@ Http2ConcurrentListener.prototype.recvdHdr = 0;
 
 Http2ConcurrentListener.prototype.onStopRequest = function(request, ctx, status) {
   this.count++;
-  do_check_true(this.isHttp2Connection);
+  Assert.ok(this.isHttp2Connection);
   if (this.recvdHdr > 0) {
-    do_check_eq(request.getResponseHeader("X-Recvd"), this.recvdHdr);
+    Assert.equal(request.getResponseHeader("X-Recvd"), this.recvdHdr);
   }
 
   if (this.count == this.target) {
@@ -464,7 +464,7 @@ function test_http2_header() {
   var hvalue = "Headers are fun";
   chan.setRequestHeader("X-Test-Header", hvalue, false);
   var listener = new Http2HeaderListener("X-Received-Test-Header", function(received_hvalue) {
-    do_check_eq(received_hvalue, hvalue);
+    Assert.equal(received_hvalue, hvalue);
   });
   chan.asyncOpen2(listener);
 }
@@ -480,9 +480,9 @@ function test_http2_cookie_crumbling() {
     }).map(function(pair) {
       return pair[1];
     }).sort();
-    do_check_eq(cookiesReceived.length, cookiesSent.length);
+    Assert.equal(cookiesReceived.length, cookiesSent.length);
     cookiesReceived.forEach(function(cookieReceived, index) {
-      do_check_eq(cookiesSent[index], cookieReceived)
+      Assert.equal(cookiesSent[index], cookieReceived)
     });
   });
   chan.asyncOpen2(listener);
@@ -598,7 +598,7 @@ var ios = Cc["@mozilla.org/network/io-service;1"]
 
 var altsvcClientListener = {
   onStartRequest: function test_onStartR(request, ctx) {
-    do_check_eq(request.status, Cr.NS_OK);
+    Assert.equal(request.status, Cr.NS_OK);
   },
 
   onDataAvailable: function test_ODA(request, cx, stream, offset, cnt) {
@@ -618,7 +618,7 @@ var altsvcClientListener = {
       chan.loadFlags = Ci.nsIRequest.LOAD_BYPASS_CACHE;
       chan.asyncOpen2(altsvcClientListener);
     } else {
-      do_check_true(isHttp2Connection);
+      Assert.ok(isHttp2Connection);
       var chan = makeChan("http://foo.example.com:" + httpserv2.identity.primaryPort + "/altsvc2")
                 .QueryInterface(Ci.nsIHttpChannel);
       chan.loadFlags = Ci.nsIRequest.LOAD_BYPASS_CACHE;
@@ -629,7 +629,7 @@ var altsvcClientListener = {
 
 var altsvcClientListener2 = {
   onStartRequest: function test_onStartR(request, ctx) {
-    do_check_eq(request.status, Cr.NS_OK);
+    Assert.equal(request.status, Cr.NS_OK);
   },
 
   onDataAvailable: function test_ODA(request, cx, stream, offset, cnt) {
@@ -645,7 +645,7 @@ var altsvcClientListener2 = {
       chan.loadFlags = Ci.nsIRequest.LOAD_BYPASS_CACHE;
       chan.asyncOpen2(altsvcClientListener2);
     } else {
-      do_check_true(isHttp2Connection);
+      Assert.ok(isHttp2Connection);
       run_next_test();
       do_test_finished();
     }
@@ -719,14 +719,14 @@ Http2PushApiListener.prototype = {
 
   // nsIHttpPushListener
   onPush: function onPush(associatedChannel, pushChannel) {
-    do_check_eq(associatedChannel.originalURI.spec, "https://localhost:" + serverPort + "/pushapi1");
+    Assert.equal(associatedChannel.originalURI.spec, "https://localhost:" + serverPort + "/pushapi1");
     do_check_eq (pushChannel.getRequestHeader("x-pushed-request"), "true");
 
     pushChannel.asyncOpen2(this);
     if (pushChannel.originalURI.spec == "https://localhost:" + serverPort + "/pushapi1/2") {
       pushChannel.cancel(Cr.NS_ERROR_ABORT);
     } else if (pushChannel.originalURI.spec == "https://localhost:" + serverPort + "/pushapi1/3") {
-      do_check_true(pushChannel.getRequestHeader("Accept-Encoding").includes("br"));
+      Assert.ok(pushChannel.getRequestHeader("Accept-Encoding").includes("br"));
     }
   },
 
@@ -735,29 +735,29 @@ Http2PushApiListener.prototype = {
   },
 
   onDataAvailable: function pushAPIOnDataAvailable(request, ctx, stream, offset, cnt) {
-    do_check_neq(request.originalURI.spec, "https://localhost:" + serverPort + "/pushapi1/2");
+    Assert.notEqual(request.originalURI.spec, "https://localhost:" + serverPort + "/pushapi1/2");
 
     var data = read_stream(stream, cnt);
 
     if (request.originalURI.spec == "https://localhost:" + serverPort + "/pushapi1") {
-      do_check_eq(data[0], '0');
+      Assert.equal(data[0], '0');
       --this.checksPending;
     } else if (request.originalURI.spec == "https://localhost:" + serverPort + "/pushapi1/1") {
-      do_check_eq(data[0], '1');
+      Assert.equal(data[0], '1');
       --this.checksPending; // twice
     } else if (request.originalURI.spec == "https://localhost:" + serverPort + "/pushapi1/3") {
-      do_check_eq(data[0], '3');
+      Assert.equal(data[0], '3');
       --this.checksPending;
     } else {
-      do_check_eq(true, false);
+      Assert.equal(true, false);
     }
   },
 
   onStopRequest: function test_onStopR(request, ctx, status) {
     if (request.originalURI.spec == "https://localhost:" + serverPort + "/pushapi1/2") {
-      do_check_eq(request.status, Cr.NS_ERROR_ABORT);
+      Assert.equal(request.status, Cr.NS_ERROR_ABORT);
     } else {
-      do_check_eq(request.status, Cr.NS_OK);
+      Assert.equal(request.status, Cr.NS_OK);
     }
 
     --this.checksPending; // 5 times - one for each push plus the pull
@@ -812,11 +812,11 @@ H11RequiredSessionListener.prototype = new Http2CheckListener();
 
 H11RequiredSessionListener.prototype.onStopRequest = function (request, ctx, status) {
   var streamReused = request.getResponseHeader("X-H11Required-Stream-Ok");
-  do_check_eq(streamReused, "yes");
+  Assert.equal(streamReused, "yes");
 
-  do_check_true(this.onStartRequestFired);
-  do_check_true(this.onDataAvailableFired);
-  do_check_true(this.isHttp2Connection == this.shouldBeHttp2);
+  Assert.ok(this.onStartRequestFired);
+  Assert.ok(this.onDataAvailableFired);
+  Assert.ok(this.isHttp2Connection == this.shouldBeHttp2);
 
   run_next_test();
   do_test_finished();
@@ -849,11 +849,11 @@ Http2IllegalHpackValidationListener.prototype.shouldGoAway = false;
 
 Http2IllegalHpackValidationListener.prototype.onStopRequest = function (request, ctx, status) {
   var wentAway = (request.getResponseHeader('X-Did-Goaway') === 'yes');
-  do_check_eq(wentAway, this.shouldGoAway);
+  Assert.equal(wentAway, this.shouldGoAway);
 
-  do_check_true(this.onStartRequestFired);
-  do_check_true(this.onDataAvailableFired);
-  do_check_true(this.isHttp2Connection == this.shouldBeHttp2);
+  Assert.ok(this.onStartRequestFired);
+  Assert.ok(this.onDataAvailableFired);
+  Assert.ok(this.isHttp2Connection == this.shouldBeHttp2);
 
   run_next_test();
   do_test_finished();
@@ -966,7 +966,7 @@ PulledDiskCacheListener.prototype.onDataAvailable = function testOnDataAvailable
   this.readData += read_stream(stream, cnt);
 };
 PulledDiskCacheListener.prototype.onStopRequest = function testOnStopRequest(request, ctx, status) {
-  do_check_eq(this.EXPECTED_DATA, this.readData);
+  Assert.equal(this.EXPECTED_DATA, this.readData);
   Http2CheckListener.prorotype.onStopRequest.call(this, request, ctx, status);
 };
 
@@ -984,9 +984,9 @@ FromDiskCacheListener.prototype = {
       do_throw("Channel should have a success code! (" + request.status + ")");
     }
 
-    do_check_true(request instanceof Ci.nsIHttpChannel);
-    do_check_true(request.requestSucceeded);
-    do_check_eq(request.responseStatus, 200);
+    Assert.ok(request instanceof Ci.nsIHttpChannel);
+    Assert.ok(request.requestSucceeded);
+    Assert.equal(request.responseStatus, 200);
   },
 
   onDataAvailable: function testOnDataAvailable(request, ctx, stream, off, cnt) {
@@ -995,10 +995,10 @@ FromDiskCacheListener.prototype = {
   },
 
   onStopRequest: function testOnStopRequest(request, ctx, status) {
-    do_check_true(this.onStartRequestFired);
-    do_check_true(Components.isSuccessCode(status));
-    do_check_true(this.onDataAvailableFired);
-    do_check_eq(this.readData, DISK_CACHE_DATA);
+    Assert.ok(this.onStartRequestFired);
+    Assert.ok(Components.isSuccessCode(status));
+    Assert.ok(this.onDataAvailableFired);
+    Assert.equal(this.readData, DISK_CACHE_DATA);
 
     evict_cache_entries("disk");
     syncWithCacheIOThread(() => {
@@ -1018,10 +1018,10 @@ var Http2DiskCachePushListener = function() {};
 Http2DiskCachePushListener.prototype = new Http2CheckListener();
 
 Http2DiskCachePushListener.onStopRequest = function(request, ctx, status) {
-    do_check_true(this.onStartRequestFired);
-    do_check_true(Components.isSuccessCode(status));
-    do_check_true(this.onDataAvailableFired);
-    do_check_true(this.isHttp2Connection == this.shouldBeHttp2);
+    Assert.ok(this.onStartRequestFired);
+    Assert.ok(Components.isSuccessCode(status));
+    Assert.ok(this.onDataAvailableFired);
+    Assert.ok(this.isHttp2Connection == this.shouldBeHttp2);
 
     // Now we need to open a channel to ensure we get data from the disk cache
     // for the pushed item, instead of from the push cache.
@@ -1065,10 +1065,10 @@ function test_complete() {
 var Http2DoublepushListener = function () {};
 Http2DoublepushListener.prototype = new Http2CheckListener();
 Http2DoublepushListener.prototype.onStopRequest = function (request, ctx, status) {
-  do_check_true(this.onStartRequestFired);
-  do_check_true(Components.isSuccessCode(status));
-  do_check_true(this.onDataAvailableFired);
-  do_check_true(this.isHttp2Connection == this.shouldBeHttp2);
+  Assert.ok(this.onStartRequestFired);
+  Assert.ok(Components.isSuccessCode(status));
+  Assert.ok(this.onDataAvailableFired);
+  Assert.ok(this.isHttp2Connection == this.shouldBeHttp2);
 
   var chan = makeChan("https://localhost:" + serverPort + "/doublypushed");
   var listener = new Http2DoublypushedListener();
@@ -1085,10 +1085,10 @@ Http2DoublypushedListener.prototype.onDataAvailable = function (request, ctx, st
   this.readData += read_stream(stream, cnt);
 };
 Http2DoublypushedListener.prototype.onStopRequest = function (request, ctx, status) {
-  do_check_true(this.onStartRequestFired);
-  do_check_true(Components.isSuccessCode(status));
-  do_check_true(this.onDataAvailableFired);
-  do_check_eq(this.readData, "pushed");
+  Assert.ok(this.onStartRequestFired);
+  Assert.ok(Components.isSuccessCode(status));
+  Assert.ok(this.onDataAvailableFired);
+  Assert.equal(this.readData, "pushed");
 
   run_next_test();
   do_test_finished();
@@ -1243,7 +1243,7 @@ function resetPrefs() {
 function run_test() {
   var env = Cc["@mozilla.org/process/environment;1"].getService(Ci.nsIEnvironment);
   serverPort = env.get("MOZHTTP2_PORT");
-  do_check_neq(serverPort, null);
+  Assert.notEqual(serverPort, null);
   dump("using port " + serverPort + "\n");
 
   // Set to allow the cert presented by our H2 server

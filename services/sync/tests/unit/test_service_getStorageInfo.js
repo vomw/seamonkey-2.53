@@ -28,20 +28,20 @@ add_task(async function test_success() {
   await configureIdentity({ username: "johndoe" }, server);
 
   let request = Service.getStorageInfo("collections", function(error, info) {
-    do_check_eq(error, null);
-    do_check_true(Utils.deepEquals(info, collections));
+    Assert.equal(error, null);
+    Assert.ok(Utils.deepEquals(info, collections));
 
     // Ensure that the request is sent off with the right bits.
-    do_check_true(has_hawk_header(handler.request));
+    Assert.ok(has_hawk_header(handler.request));
     let expectedUA = Services.appinfo.name + "/" + Services.appinfo.version +
                      " (" + httpProtocolHandler.oscpu + ")" +
                      " FxSync/" + WEAVE_VERSION + "." +
                      Services.appinfo.appBuildID + ".desktop";
-    do_check_eq(handler.request.getHeader("User-Agent"), expectedUA);
+    Assert.equal(handler.request.getHeader("User-Agent"), expectedUA);
 
     server.stop(run_next_test);
   });
-  do_check_true(request instanceof RESTRequest);
+  Assert.ok(request instanceof RESTRequest);
 });
 
 add_test(function test_invalid_type() {
@@ -55,8 +55,8 @@ add_test(function test_invalid_type() {
 
 add_test(function test_network_error() {
   Service.getStorageInfo(INFO_COLLECTIONS, function(error, info) {
-    do_check_eq(error.result, Cr.NS_ERROR_CONNECTION_REFUSED);
-    do_check_eq(info, null);
+    Assert.equal(error.result, Cr.NS_ERROR_CONNECTION_REFUSED);
+    Assert.equal(info, null);
     run_next_test();
   });
 });
@@ -67,8 +67,8 @@ add_task(async function test_http_error() {
   await configureIdentity({ username: "johndoe" }, server);
 
   Service.getStorageInfo(INFO_COLLECTIONS, function(error, info) {
-    do_check_eq(error.status, 500);
-    do_check_eq(info, null);
+    Assert.equal(error.status, 500);
+    Assert.equal(info, null);
     server.stop(run_next_test);
   });
 });
@@ -79,8 +79,8 @@ add_task(async function test_invalid_json() {
   await configureIdentity({ username: "johndoe" }, server);
 
   Service.getStorageInfo(INFO_COLLECTIONS, function(error, info) {
-    do_check_eq(error.name, "SyntaxError");
-    do_check_eq(info, null);
+    Assert.equal(error.name, "SyntaxError");
+    Assert.equal(info, null);
     server.stop(run_next_test);
   });
 });

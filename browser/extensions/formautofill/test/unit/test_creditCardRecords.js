@@ -70,11 +70,11 @@ let prepareTestCreditCards = async function(path) {
                                           (subject, data) => data == "add");
   let encryptedCC_1 = Object.assign({}, TEST_CREDIT_CARD_1);
   await profileStorage.creditCards.normalizeCCNumberFields(encryptedCC_1);
-  do_check_true(profileStorage.creditCards.add(encryptedCC_1));
+  Assert.ok(profileStorage.creditCards.add(encryptedCC_1));
   await onChanged;
   let encryptedCC_2 = Object.assign({}, TEST_CREDIT_CARD_2);
   await profileStorage.creditCards.normalizeCCNumberFields(encryptedCC_2);
-  do_check_true(profileStorage.creditCards.add(encryptedCC_2));
+  Assert.ok(profileStorage.creditCards.add(encryptedCC_2));
   await profileStorage._saveImmediately();
 };
 
@@ -84,11 +84,11 @@ let do_check_credit_card_matches = (creditCardWithMeta, creditCard) => {
   for (let key in creditCard) {
     if (key == "cc-number") {
       let matches = reCCNumber.exec(creditCardWithMeta["cc-number"]);
-      do_check_neq(matches, null);
-      do_check_eq(creditCardWithMeta["cc-number"].length, creditCard["cc-number"].length);
-      do_check_eq(creditCard["cc-number"].endsWith(matches[2]), true);
+      Assert.notEqual(matches, null);
+      Assert.equal(creditCardWithMeta["cc-number"].length, creditCard["cc-number"].length);
+      Assert.equal(creditCard["cc-number"].endsWith(matches[2]), true);
     } else {
-      do_check_eq(creditCardWithMeta[key], creditCard[key]);
+      Assert.equal(creditCardWithMeta[key], creditCard[key]);
     }
   }
 };
@@ -98,8 +98,8 @@ add_task(async function test_initialize() {
   let profileStorage = new ProfileStorage(path);
   await profileStorage.initialize();
 
-  do_check_eq(profileStorage._store.data.version, 1);
-  do_check_eq(profileStorage._store.data.creditCards.length, 0);
+  Assert.equal(profileStorage._store.data.version, 1);
+  Assert.equal(profileStorage._store.data.creditCards.length, 0);
 
   let data = profileStorage._store.data;
   Assert.deepEqual(data.creditCards, []);
@@ -121,18 +121,18 @@ add_task(async function test_getAll() {
 
   let creditCards = profileStorage.creditCards.getAll();
 
-  do_check_eq(creditCards.length, 2);
+  Assert.equal(creditCards.length, 2);
   do_check_credit_card_matches(creditCards[0], TEST_CREDIT_CARD_1);
   do_check_credit_card_matches(creditCards[1], TEST_CREDIT_CARD_2);
 
   // Check computed fields.
-  do_check_eq(creditCards[0]["cc-given-name"], "John");
-  do_check_eq(creditCards[0]["cc-family-name"], "Doe");
+  Assert.equal(creditCards[0]["cc-given-name"], "John");
+  Assert.equal(creditCards[0]["cc-family-name"], "Doe");
 
   // Test with rawData set.
   creditCards = profileStorage.creditCards.getAll({rawData: true});
-  do_check_eq(creditCards[0]["cc-given-name"], undefined);
-  do_check_eq(creditCards[0]["cc-family-name"], undefined);
+  Assert.equal(creditCards[0]["cc-given-name"], undefined);
+  Assert.equal(creditCards[0]["cc-family-name"], undefined);
 
   // Modifying output shouldn't affect the storage.
   creditCards[0]["cc-name"] = "test";
@@ -156,7 +156,7 @@ add_task(async function test_get() {
   creditCards[0]["cc-name"] = "test";
   do_check_credit_card_matches(profileStorage.creditCards.get(guid), TEST_CREDIT_CARD_1);
 
-  do_check_eq(profileStorage.creditCards.get("INVALID_GUID"), null);
+  Assert.equal(profileStorage.creditCards.get("INVALID_GUID"), null);
 });
 
 add_task(async function test_getByFilter() {
@@ -168,13 +168,13 @@ add_task(async function test_getByFilter() {
 
   let filter = {info: {fieldName: "cc-name"}, searchString: "Tim"};
   let creditCards = profileStorage.creditCards.getByFilter(filter);
-  do_check_eq(creditCards.length, 1);
+  Assert.equal(creditCards.length, 1);
   do_check_credit_card_matches(creditCards[0], TEST_CREDIT_CARD_2);
 
   // TODO: Uncomment this after decryption lands (bug 1389413).
   // filter = {info: {fieldName: "cc-number"}, searchString: "11"};
   // creditCards = profileStorage.creditCards.getByFilter(filter);
-  // do_check_eq(creditCards.length, 1);
+  // Assert.equal(creditCards.length, 1);
   // do_check_credit_card_matches(creditCards[0], TEST_CREDIT_CARD_2);
 });
 
@@ -187,17 +187,17 @@ add_task(async function test_add() {
 
   let creditCards = profileStorage.creditCards.getAll();
 
-  do_check_eq(creditCards.length, 2);
+  Assert.equal(creditCards.length, 2);
 
   do_check_credit_card_matches(creditCards[0], TEST_CREDIT_CARD_1);
   do_check_credit_card_matches(creditCards[1], TEST_CREDIT_CARD_2);
 
-  do_check_neq(creditCards[0].guid, undefined);
-  do_check_eq(creditCards[0].version, 1);
-  do_check_neq(creditCards[0].timeCreated, undefined);
-  do_check_eq(creditCards[0].timeLastModified, creditCards[0].timeCreated);
-  do_check_eq(creditCards[0].timeLastUsed, 0);
-  do_check_eq(creditCards[0].timesUsed, 0);
+  Assert.notEqual(creditCards[0].guid, undefined);
+  Assert.equal(creditCards[0].version, 1);
+  Assert.notEqual(creditCards[0].timeCreated, undefined);
+  Assert.equal(creditCards[0].timeLastModified, creditCards[0].timeCreated);
+  Assert.equal(creditCards[0].timeLastUsed, 0);
+  Assert.equal(creditCards[0].timesUsed, 0);
 
   let encryptedCC_invalid = Object.assign({}, TEST_CREDIT_CARD_WITH_INVALID_FIELD);
   await profileStorage.creditCards.normalizeCCNumberFields(encryptedCC_invalid);
@@ -219,7 +219,7 @@ add_task(async function test_update() {
   let onChanged = TestUtils.topicObserved("formautofill-storage-changed",
                                           (subject, data) => data == "update");
 
-  do_check_neq(creditCards[1]["cc-name"], undefined);
+  Assert.notEqual(creditCards[1]["cc-name"], undefined);
   await profileStorage.creditCards.normalizeCCNumberFields(TEST_CREDIT_CARD_3);
   profileStorage.creditCards.update(guid, TEST_CREDIT_CARD_3);
   await onChanged;
@@ -230,8 +230,8 @@ add_task(async function test_update() {
 
   let creditCard = profileStorage.creditCards.get(guid);
 
-  do_check_eq(creditCard["cc-name"], undefined);
-  do_check_neq(creditCard.timeLastModified, timeLastModified);
+  Assert.equal(creditCard["cc-name"], undefined);
+  Assert.notEqual(creditCard.timeLastModified, timeLastModified);
   do_check_credit_card_matches(creditCard, TEST_CREDIT_CARD_3);
 
   Assert.throws(
@@ -262,14 +262,14 @@ add_task(async function test_validate() {
 
   let creditCards = profileStorage.creditCards.getAll();
 
-  do_check_eq(creditCards[0]["cc-exp-month"], undefined);
-  do_check_eq(creditCards[0]["cc-exp-year"], undefined);
+  Assert.equal(creditCards[0]["cc-exp-month"], undefined);
+  Assert.equal(creditCards[0]["cc-exp-year"], undefined);
 
-  do_check_eq(creditCards[1]["cc-exp-month"], TEST_CREDIT_CARD_WITH_2_DIGITS_YEAR["cc-exp-month"]);
-  do_check_eq(creditCards[1]["cc-exp-year"],
+  Assert.equal(creditCards[1]["cc-exp-month"], TEST_CREDIT_CARD_WITH_2_DIGITS_YEAR["cc-exp-month"]);
+  Assert.equal(creditCards[1]["cc-exp-year"],
     parseInt(TEST_CREDIT_CARD_WITH_2_DIGITS_YEAR["cc-exp-year"], 10) + 2000);
 
-  do_check_eq(creditCards[2]["cc-number"].length, 16);
+  Assert.equal(creditCards[2]["cc-number"].length, 16);
 
   try {
     await profileStorage.creditCards.normalizeCCNumberFields(TEST_CREDIT_CARD_WITH_INVALID_NUMBERS);
@@ -310,8 +310,8 @@ add_task(async function test_notifyUsed() {
 
   let creditCard = profileStorage.creditCards.get(guid);
 
-  do_check_eq(creditCard.timesUsed, timesUsed + 1);
-  do_check_neq(creditCard.timeLastUsed, timeLastUsed);
+  Assert.equal(creditCard.timesUsed, timesUsed + 1);
+  Assert.notEqual(creditCard.timeLastUsed, timeLastUsed);
 
   Assert.throws(() => profileStorage.creditCards.notifyUsed("INVALID_GUID"),
     /No matching record\./);
@@ -330,7 +330,7 @@ add_task(async function test_remove() {
   let onChanged = TestUtils.topicObserved("formautofill-storage-changed",
                                           (subject, data) => data == "remove");
 
-  do_check_eq(creditCards.length, 2);
+  Assert.equal(creditCards.length, 2);
 
   profileStorage.creditCards.remove(guid);
   await onChanged;
@@ -341,7 +341,7 @@ add_task(async function test_remove() {
 
   creditCards = profileStorage.creditCards.getAll();
 
-  do_check_eq(creditCards.length, 1);
+  Assert.equal(creditCards.length, 1);
 
-  do_check_eq(profileStorage.creditCards.get(guid), null);
+  Assert.equal(profileStorage.creditCards.get(guid), null);
 });

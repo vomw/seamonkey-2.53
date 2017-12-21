@@ -50,32 +50,32 @@ function run_test() {
 
   Application.getExtensions(function(extensions) {
     // test to see if the extensions object is available
-    do_check_neq(extensions, null);
+    Assert.notEqual(extensions, null);
 
     // test to see if a non-existant extension exists
-    do_check_true(!extensions.has(testdata.dummyid));
+    Assert.ok(!extensions.has(testdata.dummyid));
 
     // test to see if an extension exists
-    do_check_true(extensions.has(testdata.inspectorid));
+    Assert.ok(extensions.has(testdata.inspectorid));
 
     var inspector = extensions.get(testdata.inspectorid);
-    do_check_eq(inspector.id, testdata.inspectorid);
-    do_check_eq(inspector.name, testdata.inspectorname);
-    do_check_eq(inspector.version, "1.0");
-    do_check_true(inspector.firstRun, true);
-    do_check_true(inspector.enabled);
+    Assert.equal(inspector.id, testdata.inspectorid);
+    Assert.equal(inspector.name, testdata.inspectorname);
+    Assert.equal(inspector.version, "1.0");
+    Assert.ok(inspector.firstRun, true);
+    Assert.ok(inspector.enabled);
 
     // test to see if extension find works
-    do_check_eq(extensions.all.length, 1);
+    Assert.equal(extensions.all.length, 1);
     // STORAGE TESTING
     // Make sure the we are given the same extension (cached) so things like .storage work right
     inspector.storage.set("test", "simple check");
-    do_check_true(inspector.storage.has("test"));
+    Assert.ok(inspector.storage.has("test"));
 
     var inspector2 = extensions.get(testdata.inspectorid);
-    do_check_eq(inspector2.id, testdata.inspectorid);
-    do_check_true(inspector.storage.has("test"));
-    do_check_eq(inspector2.storage.get("test", "cache"), inspector.storage.get("test", "original"));
+    Assert.equal(inspector2.id, testdata.inspectorid);
+    Assert.ok(inspector.storage.has("test"));
+    Assert.equal(inspector2.storage.get("test", "cache"), inspector.storage.get("test", "original"));
 
     inspector.events.addListener("disable", onGenericEvent);
     inspector.events.addListener("enable", onGenericEvent);
@@ -85,54 +85,54 @@ function run_test() {
     AddonManager.getAddonByID(testdata.inspectorid, function(a) {
       a.userDisabled = true;
 
-      do_check_eq(gLastEvent, "disable");
+      Assert.equal(gLastEvent, "disable");
 
       // enabling after a disable will only fire a 'cancel' event
       // see - http://mxr.mozilla.org/seamonkey/source/toolkit/mozapps/extensions/src/nsExtensionManager.js.in#5216
       a.userDisabled = false;
-      do_check_eq(gLastEvent, "cancel");
+      Assert.equal(gLastEvent, "cancel");
 
       a.uninstall();
-      do_check_eq(gLastEvent, "uninstall");
+      Assert.equal(gLastEvent, "uninstall");
 
       a.cancelUninstall();
-      do_check_eq(gLastEvent, "cancel");
+      Assert.equal(gLastEvent, "cancel");
 
       // PREF TESTING
       // Reset the install event preference, so that we can test it again later
       // inspector.prefs.get("install-event-fired").reset();
 
       // test the value of the preference root
-      do_check_eq(extensions.all[0].prefs.root, "extensions.addon1@tests.mozilla.org.");
+      Assert.equal(extensions.all[0].prefs.root, "extensions.addon1@tests.mozilla.org.");
 
       // test getting nonexistent values
       var itemValue = inspector.prefs.getValue(testdata.missing, "default");
-      do_check_eq(itemValue, "default");
+      Assert.equal(itemValue, "default");
 
-      do_check_eq(inspector.prefs.get(testdata.missing), null);
+      Assert.equal(inspector.prefs.get(testdata.missing), null);
 
       // test setting and getting a value
       inspector.prefs.setValue(testdata.dummy, "dummy");
       itemValue = inspector.prefs.getValue(testdata.dummy, "default");
-      do_check_eq(itemValue, "dummy");
+      Assert.equal(itemValue, "dummy");
 
       // test for overwriting an existing value
       inspector.prefs.setValue(testdata.dummy, "smarty");
       itemValue = inspector.prefs.getValue(testdata.dummy, "default");
-      do_check_eq(itemValue, "smarty");
+      Assert.equal(itemValue, "smarty");
 
       // test setting and getting a value
       inspector.prefs.get(testdata.dummy).value = "dummy2";
       itemValue = inspector.prefs.get(testdata.dummy).value;
-      do_check_eq(itemValue, "dummy2");
+      Assert.equal(itemValue, "dummy2");
 
       // test resetting a pref [since there is no default value, the pref should disappear]
       inspector.prefs.get(testdata.dummy).reset();
       itemValue = inspector.prefs.getValue(testdata.dummy, "default");
-      do_check_eq(itemValue, "default");
+      Assert.equal(itemValue, "default");
 
       // test to see if a non-existant property exists
-      do_check_true(!inspector.prefs.has(testdata.dummy));
+      Assert.ok(!inspector.prefs.has(testdata.dummy));
 
       inspector.prefs.events.addListener("change", onPrefChange);
       inspector.prefs.setValue("fuel.fuel-test", "change event");
@@ -149,7 +149,7 @@ function onPrefChange(evt) {
   Application.getExtensions(function(extensions) {
     var inspector3 = extensions.get(testdata.inspectorid);
 
-    do_check_eq(evt.data, testdata.dummy);
+    Assert.equal(evt.data, testdata.dummy);
     inspector3.prefs.events.removeListener("change", onPrefChange);
 
     inspector3.prefs.get("fuel.fuel-test").events.addListener("change", onPrefChange2);
@@ -158,7 +158,7 @@ function onPrefChange(evt) {
 }
 
 function onPrefChange2(evt) {
-  do_check_eq(evt.data, testdata.dummy);
+  Assert.equal(evt.data, testdata.dummy);
 
   do_execute_soon(do_test_finished);
 }

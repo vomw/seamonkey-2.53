@@ -153,8 +153,8 @@ function runChecks(dbgObject, dbgEnv) {
  *        The results returned by JSPropertyProvider.
  */
 function test_has_no_results(results) {
-  do_check_neq(results, null);
-  do_check_eq(results.matches.length, 0);
+  Assert.notEqual(results, null);
+  Assert.equal(results.matches.length, 0);
 }
 /**
  * A helper that ensures (required) results were found.
@@ -164,7 +164,7 @@ function test_has_no_results(results) {
  *        A suggestion that must be found from the results.
  */
 function test_has_result(results, requiredSuggestion) {
-  do_check_neq(results, null);
-  do_check_true(results.matches.length > 0);
-  do_check_true(results.matches.indexOf(requiredSuggestion) !== -1);
+  Assert.notEqual(results, null);
+  Assert.ok(results.matches.length > 0);
+  Assert.ok(results.matches.indexOf(requiredSuggestion) !== -1);
 }

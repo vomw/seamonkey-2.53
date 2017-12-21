@@ -18,7 +18,7 @@ add_task(function* () {
   front.on("profiler-started", () => events[1]++);
   front.on("profiler-stopped", () => events[2]++);
   client.addListener("eventNotification", (type, response) => {
-    do_check_true(type === "eventNotification");
+    Assert.ok(type === "eventNotification");
     events[3]++;
   });
 
@@ -26,30 +26,30 @@ add_task(function* () {
   yield front.stopProfiler();
 
   // All should be empty without binding events
-  do_check_true(events[0] === 0);
-  do_check_true(events[1] === 0);
-  do_check_true(events[2] === 0);
-  do_check_true(events[3] === 0);
+  Assert.ok(events[0] === 0);
+  Assert.ok(events[1] === 0);
+  Assert.ok(events[2] === 0);
+  Assert.ok(events[3] === 0);
 
   let ret = yield front.registerEventNotifications(
     { events: ["console-api-profiler", "profiler-started", "profiler-stopped"] });
-  do_check_true(ret.registered.length === 3);
+  Assert.ok(ret.registered.length === 3);
 
   yield front.startProfiler();
-  do_check_true(events[0] === 0);
-  do_check_true(events[1] === 1);
-  do_check_true(events[2] === 0);
-  do_check_true(events[3] === 1, "compatibility events supported for eventNotifications");
+  Assert.ok(events[0] === 0);
+  Assert.ok(events[1] === 1);
+  Assert.ok(events[2] === 0);
+  Assert.ok(events[3] === 1, "compatibility events supported for eventNotifications");
 
   yield front.stopProfiler();
-  do_check_true(events[0] === 0);
-  do_check_true(events[1] === 1);
-  do_check_true(events[2] === 1);
-  do_check_true(events[3] === 2, "compatibility events supported for eventNotifications");
+  Assert.ok(events[0] === 0);
+  Assert.ok(events[1] === 1);
+  Assert.ok(events[2] === 1);
+  Assert.ok(events[3] === 2, "compatibility events supported for eventNotifications");
 
   ret = yield front.unregisterEventNotifications(
     { events: ["console-api-profiler", "profiler-started", "profiler-stopped"] });
-  do_check_true(ret.registered.length === 3);
+  Assert.ok(ret.registered.length === 3);
 });
 
 function getChromeActors() {

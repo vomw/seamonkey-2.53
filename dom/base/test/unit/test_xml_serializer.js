@@ -33,7 +33,7 @@ var tests = [
 ];
 
 function testString(str) {
-  do_check_eq(roundtrip(str), str);
+  Assert.equal(roundtrip(str), str);
 }
 
 function test1() {
@@ -73,7 +73,7 @@ function test3() {
   var child = doc.createElementNS("ns2", "child");
   root.appendChild(child);
   do_check_serialize(doc);
-  do_check_eq(SerializeXML(doc),
+  Assert.equal(SerializeXML(doc),
               '<root xmlns="ns1"><child xmlns="ns2"/></root>');
 
   doc = ParseXML('<root xmlns="ns1"/>');
@@ -81,7 +81,7 @@ function test3() {
   child = doc.createElementNS("ns2", "prefix:child");
   root.appendChild(child);
   do_check_serialize(doc);
-  do_check_eq(SerializeXML(doc),
+  Assert.equal(SerializeXML(doc),
               '<root xmlns="ns1"><prefix:child xmlns:prefix="ns2"/></root>');
 
   doc = ParseXML('<prefix:root xmlns:prefix="ns1"/>');
@@ -89,7 +89,7 @@ function test3() {
   child = doc.createElementNS("ns2", "prefix:child");
   root.appendChild(child);
   do_check_serialize(doc);
-  do_check_eq(SerializeXML(doc),
+  Assert.equal(SerializeXML(doc),
               '<prefix:root xmlns:prefix="ns1"><a0:child xmlns:a0="ns2"/>'+
               '</prefix:root>');
 
@@ -102,21 +102,21 @@ function test4() {
   var root = doc.documentElement;
   root.setAttributeNS("ns1", "prefix:local", "val");
   do_check_serialize(doc);
-  do_check_eq(SerializeXML(doc),
+  Assert.equal(SerializeXML(doc),
               '<root xmlns="ns1" prefix:local="val" xmlns:prefix="ns1"/>');
 
   doc = ParseXML('<prefix:root xmlns:prefix="ns1"/>');
   root = doc.documentElement;
   root.setAttributeNS("ns1", "local", "val");
   do_check_serialize(doc);
-  do_check_eq(SerializeXML(doc),
+  Assert.equal(SerializeXML(doc),
               '<prefix:root xmlns:prefix="ns1" prefix:local="val"/>');
 
   doc = ParseXML('<root xmlns="ns1"/>');
   root = doc.documentElement;
   root.setAttributeNS("ns2", "local", "val");
   do_check_serialize(doc);
-  do_check_eq(SerializeXML(doc),
+  Assert.equal(SerializeXML(doc),
               '<root xmlns="ns1" a0:local="val" xmlns:a0="ns2"/>');
 
   // Handling of prefix-generation for non-null-namespace attributes
@@ -126,7 +126,7 @@ function test4() {
   root = doc.documentElement;
   root.setAttributeNS("ns1", "local", "val");
   do_check_serialize(doc);
-  do_check_eq(SerializeXML(doc),
+  Assert.equal(SerializeXML(doc),
                 '<root xmlns="ns1" a0:local="val" xmlns:a0="ns1"/>');
 
   // Tree-walking test
@@ -153,7 +153,7 @@ function test4() {
   //  Note: we end up with "a2" as the prefix on "l11" and "l12" because we use
   //  "a1" earlier, and discard it in favor of something we get off the
   //  namespace stack, apparently
-  do_check_eq(SerializeXML(doc),
+  Assert.equal(SerializeXML(doc),
               '<root xmlns="ns1" xmlns:a="ns2">'+
               '<child xmlns:b="ns2" xmlns:a="ns3">'+
               '<child2 a0:l1="v1" xmlns:a0="ns4"' +
@@ -178,7 +178,7 @@ function test5() {
   var child = doc.createElement('child');
   doc.documentElement.appendChild(child);
   do_check_serialize(doc);
-  do_check_eq(SerializeXML(doc),
+  Assert.equal(SerializeXML(doc),
               '<root xmlns="ns1"><child xmlns=""/></root>');
 }
 
@@ -192,7 +192,7 @@ function test6() {
   child1.appendChild(child2);
   root.appendChild(child1);
   do_check_serialize(doc);
-  do_check_eq(SerializeXML(doc),
+  Assert.equal(SerializeXML(doc),
               '<prefix:root xmlns:prefix="ns1"><a0:child1 xmlns:a0="ns2">'+
               '<prefix:child2/></a0:child1></prefix:root>');
 
@@ -202,7 +202,7 @@ function test6() {
   child2 = doc.createElementNS("ns1", "prefix:child2");
   child1.appendChild(child2);
   do_check_serialize(doc);
-  do_check_eq(SerializeXML(doc),
+  Assert.equal(SerializeXML(doc),
               '<root xmlns="ns1"><prefix:child1 xmlns:prefix="ns2">'+
               '<child2/></prefix:child1></root>');
 
@@ -213,7 +213,7 @@ function test6() {
   child2 = doc.createElementNS("ns1", "prefix:child2");
   child1.appendChild(child2);
   do_check_serialize(doc);
-  do_check_eq(SerializeXML(doc),
+  Assert.equal(SerializeXML(doc),
               '<prefix:root xmlns:prefix="ns1"><prefix:child1 xmlns:prefix="ns2">'+
               '<a0:child2 xmlns:a0="ns1"/></prefix:child1></prefix:root>');
 
@@ -225,7 +225,7 @@ function test6() {
   child1.appendChild(child2);
   root.appendChild(child1);
   do_check_serialize(doc);
-  do_check_eq(SerializeXML(doc),
+  Assert.equal(SerializeXML(doc),
                 '<root xmlns="ns1"><child1 xmlns="ns2"><child2 xmlns="ns1"/>'+
                 '</child1></root>');
 }
@@ -238,14 +238,14 @@ function test7() {
   root.setAttributeNS("http://www.w3.org/2000/xmlns/", "xmlns",
                       "http://www.w3.org/1999/xhtml");
   do_check_serialize(doc);
-  do_check_eq(SerializeXML(doc), '<root/>');
+  Assert.equal(SerializeXML(doc), '<root/>');
 
   doc = ParseXML('<root xmlns=""><child1/></root>')
   root = doc.documentElement;
   root.setAttributeNS("http://www.w3.org/2000/xmlns/", "xmlns",
                       "http://www.w3.org/1999/xhtml");
   do_check_serialize(doc);
-  do_check_eq(SerializeXML(doc), '<root><child1/></root>');
+  Assert.equal(SerializeXML(doc), '<root><child1/></root>');
 
   doc = ParseXML('<root xmlns="http://www.w3.org/1999/xhtml">' +
                  '<child1 xmlns=""><child2/></child1></root>')
@@ -256,7 +256,7 @@ function test7() {
   child1.setAttributeNS("http://www.w3.org/2000/xmlns/", "xmlns",
                         "http://www.w3.org/1999/xhtml");
   do_check_serialize(doc);
-  do_check_eq(SerializeXML(doc),
+  Assert.equal(SerializeXML(doc),
               '<root xmlns="http://www.w3.org/1999/xhtml"><child1 xmlns="">' +
               '<child2/></child1></root>');
 
@@ -272,7 +272,7 @@ function test7() {
                         "http://www.w3.org/1999/xhtml");
   child2.setAttributeNS("http://www.w3.org/2000/xmlns/", "xmlns", "");
   do_check_serialize(doc);
-  do_check_eq(SerializeXML(doc),
+  Assert.equal(SerializeXML(doc),
               '<root xmlns="http://www.w3.org/1999/xhtml"><child1 xmlns="">' +
               '<a0:child2 xmlns:a0="http://www.w3.org/1999/xhtml" xmlns=""></a0:child2></child1></root>');
 }
@@ -287,22 +287,22 @@ function test8() {
   var p = Pipe();
   DOMSerializer().serializeToStream(doc1, p.outputStream, "windows-1252");
   p.outputStream.close();
-  do_check_eq(ScriptableInput(p).read(-1), str1);
+  Assert.equal(ScriptableInput(p).read(-1), str1);
 
   p = Pipe();
   DOMSerializer().serializeToStream(doc2, p.outputStream, "windows-1252");
   p.outputStream.close();
-  do_check_eq(ScriptableInput(p).read(-1), str1);
+  Assert.equal(ScriptableInput(p).read(-1), str1);
 
   p = Pipe();
   DOMSerializer().serializeToStream(doc1, p.outputStream, "UTF-8");
   p.outputStream.close();
-  do_check_eq(ScriptableInput(p).read(-1), str2);
+  Assert.equal(ScriptableInput(p).read(-1), str2);
 
   p = Pipe();
   DOMSerializer().serializeToStream(doc2, p.outputStream, "UTF-8");
   p.outputStream.close();
-  do_check_eq(ScriptableInput(p).read(-1), str2);
+  Assert.equal(ScriptableInput(p).read(-1), str2);
 }
 
 function test9() {
@@ -366,10 +366,10 @@ function checkSerialization(doc, toCharset, expectedString) {
   // compare the first expectedString.length characters for equality
   var outString = {};
   var count = cin.readString(expectedString.length, outString);
-  do_check_eq(count, expectedString.length);
-  do_check_eq(outString.value, expectedString);
+  Assert.equal(count, expectedString.length);
+  Assert.equal(outString.value, expectedString);
 
   // if there's anything more in the stream, it's a bug
-  do_check_eq(0, cin.readString(1, outString));
-  do_check_eq(outString.value, "");
+  Assert.equal(0, cin.readString(1, outString));
+  Assert.equal(outString.value, "");
 }

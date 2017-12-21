@@ -23,7 +23,7 @@ function do_throw(message, stack) {
   throw message;
 }
 
-function do_check_neq(left, right, stack) {
+function Assert.notEqual(left, right, stack) {
   if (left == right) {
     var text = "do_check_neq failed";
     try {
@@ -34,7 +34,7 @@ function do_check_neq(left, right, stack) {
   }
 }
 
-function do_check_eq(left, right, stack) {
+function Assert.equal(left, right, stack) {
   if (left != right) {
     var text = "do_check_eq failed";
     try {
@@ -45,12 +45,12 @@ function do_check_eq(left, right, stack) {
   }
 }
 
-function do_check_true(condition, stack) {
-  do_check_eq(condition, true, stack);
+function Assert.ok(condition, stack) {
+  Assert.equal(condition, true, stack);
 }
 
-function do_check_false(condition, stack) {
-  do_check_eq(condition, false, stack);
+function Assert.ok(!condition, stack) {
+  Assert.equal(condition, false, stack);
 }
 
 function do_print(text) {

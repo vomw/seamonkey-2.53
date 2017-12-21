@@ -73,7 +73,7 @@ function getTempFile(aLeafName)
 
   // Get a file reference under the temporary directory for this test file.
   let file = FileUtils.getFile("TmpD", [leafName]);
-  do_check_false(file.exists());
+  Assert.ok(!file.exists());
 
   do_register_cleanup(function() {
     if (file.exists()) {

@@ -19,14 +19,14 @@ function run_test() {
 
   do_test_pending();
   search.init(function ss_initialized(rv) {
-    do_check_true(Components.isSuccessCode(rv));
+    Assert.ok(Components.isSuccessCode(rv));
     do_timeout(500, function() {
       // Check that search-metadata.json has not been
       // created. Note that we cannot do much better
       // than a timeout for checking a non-event.
       let metadata = gProfD.clone();
       metadata.append("search-metadata.json");
-      do_check_true(!metadata.exists());
+      Assert.ok(!metadata.exists());
       removeMetadata();
 
       do_test_finished();

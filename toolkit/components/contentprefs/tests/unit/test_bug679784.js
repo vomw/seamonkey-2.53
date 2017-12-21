@@ -34,67 +34,67 @@ function run_test() {
   // test setPref
   num = prefObserver.setCalledNum;
   cps.setPref(uri, "value", "foo-private-browsing");
-  do_check_eq(cps.hasPref(uri, "value"), true);
-  do_check_eq(cps.getPref(uri, "value"), "foo-private-browsing");
-  do_check_eq(prefObserver.setCalledNum, num + 1);
+  Assert.equal(cps.hasPref(uri, "value"), true);
+  Assert.equal(cps.getPref(uri, "value"), "foo-private-browsing");
+  Assert.equal(prefObserver.setCalledNum, num + 1);
 
   num = prefObserver.setCalledNum;
   cps.setPref(null, "value-global", "foo-private-browsing-global");
-  do_check_eq(cps.hasPref(null, "value-global"), true);
-  do_check_eq(cps.getPref(null, "value-global"), "foo-private-browsing-global");
-  do_check_eq(prefObserver.setCalledNum, num + 1);
+  Assert.equal(cps.hasPref(null, "value-global"), true);
+  Assert.equal(cps.getPref(null, "value-global"), "foo-private-browsing-global");
+  Assert.equal(prefObserver.setCalledNum, num + 1);
 
   // test removePref
   num = prefObserver.removedCalledNum;
   cps.removePref(uri, "value");
-  do_check_eq(cps.hasPref(uri, "value"), true);
+  Assert.equal(cps.hasPref(uri, "value"), true);
   // fallback to non private mode value
-  do_check_eq(cps.getPref(uri, "value"), "foo");
-  do_check_eq(prefObserver.removedCalledNum, num + 1);
+  Assert.equal(cps.getPref(uri, "value"), "foo");
+  Assert.equal(prefObserver.removedCalledNum, num + 1);
 
   num = prefObserver.removedCalledNum;
   cps.removePref(null, "value-global");
-  do_check_eq(cps.hasPref(null, "value-global"), true);
+  Assert.equal(cps.hasPref(null, "value-global"), true);
   // fallback to non private mode value
-  do_check_eq(cps.getPref(null, "value-global"), "foo-global") ;
-  do_check_eq(prefObserver.removedCalledNum, num + 1);
+  Assert.equal(cps.getPref(null, "value-global"), "foo-global") ;
+  Assert.equal(prefObserver.removedCalledNum, num + 1);
 
   // test removeGroupedPrefs
   cps.setPref(uri, "value", "foo-private-browsing");
   cps.removeGroupedPrefs();
-  do_check_eq(cps.hasPref(uri, "value"), false);
-  do_check_eq(cps.getPref(uri, "value"), undefined);
+  Assert.equal(cps.hasPref(uri, "value"), false);
+  Assert.equal(cps.getPref(uri, "value"), undefined);
 
   cps.setPref(null, "value-global", "foo-private-browsing-global");
   cps.removeGroupedPrefs();
-  do_check_eq(cps.hasPref(null, "value-global"), true);
-  do_check_eq(cps.getPref(null, "value-global"), "foo-private-browsing-global");
+  Assert.equal(cps.hasPref(null, "value-global"), true);
+  Assert.equal(cps.getPref(null, "value-global"), "foo-private-browsing-global");
 
   // test removePrefsByName
   num = prefObserver.removedCalledNum;
   cps.setPref(uri, "value", "foo-private-browsing");
   cps.removePrefsByName("value");
-  do_check_eq(cps.hasPref(uri, "value"), false);
-  do_check_eq(cps.getPref(uri, "value"), undefined);
-  do_check_true(prefObserver.removedCalledNum > num);
+  Assert.equal(cps.hasPref(uri, "value"), false);
+  Assert.equal(cps.getPref(uri, "value"), undefined);
+  Assert.ok(prefObserver.removedCalledNum > num);
 
   num = prefObserver.removedCalledNum;
   cps.setPref(null, "value-global", "foo-private-browsing");
   cps.removePrefsByName("value-global");
-  do_check_eq(cps.hasPref(null, "value-global"), false);
-  do_check_eq(cps.getPref(null, "value-global"), undefined);
-  do_check_true(prefObserver.removedCalledNum > num);
+  Assert.equal(cps.hasPref(null, "value-global"), false);
+  Assert.equal(cps.getPref(null, "value-global"), undefined);
+  Assert.ok(prefObserver.removedCalledNum > num);
 
   // test getPrefs
   cps.setPref(uri, "value", "foo-private-browsing");
-  do_check_eq(cps.getPrefs(uri).getProperty("value"), "foo-private-browsing");
+  Assert.equal(cps.getPrefs(uri).getProperty("value"), "foo-private-browsing");
 
   cps.setPref(null, "value-global", "foo-private-browsing-global");
-  do_check_eq(cps.getPrefs(null).getProperty("value-global"), "foo-private-browsing-global");
+  Assert.equal(cps.getPrefs(null).getProperty("value-global"), "foo-private-browsing-global");
 
   // test getPrefsByName
-  do_check_eq(cps.getPrefsByName("value").getProperty(group), "foo-private-browsing");
-  do_check_eq(cps.getPrefsByName("value-global").getProperty(null), "foo-private-browsing-global");
+  Assert.equal(cps.getPrefsByName("value").getProperty(group), "foo-private-browsing");
+  Assert.equal(cps.getPrefsByName("value-global").getProperty(null), "foo-private-browsing-global");
 
   cps.removeObserver("value", prefObserver);
   cps.removeObserver("value-global", prefObserver);

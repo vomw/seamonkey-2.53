@@ -31,11 +31,11 @@ function run_test() {
 
 function activate_profiler(client, actor, callback) {
   client.request({ to: actor, type: "startProfiler" }, response => {
-    do_check_true(response.started);
-    do_check_true(Profiler.IsActive());
+    Assert.ok(response.started);
+    Assert.ok(Profiler.IsActive());
 
     client.request({ to: actor, type: "isActive" }, response => {
-      do_check_true(response.isActive);
+      Assert.ok(response.isActive);
       callback();
     });
   });
@@ -43,11 +43,11 @@ function activate_profiler(client, actor, callback) {
 
 function deactivate_profiler(client, actor, callback) {
   client.request({ to: actor, type: "stopProfiler" }, response => {
-    do_check_false(response.started);
-    do_check_true(Profiler.IsActive());
+    Assert.ok(!response.started);
+    Assert.ok(Profiler.IsActive());
 
     client.request({ to: actor, type: "isActive" }, response => {
-      do_check_true(response.isActive);
+      Assert.ok(response.isActive);
       callback();
     });
   });

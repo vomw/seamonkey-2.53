@@ -29,12 +29,12 @@ add_test(function test_user_agent_desktop() {
 
   let request = new SyncStorageRequest(server.baseURI + "/resource");
   request.onComplete = function onComplete(error) {
-    do_check_eq(error, null);
-    do_check_eq(this.response.status, 200);
-    do_check_eq(handler.request.getHeader("User-Agent"), expectedUA);
+    Assert.equal(error, null);
+    Assert.equal(this.response.status, 200);
+    Assert.equal(handler.request.getHeader("User-Agent"), expectedUA);
     server.stop(run_next_test);
   };
-  do_check_eq(request.get(), request);
+  Assert.equal(request.get(), request);
 });
 
 add_test(function test_user_agent_mobile() {
@@ -49,9 +49,9 @@ add_test(function test_user_agent_mobile() {
 
   let request = new SyncStorageRequest(server.baseURI + "/resource");
   request.get(function(error) {
-    do_check_eq(error, null);
-    do_check_eq(this.response.status, 200);
-    do_check_eq(handler.request.getHeader("User-Agent"), expectedUA);
+    Assert.equal(error, null);
+    Assert.equal(this.response.status, 200);
+    Assert.equal(handler.request.getHeader("User-Agent"), expectedUA);
     Svc.Prefs.resetBranch("");
     server.stop(run_next_test);
   });
@@ -64,9 +64,9 @@ add_task(async function test_auth() {
 
   let request = Service.getStorageRequest(server.baseURI + "/resource");
   request.get(function(error) {
-    do_check_eq(error, null);
-    do_check_eq(this.response.status, 200);
-    do_check_true(has_hawk_header(handler.request));
+    Assert.equal(error, null);
+    Assert.equal(this.response.status, 200);
+    Assert.ok(has_hawk_header(handler.request));
 
     Svc.Prefs.reset("");
 
@@ -85,12 +85,12 @@ add_test(function test_weave_timestamp() {
   }
   let server = httpd_setup({"/resource": handler});
 
-  do_check_eq(SyncStorageRequest.serverTime, undefined);
+  Assert.equal(SyncStorageRequest.serverTime, undefined);
   let request = new SyncStorageRequest(server.baseURI + "/resource");
   request.get(function(error) {
-    do_check_eq(error, null);
-    do_check_eq(this.response.status, 200);
-    do_check_eq(SyncStorageRequest.serverTime, TIMESTAMP);
+    Assert.equal(error, null);
+    Assert.equal(this.response.status, 200);
+    Assert.equal(SyncStorageRequest.serverTime, TIMESTAMP);
     delete SyncStorageRequest.serverTime;
     server.stop(run_next_test);
   });
@@ -114,9 +114,9 @@ add_test(function test_weave_backoff() {
 
   let request = new SyncStorageRequest(server.baseURI + "/resource");
   request.get(function(error) {
-    do_check_eq(error, null);
-    do_check_eq(this.response.status, 200);
-    do_check_eq(backoffInterval, 600);
+    Assert.equal(error, null);
+    Assert.equal(this.response.status, 200);
+    Assert.equal(backoffInterval, 600);
     server.stop(run_next_test);
   });
 });
@@ -139,9 +139,9 @@ add_test(function test_weave_quota_notice() {
 
   let request = new SyncStorageRequest(server.baseURI + "/resource");
   request.get(function(error) {
-    do_check_eq(error, null);
-    do_check_eq(this.response.status, 200);
-    do_check_eq(quotaValue, 1048576);
+    Assert.equal(error, null);
+    Assert.equal(this.response.status, 200);
+    Assert.equal(quotaValue, 1048576);
     server.stop(run_next_test);
   });
 });
@@ -164,9 +164,9 @@ add_test(function test_weave_quota_error() {
 
   let request = new SyncStorageRequest(server.baseURI + "/resource");
   request.get(function(error) {
-    do_check_eq(error, null);
-    do_check_eq(this.response.status, 400);
-    do_check_eq(quotaValue, undefined);
+    Assert.equal(error, null);
+    Assert.equal(this.response.status, 400);
+    Assert.equal(quotaValue, undefined);
     Svc.Obs.remove("weave:service:quota:remaining", onQuota);
     server.stop(run_next_test);
   });
@@ -199,7 +199,7 @@ add_test(function test_abort() {
 
   request.get();
   request.abort();
-  do_check_eq(request.status, request.ABORTED);
+  Assert.equal(request.status, request.ABORTED);
 
   // Aborting an already aborted request is pointless and will throw.
   do_check_throws(function() {
@@ -208,7 +208,7 @@ add_test(function test_abort() {
 
   Utils.nextTick(function() {
     // Verify that we didn't try to process any of the values.
-    do_check_eq(SyncStorageRequest.serverTime, undefined);
+    Assert.equal(SyncStorageRequest.serverTime, undefined);
 
     Svc.Obs.remove("weave:service:backoff:interval", throwy);
     Svc.Obs.remove("weave:service:quota:remaining", throwy);

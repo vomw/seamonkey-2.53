@@ -31,27 +31,27 @@ function localRequest(server, path, user = DEFAULT_USER, password = DEFAULT_PASS
  * Helper function to validate an HTTP response from the server.
  */
 function validateResponse(response) {
-  do_check_true("x-timestamp" in response.headers);
+  Assert.ok("x-timestamp" in response.headers);
 
   if ("content-length" in response.headers) {
     let cl = parseInt(response.headers["content-length"]);
 
     if (cl != 0) {
-      do_check_true("content-type" in response.headers);
-      do_check_eq("application/json", response.headers["content-type"]);
+      Assert.ok("content-type" in response.headers);
+      Assert.equal("application/json", response.headers["content-type"]);
     }
   }
 
   if (response.status == 204 || response.status == 304) {
-    do_check_false("content-type" in response.headers);
+    Assert.ok(!"content-type" in response.headers);
 
     if ("content-length" in response.headers) {
-      do_check_eq(response.headers["content-length"], "0");
+      Assert.equal(response.headers["content-length"], "0");
     }
   }
 
   if (response.status == 405) {
-    do_check_true("allow" in response.headers);
+    Assert.ok("allow" in response.headers);
   }
 }
 
@@ -119,7 +119,7 @@ add_test(function test_creation() {
   let server = new StorageServer({
     __proto__: StorageServerCallback,
   });
-  do_check_true(!!server);
+  Assert.ok(!!server);
 
   server.start(-1, function() {
     _("Started on " + server.port);
@@ -143,40 +143,40 @@ add_test(function test_url_parsing() {
   // Check that we can parse a BSO URI.
   let parts = server.pathRE.exec("/2.0/12345/storage/crypto/keys");
   let [all, version, user, first, rest] = parts;
-  do_check_eq(all, "/2.0/12345/storage/crypto/keys");
-  do_check_eq(version, "2.0");
-  do_check_eq(user, "12345");
-  do_check_eq(first, "storage");
-  do_check_eq(rest, "crypto/keys");
-  do_check_eq(null, server.pathRE.exec("/nothing/else"));
+  Assert.equal(all, "/2.0/12345/storage/crypto/keys");
+  Assert.equal(version, "2.0");
+  Assert.equal(user, "12345");
+  Assert.equal(first, "storage");
+  Assert.equal(rest, "crypto/keys");
+  Assert.equal(null, server.pathRE.exec("/nothing/else"));
 
   // Check that we can parse a collection URI.
   parts = server.pathRE.exec("/2.0/123/storage/crypto");
   [all, version, user, first, rest] = parts;
-  do_check_eq(all, "/2.0/123/storage/crypto");
-  do_check_eq(version, "2.0");
-  do_check_eq(user, "123");
-  do_check_eq(first, "storage");
-  do_check_eq(rest, "crypto");
+  Assert.equal(all, "/2.0/123/storage/crypto");
+  Assert.equal(version, "2.0");
+  Assert.equal(user, "123");
+  Assert.equal(first, "storage");
+  Assert.equal(rest, "crypto");
 
   // We don't allow trailing slash on storage URI.
   parts = server.pathRE.exec("/2.0/1234/storage/");
-  do_check_eq(parts, undefined);
+  Assert.equal(parts, undefined);
 
   // storage alone is a valid request.
   parts = server.pathRE.exec("/2.0/123456/storage");
   [all, version, user, first, rest] = parts;
-  do_check_eq(all, "/2.0/123456/storage");
-  do_check_eq(version, "2.0");
-  do_check_eq(user, "123456");
-  do_check_eq(first, "storage");
-  do_check_eq(rest, undefined);
+  Assert.equal(all, "/2.0/123456/storage");
+  Assert.equal(version, "2.0");
+  Assert.equal(user, "123456");
+  Assert.equal(first, "storage");
+  Assert.equal(rest, undefined);
 
   parts = server.storageRE.exec("storage");
   let collection;
   [all, , collection, ] = parts;
-  do_check_eq(all, "storage");
-  do_check_eq(collection, undefined);
+  Assert.equal(all, "storage");
+  Assert.equal(collection, undefined);
 
   run_next_test();
 });
@@ -184,16 +184,16 @@ add_test(function test_url_parsing() {
 add_test(function test_basic_http() {
   let server = new StorageServer();
   server.registerUser("345", "password");
-  do_check_true(server.userExists("345"));
+  Assert.ok(server.userExists("345"));
   server.startSynchronous();
 
   _("Started on " + server.port);
-  do_check_eq(server.requestCount, 0);
+  Assert.equal(server.requestCount, 0);
   let req = localRequest(server, "/2.0/storage/crypto/keys");
   _("req is " + req);
   req.get(function(err) {
-    do_check_eq(null, err);
-    do_check_eq(server.requestCount, 1);
+    Assert.equal(null, err);
+    Assert.equal(server.requestCount, 1);
     server.stop(run_next_test);
   });
 });
@@ -208,20 +208,20 @@ add_test(function test_info_collections() {
   _("info/collections on empty server should be empty object.");
   let request = localRequest(server, path, "123", "password");
   let error = doGetRequest(request);
-  do_check_eq(error, null);
-  do_check_eq(request.response.status, 200);
-  do_check_eq(request.response.body, "{}");
+  Assert.equal(error, null);
+  Assert.equal(request.response.status, 200);
+  Assert.equal(request.response.body, "{}");
 
   _("Creating an empty collection should result in collection appearing.");
   let coll = server.createCollection("123", "col1");
   request = localRequest(server, path, "123", "password");
   error = doGetRequest(request);
-  do_check_eq(error, null);
-  do_check_eq(request.response.status, 200);
+  Assert.equal(error, null);
+  Assert.equal(request.response.status, 200);
   let info = JSON.parse(request.response.body);
   do_check_attribute_count(info, 1);
-  do_check_true("col1" in info);
-  do_check_eq(info.col1, coll.timestamp);
+  Assert.ok("col1" in info);
+  Assert.equal(info.col1, coll.timestamp);
 
   server.stop(run_next_test);
 });
@@ -241,16 +241,16 @@ add_test(function test_bso_get_existing() {
   let request = localRequest(server, "/2.0/123/storage/test/bso", "123",
                              "password");
   let error = doGetRequest(request);
-  do_check_eq(error, null);
-  do_check_eq(request.response.status, 200);
-  do_check_eq(request.response.headers["content-type"], "application/json");
+  Assert.equal(error, null);
+  Assert.equal(request.response.status, 200);
+  Assert.equal(request.response.headers["content-type"], "application/json");
   let bso = JSON.parse(request.response.body);
   do_check_attribute_count(bso, 3);
-  do_check_eq(bso.id, "bso");
-  do_check_eq(bso.modified, coll.bso("bso").modified);
+  Assert.equal(bso.id, "bso");
+  Assert.equal(bso.modified, coll.bso("bso").modified);
   let payload = JSON.parse(bso.payload);
   do_check_attribute_count(payload, 1);
-  do_check_eq(payload.foo, "bar");
+  Assert.equal(payload.foo, "bar");
 
   server.stop(run_next_test);
 });
@@ -270,7 +270,7 @@ add_test(function test_percent_decoding() {
                              "123", "password");
   let error = doGetRequest(request);
   do_check_null(error);
-  do_check_eq(request.response.status, 200);
+  Assert.equal(request.response.status, 200);
   let items = JSON.parse(request.response.body).items;
   do_check_attribute_count(items, 2);
 
@@ -289,10 +289,10 @@ add_test(function test_bso_404() {
 
   let request = localRequest(server, "/2.0/123/storage/test/foo");
   let error = doGetRequest(request);
-  do_check_eq(error, null);
+  Assert.equal(error, null);
 
-  do_check_eq(request.response.status, 404);
-  do_check_false("content-type" in request.response.headers);
+  Assert.equal(request.response.status, 404);
+  Assert.ok(!"content-type" in request.response.headers);
 
   server.stop(run_next_test);
 });
@@ -308,7 +308,7 @@ add_test(function test_bso_if_modified_since_304() {
   server.startSynchronous();
 
   let coll = server.user("123").collection("test");
-  do_check_neq(coll, null);
+  Assert.notEqual(coll, null);
 
   // Rewind clock just in case.
   coll.timestamp -= 10000;
@@ -318,18 +318,18 @@ add_test(function test_bso_if_modified_since_304() {
                              "123", "password");
   request.setHeader("X-If-Modified-Since", "" + server.serverTime());
   let error = doGetRequest(request);
-  do_check_eq(null, error);
+  Assert.equal(null, error);
 
-  do_check_eq(request.response.status, 304);
-  do_check_false("content-type" in request.response.headers);
+  Assert.equal(request.response.status, 304);
+  Assert.ok(!"content-type" in request.response.headers);
 
   request = localRequest(server, "/2.0/123/storage/test/bso",
                              "123", "password");
   request.setHeader("X-If-Modified-Since", "" + (server.serverTime() - 20000));
   error = doGetRequest(request);
-  do_check_eq(null, error);
-  do_check_eq(request.response.status, 200);
-  do_check_eq(request.response.headers["content-type"], "application/json");
+  Assert.equal(null, error);
+  Assert.equal(request.response.status, 200);
+  Assert.equal(request.response.headers["content-type"], "application/json");
 
   server.stop(run_next_test);
 });
@@ -345,7 +345,7 @@ add_test(function test_bso_if_unmodified_since() {
   server.startSynchronous();
 
   let coll = server.user("123").collection("test");
-  do_check_neq(coll, null);
+  Assert.notEqual(coll, null);
 
   let time = coll.bso("bso").modified;
 
@@ -356,8 +356,8 @@ add_test(function test_bso_if_unmodified_since() {
   request.setHeader("Content-Type", "application/json");
   let payload = JSON.stringify({"payload": "foobar"});
   let error = doPutRequest(request, payload);
-  do_check_eq(null, error);
-  do_check_eq(request.response.status, 412);
+  Assert.equal(null, error);
+  Assert.equal(request.response.status, 412);
 
   _("Ensure we get a 204 if update goes through.");
   request = localRequest(server, "/2.0/123/storage/test/bso",
@@ -365,9 +365,9 @@ add_test(function test_bso_if_unmodified_since() {
   request.setHeader("Content-Type", "application/json");
   request.setHeader("X-If-Unmodified-Since", time + 1);
   error = doPutRequest(request, payload);
-  do_check_eq(null, error);
-  do_check_eq(request.response.status, 204);
-  do_check_true(coll.timestamp > time);
+  Assert.equal(null, error);
+  Assert.equal(request.response.status, 204);
+  Assert.ok(coll.timestamp > time);
 
   // Not sure why a client would send X-If-Unmodified-Since if a BSO doesn't
   // exist. But, why not test it?
@@ -377,8 +377,8 @@ add_test(function test_bso_if_unmodified_since() {
   request.setHeader("Content-Type", "application/json");
   request.setHeader("X-If-Unmodified-Since", time);
   error = doPutRequest(request, payload);
-  do_check_eq(null, error);
-  do_check_eq(request.response.status, 201);
+  Assert.equal(null, error);
+  Assert.equal(request.response.status, 201);
 
   server.stop(run_next_test);
 });
@@ -399,9 +399,9 @@ add_test(function test_bso_delete_not_exist() {
   let request = localRequest(server, "/2.0/123/storage/empty/nada",
                              "123", "password");
   let error = doDeleteRequest(request);
-  do_check_eq(error, null);
-  do_check_eq(request.response.status, 404);
-  do_check_false("content-type" in request.response.headers);
+  Assert.equal(error, null);
+  Assert.equal(request.response.status, 404);
+  Assert.ok(!"content-type" in request.response.headers);
 
   server.stop(run_next_test);
 });
@@ -419,25 +419,25 @@ add_test(function test_bso_delete_exists() {
 
   server.callback.onItemDeleted = function onDeleted(username, collection, id) {
     delete server.callback.onItemDeleted;
-    do_check_eq(username, "123");
-    do_check_eq(collection, "test");
-    do_check_eq(id, "myid");
+    Assert.equal(username, "123");
+    Assert.equal(collection, "test");
+    Assert.equal(id, "myid");
   };
 
   let request = localRequest(server, "/2.0/123/storage/test/myid",
                              "123", "password");
   let error = doDeleteRequest(request);
-  do_check_eq(error, null);
-  do_check_eq(request.response.status, 204);
-  do_check_eq(coll.bsos().length, 0);
-  do_check_true(coll.timestamp > timestamp);
+  Assert.equal(error, null);
+  Assert.equal(request.response.status, 204);
+  Assert.equal(coll.bsos().length, 0);
+  Assert.ok(coll.timestamp > timestamp);
 
   _("On next request the BSO should not exist.");
   request = localRequest(server, "/2.0/123/storage/test/myid",
                          "123", "password");
   error = doGetRequest(request);
-  do_check_eq(error, null);
-  do_check_eq(request.response.status, 404);
+  Assert.equal(error, null);
+  Assert.equal(request.response.status, 404);
 
   server.stop(run_next_test);
 });
@@ -458,18 +458,18 @@ add_test(function test_bso_delete_unmodified() {
   let request = localRequest(server, path, "123", "password");
   request.setHeader("X-If-Unmodified-Since", modified - 1000);
   let error = doDeleteRequest(request);
-  do_check_eq(error, null);
-  do_check_eq(request.response.status, 412);
-  do_check_false("content-type" in request.response.headers);
-  do_check_neq(coll.bso("myid"), null);
+  Assert.equal(error, null);
+  Assert.equal(request.response.status, 412);
+  Assert.ok(!"content-type" in request.response.headers);
+  Assert.notEqual(coll.bso("myid"), null);
 
   _("Issuing a DELETE with a newer time should work.");
   request = localRequest(server, path, "123", "password");
   request.setHeader("X-If-Unmodified-Since", modified + 1000);
   error = doDeleteRequest(request);
-  do_check_eq(error, null);
-  do_check_eq(request.response.status, 204);
-  do_check_true(coll.bso("myid").deleted);
+  Assert.equal(error, null);
+  Assert.equal(request.response.status, 204);
+  Assert.ok(coll.bso("myid").deleted);
 
   server.stop(run_next_test);
 });
@@ -490,14 +490,14 @@ add_test(function test_collection_get_unmodified_since() {
   request1.setHeader("X-If-Unmodified-Since", serverModified);
   let error = doGetRequest(request1);
   do_check_null(error);
-  do_check_eq(request1.response.status, 200);
+  Assert.equal(request1.response.status, 200);
 
   let request2 = localRequest(server, "/2.0/123/storage/testcoll",
                               "123", "password");
   request2.setHeader("X-If-Unmodified-Since", serverModified - 1);
   error = doGetRequest(request2);
   do_check_null(error);
-  do_check_eq(request2.response.status, 412);
+  Assert.equal(request2.response.status, 412);
 
   server.stop(run_next_test);
 });
@@ -518,14 +518,14 @@ add_test(function test_bso_get_unmodified_since() {
   request1.setHeader("X-If-Unmodified-Since", serverModified);
   let error = doGetRequest(request1);
   do_check_null(error);
-  do_check_eq(request1.response.status, 200);
+  Assert.equal(request1.response.status, 200);
 
   let request2 = localRequest(server, "/2.0/123/storage/testcoll/bso0",
                               "123", "password");
   request2.setHeader("X-If-Unmodified-Since", serverModified - 1);
   error = doGetRequest(request2);
   do_check_null(error);
-  do_check_eq(request2.response.status, 412);
+  Assert.equal(request2.response.status, 412);
 
   server.stop(run_next_test);
 });
@@ -539,9 +539,9 @@ add_test(function test_missing_collection_404() {
 
   let request = localRequest(server, "/2.0/123/storage/none", "123", "password");
   let error = doGetRequest(request);
-  do_check_eq(error, null);
-  do_check_eq(request.response.status, 404);
-  do_check_false("content-type" in request.response.headers);
+  Assert.equal(error, null);
+  Assert.equal(request.response.status, 404);
+  Assert.ok(!"content-type" in request.response.headers);
 
   server.stop(run_next_test);
 });
@@ -555,9 +555,9 @@ add_test(function test_get_storage_405() {
 
   let request = localRequest(server, "/2.0/123/storage", "123", "password");
   let error = doGetRequest(request);
-  do_check_eq(error, null);
-  do_check_eq(request.response.status, 405);
-  do_check_eq(request.response.headers.allow, "DELETE");
+  Assert.equal(error, null);
+  Assert.equal(request.response.status, 405);
+  Assert.equal(request.response.headers.allow, "DELETE");
 
   server.stop(run_next_test);
 });
@@ -576,8 +576,8 @@ add_test(function test_delete_storage() {
 
   let request = localRequest(server, "/2.0/123/storage", "123", "password");
   let error = doDeleteRequest(request);
-  do_check_eq(error, null);
-  do_check_eq(request.response.status, 204);
+  Assert.equal(error, null);
+  Assert.equal(request.response.status, 204);
   do_check_attribute_count(server.users["123"].collections, 0);
 
   server.stop(run_next_test);
@@ -595,11 +595,11 @@ add_test(function test_x_num_records() {
   let bso = localRequest(server, "/2.0/123/storage/crypto/foos");
   bso.get(function(err) {
     // BSO fetches don't have one.
-    do_check_false("x-num-records" in this.response.headers);
+    Assert.ok(!"x-num-records" in this.response.headers);
     let col = localRequest(server, "/2.0/123/storage/crypto");
     col.get(function(err2) {
       // Collection fetches do.
-      do_check_eq(this.response.headers["x-num-records"], "2");
+      Assert.equal(this.response.headers["x-num-records"], "2");
       server.stop(run_next_test);
     });
   });
@@ -620,30 +620,30 @@ add_test(function test_put_delete_put() {
   request1.setHeader("Content-Type", "application/json");
   let payload1 = JSON.stringify({"payload": "foobar"});
   let error1 = doPutRequest(request1, payload1);
-  do_check_eq(null, error1);
-  do_check_eq(request1.response.status, 204);
+  Assert.equal(null, error1);
+  Assert.equal(request1.response.status, 204);
 
   _("Ensure we can DELETE it.");
   let request2 = localRequest(server, "/2.0/123/storage/test/bso", "123", "password");
   let error2 = doDeleteRequest(request2);
-  do_check_eq(error2, null);
-  do_check_eq(request2.response.status, 204);
-  do_check_false("content-type" in request2.response.headers);
+  Assert.equal(error2, null);
+  Assert.equal(request2.response.status, 204);
+  Assert.ok(!"content-type" in request2.response.headers);
 
   _("Ensure we can PUT a previously deleted record.");
   let request3 = localRequest(server, "/2.0/123/storage/test/bso", "123", "password");
   request3.setHeader("Content-Type", "application/json");
   let payload3 = JSON.stringify({"payload": "foobar"});
   let error3 = doPutRequest(request3, payload3);
-  do_check_eq(null, error3);
-  do_check_eq(request3.response.status, 201);
+  Assert.equal(null, error3);
+  Assert.equal(request3.response.status, 201);
 
   _("Ensure we can GET the re-uploaded record.");
   let request4 = localRequest(server, "/2.0/123/storage/test/bso", "123", "password");
   let error4 = doGetRequest(request4);
-  do_check_eq(error4, null);
-  do_check_eq(request4.response.status, 200);
-  do_check_eq(request4.response.headers["content-type"], "application/json");
+  Assert.equal(error4, null);
+  Assert.equal(request4.response.status, 200);
+  Assert.equal(request4.response.headers["content-type"], "application/json");
 
   server.stop(run_next_test);
 });
@@ -670,21 +670,21 @@ add_test(function test_collection_get_newer() {
   let request1 = newerRequest(0);
   let error1 = doGetRequest(request1);
   do_check_null(error1);
-  do_check_eq(request1.response.status, 200);
+  Assert.equal(request1.response.status, 200);
   let items1 = JSON.parse(request1.response.body).items;
   do_check_attribute_count(items1, 2);
 
   let request2 = newerRequest(bso1.modified + 1);
   let error2 = doGetRequest(request2);
   do_check_null(error2);
-  do_check_eq(request2.response.status, 200);
+  Assert.equal(request2.response.status, 200);
   let items2 = JSON.parse(request2.response.body).items;
   do_check_attribute_count(items2, 1);
 
   let request3 = newerRequest(bso2.modified + 1);
   let error3 = doGetRequest(request3);
   do_check_null(error3);
-  do_check_eq(request3.response.status, 200);
+  Assert.equal(request3.response.status, 200);
   let items3 = JSON.parse(request3.response.body).items;
   do_check_attribute_count(items3, 0);
 

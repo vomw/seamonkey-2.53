@@ -79,7 +79,7 @@ async function checkRecordCount(count) {
 
   // Check we have the expected number of records
   let records = await collection.list();
-  do_check_eq(count, records.data.length);
+  Assert.equal(count, records.data.length);
 
   // Close the collection so the test can exit cleanly
   await sqliteHandle.close();

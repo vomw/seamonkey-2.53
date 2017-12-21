@@ -24,13 +24,13 @@ add_task(function* () {
 
   front.on("profiler-status", (response) => {
     dump("'profiler-status' fired\n");
-    do_check_true(typeof response.position === "number");
-    do_check_true(typeof response.totalSize === "number");
-    do_check_true(typeof response.generation === "number");
-    do_check_true(response.position > 0 && response.position < response.totalSize);
-    do_check_true(response.totalSize === MAX_PROFILER_ENTRIES);
+    Assert.ok(typeof response.position === "number");
+    Assert.ok(typeof response.totalSize === "number");
+    Assert.ok(typeof response.generation === "number");
+    Assert.ok(response.position > 0 && response.position < response.totalSize);
+    Assert.ok(response.totalSize === MAX_PROFILER_ENTRIES);
     // There's no way we'll fill the buffer in this test.
-    do_check_true(response.generation === 0);
+    Assert.ok(response.generation === 0);
 
     eventsCalled++;
     if (eventsCalled > 2) {
@@ -44,21 +44,21 @@ add_task(function* () {
   yield waitForTime(500);
   yield front.stopProfiler();
 
-  do_check_true(eventsCalled === 0,
+  Assert.ok(eventsCalled === 0,
                 "No 'profiler-status' events should be fired before registering.");
 
   let ret = yield front.registerEventNotifications({ events: ["profiler-status"] });
-  do_check_true(ret.registered.length === 1);
+  Assert.ok(ret.registered.length === 1);
 
   yield front.startProfiler();
   yield handledThreeTimes.promise;
   yield front.stopProfiler();
-  do_check_true(eventsCalled >= 3,
+  Assert.ok(eventsCalled >= 3,
                 "profiler-status fired atleast three times while recording");
 
   let totalEvents = eventsCalled;
   yield waitForTime(50);
-  do_check_true(totalEvents === eventsCalled,
+  Assert.ok(totalEvents === eventsCalled,
                 "No more profiler-status events after recording.");
 });
 

@@ -77,7 +77,7 @@ function run_loadImage_tests() {
       loadImage(false, function() {
         loadImage(true, function() {
           loadImage(true, function() {
-            do_check_eq(gHits, 2);
+            Assert.equal(gHits, 2);
             server.stop(do_test_finished);
           });
         });
@@ -114,7 +114,7 @@ function run_test() {
     setup_chan('/image.png', false, function() {
       setup_chan('/image.png', true, function() {
         setup_chan('/image.png', true, function() {
-          do_check_eq(gHits, 2);
+          Assert.equal(gHits, 2);
           run_loadImage_tests();
         });
       });

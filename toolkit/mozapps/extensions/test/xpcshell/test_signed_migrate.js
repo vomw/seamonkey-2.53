@@ -107,24 +107,24 @@ async function test_breaking_migrate(addons, test, expectedSignedState) {
   await promiseStartupManager(true);
 
   let addon = await promiseAddonByID(ID);
-  do_check_neq(addon, null);
-  do_check_true(addon.appDisabled);
-  do_check_false(addon.isActive);
-  do_check_eq(addon.signedState, expectedSignedState);
+  Assert.notEqual(addon, null);
+  Assert.ok(addon.appDisabled);
+  Assert.ok(!addon.isActive);
+  Assert.equal(addon.signedState, expectedSignedState);
 
   // Add-on shouldn't be active
   if (addons == ADDONS.bootstrap)
-    do_check_eq(getActiveVersion(), -1);
+    Assert.equal(getActiveVersion(), -1);
   else
-    do_check_false(isExtensionInAddonsList(profileDir, ID));
+    Assert.ok(!isExtensionInAddonsList(profileDir, ID));
 
   // Should have flagged the change during startup
   let changes = AddonManager.getStartupChanges(AddonManager.STARTUP_CHANGE_DISABLED);
-  do_check_eq(changes.length, 1);
-  do_check_eq(changes[0], ID);
+  Assert.equal(changes.length, 1);
+  Assert.equal(changes[0], ID);
 
   // Shouldn't have checked for updates for the add-on
-  do_check_false(WindowWatcher.sawAddon);
+  Assert.ok(!WindowWatcher.sawAddon);
   WindowWatcher.sawAddon = false;
 
   addon.uninstall();
@@ -157,18 +157,18 @@ async function test_working_migrate(addons, test, expectedSignedState) {
   await promiseStartupManager(true);
 
   let addon = await promiseAddonByID(ID);
-  do_check_neq(addon, null);
-  do_check_false(addon.appDisabled);
-  do_check_true(addon.isActive);
-  do_check_eq(addon.signedState, expectedSignedState);
+  Assert.notEqual(addon, null);
+  Assert.ok(!addon.appDisabled);
+  Assert.ok(addon.isActive);
+  Assert.equal(addon.signedState, expectedSignedState);
 
   if (addons == ADDONS.bootstrap)
-    do_check_eq(getActiveVersion(), 2);
+    Assert.equal(getActiveVersion(), 2);
   else
-    do_check_true(isExtensionInAddonsList(profileDir, ID));
+    Assert.ok(isExtensionInAddonsList(profileDir, ID));
 
   // Shouldn't have checked for updates for the add-on
-  do_check_false(WindowWatcher.sawAddon);
+  Assert.ok(!WindowWatcher.sawAddon);
   WindowWatcher.sawAddon = false;
 
   addon.uninstall();

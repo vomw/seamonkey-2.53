@@ -3,7 +3,7 @@ function run_test() {
                       { wantGlobalProperties: ["atob", "btoa"] });
   sb.do_check_eq = do_check_eq;
   Cu.evalInSandbox('var dummy = "Dummy test.";' +
-                   'do_check_eq(dummy, atob(btoa(dummy)));' +
-                   'do_check_eq(btoa("budapest"), "YnVkYXBlc3Q=");',
+                   'Assert.equal(dummy, atob(btoa(dummy)));' +
+                   'Assert.equal(btoa("budapest"), "YnVkYXBlc3Q=");',
                    sb);
 }

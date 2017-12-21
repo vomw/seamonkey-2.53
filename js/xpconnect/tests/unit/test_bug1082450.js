@@ -4,9 +4,9 @@ function run_test() {
   function checkThrows(str, rgxp) {
     try {
       sb.eval(str);
-      do_check_true(false);
+      Assert.ok(false);
     } catch (e) {
-      do_check_true(rgxp.test(e));
+      Assert.ok(rgxp.test(e));
     }
   }
 
@@ -28,12 +28,12 @@ function run_test() {
                         chromeCallableValueProp: 'r' }
   };
 
-  do_check_eq(sb.eval('exposed.simpleValueProp'), 42);
-  do_check_eq(sb.eval('exposed.objectValueProp.val'), 42);
+  Assert.equal(sb.eval('exposed.simpleValueProp'), 42);
+  Assert.equal(sb.eval('exposed.objectValueProp.val'), 42);
   checkThrows('exposed.getterProp;', /privileged accessor/i);
   checkThrows('exposed.setterProp = 42;', /privileged accessor/i);
   checkThrows('exposed.getterSetterProp;', /privileged accessor/i);
   checkThrows('exposed.getterSetterProp = 42;', /privileged accessor/i);
-  do_check_eq(sb.eval('exposed.contentCallableValueProp()'), 42);
+  Assert.equal(sb.eval('exposed.contentCallableValueProp()'), 42);
   checkThrows('exposed.chromeCallableValueProp();', /privileged or cross-origin callable/i);
 }

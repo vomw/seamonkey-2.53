@@ -23,7 +23,7 @@ add_task(async function() {
   // Create a new database.
   ContentPrefTest.deleteDatabase();
   await with_cps_instance(cps => {
-    do_check_true(cps.DBConnection.connectionReady);
+    Assert.ok(cps.DBConnection.connectionReady);
   });
 
   // Open an existing database.
@@ -33,7 +33,7 @@ add_task(async function() {
 
   // Get the service and make sure it has a ready database connection.
   await with_cps_instance(cps => {
-    do_check_true(cps.DBConnection.connectionReady);
+    Assert.ok(cps.DBConnection.connectionReady);
   });
 
   // Open an empty database.
@@ -44,13 +44,13 @@ add_task(async function() {
     let dbService = Cc["@mozilla.org/storage/service;1"].
                     getService(Ci.mozIStorageService);
     let dbConnection = dbService.openDatabase(dbFile);
-    do_check_eq(dbConnection.schemaVersion, 0);
+    Assert.equal(dbConnection.schemaVersion, 0);
     dbConnection.close();
-    do_check_true(dbFile.exists());
+    Assert.ok(dbFile.exists());
 
     // Get the service and make sure it has created the schema.
     await with_cps_instance(cps => {
-      do_check_neq(cps.DBConnection.schemaVersion, 0);
+      Assert.notEqual(cps.DBConnection.schemaVersion, 0);
     });
   }
 
@@ -69,8 +69,8 @@ add_task(async function() {
 
     // Get the service and make sure it backs up and recreates the database.
     await with_cps_instance(cps => {
-      do_check_true(backupDBFile.exists());
-      do_check_true(cps.DBConnection.connectionReady);
+      Assert.ok(backupDBFile.exists());
+      Assert.ok(cps.DBConnection.connectionReady);
     });
   }
 
@@ -86,12 +86,12 @@ add_task(async function() {
     let dbConnection = dbService.openDatabase(dbFile);
     dbConnection.schemaVersion = -1;
     dbConnection.close();
-    do_check_true(dbFile.exists());
+    Assert.ok(dbFile.exists());
 
     // Get the service and make sure it backs up and recreates the database.
     await with_cps_instance(cps => {
-      do_check_true(backupDBFile.exists());
-      do_check_true(cps.DBConnection.connectionReady);
+      Assert.ok(backupDBFile.exists());
+      Assert.ok(cps.DBConnection.connectionReady);
     });
   }
 
@@ -105,17 +105,17 @@ add_task(async function() {
   var statement = cps.DBConnection.createStatement("PRAGMA synchronous");
   try {
     statement.executeStep();
-    do_check_eq(0, statement.getInt32(0));
+    Assert.equal(0, statement.getInt32(0));
   } finally {
     statement.finalize();
   }
 
   // Nonexistent Pref
 
-  do_check_eq(cps.getPref(uri, "test.nonexistent.getPref"), undefined);
-  do_check_eq(cps.setPref(uri, "test.nonexistent.setPref", 5), undefined);
-  do_check_false(cps.hasPref(uri, "test.nonexistent.hasPref"));
-  do_check_eq(cps.removePref(uri, "test.nonexistent.removePref"), undefined);
+  Assert.equal(cps.getPref(uri, "test.nonexistent.getPref"), undefined);
+  Assert.equal(cps.setPref(uri, "test.nonexistent.setPref", 5), undefined);
+  Assert.ok(!cps.hasPref(uri, "test.nonexistent.hasPref"));
+  Assert.equal(cps.removePref(uri, "test.nonexistent.removePref"), undefined);
 
 
   // Existing Pref
@@ -123,18 +123,18 @@ add_task(async function() {
   cps.setPref(uri, "test.existing", 5);
 
   // getPref should return the pref value
-  do_check_eq(cps.getPref(uri, "test.existing"), 5);
+  Assert.equal(cps.getPref(uri, "test.existing"), 5);
 
   // setPref should return undefined and change the value of the pref
-  do_check_eq(cps.setPref(uri, "test.existing", 6), undefined);
-  do_check_eq(cps.getPref(uri, "test.existing"), 6);
+  Assert.equal(cps.setPref(uri, "test.existing", 6), undefined);
+  Assert.equal(cps.getPref(uri, "test.existing"), 6);
 
   // hasPref should return true
-  do_check_true(cps.hasPref(uri, "test.existing"));
+  Assert.ok(cps.hasPref(uri, "test.existing"));
 
   // removePref should return undefined and remove the pref
-  do_check_eq(cps.removePref(uri, "test.existing"), undefined);
-  do_check_false(cps.hasPref(uri, "test.existing"));
+  Assert.equal(cps.removePref(uri, "test.existing"), undefined);
+  Assert.ok(!cps.hasPref(uri, "test.existing"));
 
 
   // Round-Trip Data Integrity
@@ -142,41 +142,41 @@ add_task(async function() {
   // Make sure pref values remain the same from setPref to getPref.
 
   cps.setPref(uri, "test.data-integrity.integer", 5);
-  do_check_eq(cps.getPref(uri, "test.data-integrity.integer"), 5);
+  Assert.equal(cps.getPref(uri, "test.data-integrity.integer"), 5);
 
   cps.setPref(uri, "test.data-integrity.float", 5.5);
-  do_check_eq(cps.getPref(uri, "test.data-integrity.float"), 5.5);
+  Assert.equal(cps.getPref(uri, "test.data-integrity.float"), 5.5);
 
   cps.setPref(uri, "test.data-integrity.boolean", true);
-  do_check_eq(cps.getPref(uri, "test.data-integrity.boolean"), true);
+  Assert.equal(cps.getPref(uri, "test.data-integrity.boolean"), true);
 
   cps.setPref(uri, "test.data-integrity.string", "test");
-  do_check_eq(cps.getPref(uri, "test.data-integrity.string"), "test");
+  Assert.equal(cps.getPref(uri, "test.data-integrity.string"), "test");
 
   cps.setPref(uri, "test.data-integrity.null", null);
-  do_check_eq(cps.getPref(uri, "test.data-integrity.null"), null);
+  Assert.equal(cps.getPref(uri, "test.data-integrity.null"), null);
 
   // XXX Test arbitrary binary data.
 
   // Make sure hasPref and removePref work on all data types.
 
-  do_check_true(cps.hasPref(uri, "test.data-integrity.integer"));
-  do_check_true(cps.hasPref(uri, "test.data-integrity.float"));
-  do_check_true(cps.hasPref(uri, "test.data-integrity.boolean"));
-  do_check_true(cps.hasPref(uri, "test.data-integrity.string"));
-  do_check_true(cps.hasPref(uri, "test.data-integrity.null"));
+  Assert.ok(cps.hasPref(uri, "test.data-integrity.integer"));
+  Assert.ok(cps.hasPref(uri, "test.data-integrity.float"));
+  Assert.ok(cps.hasPref(uri, "test.data-integrity.boolean"));
+  Assert.ok(cps.hasPref(uri, "test.data-integrity.string"));
+  Assert.ok(cps.hasPref(uri, "test.data-integrity.null"));
 
-  do_check_eq(cps.removePref(uri, "test.data-integrity.integer"), undefined);
-  do_check_eq(cps.removePref(uri, "test.data-integrity.float"), undefined);
-  do_check_eq(cps.removePref(uri, "test.data-integrity.boolean"), undefined);
-  do_check_eq(cps.removePref(uri, "test.data-integrity.string"), undefined);
-  do_check_eq(cps.removePref(uri, "test.data-integrity.null"), undefined);
+  Assert.equal(cps.removePref(uri, "test.data-integrity.integer"), undefined);
+  Assert.equal(cps.removePref(uri, "test.data-integrity.float"), undefined);
+  Assert.equal(cps.removePref(uri, "test.data-integrity.boolean"), undefined);
+  Assert.equal(cps.removePref(uri, "test.data-integrity.string"), undefined);
+  Assert.equal(cps.removePref(uri, "test.data-integrity.null"), undefined);
 
-  do_check_false(cps.hasPref(uri, "test.data-integrity.integer"));
-  do_check_false(cps.hasPref(uri, "test.data-integrity.float"));
-  do_check_false(cps.hasPref(uri, "test.data-integrity.boolean"));
-  do_check_false(cps.hasPref(uri, "test.data-integrity.string"));
-  do_check_false(cps.hasPref(uri, "test.data-integrity.null"));
+  Assert.ok(!cps.hasPref(uri, "test.data-integrity.integer"));
+  Assert.ok(!cps.hasPref(uri, "test.data-integrity.float"));
+  Assert.ok(!cps.hasPref(uri, "test.data-integrity.boolean"));
+  Assert.ok(!cps.hasPref(uri, "test.data-integrity.string"));
+  Assert.ok(!cps.hasPref(uri, "test.data-integrity.null"));
 
 
   // getPrefs
@@ -186,12 +186,12 @@ add_task(async function() {
   cps.setPref(uri, "test.getPrefs.c", 3);
 
   var prefs = cps.getPrefs(uri);
-  do_check_true(prefs.hasKey("test.getPrefs.a"));
-  do_check_eq(prefs.get("test.getPrefs.a"), 1);
-  do_check_true(prefs.hasKey("test.getPrefs.b"));
-  do_check_eq(prefs.get("test.getPrefs.b"), 2);
-  do_check_true(prefs.hasKey("test.getPrefs.c"));
-  do_check_eq(prefs.get("test.getPrefs.c"), 3);
+  Assert.ok(prefs.hasKey("test.getPrefs.a"));
+  Assert.equal(prefs.get("test.getPrefs.a"), 1);
+  Assert.ok(prefs.hasKey("test.getPrefs.b"));
+  Assert.equal(prefs.get("test.getPrefs.b"), 2);
+  Assert.ok(prefs.hasKey("test.getPrefs.c"));
+  Assert.equal(prefs.get("test.getPrefs.c"), 3);
 
 
   // Site-Specificity
@@ -205,24 +205,24 @@ add_task(async function() {
     let uri4 = ContentPrefTest.getURI("http://www.domain2.com/");
 
     cps.setPref(uri1, "test.site-specificity.uri1", 5);
-    do_check_false(cps.hasPref(uri2, "test.site-specificity.uri1"));
-    do_check_false(cps.hasPref(uri3, "test.site-specificity.uri1"));
-    do_check_false(cps.hasPref(uri4, "test.site-specificity.uri1"));
+    Assert.ok(!cps.hasPref(uri2, "test.site-specificity.uri1"));
+    Assert.ok(!cps.hasPref(uri3, "test.site-specificity.uri1"));
+    Assert.ok(!cps.hasPref(uri4, "test.site-specificity.uri1"));
 
     cps.setPref(uri2, "test.site-specificity.uri2", 5);
-    do_check_false(cps.hasPref(uri1, "test.site-specificity.uri2"));
-    do_check_false(cps.hasPref(uri3, "test.site-specificity.uri2"));
-    do_check_false(cps.hasPref(uri4, "test.site-specificity.uri2"));
+    Assert.ok(!cps.hasPref(uri1, "test.site-specificity.uri2"));
+    Assert.ok(!cps.hasPref(uri3, "test.site-specificity.uri2"));
+    Assert.ok(!cps.hasPref(uri4, "test.site-specificity.uri2"));
 
     cps.setPref(uri3, "test.site-specificity.uri3", 5);
-    do_check_false(cps.hasPref(uri1, "test.site-specificity.uri3"));
-    do_check_false(cps.hasPref(uri2, "test.site-specificity.uri3"));
-    do_check_false(cps.hasPref(uri4, "test.site-specificity.uri3"));
+    Assert.ok(!cps.hasPref(uri1, "test.site-specificity.uri3"));
+    Assert.ok(!cps.hasPref(uri2, "test.site-specificity.uri3"));
+    Assert.ok(!cps.hasPref(uri4, "test.site-specificity.uri3"));
 
     cps.setPref(uri4, "test.site-specificity.uri4", 5);
-    do_check_false(cps.hasPref(uri1, "test.site-specificity.uri4"));
-    do_check_false(cps.hasPref(uri2, "test.site-specificity.uri4"));
-    do_check_false(cps.hasPref(uri3, "test.site-specificity.uri4"));
+    Assert.ok(!cps.hasPref(uri1, "test.site-specificity.uri4"));
+    Assert.ok(!cps.hasPref(uri2, "test.site-specificity.uri4"));
+    Assert.ok(!cps.hasPref(uri3, "test.site-specificity.uri4"));
   }
 
   // Observers
@@ -239,16 +239,16 @@ add_task(async function() {
     numTimesSetCalled: 0,
     onContentPrefSet: function specificObserver_onContentPrefSet(group, name, value) {
       ++this.numTimesSetCalled;
-      do_check_eq(group, "www.example.com");
-      do_check_eq(name, "test.observer.1");
-      do_check_eq(value, "test value");
+      Assert.equal(group, "www.example.com");
+      Assert.equal(name, "test.observer.1");
+      Assert.equal(value, "test value");
     },
 
     numTimesRemovedCalled: 0,
     onContentPrefRemoved: function specificObserver_onContentPrefRemoved(group, name) {
       ++this.numTimesRemovedCalled;
-      do_check_eq(group, "www.example.com");
-      do_check_eq(name, "test.observer.1");
+      Assert.equal(group, "www.example.com");
+      Assert.equal(name, "test.observer.1");
     }
 
   };
@@ -265,25 +265,25 @@ add_task(async function() {
     numTimesSetCalled: 0,
     onContentPrefSet: function genericObserver_onContentPrefSet(group, name, value, isPrivate) {
       ++this.numTimesSetCalled;
-      do_check_eq(group, "www.example.com");
+      Assert.equal(group, "www.example.com");
       if (name == "test.observer.private")
-        do_check_true(isPrivate);
+        Assert.ok(isPrivate);
       else if (name == "test.observer.normal")
-        do_check_false(isPrivate);
+        Assert.ok(!isPrivate);
       else if (name != "test.observer.1" && name != "test.observer.2")
         do_throw("genericObserver.onContentPrefSet: " +
                  "name not in (test.observer.(1|2|normal|private))");
-      do_check_eq(value, "test value");
+      Assert.equal(value, "test value");
     },
 
     numTimesRemovedCalled: 0,
     onContentPrefRemoved: function genericObserver_onContentPrefRemoved(group, name, isPrivate) {
       ++this.numTimesRemovedCalled;
-      do_check_eq(group, "www.example.com");
+      Assert.equal(group, "www.example.com");
       if (name == "test.observer.private")
-        do_check_true(isPrivate);
+        Assert.ok(isPrivate);
       else if (name == "test.observer.normal")
-        do_check_false(isPrivate);
+        Assert.ok(!isPrivate);
       if (name != "test.observer.1" && name != "test.observer.2" &&
           name != "test.observer.normal" && name != "test.observer.private") {
         do_throw("genericObserver.onContentPrefSet: " +
@@ -302,10 +302,10 @@ add_task(async function() {
   cps.setPref(uri, "test.observer.2", "test value");
   cps.removePref(uri, "test.observer.1");
   cps.removePref(uri, "test.observer.2");
-  do_check_eq(specificObserver.numTimesSetCalled, 1);
-  do_check_eq(genericObserver.numTimesSetCalled, 2);
-  do_check_eq(specificObserver.numTimesRemovedCalled, 1);
-  do_check_eq(genericObserver.numTimesRemovedCalled, 2);
+  Assert.equal(specificObserver.numTimesSetCalled, 1);
+  Assert.equal(genericObserver.numTimesSetCalled, 2);
+  Assert.equal(specificObserver.numTimesRemovedCalled, 1);
+  Assert.equal(genericObserver.numTimesRemovedCalled, 2);
 
   // Make sure information about private context is properly
   // retrieved by the observer.
@@ -320,10 +320,10 @@ add_task(async function() {
   cps.removeObserver(null, genericObserver);
   cps.setPref(uri, "test.observer.1", "test value");
   cps.removePref(uri, "test.observer.1", "test value");
-  do_check_eq(specificObserver.numTimesSetCalled, 1);
-  do_check_eq(genericObserver.numTimesSetCalled, 4);
-  do_check_eq(specificObserver.numTimesRemovedCalled, 1);
-  do_check_eq(genericObserver.numTimesRemovedCalled, 3);
+  Assert.equal(specificObserver.numTimesSetCalled, 1);
+  Assert.equal(genericObserver.numTimesSetCalled, 4);
+  Assert.equal(specificObserver.numTimesRemovedCalled, 1);
+  Assert.equal(genericObserver.numTimesRemovedCalled, 3);
 
 
   // Get/Remove Prefs By Name
@@ -348,7 +348,7 @@ add_task(async function() {
 
         // remove the domain from the list of expected domains
         var index = this.expectedDomains.indexOf(group);
-        do_check_true(index >= 0);
+        Assert.ok(index >= 0);
         this.expectedDomains.splice(index, 1);
       }
     };
@@ -376,12 +376,12 @@ add_task(async function() {
 
         // remove the domain from the list of expected domains
         var index = expectedDomains.indexOf(property.name);
-        do_check_true(index >= 0);
+        Assert.ok(index >= 0);
         expectedDomains.splice(index, 1);
       }
-      do_check_eq(sum, expectedSum);
+      Assert.equal(sum, expectedSum);
       // check all domains have been removed from the array
-      do_check_eq(expectedDomains.length, 0);
+      Assert.equal(expectedDomains.length, 0);
     }
 
     enumerateAndCheck("test.byname.1", 53,
@@ -393,16 +393,16 @@ add_task(async function() {
     anObserver.expectedDomains = ["foo.domain1.com", null, "www.domain1.com", "www.domain2.com"];
 
     cps.removePrefsByName("test.byname.1");
-    do_check_false(cps.hasPref(uri1, "test.byname.1"));
-    do_check_false(cps.hasPref(uri2, "test.byname.1"));
-    do_check_false(cps.hasPref(uri3, "test.byname.1"));
-    do_check_false(cps.hasPref(uri4, "test.byname.1"));
-    do_check_false(cps.hasPref(null, "test.byname.1"));
-    do_check_true(cps.hasPref(uri1, "test.byname.2"));
-    do_check_true(cps.hasPref(uri3, "test.byname.3"));
+    Assert.ok(!cps.hasPref(uri1, "test.byname.1"));
+    Assert.ok(!cps.hasPref(uri2, "test.byname.1"));
+    Assert.ok(!cps.hasPref(uri3, "test.byname.1"));
+    Assert.ok(!cps.hasPref(uri4, "test.byname.1"));
+    Assert.ok(!cps.hasPref(null, "test.byname.1"));
+    Assert.ok(cps.hasPref(uri1, "test.byname.2"));
+    Assert.ok(cps.hasPref(uri3, "test.byname.3"));
 
-    do_check_eq(anObserver.numTimesRemovedCalled, 4);
-    do_check_eq(anObserver.expectedDomains.length, 0);
+    Assert.equal(anObserver.numTimesRemovedCalled, 4);
+    Assert.equal(anObserver.expectedDomains.length, 0);
 
     cps.removeObserver("test.byname.1", anObserver);
 
@@ -436,10 +436,10 @@ add_task(async function() {
 
     // Make sure there are some prefs and groups in the database.
     prefCount.executeStep();
-    do_check_true(prefCount.row.count > 0);
+    Assert.ok(prefCount.row.count > 0);
     prefCount.reset();
     groupCount.executeStep();
-    do_check_true(groupCount.row.count > 0);
+    Assert.ok(groupCount.row.count > 0);
     groupCount.reset();
 
     // Remove all prefs and groups from the database using the same routine
@@ -449,14 +449,14 @@ add_task(async function() {
     // Make sure there are no longer any groups in the database and the only pref
     // is the global one.
     prefCount.executeStep();
-    do_check_true(prefCount.row.count == 1);
+    Assert.ok(prefCount.row.count == 1);
     prefCount.reset();
     groupCount.executeStep();
-    do_check_true(groupCount.row.count == 0);
+    Assert.ok(groupCount.row.count == 0);
     groupCount.reset();
     let globalPref = dbConnection.createStatement("SELECT groupID FROM prefs");
     globalPref.executeStep();
-    do_check_true(globalPref.row.groupID == null);
+    Assert.ok(globalPref.row.groupID == null);
     globalPref.reset();
   }
 });

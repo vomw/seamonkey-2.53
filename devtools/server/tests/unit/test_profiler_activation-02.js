@@ -30,13 +30,13 @@ function run_test() {
 function test_start_time(client, actor, callback) {
   // Profiler should already be active at this point.
   client.request({ to: actor, type: "isActive" }, firstResponse => {
-    do_check_true(Profiler.IsActive());
-    do_check_true(firstResponse.isActive);
-    do_check_true(firstResponse.currentTime > 0);
+    Assert.ok(Profiler.IsActive());
+    Assert.ok(firstResponse.isActive);
+    Assert.ok(firstResponse.currentTime > 0);
 
     client.request({ to: actor, type: "getProfile" }, secondResponse => {
-      do_check_true("profile" in secondResponse);
-      do_check_true(secondResponse.currentTime > firstResponse.currentTime);
+      Assert.ok("profile" in secondResponse);
+      Assert.ok(secondResponse.currentTime > firstResponse.currentTime);
 
       callback();
     });

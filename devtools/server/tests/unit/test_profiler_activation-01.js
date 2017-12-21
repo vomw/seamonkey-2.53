@@ -33,34 +33,34 @@ function run_test() {
 function test_activate(client1, actor1, client2, actor2, callback) {
   // Profiler should be inactive at this point.
   client1.request({ to: actor1, type: "isActive" }, response => {
-    do_check_false(Profiler.IsActive());
-    do_check_false(response.isActive);
-    do_check_eq(response.currentTime, undefined);
-    do_check_true(typeof response.position === "number");
-    do_check_true(typeof response.totalSize === "number");
-    do_check_true(typeof response.generation === "number");
+    Assert.ok(!Profiler.IsActive());
+    Assert.ok(!response.isActive);
+    Assert.equal(response.currentTime, undefined);
+    Assert.ok(typeof response.position === "number");
+    Assert.ok(typeof response.totalSize === "number");
+    Assert.ok(typeof response.generation === "number");
 
     // Start the profiler on the first connection....
     client1.request(
       { to: actor1, type: "startProfiler", entries: MAX_PROFILER_ENTRIES }, response => {
-        do_check_true(Profiler.IsActive());
-        do_check_true(response.started);
-        do_check_true(typeof response.position === "number");
-        do_check_true(typeof response.totalSize === "number");
-        do_check_true(typeof response.generation === "number");
-        do_check_true(response.position >= 0 && response.position < response.totalSize);
-        do_check_true(response.totalSize === MAX_PROFILER_ENTRIES);
+        Assert.ok(Profiler.IsActive());
+        Assert.ok(response.started);
+        Assert.ok(typeof response.position === "number");
+        Assert.ok(typeof response.totalSize === "number");
+        Assert.ok(typeof response.generation === "number");
+        Assert.ok(response.position >= 0 && response.position < response.totalSize);
+        Assert.ok(response.totalSize === MAX_PROFILER_ENTRIES);
 
         // On the next connection just make sure the actor has been instantiated.
         client2.request({ to: actor2, type: "isActive" }, response => {
-          do_check_true(Profiler.IsActive());
-          do_check_true(response.isActive);
-          do_check_true(response.currentTime > 0);
-          do_check_true(typeof response.position === "number");
-          do_check_true(typeof response.totalSize === "number");
-          do_check_true(typeof response.generation === "number");
-          do_check_true(response.position >= 0 && response.position < response.totalSize);
-          do_check_true(response.totalSize === MAX_PROFILER_ENTRIES);
+          Assert.ok(Profiler.IsActive());
+          Assert.ok(response.isActive);
+          Assert.ok(response.currentTime > 0);
+          Assert.ok(typeof response.position === "number");
+          Assert.ok(typeof response.totalSize === "number");
+          Assert.ok(typeof response.generation === "number");
+          Assert.ok(response.position >= 0 && response.position < response.totalSize);
+          Assert.ok(response.totalSize === MAX_PROFILER_ENTRIES);
 
           let origConnectionClosed = DebuggerServer._connectionClosed;
 
@@ -70,14 +70,14 @@ function test_activate(client1, actor1, client2, actor2, callback) {
             // The first client is the only actor that started the profiler,
             // however the second client can request the accumulated profile data
             // at any moment, so the profiler module shouldn't have deactivated.
-            do_check_true(Profiler.IsActive());
+            Assert.ok(Profiler.IsActive());
 
             DebuggerServer._connectionClosed = function (conn) {
               origConnectionClosed.call(this, conn);
 
               // Now there are no open clients at all, it should *definitely*
               // be deactivated by now.
-              do_check_false(Profiler.IsActive());
+              Assert.ok(!Profiler.IsActive());
 
               callback();
             };

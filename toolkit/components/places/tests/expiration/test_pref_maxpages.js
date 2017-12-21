@@ -97,7 +97,7 @@ add_task(async function test_pref_maxpages() {
 
     PlacesUtils.history.removeObserver(historyObserver, false);
 
-    do_check_eq(currentTest.receivedNotifications,
+    Assert.equal(currentTest.receivedNotifications,
                 currentTest.expectedNotifications);
 
     // Clean up.
