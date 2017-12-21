@@ -33,7 +33,7 @@ function end_test() {
 
 // Strict compatibility checking disabled.
 function run_test_1() {
-  do_print("Testing with strict compatibility checking disabled");
+  info("Testing with strict compatibility checking disabled");
   Services.prefs.setBoolPref(PREF_EM_STRICT_COMPATIBILITY, false);
 
   AddonRepository.searchAddons("test", 6, {
@@ -52,7 +52,7 @@ function run_test_1() {
 
 // Strict compatibility checking enabled.
 function run_test_2() {
-  do_print("Testing with strict compatibility checking enabled");
+  info("Testing with strict compatibility checking enabled");
   Services.prefs.setBoolPref(PREF_EM_STRICT_COMPATIBILITY, true);
 
   AddonRepository.searchAddons("test", 6, {
@@ -71,7 +71,7 @@ function run_test_2() {
 
 // Compatibility checking disabled.
 function run_test_3() {
-  do_print("Testing with all compatibility checking disabled");
+  info("Testing with all compatibility checking disabled");
   AddonManager.checkCompatibility = false;
 
   AddonRepository.searchAddons("test", 6, {

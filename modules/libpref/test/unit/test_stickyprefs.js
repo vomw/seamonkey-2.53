@@ -12,7 +12,7 @@ const ps = Services.prefs;
 // testPrefSticky*.js in the test dir. This upsets things in confusing ways :)
 // We avoid this by ensuring our "temp" prefs.js is the current prefs file.
 do_get_profile();
-do_register_cleanup(saveAndReload);
+registerCleanupFunction(saveAndReload);
 
 // A little helper to reset the service and load some pref files
 function resetAndLoad(filenames) {

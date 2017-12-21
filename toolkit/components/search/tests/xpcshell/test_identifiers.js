@@ -30,7 +30,7 @@ add_test(function test_identifier() {
   engineTemplateFile.copyTo(engineFile.parent, "test-search-engine.xml");
 
   Services.search.init(function initComplete(aResult) {
-    do_print("init'd search service");
+    info("init'd search service");
     Assert.ok(Components.isSuccessCode(aResult));
 
     let profileEngine = Services.search.getEngineByName("Test search engine");

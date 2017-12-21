@@ -19,7 +19,7 @@ var SESSION_KEYS = {
                   "3e56ab0c094388bf 65831f702d2febc0"),
 };
 
-function do_register_cleanup() {
+function registerCleanupFunction() {
   Services.prefs.resetUserPrefs();
 
   // remove the pref change listener
@@ -67,7 +67,7 @@ add_test(function test_intl_accept_language() {
       }
 
       // We've checked all the entries in languages[]. Cleanup and move on.
-      do_print("Checked " + testCount + " languages. Removing checkLanguagePref as pref observer.");
+      info("Checked " + testCount + " languages. Removing checkLanguagePref as pref observer.");
       Services.prefs.removeObserver("intl.accept_languages", checkLanguagePref);
       run_next_test();
     });

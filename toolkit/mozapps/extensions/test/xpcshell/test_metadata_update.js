@@ -88,7 +88,7 @@ add_task(async function checkFirstMetadata() {
 
   // Make sure that updating metadata for the first time sets the lastUpdate preference
   await AddonRepository.repopulateCache();
-  do_print("Update done, getting last update");
+  info("Update done, getting last update");
   let lastUpdate = Services.prefs.getIntPref(PREF_METADATA_LASTUPDATE);
   Assert.ok(lastUpdate > 0);
 

@@ -160,5 +160,5 @@ function onPrefChange(evt) {
 function onPrefChange2(evt) {
   Assert.equal(evt.data, testdata.dummy);
 
-  do_execute_soon(do_test_finished);
+  executeSoon(do_test_finished);
 }

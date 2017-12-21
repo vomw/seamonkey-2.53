@@ -589,7 +589,7 @@ add_task(async function test_computeAddressFields() {
   let addresses = profileStorage.addresses.getAll();
 
   for (let i in addresses) {
-    do_print("Verify testcase: " + ADDRESS_COMPUTE_TESTCASES[i].description);
+    info("Verify testcase: " + ADDRESS_COMPUTE_TESTCASES[i].description);
     do_check_record_matches(ADDRESS_COMPUTE_TESTCASES[i].expectedResult, addresses[i]);
   }
 });
@@ -609,7 +609,7 @@ add_task(async function test_normalizeAddressFields() {
   let addresses = profileStorage.addresses.getAll();
 
   for (let i in addresses) {
-    do_print("Verify testcase: " + ADDRESS_NORMALIZE_TESTCASES[i].description);
+    info("Verify testcase: " + ADDRESS_NORMALIZE_TESTCASES[i].description);
     do_check_record_matches(ADDRESS_NORMALIZE_TESTCASES[i].expectedResult, addresses[i]);
   }
 });
@@ -633,7 +633,7 @@ add_task(async function test_computeCreditCardFields() {
   let creditCards = profileStorage.creditCards.getAll();
 
   for (let i in creditCards) {
-    do_print("Verify testcase: " + CREDIT_CARD_COMPUTE_TESTCASES[i].description);
+    info("Verify testcase: " + CREDIT_CARD_COMPUTE_TESTCASES[i].description);
     do_check_record_matches(CREDIT_CARD_COMPUTE_TESTCASES[i].expectedResult, creditCards[i]);
   }
 });
@@ -657,7 +657,7 @@ add_task(async function test_normalizeCreditCardFields() {
   let creditCards = profileStorage.creditCards.getAll();
 
   for (let i in creditCards) {
-    do_print("Verify testcase: " + CREDIT_CARD_NORMALIZE_TESTCASES[i].description);
+    info("Verify testcase: " + CREDIT_CARD_NORMALIZE_TESTCASES[i].description);
     do_check_record_matches(CREDIT_CARD_NORMALIZE_TESTCASES[i].expectedResult, creditCards[i]);
   }
 });

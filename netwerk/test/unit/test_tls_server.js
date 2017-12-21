@@ -51,7 +51,7 @@ function startServer(cert, expectingPeerCert, clientCertificateConfig,
 
   let listener = {
     onSocketAccepted: function(socket, transport) {
-      do_print("Accept TLS client connection");
+      info("Accept TLS client connection");
       let connectionInfo = transport.securityInfo
                            .QueryInterface(Ci.nsITLSServerConnectionInfo);
       connectionInfo.setSecurityObserver(listener);
@@ -59,7 +59,7 @@ function startServer(cert, expectingPeerCert, clientCertificateConfig,
       output = transport.openOutputStream(0, 0, 0);
     },
     onHandshakeDone: function(socket, status) {
-      do_print("TLS handshake done");
+      info("TLS handshake done");
       if (expectingPeerCert) {
         ok(!!status.peerCert, "Has peer cert");
         ok(status.peerCert.equals(cert), "Peer cert matches expected cert");
@@ -87,7 +87,7 @@ function startServer(cert, expectingPeerCert, clientCertificateConfig,
       }, 0, 0, Services.tm.currentThread);
     },
     onStopListening: function() {
-      do_print("onStopListening");
+      info("onStopListening");
       input.close();
       output.close();
     }
@@ -170,14 +170,14 @@ function startClient(port, cert, expectingAlert, tlsVersion) {
         }
 
         output.write("HELLO", 5);
-        do_print("Output to server written");
+        info("Output to server written");
         outputDeferred.resolve();
         input = transport.openInputStream(0, 0, 0);
         input.asyncWait(handler, 0, 0, Services.tm.currentThread);
       } catch (e) {
         let errorCode = -1 * (e.result & 0xFFFF);
         if (errorCode == SSL_ERROR_BAD_CERT_ALERT) {
-          do_print("Server doesn't like client cert");
+          info("Server doesn't like client cert");
         }
         outputDeferred.reject(e);
       }
@@ -251,6 +251,6 @@ add_task(async function() {
   }
 });
 
-do_register_cleanup(function() {
+registerCleanupFunction(function() {
   prefs.clearUserPref("security.tls.version.max");
 });

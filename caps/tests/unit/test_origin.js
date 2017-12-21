@@ -40,7 +40,7 @@ function checkSandboxOriginAttributes(arr, attrs, options) {
 
 // utility function useful for debugging
 function printAttrs(name, attrs) {
-  do_print(name + " {\n" +
+  info(name + " {\n" +
            "\tappId: " + attrs.appId + ",\n" +
            "\tuserContextId: " + attrs.userContextId + ",\n" +
            "\tinIsolatedMozBrowser: " + attrs.inIsolatedMozBrowser + ",\n" +

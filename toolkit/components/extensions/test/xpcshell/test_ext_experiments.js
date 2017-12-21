@@ -101,7 +101,7 @@ add_task(async function test_experiments_api() {
     },
   });
 
-  do_register_cleanup(() => {
+  registerCleanupFunction(() => {
     for (let file of [apiAddonFile, addonFile, boringAddonFile]) {
       Services.obs.notifyObservers(file, "flush-cache-entry");
       file.remove(false);
@@ -120,7 +120,7 @@ add_task(async function test_experiments_api() {
 
   Services.obs.addObserver(observer, "webext-api-loaded");
   Services.obs.addObserver(observer, "webext-api-hello");
-  do_register_cleanup(() => {
+  registerCleanupFunction(() => {
     Services.obs.removeObserver(observer, "webext-api-loaded");
     Services.obs.removeObserver(observer, "webext-api-hello");
   });
