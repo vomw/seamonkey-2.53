@@ -52311,6 +52311,18 @@
      {}
     ]
    ],
+   "css/CSS2/linebox/line-height-oof-descendants-001.html": [
+    [
+     "/css/CSS2/linebox/line-height-oof-descendants-001.html",
+     [
+      [
+       "/css/CSS2/linebox/line-height-oof-descendants-001-ref.html",
+       "=="
+      ]
+     ],
+     {}
+    ]
+   ],
    "css/CSS2/linebox/vertical-align-004.xht": [
     [
      "/css/CSS2/linebox/vertical-align-004.xht",
@@ -213710,6 +213722,11 @@
     ]
    ],
    "css/CSS2/linebox/line-height-bleed-002-ref.xht": [
+    [
+     {}
+    ]
+   ],
+   "css/CSS2/linebox/line-height-oof-descendants-001-ref.html": [
     [
      {}
     ]
@@ -461021,6 +461038,14 @@
    "2927ed2a8c86f6a791db5d6eb670ad1961b17e9e",
    "visual"
   ],
+  "css/CSS2/linebox/line-height-oof-descendants-001-ref.html": [
+   "284fd0f610f5428bea7a5f9c0dee1bdde3a4670b",
+   "support"
+  ],
+  "css/CSS2/linebox/line-height-oof-descendants-001.html": [
+   "bb8949f890f140305ac76beb3f3ae1f2d15b16a3",
+   "reftest"
+  ],
   "css/CSS2/linebox/support/1x1-green.png": [
    "51e7b6974a09eda6cb31337717c5eaeb9c44b443",
    "support"
@@ -594698,7 +594723,7 @@
    "testharness"
   ],
   "html/semantics/scripting-1/the-script-element/module/instantiation-error-1.html": [
-   "2b4fa3b558dccb50bf0aee12a78e3320501ea1b5",
+   "b48335aa61dc13c34d2a77806f20663e2156bc6f",
    "testharness"
   ],
   "html/semantics/scripting-1/the-script-element/module/instantiation-error-1.js": [
@@ -594706,15 +594731,15 @@
    "support"
   ],
   "html/semantics/scripting-1/the-script-element/module/instantiation-error-2.html": [
-   "70271ef6fbf9f6e4f6e61438691b6fce317137e9",
+   "e2c860b1b348148fc6b9d77f918894b1bac42c94",
    "testharness"
   ],
   "html/semantics/scripting-1/the-script-element/module/instantiation-error-3.html": [
-   "80fa90a214bb4839703c36f9db36e07f3a2ca7f2",
+   "996d1aa45c5975e13ac0f1e9c9249b3d452ed2e2",
    "testharness"
   ],
   "html/semantics/scripting-1/the-script-element/module/instantiation-error-4.html": [
-   "dbb8eb640576cd4f658e32dec441919e943f8d21",
+   "224fe5510f09c3dd6d58f9dcf61b4d6fca04c96c",
    "testharness"
   ],
   "html/semantics/scripting-1/the-script-element/module/instantiation-error-4a.js": [
@@ -594734,7 +594759,7 @@
    "support"
   ],
   "html/semantics/scripting-1/the-script-element/module/instantiation-error-5.html": [
-   "fcc8da57e88ee87592a02888c54bb6d66e5172f6",
+   "7239ae9f5705f7baf5630e67cf4bfdc6c25b108d",
    "testharness"
   ],
   "html/semantics/scripting-1/the-script-element/module/instantiation-error-5a.js": [
