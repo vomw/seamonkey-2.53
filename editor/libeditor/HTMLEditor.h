@@ -238,23 +238,23 @@ public:
   nsresult GetElementZIndex(Element* aElement, int32_t* aZindex);
 
   nsresult SetInlineProperty(nsIAtom* aProperty,
-                             const nsAString& aAttribute,
+                             nsIAtom* aAttribute,
                              const nsAString& aValue);
   nsresult GetInlineProperty(nsIAtom* aProperty,
-                             const nsAString& aAttribute,
+                             nsIAtom* aAttribute,
                              const nsAString& aValue,
                              bool* aFirst,
                              bool* aAny,
                              bool* aAll);
   nsresult GetInlinePropertyWithAttrValue(nsIAtom* aProperty,
-                                          const nsAString& aAttr,
+                                          nsIAtom* aAttr,
                                           const nsAString& aValue,
                                           bool* aFirst,
                                           bool* aAny,
                                           bool* aAll,
                                           nsAString& outValue);
   nsresult RemoveInlineProperty(nsIAtom* aProperty,
-                                const nsAString& aAttribute);
+                                nsIAtom* aAttribute);
 protected:
   virtual ~HTMLEditor();
 
@@ -625,7 +625,7 @@ protected:
    */
   bool IsTextPropertySetByContent(nsINode* aNode,
                                   nsIAtom* aProperty,
-                                  const nsAString* aAttribute,
+                                  nsIAtom* aAttribute,
                                   const nsAString* aValue,
                                   nsAString* outValue = nullptr);
 
@@ -762,34 +762,32 @@ protected:
                                        int32_t aStartOffset,
                                        int32_t aEndOffset,
                                        nsIAtom& aProperty,
-                                       const nsAString* aAttribute,
+                                       nsIAtom* aAttribute,
                                        const nsAString& aValue);
   nsresult SetInlinePropertyOnNode(nsIContent& aNode,
                                    nsIAtom& aProperty,
-                                   const nsAString* aAttribute,
+                                   nsIAtom* aAttribute,
                                    const nsAString& aValue);
 
   nsresult PromoteInlineRange(nsRange& aRange);
   nsresult PromoteRangeIfStartsOrEndsInNamedAnchor(nsRange& aRange);
   nsresult SplitStyleAboveRange(nsRange* aRange,
                                 nsIAtom* aProperty,
-                                const nsAString* aAttribute);
+                                nsIAtom* aAttribute);
   nsresult SplitStyleAbovePoint(nsCOMPtr<nsINode>* aNode, int32_t* aOffset,
                                 nsIAtom* aProperty,
-                                const nsAString* aAttribute,
+                                nsIAtom* aAttribute,
                                 nsIContent** aOutLeftNode = nullptr,
                                 nsIContent** aOutRightNode = nullptr);
   nsresult RemoveStyleInside(nsIContent& aNode,
                              nsIAtom* aProperty,
-                             const nsAString* aAttribute,
+                             nsIAtom* aAttribute,
                              const bool aChildrenOnly = false);
-  nsresult RemoveInlinePropertyImpl(nsIAtom* aProperty,
-                                    const nsAString* aAttribute);
 
   bool NodeIsProperty(nsINode& aNode);
   bool IsAtFrontOfNode(nsINode& aNode, int32_t aOffset);
   bool IsAtEndOfNode(nsINode& aNode, int32_t aOffset);
-  bool IsOnlyAttribute(const Element* aElement, const nsAString& aAttribute);
+  bool IsOnlyAttribute(const Element* aElement, nsIAtom* aAttribute);
 
   nsresult RemoveBlockContainer(nsIContent& aNode);
 
@@ -877,7 +875,7 @@ protected:
   nsIContent* GetLastEditableLeaf(nsINode& aNode);
 
   nsresult GetInlinePropertyBase(nsIAtom& aProperty,
-                                 const nsAString* aAttribute,
+                                 nsIAtom* aAttribute,
                                  const nsAString* aValue,
                                  bool* aFirst,
                                  bool* aAny,
@@ -915,7 +913,7 @@ protected:
                                    bool aClearStyle = true);
 
   nsresult ClearStyle(nsCOMPtr<nsINode>* aNode, int32_t* aOffset,
-                      nsIAtom* aProperty, const nsAString* aAttribute);
+                      nsIAtom* aProperty, nsIAtom* aAttribute);
 
   void SetElementPosition(Element& aElement, int32_t aX, int32_t aY);
 
@@ -1137,11 +1135,11 @@ public:
 private:
   bool IsSimpleModifiableNode(nsIContent* aContent,
                               nsIAtom* aProperty,
-                              const nsAString* aAttribute,
+                              nsIAtom* aAttribute,
                               const nsAString* aValue);
   nsresult SetInlinePropertyOnNodeImpl(nsIContent& aNode,
                                        nsIAtom& aProperty,
-                                       const nsAString* aAttribute,
+                                       nsIAtom* aAttribute,
                                        const nsAString& aValue);
   typedef enum { eInserted, eAppended } InsertedOrAppended;
   void DoContentInserted(nsIDocument* aDocument, nsIContent* aContainer,

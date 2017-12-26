@@ -318,15 +318,6 @@ CSSEditUtils::~CSSEditUtils()
 bool
 CSSEditUtils::IsCSSEditableProperty(nsINode* aNode,
                                     nsIAtom* aProperty,
-                                    const nsAString* aAttribute)
-{
-  nsCOMPtr<nsIAtom> attribute = aAttribute ? NS_Atomize(*aAttribute) : nullptr;
-  return IsCSSEditableProperty(aNode, aProperty, attribute);
-}
-
-bool
-CSSEditUtils::IsCSSEditableProperty(nsINode* aNode,
-                                    nsIAtom* aProperty,
                                     nsIAtom* aAttribute)
 {
   MOZ_ASSERT(aNode);
@@ -597,7 +588,7 @@ CSSEditUtils::RemoveCSSInlineStyle(nsINode& aNode,
 // on a node
 bool
 CSSEditUtils::IsCSSInvertible(nsIAtom& aProperty,
-                              const nsAString* aAttribute)
+                              nsIAtom* aAttribute)
 {
   return nsGkAtoms::b == &aProperty;
 }
@@ -1051,7 +1042,7 @@ CSSEditUtils::GetCSSEquivalentToHTMLInlineStyleSet(nsINode* aNode,
 bool
 CSSEditUtils::IsCSSEquivalentToHTMLInlineStyleSet(nsINode* aNode,
                                                   nsIAtom* aProperty,
-                                                  const nsAString* aAttribute,
+                                                  nsIAtom* aAttribute,
                                                   const nsAString& aValue,
                                                   StyleType aStyleType)
 {

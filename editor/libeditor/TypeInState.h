@@ -33,11 +33,11 @@ class Selection;
 struct PropItem
 {
   nsIAtom* tag;
-  nsString attr;
+  nsIAtom* attr;
   nsString value;
 
   PropItem();
-  PropItem(nsIAtom* aTag, const nsAString& aAttr, const nsAString& aValue);
+  PropItem(nsIAtom* aTag, nsIAtom* aAttr, const nsAString& aValue);
   ~PropItem();
 };
 
@@ -55,10 +55,10 @@ public:
   // nsISelectionListener
   NS_DECL_NSISELECTIONLISTENER
 
-  void SetProp(nsIAtom* aProp, const nsAString& aAttr, const nsAString& aValue);
+  void SetProp(nsIAtom* aProp, nsIAtom* aAttr, const nsAString& aValue);
 
   void ClearAllProps();
-  void ClearProp(nsIAtom* aProp, const nsAString& aAttr);
+  void ClearProp(nsIAtom* aProp, nsIAtom* aAttr);
 
   /**
    * TakeClearProperty() hands back next property item on the clear list.
@@ -78,24 +78,23 @@ public:
    */
   int32_t TakeRelativeFontSize();
 
-  void GetTypingState(bool& isSet, bool& theSetting, nsIAtom* aProp);
   void GetTypingState(bool& isSet, bool& theSetting, nsIAtom* aProp,
-                      const nsString& aAttr, nsString* outValue);
+                      nsIAtom* aAttr = nullptr, nsString* outValue = nullptr);
 
-  static bool FindPropInList(nsIAtom* aProp, const nsAString& aAttr,
+  static bool FindPropInList(nsIAtom* aProp, nsIAtom* aAttr,
                              nsAString* outValue, nsTArray<PropItem*>& aList,
                              int32_t& outIndex);
 
 protected:
   virtual ~TypeInState();
 
-  void RemovePropFromSetList(nsIAtom* aProp, const nsAString& aAttr);
-  void RemovePropFromClearedList(nsIAtom* aProp, const nsAString& aAttr);
-  bool IsPropSet(nsIAtom* aProp, const nsAString& aAttr, nsAString* outValue);
-  bool IsPropSet(nsIAtom* aProp, const nsAString& aAttr, nsAString* outValue,
+  void RemovePropFromSetList(nsIAtom* aProp, nsIAtom* aAttr);
+  void RemovePropFromClearedList(nsIAtom* aProp, nsIAtom* aAttr);
+  bool IsPropSet(nsIAtom* aProp, nsIAtom* aAttr, nsAString* outValue);
+  bool IsPropSet(nsIAtom* aProp, nsIAtom* aAttr, nsAString* outValue,
                  int32_t& outIndex);
-  bool IsPropCleared(nsIAtom* aProp, const nsAString& aAttr);
-  bool IsPropCleared(nsIAtom* aProp, const nsAString& aAttr, int32_t& outIndex);
+  bool IsPropCleared(nsIAtom* aProp, nsIAtom* aAttr);
+  bool IsPropCleared(nsIAtom* aProp, nsIAtom* aAttr, int32_t& outIndex);
 
   nsTArray<PropItem*> mSetArray;
   nsTArray<PropItem*> mClearedArray;
