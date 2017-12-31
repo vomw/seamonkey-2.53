@@ -39,7 +39,6 @@ class CentOSFedoraBootstrapper(StyloInstall, BaseBootstrapper):
                            # Development group.
             'libstdc++-static',
             'libXt-devel',
-            'mesa-libGL-devel',
             'nasm',
             'pulseaudio-libs-devel',
             'wireless-tools-devel',
