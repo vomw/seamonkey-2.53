@@ -676,8 +676,8 @@ NotificationController::WillRefresh(mozilla::TimeStamp aTime)
 
     // If the text node is not in tree or doesn't have frame then this case should
     // have been handled already by content removal notifications.
-    nsINode* containerNode = textNode->GetParentNode();
-    if (!containerNode) {
+    nsINode* containerNode = textNode->GetFlattenedTreeParentNode();
+    if (!containerNode || textNode->OwnerDoc() != mDocument->DocumentNode()) {
       NS_ASSERTION(!textAcc,
                    "Text node was removed but accessible is kept alive!");
       continue;
