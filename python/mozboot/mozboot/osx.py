@@ -337,6 +337,7 @@ class OSXBootstrapper(BaseBootstrapper):
             'gnu-tar',
             'llvm',
             'mercurial',
+            'node',
             'python',
             'python3',
             'terminal-notifier',
@@ -405,6 +406,7 @@ class OSXBootstrapper(BaseBootstrapper):
             'autoconf213',
             'gnutar',
             'watchman',
+            'nodejs8'
         ]
 
         self._ensure_macports_packages(packages)
