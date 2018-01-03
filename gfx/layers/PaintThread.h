@@ -100,6 +100,12 @@ public:
    * for the frame.
    */
   bool PrepareBuffer();
+
+  bool HasOperations() const
+  {
+    return mBufferFinalize || mBufferUnrotate || mBufferInitialize;
+  }
+
   void GetTextureClients(nsTArray<RefPtr<TextureClient>>& aTextureClients);
 
   Maybe<Copy> mBufferFinalize;
