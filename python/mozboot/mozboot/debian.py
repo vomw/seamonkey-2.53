@@ -35,6 +35,7 @@ class DebianBootstrapper(StyloInstall, BaseBootstrapper):
         'autoconf2.13',
         'build-essential',
         'ccache',
+        'nodejs',
         'python-dev',
         'python-pip',
         'python-setuptools',
