@@ -47,7 +47,6 @@ module.exports = {
       "chrome/**",
       "devtools/**",
       "dom/indexedDB/**",
-      "dom/media/**",
       "extensions/pref/**",
       "tools/profiler/**",
       "xpcom/**"
