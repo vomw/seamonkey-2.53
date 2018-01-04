@@ -17,7 +17,6 @@ class FreeBSDBootstrapper(BaseBootstrapper):
             'autoconf213',
             'gmake',
             'gtar',
-            'mercurial',
             'pkgconf',
             'rust',
             'py%s%s-sqlite3' % sys.version_info[0:2],

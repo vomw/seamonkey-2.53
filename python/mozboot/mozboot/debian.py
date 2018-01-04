@@ -34,7 +34,6 @@ class DebianBootstrapper(StyloInstall, BaseBootstrapper):
     COMMON_PACKAGES = [
         'autoconf2.13',
         'build-essential',
-        'ccache',
         'python-dev',
         'python-pip',
         'python-setuptools',
