@@ -449,6 +449,8 @@ var PingPicker = {
     for (let p of this._archivedPings) {
       pingTypes.add(p.type);
       let date = new Date(p.timestampCreated);
+      // -      const datetimeText = Services.intl.createDateTimeFormat(undefined, {
+      // +      const datetimeText = new Services.intl.DateTimeFormat(undefined, {
       let datetext = date.toLocaleDateString() + " " + shortTimeString(date);
       let text = datetext + ", " + p.type;
 
