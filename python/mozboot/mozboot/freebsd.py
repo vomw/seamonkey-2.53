@@ -18,7 +18,6 @@ class FreeBSDBootstrapper(BaseBootstrapper):
             'gmake',
             'gtar',
             'npm',
-            'mercurial',
             'pkgconf',
             'rust',
             'py%s%s-sqlite3' % sys.version_info[0:2],
