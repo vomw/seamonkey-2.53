@@ -45,7 +45,7 @@ add_task(async function() {
   // not over a particular item.
   await startCustomizing();
   let downloadsButton = document.getElementById("downloads-button");
-  simulateItemDrag(downloadsButton, navbar.customizationTarget);
+  simulateItemDrag(downloadsButton, navbar.customizationTarget, "end");
 
   await endCustomizing();
 
