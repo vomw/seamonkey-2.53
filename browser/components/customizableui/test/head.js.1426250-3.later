@@ -1,0 +1,27 @@
+--- head.js
++++ head.js
+@@ -492,17 +506,21 @@ function checkContextMenu(aContextMenu, 
+       is(menuItemDisabled, !aExpectedEntries[i][1], "disabled state for " + selector);
+     } catch (e) {
+       ok(false, "Exception when checking context menu: " + e);
+     }
+   }
+ }
+ 
+ function waitForOverflowButtonShown(win = window) {
++  let ov = win.document.getElementById("nav-bar-overflow-button");
++  let icon = win.document.getAnonymousElementByAttribute(ov, "class", "toolbarbutton-icon");
++  return waitForElementShown(icon);
++}
++function waitForElementShown(element) {
++  let win = element.ownerGlobal;
+   let dwu = win.QueryInterface(Ci.nsIInterfaceRequestor).getInterface(Ci.nsIDOMWindowUtils);
+   return BrowserTestUtils.waitForCondition(() => {
+     info("Waiting for overflow button to have non-0 size");
+-    let ov = win.document.getElementById("nav-bar-overflow-button");
+-    let icon = win.document.getAnonymousElementByAttribute(ov, "class", "toolbarbutton-icon");
+-    let bounds = dwu.getBoundsWithoutFlushing(icon);
++    let bounds = dwu.getBoundsWithoutFlushing(element);
+     return bounds.width > 0 && bounds.height > 0;
+   });
+ }
