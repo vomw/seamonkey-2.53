@@ -4435,6 +4435,15 @@ Element::SetCustomElementData(CustomElementData* aData)
 {
   nsExtendedDOMSlots *slots = ExtendedDOMSlots();
   MOZ_ASSERT(!slots->mCustomElementData, "Custom element data may not be changed once set.");
+  #if DEBUG
+    nsIAtom* name = NodeInfo()->NameAtom();
+    nsIAtom* type = aData->GetCustomElementType();
+    if (nsContentUtils::IsCustomElementName(name)) {
+      MOZ_ASSERT(type == name);
+    } else {
+      MOZ_ASSERT(type != name);
+    }
+  #endif
   slots->mCustomElementData = aData;
 }
 
