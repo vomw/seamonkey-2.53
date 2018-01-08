@@ -102,11 +102,6 @@ if CONFIG['MOZ_ENABLE_DBUS']:
         'nsDBusHandlerApp.cpp',
     ]
 
-if CONFIG['MOZ_ENABLE_CONTENTACTION']:
-    UNIFIED_SOURCES += [
-        'nsContentHandlerApp.cpp',
-    ]
-
 EXTRA_COMPONENTS += [
     'nsHandlerService-json.js',
     'nsHandlerService-json.manifest',
