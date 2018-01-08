@@ -137,6 +137,7 @@ SandboxBroker::SandboxBroker()
 bool
 SandboxBroker::LaunchApp(const wchar_t *aPath,
                          const wchar_t *aArguments,
+                         base::EnvironmentMap& aEnvironment,
                          const bool aEnableLogging,
                          void **aProcessHandle)
 {
@@ -205,7 +206,7 @@ SandboxBroker::LaunchApp(const wchar_t *aPath,
   sandbox::ResultCode result;
   sandbox::ResultCode last_warning = sandbox::SBOX_ALL_OK;
   DWORD last_error = ERROR_SUCCESS;
-  result = sBrokerService->SpawnTarget(aPath, aArguments, mPolicy,
+  result = sBrokerService->SpawnTarget(aPath, aArguments, aEnvironment, mPolicy,
                                        &last_warning, &last_error, &targetInfo);
   if (sandbox::SBOX_ALL_OK != result) {
     Telemetry::Accumulate(Telemetry::SANDBOX_FAILED_LAUNCH, result);
