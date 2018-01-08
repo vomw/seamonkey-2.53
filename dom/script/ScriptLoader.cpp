@@ -247,7 +247,7 @@ CollectScriptTelemetry(nsIIncrementalStreamLoader* aLoader,
 static bool
 IsScriptEventHandler(ScriptKind kind, nsIContent* aScriptElement)
 {
-  if (kind != ScriptKind::Classic) {
+  if (kind != ScriptKind::eClassic) {
     return false;
   }
 
@@ -686,7 +686,7 @@ ScriptLoader::StartFetchingModuleDependencies(ModuleLoadRequest* aRequest)
   auto visitedSet = aRequest->mVisitedSet;
   MOZ_ASSERT(visitedSet->Contains(aRequest->mURI));
 
-  aRequest->mProgress = ModuleLoadRequest::Progress::FetchingImports;
+  aRequest->mProgress = ModuleLoadRequest::Progress::eFetchingImports;
 
   nsCOMArray<nsIURI> urls;
   nsresult rv = ResolveRequestedModules(aRequest, &urls);
@@ -970,7 +970,7 @@ ScriptLoader::RestartLoad(ScriptLoadRequest* aRequest)
 
   // Start a new channel from which we explicitly request to stream the source
   // instead of the bytecode.
-  aRequest->mProgress = ScriptLoadRequest::Progress::Loading_Source;
+  aRequest->mProgress = ScriptLoadRequest::Progress::eLoading_Source;
   nsresult rv = StartLoad(aRequest);
   if (NS_FAILED(rv)) {
     return rv;
@@ -986,7 +986,7 @@ ScriptLoader::StartLoad(ScriptLoadRequest* aRequest)
 {
   MOZ_ASSERT(aRequest->IsLoading());
   NS_ENSURE_TRUE(mDocument, NS_ERROR_NULL_POINTER);
-  aRequest->mDataType = ScriptLoadRequest::DataType::Unknown;
+  aRequest->mDataType = ScriptLoadRequest::DataType::eUnknown;
 
   // If this document is sandboxed without 'allow-scripts', abort.
   if (mDocument->HasScriptsBlockedBySandbox()) {
@@ -1257,7 +1257,7 @@ ScriptLoader::CreateLoadRequest(ScriptKind aKind,
 {
   nsIURI* referrer = mDocument->GetDocumentURI();
 
-  if (aKind == ScriptKind::Classic) {
+  if (aKind == ScriptKind::eClassic) {
     ScriptLoadRequest* slr = new ScriptLoadRequest(aKind, aURI, aElement,
                                  aVersion, aCORSMode, aIntegrity,
                                  referrer, aReferrerPolicy);
@@ -1266,7 +1266,7 @@ ScriptLoader::CreateLoadRequest(ScriptKind aKind,
     return slr;
   }
 
-  MOZ_ASSERT(aKind == ScriptKind::Module);
+  MOZ_ASSERT(aKind == ScriptKind::eModule);
   return new ModuleLoadRequest(aURI, aElement, aVersion, aCORSMode,
                                aIntegrity, referrer, aReferrerPolicy, this);
 }
@@ -1289,10 +1289,10 @@ ScriptLoader::ProcessScriptElement(nsIScriptElement* aElement)
   // Determine whether this is a classic script or a module script.
   nsAutoString type;
   bool hasType = aElement->GetScriptType(type);
-  ScriptKind scriptKind = ScriptKind::Classic;
+  ScriptKind scriptKind = ScriptKind::eClassic;
   if (ModuleScriptsEnabled() &&
       !type.IsEmpty() && type.LowerCaseEqualsASCII("module")) {
-    scriptKind = ScriptKind::Module;
+    scriptKind = ScriptKind::eModule;
   }
 
   // Step 13. Check that the script is not an eventhandler
@@ -1304,7 +1304,7 @@ ScriptLoader::ProcessScriptElement(nsIScriptElement* aElement)
 
   // For classic scripts, check the type attribute to determine language and
   // version. If type exists, it trumps the deprecated 'language='
-  if (scriptKind == ScriptKind::Classic) {
+  if (scriptKind == ScriptKind::eClassic) {
     if (!type.IsEmpty()) {
       NS_ENSURE_TRUE(ParseTypeAttribute(type, &version), false);
     } else if (!hasType) {
@@ -1328,7 +1328,7 @@ ScriptLoader::ProcessScriptElement(nsIScriptElement* aElement)
   // "The nomodule attribute must not be specified on module scripts (and will
   // be ignored if it is)."
   if (ModuleScriptsEnabled() &&
-      scriptKind == ScriptKind::Classic &&
+      scriptKind == ScriptKind::eClassic &&
       scriptContent->IsHTMLElement() &&
       scriptContent->HasAttr(kNameSpaceID_None, nsGkAtoms::nomodule)) {
     return false;
@@ -1536,7 +1536,7 @@ ScriptLoader::ProcessScriptElement(nsIScriptElement* aElement)
 
   // Inline classic scripts ignore their CORS mode and are always CORS_NONE.
   CORSMode corsMode = CORS_NONE;
-  if (scriptKind == ScriptKind::Module) {
+  if (scriptKind == ScriptKind::eModule) {
     corsMode = aElement->GetCORSMode();
   }
 
@@ -1547,8 +1547,8 @@ ScriptLoader::ProcessScriptElement(nsIScriptElement* aElement)
   request->mJSVersion = version;
   request->mIsInline = true;
   request->mLineNo = aElement->GetScriptLineNumber();
-  request->mProgress = ScriptLoadRequest::Progress::Loading_Source;
-  request->mDataType = ScriptLoadRequest::DataType::Source;
+  request->mProgress = ScriptLoadRequest::Progress::eLoading_Source;
+  request->mDataType = ScriptLoadRequest::DataType::eSource;
   TRACE_FOR_TEST_BOOL(request->mElement, "scriptloader_load_source");
   CollectScriptTelemetry(nullptr, request);
 
@@ -1575,7 +1575,7 @@ ScriptLoader::ProcessScriptElement(nsIScriptElement* aElement)
 
     return false;
   }
-  request->mProgress = ScriptLoadRequest::Progress::Ready;
+  request->mProgress = ScriptLoadRequest::Progress::eReady;
   if (aElement->GetParserCreated() == FROM_PARSER_XSLT &&
       (!ReadyToExecuteParserBlockingScripts() || !mXSLTRequests.isEmpty())) {
     // Need to maintain order for XSLT-inserted scripts
@@ -1655,7 +1655,7 @@ public:
 nsresult
 ScriptLoader::ProcessOffThreadRequest(ScriptLoadRequest* aRequest)
 {
-  MOZ_ASSERT(aRequest->mProgress == ScriptLoadRequest::Progress::Compiling);
+  MOZ_ASSERT(aRequest->mProgress == ScriptLoadRequest::Progress::eCompiling);
   MOZ_ASSERT(!aRequest->mWasCompiledOMT);
 
   aRequest->mWasCompiledOMT = true;
@@ -1800,7 +1800,7 @@ ScriptLoader::AttemptAsyncScriptCompile(ScriptLoadRequest* aRequest)
 
   // Once the compilation is finished, an event would be added to the event loop
   // to call ScriptLoader::ProcessOffThreadRequest with the same request.
-  aRequest->mProgress = ScriptLoadRequest::Progress::Compiling;
+  aRequest->mProgress = ScriptLoadRequest::Progress::eCompiling;
 
   Unused << runnable.forget();
   return NS_OK;
@@ -3117,7 +3117,7 @@ ScriptLoader::PrepareLoadedRequest(ScriptLoadRequest* aRequest,
     MOZ_ASSERT(!aRequest->IsModuleRequest());
     nsresult rv = AttemptAsyncScriptCompile(aRequest);
     if (rv == NS_OK) {
-      MOZ_ASSERT(aRequest->mProgress == ScriptLoadRequest::Progress::Compiling,
+      MOZ_ASSERT(aRequest->mProgress == ScriptLoadRequest::Progress::eCompiling,
                  "Request should be off-thread compiling now.");
       return NS_OK;
     }
@@ -3193,7 +3193,7 @@ ScriptLoader::PreloadURI(nsIURI* aURI, const nsAString& aCharset,
   }
 
   RefPtr<ScriptLoadRequest> request =
-    CreateLoadRequest(ScriptKind::Classic, aURI, nullptr, 0,
+    CreateLoadRequest(ScriptKind::eClassic, aURI, nullptr, 0,
                       Element::StringToCORSMode(aCrossOrigin), sriMetadata,
                       aReferrerPolicy);
   request->mIsInline = false;
