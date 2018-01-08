@@ -3027,6 +3027,8 @@ public:
   virtual void RemoveResizeObserver(mozilla::dom::ResizeObserver&) = 0;
   virtual void ScheduleResizeObserversNotification() const = 0;
 
+  bool ModuleScriptsEnabled();
+
 protected:
   bool GetUseCounter(mozilla::UseCounter aUseCounter)
   {
