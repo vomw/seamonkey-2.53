@@ -10,6 +10,9 @@
 #include <stdint.h>
 #include <windows.h>
 
+#include "build/build_config.h"
+#include "mozilla/ipc/EnvironmentMap.h"
+
 namespace sandbox {
   class BrokerServices;
   class TargetPolicy;
@@ -32,6 +35,7 @@ public:
 
   bool LaunchApp(const wchar_t *aPath,
                  const wchar_t *aArguments,
+                 base::EnvironmentMap& aEnvironment,
                  const bool aEnableLogging,
                  void **aProcessHandle);
   virtual ~SandboxBroker();
