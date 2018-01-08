@@ -1,0 +1,28 @@
+--- ScriptLoadRequest.h
++++ ScriptLoadRequest.h
+@@ -20,23 +20,23 @@ class nsICacheInfoChannel;
+ 
+ namespace mozilla {
+ namespace dom {
+ 
+ class ModuleLoadRequest;
+ class ScriptLoadRequestList;
+ 
+ enum class ScriptKind {
+   eClassic,
+   eModule
+ };
+ 
+ enum class ValidJSVersion : bool {
+-  Invalid,
+-  Valid
++  eInvalid,
++  eValid
+ };
+ 
+ /*
+  * A class that handles loading and evaluation of <script> elements.
+  */
+ 
+ class ScriptLoadRequest : public nsISupports,
+                           private mozilla::LinkedListElement<ScriptLoadRequest>
