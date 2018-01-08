@@ -331,15 +331,18 @@ dependencies = [
 
 [[package]]
 name = "cose"
-version = "0.1.2"
+version = "0.1.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ec10816629f38fa557f08e199a3474fab954f4c8d2645550367235afa6e5646b"
+checksum = "72fa26cb151d3ae4b70f63d67d0fed57ce04220feafafbae7f503bef7aae590d"
+dependencies = [
+ "moz_cbor",
+]
 
 [[package]]
 name = "cose-c"
-version = "0.1.1"
+version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "07cc8bb85ec2e93541ef9369b85a4b6fb7732bc7f4854d317eab20e726b0fc2f"
+checksum = "49726015ab0ca765144fcca61e4a7a543a16b795a777fa53f554da2fffff9a94"
 dependencies = [
  "cose",
 ]
@@ -996,6 +999,12 @@ dependencies = [
  "winapi",
  "ws2_32-sys",
 ]
+
+[[package]]
+name = "moz_cbor"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9f0dc96d1e40041ad9e6f9986e72e65d45d70dc31cef9d852b47646b2970f238"
 
 [[package]]
 name = "mozjs_sys"

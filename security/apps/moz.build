@@ -17,6 +17,7 @@ FINAL_LIBRARY = 'xul'
 LOCAL_INCLUDES += [
     '/security/certverifier',
     '/security/manager/ssl',
+    '/third_party/rust/cose-c/include',
 ]
 
 DEFINES['NSS_ENABLE_ECC'] = 'True'
