@@ -19,8 +19,10 @@ function run_test()
   Assert.ok(!uri3.equals(uri2));
   Assert.ok(!uri2.equals(uri3));
 
-  var simple = Cc["@mozilla.org/network/simple-uri;1"]
-                 .createInstance(Ci.nsIURI);
+  var simple = Cc["@mozilla.org/network/simple-uri-mutator;1"]
+                 .createInstance(Ci.nsIURIMutator)
+                 .setSpec(str)
+                 .finalize();
   simple.spec = str;
   Assert.equal(simple.spec, uri.spec);
   Assert.ok(!simple.equals(uri));

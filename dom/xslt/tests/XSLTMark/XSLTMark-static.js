@@ -9,8 +9,8 @@ const nsIIOService    = Ci.nsIIOService;
 const SIS_CTRID       = "@mozilla.org/scriptableinputstream;1";
 const nsISIS          = Ci.nsIScriptableInputStream;
 const nsIFilePicker   = Ci.nsIFilePicker;
-const STDURL_CTRID    = "@mozilla.org/network/standard-url;1";
-const nsIURI          = Ci.nsIURI;
+const STDURLMUT_CTRID = "@mozilla.org/network/standard-url-mutator;1";
+const nsIURIMutator   = Ci.nsIURIMutator;
 
 ChromeUtils.import("resource://gre/modules/NetUtil.jsm");
 
