@@ -50,25 +50,12 @@ public:
   ServoStyleContext* GetCachedInheritingAnonBoxStyle(nsIAtom* aAnonBox) const
   {
     MOZ_ASSERT(nsCSSAnonBoxes::IsInheritingAnonBox(aAnonBox));
-
-    // This restriction is no longer necessary. We remove it in the next patch.
-    if (IsInheritingAnonBox()) {
-      return nullptr;
-    }
-
     return mInheritingAnonBoxStyles.Lookup(aAnonBox);
   }
 
-  void SetCachedInheritedAnonBoxStyle(nsIAtom* aAnonBox,
-                                      ServoStyleContext* aStyle)
+  void SetCachedInheritedAnonBoxStyle(nsIAtom* aAnonBox, ServoStyleContext* aStyle)
   {
     MOZ_ASSERT(!GetCachedInheritingAnonBoxStyle(aAnonBox));
-
-    // This restriction is no longer necessary. We remove it in the next patch.
-    if (IsInheritingAnonBox()) {
-      return;
-    }
-
     mInheritingAnonBoxStyles.Insert(aStyle);
   }
 
