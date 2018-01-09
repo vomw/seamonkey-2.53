@@ -18,7 +18,6 @@ config = {
     # - taskcluster_firefox_win64_addonsdevel
 
     'default_actions': [
-        'clone-tools',
         'build',
         'check-test',
     ],
