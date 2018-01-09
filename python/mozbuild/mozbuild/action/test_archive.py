@@ -112,6 +112,12 @@ ARCHIVE_FILES = {
             ],
         },
         {
+            'source': buildconfig.topsrcdir,
+            'base': 'third_party/python/six',
+            'pattern': '**',
+            'dest': 'tools/six',
+        },
+        {
             'source': buildconfig.topobjdir,
             'base': '_tests',
             'pattern': 'modules/**',
