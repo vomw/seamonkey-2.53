@@ -19,7 +19,6 @@ config = {
     # - taskcluster_firefox_win64_noopt_debug
 
     'default_actions': [
-        'clone-tools',
         'build',
         'check-test',
     ],
