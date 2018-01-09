@@ -17,7 +17,6 @@ config = {
     # - taskcluster_firefox_win64_clang_debug
 
     'default_actions': [
-        'clone-tools',
         'build',
         'check-test',
         'update',
