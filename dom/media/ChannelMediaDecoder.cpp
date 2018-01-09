@@ -433,7 +433,6 @@ ChannelMediaDecoder::DownloadProgressed()
         mCanPlayThrough = aStats.CanPlayThrough();
         GetStateMachine()->DispatchCanPlayThrough(mCanPlayThrough);
         mResource->ThrottleReadahead(ShouldThrottleDownload(aStats));
-        AbstractThread::AutoEnter context(AbstractMainThread());
         // Update readyState since mCanPlayThrough might have changed.
         GetOwner()->UpdateReadyState();
       },
