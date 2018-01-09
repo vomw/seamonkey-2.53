@@ -1025,7 +1025,6 @@ nsLookAndFeel::EnsureInit()
     }
     sMenuSupportsDrag = supports_menubar_drag;
 
-#if (MOZ_WIDGET_GTK == 3)
     if (gtk_check_version(3, 12, 0) == nullptr) {
         // TODO: It returns wrong color for themes which
         // sets link color for GtkLabel only as we query
@@ -1033,9 +1032,7 @@ nsLookAndFeel::EnsureInit()
         style = gtk_widget_get_style_context(linkButton);
         gtk_style_context_get_color(style, GTK_STATE_FLAG_LINK, &color);
         sNativeHyperLinkText = GDK_RGBA_TO_NS_RGBA(color);
-    } else
-#endif
-    {
+    } else {
         colorValuePtr = nullptr;
         gtk_widget_style_get(linkButton, "link-color", &colorValuePtr, nullptr);
         if (colorValuePtr) {
