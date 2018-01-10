@@ -10,7 +10,6 @@ external_tools_path = os.path.join(
 config = {
     'default_actions': [
         'get-tooltool',
-        'checkout-sources',
         'build',
         # 'test',  # can't run android tests on linux hosts
         'package',
