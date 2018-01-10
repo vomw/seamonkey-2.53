@@ -31,7 +31,6 @@ class OpenH264Build(MockMixin, TransferMixin, VCSScript, TooltoolMixin):
     all_actions = [
         'clobber',
         'get-tooltool',
-        'checkout-sources',
         'build',
         'test',
         'package',
@@ -41,7 +40,6 @@ class OpenH264Build(MockMixin, TransferMixin, VCSScript, TooltoolMixin):
 
     default_actions = [
         'get-tooltool',
-        'checkout-sources',
         'build',
         'test',
         'package',
