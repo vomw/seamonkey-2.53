@@ -11,6 +11,7 @@
 #include "nsCOMPtr.h"
 #include "Performance.h"
 #include "PerformanceEntry.h"
+#include "PerformanceServerTiming.h"
 #include "PerformanceTiming.h"
 
 namespace mozilla {
@@ -155,6 +156,9 @@ public:
     return mTimingData ? mTimingData->DecodedBodySize() : 0;
   }
 
+  void GetServerTiming(nsTArray<RefPtr<PerformanceServerTiming>>& aRetval,
+                       Maybe<nsIPrincipal*>& aSubjectPrincipal);
+
   size_t
   SizeOfIncludingThis(mozilla::MallocSizeOf aMallocSizeOf) const override;
 
@@ -163,6 +167,10 @@ protected:
 
   size_t
   SizeOfExcludingThis(mozilla::MallocSizeOf aMallocSizeOf) const override;
+
+  // Actually from Bug 1441336. Fix it later.
+  bool
+  TimingAllowedForCaller(Maybe<nsIPrincipal*>& aCaller) const;
 
   nsString mInitiatorType;
   UniquePtr<PerformanceTimingData> mTimingData;
