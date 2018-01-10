@@ -640,9 +640,6 @@ parent:
                      OriginAttributes aOriginAttributes)
         returns (bool isSecureURI);
 
-    async AccumulateMixedContentHSTS(URIParams aURI, bool aActive, bool aHasHSTSPriming,
-                                     OriginAttributes aOriginAttributes);
-
     nested(inside_cpow) async PHal();
 
     async PHeapSnapshotTempFileHelper();
