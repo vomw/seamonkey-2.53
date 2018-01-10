@@ -7,12 +7,9 @@ var testGenerator = testSteps();
 
 function* testSteps()
 {
-  let ioService =
-    Cc["@mozilla.org/network/io-service;1"].getService(Ci.nsIIOService);
-
   function getSpec(filename) {
     let file = do_get_file(filename);
-    let uri = ioService.newFileURI(file);
+    let uri = Services.io.newFileURI(file);
     return uri.spec;
   }
 
@@ -27,16 +24,16 @@ function* testSteps()
 
   // Test for IDBKeyRange and indexedDB availability in JS components.
   do_load_manifest("GlobalObjectsComponent.manifest");
-  test = Cc["@mozilla.org/dom/indexeddb/GlobalObjectsComponent;1"].
-         createInstance(Ci.nsISupports).wrappedJSObject;
+  test = Cc["@mozilla.org/dom/indexeddb/GlobalObjectsComponent;1"]
+           .createInstance(Ci.nsISupports).wrappedJSObject;
   test.ok = ok;
   test.finishTest = continueToNextStep;
   test.runTest();
   yield undefined;
 
   // Test for IDBKeyRange and indexedDB availability in JS sandboxes.
-  let principal = Cc["@mozilla.org/systemprincipal;1"].
-                  createInstance(Ci.nsIPrincipal);
+  let principal = Cc["@mozilla.org/systemprincipal;1"]
+                    .createInstance(Ci.nsIPrincipal);
   let sandbox = new Cu.Sandbox(principal,
                                { wantGlobalProperties: ["indexedDB"] });
   sandbox.__SCRIPT_URI_SPEC__ = getSpec("GlobalObjectsSandbox.js");
