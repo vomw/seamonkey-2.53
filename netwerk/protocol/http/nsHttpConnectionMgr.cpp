@@ -29,13 +29,14 @@
 #include "nsITransport.h"
 #include "nsInterfaceRequestorAgg.h"
 #include "nsIRequestContext.h"
-#include "nsISocketTransportService.h"
+#include "nsSocketTransportService2.h"
 #include <algorithm>
 #include "mozilla/ChaosMode.h"
 #include "mozilla/Unused.h"
 #include "nsIURI.h"
 
 #include "mozilla/Move.h"
+#include "TCPFastOpenLayer.h"
 
 namespace mozilla {
 namespace net {
