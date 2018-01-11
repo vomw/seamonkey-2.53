@@ -118,9 +118,6 @@ macro_rules! apply_non_ts_list {
                 // FIXME(emilio): Unship this for content docs (bug 1396066).
                 ("-moz-system-metric", MozSystemMetric, mozSystemMetric, _, _),
                 ("lang", Lang, lang, _, _),
-            ],
-            keyword: [
-                ("-moz-locale-dir", MozLocaleDir, mozLocaleDir, _, _),
             ]
         }
     }
