@@ -7906,3 +7906,6 @@ HTMLMediaElement::ReportCanPlayTelemetry()
 
 } // namespace dom
 } // namespace mozilla
+
+#undef LOG
+#undef LOG_EVENT
