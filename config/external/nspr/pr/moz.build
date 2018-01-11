@@ -43,7 +43,11 @@ elif CONFIG['OS_TARGET'] == 'Darwin':
     # See also IncreaseDescriptorLimits in toolkit/xre/nsAppRunner.cpp
     DEFINES['FD_SETSIZE'] = 4096
     DEFINES['_DARWIN_UNLIMITED_SELECT'] = True
-    if CONFIG['HOST_MAJOR_VERSION'] == '15':
+    if not CONFIG['HOST_MAJOR_VERSION']:
+        DEFINES.update(
+            HAS_CONNECTX=True,
+        )
+    elif CONFIG['HOST_MAJOR_VERSION'] >= '15':
         DEFINES.update(
             HAS_CONNECTX=True,
         )
