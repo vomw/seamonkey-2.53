@@ -32,7 +32,12 @@ public:
   void AddEntry(nsIHttpChannel* aChannel,
                 nsITimedChannel* aTimedChannel) override;
 
-  void AddEntryOnWorker(UniquePtr<PerformanceProxyData>&& aData);
+  void CreateDocumentEntry(nsITimedChannel* aChannel) override
+  {
+    MOZ_CRASH("This should not be called on workers.");
+  }
+
+void AddEntryOnWorker(UniquePtr<PerformanceProxyData>&& aData);
 
 private:
   explicit PerformanceStorageWorker(WorkerPrivate* aWorkerPrivate);
