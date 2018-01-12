@@ -1363,8 +1363,6 @@ dependencies = [
  "cssparser",
  "fnv",
  "log 0.3.9",
- "malloc_size_of",
- "malloc_size_of_derive",
  "matches",
  "phf",
  "phf_codegen",
@@ -1415,7 +1413,7 @@ dependencies = [
 
 [[package]]
 name = "servo_arc"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "nodrop",
  "stable_deref_trait",
