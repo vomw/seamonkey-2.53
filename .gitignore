@@ -108,6 +108,10 @@ mobile/android/gradle/.gradle
 # XCode project cruft
 /*.xcodeproj/
 
+# Rust port of mozbase are libraries
+testing/mozbase/rust/*/target
+testing/mozbase/rust/*/Cargo.lock
+
 # Ignore mozharness execution files
 testing/mozharness/.tox/
 testing/mozharness/build/
