@@ -875,6 +875,7 @@ dependencies = [
  "cssparser",
  "euclid",
  "hashglobe",
+ "selectors",
  "servo_arc",
  "smallbitvec",
  "smallvec",
