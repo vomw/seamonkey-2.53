@@ -216,6 +216,11 @@ function do_test() {
   var expected = [ "inherit", "initial", "unset", "contain", "cover" ];
   ok(testValues(values, expected), "property background-size's values.");
 
+  // Regression test for bug 1430616
+  var prop = "text-align";
+  var values = getCSSValuesForProperty(prop);
+  ok(values.includes("match-parent"), "property text-align includes match-parent");
+
   SimpleTest.finish();
 }
 
