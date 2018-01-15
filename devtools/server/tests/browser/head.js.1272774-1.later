@@ -1,0 +1,25 @@
+--- head.js
++++ head.js
+@@ -116,21 +116,17 @@ async function initPerfFront() {
+ }
+ 
+ /**
+  * Gets the RootActor form from a DebuggerClient.
+  * @param {DebuggerClient} client
+  * @return {RootActor} Resolves when connected.
+  */
+ function getRootForm(client) {
+-  return new Promise(resolve => {
+-    client.listTabs(rootForm => {
+-      resolve(rootForm);
+-    });
+-  });
++  return client.listTabs();
+ }
+ 
+ /**
+  * Wait until a DebuggerClient is connected.
+  * @param {DebuggerClient} client
+  * @return {Promise} Resolves when connected.
+  */
+ function waitUntilClientConnected(client) {
