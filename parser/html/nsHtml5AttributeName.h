@@ -160,7 +160,6 @@ private:
   nsIAtom** prefix;
   bool custom;
   nsHtml5AttributeName(int32_t* uri, nsIAtom** local, nsIAtom** prefix);
-
 public:
   nsHtml5AttributeName();
   inline bool isInterned() { return !custom; }
