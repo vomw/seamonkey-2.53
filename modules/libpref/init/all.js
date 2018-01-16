@@ -1441,7 +1441,7 @@ pref("dom.event.coalesce_mouse_move",       true);
 pref("dom.event.coalesce_mouse_move",       false);
 #endif
 
-pref("dom.webcomponents.enabled",           false);
+pref("dom.webcomponents.shadowdom.enabled", false);
 pref("dom.webcomponents.customelements.enabled", false);
 
 pref("javascript.enabled",                  true);
