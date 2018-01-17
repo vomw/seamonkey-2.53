@@ -407,14 +407,14 @@ dependencies = [
 
 [[package]]
 name = "cubeb-ffi"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
- "bitflags 0.7.0",
+ "bitflags 1.0.1",
 ]
 
 [[package]]
 name = "cubeb-pulse"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "cubeb-ffi",
  "pulse",
@@ -1261,9 +1261,9 @@ checksum = "9f566249236c6ca4340f7ca78968271f0ed2b0f234007a61b66f9ecd0af09260"
 
 [[package]]
 name = "pulse"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
- "bitflags 0.7.0",
+ "bitflags 1.0.1",
  "pulse-ffi",
 ]
 
