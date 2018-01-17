@@ -17,6 +17,7 @@ ChromeUtils.import("chrome://marionette/content/atom.js");
 const {
   browser,
   Context,
+  WindowState,
 } = ChromeUtils.import("chrome://marionette/content/browser.js", {});
 ChromeUtils.import("chrome://marionette/content/capture.js");
 ChromeUtils.import("chrome://marionette/content/cert.js");
@@ -51,7 +52,6 @@ const {
   PollPromise,
   TimedPromise,
 } = ChromeUtils.import("chrome://marionette/content/sync.js", {});
-const {WindowState} = ChromeUtils.import("chrome://marionette/content/wm.js", {});
 
 Cu.importGlobalProperties(["URL"]);
 
