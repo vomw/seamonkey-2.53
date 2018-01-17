@@ -40,7 +40,6 @@ py2:
         - testing/geckodriver
         - testing/gtest
         - testing/instrumentation/runinstrumentation.py
-        - testing/marionette
         - testing/mochitest
         - testing/mozharness
         - testing/remotecppunittests.py
