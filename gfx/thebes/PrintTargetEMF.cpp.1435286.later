@@ -1,0 +1,30 @@
+--- PrintTargetEMF.cpp
++++ PrintTargetEMF.cpp
+@@ -153,25 +153,25 @@ already_AddRefed<DrawTarget>
+ PrintTargetEMF::MakeDrawTarget(const IntSize& aSize,
+                                DrawEventRecorder* aRecorder)
+ {
+   MOZ_ASSERT(!mChannelBroken);
+   return mTargetForCurrentPage->MakeDrawTarget(aSize, aRecorder);
+ }
+ 
+ already_AddRefed<DrawTarget>
+-PrintTargetEMF::GetReferenceDrawTarget(DrawEventRecorder* aRecorder)
++PrintTargetEMF::GetReferenceDrawTarget()
+ {
+   if (!mRefTarget) {
+     auto dummy = MakeUnique<SkNullWStream>();
+     mRefTarget = PrintTargetSkPDF::CreateOrNull(Move(dummy), mSize);
+   }
+ 
+   if (!mRefDT) {
+-    mRefDT = mRefTarget->GetReferenceDrawTarget(aRecorder);
++    mRefDT = mRefTarget->GetReferenceDrawTarget();
+   }
+ 
+   return mRefDT.forget();
+ }
+ 
+ void
+ PrintTargetEMF::ConvertToEMFDone(const nsresult& aResult,
+                                  mozilla::ipc::Shmem&& aEMF)
