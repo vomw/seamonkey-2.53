@@ -5,9 +5,11 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
-ChromeUtils.import("resource://gre/modules/Services.jsm");
-ChromeUtils.defineModuleGetter(this, "PlacesUtils",
-                               "resource://gre/modules/PlacesUtils.jsm");
+XPCOMUtils.defineLazyModuleGetters(this, {
+  Services: "resource://gre/modules/Services.jsm",
+  OS: "resource://gre/modules/osfile.jsm",
+  PlacesUtils: "resource://gre/modules/PlacesUtils.jsm",
+});
 
 this.EXPORTED_SYMBOLS = [ "PlacesDBUtils" ];
 
@@ -55,7 +57,8 @@ this.PlacesDBUtils = {
       this.checkIntegrity,
       this.invalidateCaches,
       this.checkCoherence,
-      this._refreshUI
+      this._refreshUI,
+      this.incrementalVacuum
     ];
     let taskStatusMap = await PlacesDBUtils.runTasks(tasks);
 
@@ -160,7 +163,7 @@ this.PlacesDBUtils = {
 
     try {
       // Run a integrity check, but stop at the first error.
-      await PlacesUtils.withConnectionWrapper("PlacesDBUtils: check the integrity", async (db) => {
+      await PlacesUtils.withConnectionWrapper("PlacesDBUtils: check the integrity", async db => {
         let row;
         await db.execute(
           "PRAGMA integrity_check",
@@ -196,28 +199,23 @@ this.PlacesDBUtils = {
     return logs;
   },
 
-  async invalidateCaches() {
+  invalidateCaches() {
     let logs = [];
-    try {
-      await PlacesUtils.withConnectionWrapper(
-        "PlacesDBUtils: invalidate caches",
-        async (db) => {
-          let idsWithInvalidGuidsRows = await db.execute(`
-            SELECT id FROM moz_bookmarks
-            WHERE guid IS NULL OR
-                  NOT IS_VALID_GUID(guid)`);
-          for (let row of idsWithInvalidGuidsRows) {
-            let id = row.getResultByName("id");
-            PlacesUtils.invalidateCachedGuidFor(id);
-          }
-        }
-      );
+    return PlacesUtils.withConnectionWrapper("PlacesDBUtils: invalidate caches", async db => {
+      let idsWithInvalidGuidsRows = await db.execute(`
+        SELECT id FROM moz_bookmarks
+        WHERE guid IS NULL OR
+              NOT IS_VALID_GUID(guid)`);
+      for (let row of idsWithInvalidGuidsRows) {
+        let id = row.getResultByName("id");
+        PlacesUtils.invalidateCachedGuidFor(id);
+      }
       logs.push("The caches have been invalidated");
-    } catch (ex) {
+      return logs;
+    }).catch(ex => {
       PlacesDBUtils.clearPendingTasks();
       throw new Error("Unable to invalidate caches");
-    }
-    return logs;
+    });
   },
 
   /**
@@ -254,6 +252,33 @@ this.PlacesDBUtils = {
       throw new Error("Unable to check database coherence");
     }
     return logs;
+  },
+
+  /**
+   * Runs incremental vacuum on databases supporting it.
+   *
+   * @return {Promise} resolves when done.
+   * @resolves to an array of logs for this task.
+   * @rejects if we were unable to vacuum.
+   */
+  async incrementalVacuum() {
+    let logs = [];
+    return PlacesUtils.withConnectionWrapper("PlacesDBUtils: incrementalVacuum",
+      async db => {
+        let count = (await db.execute("PRAGMA favicons.freelist_count"))[0].getResultByIndex(0);
+        if (count < 10) {
+          logs.push(`The favicons database has only ${count} free pages, not vacuuming.`);
+        } else {
+          logs.push(`The favicons database has ${count} free pages, vacuuming.`);
+          await db.execute("PRAGMA favicons.incremental_vacuum");
+          count = (await db.execute("PRAGMA favicons.freelist_count"))[0].getResultByIndex(0);
+          logs.push(`The database has been vacuumed and has now ${count} free pages.`);
+        }
+        return logs;
+      }).catch(ex => {
+        PlacesDBUtils.clearPendingTasks();
+        throw new Error("Unable to incrementally vacuum the favicons database " + ex);
+      });
   },
 
   async _getBoundCoherenceStatements() {
@@ -844,25 +869,19 @@ this.PlacesDBUtils = {
    */
   async vacuum() {
     let logs = [];
-    let DBFile = Services.dirsvc.get("ProfD", Ci.nsIFile);
-    DBFile.append("places.sqlite");
-    logs.push("Initial database size is " +
-                parseInt(DBFile.fileSize / 1024) + " KiB");
-    return PlacesUtils.withConnectionWrapper(
-      "PlacesDBUtils: vacuum",
-      async (db) => {
-        await db.execute("VACUUM");
-      }).then(() => {
-        logs.push("The database has been vacuumed");
-        let vacuumedDBFile = Services.dirsvc.get("ProfD", Ci.nsIFile);
-        vacuumedDBFile.append("places.sqlite");
-        logs.push("Final database size is " +
-                   parseInt(vacuumedDBFile.fileSize / 1024) + " KiB");
-        return logs;
-      }).catch(() => {
-        PlacesDBUtils.clearPendingTasks();
-        throw new Error("Unable to vacuum database");
-      });
+    let placesDbPath = OS.Path.join(OS.Constants.Path.profileDir, "places.sqlite");
+    let info = await OS.File.stat(placesDbPath);
+    logs.push(`Initial database size is ${parseInt(info.size / 1024)}KiB`);
+    return PlacesUtils.withConnectionWrapper("PlacesDBUtils: vacuum", async db => {
+      await db.execute("VACUUM");
+      logs.push("The database has been vacuumed");
+      info = await OS.File.stat(placesDbPath);
+      logs.push(`Final database size is ${parseInt(info.size / 1024)}KiB`);
+      return logs;
+    }).catch(() => {
+      PlacesDBUtils.clearPendingTasks();
+      throw new Error("Unable to vacuum database");
+    });
   },
 
   /**
@@ -903,9 +922,12 @@ this.PlacesDBUtils = {
    */
   async stats() {
     let logs = [];
-    let DBFile = Services.dirsvc.get("ProfD", Ci.nsIFile);
-    DBFile.append("places.sqlite");
-    logs.push("Database size is " + parseInt(DBFile.fileSize / 1024) + " KiB");
+    let placesDbPath = OS.Path.join(OS.Constants.Path.profileDir, "places.sqlite");
+    let info = await OS.File.stat(placesDbPath);
+    logs.push(`Places.sqlite size is ${parseInt(info.size / 1024)}KiB`);
+    let faviconsDbPath = OS.Path.join(OS.Constants.Path.profileDir, "favicons.sqlite");
+    info = await OS.File.stat(faviconsDbPath);
+    logs.push(`Favicons.sqlite size is ${parseInt(info.size / 1024)}KiB`);
 
     // Execute each step async.
     let pragmas = [ "user_version",
@@ -915,16 +937,14 @@ this.PlacesDBUtils = {
                     "synchronous"
                   ].map(p => `pragma_${p}`);
     let pragmaQuery = `SELECT * FROM ${ pragmas.join(", ") }`;
-    await PlacesUtils.withConnectionWrapper(
-      "PlacesDBUtils: pragma for stats",
-      async (db) => {
-        let row = (await db.execute(pragmaQuery))[0];
-        for (let i = 0; i != pragmas.length; i++) {
-          logs.push(`${ pragmas[i] } is ${ row.getResultByIndex(i) }`);
-        }
-      }).catch(() => {
-        logs.push("Could not set pragma for stat collection");
-      });
+    await PlacesUtils.withConnectionWrapper("PlacesDBUtils: pragma for stats", async db => {
+      let row = (await db.execute(pragmaQuery))[0];
+      for (let i = 0; i != pragmas.length; i++) {
+        logs.push(`${ pragmas[i] } is ${ row.getResultByIndex(i) }`);
+      }
+    }).catch(() => {
+      logs.push("Could not set pragma for stat collection");
+    });
 
     // Get maximum number of unique URIs.
     try {
