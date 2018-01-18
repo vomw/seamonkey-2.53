@@ -73,6 +73,11 @@ struct SerializedStructuredCloneBuffer final
   {
   }
 
+  SerializedStructuredCloneBuffer(const SerializedStructuredCloneBuffer& aOther)
+   : SerializedStructuredCloneBuffer()
+  {
+    *this = aOther;
+  }
 
   SerializedStructuredCloneBuffer&
   operator=(const SerializedStructuredCloneBuffer& aOther)
