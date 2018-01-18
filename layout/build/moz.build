@@ -52,7 +52,6 @@ LOCAL_INCLUDES += [
     '/dom/xul/templates',
     '/editor/composer',
     '/editor/txmgr',
-    '/editor/txtsvc',
     '/extensions/cookie',
     '/js/xpconnect/loader',
     '/js/xpconnect/src',
