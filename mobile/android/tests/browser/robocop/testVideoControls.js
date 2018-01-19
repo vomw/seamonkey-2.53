@@ -5,8 +5,10 @@
 
 "use strict";
 
-ChromeUtils.import("resource://gre/modules/Services.jsm");
-ChromeUtils.import("resource://gre/modules/SimpleServiceDiscovery.jsm");
+/* eslint-disable mozilla/use-chromeutils-import */
+
+Cu.import("resource://gre/modules/Services.jsm");
+Cu.import("resource://gre/modules/SimpleServiceDiscovery.jsm");
 
 // The chrome window
 var chromeWin;
