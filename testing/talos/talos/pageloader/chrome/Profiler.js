@@ -42,7 +42,8 @@ var Profiler;
     // and it works because talos disables all/most security measures.
     netscape.security.PrivilegeManager.enablePrivilege("UniversalXPConnect");
   } catch (e) {}
-
+  
+  /* eslint-disable mozilla/use-chromeutils-import */
   try {
     _profiler = Cc["@mozilla.org/tools/profiler;1"].getService(Ci.nsIProfiler);
   } catch (ex) { (typeof(dumpLog) == "undefined" ? dump : dumpLog)(ex + "\n"); }
@@ -112,8 +113,8 @@ var Profiler;
         Services.profiler.getProfileDataAsync().then((profile) => {
           let profileFile = profiler_dir + "/" + currentTest + ".profile";
 
-          ChromeUtils.import("resource://gre/modules/NetUtil.jsm");
-          ChromeUtils.import("resource://gre/modules/FileUtils.jsm");
+          Cu.import("resource://gre/modules/NetUtil.jsm");
+          Cu.import("resource://gre/modules/FileUtils.jsm");
 
           var file = Cc["@mozilla.org/file/local;1"].
            createInstance(Ci.nsILocalFile);
