@@ -9,8 +9,6 @@
    xmlns:xul="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
    xmlns:xbl="http://www.mozilla.org/xbl">
   
-  <binding id="thumb" extends="xul:button" />
-
   <binding id="scrollbar-base" bindToUntrustedContent="true">
     <handlers>
       <handler event="contextmenu" preventdefault="true" action="event.stopPropagation();"/>
