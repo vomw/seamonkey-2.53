@@ -5,7 +5,9 @@
 
 "use strict";
 
-ChromeUtils.import("resource://gre/modules/Services.jsm");
+/* eslint-disable mozilla/use-chromeutils-import */
+
+Cu.import("resource://gre/modules/Services.jsm");
 
 // We use a global variable to track the <browser> where the tests are happening
 var browser;
