@@ -672,9 +672,9 @@ dependencies = [
 
 [[package]]
 name = "gl_generator"
-version = "0.6.1"
+version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "75d69f914b49d9ff32fdf394cbd798f8c716d74fd19f9cc29da3e99797b2a78d"
+checksum = "4f5c19cde55637681450c92f7a05ea16c78e2b6d0587e601ec1ebdab6960854b"
 dependencies = [
  "khronos_api",
  "log 0.3.9",
@@ -683,9 +683,9 @@ dependencies = [
 
 [[package]]
 name = "gleam"
-version = "0.4.15"
+version = "0.4.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dff613336334932baaa2759d001f14e06ea1a08a247c05962d1423aa0e89ee99"
+checksum = "4f756699879522bc654ecc44ad42ad14c59803c2dacfa5a67a7fc27257a8b4e9"
 dependencies = [
  "gl_generator",
  "pkg-config",
