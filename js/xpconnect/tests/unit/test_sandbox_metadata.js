@@ -11,6 +11,8 @@ function run_test()
     addonId: "12345"
   });
 
+  Cu.importGlobalProperties(["XMLHttpRequest"]);
+
   Assert.equal(Cu.getSandboxMetadata(sandbox), "test metadata");
   Assert.equal(Cu.getSandboxAddonId(sandbox), "12345");
 
@@ -33,8 +35,7 @@ function run_test()
   Assert.equal(metadata.foo, "bar");
 
   let thrown = false;
-  let reflector = Cc["@mozilla.org/xmlextras/xmlhttprequest;1"]
-                    .createInstance(Ci.nsIXMLHttpRequest);
+  let reflector = new XMLHttpRequest();
 
   try {
     Cu.setSandboxMetadata(sandbox, { foo: reflector });
