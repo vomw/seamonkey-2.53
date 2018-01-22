@@ -15,6 +15,8 @@
 # include "jswin.h"
 #endif
 #include "jswrapper.h"
+
+#include "gc/FreeOp.h"
 #ifndef XP_WIN
 # include <sys/mman.h>
 #endif
