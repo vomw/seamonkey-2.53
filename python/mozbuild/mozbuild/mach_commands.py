@@ -290,7 +290,7 @@ class CargoProvider(MachCommandBase):
 
         if all_crates:
             crates = crates_and_roots.keys()
-        elif crates == None:
+        elif crates == None or crates == []:
             crates = ['gkrust']
 
         for crate in crates:
