@@ -1,5 +1,5 @@
-/* -*- indent-tabs-mode: nil; js-indent-level: 2 -*-
- * vim: sw=2 ts=2 sts=2 et */
+/* -*- indent-tabs-mode: nil; js-indent-level: 2 -*- */
+/* vim: set sw=2 ts=2 sts=2 et */
 /* This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -14,7 +14,7 @@ const S100NS_PER_MS = 10;
 const AUTH_TYPE = {
   SCHEME_HTML: 0,
   SCHEME_BASIC: 1,
-  SCHEME_DIGEST: 2
+  SCHEME_DIGEST: 2,
 };
 
 ChromeUtils.import("resource://gre/modules/AppConstants.jsm");
@@ -209,7 +209,7 @@ Object.defineProperty(ChromeProfileMigrator.prototype, "sourceProfiles", {
       return resources && resources.length > 0;
     }, this);
     return this.__sourceProfiles;
-  }
+  },
 });
 
 Object.defineProperty(ChromeProfileMigrator.prototype, "sourceHomePageURL", {
@@ -231,7 +231,7 @@ Object.defineProperty(ChromeProfileMigrator.prototype, "sourceHomePageURL", {
       }
     }
     return "";
-  }
+  },
 });
 
 Object.defineProperty(ChromeProfileMigrator.prototype, "sourceLocked", {
@@ -288,7 +288,7 @@ function GetBookmarksResource(aProfileFolder) {
         }
       })().then(() => aCallback(true),
               () => aCallback(false));
-    }
+    },
   };
 }
 
@@ -351,7 +351,7 @@ function GetHistoryResource(aProfileFolder) {
                 } else {
                   reject(new Error("Couldn't add visits"));
                 }
-              }
+              },
             });
           });
         }
@@ -360,7 +360,7 @@ function GetHistoryResource(aProfileFolder) {
                 Cu.reportError(ex);
                 aCallback(false);
               });
-    }
+    },
   };
 }
 
