@@ -9937,21 +9937,24 @@ public:
   nsString                             mAction;
 };
 
-nsresult
-nsGlobalWindow::UpdateCommands(const nsAString& anAction, nsISelection* aSel, int16_t aReason)
+void
+nsGlobalWindow::UpdateCommands(const nsAString& anAction,
+                               nsISelection* aSel,
+                               int16_t aReason)
 {
   // If this is a child process, redirect to the parent process.
   if (nsIDocShell* docShell = GetDocShell()) {
     if (nsCOMPtr<nsITabChild> child = docShell->GetTabChild()) {
       nsContentUtils::AddScriptRunner(new ChildCommandDispatcher(this, child,
                                                                  anAction));
-      return NS_OK;
+      return;
     }
   }
 
   nsPIDOMWindowOuter *rootWindow = nsGlobalWindow::GetPrivateRoot();
-  if (!rootWindow)
-    return NS_OK;
+  if (!rootWindow) {
+    return;
+  }
 
   nsCOMPtr<nsIDOMXULDocument> xulDoc =
     do_QueryInterface(rootWindow->GetExtantDoc());
@@ -9967,8 +9970,6 @@ nsGlobalWindow::UpdateCommands(const nsAString& anAction, nsISelection* aSel, in
                                                             anAction));
     }
   }
-
-  return NS_OK;
 }
 
 Selection*
