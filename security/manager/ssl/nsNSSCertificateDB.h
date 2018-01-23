@@ -30,12 +30,10 @@ public:
   // certificate that is to be imported onto a token.
   static void
   get_default_nickname(CERTCertificate *cert, nsIInterfaceRequestor* ctx,
-                       nsCString &nickname,
-                       const nsNSSShutDownPreventionLock &proofOfLock);
+                       nsCString &nickname);
 
   static nsresult
-  ImportValidCACerts(int numCACerts, SECItem *CACerts, nsIInterfaceRequestor *ctx,
-                     const nsNSSShutDownPreventionLock &proofOfLock);
+  ImportValidCACerts(int numCACerts, SECItem *CACerts, nsIInterfaceRequestor *ctx);
 
   // This is a separate static method so nsNSSComponent can use it during NSS
   // initialization. Other code should probably not use it.
@@ -49,19 +47,16 @@ private:
 
   static nsresult
   ImportValidCACertsInList(const mozilla::UniqueCERTCertList& filteredCerts,
-                           nsIInterfaceRequestor* ctx,
-                           const nsNSSShutDownPreventionLock& proofOfLock);
+                           nsIInterfaceRequestor* ctx);
 
-  static void DisplayCertificateAlert(nsIInterfaceRequestor *ctx,
-                                      const char *stringID, nsIX509Cert *certToShow,
-                                      const nsNSSShutDownPreventionLock &proofOfLock);
+  static void DisplayCertificateAlert(nsIInterfaceRequestor* ctx,
+                                      const char *stringID,
+                                      nsIX509Cert *certToShow);
 
   CERTDERCerts* getCertsFromPackage(const mozilla::UniquePLArenaPool& arena,
-                                    uint8_t* data, uint32_t length,
-                                    const nsNSSShutDownPreventionLock& proofOfLock);
+                                    uint8_t* data, uint32_t length);
   nsresult handleCACertDownload(mozilla::NotNull<nsIArray*> x509Certs,
-                                nsIInterfaceRequestor *ctx,
-                                const nsNSSShutDownPreventionLock &proofOfLock);
+                                nsIInterfaceRequestor *ctx);
 
   // We don't own any NSS objects here, so no need to clean up
   virtual void virtualDestroyNSSReference() override { };
