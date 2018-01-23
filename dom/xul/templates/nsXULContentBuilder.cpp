@@ -1911,7 +1911,7 @@ nsXULContentBuilder::InsertSortedNode(Element* aContainer,
                 temp = child;
                 rv = CompareResultToNode(aResult, temp, &direction);
                 if (direction < 0) {
-                    aContainer->InsertChildAt(aNode, staticCount, aNotify);
+                    aContainer->InsertChildAt_Deprecated(aNode, staticCount, aNotify);
                     childAdded = true;
                 } else
                     mSortState.lastWasFirst = false;
@@ -1920,7 +1920,7 @@ nsXULContentBuilder::InsertSortedNode(Element* aContainer,
                 temp = child;
                 rv = CompareResultToNode(aResult, temp, &direction);
                 if (direction > 0) {
-                    aContainer->InsertChildAt(aNode, realNumChildren, aNotify);
+                    aContainer->InsertChildAt_Deprecated(aNode, realNumChildren, aNotify);
                     childAdded = true;
                 } else
                     mSortState.lastWasLast = false;
@@ -1938,7 +1938,7 @@ nsXULContentBuilder::InsertSortedNode(Element* aContainer,
                     left == right)
                 {
                     int32_t thePos = (direction > 0 ? x : x - 1);
-                    aContainer->InsertChildAt(aNode, thePos, aNotify);
+                    aContainer->InsertChildAt_Deprecated(aNode, thePos, aNotify);
                     childAdded = true;
 
                     mSortState.lastWasFirst = (thePos == staticCount);
@@ -1957,7 +1957,7 @@ nsXULContentBuilder::InsertSortedNode(Element* aContainer,
     // if the child hasn't been inserted yet, just add it at the end. Note
     // that an append isn't done as there may be static content afterwards.
     if (!childAdded)
-        aContainer->InsertChildAt(aNode, numChildren, aNotify);
+        aContainer->InsertChildAt_Deprecated(aNode, numChildren, aNotify);
 
     return NS_OK;
 }
