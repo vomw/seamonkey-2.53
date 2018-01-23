@@ -2281,7 +2281,7 @@ XULDocument::PrepareToWalk()
 
     uint32_t piInsertionPoint = 0;
     if (mState != eState_Master) {
-        int32_t indexOfRoot = IndexOf(GetRootElement());
+        int32_t indexOfRoot = ComputeIndexOf(GetRootElement());
         NS_ASSERTION(indexOfRoot >= 0,
                      "No root content when preparing to walk overlay!");
         piInsertionPoint = indexOfRoot;
@@ -4289,7 +4289,7 @@ XULDocument::InsertElement(nsINode* aParent, nsIContent* aChild, bool aNotify)
         free(str);
 
         if (content) {
-            int32_t pos = aParent->IndexOf(content);
+            int32_t pos = aParent->ComputeIndexOf(content);
 
             if (pos != -1) {
                 pos = isInsertAfter ? pos + 1 : pos;
