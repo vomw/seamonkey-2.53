@@ -189,8 +189,7 @@ InitializeSSLServerCertVerificationThreads()
 // cert verifications will (correctly) fail at the point they are dispatched.
 //
 // The other shutdown race condition that is possible is a race condition with
-// shutdown of the nsNSSComponent service. We use the
-// nsNSSShutdownPreventionLock where needed (not here) to prevent that.
+// shutdown of the nsNSSComponent service.
 void StopSSLServerCertVerificationThreads()
 {
   if (gCertVerificationThreadPool) {
@@ -1522,11 +1521,8 @@ SSLServerCertVerificationJob::Dispatch(
 
   // Copy the certificate list so the runnable can take ownership of it in the
   // constructor.
-  // We can safely skip checking if NSS has already shut down here since we're
-  // in the middle of verifying a certificate.
-  nsNSSShutDownPreventionLock lock;
   UniqueCERTCertList peerCertChainCopy =
-    nsNSSCertList::DupCertList(peerCertChain, lock);
+    nsNSSCertList::DupCertList(peerCertChain);
   if (!peerCertChainCopy) {
     PR_SetError(SEC_ERROR_NO_MEMORY, 0);
     return SECFailure;
@@ -1567,7 +1563,6 @@ SSLServerCertVerificationJob::Run()
 
   PRErrorCode error;
 
-  nsNSSShutDownPreventionLock nssShutdownPrevention;
   if (mInfoObject->isAlreadyShutDown()) {
     error = SEC_ERROR_USER_CANCELLED;
   } else {
