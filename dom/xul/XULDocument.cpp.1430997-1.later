@@ -1,0 +1,21 @@
+--- XULDocument.cpp
++++ XULDocument.cpp
+@@ -4024,17 +4024,17 @@ XULDocument::InsertElement(nsINode* aPar
+         return aParent->AppendChildTo(aChild, aNotify);
+     }
+     return NS_OK;
+ }
+ 
+ nsresult
+ XULDocument::RemoveElement(nsINode* aParent, nsINode* aChild)
+ {
+-    int32_t nodeOffset = aParent->IndexOf(aChild);
++    int32_t nodeOffset = aParent->ComputeIndexOf(aChild);
+ 
+     aParent->RemoveChildAt_Deprecated(nodeOffset, true);
+     return NS_OK;
+ }
+ 
+ //----------------------------------------------------------------------
+ //
+ // CachedChromeStreamListener
