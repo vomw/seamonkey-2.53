@@ -151,6 +151,8 @@ class FirefoxUITests(TestingMixin, VCSToolsScript, CodeCoverageMixin):
                         'marionette/*',
                         'mozbase/*',
                         'tools/wptserve/*',
+                        'mozpack/*',
+                        'mozbuild/*',
                         ]
         super(FirefoxUITests, self).download_and_extract(extract_dirs=extract_dirs)
 
