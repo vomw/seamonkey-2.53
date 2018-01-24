@@ -24,17 +24,7 @@
 
 using namespace mozilla;
 
-// NOTE: Should these be the thread-safe versions?
 NS_IMPL_ISUPPORTS(SecretDecoderRing, nsISecretDecoderRing)
-
-SecretDecoderRing::SecretDecoderRing()
-{
-}
-
-SecretDecoderRing::~SecretDecoderRing()
-{
-  shutdown(ShutdownCalledFrom::Object);
-}
 
 nsresult
 SecretDecoderRing::Encrypt(const nsACString& data, /*out*/ nsACString& result)
