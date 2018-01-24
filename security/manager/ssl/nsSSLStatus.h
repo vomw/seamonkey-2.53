@@ -28,7 +28,7 @@ class nsSSLStatus final
   , public nsIClassInfo
 {
 protected:
-  virtual ~nsSSLStatus();
+  virtual ~nsSSLStatus() {}
 public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSISSLSTATUS
