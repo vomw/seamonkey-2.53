@@ -79,7 +79,6 @@ EXTRA_JS_MODULES += [
     'TelemetryStorage.jsm',
     'TelemetryTimestamps.jsm',
     'TelemetryUtils.jsm',
-    'ThirdPartyCookieProbe.jsm',
     'UpdatePing.jsm',
 ]
 
