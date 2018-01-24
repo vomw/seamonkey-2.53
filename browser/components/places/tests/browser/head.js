@@ -144,13 +144,7 @@ function synthesizeClickOnSelectedTreeCell(aTree, aOptions) {
  * @rejects JavaScript exception.
  */
 function promiseIsURIVisited(aURI) {
-  return new Promise(resolve => {
-
-    PlacesUtils.asyncHistory.isURIVisited(aURI, function(unused, aIsVisited) {
-      resolve(aIsVisited);
-    });
-
-  });
+  return PlacesUtils.history.hasVisits(aURI);
 }
 
 function promiseBookmarksNotification(notification, conditionFn) {
