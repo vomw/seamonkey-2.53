@@ -1,9 +1,5 @@
 "use strict";
 
-const StandardURL = Components.Constructor("@mozilla.org/network/standard-url;1",
-                                           "nsIStandardURL",
-                                           "init");
-const nsIStandardURL = Ci.nsIStandardURL;
 const gPrefs = Cc["@mozilla.org/preferences-service;1"].getService(Ci.nsIPrefBranch);
 
 function symmetricEquality(expect, a, b)
@@ -31,8 +27,10 @@ function symmetricEquality(expect, a, b)
 }
 
 function stringToURL(str) {
-  return (new StandardURL(nsIStandardURL.URLTYPE_AUTHORITY, 80,
-			 str, "UTF-8", null))
+  return Cc["@mozilla.org/network/standard-url-mutator;1"]
+         .createInstance(Ci.nsIStandardURLMutator)
+         .init(Ci.nsIStandardURL.URLTYPE_AUTHORITY, 80, str, "UTF-8", null)
+         .finalize()
          .QueryInterface(Ci.nsIURL);
 }
 
