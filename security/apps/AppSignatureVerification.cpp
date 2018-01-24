@@ -1112,10 +1112,6 @@ private:
                              getter_AddRefs(mSignerCert));
   }
 
-  // nsNSSCertificate implements nsNSSShutdownObject, so there's nothing that
-  // needs to be released
-  virtual void ReleaseNSSResources() override { }
-
   virtual void CallCallback(nsresult rv) override
   {
     (void) mCallback->OpenSignedAppFileFinished(rv, mZipReader, mSignerCert);
@@ -1646,10 +1642,6 @@ private:
                                  mDirectory,
                                  getter_AddRefs(mSignerCert));
   }
-
-  // This class doesn't directly hold NSS resources so there's nothing that
-  // needs to be released
-  virtual void ReleaseNSSResources() override { }
 
   virtual void CallCallback(nsresult rv) override
   {
