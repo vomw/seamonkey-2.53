@@ -1355,6 +1355,7 @@ nsIDocument::nsIDocument()
     mIsContentDocument(false),
     mMightHaveStaleServoData(false),
     mBufferingCSPViolations(false),
+    mAllowUnsafeHTML(false),
     mIsScopedStyleEnabled(eScopedStyle_Unknown),
     mCompatMode(eCompatibility_FullStandards),
     mReadyState(ReadyState::READYSTATE_UNINITIALIZED),
@@ -6133,6 +6134,13 @@ nsDocument::IsWebComponentsEnabled(dom::NodeInfo* aNodeInfo)
   }
 
   return true;
+}
+
+bool
+nsIDocument::AllowUnsafeHTML() const
+{
+  return (!nsContentUtils::IsSystemPrincipal(NodePrincipal()) ||
+          mAllowUnsafeHTML);
 }
 
 void
