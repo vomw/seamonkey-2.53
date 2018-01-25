@@ -4,9 +4,6 @@
 
 /* import-globals-from in-content/applications.js */
 
-var Cc = Components.classes;
-var Ci = Components.interfaces;
-
 var gAppManagerDialog = {
   _removed: [],
 

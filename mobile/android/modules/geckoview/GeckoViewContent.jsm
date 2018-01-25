@@ -6,8 +6,6 @@
 
 this.EXPORTED_SYMBOLS = ["GeckoViewContent"];
 
-const { classes: Cc, interfaces: Ci, utils: Cu, results: Cr } = Components;
-
 Cu.import("resource://gre/modules/GeckoViewModule.jsm");
 
 var dump = Cu.import("resource://gre/modules/AndroidLog.jsm", {})

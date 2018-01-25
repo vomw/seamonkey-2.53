@@ -4,8 +4,6 @@
 
 "use strict";
 
-var {classes: Cc, interfaces: Ci, utils: Cu, results: Cr} = Components;
-
 Cu.import("resource://gre/modules/Task.jsm", this);
 Cu.import("resource://testing-common/ContentTaskUtils.jsm", this);
 const AssertCls = Cu.import("resource://testing-common/Assert.jsm", null).Assert;

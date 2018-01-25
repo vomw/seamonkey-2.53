@@ -3,8 +3,6 @@
  *               of nsICookieManager2.
  */
 
-var {utils: Cu, interfaces: Ci, classes: Cc} = Components;
-
 Cu.import("resource://gre/modules/Services.jsm");
 
 const BASE_URL = "http://example.org/";

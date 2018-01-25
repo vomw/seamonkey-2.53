@@ -6,8 +6,6 @@
 
 /* globals docShell */
 
-var { interfaces: Ci, utils: Cu } = Components;
-
 /**
  * Content that wants to quit the whole session should
  * fire the TalosQuitApplication custom event. This will

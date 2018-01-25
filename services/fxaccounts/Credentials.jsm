@@ -13,8 +13,6 @@
 
 this.EXPORTED_SYMBOLS = ["Credentials"];
 
-const {utils: Cu, interfaces: Ci} = Components;
-
 Cu.import("resource://gre/modules/Log.jsm");
 Cu.import("resource://gre/modules/Services.jsm");
 Cu.import("resource://services-crypto/utils.js");

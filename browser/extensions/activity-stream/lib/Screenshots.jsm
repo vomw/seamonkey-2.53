@@ -5,7 +5,6 @@
 
 this.EXPORTED_SYMBOLS = ["Screenshots"];
 
-const {utils: Cu} = Components;
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 
 XPCOMUtils.defineLazyModuleGetter(this, "BackgroundPageThumbs",

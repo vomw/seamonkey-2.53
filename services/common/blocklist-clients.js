@@ -10,8 +10,6 @@ this.EXPORTED_SYMBOLS = ["AddonBlocklistClient",
                          "PinningBlocklistClient",
                          "PluginBlocklistClient"];
 
-const { classes: Cc, interfaces: Ci, utils: Cu } = Components;
-
 Cu.import("resource://gre/modules/Services.jsm");
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 const { OS } = Cu.import("resource://gre/modules/osfile.jsm", {});

@@ -4,8 +4,6 @@
 
 var EXPORTED_SYMBOLS = ['Assert', 'Expect'];
 
-var Cu = Components.utils;
-
 Cu.import("resource://gre/modules/Services.jsm");
 
 var broker = {}; Cu.import('resource://mozmill/driver/msgbroker.js', broker);
