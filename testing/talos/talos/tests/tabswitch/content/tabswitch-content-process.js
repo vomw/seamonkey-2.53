@@ -1,5 +1,3 @@
-const {classes: Cc, utils: Cu, interfaces: Ci} = Components;
-
 Cu.import("resource://gre/modules/Services.jsm");
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 

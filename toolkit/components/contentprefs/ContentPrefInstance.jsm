@@ -4,9 +4,6 @@
 
 "use strict";
 
-const Cc = Components.classes;
-const Ci = Components.interfaces;
-
 this.EXPORTED_SYMBOLS = ["ContentPrefInstance"];
 
 // This is a wrapper for nsIContentPrefService that alleviates the need to pass

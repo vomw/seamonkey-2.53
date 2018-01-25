@@ -12,7 +12,6 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=1069772
   <script type="application/javascript">
   <![CDATA[
 
-  const {interfaces: Ci, classes: Cc, results: Cr, utils: Cu} = Components;
   Cu.import("resource://testing-common/ContentTask.jsm");
   Cu.import("resource://testing-common/BrowserTestUtils.jsm");
   Cu.import("resource://gre/modules/Services.jsm");

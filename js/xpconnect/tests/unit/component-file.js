@@ -6,8 +6,6 @@ Components.utils.import("resource://gre/modules/XPCOMUtils.jsm");
 Components.utils.importGlobalProperties(['File']);
 
 
-const Ci = Components.interfaces;
-
 function do_check_true(cond, text) {
   // we don't have the test harness' utilities in this scope, so we need this
   // little helper. In the failure case, the exception is propagated to the

@@ -24,7 +24,6 @@
  *     Called to clean up at the end of use
  */
 
-const {classes: Cc, interfaces: Ci, utils: Cu} = Components;
 const {StreamUtils} =
     Cu.import("chrome://marionette/content/stream-utils.js", {});
 

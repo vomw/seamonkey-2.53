@@ -20,8 +20,6 @@
  * recorded. The data is cleared for each new subsession.
  */
 
-const Cu = Components.utils;
-
 Cu.import("resource://gre/modules/Services.jsm", this);
 
 this.EXPORTED_SYMBOLS = ["GCTelemetry"];

@@ -16,7 +16,6 @@
     factory.call(this, require, exports, module);
   } else {
     // Cu.import
-    const Cu = Components.utils;
     const { require } =
       Cu.import("resource://devtools/shared/Loader.jsm", {});
     this.isWorker = false;

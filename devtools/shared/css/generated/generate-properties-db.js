@@ -48,7 +48,6 @@ function cssProperties() {
  * The list of all CSS Pseudo Elements.
  */
 function pseudoElements() {
-  const {classes: Cc, interfaces: Ci} = Components;
   const domUtils = Cc["@mozilla.org/inspector/dom-utils;1"]
                              .getService(Ci.inIDOMUtils);
   return domUtils.getCSSPseudoElementNames();

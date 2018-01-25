@@ -1,8 +1,6 @@
 /* -*- indent-tabs-mode: nil; js-indent-level: 2 -*- */
 /* vim: set ft=javascript ts=2 et sw=2 tw=80: */
 
-const {utils: Cu, interfaces: Ci} = Components;
-
 Cu.import("resource:///modules/E10SUtils.jsm");
 Cu.import("resource://gre/modules/Services.jsm");
 

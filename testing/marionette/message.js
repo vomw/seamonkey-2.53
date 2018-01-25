@@ -4,8 +4,6 @@
 
 "use strict";
 
-var {utils: Cu} = Components;
-
 Cu.import("resource://gre/modules/Log.jsm");
 Cu.import("resource://gre/modules/Task.jsm");
 

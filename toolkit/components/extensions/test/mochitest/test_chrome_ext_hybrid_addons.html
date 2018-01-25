@@ -80,7 +80,6 @@ function generateClassicExtensionFiles({id, files}) {
 
   // The bootstrap file that jpm bundle in any SDK addon built with it.
   files["bootstrap.js"] = `
-    const { utils: Cu } = Components;
     const rootURI = __SCRIPT_URI_SPEC__.replace("bootstrap.js", "");
     const COMMONJS_URI = "resource://gre/modules/commonjs";
     const { require } = Cu.import(COMMONJS_URI + "/toolkit/require.js", {});

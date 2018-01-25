@@ -34,7 +34,6 @@
     // Cu.import, because it is never run in the devtools-in-content
     // mode.
     this.isWorker = false;
-    const Cu = Components.utils;
     let console = Cu.import("resource://gre/modules/Console.jsm", {}).console;
     // Bug 1259045: This module is loaded early in firefox startup as a JSM,
     // but it doesn't depends on any real module. We can save a few cycles

@@ -1,5 +1,3 @@
-const Cu = Components.utils;
-
 function testStrict(sb) {
   "use strict";
   do_check_eq(sb.eval("typeof wrappedCtor()"), "string");

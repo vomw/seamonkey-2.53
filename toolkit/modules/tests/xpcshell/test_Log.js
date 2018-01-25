@@ -3,8 +3,6 @@
 
 /* eslint-disable block-spacing */
 
-var {utils: Cu} = Components;
-
 Cu.import("resource://gre/modules/NetUtil.jsm");
 Cu.import("resource://gre/modules/osfile.jsm");
 

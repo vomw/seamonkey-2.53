@@ -26,7 +26,6 @@ if (typeof Components == "undefined") {
   }
   module.exports = Path;
 } else {
-  let Cu = Components.utils;
   let Scope = {};
   Cu.import("resource://gre/modules/osfile/osfile_shared_allthreads.jsm", Scope);
 

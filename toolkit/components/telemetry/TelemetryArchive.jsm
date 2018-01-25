@@ -8,8 +8,6 @@ this.EXPORTED_SYMBOLS = [
   "TelemetryArchive"
 ];
 
-const {classes: Cc, interfaces: Ci, results: Cr, utils: Cu} = Components;
-
 Cu.import("resource://gre/modules/Log.jsm", this);
 Cu.import("resource://gre/modules/XPCOMUtils.jsm", this);
 Cu.import("resource://gre/modules/Preferences.jsm", this);

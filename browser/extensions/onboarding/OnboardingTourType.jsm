@@ -6,8 +6,6 @@
 
 this.EXPORTED_SYMBOLS = ["OnboardingTourType"];
 
-const {utils: Cu} = Components;
-
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 
 XPCOMUtils.defineLazyModuleGetter(this, "Services",

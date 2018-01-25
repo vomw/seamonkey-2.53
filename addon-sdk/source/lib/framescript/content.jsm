@@ -3,7 +3,6 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 "use strict";
 
-const { utils: Cu, classes: Cc, interfaces: Ci } = Components;
 const { Services } = Cu.import('resource://gre/modules/Services.jsm');
 
 const cpmm = Cc['@mozilla.org/childprocessmessagemanager;1'].
