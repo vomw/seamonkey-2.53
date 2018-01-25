@@ -4,9 +4,6 @@
 
 this.EXPORTED_SYMBOLS = ["TelemetryLog"];
 
-const Cc = Components.classes;
-const Ci = Components.interfaces;
-
 const Telemetry = Cc["@mozilla.org/base/telemetry;1"].getService(Ci.nsITelemetry);
 
 const LOG_ENTRY_MAX_COUNT = 1000;

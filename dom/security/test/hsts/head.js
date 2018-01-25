@@ -16,8 +16,6 @@
  */
 'use strict';
 
-var { classes: Cc, interfaces: Ci, utils: Cu, results: Cr } = Components;
-
 var TOP_URI = "https://example.com/browser/dom/security/test/hsts/file_priming-top.html";
 
 var test_servers = {

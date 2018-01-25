@@ -8,8 +8,6 @@
 
 this.EXPORTED_SYMBOLS = ['DNSRecord'];
 
-const { utils: Cu } = Components;
-
 Cu.import('resource://gre/modules/DataWriter.jsm');
 Cu.import('resource://gre/modules/DNSTypes.jsm');
 

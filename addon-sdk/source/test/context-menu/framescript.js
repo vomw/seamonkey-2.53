@@ -3,8 +3,6 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 "use strict";
 
-const Ci = Components.interfaces;
-
 addMessageListener("sdk/test/context-menu/open", message => {
   const {data, name} = message;
   const target = data.target && content.document.querySelector(data.target);

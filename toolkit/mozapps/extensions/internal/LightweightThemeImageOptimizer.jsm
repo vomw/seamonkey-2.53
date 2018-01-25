@@ -6,9 +6,6 @@
 
 this.EXPORTED_SYMBOLS = ["LightweightThemeImageOptimizer"];
 
-const Cu = Components.utils;
-const Ci = Components.interfaces;
-
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 
 XPCOMUtils.defineLazyModuleGetter(this, "Services",

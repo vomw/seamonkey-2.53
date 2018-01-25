@@ -6,8 +6,6 @@
 
 this.EXPORTED_SYMBOLS = ["Accounts"];
 
-const { utils: Cu } = Components;
-
 Cu.import("resource://gre/modules/Deprecated.jsm"); /*global Deprecated */
 Cu.import("resource://gre/modules/Messaging.jsm"); /*global Messaging */
 Cu.import("resource://gre/modules/Promise.jsm"); /*global Promise */

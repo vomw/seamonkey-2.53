@@ -5,8 +5,6 @@
 "use strict";
 (function({content, sendSyncMessage, addMessageListener, sendAsyncMessage}) {
 
-const Cc = Components.classes;
-const Ci = Components.interfaces;
 const observerService = Cc["@mozilla.org/observer-service;1"]
                         .getService(Ci.nsIObserverService);
 

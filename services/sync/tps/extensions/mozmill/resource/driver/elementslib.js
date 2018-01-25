@@ -6,10 +6,6 @@ var EXPORTED_SYMBOLS = ["ID", "Link", "XPath", "Selector", "Name", "Anon", "Anon
                         "Lookup", "_byID", "_byName", "_byAttrib", "_byAnonAttrib",
                        ];
 
-var Cc = Components.classes;
-var Ci = Components.interfaces;
-var Cu = Components.utils;
-
 Cu.import("resource://gre/modules/Services.jsm");
 
 var utils = {}; Cu.import('resource://mozmill/stdlib/utils.js', utils);

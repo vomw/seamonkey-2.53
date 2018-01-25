@@ -5,11 +5,6 @@
 
 this.EXPORTED_SYMBOLS = ["RemoteController"];
 
-const Ci = Components.interfaces;
-const Cc = Components.classes;
-const Cu = Components.utils;
-const Cr = Components.results;
-
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 
 function RemoteController(browser) {

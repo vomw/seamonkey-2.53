@@ -4,10 +4,6 @@
 
 "use strict";
 
-var Ci = Components.interfaces;
-var Cc = Components.classes;
-var Cu = Components.utils;
-
 Cu.import("resource://gre/modules/Services.jsm");
 const FileUtils = Cu.import("resource://gre/modules/FileUtils.jsm").FileUtils
 const gEnv = Cc["@mozilla.org/process/environment;1"]

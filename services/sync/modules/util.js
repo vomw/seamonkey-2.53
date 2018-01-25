@@ -4,8 +4,6 @@
 
 this.EXPORTED_SYMBOLS = ["Utils", "Svc"];
 
-var {classes: Cc, interfaces: Ci, results: Cr, utils: Cu} = Components;
-
 Cu.import("resource://services-common/observers.js");
 Cu.import("resource://services-common/utils.js");
 Cu.import("resource://services-crypto/utils.js");

@@ -15,8 +15,6 @@ this.EXPORTED_SYMBOLS = [
   "PromiseTestUtils",
 ];
 
-const { classes: Cc, interfaces: Ci, utils: Cu, results: Cr } = Components;
-
 Cu.import("resource://gre/modules/Services.jsm", this);
 
 // Keep "JSMPromise" separate so "Promise" still refers to DOM Promises.

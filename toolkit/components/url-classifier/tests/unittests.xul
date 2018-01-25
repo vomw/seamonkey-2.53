@@ -5,9 +5,6 @@
         title="prot unittests">
 
 <script><![CDATA[
-  const Cc = Components.classes;
-  const Ci = Components.interfaces;
-
   function G_Debug(zone, s) {
     var label = document.createElement('label');
     var txt = "[" + zone + "] " + s;

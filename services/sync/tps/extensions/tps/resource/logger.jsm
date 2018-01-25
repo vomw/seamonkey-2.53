@@ -9,8 +9,6 @@
 
 var EXPORTED_SYMBOLS = ["Logger"];
 
-const {classes: Cc, interfaces: Ci, utils: Cu} = Components;
-
 var Logger = {
   _foStream: null,
   _converter: null,
