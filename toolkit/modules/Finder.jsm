@@ -5,8 +5,6 @@
 
 this.EXPORTED_SYMBOLS = ["Finder", "GetClipboardSearchString"];
 
-const { interfaces: Ci, classes: Cc, utils: Cu } = Components;
-
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 Cu.import("resource://gre/modules/Geometry.jsm");
 Cu.import("resource://gre/modules/Services.jsm");

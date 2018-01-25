@@ -5,10 +5,6 @@
 var EXPORTED_SYMBOLS = ['Collector','Runner','events', 'runTestFile', 'log',
                         'timers', 'persisted', 'shutdownApplication'];
 
-var Cc = Components.classes;
-var Ci = Components.interfaces;
-var Cu = Components.utils;
-
 const TIMEOUT_SHUTDOWN_HTTPD = 15000;
 
 Cu.import("resource://gre/modules/Services.jsm");

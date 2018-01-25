@@ -6,8 +6,6 @@
 // the common JS files used by safebrowsing and url-classifier into a
 // single component.
 
-const Cc = Components.classes;
-const Ci = Components.interfaces;
 const G_GDEBUG = false;
 
 Components.utils.import("resource://gre/modules/XPCOMUtils.jsm");

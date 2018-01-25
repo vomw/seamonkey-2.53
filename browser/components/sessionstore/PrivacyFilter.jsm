@@ -6,8 +6,6 @@
 
 this.EXPORTED_SYMBOLS = ["PrivacyFilter"];
 
-const Cu = Components.utils;
-
 Cu.import("resource://gre/modules/XPCOMUtils.jsm", this);
 
 XPCOMUtils.defineLazyModuleGetter(this, "PrivacyLevel",

@@ -7,8 +7,6 @@
 this.EXPORTED_SYMBOLS = ["HostManifestManager", "NativeApp"];
 /* globals NativeApp */
 
-const {classes: Cc, interfaces: Ci, utils: Cu} = Components;
-
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 
 const {EventEmitter} = Cu.import("resource://gre/modules/EventEmitter.jsm", {});

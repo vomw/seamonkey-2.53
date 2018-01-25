@@ -13,8 +13,6 @@ this.EXPORTED_SYMBOLS = [
   // PageActions.ACTION_ID_BUILT_IN_SEPARATOR
 ];
 
-const { utils: Cu } = Components;
-
 Cu.import("resource://gre/modules/Services.jsm");
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 

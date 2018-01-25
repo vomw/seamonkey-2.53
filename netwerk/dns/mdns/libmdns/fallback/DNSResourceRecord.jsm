@@ -8,8 +8,6 @@
 
 this.EXPORTED_SYMBOLS = ['DNSResourceRecord'];
 
-const { utils: Cu } = Components;
-
 Cu.import('resource://gre/modules/Services.jsm');
 Cu.import('resource://gre/modules/DataReader.jsm');
 Cu.import('resource://gre/modules/DataWriter.jsm');

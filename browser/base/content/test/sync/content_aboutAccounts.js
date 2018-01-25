@@ -7,8 +7,6 @@
 
 /* eslint-env mozilla/frame-script */
 
-var {interfaces: Ci, utils: Cu} = Components;
-
 addEventListener("load", function load(event) {
   if (event.target != content.document) {
     return;

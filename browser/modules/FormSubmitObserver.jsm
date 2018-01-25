@@ -9,10 +9,6 @@
 
 "use strict";
 
-var Cc = Components.classes;
-var Ci = Components.interfaces;
-var Cu = Components.utils;
-
 var HTMLInputElement = Ci.nsIDOMHTMLInputElement;
 var HTMLTextAreaElement = Ci.nsIDOMHTMLTextAreaElement;
 var HTMLSelectElement = Ci.nsIDOMHTMLSelectElement;

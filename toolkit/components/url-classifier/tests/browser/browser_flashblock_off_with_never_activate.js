@@ -4,8 +4,6 @@
 "use strict";
 requestLongerTimeout(3);
 
-var {classes: Cc, interfaces: Ci, utils: Cu, results: Cr} = Components;
-
 const scriptLoader = Cc["@mozilla.org/moz/jssubscript-loader;1"].
                      getService(Ci.mozIJSSubScriptLoader);
 scriptLoader.loadSubScript(

@@ -21,7 +21,6 @@
 
 this.EXPORTED_SYMBOLS = ["ExtensionPreferencesManager"];
 
-const {classes: Cc, interfaces: Ci, utils: Cu, results: Cr} = Components;
 const {Management} = Cu.import("resource://gre/modules/Extension.jsm", {});
 
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");

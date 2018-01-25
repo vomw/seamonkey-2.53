@@ -6,7 +6,6 @@
 
 "use strict";
 
-var Cu = Components.utils;
 const {require} = Cu.import("resource://devtools/shared/Loader.jsm", {});
 
 // Make sure to explicitly require the content version of this module.
