@@ -6,8 +6,6 @@
 
 this.EXPORTED_SYMBOLS = ["FormAutofillUtils"];
 
-const {classes: Cc, interfaces: Ci, utils: Cu, results: Cr} = Components;
-
 const ADDRESS_REFERENCES = "chrome://formautofill/content/addressReferences.js";
 
 // TODO: We only support US in MVP. We are going to support more countries in

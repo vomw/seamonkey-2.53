@@ -3,8 +3,6 @@
 
 "use strict";
 
-var Cu = Components.utils;
-
 Cu.import("resource://gre/modules/Services.jsm");
 Cu.import("resource://gre/modules/WebChannel.jsm");
 

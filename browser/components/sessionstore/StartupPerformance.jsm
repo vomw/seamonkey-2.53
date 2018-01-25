@@ -6,8 +6,6 @@
 
 this.EXPORTED_SYMBOLS = ["StartupPerformance"];
 
-const { utils: Cu, classes: Cc, interfaces: Ci } = Components;
-
 Cu.import("resource://gre/modules/XPCOMUtils.jsm", this);
 
 XPCOMUtils.defineLazyModuleGetter(this, "Services",

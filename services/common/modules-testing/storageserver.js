@@ -8,8 +8,6 @@
  * The server should not be used for any production purposes.
  */
 
-var {classes: Cc, interfaces: Ci, utils: Cu} = Components;
-
 this.EXPORTED_SYMBOLS = [
   "ServerBSO",
   "StorageServerCallback",

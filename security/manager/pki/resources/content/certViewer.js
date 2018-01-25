@@ -11,7 +11,6 @@
  *           The cert to view, queryable to nsIX509Cert.
  */
 
-const { classes: Cc, interfaces: Ci, utils: Cu, results: Cr } = Components;
 const { Services } = Cu.import("resource://gre/modules/Services.jsm", {});
 
 const nsIX509Cert = Ci.nsIX509Cert;

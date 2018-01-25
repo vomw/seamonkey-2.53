@@ -2,10 +2,6 @@
  * Tests for imgITools
  */
 
-var Ci = Components.interfaces;
-var Cc = Components.classes;
-
-
 /*
  * dumpToFile()
  *

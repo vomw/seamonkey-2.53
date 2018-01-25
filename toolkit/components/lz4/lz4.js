@@ -7,7 +7,6 @@
 var SharedAll;
 var Primitives;
 if (typeof Components != "undefined") {
-  let Cu = Components.utils;
   SharedAll = {};
   Cu.import("resource://gre/modules/osfile/osfile_shared_allthreads.jsm", SharedAll);
   Cu.import("resource://gre/modules/lz4_internal.js");

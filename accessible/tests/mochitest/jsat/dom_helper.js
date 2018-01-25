@@ -2,9 +2,6 @@
 
 /* exported loadJSON, eventMap */
 
-var Ci = Components.interfaces;
-var Cu = Components.utils;
-
 Cu.import('resource://gre/modules/Geometry.jsm');
 
 var win = getMainChromeWindow(window);

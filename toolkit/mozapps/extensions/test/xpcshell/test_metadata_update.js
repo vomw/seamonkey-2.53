@@ -23,11 +23,6 @@ Services.prefs.setBoolPref("extensions.checkUpdateSecurity", false);
 // None of this works without the add-on repository cache
 Services.prefs.setBoolPref("extensions.getAddons.cache.enabled", true);
 
-var Cc = Components.classes;
-var Ci = Components.interfaces;
-var Cu = Components.utils;
-var Cr = Components.results;
-
 Cu.import("resource://testing-common/MockRegistrar.jsm");
 var testserver;
 

@@ -6,9 +6,6 @@
 
 this.EXPORTED_SYMBOLS = ["SessionStorage"];
 
-const Cu = Components.utils;
-const Ci = Components.interfaces;
-
 Cu.import("resource://gre/modules/Services.jsm");
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 

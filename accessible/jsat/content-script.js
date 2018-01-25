@@ -4,9 +4,6 @@
 
 /* eslint-env mozilla/frame-script */
 
-var Ci = Components.interfaces;
-var Cu = Components.utils;
-
 Cu.import('resource://gre/modules/XPCOMUtils.jsm');
 XPCOMUtils.defineLazyModuleGetter(this, 'Logger',
   'resource://gre/modules/accessibility/Utils.jsm');

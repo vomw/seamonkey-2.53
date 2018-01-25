@@ -104,8 +104,6 @@
 // constructor via a backstage pass.
 this.EXPORTED_SYMBOLS = ["profileStorage"];
 
-const {classes: Cc, interfaces: Ci, utils: Cu, results: Cr} = Components;
-
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 Cu.import("resource://gre/modules/Services.jsm");
 Cu.import("resource://gre/modules/osfile.jsm");

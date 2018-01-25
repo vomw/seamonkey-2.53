@@ -4,7 +4,6 @@
  /* globals addMessageListener, sendAsyncMessage, docShell */
 "use strict";
 
-const { utils: Cu } = Components;
 const { require } = Cu.import("resource://devtools/shared/Loader.jsm", {});
 const { SimulatorCore } = require("devtools/shared/touch/simulator-core");
 

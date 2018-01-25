@@ -1,7 +1,3 @@
-var Cc = Components.classes;
-var Ci = Components.interfaces;
-var Cr = Components.results;
-
 function test_formatdatetime_return()
 {
   var dateConv = Cc["@mozilla.org/intl/scriptabledateformat;1"].

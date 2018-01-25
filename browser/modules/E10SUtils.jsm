@@ -6,8 +6,6 @@
 
 this.EXPORTED_SYMBOLS = ["E10SUtils"];
 
-const {interfaces: Ci, utils: Cu, classes: Cc} = Components;
-
 Cu.import("resource://gre/modules/Services.jsm");
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 

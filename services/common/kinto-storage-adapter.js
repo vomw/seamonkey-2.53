@@ -11,7 +11,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-const { utils: Cu } = Components;
 const { Sqlite } = Cu.import("resource://gre/modules/Sqlite.jsm", {});
 const { Kinto } = Cu.import("resource://services-common/kinto-offline-client.js", {});
 

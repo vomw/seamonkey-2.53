@@ -11,8 +11,6 @@ this.EXPORTED_SYMBOLS = [
   "URLBAR_SELECTED_RESULT_METHODS",
  ];
 
-const {classes: Cc, interfaces: Ci, utils: Cu} = Components;
-
 Cu.import("resource://gre/modules/Services.jsm");
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 

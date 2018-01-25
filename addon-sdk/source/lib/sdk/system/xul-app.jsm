@@ -5,8 +5,6 @@
 
 this.EXPORTED_SYMBOLS = [ "XulApp" ];
 
-var { classes: Cc, interfaces: Ci } = Components;
-
 var exports = {};
 this.XulApp = exports;
 
