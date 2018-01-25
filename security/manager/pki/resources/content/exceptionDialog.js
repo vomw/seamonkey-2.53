@@ -122,7 +122,6 @@ function checkCert() {
   }
 
   if (req.channel && req.channel.securityInfo) {
-    const Ci = Components.interfaces;
     gSSLStatus = req.channel.securityInfo
                     .QueryInterface(Ci.nsISSLStatusProvider).SSLStatus;
     gCert = gSSLStatus.QueryInterface(Ci.nsISSLStatus).serverCert;

@@ -456,8 +456,6 @@ function compareConsoleMessages()
 function copyToProfile(filename)
 {
   if (Cc === undefined) {
-    var Cc = Components.classes;
-    var Ci = Components.interfaces;
   }
 
   var loader = Cc["@mozilla.org/moz/jssubscript-loader;1"]

@@ -1,8 +1,6 @@
 /* Any copyright is dedicated to the Public Domain.
    http://creativecommons.org/publicdomain/zero/1.0/ */
 
-const {utils: Cu} = Components;
-
 Cu.importGlobalProperties(['fetch']);
 Cu.import("resource://testing-common/httpd.js");
 

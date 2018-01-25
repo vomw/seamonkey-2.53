@@ -2,7 +2,6 @@
 
 this.EXPORTED_SYMBOLS = ["NewTabWebChannel"];
 
-const {utils: Cu} = Components;
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 Cu.import("resource://gre/modules/Services.jsm");
 

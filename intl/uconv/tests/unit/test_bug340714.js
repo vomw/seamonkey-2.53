@@ -11,9 +11,6 @@
  * is an eight-bit character.
  */
 
-var Ci = Components.interfaces;
-var Cu = Components.utils;
-
 Cu.import("resource://gre/modules/NetUtil.jsm");
 
 const beBOM="%FE%FF";
