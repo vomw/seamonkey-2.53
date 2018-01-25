@@ -55,7 +55,7 @@ dependencies = [
 
 [[package]]
 name = "audioipc"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "bincode 0.8.0",
  "bytes",
@@ -91,7 +91,7 @@ dependencies = [
 
 [[package]]
 name = "audioipc-server"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "audioipc",
  "bytes",
@@ -369,7 +369,7 @@ dependencies = [
 
 [[package]]
 name = "cubeb"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "cubeb-core",
  "libcubeb-sys",
