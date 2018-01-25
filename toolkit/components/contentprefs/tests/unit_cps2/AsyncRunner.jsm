@@ -6,8 +6,6 @@ var EXPORTED_SYMBOLS = [
   "AsyncRunner",
 ];
 
-const { interfaces: Ci, classes: Cc } = Components;
-
 function AsyncRunner(callbacks) {
   this._callbacks = callbacks;
   this._iteratorQueue = [];

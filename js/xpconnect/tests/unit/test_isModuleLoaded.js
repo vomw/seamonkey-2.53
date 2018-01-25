@@ -1,5 +1,3 @@
-const Cu = Components.utils;
-
 function run_test() {
   // Existing module.
   do_check_true(!Cu.isModuleLoaded("resource://gre/modules/ISO8601DateUtils.jsm"),

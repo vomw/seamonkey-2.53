@@ -210,7 +210,6 @@ class BadChrome(unittest.TestCase, Extra):
         # using Components.* gets you an error, with a message that teaches
         # you the correct approach.
         mod = """let Cc = Components.classes;
-        let Cu = Components.utils;
         """
         requires, problems, err = scan2(mod)
         self.failUnlessKeysAre(requires, [])

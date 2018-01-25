@@ -56,8 +56,6 @@ var _base2 = _interopRequireDefault(_base);
 
 function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
 
-const Cu = Components.utils;
-
 Cu.import("resource://gre/modules/Timer.jsm");
 Cu.importGlobalProperties(['fetch']);
 const { EventEmitter } = Cu.import("resource://gre/modules/EventEmitter.jsm", {});

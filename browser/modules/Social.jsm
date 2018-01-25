@@ -7,10 +7,6 @@
 this.EXPORTED_SYMBOLS = ["Social", "OpenGraphBuilder",
                          "DynamicResizeWatcher", "sizeSocialPanelToContent"];
 
-const Ci = Components.interfaces;
-const Cc = Components.classes;
-const Cu = Components.utils;
-
 // The minimum sizes for the auto-resize panel code, minimum size necessary to
 // properly show the error page in the panel.
 const PANEL_MIN_HEIGHT = 190;

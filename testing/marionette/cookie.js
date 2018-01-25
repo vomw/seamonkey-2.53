@@ -4,8 +4,6 @@
 
 "use strict";
 
-const {interfaces: Ci, utils: Cu} = Components;
-
 Cu.import("resource://gre/modules/Services.jsm");
 
 Cu.import("chrome://marionette/content/assert.js");

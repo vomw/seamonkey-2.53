@@ -4,8 +4,6 @@
 
 "use strict";
 
-const {interfaces: Ci, utils: Cu} = Components;
-
 const ERRORS = new Set([
   "ElementClickInterceptedError",
   "ElementNotAccessibleError",

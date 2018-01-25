@@ -1,8 +1,3 @@
-var Ci = Components.interfaces;
-var Cu = Components.utils;
-var Cr = Components.results;
-var Cc = Components.classes;
-
 Cu.import("resource://testing-common/httpd.js");
 Cu.import("resource://gre/modules/NetUtil.jsm");
 Cu.import("resource://gre/modules/Services.jsm");
