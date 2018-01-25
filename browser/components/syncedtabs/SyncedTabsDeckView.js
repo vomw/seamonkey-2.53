@@ -4,8 +4,6 @@
 
 "use strict";
 
-const {classes: Cc, interfaces: Ci, utils: Cu, results: Cr} = Components;
-
 let { getChromeWindow } = Cu.import("resource:///modules/syncedtabs/util.js", {});
 
 let log = Cu.import("resource://gre/modules/Log.jsm", {})

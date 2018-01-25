@@ -12,7 +12,6 @@ Login Manager test: forms and logins without a username.
 <script>
 runChecksAfterCommonInit(() => startTest());
 runInParent(() => {
-  const { classes: Cc, interfaces: Ci, results: Cr, utils: Cu } = Components;
   var pwmgr = Cc["@mozilla.org/login-manager;1"]
               .getService(Ci.nsILoginManager);
 

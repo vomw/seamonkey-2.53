@@ -387,7 +387,6 @@ TestHelper.prototype = {
   // Loads scripts necessary in the content process
   loadFrameScript: function(browser = this.browserWindow.gBrowser.selectedBrowser) {
     function frame_script() {
-      let { interfaces: Ci } = Components;
       addMessageListener('test:contextmenu', ({ data: { selectors } }) => {
         let targetNode = null;
         let contentWin = content;

@@ -17,7 +17,6 @@ let pwmgrCommonScript = runInParent(SimpleTest.getTestFileURL("pwmgr_common.js")
 
 let readyPromise = registerRunTests();
 let chromeScript = runInParent(function chromeSetup() {
-  const { classes: Cc, interfaces: Ci, results: Cr, utils: Cu } = Components;
   let pwmgr = Cc["@mozilla.org/login-manager;1"].getService(Ci.nsILoginManager);
 
   let login1A  = Cc["@mozilla.org/login-manager/loginInfo;1"].

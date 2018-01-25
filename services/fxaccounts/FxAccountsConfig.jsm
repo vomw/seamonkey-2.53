@@ -4,8 +4,6 @@
 "use strict";
 this.EXPORTED_SYMBOLS = ["FxAccountsConfig"];
 
-const {classes: Cc, interfaces: Ci, utils: Cu} = Components;
-
 Cu.import("resource://services-common/rest.js");
 Cu.import("resource://gre/modules/FxAccountsCommon.js");
 Cu.import("resource://gre/modules/Services.jsm");

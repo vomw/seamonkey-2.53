@@ -8,7 +8,6 @@ this.EXPORTED_SYMBOLS = [
   "SelectParentHelper"
 ];
 
-const {utils: Cu} = Components;
 const {AppConstants} = Cu.import("resource://gre/modules/AppConstants.jsm", {});
 const {Services} = Cu.import("resource://gre/modules/Services.jsm", {});
 

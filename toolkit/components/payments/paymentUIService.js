@@ -4,7 +4,6 @@
 
 "use strict";
 
-const { classes: Cc, interfaces: Ci, results: Cr, utils: Cu } = Components;
 // eslint-disable-next-line no-unused-vars
 const DIALOG_URL = "chrome://payments/content/paymentRequest.xhtml";
 

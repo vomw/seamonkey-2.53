@@ -15,8 +15,6 @@ this.EXPORTED_SYMBOLS = [
   "BrowserTestUtils",
 ];
 
-const {classes: Cc, interfaces: Ci, utils: Cu, results: Cr} = Components;
-
 Cu.import("resource://gre/modules/AppConstants.jsm");
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 Cu.import("resource://gre/modules/Services.jsm");
@@ -1051,7 +1049,6 @@ this.BrowserTestUtils = {
     // a bad pointer. The crash should happen immediately upon loading this
     // frame script.
     let frame_script = () => {
-      const Cu = Components.utils;
       Cu.import("resource://gre/modules/ctypes.jsm");
 
       let dies = function() {

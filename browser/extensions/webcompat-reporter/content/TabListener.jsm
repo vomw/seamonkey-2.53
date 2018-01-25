@@ -4,8 +4,6 @@
 
 this.EXPORTED_SYMBOLS = ["TabListener"];
 
-let { classes: Cc, interfaces: Ci, utils: Cu } = Components;
-
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 
 XPCOMUtils.defineLazyModuleGetter(this, "CustomizableUI",

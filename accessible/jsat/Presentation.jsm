@@ -6,8 +6,6 @@
 
 'use strict';
 
-const {utils: Cu, interfaces: Ci} = Components;
-
 Cu.import('resource://gre/modules/XPCOMUtils.jsm');
 Cu.import('resource://gre/modules/accessibility/Utils.jsm');
 XPCOMUtils.defineLazyModuleGetter(this, 'Logger', // jshint ignore:line

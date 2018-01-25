@@ -11,8 +11,6 @@
 
 this.EXPORTED_SYMBOLS = ["Doctor"];
 
-const Cu = Components.utils;
-
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 Cu.import("resource://gre/modules/Services.jsm");
 Cu.import("resource://gre/modules/Log.jsm");

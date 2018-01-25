@@ -1,6 +1,3 @@
-const {classes: Cc, interfaces: Ci, utils: Cu} = Components;
-
-
 Cu.import("resource://gre/modules/Preferences.jsm", this);
 Cu.import("resource://testing-common/AddonTestUtils.jsm", this);
 Cu.import("resource://testing-common/TestUtils.jsm", this);
