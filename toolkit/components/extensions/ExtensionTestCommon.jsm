@@ -12,8 +12,6 @@
 
 this.EXPORTED_SYMBOLS = ["ExtensionTestCommon", "MockExtension"];
 
-const {classes: Cc, interfaces: Ci, utils: Cu, results: Cr} = Components;
-
 Cu.importGlobalProperties(["TextEncoder"]);
 
 Cu.import("resource://gre/modules/Services.jsm");

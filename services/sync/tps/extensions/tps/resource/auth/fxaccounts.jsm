@@ -8,8 +8,6 @@ this.EXPORTED_SYMBOLS = [
   "Authentication",
 ];
 
-const {classes: Cc, interfaces: Ci, utils: Cu} = Components;
-
 Cu.import("resource://gre/modules/Log.jsm");
 Cu.import("resource://gre/modules/Timer.jsm");
 Cu.import("resource://gre/modules/FxAccounts.jsm");

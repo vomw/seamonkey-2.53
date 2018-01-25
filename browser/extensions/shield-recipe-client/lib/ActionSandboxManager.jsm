@@ -4,7 +4,6 @@
 
 "use strict";
 
-const {utils: Cu} = Components;
 Cu.import("resource://shield-recipe-client/lib/NormandyDriver.jsm");
 Cu.import("resource://shield-recipe-client/lib/SandboxManager.jsm");
 Cu.import("resource://shield-recipe-client/lib/LogManager.jsm");

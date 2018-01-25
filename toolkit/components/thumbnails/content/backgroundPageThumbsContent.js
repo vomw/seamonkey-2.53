@@ -4,8 +4,6 @@
 
 /* eslint-env mozilla/frame-script */
 
-var { classes: Cc, interfaces: Ci, utils: Cu } = Components;
-
 Cu.importGlobalProperties(["Blob", "FileReader"]);
 
 Cu.import("resource://gre/modules/PageThumbUtils.jsm");

@@ -4,8 +4,6 @@
 
 "use strict";
 
-var { utils: Cu } = Components;
-
 Cu.import("resource://gre/modules/Timer.jsm", this);
 Cu.import("resource://testing-common/PromiseTestUtils.jsm", this);
 

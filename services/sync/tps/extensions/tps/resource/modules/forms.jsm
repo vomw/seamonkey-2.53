@@ -9,8 +9,6 @@
 
 var EXPORTED_SYMBOLS = ["FormData"];
 
-const {classes: Cc, interfaces: Ci, utils: Cu} = Components;
-
 Cu.import("resource://tps/logger.jsm");
 
 Cu.import("resource://gre/modules/FormHistory.jsm");

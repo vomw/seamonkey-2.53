@@ -4,8 +4,6 @@
 
 "use strict";
 
-const Cu = Components.utils;
-
 this.EXPORTED_SYMBOLS = ["BookmarkRepairRequestor", "BookmarkRepairResponder"];
 
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");

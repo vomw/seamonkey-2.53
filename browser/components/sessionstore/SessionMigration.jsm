@@ -6,7 +6,6 @@
 
 this.EXPORTED_SYMBOLS = ["SessionMigration"];
 
-const Cu = Components.utils;
 Cu.import("resource://gre/modules/XPCOMUtils.jsm", this);
 Cu.import("resource://gre/modules/osfile.jsm", this);
 

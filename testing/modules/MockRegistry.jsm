@@ -3,8 +3,6 @@
 
 this.EXPORTED_SYMBOLS = ["MockRegistry"];
 
-const {classes: Cc, interfaces: Ci, utils: Cu} = Components;
-
 Cu.import("resource://testing-common/MockRegistrar.jsm");
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 
