@@ -30,7 +30,7 @@ class FreeBSDBootstrapper(BaseBootstrapper):
             'gconf2',
             'gtk2',
             'gtk3',
-            'llvm40',
+            'mesa-dri',  # depends on llvm*
             'nasm',
             'pulseaudio',
             'v4l_compat',
