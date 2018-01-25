@@ -1,6 +1,3 @@
-var Cc = Components.classes;
-var Ci = Components.interfaces;
-
 function run_test() {
   // skip this test on Windows
   if (mozinfo.os != "win") {

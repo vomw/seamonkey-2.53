@@ -7,8 +7,6 @@
 
 this.EXPORTED_SYMBOLS = [ "HomeProvider" ];
 
-const { utils: Cu, classes: Cc, interfaces: Ci } = Components;
-
 Cu.import("resource://gre/modules/Messaging.jsm");
 Cu.import("resource://gre/modules/osfile.jsm");
 Cu.import("resource://gre/modules/Promise.jsm");

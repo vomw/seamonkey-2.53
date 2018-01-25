@@ -6,8 +6,6 @@
 
 this.EXPORTED_SYMBOLS = ["Tabs"];
 
-const {classes: Cc, interfaces: Ci, utils: Cu} = Components;
-
 const CUST_TAB = "chrome://browser/skin/customizableui/customizeFavicon.ico";
 const PREFS_TAB = "chrome://browser/skin/preferences/in-content-new/favicon.ico";
 const DEFAULT_FAVICON_TAB = `data:text/html,<meta charset="utf-8">

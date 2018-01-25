@@ -10,7 +10,6 @@ this.EXPORTED_SYMBOLS = [
   "ContentTask"
 ];
 
-const { classes: Cc, interfaces: Ci, utils: Cu } = Components;
 Cu.import("resource://gre/modules/Promise.jsm");
 Cu.import("resource://gre/modules/Services.jsm");
 

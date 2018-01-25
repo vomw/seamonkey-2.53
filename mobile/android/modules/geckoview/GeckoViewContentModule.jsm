@@ -6,8 +6,6 @@
 
 this.EXPORTED_SYMBOLS = ["GeckoViewContentModule"];
 
-const { classes: Cc, interfaces: Ci, utils: Cu, results: Cr } = Components;
-
 var dump = Cu.import("resource://gre/modules/AndroidLog.jsm", {})
            .AndroidLog.d.bind(null, "ViewContentModule");
 
