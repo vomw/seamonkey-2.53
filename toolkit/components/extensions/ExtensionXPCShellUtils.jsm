@@ -6,8 +6,6 @@
 
 this.EXPORTED_SYMBOLS = ["ExtensionTestUtils"];
 
-const {classes: Cc, interfaces: Ci, utils: Cu, results: Cr} = Components;
-
 Components.utils.import("resource://gre/modules/ExtensionUtils.jsm");
 Components.utils.import("resource://gre/modules/XPCOMUtils.jsm");
 

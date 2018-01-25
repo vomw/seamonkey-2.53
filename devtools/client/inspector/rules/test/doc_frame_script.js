@@ -16,8 +16,6 @@
 //
 // Some listeners do not send a response message back.
 
-var {utils: Cu} = Components;
-
 var {require} = Cu.import("resource://devtools/shared/Loader.jsm", {});
 var defer = require("devtools/shared/defer");
 

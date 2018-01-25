@@ -25,8 +25,6 @@ this.EXPORTED_SYMBOLS = [
   "PlacesUntagURITransaction"
 ];
 
-const { classes: Cc, interfaces: Ci, results: Cr, utils: Cu } = Components;
-
 Cu.importGlobalProperties(["URL"]);
 
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");
