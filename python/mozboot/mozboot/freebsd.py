@@ -17,6 +17,7 @@ class FreeBSDBootstrapper(BaseBootstrapper):
             'autoconf213',
             'gmake',
             'gtar',
+            'npm',
             'mercurial',
             'pkgconf',
             'rust',
