@@ -4,8 +4,6 @@
 
 "use strict";
 
-const Cu = Components.utils;
-
 const { loader, require } = Cu.import("resource://devtools/shared/Loader.jsm", {});
 const { LocalizationHelper } = require("devtools/shared/l10n");
 const { Task } = require("devtools/shared/task");

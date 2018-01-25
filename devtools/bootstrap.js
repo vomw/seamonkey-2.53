@@ -7,8 +7,6 @@
 
 "use strict";
 
-const Cu = Components.utils;
-const Ci = Components.interfaces;
 const {Services} = Cu.import("resource://gre/modules/Services.jsm", {});
 const {NetUtil} = Cu.import("resource://gre/modules/NetUtil.jsm", {});
 const {AppConstants} = Cu.import("resource://gre/modules/AppConstants.jsm", {});

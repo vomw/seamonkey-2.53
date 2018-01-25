@@ -4,8 +4,6 @@
 
 Components.utils.import("resource://gre/modules/AppConstants.jsm");
 
-var Ci = Components.interfaces;
-
 var gSetBackground = {
   _position: AppConstants.platform == "macosx" ? "STRETCH" : "",
   _backgroundColor: AppConstants.platform != "macosx" ? 0 : undefined,

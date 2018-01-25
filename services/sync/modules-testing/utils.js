@@ -19,8 +19,6 @@ this.EXPORTED_SYMBOLS = [
   "sumHistogram",
 ];
 
-var {utils: Cu} = Components;
-
 Cu.import("resource://services-sync/status.js");
 Cu.import("resource://services-common/utils.js");
 Cu.import("resource://services-crypto/utils.js");

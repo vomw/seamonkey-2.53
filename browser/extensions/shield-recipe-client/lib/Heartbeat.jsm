@@ -4,8 +4,6 @@
 
 "use strict";
 
-const {utils: Cu, interfaces: Ci} = Components;
-
 Cu.import("resource://gre/modules/AppConstants.jsm");
 Cu.import("resource://gre/modules/Preferences.jsm");
 Cu.import("resource://gre/modules/Services.jsm");

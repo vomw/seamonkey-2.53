@@ -4,8 +4,6 @@
 
 "use strict";
 
-const Cu = Components.utils;
-
 Cu.import("resource://gre/modules/narrate/VoiceSelect.jsm");
 Cu.import("resource://gre/modules/narrate/Narrator.jsm");
 Cu.import("resource://gre/modules/Services.jsm");

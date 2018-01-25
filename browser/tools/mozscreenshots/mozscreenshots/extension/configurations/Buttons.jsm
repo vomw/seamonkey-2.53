@@ -6,8 +6,6 @@
 
 this.EXPORTED_SYMBOLS = ["Buttons"];
 
-const {classes: Cc, interfaces: Ci, utils: Cu} = Components;
-
 Cu.import("resource:///modules/CustomizableUI.jsm");
 Cu.import("resource://gre/modules/Services.jsm");
 

@@ -4,8 +4,6 @@
 
 "use strict";
 
-const {classes: Cc, interfaces: Ci, utils: Cu} = Components;
-
 this.EXPORTED_SYMBOLS = [ "TranslationDocument" ];
 
 const SHOW_ELEMENT = Ci.nsIDOMNodeFilter.SHOW_ELEMENT;

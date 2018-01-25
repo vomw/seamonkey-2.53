@@ -11,8 +11,6 @@ this.EXPORTED_SYMBOLS = [
   "AddonManagerTesting",
 ];
 
-const {utils: Cu} = Components;
-
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 
 XPCOMUtils.defineLazyModuleGetter(this, "AddonManager",

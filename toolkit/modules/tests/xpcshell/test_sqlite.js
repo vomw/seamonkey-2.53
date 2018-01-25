@@ -1,7 +1,5 @@
 "use strict";
 
-var {classes: Cc, interfaces: Ci, utils: Cu} = Components;
-
 do_get_profile();
 
 Cu.import("resource://gre/modules/Promise.jsm");

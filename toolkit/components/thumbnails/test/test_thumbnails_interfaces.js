@@ -1,11 +1,6 @@
 // tests to check that moz-page-thumb URLs correctly resolve as file:// URLS
 "use strict";
 
-const Cu = Components.utils;
-const Cc = Components.classes;
-const Cr = Components.results;
-const Ci = Components.interfaces;
-
 Cu.import("resource://gre/modules/Services.jsm");
 
 // need profile so that PageThumbsStorage can resolve the path to the underlying file

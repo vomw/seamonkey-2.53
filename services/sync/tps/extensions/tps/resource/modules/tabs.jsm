@@ -9,8 +9,6 @@
 
 const EXPORTED_SYMBOLS = ["BrowserTabs"];
 
-const {classes: Cc, interfaces: Ci, utils: Cu} = Components;
-
 Cu.import("resource://services-sync/main.js");
 
 // Unfortunately, due to where TPS is run, we can't directly reuse the logic from

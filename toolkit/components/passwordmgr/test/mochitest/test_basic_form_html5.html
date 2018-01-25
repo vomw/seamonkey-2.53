@@ -13,7 +13,6 @@ Login Manager test: html5 input types (email, tel, url, etc.)
 runChecksAfterCommonInit(() => startTest());
 
 runInParent(function setup() {
-  const { classes: Cc, interfaces: Ci, results: Cr, utils: Cu } = Components;
   let pwmgr = Cc["@mozilla.org/login-manager;1"].
               getService(Ci.nsILoginManager);
 

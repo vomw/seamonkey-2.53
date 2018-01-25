@@ -4,7 +4,6 @@
 
 "use strict";
 
-const Cu = Components.utils;
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 
 XPCOMUtils.defineLazyModuleGetter(this, "Async",

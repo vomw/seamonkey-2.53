@@ -13,8 +13,6 @@ this.EXPORTED_SYMBOLS = ["LegacyExtensionsUtils"];
  * and exchange messages with the embedded WebExtension.
  */
 
-const {classes: Cc, interfaces: Ci, utils: Cu, results: Cr} = Components;
-
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 
 XPCOMUtils.defineLazyModuleGetter(this, "Extension",

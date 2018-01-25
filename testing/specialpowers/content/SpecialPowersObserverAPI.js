@@ -8,11 +8,9 @@ Components.utils.import("resource://gre/modules/Services.jsm");
 Components.utils.import("resource://gre/modules/NetUtil.jsm");
 
 if (typeof(Ci) == "undefined") {
-  var Ci = Components.interfaces;
 }
 
 if (typeof(Cc) == "undefined") {
-  var Cc = Components.classes;
 }
 
 this.SpecialPowersError = function(aMsg) {

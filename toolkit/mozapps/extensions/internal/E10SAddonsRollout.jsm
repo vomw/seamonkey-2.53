@@ -6,7 +6,6 @@
 
 this.EXPORTED_SYMBOLS = [ "isAddonPartOfE10SRollout" ];
 
-const Cu = Components.utils;
 Cu.import("resource://gre/modules/Preferences.jsm");
 Cu.import("resource://gre/modules/Services.jsm");
 

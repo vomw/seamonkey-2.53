@@ -21,11 +21,6 @@ this.EXPORTED_SYMBOLS = [
  * splitBaseNameAndExtension(string aLeafName)
  */
 
-const Cc = Components.classes;
-const Ci = Components.interfaces;
-const Cu = Components.utils;
-const Cr = Components.results;
-
 this.DownloadPaths = {
   /**
    * Creates a uniquely-named file starting from the name of the provided file.
