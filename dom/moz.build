@@ -107,6 +107,7 @@ DIRS += [
     'script',
     'payments',
     'websocket',
+    'serviceworkers',
 ]
 
 TEST_DIRS += [
