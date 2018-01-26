@@ -706,7 +706,6 @@ private:
 void
 ProfileBuffer::StreamSamplesToJSON(SpliceableJSONWriter& aWriter, int aThreadId,
                                    double aSinceTime,
-                                   double* aOutFirstSampleTime,
                                    JSContext* aContext,
                                    UniqueStacks& aUniqueStacks) const
 {
@@ -723,7 +722,6 @@ ProfileBuffer::StreamSamplesToJSON(SpliceableJSONWriter& aWriter, int aThreadId,
     }
 
   EntryGetter e(*this);
-  bool seenFirstSample = false;
 
   for (;;) {
     // This block skips entries until we find the start of the next sample.
@@ -772,13 +770,6 @@ ProfileBuffer::StreamSamplesToJSON(SpliceableJSONWriter& aWriter, int aThreadId,
       // Ignore samples that are too old.
       if (sample.mTime < aSinceTime) {
         continue;
-      }
-
-      if (!seenFirstSample) {
-        if (aOutFirstSampleTime) {
-          *aOutFirstSampleTime = sample.mTime;
-        }
-        seenFirstSample = true;
       }
     } else {
       ERROR_AND_CONTINUE("expected a Time entry");
