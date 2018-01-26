@@ -6,11 +6,6 @@
 /* import-globals-from report.js */
 /* eslint mozilla/avoid-Date-timing: "off" */
 
-try {
-  if (Cc === undefined) {
-  }
-} catch (ex) {}
-
 Components.utils.import("resource://gre/modules/Services.jsm");
 Components.utils.import("resource:///modules/E10SUtils.jsm");
 
