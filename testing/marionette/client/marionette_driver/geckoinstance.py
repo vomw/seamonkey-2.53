@@ -168,11 +168,13 @@ class GeckoInstance(object):
 
     def _update_profile(self):
         profile_args = {"preferences": deepcopy(self.required_prefs)}
+        profile_args["preferences"]["marionette.port"] = self.marionette_port
         profile_args["preferences"]["marionette.defaultPrefs.port"] = self.marionette_port
         if self.prefs:
             profile_args["preferences"].update(self.prefs)
         if self.verbose:
             level = "TRACE" if self.verbose >= 2 else "DEBUG"
+            profile_args["preferences"]["marionette.log.level"] = level
             profile_args["preferences"]["marionette.logging"] = level
         if "-jsdebugger" in self.app_args:
             profile_args["preferences"].update({
