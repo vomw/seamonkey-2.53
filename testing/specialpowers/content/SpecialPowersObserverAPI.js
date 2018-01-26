@@ -7,12 +7,6 @@
 Components.utils.import("resource://gre/modules/Services.jsm");
 Components.utils.import("resource://gre/modules/NetUtil.jsm");
 
-if (typeof(Ci) == "undefined") {
-}
-
-if (typeof(Cc) == "undefined") {
-}
-
 this.SpecialPowersError = function(aMsg) {
   Error.call(this);
   // let {stack} = new Error();
