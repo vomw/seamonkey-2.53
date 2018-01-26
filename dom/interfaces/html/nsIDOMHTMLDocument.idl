@@ -20,7 +20,6 @@ interface nsIDOMHTMLDocument : nsIDOMDocument
            attribute DOMString            cookie;
 
   readonly attribute nsIDOMHTMLHeadElement head;
-           attribute nsIDOMHTMLElement    body;
 
   readonly attribute nsIDOMHTMLCollection images;
   readonly attribute nsIDOMHTMLCollection embeds;
