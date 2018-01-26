@@ -1017,47 +1017,7 @@ var interfaceNamesInGlobalScope =
 // IMPORTANT: Do not change this list without review from a DOM peer!
     "SVGPathElement",
 // IMPORTANT: Do not change this list without review from a DOM peer!
-    "SVGPathSeg",
-// IMPORTANT: Do not change this list without review from a DOM peer!
-    "SVGPathSegArcAbs",
-// IMPORTANT: Do not change this list without review from a DOM peer!
-    "SVGPathSegArcRel",
-// IMPORTANT: Do not change this list without review from a DOM peer!
-    "SVGPathSegClosePath",
-// IMPORTANT: Do not change this list without review from a DOM peer!
-    "SVGPathSegCurvetoCubicAbs",
-// IMPORTANT: Do not change this list without review from a DOM peer!
-    "SVGPathSegCurvetoCubicRel",
-// IMPORTANT: Do not change this list without review from a DOM peer!
-    "SVGPathSegCurvetoCubicSmoothAbs",
-// IMPORTANT: Do not change this list without review from a DOM peer!
-    "SVGPathSegCurvetoCubicSmoothRel",
-// IMPORTANT: Do not change this list without review from a DOM peer!
-    "SVGPathSegCurvetoQuadraticAbs",
-// IMPORTANT: Do not change this list without review from a DOM peer!
-    "SVGPathSegCurvetoQuadraticRel",
-// IMPORTANT: Do not change this list without review from a DOM peer!
-    "SVGPathSegCurvetoQuadraticSmoothAbs",
-// IMPORTANT: Do not change this list without review from a DOM peer!
-    "SVGPathSegCurvetoQuadraticSmoothRel",
-// IMPORTANT: Do not change this list without review from a DOM peer!
-    "SVGPathSegLinetoAbs",
-// IMPORTANT: Do not change this list without review from a DOM peer!
-    "SVGPathSegLinetoHorizontalAbs",
-// IMPORTANT: Do not change this list without review from a DOM peer!
-    "SVGPathSegLinetoHorizontalRel",
-// IMPORTANT: Do not change this list without review from a DOM peer!
-    "SVGPathSegLinetoRel",
-// IMPORTANT: Do not change this list without review from a DOM peer!
-    "SVGPathSegLinetoVerticalAbs",
-// IMPORTANT: Do not change this list without review from a DOM peer!
-    "SVGPathSegLinetoVerticalRel",
-// IMPORTANT: Do not change this list without review from a DOM peer!
     "SVGPathSegList",
-// IMPORTANT: Do not change this list without review from a DOM peer!
-    "SVGPathSegMovetoAbs",
-// IMPORTANT: Do not change this list without review from a DOM peer!
-    "SVGPathSegMovetoRel",
 // IMPORTANT: Do not change this list without review from a DOM peer!
     "SVGPatternElement",
 // IMPORTANT: Do not change this list without review from a DOM peer!
