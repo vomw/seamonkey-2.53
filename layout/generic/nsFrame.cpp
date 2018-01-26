@@ -1006,6 +1006,22 @@ nsIFrame::RemoveDisplayItemDataForDeletion()
       }
     }
   }
+
+  if (HasOverrideDirtyRegion()) {
+    nsIFrame* rootFrame = PresShell()->GetRootFrame();
+    MOZ_ASSERT(rootFrame);
+
+    nsTArray<nsIFrame*>* frames =
+      rootFrame->GetProperty(nsIFrame::OverriddenDirtyRectFrameList());
+    MOZ_ASSERT(frames);
+
+    for (auto& frame : *frames) {
+      if (frame == this) {
+        frame = nullptr;
+        break;
+      }
+    }
+  }
 }
 
 void
