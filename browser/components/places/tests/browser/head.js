@@ -135,18 +135,6 @@ function synthesizeClickOnSelectedTreeCell(aTree, aOptions) {
                              aTree.ownerGlobal);
 }
 
-/**
- * Asynchronously check a url is visited.
- *
- * @param aURI The URI.
- * @return {Promise}
- * @resolves When the check has been added successfully.
- * @rejects JavaScript exception.
- */
-function promiseIsURIVisited(aURI) {
-  return PlacesUtils.history.hasVisits(aURI);
-}
-
 function promiseBookmarksNotification(notification, conditionFn) {
   info(`promiseBookmarksNotification: waiting for ${notification}`);
   return new Promise((resolve) => {
