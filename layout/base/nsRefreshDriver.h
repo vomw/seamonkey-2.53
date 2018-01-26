@@ -366,6 +366,7 @@ private:
   void DispatchPendingEvents();
   void DispatchAnimationEvents();
   void RunFrameRequestCallbacks(mozilla::TimeStamp aNowTime);
+  void UpdateIntersectionObservations();
   void Tick(mozilla::TimeStamp aNowTime);
 
   enum EnsureTimerStartedFlags {
