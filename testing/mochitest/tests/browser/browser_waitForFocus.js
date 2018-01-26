@@ -1,8 +1,7 @@
 
 const gBaseURL = "https://example.com/browser/testing/mochitest/tests/browser/";
 
-function promiseTabLoadEvent(tab, url)
-{
+function promiseTabLoadEvent(tab, url) {
   return new Promise(function (resolve, reject) {
     function handleLoadEvent(event) {
       if (event.originalTarget != tab.linkedBrowser.contentDocument ||
