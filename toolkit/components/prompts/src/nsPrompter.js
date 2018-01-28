@@ -505,7 +505,7 @@ function openRemotePrompt(domWin, args) {
 
     messageManager.sendAsyncMessage("Prompt:Open", args, {});
 
-    Services.tm.spinEventLoopUntil(() => closed);
+    Services.tm.spinEventLoopUntilOrShutdown(() => closed);
 }
 
 function ModalPrompter(domWin) {
