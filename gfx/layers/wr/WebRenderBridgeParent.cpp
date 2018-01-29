@@ -259,7 +259,7 @@ bool
 WebRenderBridgeParent::UpdateResources(const nsTArray<OpUpdateResource>& aResourceUpdates,
                                        const nsTArray<RefCountedShmem>& aSmallShmems,
                                        const nsTArray<ipc::Shmem>& aLargeShmems,
-                                       wr::ResourceUpdateQueue& aUpdates)
+                                       wr::TransactionBuilder& aUpdates)
 {
   wr::ShmSegmentsReader reader(aSmallShmems, aLargeShmems);
 
@@ -363,7 +363,7 @@ WebRenderBridgeParent::UpdateResources(const nsTArray<OpUpdateResource>& aResour
 
 bool
 WebRenderBridgeParent::AddExternalImage(wr::ExternalImageId aExtId, wr::ImageKey aKey,
-                                        wr::ResourceUpdateQueue& aResources)
+                                        wr::TransactionBuilder& aResources)
 {
   Range<wr::ImageKey> keys(&aKey, 1);
   // Check if key is obsoleted.
@@ -435,16 +435,14 @@ WebRenderBridgeParent::RecvUpdateResources(nsTArray<OpUpdateResource>&& aResourc
     return IPC_OK();
   }
 
-  wr::ResourceUpdateQueue updates;
+  wr::TransactionBuilder txn;
 
-  if (!UpdateResources(aResourceUpdates, aSmallShmems, aLargeShmems, updates)) {
+  if (!UpdateResources(aResourceUpdates, aSmallShmems, aLargeShmems, txn)) {
     wr::IpcResourceUpdateQueue::ReleaseShmems(this, aSmallShmems);
     wr::IpcResourceUpdateQueue::ReleaseShmems(this, aLargeShmems);
     IPC_FAIL(this, "Invalid WebRender resource data shmem or address.");
   }
 
-  wr::TransactionBuilder txn;
-  txn.UpdateResources(updates);
   mApi->SendTransaction(txn);
 
   wr::IpcResourceUpdateQueue::ReleaseShmems(this, aSmallShmems);
@@ -584,13 +582,10 @@ WebRenderBridgeParent::RecvSetDisplayList(const gfx::IntSize& aSize,
 
   ProcessWebRenderParentCommands(aCommands);
 
-  wr::ResourceUpdateQueue resources;
-  if (!UpdateResources(aResourceUpdates, aSmallShmems, aLargeShmems, resources)) {
+  wr::TransactionBuilder txn;
+  if (!UpdateResources(aResourceUpdates, aSmallShmems, aLargeShmems, txn)) {
     return IPC_FAIL(this, "Failed to deserialize resource updates");
   }
-
-  wr::TransactionBuilder txn;
-  txn.UpdateResources(resources);
 
   wr::Vec<uint8_t> dlData(Move(dl));
 
