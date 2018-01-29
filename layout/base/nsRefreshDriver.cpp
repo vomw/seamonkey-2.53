@@ -1791,10 +1791,10 @@ nsRefreshDriver::Tick(TimeStamp aNowTime)
     if (i == 0) {
       // This is the FlushType::Style case.
 
+      DispatchScrollEvents();
       DispatchAnimationEvents();
       DispatchPendingEvents();
       RunFrameRequestCallbacks(aNowTime);
-      DispatchScrollEvents();
 
       if (mPresContext && mPresContext->GetPresShell()) {
         Maybe<AutoProfilerTracing> tracingStyleFlush;
