@@ -1,0 +1,23 @@
+--- paymentDialog.js
++++ paymentDialog.js
+@@ -14,18 +14,18 @@ const paymentSrv = Cc["@mozilla.org/dom/
+                      .getService(Ci.nsIPaymentRequestService);
+ 
+ ChromeUtils.import("resource://gre/modules/Services.jsm");
+ ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
+ 
+ XPCOMUtils.defineLazyGetter(this, "profileStorage", () => {
+   let profileStorage;
+   try {
+-    profileStorage = ChromeUtils.import(
+-      "resource://formautofill/ProfileStorage.jsm", {}).profileStorage;
++    profileStorage = ChromeUtils.import("resource://formautofill/FormAutofillStorage.jsm", {})
++                                .profileStorage;
+     profileStorage.initialize();
+   } catch (ex) {
+     profileStorage = null;
+     Cu.reportError(ex);
+   }
+ 
+   return profileStorage;
+ });
