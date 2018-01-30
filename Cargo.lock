@@ -270,20 +270,11 @@ dependencies = [
 
 [[package]]
 name = "core-foundation"
-version = "0.4.6"
+version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8047f547cd6856d45b1cdd75ef8d2f21f3d0e4bf1dab0a0041b0ae9a5dda9c0e"
+checksum = "286e0b41c3a20da26536c6000a280585d519fd07b3956b43aed8a79e9edce980"
 dependencies = [
- "core-foundation-sys 0.4.6",
- "libc",
-]
-
-[[package]]
-name = "core-foundation-sys"
-version = "0.4.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "152195421a2e6497a8179195672e9d4ee8e45ed8c465b626f1606d27a08ebcd5"
-dependencies = [
+ "core-foundation-sys",
  "libc",
 ]
 
@@ -298,9 +289,9 @@ dependencies = [
 
 [[package]]
 name = "core-graphics"
-version = "0.12.3"
+version = "0.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5dc0a78ab2ac23b6ea7b3fe5fe93b227900dc0956979735b8f68032417976dd4"
+checksum = "fb0ed45fdc32f9ab426238fba9407dfead7bacd7900c9b4dd3f396f46eafdae3"
 dependencies = [
  "bitflags 1.0.1",
  "core-foundation",
@@ -310,9 +301,9 @@ dependencies = [
 
 [[package]]
 name = "core-text"
-version = "8.0.0"
+version = "9.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bcad23756dd1dc4b47bf6a914ace27aadb8fa68889db5837af2308d018d0467c"
+checksum = "2c737a5c1f112943c961ed270aea64f7d0b01b425d327b040fa32b155646e07f"
 dependencies = [
  "core-foundation",
  "core-graphics",
@@ -1699,7 +1690,7 @@ dependencies = [
  "base64",
  "bitflags 1.0.1",
  "boxfnonce",
- "core-foundation-sys 0.5.1",
+ "core-foundation-sys",
  "env_logger",
  "libc",
  "libudev",
@@ -1809,7 +1800,7 @@ dependencies = [
 
 [[package]]
 name = "webrender"
-version = "0.56.1"
+version = "0.57.0"
 dependencies = [
  "app_units",
  "bincode 0.9.2",
@@ -1838,7 +1829,7 @@ dependencies = [
 
 [[package]]
 name = "webrender_api"
-version = "0.56.1"
+version = "0.57.0"
 dependencies = [
  "app_units",
  "bincode 0.9.2",
