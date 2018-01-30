@@ -1,0 +1,21 @@
+--- address-option.js
++++ address-option.js
+@@ -10,17 +10,17 @@
+  *                  email="foo@example.com"
+  *                  country="USA"
+  *                  name="Jared Wein"
+  *                  postal-code="90210"
+  *                  street-address="1234 Anywhere St"
+  *                  tel="+1 650 555-5555"></address-option>
+  * </rich-select>
+  *
+- * Attribute names follow ProfileStorage.jsm.
++ * Attribute names follow FormAutofillStorage.jsm.
+  */
+ 
+ /* global ObservedPropertiesMixin, RichOption */
+ 
+ class AddressOption extends ObservedPropertiesMixin(RichOption) {
+   static get observedAttributes() {
+     return RichOption.observedAttributes.concat([
+       "address-level1",
