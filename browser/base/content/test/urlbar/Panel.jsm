@@ -6,8 +6,6 @@ this.EXPORTED_SYMBOLS = [
   "Panel",
 ];
 
-const XUL_NS = "http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul";
-
 ChromeUtils.import("resource://gre/modules/Timer.jsm");
 
 this.Panel = function(panelElt, iframeURL) {
