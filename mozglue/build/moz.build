@@ -60,6 +60,9 @@ if CONFIG['MOZ_WIDGET_TOOLKIT']:
         OS_LIBS += [
             'version',
         ]
+        EXPORTS.mozilla.glue += [
+            'WindowsDllServices.h',
+        ]
 
     EXPORTS.mozilla += [
         'arm.h',
@@ -67,7 +70,6 @@ if CONFIG['MOZ_WIDGET_TOOLKIT']:
         'SSE.h',
         'WindowsCFGStatus.h',
         'WindowsDllBlocklist.h',
-        'WindowsDllServices.h',
     ]
 
     if CONFIG['CPU_ARCH'].startswith('x86'):
