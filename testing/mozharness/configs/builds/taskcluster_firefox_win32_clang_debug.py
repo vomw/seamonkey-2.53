@@ -44,7 +44,6 @@ config = {
     'platform': 'win32',
     'stage_platform': 'win32-st-an-debug',
     'debug_build': True,
-    'publish_nightly_en_US_routes': True,
     'env': {
         'BINSCOPE': os.path.join(
             os.environ['ProgramFiles(x86)'], 'Microsoft', 'SDL BinScope', 'BinScope.exe'
