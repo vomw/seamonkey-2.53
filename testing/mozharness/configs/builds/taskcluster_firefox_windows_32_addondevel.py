@@ -42,7 +42,6 @@ config = {
     'base_name': 'WINNT 5.2 add-on-devel %(branch)s',
     'platform': 'win32',
     'stage_platform': 'win32-add-on-devel',
-    'publish_nightly_en_US_routes': False,
     'env': {
         'BINSCOPE': os.path.join(
             os.environ['ProgramFiles(x86)'], 'Microsoft', 'SDL BinScope', 'BinScope.exe'

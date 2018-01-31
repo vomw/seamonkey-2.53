@@ -44,7 +44,6 @@ config = {
     'platform': 'win64',
     'stage_platform': 'win64-st-an-debug',
     'debug_build': True,
-    'publish_nightly_en_US_routes': True,
     'env': {
         'HG_SHARE_BASE_DIR': os.path.join('y:', os.sep, 'hg-shared'),
         'MOZ_CRASHREPORTER_NO_REPORT': '1',
