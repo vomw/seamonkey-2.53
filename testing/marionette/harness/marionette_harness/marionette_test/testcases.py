@@ -141,7 +141,7 @@ class CommonTestCase(unittest.TestCase):
                 raise
             except _ExpectedFailure as e:
                 expected_failure(result, e.exc_info)
-            except:
+            except Exception:
                 self._enter_pm()
                 result.addError(self, sys.exc_info())
             else:
@@ -149,7 +149,7 @@ class CommonTestCase(unittest.TestCase):
                     if self.expected == 'fail':
                         try:
                             testMethod()
-                        except:
+                        except Exception:
                             raise _ExpectedFailure(sys.exc_info())
                         raise _UnexpectedSuccess
                     else:
@@ -172,7 +172,7 @@ class CommonTestCase(unittest.TestCase):
                         result.addFailure(self, sys.exc_info())
                 except SkipTest as e:
                     self._addSkip(result, str(e))
-                except:
+                except Exception:
                     self._enter_pm()
                     result.addError(self, sys.exc_info())
                 else:
@@ -181,7 +181,7 @@ class CommonTestCase(unittest.TestCase):
                     if self.expected == "fail":
                         try:
                             self.tearDown()
-                        except:
+                        except Exception:
                             raise _ExpectedFailure(sys.exc_info())
                     else:
                         self.tearDown()
@@ -189,7 +189,7 @@ class CommonTestCase(unittest.TestCase):
                     raise
                 except _ExpectedFailure as e:
                     expected_failure(result, e.exc_info)
-                except:
+                except Exception:
                     self._enter_pm()
                     result.addError(self, sys.exc_info())
                     success = False

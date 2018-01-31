@@ -83,7 +83,7 @@ def is_mitmproxy_cert_installed(browser_install):
             LOG.info("Firefox autoconfig file contents:")
             LOG.info(contents)
             return False
-    except:
+    except Exception:
         LOG.info("Failed to read Firefox autoconfig file, when verifying CA certificate install")
         return False
     return True

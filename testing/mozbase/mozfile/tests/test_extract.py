@@ -130,7 +130,7 @@ class TestExtract(unittest.TestCase):
         try:
             for path in stubs.files:
                 archive.add(os.path.join(tempdir, *path), arcname=os.path.join(*path))
-        except:
+        except BaseException:
             os.remove(archive)
             raise
         finally:
@@ -147,7 +147,7 @@ class TestExtract(unittest.TestCase):
         try:
             for path in stubs.files:
                 archive.write(os.path.join(tempdir, *path), arcname=os.path.join(*path))
-        except:
+        except BaseException:
             os.remove(filename)
             raise
         finally:
