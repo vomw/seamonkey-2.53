@@ -221,7 +221,7 @@ class TcpTransport(object):
             self.sock.settimeout(self.socket_timeout)
 
             self.sock.connect((self.addr, self.port))
-        except:
+        except Exception:
             # Unset self.sock so that the next attempt to send will cause
             # another connection attempt.
             self.sock = None
