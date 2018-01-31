@@ -105,7 +105,7 @@ def install(src, dest):
         if '://' in src:
             try:
                 return _install_url(src, dest)
-            except:
+            except Exception:
                 exc, val, tb = sys.exc_info()
                 msg = "{} ({})".format(msg, val)
                 raise InvalidSource, msg, tb
@@ -131,18 +131,18 @@ def install(src, dest):
 
         return install_dir
 
-    except:
+    except BaseException:
         cls, exc, trbk = sys.exc_info()
         if did_we_create:
             try:
                 # try to uninstall this properly
                 uninstall(dest)
-            except:
+            except Exception:
                 # uninstall may fail, let's just try to clean the folder
                 # in this case
                 try:
                     mozfile.remove(dest)
-                except:
+                except Exception:
                     pass
         if issubclass(cls, Exception):
             error = InstallError('Failed to install "%s (%s)"' % (src, str(exc)))
