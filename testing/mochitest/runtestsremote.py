@@ -365,7 +365,7 @@ def run_test_harness(parser, options):
     try:
         dm.recordLogcat()
         retVal = mochitest.runTests(options)
-    except:
+    except Exception:
         log.error("Automation Error: Exception caught while running tests")
         traceback.print_exc()
         mochitest.stopServers()
