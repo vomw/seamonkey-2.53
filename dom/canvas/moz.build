@@ -196,7 +196,6 @@ USE_LIBS += [ 'translator' ] # Grab the Angle shader translator.
 
 FINAL_LIBRARY = 'xul'
 LOCAL_INCLUDES += [
-    '../workers',
     '/dom/base',
     '/dom/html',
     '/dom/svg',
