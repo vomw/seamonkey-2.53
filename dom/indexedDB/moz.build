@@ -106,7 +106,6 @@ if CONFIG['CC_TYPE'] in ('clang', 'gcc'):
 LOCAL_INCLUDES += [
     '/dom/base',
     '/dom/storage',
-    '/dom/workers',
     '/ipc/glue',
     '/third_party/sqlite3/src',
     '/xpcom/build',
