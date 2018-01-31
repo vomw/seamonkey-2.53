@@ -178,7 +178,7 @@ class FFSetup(object):
         self._init_profile()
         try:
             self._run_profile()
-        except:
+        except BaseException:
             self.clean()
             raise
         self._init_gecko_profile()

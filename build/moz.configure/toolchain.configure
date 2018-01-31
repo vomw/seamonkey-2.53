@@ -489,7 +489,7 @@ def get_compiler_info(compiler, language):
 
     try:
         type = CompilerType(data['COMPILER'])
-    except:
+    except Exception:
         raise FatalCheckError(
             'Unknown compiler or compiler not supported.')
 
