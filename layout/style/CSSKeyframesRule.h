@@ -42,8 +42,10 @@ public:
   using nsIDOMCSSKeyframesRule::DeleteRule;
   virtual CSSKeyframeRule* FindRule(const nsAString& aKey) = 0;
 
+#ifdef MOZ_OLD_STYLE
   bool UseForPresentation(nsPresContext* aPresContext,
                           nsMediaQueryResultCacheKey& aKey) final;
+#endif
 
   size_t SizeOfIncludingThis(MallocSizeOf aMallocSizeOf) const override = 0;
 
