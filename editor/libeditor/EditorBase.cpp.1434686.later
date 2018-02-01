@@ -1,0 +1,26 @@
+--- EditorBase.cpp
++++ EditorBase.cpp
+@@ -4297,21 +4297,21 @@ EditorBase::SplitNodeDeep(nsIContent& aM
+     nsIContent* currentRightNode = atStartOfRightNode.GetContainerAsContent();
+ 
+     // If the split point is middle of the node or the node is not a text node
+     // and we're allowed to create empty element node, split it.
+     if ((aSplitAtEdges == SplitAtEdges::eAllowToCreateEmptyContainer &&
+          !atStartOfRightNode.GetContainerAsText()) ||
+         (!atStartOfRightNode.IsStartOfContainer() &&
+          !atStartOfRightNode.IsEndOfContainer())) {
+-      IgnoredErrorResult error;
++      ErrorResult error;
+       nsCOMPtr<nsIContent> newLeftNode =
+         SplitNode(atStartOfRightNode.AsRaw(), error);
+       if (NS_WARN_IF(error.Failed())) {
+-        return SplitNodeResult(NS_ERROR_FAILURE);
++        return SplitNodeResult(error.StealNSResult());
+       }
+ 
+       if (currentRightNode == &aMostAncestorToSplit) {
+         // Actually, we split aMostAncestorToSplit.
+         return SplitNodeResult(newLeftNode, &aMostAncestorToSplit);
+       }
+ 
+       // Then, try to split its parent before current node.
