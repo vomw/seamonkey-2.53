@@ -10,13 +10,16 @@
 
 #include "nsCSSPseudoClasses.h"
 #include "nsCSSPseudoElements.h"
+#ifdef MOZ_OLD_STYLE
 #include "nsCSSRuleProcessor.h"
+#endif
 #include "nsStaticAtom.h"
 #include "mozilla/Preferences.h"
 #include "mozilla/dom/Element.h"
 #include "nsString.h"
 #include "nsAttrValueInlines.h"
 #include "nsIMozBrowserFrame.h"
+#include "nsStyleUtil.h"
 
 using namespace mozilla;
 

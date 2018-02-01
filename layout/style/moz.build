@@ -82,23 +82,16 @@ EXPORTS.mozilla += [
     'AnimationCollection.h',
     'BindingStyleRule.h',
     'CSSEnabledState.h',
-    'CSSStyleSheet.h',
-    'CSSVariableDeclarations.h',
-    'CSSVariableResolver.h',
-    'CSSVariableValues.h',
     'DeclarationBlock.h',
     'DeclarationBlockInlines.h',
     'DocumentStyleRootIterator.h',
-    'GeckoStyleContext.h',
     'GenericSpecifiedValues.h',
     'GenericSpecifiedValuesInlines.h',
     'HandleRefPtr.h',
-    'IncrementalClearCOMRuleArray.h',
     'LayerAnimationInfo.h',
     'PostTraversalTask.h',
     'PreloadedStyleSheet.h',
     'RuleNodeCacheConditions.h',
-    'RuleProcessorCache.h',
     'ServoArcTypeList.h',
     'ServoBindingList.h',
     'ServoBindings.h',
@@ -139,6 +132,17 @@ EXPORTS.mozilla += [
     'StyleSheetInlines.h',
     'URLExtraData.h',
 ]
+
+if CONFIG['MOZ_OLD_STYLE']:
+    EXPORTS.mozilla += [
+        'CSSStyleSheet.h',
+        'CSSVariableDeclarations.h',
+        'CSSVariableResolver.h',
+        'CSSVariableValues.h',
+        'GeckoStyleContext.h',
+        'IncrementalClearCOMRuleArray.h',
+        'RuleProcessorCache.h',
+    ]
 
 EXPORTS.mozilla.dom += [
     'CSS.h',

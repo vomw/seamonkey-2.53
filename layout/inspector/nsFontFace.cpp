@@ -6,7 +6,9 @@
 
 #include "nsFontFace.h"
 #include "nsIDOMCSSFontFaceRule.h"
+#ifdef MOZ_OLD_STYLE
 #include "nsCSSRules.h"
+#endif
 #include "gfxTextRun.h"
 #include "gfxUserFontSet.h"
 #include "nsFontFaceLoader.h"

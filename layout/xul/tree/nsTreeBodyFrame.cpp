@@ -41,7 +41,9 @@
 #include "nsIDOMDocument.h"
 #include "nsIDOMXULElement.h"
 #include "nsIDocument.h"
+#ifdef MOZ_OLD_STYLE
 #include "mozilla/css/StyleRule.h"
+#endif
 #include "nsCSSRendering.h"
 #include "nsIXULTemplateBuilder.h"
 #include "nsString.h"
