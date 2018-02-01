@@ -1,0 +1,21 @@
+--- openWindow_worker.js
++++ openWindow_worker.js
+@@ -39,17 +39,17 @@ function testForUrl(url, throwType, clie
+     .catch(function(err) {
+       if (throwType == null) {
+         resultsArray.push({
+           result: false,
+           message: "Unexpected throw: " + err
+         });
+       } else {
+         resultsArray.push({
+-          result: err.toString().indexOf(throwType) >= 0,
++          result: err.toString().includes(throwType),
+           message: "openWindow should throw: " + err
+         });
+       }
+     })
+ }
+ 
+ onmessage = function(event) {
+   if (event.data == "testNoPopup") {

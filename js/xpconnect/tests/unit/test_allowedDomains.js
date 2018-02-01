@@ -30,9 +30,9 @@ function run_test() {
     try {
       ret = Cu.evalInSandbox(str, sb);
       Assert.ok(false, "unexpected pass")
-    } catch (e) {    
-      Assert.ok(e.message && e.message.indexOf("Permission denied to access property") != -1);
-    }  
+    } catch (e) {
+      Assert.ok(e.message && e.message.includes("Permission denied to access property"));
+    }
   }
   
   evalAndCatch("objC.prop1", sbMaster);

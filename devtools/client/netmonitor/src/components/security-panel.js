@@ -136,7 +136,7 @@ function renderValue(props, weaknessReasons = []) {
         value,
       })
     ,
-    weaknessReasons.indexOf("cipher") !== -1 &&
+    weaknessReasons.includes("cipher") &&
     member.name === L10N.getStr("netmonitor.security.cipherSuite") ?
       // Display an extra warning icon after the cipher suite
       div({

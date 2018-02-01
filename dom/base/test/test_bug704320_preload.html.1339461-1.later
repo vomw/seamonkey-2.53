@@ -1,0 +1,21 @@
+--- test_bug704320_preload.html
++++ test_bug704320_preload.html
+@@ -143,17 +143,17 @@ function finalizePreloadReferrerPolicyAt
+ 
+   for (var x in expected) {
+     ok(x in results, "some " + x + " loads required in results object.");
+ 
+     is(results[x].count, expected[x].count,
+        "Expected " + expected[x].count + " loads for " + x + " requests.");
+ 
+     // 'origin' is required
+-    ok(results[x].referrers.indexOf('origin') >= 0,
++    ok(results[x].referrers.includes('origin'),
+        "One load for " + x + " should have had 'origin' referrer.");
+ 
+     // no other values should be in the referrers.
+     is(results[x].referrers.indexOf('none'), -1,
+        "No loads for " + x + " should have a missing referrer.");
+     is(results[x].referrers.indexOf('full'), -1,
+        "No loads for " + x + " should have an 'full' referrer.")
+   }

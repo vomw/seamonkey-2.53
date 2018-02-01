@@ -1,0 +1,40 @@
+--- pretty-print-worker.js
++++ pretty-print-worker.js
+@@ -2891,17 +2891,17 @@ pp$3.checkUnreserved = function(ref) {
+ 
+   if (this.inGenerator && name === "yield")
+     { this.raiseRecoverable(start, "Can not use 'yield' as identifier inside a generator"); }
+   if (this.inAsync && name === "await")
+     { this.raiseRecoverable(start, "Can not use 'await' as identifier inside an async function"); }
+   if (this.isKeyword(name))
+     { this.raise(start, ("Unexpected keyword '" + name + "'")); }
+   if (this.options.ecmaVersion < 6 &&
+-    this.input.slice(start, end).indexOf("\\") != -1) { return }
++    this.input.slice(start, end).includes("\\")) { return }
+   var re = this.strict ? this.reservedWordsStrict : this.reservedWords;
+   if (re.test(name))
+     { this.raiseRecoverable(start, ("The keyword '" + name + "' is reserved")); }
+ };
+ 
+ // Parse the next token as an identifier. If `liberal` is true (used
+ // when parsing properties), it will also convert keywords into
+ // identifiers.
+@@ -3656,17 +3656,17 @@ pp$8.readRegexp = function() {
+   // Need to use `readWord1` because '\uXXXX' sequences are allowed
+   // here (don't ask).
+   var mods = this.readWord1();
+   var tmp = content, tmpFlags = "";
+   if (mods) {
+     var validFlags = /^[gim]*$/;
+     if (this.options.ecmaVersion >= 6) { validFlags = /^[gimuy]*$/; }
+     if (!validFlags.test(mods)) { this.raise(start, "Invalid regular expression flag"); }
+-    if (mods.indexOf("u") >= 0) {
++    if (mods.includes("u")) {
+       if (regexpUnicodeSupport) {
+         tmpFlags = "u";
+       } else {
+         // Replace each astral symbol and every Unicode escape sequence that
+         // possibly represents an astral symbol or a paired surrogate with a
+         // single ASCII symbol to avoid throwing on regular expressions that
+         // are only valid in combination with the `/u` flag.
+         // Note: replacing with the ASCII symbol `x` might cause false

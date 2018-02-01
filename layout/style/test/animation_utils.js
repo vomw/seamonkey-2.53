@@ -432,7 +432,7 @@ const toleranceForServoBackend = isStylo ? 0.5 / 60.0 : 0.0;
                                    pseudo) {
     // Check input
     const omtaProperties = [ "transform", "opacity" ];
-    if (omtaProperties.indexOf(property) === -1) {
+    if (!omtaProperties.includes(property)) {
       ok(false, property + " is not an OMTA property");
       return;
     }

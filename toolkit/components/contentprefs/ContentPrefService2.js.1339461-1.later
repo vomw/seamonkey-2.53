@@ -1,0 +1,35 @@
+--- ContentPrefService2.js
++++ ContentPrefService2.js
+@@ -845,30 +845,30 @@ ContentPrefService2.prototype = {
+     var observers;
+     if (aName) {
+       if (!this._observers[aName])
+         this._observers[aName] = [];
+       observers = this._observers[aName];
+     } else
+       observers = this._genericObservers;
+ 
+-    if (observers.indexOf(aObserver) == -1)
++    if (!observers.includes(aObserver))
+       observers.push(aObserver);
+   },
+ 
+   removeObserverForName: function CPS2_removeObserverForName(aName, aObserver) {
+     var observers;
+     if (aName) {
+       if (!this._observers[aName])
+         return;
+       observers = this._observers[aName];
+     } else
+       observers = this._genericObservers;
+ 
+-    if (observers.indexOf(aObserver) != -1)
++    if (observers.includes(aObserver))
+       observers.splice(observers.indexOf(aObserver), 1);
+   },
+ 
+   /**
+    * Construct a list of observers to notify about a change to some setting,
+    * putting setting-specific observers before before generic ones, so observers
+    * that initialize individual settings (like the page style controller)
+    * execute before observers that display multiple settings and depend on them
