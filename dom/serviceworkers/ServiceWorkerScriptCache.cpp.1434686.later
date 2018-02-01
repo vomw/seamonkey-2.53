@@ -1,0 +1,23 @@
+--- ServiceWorkerScriptCache.cpp
++++ ServiceWorkerScriptCache.cpp
+@@ -613,19 +613,18 @@ private:
+     ir->SetURLList(aCN->URLList());
+ 
+     ir->InitChannelInfo(aCN->GetChannelInfo());
+     UniquePtr<PrincipalInfo> principalInfo = aCN->TakePrincipalInfo();
+     if (principalInfo) {
+       ir->SetPrincipalInfo(Move(principalInfo));
+     }
+ 
+-    IgnoredErrorResult ignored;
+     RefPtr<InternalHeaders> internalHeaders = aCN->GetInternalHeaders();
+-    ir->Headers()->Fill(*(internalHeaders.get()), ignored);
++    ir->Headers()->Fill(*(internalHeaders.get()), IgnoreErrors());
+ 
+     RefPtr<Response> response =
+       new Response(aCache->GetGlobalObject(), ir, nullptr);
+ 
+     RequestOrUSVString request;
+     request.SetAsUSVString().Rebind(aCN->URL().Data(), aCN->URL().Length());
+ 
+     // For now we have to wait until the Put Promise is fulfilled before we can
