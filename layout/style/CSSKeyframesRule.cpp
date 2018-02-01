@@ -34,6 +34,7 @@ CSSKeyframesRule::FindRule(const nsAString& aKey,
   return NS_OK;
 }
 
+#ifdef MOZ_OLD_STYLE
 /* virtual */ bool
 CSSKeyframesRule::UseForPresentation(nsPresContext* aPresContext,
                                      nsMediaQueryResultCacheKey& aKey)
@@ -41,6 +42,7 @@ CSSKeyframesRule::UseForPresentation(nsPresContext* aPresContext,
   MOZ_ASSERT_UNREACHABLE("should not be called");
   return false;
 }
+#endif
 
 /* virtual */ JSObject*
 CSSKeyframesRule::WrapObject(JSContext* aCx, JS::Handle<JSObject*> aGivenProto)

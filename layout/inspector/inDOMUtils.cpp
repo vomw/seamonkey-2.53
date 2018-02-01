@@ -243,7 +243,10 @@ inDOMUtils::GetCSSStyleRules(nsIDOMElement *aElement,
 
 
   nsCOMPtr<nsIMutableArray> rules = nsArray::Create();
-  if (auto gecko = styleContext->GetAsGecko()) {
+
+  if (styleContext->IsGecko()) {
+#ifdef MOZ_OLD_STYLE
+    auto gecko = styleContext->AsGecko();
     nsRuleNode* ruleNode = gecko->RuleNode();
     if (!ruleNode) {
       return NS_OK;
@@ -264,6 +267,9 @@ inDOMUtils::GetCSSStyleRules(nsIDOMElement *aElement,
         }
       }
     }
+#else
+    MOZ_CRASH("old style system disabled");
+#endif
   } else {
     nsIDocument* doc = element->GetOwnerDocument();
     nsIPresShell* shell = doc->GetShell();
@@ -1361,11 +1367,13 @@ NS_IMETHODIMP
 inDOMUtils::ParseStyleSheet(nsIDOMCSSStyleSheet *aSheet,
                             const nsAString& aInput)
 {
+#ifdef MOZ_OLD_STYLE
   RefPtr<CSSStyleSheet> geckoSheet = do_QueryObject(aSheet);
   if (geckoSheet) {
     NS_ENSURE_ARG_POINTER(geckoSheet);
     return geckoSheet->ReparseSheet(aInput);
   }
+#endif
 
   RefPtr<ServoStyleSheet> servoSheet = do_QueryObject(aSheet);
   if (servoSheet) {
