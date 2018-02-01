@@ -365,11 +365,13 @@ public:
   int32_t GetType() const override;
   using Rule::GetType;
 
+#ifdef MOZ_OLD_STYLE
   CSSStyleSheet* GetStyleSheet() const
   {
     StyleSheet* sheet = Rule::GetStyleSheet();
     return sheet ? sheet->AsGecko() : nullptr;
   }
+#endif
 
   already_AddRefed<Rule> Clone() const override;
 
