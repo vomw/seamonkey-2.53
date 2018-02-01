@@ -49,7 +49,6 @@ config = {
     'base_name': 'Android 2.3 %(branch)s',
     'platform': 'android',
     'stage_platform': 'android',
-    'stage_product': 'mobile',
     'post_upload_include_platform': True,
     'enable_max_vsize': False,
     'env': {

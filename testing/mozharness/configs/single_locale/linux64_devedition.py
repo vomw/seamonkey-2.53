@@ -1,8 +1,6 @@
 config = {
     "platform": "linux64",
-    "stage_product": "firefox",
     "mozconfig": "src/browser/config/mozconfigs/linux64/l10n-mozconfig-devedition",
-    "ssh_key_dir": "/home/mock_mozilla/.ssh",
     "objdir": "obj-firefox",
     "vcs_share_base": "/builds/hg-shared",
 
