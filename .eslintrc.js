@@ -29,9 +29,6 @@ module.exports = {
     // so turn off mozilla/use-services for them for now.
     "files": [
       "accessible/**",
-      // Browser: Bug 1421379
-      "browser/extensions/shield-recipe-client/test/browser/head.js",
-      "browser/modules/offlineAppCache.jsm",
       "chrome/**",
       "devtools/**",
       "dom/indexedDB/**",
