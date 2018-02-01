@@ -674,6 +674,7 @@ dependencies = [
  "netwerk_helper",
  "nserror",
  "nsstring",
+ "prefs_parser",
  "rust_url_capi",
  "syn",
  "u2fhid",
@@ -1228,6 +1229,10 @@ name = "precomputed-hash"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "925383efa346730478fb4838dbe9137d2a47675ad789c546d150a6e1dd4ab31c"
+
+[[package]]
+name = "prefs_parser"
+version = "0.0.1"
 
 [[package]]
 name = "procedural-masquerade"
