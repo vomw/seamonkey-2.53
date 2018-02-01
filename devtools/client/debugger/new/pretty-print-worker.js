@@ -2921,7 +2921,7 @@ pp.readRegexp = function () {
     var validFlags = /^[gmsiy]*$/;
     if (this.options.ecmaVersion >= 6) validFlags = /^[gmsiyu]*$/;
     if (!validFlags.test(mods)) this.raise(start, "Invalid regular expression flag");
-    if (mods.indexOf('u') >= 0 && !regexpUnicodeSupport) {
+    if (mods.includes("u") && !regexpUnicodeSupport) {
       // Replace each astral symbol and every Unicode escape sequence that
       // possibly represents an astral symbol or a paired surrogate with a
       // single ASCII symbol to avoid throwing on regular expressions that
@@ -6615,7 +6615,7 @@ IndexedSourceMapConsumer.prototype.generatedPositionFor =
 
       // Only consider this section if the requested source is in the list of
       // sources of the consumer.
-      if (section.consumer.sources.indexOf(util.getArg(aArgs, 'source')) === -1) {
+      if (!section.consumer.sources.includes(util.getArg(aArgs, 'source'))) {
         continue;
       }
       var generatedPosition = section.consumer.generatedPositionFor(aArgs);

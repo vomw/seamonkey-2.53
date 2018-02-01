@@ -1,4 +1,4 @@
-String.prototype.has = function(s) { return this.indexOf(s) != -1; }
+String.prototype.has = function(s) { return this.includes(s); }
 
 function dt(locale) {
   var date = new Date("2008-06-30T13:56:34");

@@ -97,13 +97,13 @@ var ClickEventHandler = {
       // overflow property
       var scrollVert = this._scrollable.scrollTopMax &&
         (this._scrollable instanceof content.HTMLSelectElement ||
-         scrollingAllowed.indexOf(overflowy) >= 0);
+         scrollingAllowed.includes(overflowy));
 
       // do not allow horizontal scrolling for select elements, it leads
       // to visual artifacts and is not the expected behavior anyway
       if (!(this._scrollable instanceof content.HTMLSelectElement) &&
           this._scrollable.scrollLeftMin != this._scrollable.scrollLeftMax &&
-          scrollingAllowed.indexOf(overflowx) >= 0) {
+          scrollingAllowed.includes(overflowx)) {
         this._scrolldir = scrollVert ? "NSEW" : "EW";
         break;
       } else if (scrollVert) {
@@ -924,7 +924,7 @@ var FindBar = {
       fakeEvent,
       shouldFastFind: fastFind.should
     });
-    if (rv.indexOf(false) !== -1) {
+    if (rv.includes(false)) {
       event.preventDefault();
       return false;
     }

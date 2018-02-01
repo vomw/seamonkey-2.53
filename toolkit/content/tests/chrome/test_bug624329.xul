@@ -54,8 +54,8 @@ function childFocused() {
 }
 
 function childResized() {
-    const isOSXMavericks = navigator.userAgent.indexOf("Mac OS X 10.9") != -1;
-    const isOSXYosemite = navigator.userAgent.indexOf("Mac OS X 10.10") != -1;
+    const isOSXMavericks = navigator.userAgent.includes("Mac OS X 10.9");
+    const isOSXYosemite = navigator.userAgent.includes("Mac OS X 10.10");
     if (isOSXMavericks || isOSXYosemite) {
         todo_is(win.windowState, win.STATE_MAXIMIZED,
                 "A resize before being maximized breaks this test on 10.9 and 10.10");
@@ -144,7 +144,7 @@ function openContextMenu() {
 }
 
 function finish() {
-    if (menu && navigator.platform.indexOf("Win") >= 0) {
+    if (menu && navigator.platform.includes("Win")) {
         todo(false, "Should not have to hide popup before closing its window");
         // This avoids mochitest "Unable to restore focus" errors (bug 670053).
         menu.hidePopup();

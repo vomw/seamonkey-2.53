@@ -1,0 +1,21 @@
+--- origin_test.js
++++ origin_test.js
+@@ -11,17 +11,17 @@ self.addEventListener("install", functio
+     self.caches.open("origin-cache")
+       .then(c => {
+         return addOpaqueRedirect(c, 'index-https.sjs');
+       })
+   );
+ });
+ 
+ self.addEventListener("fetch", function(event) {
+-  if (event.request.url.indexOf("index-cached-https.sjs") >= 0) {
++  if (event.request.url.includes("index-cached-https.sjs")) {
+     event.respondWith(
+       self.caches.open("origin-cache")
+         .then(c => {
+           return c.match(prefix + 'index-https.sjs');
+         })
+     );
+   } else {
+     event.respondWith(fetch(event.request));
