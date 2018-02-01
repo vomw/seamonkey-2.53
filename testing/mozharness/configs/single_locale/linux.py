@@ -1,8 +1,6 @@
 config = {
     "platform": "linux",
-    "stage_product": "firefox",
     "mozconfig": "src/browser/config/mozconfigs/linux32/l10n-mozconfig",
-    "ssh_key_dir": "/home/mock_mozilla/.ssh",
     "log_name": "single_locale",
     "objdir": "obj-firefox",
     "vcs_share_base": "/builds/hg-shared",
