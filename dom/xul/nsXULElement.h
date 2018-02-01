@@ -393,7 +393,9 @@ public:
     virtual bool IsNodeOfType(uint32_t aFlags) const override;
     virtual bool IsFocusableInternal(int32_t* aTabIndex, bool aWithMouse) override;
 
+#ifdef MOZ_OLD_STYLE
     NS_IMETHOD WalkContentStyleRules(nsRuleWalker* aRuleWalker) override;
+#endif
     virtual nsChangeHint GetAttributeChangeHint(const nsIAtom* aAttribute,
                                                 int32_t aModType) const override;
     NS_IMETHOD_(bool) IsAttributeMapped(const nsIAtom* aAttribute) const override;
