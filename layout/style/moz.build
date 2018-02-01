@@ -47,7 +47,6 @@ EXPORTS += [
     'nsCSSPseudoClassList.h',
     'nsCSSPseudoElementList.h',
     'nsCSSPseudoElements.h',
-    'nsCSSRuleProcessor.h',
     'nsCSSScanner.h',
     'nsCSSValue.h',
     'nsDOMCSSAttrDeclaration.h',
@@ -56,21 +55,14 @@ EXPORTS += [
     'nsICSSDeclaration.h',
     'nsICSSLoaderObserver.h',
     'nsICSSStyleRuleDOMWrapper.h',
-    'nsIStyleRule.h',
-    'nsIStyleRuleProcessor.h',
     'nsLayoutStylesheetCache.h',
     'nsMediaFeatures.h',
-    'nsMediaList.h',
-    'nsRuleData.h',
-    'nsRuleNode.h',
     'nsRuleProcessorData.h',
-    'nsRuleWalker.h',
     'nsStyleAutoArray.h',
     'nsStyleConsts.h',
     'nsStyleContext.h',
     'nsStyleContextInlines.h',
     'nsStyleCoord.h',
-    'nsStyleSet.h',
     'nsStyleStruct.h',
     'nsStyleStructFwd.h',
     'nsStyleStructInlines.h',
@@ -78,28 +70,33 @@ EXPORTS += [
     'nsStyleUtil.h',
 ]
 
+if CONFIG['MOZ_OLD_STYLE']:
+    EXPORTS += [
+        'nsCSSRuleProcessor.h',
+        'nsIStyleRule.h',
+        'nsIStyleRuleProcessor.h',
+        'nsMediaList.h',
+        'nsRuleData.h',
+        'nsRuleNode.h',
+        'nsRuleWalker.h',
+        'nsStyleSet.h',
+    ]
+
 EXPORTS.mozilla += [
     'AnimationCollection.h',
     'BindingStyleRule.h',
     'CachedInheritingStyles.h',
     'CSSEnabledState.h',
-    'CSSStyleSheet.h',
-    'CSSVariableDeclarations.h',
-    'CSSVariableResolver.h',
-    'CSSVariableValues.h',
     'DeclarationBlock.h',
     'DeclarationBlockInlines.h',
     'DocumentStyleRootIterator.h',
-    'GeckoStyleContext.h',
     'GenericSpecifiedValues.h',
     'GenericSpecifiedValuesInlines.h',
     'HandleRefPtr.h',
-    'IncrementalClearCOMRuleArray.h',
     'LayerAnimationInfo.h',
     'PostTraversalTask.h',
     'PreloadedStyleSheet.h',
     'RuleNodeCacheConditions.h',
-    'RuleProcessorCache.h',
     'ServoArcTypeList.h',
     'ServoBindingList.h',
     'ServoBindings.h',
@@ -140,6 +137,17 @@ EXPORTS.mozilla += [
     'StyleSheetInlines.h',
     'URLExtraData.h',
 ]
+
+if CONFIG['MOZ_OLD_STYLE']:
+    EXPORTS.mozilla += [
+        'CSSStyleSheet.h',
+        'CSSVariableDeclarations.h',
+        'CSSVariableResolver.h',
+        'CSSVariableValues.h',
+        'GeckoStyleContext.h',
+        'IncrementalClearCOMRuleArray.h',
+        'RuleProcessorCache.h',
+    ]
 
 EXPORTS.mozilla.dom += [
     'CSS.h',
