@@ -1072,7 +1072,7 @@ Sync11Service.prototype = {
     else if (Svc.Prefs.get("firstSync") == "notReady")
       reason = kFirstSyncChoiceNotMade;
 
-    if (ignore && ignore.indexOf(reason) != -1)
+    if (ignore && ignore.includes(reason))
       return "";
 
     return reason;

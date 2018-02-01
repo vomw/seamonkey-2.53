@@ -1,0 +1,21 @@
+--- browser_bookmarks_sidebar_search.js
++++ browser_bookmarks_sidebar_search.js
+@@ -18,17 +18,17 @@ function assertBookmarks(searchValue) {
+   searchBox.value = searchValue;
+   searchBox.doCommand();
+ 
+   let tree = sidebar.contentDocument.getElementById("bookmarks-view");
+ 
+   for (let i = 0; i < tree.view.rowCount; i++) {
+     let cellText = tree.view.getCellText(i, tree.columns.getColumnAt(0));
+ 
+-    if (cellText.indexOf("example page") != -1) {
++    if (cellText.includes("example page")) {
+       found++;
+     }
+   }
+ 
+   info("Reset the search");
+   searchBox.value = "";
+   searchBox.doCommand();
+ 
