@@ -1,0 +1,22 @@
+--- nsTreeContentView.cpp
++++ nsTreeContentView.cpp
+@@ -243,18 +243,17 @@ nsTreeContentView::GetCellProperties(int
+   GetCellProperties(aRow, *col, aProps, rv);
+   return rv.StealNSResult();
+ }
+ 
+ void
+ nsTreeContentView::GetColumnProperties(nsTreeColumn& aColumn,
+                                        nsAString& aProperties)
+ {
+-  IgnoredErrorResult rv;
+-  RefPtr<Element> element = aColumn.GetElement(rv);
++  RefPtr<Element> element = aColumn.GetElement(IgnoreErrors());
+ 
+   if (element) {
+     element->GetAttribute(NS_LITERAL_STRING("properties"), aProperties);
+   }
+ }
+ 
+ NS_IMETHODIMP
+ nsTreeContentView::GetColumnProperties(nsITreeColumn* aCol, nsAString& aProps)
