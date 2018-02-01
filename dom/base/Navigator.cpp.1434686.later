@@ -1,0 +1,22 @@
+--- Navigator.cpp
++++ Navigator.cpp
+@@ -1474,18 +1474,17 @@ Navigator::RequestVRPresentation(VRDispl
+ {
+   nsGlobalWindowInner* win = nsGlobalWindowInner::Cast(mWindow);
+   win->DispatchVRDisplayActivate(aDisplay.DisplayId(), VRDisplayEventReason::Requested);
+ }
+ 
+ nsINetworkProperties*
+ Navigator::GetNetworkProperties()
+ {
+-  IgnoredErrorResult rv;
+-  return GetConnection(rv);
++  return GetConnection(IgnoreErrors());
+ }
+ 
+ network::Connection*
+ Navigator::GetConnection(ErrorResult& aRv)
+ {
+   if (!mConnection) {
+     if (!mWindow) {
+       aRv.Throw(NS_ERROR_UNEXPECTED);
