@@ -1,0 +1,40 @@
+--- parser-worker.js
++++ parser-worker.js
+@@ -30028,17 +30028,17 @@ IndexedSourceMapConsumer.prototype.sourc
+  */
+ IndexedSourceMapConsumer.prototype.generatedPositionFor =
+   function IndexedSourceMapConsumer_generatedPositionFor(aArgs) {
+     for (var i = 0; i < this._sections.length; i++) {
+       var section = this._sections[i];
+ 
+       // Only consider this section if the requested source is in the list of
+       // sources of the consumer.
+-      if (section.consumer.sources.indexOf(util.getArg(aArgs, 'source')) === -1) {
++      if (!section.consumer.sources.includes(util.getArg(aArgs, 'source'))) {
+         continue;
+       }
+       var generatedPosition = section.consumer.generatedPositionFor(aArgs);
+       if (generatedPosition) {
+         var ret = {
+           line: generatedPosition.line +
+             (section.generatedOffset.generatedLine - 1),
+           column: generatedPosition.column +
+@@ -37831,17 +37831,17 @@ function normalizeOptions(code, opts, to
+   if (format.minified) {
+     format.compact = true;
+ 
+     format.shouldPrintComment = format.shouldPrintComment || function () {
+       return format.comments;
+     };
+   } else {
+     format.shouldPrintComment = format.shouldPrintComment || function (value) {
+-      return format.comments || value.indexOf("@license") >= 0 || value.indexOf("@preserve") >= 0;
++      return format.comments || value.includes("@license") || value.includes("@preserve");
+     };
+   }
+ 
+   if (format.compact === "auto") {
+     format.compact = code.length > 500000;
+ 
+     if (format.compact) {
+       console.error("[BABEL] " + messages.get("codeGeneratorDeopt", opts.filename, "500KB"));

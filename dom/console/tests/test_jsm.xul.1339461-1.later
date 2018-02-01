@@ -1,0 +1,21 @@
+--- test_jsm.xul
++++ test_jsm.xul
+@@ -14,17 +14,17 @@
+ 
+   <script type="application/javascript">
+   <![CDATA[
+ 
+ const JSM = "chrome://mochitests/content/chrome/dom/console/tests/console.jsm";
+ 
+ let dumpCalled = 0;
+ function dumpFunction(msg) {
+-  ok(msg.indexOf("_PREFIX_") != -1, "we have a prefix");
++  ok(msg.includes("_PREFIX_"), "we have a prefix");
+   dump("Message received: " + msg); // Just for debugging
+   dumpCalled++;
+ }
+ 
+ function consoleListener() {
+   SpecialPowers.addObserver(this, "console-api-log-event");
+ }
+ 

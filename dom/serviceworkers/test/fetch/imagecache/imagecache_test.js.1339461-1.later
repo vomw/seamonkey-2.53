@@ -1,0 +1,16 @@
+--- imagecache_test.js
++++ imagecache_test.js
+@@ -4,12 +4,12 @@ function synthesizeImage() {
+     clients.forEach(client => {
+       client.postMessage(url);
+     });
+     return fetch(url);
+   });
+ }
+ 
+ self.addEventListener("fetch", function(event) {
+-  if (event.request.url.indexOf("image-20px.png") >= 0) {
++  if (event.request.url.includes("image-20px.png")) {
+     event.respondWith(synthesizeImage());
+   }
+ });

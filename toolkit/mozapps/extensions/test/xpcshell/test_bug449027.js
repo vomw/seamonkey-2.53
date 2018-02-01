@@ -328,7 +328,7 @@ function check_state(test, lastTest, callback) {
       var expected = 0;
       for (i = 0; i < ADDONS.length; i++) {
         if (ADDONS[i][test] && !ADDONS[i][lastTest]) {
-          if (gNewBlocks.indexOf(ADDONS[i].name + " " + ADDONS[i].version) < 0)
+          if (!gNewBlocks.includes(ADDONS[i].name + " " + ADDONS[i].version))
             do_throw("Addon " + (i + 1) + " should have been listed in the blocklist notification for test " + test);
           expected++;
         }

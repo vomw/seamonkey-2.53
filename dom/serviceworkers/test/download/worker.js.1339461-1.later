@@ -1,0 +1,21 @@
+--- worker.js
++++ worker.js
+@@ -8,17 +8,17 @@ addEventListener('activate', function(ev
+   // the unregister() can kill the current worker before returning a
+   // response.
+   evt.waitUntil(clients.claim());
+ });
+ 
+ addEventListener('fetch', function(evt) {
+   // This worker may live long enough to receive a fetch event from the next
+   // test.  Just pass such requests through to the network.
+-  if (evt.request.url.indexOf('fake_download') === -1) {
++  if (!evt.request.url.includes('fake_download')) {
+     return;
+   }
+ 
+   // We should only get a single download fetch event. Automatically unregister.
+   evt.respondWith(registration.unregister().then(function() {
+     return new Response('service worker generated download', {
+       headers: {
+         'Content-Disposition': 'attachment; filename="fake_download.bin"',
