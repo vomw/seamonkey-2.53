@@ -1,0 +1,74 @@
+--- WebBrowserPersistLocalDocument.cpp
++++ WebBrowserPersistLocalDocument.cpp
+@@ -691,18 +691,17 @@ PersistNodeFixup::FixupAttribute(nsINode
+     NS_ConvertASCIItoUTF16 namespaceURI(aNamespaceURI);
+     RefPtr<dom::Attr> attr = attrMap->GetNamedItemNS(namespaceURI, attribute);
+     nsresult rv = NS_OK;
+     if (attr) {
+         nsString uri;
+         attr->GetValue(uri);
+         rv = FixupURI(uri);
+         if (NS_SUCCEEDED(rv)) {
+-            IgnoredErrorResult err;
+-            attr->SetValue(uri, err);
++            attr->SetValue(uri, IgnoreErrors());
+         }
+     }
+ 
+     return rv;
+ }
+ 
+ nsresult
+ PersistNodeFixup::FixupAnchor(nsINode *aNode)
+@@ -744,18 +743,17 @@ PersistNodeFixup::FixupAnchor(nsINode *a
+         nsCOMPtr<nsIURI> newURI;
+         nsresult rv = NS_NewURI(getter_AddRefs(newURI), oldCValue,
+                                 mParent->GetCharacterSet(), relativeURI);
+         if (NS_SUCCEEDED(rv) && newURI) {
+             newURI->SetUserPass(EmptyCString());
+             nsAutoCString uriSpec;
+             rv = newURI->GetSpec(uriSpec);
+             NS_ENSURE_SUCCESS(rv, rv);
+-            IgnoredErrorResult err;
+-            attr->SetValue(NS_ConvertUTF8toUTF16(uriSpec), err);
++            attr->SetValue(NS_ConvertUTF8toUTF16(uriSpec), IgnoreErrors());
+         }
+     }
+ 
+     return NS_OK;
+ }
+ 
+ static void
+ AppendXMLAttr(const nsAString& key, const nsAString& aValue, nsAString& aBuffer)
+@@ -1123,29 +1121,26 @@ PersistNodeFixup::FixupNode(nsINode* aNo
+                 case NS_FORM_INPUT_NUMBER:
+                 case NS_FORM_INPUT_RANGE:
+                 case NS_FORM_INPUT_DATE:
+                 case NS_FORM_INPUT_TIME:
+                 case NS_FORM_INPUT_COLOR:
+                     nodeAsInput->GetValue(valueStr, dom::CallerType::System);
+                     // Avoid superfluous value="" serialization
+                     if (valueStr.IsEmpty()) {
+                       outElt->RemoveAttribute(valueAttr, IgnoreErrors());
+                     } else {
+-                      IgnoredErrorResult ignored;
+-                      outElt->SetAttribute(valueAttr, valueStr, ignored);
++                      outElt->SetAttribute(valueAttr, valueStr, IgnoreErrors());
+                     }
+                     break;
+@@ -1155,31 +1150,29 @@ PersistNodeFixup::FixupNode(nsINode* aNo
+         nsresult rv = GetNodeToFixup(aNodeIn, aNodeOut);
+         if (NS_SUCCEEDED(rv) && *aNodeOut) {
+             // Tell the document encoder to serialize the text child we create below
+             *aSerializeCloneKids = true;
+ 
+             nsAutoString valueStr;
+             nodeAsTextArea->GetValue(valueStr);
+ 
+-            IgnoredErrorResult err;
+-            (*aNodeOut)->SetTextContent(valueStr, err);
++            (*aNodeOut)->SetTextContent(valueStr, IgnoreErrors());
+         }
+         return rv;
+     }
+ 

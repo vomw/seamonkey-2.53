@@ -1,0 +1,21 @@
+--- ServiceWorkerEvents.cpp
++++ ServiceWorkerEvents.cpp
+@@ -732,17 +732,17 @@ RespondWithHandler::ResolvedCallback(JSC
+                                                           mScriptSpec,
+                                                           responseURL,
+                                                           Move(closure));
+ 
+   nsCOMPtr<nsIInputStream> body;
+   ir->GetUnfilteredBody(getter_AddRefs(body));
+   // Errors and redirects may not have a body.
+   if (body) {
+-    IgnoredErrorResult error;
++    ErrorResult error;
+     response->SetBodyUsed(aCx, error);
+     if (NS_WARN_IF(error.Failed())) {
+       autoCancel.SetCancelErrorResult(aCx, error);
+       return;
+     }
+   }
+ 
+   MOZ_ALWAYS_SUCCEEDS(worker->DispatchToMainThread(startRunnable.forget()));

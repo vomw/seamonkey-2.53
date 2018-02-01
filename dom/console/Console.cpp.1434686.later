@@ -1,0 +1,22 @@
+--- Console.cpp
++++ Console.cpp
+@@ -2730,18 +2730,17 @@ Console::MaybeExecuteDumpFunctionForTrac
+   message.AppendLiteral("\n");
+   ExecuteDumpFunction(message);
+ }
+ 
+ void
+ Console::ExecuteDumpFunction(const nsAString& aMessage)
+ {
+   if (mDumpFunction) {
+-    IgnoredErrorResult rv;
+-    mDumpFunction->Call(aMessage, rv);
++    mDumpFunction->Call(aMessage);
+     return;
+   }
+ 
+   NS_ConvertUTF16toUTF8 str(aMessage);
+   MOZ_LOG(nsContentUtils::DOMDumpLog(), LogLevel::Debug, ("%s", str.get()));
+ #ifdef ANDROID
+   __android_log_print(ANDROID_LOG_INFO, "Gecko", "%s", str.get());
+ #endif

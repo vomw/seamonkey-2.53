@@ -1,0 +1,22 @@
+--- ClientSource.cpp
++++ ClientSource.cpp
+@@ -398,18 +398,17 @@ ClientSource::SetController(const Servic
+   nsPIDOMWindowInner* window = GetInnerWindow();
+   if (window) {
+     swc = window->Navigator()->ServiceWorker();
+   }
+ 
+   // TODO: Also self.navigator.serviceWorker on workers when its exposed there
+ 
+   if (swc && nsContentUtils::IsSafeToRunScript()) {
+-    IgnoredErrorResult ignored;
+-    swc->ControllerChanged(ignored);
++    swc->ControllerChanged(IgnoreErrors());
+   }
+ }
+ 
+ RefPtr<ClientOpPromise>
+ ClientSource::Control(const ClientControlledArgs& aArgs)
+ {
+   NS_ASSERT_OWNINGTHREAD(ClientSource);
+ 
