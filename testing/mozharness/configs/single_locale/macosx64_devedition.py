@@ -1,9 +1,7 @@
 config = {
     # mozconfig file to use, it depends on branch and platform names
     "platform": "macosx64",
-    "stage_product": "firefox",
     "mozconfig": "src/browser/config/mozconfigs/macosx64/l10n-mozconfig-devedition",
-    "ssh_key_dir": "~/.ssh",
     "log_name": "single_locale",
     "objdir": "obj-firefox",
     "vcs_share_base": "/builds/hg-shared",

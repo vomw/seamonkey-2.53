@@ -2,9 +2,7 @@ import sys
 
 config = {
     "platform": "win64",
-    "stage_product": "firefox",
     "mozconfig": "src/browser/config/mozconfigs/win64/l10n-mozconfig",
-    "ssh_key_dir": "~/.ssh",
     "objdir": "obj-firefox",
     "vcs_share_base": "c:/builds/hg-shared",
 
