@@ -1127,8 +1127,7 @@ PersistNodeFixup::FixupNode(nsIDOMNode *aNodeIn,
                     nodeAsInput->GetValue(valueStr, dom::CallerType::System);
                     // Avoid superfluous value="" serialization
                     if (valueStr.IsEmpty()) {
-                      IgnoredErrorResult ignored;
-                      outElt->RemoveAttribute(valueAttr, ignored);
+                      outElt->RemoveAttribute(valueAttr, IgnoreErrors());
                     } else {
                       outElt->SetAttribute(valueAttr, valueStr);
                     }
@@ -1137,8 +1136,7 @@ PersistNodeFixup::FixupNode(nsIDOMNode *aNodeIn,
                 case NS_FORM_INPUT_RADIO:
                     {
                         bool checked = nodeAsInput->Checked();
-                        IgnoredErrorResult ignored;
-                        outElt->SetDefaultChecked(checked, ignored);
+                        outElt->SetDefaultChecked(checked, IgnoreErrors());
                     }
                     break;
                 default:
@@ -1170,8 +1168,7 @@ PersistNodeFixup::FixupNode(nsIDOMNode *aNodeIn,
             nsCOMPtr<nsIContent> outContent = do_QueryInterface(*aNodeOut);
             dom::HTMLOptionElement* outElt = dom::HTMLOptionElement::FromContent(outContent);
             bool selected = nodeAsOption->Selected();
-            IgnoredErrorResult ignored;
-            outElt->SetDefaultSelected(selected, ignored);
+            outElt->SetDefaultSelected(selected, IgnoreErrors());
         }
         return rv;
     }

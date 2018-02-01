@@ -1,0 +1,22 @@
+--- nsXULElement.cpp
++++ nsXULElement.cpp
+@@ -969,18 +968,17 @@ nsXULElement::RemoveChildNode(nsIContent
+           }
+         }
+ 
+         nsCOMPtr<nsIDOMXULSelectControlItemElement> curItem;
+         controlElement->GetCurrentItem(getter_AddRefs(curItem));
+         nsCOMPtr<nsIContent> curNode = do_QueryInterface(curItem);
+         if (curNode && nsContentUtils::ContentIsDescendantOf(curNode, aKid)) {
+             // Current item going away
+-            IgnoredErrorResult ignored;
+-            nsCOMPtr<nsIBoxObject> box = xulElement->GetBoxObject(ignored);
++            nsCOMPtr<nsIBoxObject> box = xulElement->GetBoxObject(IgnoreErrors());
+             listBox = do_QueryInterface(box);
+             if (listBox && oldKidElem) {
+               listBox->GetIndexOfItem(oldKidElem, &newCurrentIndex);
+             }
+ 
+             // If any of this fails, we'll just set the current item to null
+             if (newCurrentIndex == -1)
+               newCurrentIndex = -2;
