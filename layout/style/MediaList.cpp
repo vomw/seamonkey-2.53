@@ -79,10 +79,14 @@ MediaList::Create(StyleBackendType aBackendType, const nsAString& aMedia)
     return mediaList.forget();
   }
 
+#ifdef MOZ_OLD_STYLE
   nsCSSParser parser;
   RefPtr<nsMediaList> mediaList = new nsMediaList();
   parser.ParseMediaList(aMedia, nullptr, 0, mediaList);
   return mediaList.forget();
+#else
+  MOZ_CRASH("old style system disabled");
+#endif
 }
 
 NS_IMETHODIMP
