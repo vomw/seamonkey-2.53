@@ -105,7 +105,6 @@ public:
                          const IntRect& aBounds,
                          bool aCopyBackground) override;
   virtual void PopLayer() override;
-
   virtual void Blur(const AlphaBoxBlur& aBlur) override;
 
   virtual void SetTransform(const Matrix &aTransform) override;
@@ -165,6 +164,13 @@ private:
       MarkChanged();
     }
     return mCommands.Append<T>();
+  }
+  template<typename T>
+  T* ReuseOrAppendToCommandList() {
+    if (T::AffectsSnapshot) {
+      MarkChanged();
+    }
+    return mCommands.ReuseOrAppend<T>();
   }
 
   RefPtr<DrawTarget> mRefDT;
