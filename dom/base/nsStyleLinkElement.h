@@ -52,7 +52,7 @@ public:
     UpdateStyleSheet(nsICSSLoaderObserver*, ForceUpdate) override;
 
   void SetEnableUpdates(bool aEnableUpdates) override;
-  NS_IMETHOD GetCharset(nsAString& aCharset) override;
+  void GetCharset(nsAString& aCharset) override;
 
   void OverrideBaseURI(nsIURI* aNewBaseURI) override;
   void SetLineNumber(uint32_t aLineNumber) override;
