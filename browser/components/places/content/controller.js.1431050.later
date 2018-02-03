@@ -1,0 +1,66 @@
+--- controller.js
++++ controller.js
+@@ -864,22 +856,17 @@ PlacesController.prototype = {
+       }
+     }
+     if (bmGuidsToRemove.length) {
+       transactions.push(PlacesTransactions.Remove({ guids: bmGuidsToRemove }));
+     }
+     return totalItems;
+   },
+ 
+-  /**
+-   * Removes the set of selected ranges from bookmarks.
+-   * @param   txnName
+-   *          See |remove|.
+-   */
+-  async _removeRowsFromBookmarks(txnName) {
++  async _removeRowsFromBookmarks() {
+     let ranges = this._view.removableSelectionRanges;
+     let transactions = [];
+     let removedFolders = [];
+     let totalItems = 0;
+ 
+     for (let range of ranges) {
+       totalItems += await this._removeRange(range, transactions, removedFolders);
+     }
+@@ -924,53 +911,48 @@ PlacesController.prototype = {
+   /**
+    * Removes the selection
+-   * @param   aTxnName
+-   *          A name for the transaction if this is being performed
+-   *          as part of another operation.
+    */
+-  async remove(aTxnName) {
++  async remove() {
+     if (!this._hasRemovableSelection())
+       return;
+ 
+-    if (aTxnName == undefined)
+-      throw new Error("Must supply Transaction Name");
+-
+     var root = this._view.result.root;
+ 
+     if (PlacesUtils.nodeIsFolder(root)) {
+-      await this._removeRowsFromBookmarks(aTxnName);
++      await this._removeRowsFromBookmarks();
+     } else if (PlacesUtils.nodeIsQuery(root)) {
+       var queryType = PlacesUtils.asQuery(root).queryOptions.queryType;
+       if (queryType == Ci.nsINavHistoryQueryOptions.QUERY_TYPE_BOOKMARKS) {
+-        await this._removeRowsFromBookmarks(aTxnName);
++        await this._removeRowsFromBookmarks();
+       } else if (queryType == Ci.nsINavHistoryQueryOptions.QUERY_TYPE_HISTORY) {
+         this._removeRowsFromHistory();
+       } else {
+         throw new Error("implement support for QUERY_TYPE_UNIFIED");
+       }
+     } else
+       throw new Error("unexpected root");
+   },
+ 
+   /**
+    * Fills a DataTransfer object with the content of the selection that can be
+    * dropped elsewhere.
+    * @param   aEvent
+    *          The dragstart event.
+    */
