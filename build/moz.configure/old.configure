@@ -230,6 +230,7 @@ def old_configure_options(*options):
     '--enable-thread-sanitizer',
     '--enable-trace-logging',
     '--enable-ubsan-int-overflow',
+    '--enable-ubsan-uint-overflow',
     '--enable-universalchardet',
     '--enable-updater',
     '--enable-valgrind',
