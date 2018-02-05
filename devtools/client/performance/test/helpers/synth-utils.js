@@ -53,8 +53,7 @@ exports.synthesizeProfile = () => {
  * Generates a simple implementation for a tree class.
  */
 exports.synthesizeCustomTreeClass = () => {
-  const { Cu } = require("chrome");
-  const { AbstractTreeItem } = Cu.import("resource://devtools/client/shared/widgets/AbstractTreeItem.jsm", {});
+  const { AbstractTreeItem } = require("resource://devtools/client/shared/widgets/AbstractTreeItem.jsm");
   const { Heritage } = require("devtools/client/shared/widgets/view-helpers");
 
   function MyCustomTreeItem(dataSrc, properties) {
