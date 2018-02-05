@@ -2061,7 +2061,7 @@ nsGlobalWindow::FreeInnerObjects()
   mInnerObjectsFreed = true;
 
   // Kill all of the workers for this window.
-  mozilla::dom::workers::CancelWorkersForWindow(AsInner());
+  CancelWorkersForWindow(AsInner());
 
   if (mTimeoutManager) {
     mTimeoutManager->ClearAllTimeouts();
@@ -12552,7 +12552,7 @@ nsGlobalWindow::Suspend()
   DisableGamepadUpdates();
   DisableVRUpdates();
 
-  mozilla::dom::workers::SuspendWorkersForWindow(AsInner());
+  SuspendWorkersForWindow(AsInner());
 
   SuspendIdleRequests();
 
@@ -12615,7 +12615,7 @@ nsGlobalWindow::Resume()
   // Resume all of the workers for this window.  We must do this
   // after timeouts since workers may have queued events that can trigger
   // a setTimeout().
-  mozilla::dom::workers::ResumeWorkersForWindow(AsInner());
+  ResumeWorkersForWindow(AsInner());
 }
 
 bool
@@ -12656,7 +12656,7 @@ nsGlobalWindow::FreezeInternal()
     return;
   }
 
-  mozilla::dom::workers::FreezeWorkersForWindow(AsInner());
+  FreezeWorkersForWindow(AsInner());
 
   mTimeoutManager->Freeze();
   if (mClientSource) {
@@ -12696,7 +12696,7 @@ nsGlobalWindow::ThawInternal()
   }
   mTimeoutManager->Thaw();
 
-  mozilla::dom::workers::ThawWorkersForWindow(AsInner());
+  ThawWorkersForWindow(AsInner());
 
   NotifyDOMWindowThawed(this);
 }
