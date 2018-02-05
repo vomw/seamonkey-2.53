@@ -1126,11 +1126,10 @@ StackFrameToStackEntry(JSContext* aCx, nsIStackFrame* aStackFrame,
 {
   MOZ_ASSERT(aStackFrame);
 
-  nsresult rv = aStackFrame->GetFilename(aCx, aStackEntry.mFilename);
-  NS_ENSURE_SUCCESS(rv, rv);
+  aStackFrame->GetFilename(aCx, aStackEntry.mFilename);
 
   int32_t lineNumber;
-  rv = aStackFrame->GetLineNumber(aCx, &lineNumber);
+  nsresult rv = aStackFrame->GetLineNumber(aCx, &lineNumber);
   NS_ENSURE_SUCCESS(rv, rv);
 
   aStackEntry.mLineNumber = lineNumber;
@@ -2491,6 +2490,59 @@ Console::GetConsoleInternal(const GlobalObject& aGlobal, ErrorResult& aRv)
     return debuggerScope->GetConsole(aRv);
   }
 }
+
+//  Bug 1425574 part 4 adds this.
+//  void
+//  Console::MaybeExecuteDumpFunctionForTrace(JSContext* aCx, nsIStackFrame* aStack)
+//  {
+//    if (!aStack || (!mDumpFunction && !mDumpToStdout)) {
+//      return;
+//    }
+//  
+//    nsAutoString message;
+//    message.AssignLiteral("console.trace:\n");
+//  
+//    nsCOMPtr<nsIStackFrame> stack(aStack);
+//  
+//    while (stack) {
+//      nsAutoString filename;
+// -    nsresult rv = stack->GetFilename(aCx, filename);
+// -    NS_ENSURE_SUCCESS_VOID(rv);
+// +    stack->GetFilename(aCx, filename);
+//  
+//      message.Append(filename);
+//      message.AppendLiteral(" ");
+//  
+//      int32_t lineNumber;
+// -    rv = stack->GetLineNumber(aCx, &lineNumber);
+// +    nsresult rv = stack->GetLineNumber(aCx, &lineNumber);
+//      NS_ENSURE_SUCCESS_VOID(rv);
+//  
+//      message.AppendInt(lineNumber);
+//      message.AppendLiteral(" ");
+//  
+//      nsAutoString functionName;
+//      rv = stack->GetName(aCx, functionName);
+//      NS_ENSURE_SUCCESS_VOID(rv);
+//  
+//      message.Append(filename);
+//      message.AppendLiteral("\n");
+//  
+//      nsCOMPtr<nsIStackFrame> caller;
+//      rv = stack->GetCaller(aCx, getter_AddRefs(caller));
+//      NS_ENSURE_SUCCESS_VOID(rv);
+//  
+//      if (!caller) {
+//        rv = stack->GetAsyncCaller(aCx, getter_AddRefs(caller));
+//        NS_ENSURE_SUCCESS_VOID(rv);
+//      }
+//  
+//      stack.swap(caller);
+//    }
+//  
+//    message.AppendLiteral("\n");
+//    ExecuteDumpFunction(message);
+//  }
 
 } // namespace dom
 } // namespace mozilla
