@@ -15,13 +15,14 @@
 #include <unistd.h>
 #include <sys/syscall.h>
 
+#include "mozilla/StackWalk.h"
 #include "mozilla/Unused.h"
 #include "mozilla/dom/Exceptions.h"
 #include "nsContentUtils.h"
 #ifdef MOZ_CRASHREPORTER
 #include "nsExceptionHandler.h"
 #endif
-#include "mozilla/StackWalk.h"
+#include "nsIException.h" // for nsIStackFrame
 #include "nsString.h"
 #include "nsThreadUtils.h"
 
