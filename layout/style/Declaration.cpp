@@ -197,12 +197,14 @@ Declaration::GetPropertyIsImportant(const nsAString& aProperty) const
   return r;
 }
 
-void
+bool
 Declaration::RemoveProperty(const nsAString& aProperty)
 {
+  bool r = true;
   DispatchPropertyOperation(aProperty,
-    [&](nsCSSPropertyID propID) { RemovePropertyByID(propID); },
-    [&](const nsAString& name) { RemoveVariable(name); });
+    [&](nsCSSPropertyID propID) { r = RemovePropertyByID(propID); },
+    [&](const nsAString& name) { r = RemoveVariable(name); });
+  return r;
 }
 
 bool
@@ -1919,7 +1921,7 @@ Declaration::AddVariable(const nsAString& aName,
   mOrder.AppendElement(propertyIndex);
 }
 
-void
+bool
 Declaration::RemoveVariable(const nsAString& aName)
 {
   if (mVariables) {
@@ -1931,7 +1933,9 @@ Declaration::RemoveVariable(const nsAString& aName)
   nsTArray<nsString>::index_type index = mVariableOrder.IndexOf(aName);
   if (index != nsTArray<nsString>::NoIndex) {
     mOrder.RemoveElement(index + eCSSProperty_COUNT);
+    return true;
   }
+  return false;
 }
 
 bool
