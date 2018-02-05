@@ -2206,6 +2206,8 @@ DrawTargetSkia::PopLayer()
         paint.setColor(SK_ColorTRANSPARENT);
       }
 
+      maskMat.postTranslate(layer.mMask->GetRect().X(), layer.mMask->GetRect().Y());
+
       Maybe<MutexAutoLock> lock;
       sk_sp<SkImage> alphaMask = ExtractAlphaForSurface(layer.mMask, lock);
 
