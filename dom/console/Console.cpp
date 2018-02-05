@@ -1143,7 +1143,7 @@ StackFrameToStackEntry(JSContext* aCx, nsIStackFrame* aStackFrame,
   aStackEntry.mLanguage = nsIProgrammingLanguage::JAVASCRIPT;
 }
 
-nsresult
+void
 ReifyStack(JSContext* aCx, nsIStackFrame* aStack,
            nsTArray<ConsoleStackEntry>& aRefiedStack)
 {
@@ -1153,18 +1153,13 @@ ReifyStack(JSContext* aCx, nsIStackFrame* aStack,
     ConsoleStackEntry& data = *aRefiedStack.AppendElement();
     StackFrameToStackEntry(aCx, stack, data);
 
-    nsCOMPtr<nsIStackFrame> caller;
-    nsresult rv = stack->GetCaller(aCx, getter_AddRefs(caller));
-    NS_ENSURE_SUCCESS(rv, rv);
+    nsCOMPtr<nsIStackFrame> caller = stack->GetCaller(aCx);
 
     if (!caller) {
-      rv = stack->GetAsyncCaller(aCx, getter_AddRefs(caller));
-      NS_ENSURE_SUCCESS(rv, rv);
+      caller = stack->GetAsyncCaller(aCx);
     }
     stack.swap(caller);
   }
-
-  return NS_OK;
 }
 
 } // anonymous namespace
@@ -1256,10 +1251,7 @@ Console::MethodInternal(JSContext* aCx, MethodName aMethodName,
     // nsIStackFrame is not threadsafe, so we need to snapshot it now,
     // before we post our runnable to the main thread.
     callData->mReifiedStack.emplace();
-    nsresult rv = ReifyStack(aCx, stack, *callData->mReifiedStack);
-    if (NS_WARN_IF(NS_FAILED(rv))) {
-      return;
-    }
+    ReifyStack(aCx, stack, *callData->mReifiedStack);
   }
 
   DOMHighResTimeStamp monotonicTimer;
@@ -1393,11 +1385,7 @@ LazyStackGetter(JSContext* aCx, unsigned aArgc, JS::Value* aVp)
 
   nsIStackFrame* stack = reinterpret_cast<nsIStackFrame*>(v.toPrivate());
   nsTArray<ConsoleStackEntry> reifiedStack;
-  nsresult rv = ReifyStack(aCx, stack, reifiedStack);
-  if (NS_WARN_IF(NS_FAILED(rv))) {
-    Throw(aCx, rv);
-    return false;
-  }
+  ReifyStack(aCx, stack, reifiedStack);
 
   JS::Rooted<JS::Value> stackVal(aCx);
   if (NS_WARN_IF(!ToJSValue(aCx, reifiedStack, &stackVal))) {
@@ -2482,10 +2470,10 @@ Console::GetConsoleInternal(const GlobalObject& aGlobal, ErrorResult& aRv)
 //    if (!aStack || (!mDumpFunction && !mDumpToStdout)) {
 //      return;
 //    }
-//  
+//
 //    nsAutoString message;
 //    message.AssignLiteral("console.trace:\n");
-//  
+//
 //    nsCOMPtr<nsIStackFrame> stack(aStack);
 //  
 //    while (stack) {
@@ -2493,7 +2481,7 @@ Console::GetConsoleInternal(const GlobalObject& aGlobal, ErrorResult& aRv)
 // -    nsresult rv = stack->GetFilename(aCx, filename);
 // -    NS_ENSURE_SUCCESS_VOID(rv);
 // +    stack->GetFilename(aCx, filename);
-//  
+//
 //      message.Append(filename);
 //      message.AppendLiteral(" ");
 //  
@@ -2504,7 +2492,7 @@ Console::GetConsoleInternal(const GlobalObject& aGlobal, ErrorResult& aRv)
 // -    message.AppendInt(lineNumber);
 // +    message.AppendInt(stack->GetLineNumber(aCx));
 //      message.AppendLiteral(" ");
-//  
+//
 //      nsAutoString functionName;
 // -    nsresult rv = stack->GetName(aCx, functionName);
 // -    NS_ENSURE_SUCCESS_VOID(rv);
@@ -2513,16 +2501,17 @@ Console::GetConsoleInternal(const GlobalObject& aGlobal, ErrorResult& aRv)
 //      message.Append(filename);
 //      message.AppendLiteral("\n");
 //  
-//      nsCOMPtr<nsIStackFrame> caller;
-// -    rv = stack->GetCaller(aCx, getter_AddRefs(caller));
-// +    nsresult rv = stack->GetCaller(aCx, getter_AddRefs(caller));
-//      NS_ENSURE_SUCCESS_VOID(rv);
+// -    nsCOMPtr<nsIStackFrame> caller;
+// -    nsresult rv = stack->GetCaller(aCx, getter_AddRefs(caller));
+// -    NS_ENSURE_SUCCESS_VOID(rv);
+// +    nsCOMPtr<nsIStackFrame> caller = stack->GetCaller(aCx);
 //  
 //      if (!caller) {
-//        rv = stack->GetAsyncCaller(aCx, getter_AddRefs(caller));
-//        NS_ENSURE_SUCCESS_VOID(rv);
+// -      rv = stack->GetAsyncCaller(aCx, getter_AddRefs(caller));
+// -      NS_ENSURE_SUCCESS_VOID(rv);
+// +      caller = stack->GetAsyncCaller(aCx);
 //      }
-//  
+//
 //      stack.swap(caller);
 //    }
 //  
