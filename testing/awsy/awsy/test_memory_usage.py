@@ -282,9 +282,6 @@ class TestMemoryUsage(MarionetteTestCase):
         # and for the memory report:
         #   unified-memory-report-<checkpoint>-<iteration>.json.gz
         dmd_script = r"""
-            const Cc = Components.classes;
-            const Ci = Components.interfaces;
-
             let dumper = Cc["@mozilla.org/memory-info-dumper;1"].getService(Ci.nsIMemoryInfoDumper);
             dumper.dumpMemoryInfoToTempDir(
                 "%s",
