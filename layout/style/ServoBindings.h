@@ -142,6 +142,12 @@ struct FontSizePrefs
   nscoord mDefaultFantasySize;
 };
 
+struct MediumFeaturesChangedResult {
+  bool mAffectsDocumentRules;
+  bool mAffectsNonDocumentRules;
+  bool mUsesViewportUnits;
+};
+
 // DOM Traversal.
 bool Gecko_IsInDocument(RawGeckoNodeBorrowed node);
 bool Gecko_IsSignificantChild(RawGeckoNodeBorrowed node,
