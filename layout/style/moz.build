@@ -94,6 +94,7 @@ EXPORTS.mozilla += [
     'GenericSpecifiedValuesInlines.h',
     'HandleRefPtr.h',
     'LayerAnimationInfo.h',
+    'MediaFeatureChange.h',
     'PostTraversalTask.h',
     'PreloadedStyleSheet.h',
     'RuleNodeCacheConditions.h',
