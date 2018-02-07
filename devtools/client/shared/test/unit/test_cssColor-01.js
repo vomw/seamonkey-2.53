@@ -5,7 +5,7 @@
 
 "use strict";
 
-var {require, loader} = Cu.import("resource://devtools/shared/Loader.jsm", {});
+var {require, loader} = ChromeUtils.import("resource://devtools/shared/Loader.jsm", {});
 const {colorUtils} = require("devtools/shared/css/color");
 
 loader.lazyGetter(this, "DOMUtils", function () {
