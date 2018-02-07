@@ -6,7 +6,7 @@
 
 "use strict";
 
-const {require} = Cu.import("resource://devtools/shared/Loader.jsm", {});
+const {require} = ChromeUtils.import("resource://devtools/shared/Loader.jsm", {});
 
 // Make sure to explicitly require the content version of this module.
 // We have to use the ".." trick due to the way the loader remaps
