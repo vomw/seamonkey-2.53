@@ -1,0 +1,21 @@
+--- damp.js
++++ damp.js
+@@ -281,17 +281,17 @@ Damp.prototype = {
+   closeCurrentTab() {
+     this._win.BrowserCloseTabOrWindow();
+     return this._win.gBrowser.selectedTab;
+   },
+ 
+   reloadPage(onReload) {
+     return new Promise(resolve => {
+       let browser = gBrowser.selectedBrowser;
+-      if (typeof (onReload) == "function") {
++      if (typeof(onReload) == "function") {
+         onReload().then(resolve);
+       } else {
+         browser.addEventListener("load", resolve, {capture: true, once: true});
+       }
+       browser.reload();
+     });
+   },
+ 
