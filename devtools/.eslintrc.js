@@ -107,7 +107,7 @@ module.exports = {
     // Enforce one true comma style.
     "comma-style": ["error", "last"],
     // Warn about cyclomatic complexity in functions.
-    "complexity": ["error", 35],
+    "complexity": ["error", 53],
     // Require return statements to either always or never specify values.
     "consistent-return": "error",
     // Don't warn for inconsistent naming when capturing this (not so important
