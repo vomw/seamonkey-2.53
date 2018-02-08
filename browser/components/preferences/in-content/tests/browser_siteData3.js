@@ -3,33 +3,28 @@
 // Test search on the host column
 add_task(async function() {
   await SpecialPowers.pushPrefEnv({set: [["browser.storageManager.enabled", true]]});
-  mockSiteDataManager.register();
-  mockSiteDataManager.fakeSites = [
+  mockSiteDataManager.register([
     {
       usage: 1024,
-      principal: Services.scriptSecurityManager
-                         .createCodebasePrincipalFromOrigin("https://account.xyz.com"),
+      origin: "https://account.xyz.com",
       persisted: true
     },
     {
       usage: 1024,
-      principal: Services.scriptSecurityManager
-                         .createCodebasePrincipalFromOrigin("https://shopping.xyz.com"),
+      origin: "https://shopping.xyz.com",
       persisted: false
     },
     {
       usage: 1024,
-      principal: Services.scriptSecurityManager
-                         .createCodebasePrincipalFromOrigin("http://cinema.bar.com"),
+      origin: "http://cinema.bar.com",
       persisted: true
     },
     {
       usage: 1024,
-      principal: Services.scriptSecurityManager
-                         .createCodebasePrincipalFromOrigin("http://email.bar.com"),
+      origin: "http://email.bar.com",
       persisted: false
     },
-  ];
+  ]);
   let fakeHosts = mockSiteDataManager.fakeSites.map(site => site.principal.URI.host);
 
   let updatePromise = promiseSitesUpdated();
@@ -61,33 +56,34 @@ add_task(async function() {
 // Test not displaying sites which store 0 byte and don't have persistent storage.
 add_task(async function() {
   await SpecialPowers.pushPrefEnv({set: [["browser.storageManager.enabled", true]]});
-  mockSiteDataManager.register();
-  mockSiteDataManager.fakeSites = [
+  mockSiteDataManager.register([
     {
       usage: 0,
-      principal: Services.scriptSecurityManager
-                         .createCodebasePrincipalFromOrigin("https://account.xyz.com"),
+      origin: "https://account.xyz.com",
       persisted: true
     },
     {
       usage: 0,
-      principal: Services.scriptSecurityManager
-                         .createCodebasePrincipalFromOrigin("https://shopping.xyz.com"),
+      origin: "https://shopping.xyz.com",
       persisted: false
     },
     {
       usage: 1024,
-      principal: Services.scriptSecurityManager
-                         .createCodebasePrincipalFromOrigin("http://cinema.bar.com"),
+      origin: "http://cinema.bar.com",
       persisted: true
     },
     {
       usage: 1024,
-      principal: Services.scriptSecurityManager
-                         .createCodebasePrincipalFromOrigin("http://email.bar.com"),
+      origin: "http://email.bar.com",
       persisted: false
     },
-  ];
+    {
+      usage: 0,
+      origin: "http://cookies.bar.com",
+      cookies: 5,
+      persisted: false
+    },
+  ]);
   let fakeHosts = mockSiteDataManager.fakeSites.map(site => site.principal.URI.host);
 
   let updatePromise = promiseSitesUpdated();
@@ -104,27 +100,26 @@ add_task(async function() {
 // Test sorting
 add_task(async function() {
   await SpecialPowers.pushPrefEnv({set: [["browser.storageManager.enabled", true]]});
-  mockSiteDataManager.register(SiteDataManager);
-  mockSiteDataManager.fakeSites = [
+  mockSiteDataManager.register([
     {
       usage: 1024,
-      principal: Services.scriptSecurityManager
-                         .createCodebasePrincipalFromOrigin("https://account.xyz.com"),
+      origin: "https://account.xyz.com",
+      cookies: 6,
       persisted: true
     },
     {
       usage: 1024 * 2,
-      principal: Services.scriptSecurityManager
-                         .createCodebasePrincipalFromOrigin("https://books.foo.com"),
+      origin: "https://books.foo.com",
+      cookies: 0,
       persisted: false
     },
     {
       usage: 1024 * 3,
-      principal: Services.scriptSecurityManager
-                         .createCodebasePrincipalFromOrigin("http://cinema.bar.com"),
+      origin: "http://cinema.bar.com",
+      cookies: 3,
       persisted: true
     },
-  ];
+  ]);
 
   let updatePromise = promiseSiteDataManagerSitesUpdated();
   await openPreferencesViaOpenPreferencesAPI("privacy", { leaveOpen: true });
@@ -137,6 +132,7 @@ add_task(async function() {
   let hostCol = frameDoc.getElementById("hostCol");
   let usageCol = frameDoc.getElementById("usageCol");
   let statusCol = frameDoc.getElementById("statusCol");
+  let cookiesCol = frameDoc.getElementById("cookiesCol");
   let sitesList = frameDoc.getElementById("sitesList");
 
   // Test default sorting
@@ -150,11 +146,17 @@ add_task(async function() {
 
   // Test sorting on the host column
   hostCol.click();
-  assertSortByHost("ascending");
+  assertSortByBaseDomain("ascending");
   hostCol.click();
-  assertSortByHost("descending");
+  assertSortByBaseDomain("descending");
 
   // Test sorting on the permission status column
+  cookiesCol.click();
+  assertSortByCookies("ascending");
+  cookiesCol.click();
+  assertSortByCookies("descending");
+
+  // Test sorting on the cookies column
   statusCol.click();
   assertSortByStatus("ascending");
   statusCol.click();
@@ -163,12 +165,14 @@ add_task(async function() {
   mockSiteDataManager.unregister();
   await BrowserTestUtils.removeTab(gBrowser.selectedTab);
 
-  function assertSortByHost(order) {
+  function assertSortByBaseDomain(order) {
     let siteItems = sitesList.getElementsByTagName("richlistitem");
     for (let i = 0; i < siteItems.length - 1; ++i) {
       let aHost = siteItems[i].getAttribute("host");
       let bHost = siteItems[i + 1].getAttribute("host");
-      let result = aHost.localeCompare(bHost);
+      let a = findSiteByHost(aHost);
+      let b = findSiteByHost(bHost);
+      let result = a.baseDomain.localeCompare(b.baseDomain);
       if (order == "ascending") {
         Assert.lessOrEqual(result, 0, "Should sort sites in the ascending order by host");
       } else {
@@ -210,6 +214,22 @@ add_task(async function() {
         Assert.lessOrEqual(result, 0, "Should sort sites in the ascending order by usage");
       } else {
         Assert.greaterOrEqual(result, 0, "Should sort sites in the descending order by usage");
+      }
+    }
+  }
+
+  function assertSortByCookies(order) {
+    let siteItems = sitesList.getElementsByTagName("richlistitem");
+    for (let i = 0; i < siteItems.length - 1; ++i) {
+      let aHost = siteItems[i].getAttribute("host");
+      let bHost = siteItems[i + 1].getAttribute("host");
+      let a = findSiteByHost(aHost);
+      let b = findSiteByHost(bHost);
+      let result = a.cookies.length - b.cookies.length;
+      if (order == "ascending") {
+        Assert.lessOrEqual(result, 0, "Should sort sites in the ascending order by number of cookies");
+      } else {
+        Assert.greaterOrEqual(result, 0, "Should sort sites in the descending order by number of cookies");
       }
     }
   }
