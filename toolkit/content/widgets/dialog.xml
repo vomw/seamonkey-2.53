@@ -388,7 +388,7 @@
           if (handler != "") {
             var fn = new Function("event", handler);
             var returned = fn(event);
-            if (returned == false)
+            if (!returned)
               noCancel = false;
           }
 
