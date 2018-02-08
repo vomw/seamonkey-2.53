@@ -1,0 +1,40 @@
+--- main.js
++++ main.js
+@@ -930,17 +930,17 @@ var gMainPane = {
+ 
+   /**
+    * Utility function to enable/disable the button specified by aButtonID based
+    * on the value of the Boolean preference specified by aPreferenceID.
+    */
+   updateButtons(aButtonID, aPreferenceID) {
+     var button = document.getElementById(aButtonID);
+     var preference = Preferences.get(aPreferenceID);
+-    button.disabled = preference.value != true;
++    button.disabled = !preference.value;
+     return undefined;
+   },
+ 
+   /**
+    * Hide/show the "Show my windows and tabs from last time" option based
+    * on the value of the browser.privatebrowsing.autostart pref.
+    */
+   updateBrowserStartupLastSession() {
+@@ -3381,17 +3381,17 @@ FeedHandlerInfo.prototype = {
+     }
+   },
+ 
+   get alwaysAskBeforeHandling() {
+     return Preferences.get(this._prefSelectedAction).value == "ask";
+   },
+ 
+   set alwaysAskBeforeHandling(aNewValue) {
+-    if (aNewValue == true)
++    if (aNewValue)
+       Preferences.get(this._prefSelectedAction).value = "ask";
+     else
+       Preferences.get(this._prefSelectedAction).value = "reader";
+   },
+ 
+   // Whether or not we are currently storing the action selected by the user.
+   // We use this to suppress notification-triggered updates to the list when
+   // we make changes that may spawn such updates, specifically when we change
