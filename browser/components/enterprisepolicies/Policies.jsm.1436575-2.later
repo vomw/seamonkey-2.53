@@ -1,0 +1,83 @@
+--- Policies.jsm
++++ Policies.jsm
+@@ -26,75 +26,75 @@ XPCOMUtils.defineLazyGetter(this, "log",
+   });
+ });
+ 
+ this.EXPORTED_SYMBOLS = ["Policies"];
+ 
+ this.Policies = {
+   "block_about_config": {
+     onBeforeUIStartup(manager, param) {
+-      if (param == true) {
++      if (param) {
+         manager.disallowFeature("about:config", true);
+       }
+     }
+   },
+ 
+   "DisableAppUpdate": {
+     onBeforeAddons(manager, param) {
+       if (param == true) {
+         manager.disallowFeature("appUpdate");
+       }
+     }
+   },
+ 
+   "display_menu_bar": {
+     onBeforeUIStartup(manager, param) {
+-      if (param == true) {
++      if (param) {
+         // This policy is meant to change the default behavior, not to force it.
+         // If this policy was alreay applied and the user chose to re-hide the
+         // menu bar, do not show it again.
+         if (!Services.prefs.getBoolPref(PREF_MENU_ALREADY_DISPLAYED, false)) {
+           log.debug("Showing the menu bar");
+           gXulStore.setValue(BROWSER_DOCUMENT_URL, "toolbar-menubar", "autohide", "false");
+           Services.prefs.setBoolPref(PREF_MENU_ALREADY_DISPLAYED, true);
+         } else {
+           log.debug("Not showing the menu bar because it has already been shown.");
+         }
+       }
+     }
+   },
+ 
+   "display_bookmarks_toolbar": {
+     onBeforeUIStartup(manager, param) {
+-      if (param == true) {
++      if (param) {
+         // This policy is meant to change the default behavior, not to force it.
+         // If this policy was alreay applied and the user chose to re-hide the
+         // bookmarks toolbar, do not show it again.
+         if (!Services.prefs.getBoolPref(PREF_BOOKMARKS_ALREADY_DISPLAYED, false)) {
+           log.debug("Showing the bookmarks toolbar");
+           gXulStore.setValue(BROWSER_DOCUMENT_URL, "PersonalToolbar", "collapsed", "false");
+           Services.prefs.setBoolPref(PREF_BOOKMARKS_ALREADY_DISPLAYED, true);
+         } else {
+           log.debug("Not showing the bookmarks toolbar because it has already been shown.");
+         }
+       }
+     }
+   },
+ 
+   "block_set_desktop_background": {
+     onBeforeUIStartup(manager, param) {
+-      if (param == true) {
++      if (param) {
+         manager.disallowFeature("setDesktopBackground", true);
+       }
+     }
+   },
+ 
+   "DisableFirefoxScreenshots": {
+     onBeforeAddons(manager, param) {
+-      if (param == true) {
++      if (param) {
+         setAndLockPref("extensions.screenshots.disabled", true);
+       }
+     }
+   },
+ 
+   "DisableFirefoxStudies": {
+     onBeforeAddons(manager, param) {
+       if (param == true) {

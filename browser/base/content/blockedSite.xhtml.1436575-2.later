@@ -1,0 +1,21 @@
+--- blockedSite.xhtml
++++ blockedSite.xhtml
+@@ -75,17 +75,17 @@
+           return document.location.hostname;
+         } catch (e) {
+           return getURL();
+         }
+       }
+ 
+       function onClickSeeDetails() {
+         let details = document.getElementById("errorDescriptionContainer");
+-        if (details.hidden == true) {
++        if (details.hidden) {
+           details.removeAttribute("hidden");
+         } else {
+           details.setAttribute("hidden", "true");
+         }
+       }
+ 
+       function initPage() {
+         var error = "";
