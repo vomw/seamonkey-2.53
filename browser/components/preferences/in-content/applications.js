@@ -694,7 +694,7 @@ FeedHandlerInfo.prototype = {
   },
 
   set alwaysAskBeforeHandling(aNewValue) {
-    if (aNewValue == true)
+    if (aNewValue)
       this.element(this._prefSelectedAction).value = "ask";
     else
       this.element(this._prefSelectedAction).value = "reader";
