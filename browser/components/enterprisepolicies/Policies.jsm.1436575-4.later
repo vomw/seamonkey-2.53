@@ -1,0 +1,49 @@
+--- Policies.jsm
++++ Policies.jsm
+@@ -34,17 +34,17 @@ this.Policies = {
+       if (param) {
+         manager.disallowFeature("about:config", true);
+       }
+     }
+   },
+ 
+   "DisableAppUpdate": {
+     onBeforeAddons(manager, param) {
+-      if (param == true) {
++      if (param) {
+         manager.disallowFeature("appUpdate");
+       }
+     }
+   },
+ 
+   "display_menu_bar": {
+     onBeforeUIStartup(manager, param) {
+       if (param) {
+@@ -92,25 +92,25 @@ this.Policies = {
+       if (param) {
+         setAndLockPref("extensions.screenshots.disabled", true);
+       }
+     }
+   },
+ 
+   "DisableFirefoxStudies": {
+     onBeforeAddons(manager, param) {
+-      if (param == true) {
++      if (param) {
+         manager.disallowFeature("Shield");
+       }
+     }
+   },
+ 
+   "DisableFormHistory": {
+     onBeforeUIStartup(manager, param) {
+-      if (param == true) {
++      if (param) {
+         setAndLockPref("browser.formfill.enable", false);
+       }
+     }
+   },
+ 
+   "dont_check_default_browser": {
+     onBeforeUIStartup(manager, param) {
+       setAndLockPref("browser.shell.checkDefaultBrowser", false);
