@@ -23,12 +23,12 @@ add_task(async function testUpDownKeys() {
   for (let button of buttons) {
     if (button.disabled)
       continue;
-    EventUtils.synthesizeKey("KEY_ArrowDown", { code: "ArrowDown" });
+    EventUtils.synthesizeKey("KEY_ArrowDown", {});
     Assert.equal(document.commandDispatcher.focusedElement, button,
       "The correct button should be focused after navigating downward");
   }
 
-  EventUtils.synthesizeKey("KEY_ArrowDown", { code: "ArrowDown" });
+  EventUtils.synthesizeKey("KEY_ArrowDown", {});
   Assert.equal(document.commandDispatcher.focusedElement, buttons[0],
     "Pressing upwards should cycle around and select the first button again");
 
@@ -36,7 +36,7 @@ add_task(async function testUpDownKeys() {
     let button = buttons[i];
     if (button.disabled)
       continue;
-    EventUtils.synthesizeKey("KEY_ArrowUp", { code: "ArrowUp" });
+    EventUtils.synthesizeKey("KEY_ArrowUp", {});
     Assert.equal(document.commandDispatcher.focusedElement, button,
       "The first button should be focused after navigating upward");
   }
@@ -54,7 +54,7 @@ add_task(async function testEnterKeyBehaviors() {
   let buttons = gHelperInstance._getNavigableElements(PanelUI.mainView);
 
   // Navigate to the 'Help' button, which points to a subview.
-  EventUtils.synthesizeKey("KEY_ArrowUp", { code: "ArrowUp" });
+  EventUtils.synthesizeKey("KEY_ArrowUp", {});
   let focusedElement = document.commandDispatcher.focusedElement;
   Assert.equal(focusedElement, buttons[buttons.length - 1],
     "The last button should be focused after navigating upward");
@@ -62,10 +62,10 @@ add_task(async function testEnterKeyBehaviors() {
   promise = BrowserTestUtils.waitForEvent(PanelUI.helpView, "ViewShown");
   // Make sure the Help button is in focus.
   while (!focusedElement || !focusedElement.id || focusedElement.id != kHelpButtonId) {
-    EventUtils.synthesizeKey("KEY_ArrowUp", { code: "ArrowUp" });
+    EventUtils.synthesizeKey("KEY_ArrowUp", {});
     focusedElement = document.commandDispatcher.focusedElement;
   }
-  EventUtils.synthesizeKey("VK_RETURN", { code: "Enter" });
+  EventUtils.synthesizeKey("KEY_Enter", {});
   await promise;
 
   let helpButtons = gHelperInstance._getNavigableElements(PanelUI.helpView);
@@ -77,33 +77,33 @@ add_task(async function testEnterKeyBehaviors() {
     let button = helpButtons[i];
     if (button.disabled)
       continue;
-    EventUtils.synthesizeKey("KEY_ArrowUp", { code: "ArrowUp" });
+    EventUtils.synthesizeKey("KEY_ArrowUp", {});
     focusedElement = document.commandDispatcher.focusedElement;
     Assert.equal(focusedElement, button, "The first button should be focused after navigating upward");
   }
 
   // Make sure the back button is in focus again.
   while (focusedElement != helpButtons[0]) {
-    EventUtils.synthesizeKey("KEY_ArrowDown", { code: "ArrowDown" });
+    EventUtils.synthesizeKey("KEY_ArrowDown", {});
     focusedElement = document.commandDispatcher.focusedElement;
   }
 
   // The first button is the back button. Hittin Enter should navigate us back.
   promise = BrowserTestUtils.waitForEvent(PanelUI.mainView, "ViewShown");
-  EventUtils.synthesizeKey("VK_RETURN", { code: "Enter" });
+  EventUtils.synthesizeKey("KEY_Enter", {});
   await promise;
 
   // Let's test a 'normal' command button.
   focusedElement = document.commandDispatcher.focusedElement;
   const kFindButtonId = "appMenu-find-button";
   while (!focusedElement || !focusedElement.id || focusedElement.id != kFindButtonId) {
-    EventUtils.synthesizeKey("KEY_ArrowUp", { code: "ArrowUp" });
+    EventUtils.synthesizeKey("KEY_ArrowUp", {});
     focusedElement = document.commandDispatcher.focusedElement;
   }
   Assert.equal(focusedElement.id, kFindButtonId, "Find button should be selected");
 
   promise = promisePanelHidden(window);
-  EventUtils.synthesizeKey("VK_RETURN", { code: "Enter" });
+  EventUtils.synthesizeKey("KEY_Enter", {});
   await promise;
 
   Assert.ok(!gFindBar.hidden, "Findbar should have opened");
@@ -118,7 +118,7 @@ add_task(async function testLeftRightKeys() {
   // Navigate to the 'Help' button, which points to a subview.
   let focusedElement = document.commandDispatcher.focusedElement;
   while (!focusedElement || !focusedElement.id || focusedElement.id != kHelpButtonId) {
-    EventUtils.synthesizeKey("KEY_ArrowUp", { code: "ArrowUp" });
+    EventUtils.synthesizeKey("KEY_ArrowUp", {});
     focusedElement = document.commandDispatcher.focusedElement;
   }
   Assert.equal(focusedElement.id, kHelpButtonId, "The last button should be focused after navigating upward");
@@ -126,12 +126,12 @@ add_task(async function testLeftRightKeys() {
   // Hitting ArrowRight on a button that points to a subview should navigate us
   // there.
   promise = BrowserTestUtils.waitForEvent(PanelUI.helpView, "ViewShown");
-  EventUtils.synthesizeKey("KEY_ArrowRight", { code: "ArrowRight" });
+  EventUtils.synthesizeKey("KEY_ArrowRight", {});
   await promise;
 
   // Hitting ArrowLeft should navigate us back.
   promise = BrowserTestUtils.waitForEvent(PanelUI.mainView, "ViewShown");
-  EventUtils.synthesizeKey("KEY_ArrowLeft", { code: "ArrowLeft" });
+  EventUtils.synthesizeKey("KEY_ArrowLeft", {});
   await promise;
 
   promise = promisePanelHidden(window);
