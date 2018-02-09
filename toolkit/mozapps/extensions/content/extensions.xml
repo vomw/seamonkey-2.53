@@ -1485,16 +1485,14 @@
             }
           }
 
-          var dataReq = Cc["@mozilla.org/xmlextras/xmlhttprequest;1"]
-                          .createInstance(Ci.nsIXMLHttpRequest);
+          var dataReq = new XMLHttpRequest();
           dataReq.open("GET", aURI.spec, true);
           dataReq.responseType = "document";
           dataReq.addEventListener("load", handleResponse);
           dataReq.addEventListener("error", handleError);
           dataReq.send(null);
 
-          var styleReq = Cc["@mozilla.org/xmlextras/xmlhttprequest;1"]
-                           .createInstance(Ci.nsIXMLHttpRequest);
+          var styleReq = new XMLHttpRequest();
           styleReq.open("GET", UPDATES_RELEASENOTES_TRANSFORMFILE, true);
           styleReq.responseType = "document";
           styleReq.addEventListener("load", handleResponse);
