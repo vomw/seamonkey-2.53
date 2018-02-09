@@ -1,0 +1,31 @@
+--- browser_shortcutkey_modifier_conflicts_with_content_accesskey_modifier.js
++++ browser_shortcutkey_modifier_conflicts_with_content_accesskey_modifier.js
+@@ -57,26 +57,26 @@ add_task(async function() {
+         resolve();
+       }
+       SimpleTest.executeSoon(tryToCheckItLater);
+     });
+   }
+ 
+   // Alt + D is a shortcut key to move focus to the URL bar and selects its text.
+   info("Pressing Alt + D in the search bar...");
+-  EventUtils.synthesizeKey("d", {code: "KeyD", altKey: true});
++  EventUtils.synthesizeKey("d", {altKey: true});
+ 
+   await promiseURLBarHasFocus();
+   await promiseURLBarSelectsAllText();
+ 
+   // Alt + D in the URL bar should select all text in it.
+   await gURLBar.focus();
+   await promiseURLBarHasFocus();
+   gURLBar.inputField.selectionStart = gURLBar.inputField.selectionEnd =
+     gURLBar.inputField.value.length;
+ 
+   info("Pressing Alt + D in the URL bar...");
+-  EventUtils.synthesizeKey("d", {code: "KeyD", altKey: true});
++  EventUtils.synthesizeKey("d", {altKey: true});
+   await promiseURLBarHasFocus();
+   await promiseURLBarSelectsAllText();
+ 
+   gBrowser.removeCurrentTab();
+ });

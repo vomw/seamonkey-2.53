@@ -1,0 +1,24 @@
+--- browser_stayopenmenu.js
++++ browser_stayopenmenu.js
+@@ -17,19 +17,19 @@ async function locateBookmarkAndTestCtrl
+ 
+ async function testContextmenu(menuitem) {
+   let doc = menuitem.ownerDocument;
+   let cm = doc.getElementById("placesContext");
+   let promiseEvent = BrowserTestUtils.waitForEvent(cm, "popupshown");
+   EventUtils.synthesizeMouseAtCenter(menuitem, {type: "contextmenu", button: 2});
+   await promiseEvent;
+   let promiseTabOpened = BrowserTestUtils.waitForNewTab(gBrowser, null);
+-  EventUtils.synthesizeKey("KEY_ArrowDown", {code: "ArrowDown"});
++  EventUtils.synthesizeKey("KEY_ArrowDown", {});
+   BrowserTestUtils.waitForEvent(menuitem, "DOMMenuItemActive");
+-  EventUtils.synthesizeKey("KEY_ArrowDown", {code: "ArrowDown"});
++  EventUtils.synthesizeKey("KEY_ArrowDown", {});
+   BrowserTestUtils.waitForEvent(menuitem, "DOMMenuItemActive");
+   EventUtils.sendKey("return");
+   let newTab = await promiseTabOpened;
+   return newTab;
+ }
+ 
+ add_task(async function test_setup() {
+   // Ensure BMB is available in UI.
