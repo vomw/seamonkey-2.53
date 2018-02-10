@@ -1,0 +1,40 @@
+--- formautofill.jsm
++++ formautofill.jsm
+@@ -24,17 +24,17 @@ class FormAutofillBase {
+       this.updateProps = props.changes;
+     }
+     for (const field of this._fields) {
+       this.props[field] = (field in props) ? props[field] : null;
+     }
+   }
+ 
+   get storage() {
+-    return profileStorage[this._subStorageName];
++    return formAutofillStorage[this._subStorageName];
+   }
+ 
+   Create() {
+     this.storage.add(this.props);
+   }
+ 
+   Find() {
+     return this.storage._data.find(entry =>
+@@ -50,17 +50,17 @@ class FormAutofillBase {
+   Remove() {
+     const {guid} = this.Find();
+     this.storage.remove(guid);
+   }
+ }
+ 
+ function DumpStorage(subStorageName) {
+   Logger.logInfo(`\ndumping ${subStorageName} list\n`, true);
+-  const entries = profileStorage[subStorageName]._data;
++  const entries = formAutofillStorage[subStorageName]._data;
+   for (const entry of entries) {
+     Logger.logInfo(JSON.stringify(entry), true);
+   }
+   Logger.logInfo(`\n\nend ${subStorageName} list\n`, true);
+ }
+ 
+ const ADDRESS_FIELDS = [
+   "given-name",
