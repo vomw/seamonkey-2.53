@@ -901,6 +901,7 @@ dependencies = [
  "servo_arc",
  "smallbitvec",
  "smallvec",
+ "void",
 ]
 
 [[package]]
@@ -1552,6 +1553,7 @@ dependencies = [
  "uluru",
  "unicode-bidi",
  "unicode-segmentation",
+ "void",
  "walkdir",
 ]
 
