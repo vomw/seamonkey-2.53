@@ -1,0 +1,34 @@
+--- browser_show_dialog.js
++++ browser_show_dialog.js
+@@ -51,29 +51,29 @@ add_task(async function test_show_comple
+     "street-address": "32 Vassar Street\nMIT Room 32-G524",
+     "address-level2": "Cambridge",
+     "address-level1": "MA",
+     "postal-code": "02139",
+     country: "US",
+     tel: "+16172535702",
+     email: "timbl@example.org",
+   };
+-  profileStorage.addresses.add(address);
++  formAutofillStorage.addresses.add(address);
+   await onChanged;
+ 
+   onChanged = TestUtils.topicObserved("formautofill-storage-changed",
+                                       (subject, data) => data == "add");
+   let card = {
+     "cc-exp-month": 1,
+     "cc-exp-year": 9999,
+     "cc-name": "John Doe",
+     "cc-number": "999999999999",
+   };
+ 
+-  profileStorage.creditCards.add(card);
++  formAutofillStorage.creditCards.add(card);
+   await onChanged;
+ 
+   await BrowserTestUtils.withNewTab({
+     gBrowser,
+     url: BLANK_PAGE_URL,
+   }, async browser => {
+     let {win, frame} =
+       await setupPaymentDialog(browser, {
