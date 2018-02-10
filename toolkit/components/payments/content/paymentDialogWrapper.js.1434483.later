@@ -1,0 +1,108 @@
+--- paymentDialogWrapper.js
++++ paymentDialogWrapper.js
+@@ -13,49 +13,49 @@ const paymentSrv = Cc["@mozilla.org/dom/
+                      .getService(Ci.nsIPaymentRequestService);
+ 
+ ChromeUtils.import("resource://gre/modules/Services.jsm");
+ ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
+ 
+ ChromeUtils.defineModuleGetter(this, "MasterPassword",
+                                "resource://formautofill/MasterPassword.jsm");
+ 
+-XPCOMUtils.defineLazyGetter(this, "profileStorage", () => {
+-  let profileStorage;
++XPCOMUtils.defineLazyGetter(this, "formAutofillStorage", () => {
++  let formAutofillStorage;
+   try {
+-    profileStorage = ChromeUtils.import("resource://formautofill/FormAutofillStorage.jsm", {})
+-                                .profileStorage;
+-    profileStorage.initialize();
++    formAutofillStorage = ChromeUtils.import("resource://formautofill/FormAutofillStorage.jsm", {})
++                                .formAutofillStorage;
++    formAutofillStorage.initialize();
+   } catch (ex) {
+-    profileStorage = null;
++    formAutofillStorage = null;
+     Cu.reportError(ex);
+   }
+ 
+-  return profileStorage;
++  return formAutofillStorage;
+ });
+ 
+ var paymentDialogWrapper = {
+   componentsLoaded: new Map(),
+   frame: null,
+   mm: null,
+   request: null,
+ 
+   QueryInterface: XPCOMUtils.generateQI([
+     Ci.nsIObserver,
+     Ci.nsISupportsWeakReference,
+   ]),
+ 
+   /**
+-   * Note: This method is async because profileStorage plans to become async.
++   * Note: This method is async because formAutofillStorage plans to become async.
+    *
+    * @param {string} guid
+    * @returns {nsIPaymentAddress}
+    */
+   async _convertProfileAddressToPaymentAddress(guid) {
+-    let addressData = profileStorage.addresses.get(guid);
++    let addressData = formAutofillStorage.addresses.get(guid);
+     if (!addressData) {
+       throw new Error(`Shipping address not found: ${guid}`);
+     }
+ 
+     let address = this.createPaymentAddress({
+       country: addressData.country,
+       addressLines: addressData["street-address"].split("\n"),
+       region: addressData["address-level1"],
+@@ -72,17 +72,17 @@ var paymentDialogWrapper = {
+   /**
+    * @param {string} guid The GUID of the basic card record from storage.
+    * @param {string} cardSecurityCode The associated card security code (CVV/CCV/etc.)
+    * @throws if the user cancels entering their master password or an error decrypting
+    * @returns {nsIBasicCardResponseData?} returns response data or null (if the
+    *                                      master password dialog was cancelled);
+    */
+   async _convertProfileBasicCardToPaymentMethodData(guid, cardSecurityCode) {
+-    let cardData = profileStorage.creditCards.get(guid);
++    let cardData = formAutofillStorage.creditCards.get(guid);
+     if (!cardData) {
+       throw new Error(`Basic card not found in storage: ${guid}`);
+     }
+ 
+     let cardNumber;
+     try {
+       cardNumber = await MasterPassword.decrypt(cardData["cc-number-encrypted"], true);
+     } catch (ex) {
+@@ -217,25 +217,25 @@ var paymentDialogWrapper = {
+       this.componentsLoaded.set(componentName, component);
+     }
+ 
+     return component.createInstance(componentInterface);
+   },
+ 
+   fetchSavedAddresses() {
+     let savedAddresses = {};
+-    for (let address of profileStorage.addresses.getAll()) {
++    for (let address of formAutofillStorage.addresses.getAll()) {
+       savedAddresses[address.guid] = address;
+     }
+     return savedAddresses;
+   },
+ 
+   fetchSavedPaymentCards() {
+     let savedBasicCards = {};
+-    for (let card of profileStorage.creditCards.getAll()) {
++    for (let card of formAutofillStorage.creditCards.getAll()) {
+       savedBasicCards[card.guid] = card;
+       // Filter out the encrypted card number since the dialog content is
+       // considered untrusted and runs in a content process.
+       delete card["cc-number-encrypted"];
+     }
+     return savedBasicCards;
+   },
+ 
