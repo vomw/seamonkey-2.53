@@ -15,10 +15,9 @@
 #include "proxy/DeadObjectProxy.h"
 #include "proxy/Proxy.h"
 
-#include "jscompartmentinlines.h"
-
 #include "jit/JSJitFrameIter-inl.h"
 #include "jit/MacroAssembler-inl.h"
+#include "vm/JSCompartment-inl.h"
 #include "vm/TypeInference-inl.h"
 
 using namespace js;
