@@ -301,9 +301,9 @@ dependencies = [
 
 [[package]]
 name = "core-text"
-version = "9.0.0"
+version = "9.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2c737a5c1f112943c961ed270aea64f7d0b01b425d327b040fa32b155646e07f"
+checksum = "2bd581c37283d0c23311d179aefbb891f2324ee0405da58a26e8594ab76e5748"
 dependencies = [
  "core-foundation",
  "core-graphics",
