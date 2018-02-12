@@ -722,7 +722,6 @@ name = "hashglobe"
 version = "0.1.0"
 dependencies = [
  "libc",
- "ordermap",
 ]
 
 [[package]]
@@ -896,7 +895,6 @@ dependencies = [
  "cssparser",
  "euclid",
  "hashglobe",
- "ordermap",
  "selectors",
  "servo_arc",
  "smallbitvec",
@@ -1118,12 +1116,6 @@ dependencies = [
  "num-traits 0.1.41",
  "unreachable",
 ]
-
-[[package]]
-name = "ordermap"
-version = "0.3.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a86ed3f5f244b372d6b1a00b72ef7f8876d0bc6a78a4c9985c53614041512063"
 
 [[package]]
 name = "owning_ref"
