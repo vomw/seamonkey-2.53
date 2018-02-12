@@ -40,17 +40,13 @@
   These files did not have a license
 */
 
-function canQuitApplication() {
-  var os = Cc["@mozilla.org/observer-service;1"]
-    .getService(Ci.nsIObserverService);
-  if (!os) {
-    return true;
-  }
+/* import-globals-from pageloader.js */
 
+function canQuitApplication() {
   try {
     var cancelQuit = Cc["@mozilla.org/supports-PRBool;1"]
       .createInstance(Ci.nsISupportsPRBool);
-    os.notifyObservers(cancelQuit, "quit-application-requested");
+    Services.obs.notifyObservers(cancelQuit, "quit-application-requested");
 
     // Something aborted the quit process.
     if (cancelQuit.data) {
@@ -72,12 +68,10 @@ function goQuitApplication() {
   var forceQuit;
 
   if (kAppStartup in Cc) {
-    appService = Cc[kAppStartup]
-                   .getService(Ci.nsIAppStartup);
+    appService = Services.startup;
     forceQuit  = Ci.nsIAppStartup.eForceQuit;
   } else if (kAppShell in Cc) {
-    appService = Cc[kAppShell]
-                   .getService(Ci.nsIAppShellService);
+    appService = Services.appShell;
     forceQuit = Ci.nsIAppShellService.eForceQuit;
   } else {
     throw "goQuitApplication: no AppStartup/appShell";
