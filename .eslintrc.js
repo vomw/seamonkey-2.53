@@ -34,8 +34,6 @@ module.exports = {
       "dom/indexedDB/**",
       "dom/media/**",
       "extensions/pref/**",
-      "mobile/android/**",
-      "testing/**",
       "tools/profiler/**",
       "xpcom/**"
     ],
