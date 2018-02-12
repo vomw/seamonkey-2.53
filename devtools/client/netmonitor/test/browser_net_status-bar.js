@@ -15,6 +15,8 @@ add_task(async () => {
 
   store.dispatch(Actions.batchEnable(false));
 
+  await SpecialPowers.pushPrefEnv({ "set": [["privacy.reduceTimerPrecision", false]]});
+
   async function reloadAndWait() {
     let wait = waitForNetworkEvents(monitor, 1);
     tab.linkedBrowser.reload();
