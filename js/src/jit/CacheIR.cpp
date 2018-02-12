@@ -16,8 +16,8 @@
 
 #include "jit/MacroAssembler-inl.h"
 #include "vm/EnvironmentObject-inl.h"
+#include "vm/JSContext-inl.h"
 #include "vm/JSObject-inl.h"
-#include "jscntxtinlines.h"
 #include "vm/UnboxedObject-inl.h"
 
 using namespace js;
