@@ -4,7 +4,10 @@
 
 // This file is loaded as a framescript
 
-/* globals docShell */
+/* global docShell */
+// eslint-env mozilla/frame-script
+ 
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 /**
  * Content that wants to quit the whole session should

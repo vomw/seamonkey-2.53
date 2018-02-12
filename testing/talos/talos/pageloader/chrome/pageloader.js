@@ -61,9 +61,6 @@ var browserWindow = null;
 var recordedName = null;
 var pageUrls;
 
-// the io service
-var gIOS = null;
-
 /**
  * SingleTimeout class. Allow to register one and only one callback using
  * setTimeout at a time.
@@ -164,11 +161,9 @@ function plInit() {
       forceCC = false;
     }
 
-    gIOS = Cc["@mozilla.org/network/io-service;1"]
-      .getService(Ci.nsIIOService);
-    if (args.offline)
-      gIOS.offline = true;
-    var fileURI = gIOS.newURI(manifestURI);
+    // if (args.offline)
+    //  gIOS.offline = true;
+    var fileURI = Services.io.newURI(manifestURI);
     pages = plLoadURLsFromURI(fileURI);
 
     if (!pages) {
@@ -203,8 +198,6 @@ function plInit() {
     }
 
     // Create a new chromed browser window for content
-    var wwatch = Cc["@mozilla.org/embedcomp/window-watcher;1"]
-      .getService(Ci.nsIWindowWatcher);
     var blank = Cc["@mozilla.org/supports-string;1"]
       .createInstance(Ci.nsISupportsString);
     blank.data = "about:blank";
@@ -214,7 +207,7 @@ function plInit() {
       toolbars = "titlebar,resizable";
     }
 
-    browserWindow = wwatch.openWindow(null, "chrome://browser/content/", "_blank",
+    browserWindow = Services.ww.openWindow(null, "chrome://browser/content/", "_blank",
        `chrome,${toolbars},dialog=no,width=${winWidth},height=${winHeight}`, blank);
 
     gPaintWindow = browserWindow;
@@ -862,7 +855,7 @@ function plLoadURLsFromURI(manifestUri) {
         return null;
       }
 
-      var subManifest = gIOS.newURI(items[1], null, manifestUri);
+      var subManifest = Services.io.newURI(items[1], null, manifestUri);
       if (subManifest == null) {
         dumpLine("tp: invalid URI on line " + manifestUri.spec + ":" + lineNo + " : '" + line.value + "'");
         return null;
@@ -896,7 +889,7 @@ function plLoadURLsFromURI(manifestUri) {
         return null;
       }
 
-      var url = gIOS.newURI(urlspec, null, manifestUri);
+      var url = Services.io.newURI(urlspec, null, manifestUri);
 
       if (pageFilterRegexp && !pageFilterRegexp.test(url.spec))
         continue;
@@ -915,4 +908,3 @@ function dumpLine(str) {
   dump(str);
   dump("\n");
 }
-
