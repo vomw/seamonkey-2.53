@@ -1,0 +1,23 @@
+--- browser_net_har_copy_all_as_har.js
++++ browser_net_har_copy_all_as_har.js
+@@ -38,18 +38,18 @@ add_task(function* () {
+   // Check out HAR log
+   isnot(har.log, null, "The HAR log must exist");
+   is(har.log.creator.name, "Firefox", "The creator field must be set");
+   is(har.log.browser.name, "Firefox", "The browser field must be set");
+   is(har.log.pages.length, 1, "There must be one page");
+   is(har.log.entries.length, 1, "There must be one request");
+ 
+   let page = har.log.pages[0];
+-  ok(page.pageTimings.onContentLoad > 0, "There must be onContentLoad time");
+-  ok(page.pageTimings.onLoad > 0, "There must be onLoad time");
++  ok("onContentLoad" in page.pageTimings, "There must be onContentLoad time");
++  ok("onLoad" in page.pageTimings, "There must be onLoad time");
+ 
+   let entry = har.log.entries[0];
+   is(entry.request.method, "GET", "Check the method");
+   is(entry.request.url, SIMPLE_URL, "Check the URL");
+   is(entry.request.headers.length, 9, "Check number of request headers");
+   is(entry.response.status, 200, "Check response status");
+   is(entry.response.statusText, "OK", "Check response status text");
+   is(entry.response.headers.length, 6, "Check number of response headers");

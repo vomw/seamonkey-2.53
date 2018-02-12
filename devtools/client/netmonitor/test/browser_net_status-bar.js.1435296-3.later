@@ -1,0 +1,21 @@
+--- browser_net_status-bar.js
++++ browser_net_status-bar.js
+@@ -10,16 +10,18 @@ add_task(async () => {
+   let { tab, monitor } = await initNetMonitor(SIMPLE_URL);
+   info("Starting test... ");
+ 
+   let { document, store, windowRequire } = monitor.panelWin;
+   let Actions = windowRequire("devtools/client/netmonitor/src/actions/index");
+ 
+   store.dispatch(Actions.batchEnable(false));
+ 
++  await SpecialPowers.pushPrefEnv({ "set": [["privacy.reduceTimerPrecision", false]]});
++
+   let requestsDone = waitForAllRequestsFinished(monitor);
+   let markersDone = waitForTimelineMarkers(monitor);
+   tab.linkedBrowser.reload();
+   await Promise.all([requestsDone, markersDone]);
+ 
+   let statusBar = document.querySelector(".devtools-toolbar-bottom");
+   let requestCount = statusBar.querySelector(".requests-list-network-summary-count");
+   let size = statusBar.querySelector(".requests-list-network-summary-transfer");
