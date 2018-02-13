@@ -3672,10 +3672,11 @@ class BaseCompiler final : public BaseCompilerInterface
                                                              bytecodeOffset()));
         if (!ool)
             return false;
-        if (isUnsigned)
+        if (isUnsigned) {
             masm.wasmTruncateFloat32ToUInt64(src, dest, ool->entry(), ool->rejoin(), temp);
-        else
+        } else {
             masm.wasmTruncateFloat32ToInt64(src, dest, ool->entry(), ool->rejoin(), temp);
+        }
         return true;
     }
 
@@ -3686,10 +3687,11 @@ class BaseCompiler final : public BaseCompilerInterface
                                                              bytecodeOffset()));
         if (!ool)
             return false;
-        if (isUnsigned)
+        if (isUnsigned) {
             masm.wasmTruncateDoubleToUInt64(src, dest, ool->entry(), ool->rejoin(), temp);
-        else
+        } else {
             masm.wasmTruncateDoubleToInt64(src, dest, ool->entry(), ool->rejoin(), temp);
+        }
         return true;
     }
 #endif // RABALDR_FLOAT_TO_I64_CALLOUT
