@@ -27,7 +27,6 @@
 #include <processthreadsapi.h>
 #endif // XP_WIN
 
-#include "jsatom.h"
 #include "jscompartment.h"
 #include "jsdtoa.h"
 #include "jsexn.h"
