@@ -1,0 +1,24 @@
+--- privacy.js
++++ privacy.js
+@@ -106,21 +106,16 @@ Preferences.addAll([
+   { id: "browser.safebrowsing.phishing.enabled", type: "bool" },
+ 
+   { id: "browser.safebrowsing.downloads.enabled", type: "bool" },
+ 
+   { id: "urlclassifier.malwareTable", type: "string" },
+ 
+   { id: "browser.safebrowsing.downloads.remote.block_potentially_unwanted", type: "bool" },
+   { id: "browser.safebrowsing.downloads.remote.block_uncommon", type: "bool" },
+-
+-  // Network tab
+-  { id: "browser.cache.disk.capacity", type: "int" },
+-
+-  { id: "browser.cache.disk.smart_size.enabled", type: "bool", inverted: "true" },
+ ]);
+ 
+ // Data Choices tab
+ if (AppConstants.NIGHTLY_BUILD) {
+   Preferences.add({ id: "browser.chrome.errorReporter.enabled", type: "bool" });
+ }
+ if (AppConstants.MOZ_CRASHREPORTER) {
+   Preferences.add({ id: "browser.crashReports.unsubmittedCheck.autoSubmit2", type: "bool" });
