@@ -123,7 +123,8 @@ IsNurseryAllocable(AllocKind kind)
         false,     /* AllocKind::SCOPE */
         false,     /* AllocKind::REGEXP_SHARED */
     };
-    JS_STATIC_ASSERT(JS_ARRAY_LENGTH(map) == size_t(AllocKind::LIMIT));
+    static_assert(mozilla::ArrayLength(map) == size_t(AllocKind::LIMIT),
+                  "IsNurseryAllocable sanity check");
     return map[size_t(kind)];
 }
 
@@ -162,7 +163,8 @@ IsBackgroundFinalized(AllocKind kind)
         true,      /* AllocKind::SCOPE */
         true,      /* AllocKind::REGEXP_SHARED */
     };
-    JS_STATIC_ASSERT(JS_ARRAY_LENGTH(map) == size_t(AllocKind::LIMIT));
+    static_assert(mozilla::ArrayLength(map) == size_t(AllocKind::LIMIT),
+                  "IsBackgroundFinalized sanity check");
     return map[size_t(kind)];
 }
 
