@@ -17,6 +17,7 @@
 #include "nsError.h"
 
 using namespace mozilla;
+using namespace mozilla::dom;
 
 nsROCSSPrimitiveValue::nsROCSSPrimitiveValue()
   : CSSValue(), mType(CSS_PX)
