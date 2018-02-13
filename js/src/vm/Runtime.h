@@ -19,7 +19,6 @@
 
 #include <setjmp.h>
 
-#include "jsatom.h"
 #include "jsscript.h"
 
 #ifdef XP_DARWIN
