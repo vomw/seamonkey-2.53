@@ -157,7 +157,7 @@ dependencies = [
  "lazy_static 1.0.0",
  "log 0.3.9",
  "peeking_take_while",
- "quote",
+ "quote 0.3.15",
  "regex",
  "which",
 ]
@@ -341,9 +341,9 @@ dependencies = [
  "matches",
  "phf",
  "procedural-masquerade",
- "quote",
+ "quote 0.3.15",
  "smallvec",
- "syn",
+ "syn 0.11.11",
 ]
 
 [[package]]
@@ -354,8 +354,8 @@ checksum = "079adec4af52bb5275eadd004292028c79eb3c5f5b4ee8086a36d4197032f6df"
 dependencies = [
  "phf_codegen",
  "procedural-masquerade",
- "quote",
- "syn",
+ "quote 0.3.15",
+ "syn 0.11.11",
 ]
 
 [[package]]
@@ -399,9 +399,9 @@ dependencies = [
 
 [[package]]
 name = "darling"
-version = "0.2.0"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9861a8495606435477df581bc858ccf15a3469747edf175b94a4704fd9aaedac"
+checksum = "d3effd06d4057f275cb7858889f4952920bab78dd8ff0f6e7dfe0c8d2e67ed89"
 dependencies = [
  "darling_core",
  "darling_macro",
@@ -409,25 +409,24 @@ dependencies = [
 
 [[package]]
 name = "darling_core"
-version = "0.2.0"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1486a8b00b45062c997f767738178b43219133dd0c8c826cb811e60563810821"
+checksum = "167dd3e235c2f1da16a635c282630452cdf49191eb05711de1bcd1d3d5068c00"
 dependencies = [
  "ident_case",
- "lazy_static 0.2.11",
- "quote",
- "syn",
+ "quote 0.4.2",
+ "syn 0.12.12",
 ]
 
 [[package]]
 name = "darling_macro"
-version = "0.2.0"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8a86ec160aa0c3dd492dd4a14ec8104ad8f1a9400a820624db857998cc1f80f9"
+checksum = "c53edaba455f6073a10c27c72440860eb3f60444f8c8660a391032eeae744d82"
 dependencies = [
  "darling_core",
- "quote",
- "syn",
+ "quote 0.4.2",
+ "syn 0.12.12",
 ]
 
 [[package]]
@@ -684,7 +683,7 @@ dependencies = [
  "nserror",
  "nsstring",
  "rust_url_capi",
- "syn",
+ "syn 0.11.11",
  "u2fhid",
  "webrender_bindings",
 ]
@@ -905,8 +904,8 @@ dependencies = [
 name = "malloc_size_of_derive"
 version = "0.0.1"
 dependencies = [
- "quote",
- "syn",
+ "quote 0.4.2",
+ "syn 0.12.12",
  "synstructure",
 ]
 
@@ -1232,6 +1231,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "925383efa346730478fb4838dbe9137d2a47675ad789c546d150a6e1dd4ab31c"
 
 [[package]]
+name = "proc-macro2"
+version = "0.2.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d1cb7aaaa4bf022ec2b14ff2f2ba1643a22f3cee88df014a85e14b392282c61d"
+dependencies = [
+ "unicode-xid 0.1.0",
+]
+
+[[package]]
 name = "procedural-masquerade"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1257,6 +1265,15 @@ name = "quote"
 version = "0.3.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7a6e920b65c65f10b2ae65c831a81a073a89edd28c7cce89475bff467ab4167a"
+
+[[package]]
+name = "quote"
+version = "0.4.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1eca14c727ad12702eb4b6bfb5a232287dcf8385cb8ca83a3eeaf6519c44c408"
+dependencies = [
+ "proc-macro2 0.2.2",
+]
 
 [[package]]
 name = "rand"
@@ -1436,9 +1453,9 @@ name = "serde_derive"
 version = "1.0.27"
 source = "git+https://github.com/gankro/serde?branch=deserialize_from_enums4#93e24f268ab99c0df10e2183587284e02ca30e9e"
 dependencies = [
- "quote",
+ "quote 0.3.15",
  "serde_derive_internals",
- "syn",
+ "syn 0.11.11",
 ]
 
 [[package]]
@@ -1446,7 +1463,7 @@ name = "serde_derive_internals"
 version = "0.19.0"
 source = "git+https://github.com/gankro/serde?branch=deserialize_from_enums4#93e24f268ab99c0df10e2183587284e02ca30e9e"
 dependencies = [
- "syn",
+ "syn 0.11.11",
  "synom",
 ]
 
@@ -1549,8 +1566,8 @@ name = "style_derive"
 version = "0.0.1"
 dependencies = [
  "darling",
- "quote",
- "syn",
+ "quote 0.4.2",
+ "syn 0.12.12",
  "synstructure",
 ]
 
@@ -1574,9 +1591,20 @@ version = "0.11.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d3b891b9015c88c576343b9b3e41c2c11a51c219ef067b264bd9c8aa9b441dad"
 dependencies = [
- "quote",
+ "quote 0.3.15",
  "synom",
- "unicode-xid",
+ "unicode-xid 0.0.4",
+]
+
+[[package]]
+name = "syn"
+version = "0.12.12"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9e1c669ed757c0ebd04337f6a5bb972d05e0c08fe2540dd3ee3dd9e4daf1604c"
+dependencies = [
+ "proc-macro2",
+ "quote 0.4.2",
+ "unicode-xid 0.1.0",
 ]
 
 [[package]]
@@ -1585,17 +1613,19 @@ version = "0.11.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "27e31aa4b09b9f4cb12dff3c30ba503e17b1a624413d764d32dab76e3920e5bc"
 dependencies = [
- "unicode-xid",
+ "unicode-xid 0.0.4",
 ]
 
 [[package]]
 name = "synstructure"
-version = "0.5.2"
+version = "0.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cf318c34a2f8381a4f3d4db2c91b45bca2b1cd8cbe56caced900647be164800c"
+checksum = "010366096045d8250555904c58da03377289e7f4b2ce7a5b1027e2b532f41000"
 dependencies = [
- "quote",
- "syn",
+ "proc-macro2",
+ "quote 0.4.2",
+ "syn 0.12.12",
+ "unicode-xid 0.1.0",
 ]
 
 [[package]]
@@ -1754,6 +1784,12 @@ name = "unicode-xid"
 version = "0.0.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8c1f860d7d29cf02cb2f3f359fd35991af3d30bac52c57d265a3c461074cb4dc"
+
+[[package]]
+name = "unicode-xid"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fc72304796d0818e357ead4e000d19c9c174ab23dc11093ac919054d20a6a7fc"
 
 [[package]]
 name = "unreachable"
