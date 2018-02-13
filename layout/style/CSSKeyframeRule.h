@@ -10,6 +10,8 @@
 #include "mozilla/css/Rule.h"
 #include "nsIDOMCSSKeyframeRule.h"
 
+class nsICSSDeclaration;
+
 namespace mozilla {
 namespace dom {
 
