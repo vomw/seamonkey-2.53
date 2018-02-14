@@ -1,0 +1,19 @@
+--- bug1423331-2-ref.html
++++ bug1423331-2-ref.html
+@@ -11,15 +11,13 @@
+   height: 100px;
+ }
+ </style>
+ <div id="editable" contenteditable></div>
+ <script>
+ SimpleTest.waitForFocus(function() {
+   let div = document.getElementById("editable");
+   div.focus();
+-  synthesizeKey("x", {});
+-  synthesizeKey("x", {});
+-  synthesizeKey("x", {});
++  sendString("xxx");
+   document.documentElement.className = "";
+ });
+ </script>
+ </html>

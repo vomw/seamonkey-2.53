@@ -95,7 +95,7 @@ add_task(async function() {
   ok(isPanelUIOpen(), "Panel should still be open");
 
   let hiddenPanelPromise = promisePanelHidden(window);
-  EventUtils.synthesizeKey("VK_ESCAPE", {});
+  EventUtils.synthesizeKey("KEY_Escape");
   await hiddenPanelPromise;
   ok(!isPanelUIOpen(), "Panel should no longer be open");
 

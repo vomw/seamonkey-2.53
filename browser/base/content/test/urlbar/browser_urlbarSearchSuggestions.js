@@ -56,9 +56,9 @@ async function testPressEnterOnSuggestion(expectedUrl = null, keyModifiers = {})
   let promiseLoad = waitForDocLoadAndStopIt(expectedUrl);
 
   for (let i = 0; i < idx; ++i) {
-    EventUtils.synthesizeKey("VK_DOWN", {});
+    EventUtils.synthesizeKey("KEY_ArrowDown");
   }
-  EventUtils.synthesizeKey("VK_RETURN", keyModifiers);
+  EventUtils.synthesizeKey("KEY_Enter", keyModifiers);
 
   await promiseLoad;
   await BrowserTestUtils.removeTab(tab);

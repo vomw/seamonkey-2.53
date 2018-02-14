@@ -60,12 +60,12 @@ add_task(async function() {
 
   // Test entering the OS's fullscreen mode.
   var fullScreenEntered = waitOneEvent(win, "sizemodechange");
-  synthesizeKey("VK_F11", {});
+  synthesizeKey("KEY_F11");
   await fullScreenEntered;
   shouldApply("all and (display-mode: fullscreen)");
   shouldNotApply("all and (display-mode: browser)");
   var fullScreenExited = waitOneEvent(win, "sizemodechange");
-  synthesizeKey("VK_F11", {});
+  synthesizeKey("KEY_F11");
   await fullScreenExited;
   shouldNotApply("all and (display-mode: fullscreen)");
   shouldApply("all and (display-mode: browser)");

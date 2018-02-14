@@ -1,0 +1,28 @@
+--- browser_urlbarSearchSuggestions.js
++++ browser_urlbarSearchSuggestions.js
+@@ -75,23 +75,23 @@ add_task(async function ctrlEnterOnSugge
+                                      { ctrlKey: true });
+ });
+ 
+ add_task(async function copySuggestionText() {
+   gURLBar.focus();
+   await promiseAutocompleteResultPopup("foo");
+   let [idx, suggestion] = await promiseFirstSuggestion();
+   for (let i = 0; i < idx; ++i) {
+-    EventUtils.synthesizeKey("VK_DOWN", {});
++    EventUtils.synthesizeKey("KEY_ArrowDown");
+   }
+   gURLBar.select();
+   await new Promise((resolve, reject) => waitForClipboard(suggestion, function() {
+     goDoCommand("cmd_copy");
+   }, resolve, reject));
+-  EventUtils.synthesizeKey("VK_ESCAPE", {});
++  EventUtils.synthesizeKey("KEY_Escape");
+   await promisePopupHidden(gURLBar.popup);
+ });
+ 
+ function getFirstSuggestion() {
+   let controller = gURLBar.popup.input.controller;
+   let matchCount = controller.matchCount;
+   for (let i = 0; i < matchCount; i++) {
+     let url = controller.getValueAt(i);

@@ -1,0 +1,68 @@
+--- browser_panel_keyboard_navigation.js
++++ browser_panel_keyboard_navigation.js
+@@ -142,22 +142,22 @@ add_task(async function testTabKey() {
+   PanelUI.show();
+   await promise;
+ 
+   let buttons = PanelView.forNode(PanelUI.mainView).getNavigableElements();
+ 
+   for (let button of buttons) {
+     if (button.disabled)
+       continue;
+-    EventUtils.synthesizeKey("KEY_Tab", {});
++    EventUtils.synthesizeKey("KEY_Tab");
+     Assert.equal(document.commandDispatcher.focusedElement, button,
+       "The correct button should be focused after tabbing");
+   }
+ 
+-  EventUtils.synthesizeKey("KEY_Tab", {});
++  EventUtils.synthesizeKey("KEY_Tab");
+   Assert.equal(document.commandDispatcher.focusedElement, buttons[0],
+     "Pressing tab should cycle around and select the first button again");
+ 
+   for (let i = buttons.length - 1; i >= 0; --i) {
+     let button = buttons[i];
+     if (button.disabled)
+       continue;
+     EventUtils.synthesizeKey("Tab", {shiftKey: true});
+@@ -181,19 +181,19 @@ add_task(async function testInterleavedT
+ 
+   let buttons = PanelView.forNode(PanelUI.mainView).getNavigableElements();
+   let tab = false;
+ 
+   for (let button of buttons) {
+     if (button.disabled)
+       continue;
+     if (tab) {
+-      EventUtils.synthesizeKey("KEY_Tab", {});
++      EventUtils.synthesizeKey("KEY_Tab");
+     } else {
+-      EventUtils.synthesizeKey("KEY_ArrowDown", {});
++      EventUtils.synthesizeKey("KEY_ArrowDown");
+     }
+     tab = !tab;
+   }
+ 
+   Assert.equal(document.commandDispatcher.focusedElement, buttons[buttons.length - 1],
+     "The last button should be focused after a mix of Tab and ArrowDown");
+ 
+   promise = promisePanelHidden(window);
+@@ -207,17 +207,17 @@ add_task(async function testSpaceDownAft
+   await promise;
+ 
+   let buttons = PanelView.forNode(PanelUI.mainView).getNavigableElements();
+   let button;
+ 
+   for (button of buttons) {
+     if (button.disabled)
+       continue;
+-    EventUtils.synthesizeKey("KEY_Tab", {});
++    EventUtils.synthesizeKey("KEY_Tab");
+     if (button.id == kHelpButtonId) {
+       break;
+     }
+   }
+ 
+   Assert.equal(document.commandDispatcher.focusedElement, button,
+                "Help button should be focused after tabbing to it.");
+ 

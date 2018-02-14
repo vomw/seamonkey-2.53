@@ -1,0 +1,32 @@
+--- browser_locationBarCommand.js
++++ browser_locationBarCommand.js
+@@ -154,27 +154,25 @@ add_task(async function load_in_new_tab_
+     gBrowser.removeCurrentTab();
+     gBrowser.removeCurrentTab();
+   }
+ });
+ 
+ function triggerCommand(shouldClick, event) {
+   gURLBar.focus();
+   gURLBar.value = "";
+-  for (let c of TEST_VALUE) {
+-    EventUtils.synthesizeKey(c, {});
+-  }
++  EventUtils.sendString(TEST_VALUE);
+ 
+   if (shouldClick) {
+     ok(gURLBar.hasAttribute("usertyping"),
+        "usertyping attribute must be set for the go button to be visible");
+ 
+     EventUtils.synthesizeMouseAtCenter(gURLBar.goButton, event);
+   } else {
+-    EventUtils.synthesizeKey("VK_RETURN", event);
++    EventUtils.synthesizeKey("KEY_Enter", event);
+   }
+ }
+ 
+ function promiseLoadStarted() {
+   return new Promise(resolve => {
+     gBrowser.addTabsProgressListener({
+       onStateChange(browser, webProgress, req, flags, status) {
+         if (flags & Ci.nsIWebProgressListener.STATE_START) {
