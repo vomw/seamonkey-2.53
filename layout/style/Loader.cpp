@@ -633,7 +633,7 @@ SheetLoadData::OnStreamComplete(nsIUnicharStreamLoader* aLoader,
   // NB: The aAllowAsync doesn't really matter here, because this path is only
   // for the old style system.
   bool completed;
-  rv = mLoader->ParseSheet(aBuffer, Span<const uint8_t>(), this,
+  rv = mLoader->ParseSheet(aBuffer, EmptyCString(), this,
                            /* aAllowAsync = */ true, completed);
   NS_ASSERTION(completed || !mSyncLoad, "sync load did not complete");
   return rv;
@@ -1706,7 +1706,7 @@ Loader::LoadSheet(SheetLoadData* aLoadData,
  */
 nsresult
 Loader::ParseSheet(const nsAString& aUTF16,
-                   Span<const uint8_t> aUTF8,
+                   const nsACString& aUTF8,
                    SheetLoadData* aLoadData,
                    bool aAllowAsync,
                    bool& aCompleted)
@@ -1716,7 +1716,14 @@ Loader::ParseSheet(const nsAString& aUTF16,
   NS_PRECONDITION(aLoadData->mSheet, "Must have sheet to parse into");
   aCompleted = false;
   if (ServoStyleSheet* sheet = aLoadData->mSheet->GetAsServo()) {
-    return DoParseSheetServo(sheet, aUTF16, aUTF8, aLoadData, aAllowAsync, aCompleted);
+    MOZ_ASSERT(aUTF16.IsEmpty() || aUTF8.IsEmpty());
+    if (!aUTF16.IsEmpty()) {
+      return DoParseSheetServo(sheet, NS_ConvertUTF16toUTF8(aUTF16),
+                               aLoadData, aAllowAsync, aCompleted);
+    } else {
+      return DoParseSheetServo(sheet, aUTF8,
+                               aLoadData, aAllowAsync, aCompleted);
+    }
   }
 #ifdef MOZ_OLD_STYLE
   return DoParseSheetGecko(aLoadData->mSheet->AsGecko(), aUTF16, aUTF8, aLoadData, aCompleted);
@@ -1729,7 +1736,7 @@ Loader::ParseSheet(const nsAString& aUTF16,
 nsresult
 Loader::DoParseSheetGecko(CSSStyleSheet* aSheet,
                           const nsAString& aUTF16,
-                          Span<const uint8_t> aUTF8,
+                          const nsACString& aUTF8,
                           SheetLoadData* aLoadData,
                           bool& aCompleted)
 {
@@ -1765,8 +1772,7 @@ Loader::DoParseSheetGecko(CSSStyleSheet* aSheet,
 
 nsresult
 Loader::DoParseSheetServo(ServoStyleSheet* aSheet,
-                          const nsAString& aUTF16,
-                          Span<const uint8_t> aUTF8,
+                          const nsACString& aBytes,
                           SheetLoadData* aLoadData,
                           bool aAllowAsync,
                           bool& aCompleted)
@@ -1778,7 +1784,7 @@ Loader::DoParseSheetServo(ServoStyleSheet* aSheet,
   if (aLoadData->mSyncLoad || !aAllowAsync) {
     aSheet->ParseSheetSync(
       this,
-      aUTF8.IsEmpty() ? NS_ConvertUTF16toUTF8(aUTF16) : aUTF8,
+      aBytes,
       aSheet->GetSheetURI(),
       aSheet->GetBaseURI(),
       aSheet->Principal(),
@@ -1807,7 +1813,7 @@ Loader::DoParseSheetServo(ServoStyleSheet* aSheet,
   nsCOMPtr<nsISerialEventTarget> target = DispatchTarget();
   aSheet->ParseSheet(
     this,
-    aUTF8.IsEmpty() ? NS_ConvertUTF16toUTF8(aUTF16) : aUTF8,
+    aBytes,
     aSheet->GetSheetURI(),
     aSheet->GetBaseURI(),
     aSheet->Principal(),
@@ -2107,8 +2113,8 @@ Loader::LoadInlineStyle(nsIContent* aElement,
   //
   // Note that we need to parse synchronously, since the web expects that the
   // effects of inline stylesheets are visible immediately (aside from @imports).
-  rv = ParseSheet(aBuffer, Span<const uint8_t>(), data,
-                  /* aAllowAsync = */ false, completed);
+  rv = ParseSheet(aBuffer, EmptyCString(),
+                  data, /* aAllowAsync = */ false, completed);
   if (NS_FAILED(rv)) {
     return Err(rv);
   }
