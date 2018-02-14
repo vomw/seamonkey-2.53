@@ -39,11 +39,11 @@ add_task(async function() {
 
   // Test entering the OS's fullscreen mode.
   var fullScreenEntered = waitOneEvent(win, "sizemodechange");
-  synthesizeKey("VK_F11", {});
+  synthesizeKey("KEY_F11");
   await fullScreenEntered;
   ok(offsetTop !== secondDiv.offsetTop, "offset top changes");
   var fullScreenExited = waitOneEvent(win, "sizemodechange");
-  synthesizeKey("VK_F11", {});
+  synthesizeKey("KEY_F11");
   await fullScreenExited;
   ok(offsetTop === secondDiv.offsetTop, "offset top returns to original value");
 

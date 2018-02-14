@@ -167,7 +167,7 @@ function triggerCommand(shouldClick, event) {
 
     EventUtils.synthesizeMouseAtCenter(gURLBar.goButton, event);
   } else {
-    EventUtils.synthesizeKey("VK_RETURN", event);
+    EventUtils.synthesizeKey("KEY_Enter", event);
   }
 }
 

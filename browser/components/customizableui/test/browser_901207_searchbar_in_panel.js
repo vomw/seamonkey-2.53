@@ -29,7 +29,7 @@ add_task(async function() {
   await waitForSearchBarFocus();
 
   let hiddenPanelPromise = promiseOverflowHidden(window);
-  EventUtils.synthesizeKey("VK_ESCAPE", {});
+  EventUtils.synthesizeKey("KEY_Escape");
   await hiddenPanelPromise;
   CustomizableUI.reset();
 });
@@ -48,7 +48,7 @@ add_task(async function() {
   await waitForSearchBarFocus();
 
   let hiddenPanelPromise = promiseOverflowHidden(window);
-  EventUtils.synthesizeKey("VK_ESCAPE", {});
+  EventUtils.synthesizeKey("KEY_Escape");
   await hiddenPanelPromise;
   CustomizableUI.reset();
 });
@@ -74,7 +74,7 @@ add_task(async function() {
   await waitForSearchBarFocus();
 
   let hiddenPanelPromise = promiseOverflowHidden(window);
-  EventUtils.synthesizeKey("VK_ESCAPE", {});
+  EventUtils.synthesizeKey("KEY_Escape");
   await hiddenPanelPromise;
   navbar = document.getElementById(CustomizableUI.AREA_NAVBAR);
   window.resizeTo(this.originalWindowWidth, window.outerHeight);
@@ -95,9 +95,9 @@ add_task(async function() {
 
 function sendWebSearchKeyCommand() {
   if (Services.appinfo.OS === "Darwin")
-    EventUtils.synthesizeKey("k", { accelKey: true });
+    EventUtils.synthesizeKey("k", {accelKey: true});
   else
-    EventUtils.synthesizeKey("k", { ctrlKey: true });
+    EventUtils.synthesizeKey("k", {ctrlKey: true});
 }
 
 function logActiveElement() {
