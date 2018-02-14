@@ -3047,6 +3047,10 @@ pref("layout.css.frames-timing.enabled", false);
 pref("layout.css.frames-timing.enabled", true);
 #endif
 
+// Is the paint-order property supported for HTML text?
+// (It is always supported for SVG.)
+pref("layout.css.paint-order.enabled", true);
+ 
 // Are sets of prefixed properties supported?
 pref("layout.css.prefixes.border-image", true);
 pref("layout.css.prefixes.transforms", true);
@@ -3425,9 +3429,6 @@ pref("svg.path-caching.enabled", true);
 // Enable the use of display-lists for SVG hit-testing and painting.
 pref("svg.display-lists.hit-testing.enabled", true);
 pref("svg.display-lists.painting.enabled", true);
-
-// Is support for the SVG 2 paint-order property enabled?
-pref("svg.paint-order.enabled", true);
 
 // Is support for the <marker orient="auto-start-reverse"> feature enabled?
 pref("svg.marker-improvements.enabled", true);
