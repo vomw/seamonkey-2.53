@@ -152,7 +152,7 @@ add_task(async function() {
   await checkChildFocus(browser, gInvalidFormPopup.firstChild.textContent);
 
   let popupHiddenPromise = promiseWaitForEvent(gInvalidFormPopup, "popuphidden");
-  EventUtils.synthesizeKey("a", {});
+  EventUtils.sendString("a");
   await popupHiddenPromise;
 
   gBrowser.removeCurrentTab();
@@ -175,7 +175,7 @@ add_task(async function() {
   await checkChildFocus(browser, gInvalidFormPopup.firstChild.textContent);
 
   await new Promise((resolve, reject) => {
-    EventUtils.synthesizeKey("a", {});
+    EventUtils.sendString("a");
     executeSoon(function() {
       checkPopupShow();
       resolve();
@@ -224,7 +224,7 @@ add_task(async function() {
   await checkChildFocus(browser, gInvalidFormPopup.firstChild.textContent);
 
   let popupHiddenPromise = promiseWaitForEvent(gInvalidFormPopup, "popuphidden");
-  EventUtils.synthesizeKey("VK_TAB", {});
+  EventUtils.synthesizeKey("KEY_Tab");
   await popupHiddenPromise;
 
   gBrowser.removeCurrentTab();
@@ -331,7 +331,7 @@ add_task(async function() {
   await checkChildFocus(browser, gInvalidFormPopup.firstChild.textContent);
 
   let inputPromise = promiseWaitForEvent(gBrowser.contentDocument.getElementById("i"), "input");
-  EventUtils.synthesizeKey("f", {});
+  EventUtils.sendString("f");
   await inputPromise;
 
   // Now, the element suffers from another error, the message should have
