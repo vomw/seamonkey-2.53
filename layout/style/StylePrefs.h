@@ -23,6 +23,7 @@ struct StylePrefs
   static bool sUnprefixedFullscreenApiEnabled;
   static bool sMozDocumentEnabledInContent;
   static bool sGridTemplateSubgridValueEnabled;
+  static bool sFontVariationsEnabled;
 
   static void Init();
 };
