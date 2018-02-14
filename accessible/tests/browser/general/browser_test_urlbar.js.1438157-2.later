@@ -1,0 +1,21 @@
+--- browser_test_urlbar.js
++++ browser_test_urlbar.js
+@@ -10,17 +10,17 @@ add_task(async function testAutocomplete
+   let tab = await openNewTab("data:text/html;charset=utf-8,");
+   let accService = await initAccessibilityService();
+ 
+   info("Opening the URL bar and entering a key to show the PopupAutoCompleteRichResult panel");
+   let urlbar = document.getElementById("urlbar");
+   urlbar.focus();
+   let urlbarPopup = document.getElementById("PopupAutoCompleteRichResult");
+   let shown = BrowserTestUtils.waitForEvent(urlbarPopup, "popupshown");
+-  EventUtils.synthesizeKey("a", {});
++  EventUtils.sendString("a");
+   await shown;
+ 
+   info("Waiting for accessibility to be created for the richlistbox");
+   let richlistbox = document.getAnonymousElementByAttribute(urlbarPopup, "anonid", "richlistbox");
+   await BrowserTestUtils.waitForCondition(() => accService.getAccessibleFor(richlistbox));
+ 
+   info("Confirming that the special case is handled in XULListboxAccessible");
+   let accessible = accService.getAccessibleFor(richlistbox);

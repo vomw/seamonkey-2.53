@@ -10,7 +10,7 @@ add_task(async function() {
 function urlEnter(url) {
   gURLBar.value = url;
   gURLBar.focus();
-  EventUtils.synthesizeKey("VK_RETURN", {});
+  EventUtils.synthesizeKey("KEY_Enter");
 }
 
 function urlClick(url) {

@@ -1,0 +1,27 @@
+--- browser_ext_omnibox.js
++++ browser_ext_omnibox.js
+@@ -106,22 +106,22 @@ add_task(async function() {
+       await new Promise(r => window.requestIdleCallback(r, {timeout: 1000}));
+     }
+   }
+ 
+   let inputSessionSerial = 0;
+   async function startInputSession(indexToWaitFor) {
+     gURLBar.focus();
+     gURLBar.value = keyword;
+-    EventUtils.synthesizeKey(" ", {});
++    EventUtils.sendString(" ");
+     await expectEvent("on-input-started-fired");
+     // Always use a different input at every invokation, so that
+     // waitForAutocompleteResultAt can distinguish different cases.
+     let char = ((inputSessionSerial++) % 10).toString();
+-    EventUtils.synthesizeKey(char, {});
++    EventUtils.sendString(char);
+ 
+     await expectEvent("on-input-changed-fired", {text: char});
+     // Wait for the autocomplete search. Note that we cannot wait for the search
+     // to be complete, since the add-on doesn't communicate when it's done, so
+     // just check matches count.
+     await waitForAutocompleteResultAt(indexToWaitFor);
+ 
+     return char;
