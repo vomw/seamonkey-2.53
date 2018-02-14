@@ -1,0 +1,31 @@
+--- browser_locationBarExternalLoad.js
++++ browser_locationBarExternalLoad.js
+@@ -8,26 +8,23 @@ add_task(async function() {
+   const url = "data:text/html,<body>hi";
+   await testURL(url, urlEnter);
+   await testURL(url, urlClick);
+ });
+ 
+ function urlEnter(url) {
+   gURLBar.value = url;
+   gURLBar.focus();
+-  EventUtils.synthesizeKey("VK_RETURN", {});
++  EventUtils.synthesizeKey("KEY_Enter");
+ }
+ 
+ function urlClick(url) {
+   gURLBar.focus();
+   gURLBar.value = "";
+-  for (let c of url) {
+-    EventUtils.synthesizeKey(c, {});
+-  }
+-
++  EventUtils.sendString(url);
+   EventUtils.synthesizeMouseAtCenter(gURLBar.goButton, {});
+ }
+ 
+ function promiseNewTabSwitched() {
+   return new Promise(resolve => {
+     gBrowser.addEventListener("TabSwitchDone", function() {
+       executeSoon(resolve);
+     }, {once: true});
