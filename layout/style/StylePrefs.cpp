@@ -22,6 +22,7 @@ bool StylePrefs::sVisitedLinksEnabled;
 bool StylePrefs::sMozDocumentEnabledInContent;
 bool StylePrefs::sGridTemplateSubgridValueEnabled;
 bool StylePrefs::sFontVariationsEnabled;
+bool StylePrefs::sParsingParallel;
 
 /* static */ void
 StylePrefs::Init()
@@ -50,6 +51,8 @@ StylePrefs::Init()
                                "layout.css.grid-template-subgrid-value.enabled");
   Preferences::AddBoolVarCache(&sFontVariationsEnabled,
                                "layout.css.font-variations.enabled");
+  Preferences::AddBoolVarCache(&sParsingParallel,
+                               "layout.css.parsing.parallel");
 }
 
 } // namespace mozilla
