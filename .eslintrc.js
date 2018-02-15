@@ -45,7 +45,6 @@ module.exports = {
     "files": [
       "accessible/**",
       "chrome/**",
-      "devtools/**",
       "dom/indexedDB/**",
       "extensions/pref/**",
       "tools/profiler/**",
