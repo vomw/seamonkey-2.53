@@ -939,12 +939,8 @@ function getCookieId(name, domain, path) {
 function setPermission(url, permission) {
   const nsIPermissionManager = Ci.nsIPermissionManager;
 
-  let uri = Cc["@mozilla.org/network/io-service;1"]
-              .getService(Ci.nsIIOService)
-              .newURI(url);
-  let ssm = Cc["@mozilla.org/scriptsecuritymanager;1"]
-              .getService(Ci.nsIScriptSecurityManager);
-  let principal = ssm.createCodebasePrincipal(uri, {});
+  let uri = Services.io.newURI(url);
+  let principal = Services.scriptSecurityManager.createCodebasePrincipal(uri, {});
 
   Cc["@mozilla.org/permissionmanager;1"]
     .getService(nsIPermissionManager)
