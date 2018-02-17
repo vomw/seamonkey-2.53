@@ -147,7 +147,6 @@
     "browser/base/content/test/plugins/browser_blocking.js": 9383, 
     "browser/base/content/test/plugins/browser_blocklist_content.js": 3661, 
     "browser/base/content/test/plugins/browser_iterate_hidden_plugins.js": 5033, 
-    "browser/base/content/test/plugins/browser_pageInfo_plugins.js": 4977, 
     "browser/base/content/test/plugins/browser_pluginCrashCommentAndURL.js": 4166, 
     "browser/base/content/test/plugins/browser_pluginnotification.js": 13366, 
     "browser/base/content/test/plugins/browser_plugins_added_dynamically.js": 2827, 
