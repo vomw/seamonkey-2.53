@@ -166,7 +166,6 @@
     "browser/base/content/test/plugins/browser_bug743421.js": 1953, 
     "browser/base/content/test/plugins/browser_clearplugindata.js": 1970, 
     "browser/base/content/test/plugins/browser_iterate_hidden_plugins.js": 3842, 
-    "browser/base/content/test/plugins/browser_pageInfo_plugins.js": 4949, 
     "browser/base/content/test/plugins/browser_pluginCrashCommentAndURL.js": 3975, 
     "browser/base/content/test/plugins/browser_plugin_infolink.js": 2392, 
     "browser/base/content/test/plugins/browser_pluginnotification.js": 10634, 
