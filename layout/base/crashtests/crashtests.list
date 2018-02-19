@@ -524,5 +524,6 @@ pref(dom.webcomponents.enabled,true) load 1429088.html
 load 1429961.html
 load 1435015.html
 load 1429962.html
+pref(dom.webcomponents.enabled,true) load 1439016.html
 pref(layout.css.resizeobserver.enabled,true) load 1548057.html
 load 1599518.html
