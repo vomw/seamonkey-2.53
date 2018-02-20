@@ -116,9 +116,6 @@ class FloatRegisters : public FloatRegistersMIPSShared
         (1ULL << FloatRegisters::f18) |
         (1ULL << FloatRegisters::f19);
 
-    // Registers that can be allocated without being saved, generally.
-    static const SetType TempMask = VolatileMask & ~NonAllocatableMask;
-
     static const SetType AllocatableMask = AllMask & ~NonAllocatableMask;
 };
 
