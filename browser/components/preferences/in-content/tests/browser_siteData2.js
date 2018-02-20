@@ -95,7 +95,7 @@ add_task(async function() {
   await openSettingsDialog();
   assertAllSitesNotListed(win);
 
-  mockSiteDataManager.unregister();
+  await mockSiteDataManager.unregister();
   await BrowserTestUtils.removeTab(gBrowser.selectedTab);
 
   function removeAllSitesOneByOne() {
@@ -207,7 +207,7 @@ add_task(async function() {
   await openSettingsDialog();
   assertSitesListed(doc, fakeHosts.slice(2));
 
-  mockSiteDataManager.unregister();
+  await mockSiteDataManager.unregister();
   await BrowserTestUtils.removeTab(gBrowser.selectedTab);
 
   function removeSelectedSite(hosts) {
@@ -283,7 +283,7 @@ add_task(async function() {
   await openSettingsDialog();
   assertSitesListed(doc, fakeHosts.filter(host => !host.includes("xyz")));
 
-  mockSiteDataManager.unregister();
+  await mockSiteDataManager.unregister();
   await BrowserTestUtils.removeTab(gBrowser.selectedTab);
 });
 
@@ -341,6 +341,6 @@ add_task(async function() {
   await openSettingsDialog();
   assertAllSitesNotListed(win);
 
-  mockSiteDataManager.unregister();
+  await mockSiteDataManager.unregister();
   await BrowserTestUtils.removeTab(gBrowser.selectedTab);
 });
