@@ -7,6 +7,8 @@
 #ifndef jit_mips32_MacroAssembler_mips32_h
 #define jit_mips32_MacroAssembler_mips32_h
 
+#include "mozilla/EndianUtils.h"
+
 #include "jsopcode.h"
 
 #include "jit/IonCaches.h"
