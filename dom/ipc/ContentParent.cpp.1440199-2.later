@@ -1,0 +1,22 @@
+--- ContentParent.cpp
++++ ContentParent.cpp
+@@ -2008,18 +2008,17 @@ ContentParent::LaunchSubprocess(ProcessP
+   // the command line.
+ 
+   // Serialize the early prefs.
+   nsAutoCStringN<1024> prefs;
+   Preferences::SerializePreferences(prefs);
+ 
+   // Set up the shared memory.
+   base::SharedMemory shm;
+-  if (!shm.Create("", /* read_only */ false, /* open_existing */ false,
+-                  prefs.Length())) {
++  if (!shm.Create(prefs.Length())) {
+     NS_ERROR("failed to create shared memory in the parent");
+     MarkAsDead();
+     return false;
+   }
+   if (!shm.Map(prefs.Length())) {
+     NS_ERROR("failed to map shared memory in the parent");
+     MarkAsDead();
+     return false;
