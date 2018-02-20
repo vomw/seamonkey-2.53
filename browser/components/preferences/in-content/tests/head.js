@@ -27,7 +27,8 @@ const mockSiteDataManager = {
     let result = this.fakeSites.map(site => ({
       origin: site.principal.origin,
       usage: site.usage,
-      persisted: site.persisted
+      persisted: site.persisted,
+      lastAccessed: site.lastAccessed,
     }));
     onUsageResult({ result, resultCode: Components.results.NS_OK });
   },
@@ -67,9 +68,9 @@ const mockSiteDataManager = {
     }
   },
 
-  unregister() {
+  async unregister() {
+    await SiteDataManager.removeAll();
     this.fakeSites = null;
-    SiteDataManager.removeAll();
     SiteDataManager._qms = this._originalQMS;
     SiteDataManager._removeQuotaUsage = this._originalRemoveQuotaUsage;
   }
