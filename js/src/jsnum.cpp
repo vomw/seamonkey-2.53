@@ -10,7 +10,6 @@
 
 #include "jsnum.h"
 
-#include "mozilla/double-conversion.h"
 #include "mozilla/FloatingPoint.h"
 #include "mozilla/PodOperations.h"
 #include "mozilla/RangedPtr.h"
@@ -25,6 +24,7 @@
 #include "jsstr.h"
 #include "jstypes.h"
 
+#include "double-conversion/double-conversion.h"
 #include "js/Conversions.h"
 #include "vm/GlobalObject.h"
 #include "vm/JSAtom.h"
