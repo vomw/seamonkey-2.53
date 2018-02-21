@@ -16,6 +16,7 @@ SOURCES += [
 
 LOCAL_INCLUDES += [
     '/security/certverifier',
+    '/security/manager/ssl',
 ]
 
 FINAL_LIBRARY = 'xul-gtest'
