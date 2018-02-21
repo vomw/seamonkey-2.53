@@ -16,15 +16,14 @@
  */
 
 
-/* fluent@0.6.0 */
+/* fluent@0.6.3 */
 
 /* eslint no-console: ["error", { allow: ["warn", "error"] }] */
 /* global console */
 
 const { XPCOMUtils } = ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm", {});
 const { L10nRegistry } = ChromeUtils.import("resource://gre/modules/L10nRegistry.jsm", {});
-const LocaleService = Cc["@mozilla.org/intl/localeservice;1"].getService(Ci.mozILocaleService);
-const ObserverService = Cc["@mozilla.org/observer-service;1"].getService(Ci.nsIObserverService);
+const { Services } = ChromeUtils.import("resource://gre/modules/Services.jsm", {});
 
 /*
  * CachedIterable caches the elements yielded by an iterable.
@@ -45,7 +44,7 @@ class CachedIterable {
     } else if (Symbol.iterator in Object(iterable)) {
       this.iterator = iterable[Symbol.iterator]();
     } else {
-      throw new TypeError('Argument must implement the iteration protocol.');
+      throw new TypeError("Argument must implement the iteration protocol.");
     }
 
     this.seen = [];
@@ -104,7 +103,7 @@ class CachedIterable {
 class L10nError extends Error {
   constructor(message) {
     super();
-    this.name = 'L10nError';
+    this.name = "L10nError";
     this.message = message;
   }
 }
@@ -121,9 +120,9 @@ class L10nError extends Error {
 function defaultGenerateMessages(resourceIds) {
   const availableLocales = L10nRegistry.getAvailableLocales();
 
-  const requestedLocales = LocaleService.getRequestedLocales();
-  const defaultLocale = LocaleService.defaultLocale;
-  const locales = LocaleService.negotiateLanguages(
+  const requestedLocales = Services.locale.getRequestedLocales();
+  const defaultLocale = Services.locale.defaultLocale;
+  const locales = Services.locale.negotiateLanguages(
     requestedLocales, availableLocales, defaultLocale,
   );
   return L10nRegistry.generateContexts(locales, resourceIds);
@@ -166,7 +165,7 @@ class Localization {
     for await (let ctx of this.ctxs) {
       // This can operate on synchronous and asynchronous
       // contexts coming from the iterator.
-      if (typeof ctx.then === 'function') {
+      if (typeof ctx.then === "function") {
         ctx = await ctx;
       }
       const errors = keysFromContext(method, ctx, keys, translations);
@@ -258,16 +257,16 @@ class Localization {
    * Register weak observers on events that will trigger cache invalidation
    */
   registerObservers() {
-    ObserverService.addObserver(this, 'l10n:available-locales-changed', true);
-    ObserverService.addObserver(this, 'intl:requested-locales-changed', true);
+    Services.obs.addObserver(this, 'l10n:available-locales-changed', true);
+    Services.obs.addObserver(this, 'intl:requested-locales-changed', true);
   }
 
   /**
    * Unregister observers on events that will trigger cache invalidation
    */
   unregisterObservers() {
-    ObserverService.removeObserver(this, 'l10n:available-locales-changed');
-    ObserverService.removeObserver(this, 'intl:requested-locales-changed');
+    Services.obs.removeObserver(this, 'l10n:available-locales-changed');
+    Services.obs.removeObserver(this, 'intl:requested-locales-changed');
   }
 
   /**
@@ -279,8 +278,8 @@ class Localization {
    */
   observe(subject, topic, data) {
     switch (topic) {
-      case 'l10n:available-locales-changed':
-      case 'intl:requested-locales-changed':
+      case "l10n:available-locales-changed":
+      case "intl:requested-locales-changed":
         this.onLanguageChange();
         break;
       default:
@@ -442,4 +441,4 @@ function keysFromContext(method, ctx, keys, translations) {
 }
 
 this.Localization = Localization;
-var EXPORTED_SYMBOLS = ['Localization'];
+var EXPORTED_SYMBOLS = ["Localization"];
