@@ -267,4 +267,5 @@ load 1418059.html
 skip-if(!stylo) test-pref(dom.animations-api.core.enabled,true) load 1418867.html
 pref(dom.webcomponents.enabled,true) load 1419554.html
 load 1426312.html
+load 1439793.html
 pref(layout.css.resizeobserver.enabled,true) load 1552911.html
