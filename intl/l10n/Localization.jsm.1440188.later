@@ -1,0 +1,21 @@
+--- Localization.jsm
++++ Localization.jsm
+@@ -113,18 +113,16 @@ class L10nError extends Error {
+  * available in L10nRegistry, with locales requested by the user to
+  * generate the iterator over MessageContexts.
+  *
+  * In the future, we may want to allow certain modules to override this
+  * with a different negotitation strategy to allow for the module to
+  * be localized into a different language - for example DevTools.
+  */
+ function defaultGenerateMessages(resourceIds) {
+-  const availableLocales = L10nRegistry.getAvailableLocales();
+-
+   const appLocales = Services.locale.getAppLocalesAsLangTags();
+   return L10nRegistry.generateContexts(appLocales, resourceIds);
+ }
+ 
+ /**
+  * The `Localization` class is a central high-level API for vanilla
+  * JavaScript use of Fluent.
+  * It combines language negotiation, MessageContext and I/O to
