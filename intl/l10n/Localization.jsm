@@ -257,16 +257,16 @@ class Localization {
    * Register weak observers on events that will trigger cache invalidation
    */
   registerObservers() {
-    Services.obs.addObserver(this, 'l10n:available-locales-changed', true);
-    Services.obs.addObserver(this, 'intl:requested-locales-changed', true);
+    Services.obs.addObserver(this, "l10n:available-locales-changed", true);
+    Services.obs.addObserver(this, "intl:requested-locales-changed", true);
   }
 
   /**
    * Unregister observers on events that will trigger cache invalidation
    */
   unregisterObservers() {
-    Services.obs.removeObserver(this, 'l10n:available-locales-changed');
-    Services.obs.removeObserver(this, 'intl:requested-locales-changed');
+    Services.obs.removeObserver(this, "l10n:available-locales-changed");
+    Services.obs.removeObserver(this, "intl:requested-locales-changed");
   }
 
   /**
