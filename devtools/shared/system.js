@@ -4,7 +4,6 @@
 "use strict";
 
 const { Cc, Ci } = require("chrome");
-const { Task } = require("devtools/shared/task");
 
 loader.lazyRequireGetter(this, "Services");
 loader.lazyRequireGetter(this, "promise");
@@ -45,7 +44,7 @@ const APP_MAP = {
 
 var CACHED_INFO = null;
 
-function* getSystemInfo() {
+async function getSystemInfo() {
   if (CACHED_INFO) {
     return CACHED_INFO;
   }
@@ -305,7 +304,7 @@ function getSetting(name) {
   return deferred.promise;
 }
 
-exports.getSystemInfo = Task.async(getSystemInfo);
+exports.getSystemInfo = getSystemInfo;
 exports.getSetting = getSetting;
 exports.getScreenDimensions = getScreenDimensions;
 exports.getOSCPU = getOSCPU;
