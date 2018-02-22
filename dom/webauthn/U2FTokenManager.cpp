@@ -247,22 +247,19 @@ U2FTokenManager::Register(PWebAuthnTransactionParent* aTransactionParent,
   }
 
   uint64_t tid = mLastTransactionId = aTransactionId;
-  mTokenManagerImpl->Register(aTransactionInfo.ExcludeList(),
-                              aTransactionInfo.AuthenticatorSelection(),
-                              aTransactionInfo.RpIdHash(),
-                              aTransactionInfo.ClientDataHash(),
-                              aTransactionInfo.TimeoutMS())
-                   ->Then(GetCurrentThreadSerialEventTarget(), __func__,
-                         [tid](WebAuthnMakeCredentialResult&& aResult) {
-                           U2FTokenManager* mgr = U2FTokenManager::Get();
-                           mgr->MaybeConfirmRegister(tid, aResult);
-                         },
-                         [tid](nsresult rv) {
-                           MOZ_ASSERT(NS_FAILED(rv));
-                           U2FTokenManager* mgr = U2FTokenManager::Get();
-                           mgr->MaybeAbortRegister(tid, rv);
-                         })
-                   ->Track(mRegisterPromise);
+  mTokenManagerImpl
+    ->Register(aTransactionInfo)
+    ->Then(GetCurrentThreadSerialEventTarget(), __func__,
+          [tid](WebAuthnMakeCredentialResult&& aResult) {
+            U2FTokenManager* mgr = U2FTokenManager::Get();
+            mgr->MaybeConfirmRegister(tid, aResult);
+          },
+          [tid](nsresult rv) {
+            MOZ_ASSERT(NS_FAILED(rv));
+            U2FTokenManager* mgr = U2FTokenManager::Get();
+            mgr->MaybeAbortRegister(tid, rv);
+          })
+    ->Track(mRegisterPromise);
 }
 
 void
@@ -308,23 +305,19 @@ U2FTokenManager::Sign(PWebAuthnTransactionParent* aTransactionParent,
   }
 
   uint64_t tid = mLastTransactionId = aTransactionId;
-  mTokenManagerImpl->Sign(aTransactionInfo.AllowList(),
-                          aTransactionInfo.RpIdHash(),
-                          aTransactionInfo.ClientDataHash(),
-                          aTransactionInfo.Extensions(),
-                          aTransactionInfo.RequireUserVerification(),
-                          aTransactionInfo.TimeoutMS())
-                   ->Then(GetCurrentThreadSerialEventTarget(), __func__,
-                     [tid](WebAuthnGetAssertionResult&& aResult) {
-                       U2FTokenManager* mgr = U2FTokenManager::Get();
-                       mgr->MaybeConfirmSign(tid, aResult);
-                     },
-                     [tid](nsresult rv) {
-                       MOZ_ASSERT(NS_FAILED(rv));
-                       U2FTokenManager* mgr = U2FTokenManager::Get();
-                       mgr->MaybeAbortSign(tid, rv);
-                     })
-                   ->Track(mSignPromise);
+  mTokenManagerImpl
+    ->Sign(aTransactionInfo)
+    ->Then(GetCurrentThreadSerialEventTarget(), __func__,
+      [tid](WebAuthnGetAssertionResult&& aResult) {
+        U2FTokenManager* mgr = U2FTokenManager::Get();
+        mgr->MaybeConfirmSign(tid, aResult);
+      },
+      [tid](nsresult rv) {
+        MOZ_ASSERT(NS_FAILED(rv));
+        U2FTokenManager* mgr = U2FTokenManager::Get();
+        mgr->MaybeAbortSign(tid, rv);
+      })
+    ->Track(mSignPromise);
 }
 
 void
