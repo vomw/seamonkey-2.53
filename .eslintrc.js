@@ -60,7 +60,6 @@ module.exports = {
       "browser/components/**/*.jsm",
       "browser/extensions/**/*.jsm",
       "services/sync/**/*.jsm",
-      "toolkit/**/*.jsm",
     ],
     "rules": {
       "mozilla/mark-exported-symbols-as-used": "error",
