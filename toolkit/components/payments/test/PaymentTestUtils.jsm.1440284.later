@@ -1,0 +1,18 @@
+--- PaymentTestUtils.jsm
++++ PaymentTestUtils.jsm
+@@ -1,13 +1,13 @@
+ "use strict";
+ 
+-this.EXPORTED_SYMBOLS = ["PaymentTestUtils"];
++var EXPORTED_SYMBOLS = ["PaymentTestUtils"];
+ 
+-this.PaymentTestUtils = {
++var PaymentTestUtils = {
+   /**
+    * Common content tasks functions to be used with ContentTask.spawn.
+    */
+   ContentTasks: {
+     /* eslint-env mozilla/frame-script */
+     /**
+      * Add a completion handler to the existing `showPromise` to call .complete().
+      * @returns {Object} representing the PaymentResponse

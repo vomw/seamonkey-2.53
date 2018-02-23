@@ -5,18 +5,18 @@
 ChromeUtils.import("resource://services-common/rest.js");
 ChromeUtils.import("resource://services-sync/util.js");
 
-this.EXPORTED_SYMBOLS = ["SyncStorageRequest"];
+var EXPORTED_SYMBOLS = ["SyncStorageRequest"];
 
 const STORAGE_REQUEST_TIMEOUT = 5 * 60; // 5 minutes
 
 /**
  * RESTRequest variant for use against a Sync storage server.
  */
-this.SyncStorageRequest = function SyncStorageRequest(uri) {
+function SyncStorageRequest(uri) {
   RESTRequest.call(this, uri);
 
   this.authenticator = null;
-};
+}
 SyncStorageRequest.prototype = {
 
   __proto__: RESTRequest.prototype,

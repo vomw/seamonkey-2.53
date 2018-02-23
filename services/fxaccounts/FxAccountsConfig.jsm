@@ -2,7 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 "use strict";
-this.EXPORTED_SYMBOLS = ["FxAccountsConfig"];
+var EXPORTED_SYMBOLS = ["FxAccountsConfig"];
 
 ChromeUtils.import("resource://services-common/rest.js");
 ChromeUtils.import("resource://gre/modules/FxAccountsCommon.js");
@@ -28,7 +28,7 @@ const CONFIG_PREFS = [
   "identity.fxaccounts.remote.force_auth.uri",
 ];
 
-this.FxAccountsConfig = {
+var FxAccountsConfig = {
 
   // Returns a promise that resolves with the URI of the remote UI flows.
   async promiseAccountsSignUpURI() {

@@ -1,0 +1,24 @@
+--- PoliciesValidator.jsm
++++ PoliciesValidator.jsm
+@@ -15,19 +15,19 @@ XPCOMUtils.defineLazyGetter(this, "log",
+     prefix: "PoliciesValidator.jsm",
+     // tip: set maxLogLevel to "debug" and use log.debug() to create detailed
+     // messages during development. See LOG_LEVELS in Console.jsm for details.
+     maxLogLevel: "error",
+     maxLogLevelPref: PREF_LOGLEVEL,
+   });
+ });
+ 
+-this.EXPORTED_SYMBOLS = ["PoliciesValidator"];
++var EXPORTED_SYMBOLS = ["PoliciesValidator"];
+ 
+-this.PoliciesValidator = {
++var PoliciesValidator = {
+   validateAndParseParameters(param, properties) {
+     return validateAndParseParamRecursive(param, properties);
+   }
+ };
+ 
+ function validateAndParseParamRecursive(param, properties) {
+   if (properties.enum) {
+     if (properties.enum.includes(param)) {

@@ -4,7 +4,7 @@
 
 "use strict";
 
-this.EXPORTED_SYMBOLS = ["PanelWideWidgetTracker"];
+var EXPORTED_SYMBOLS = ["PanelWideWidgetTracker"];
 
 ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 ChromeUtils.defineModuleGetter(this, "CustomizableUI",

@@ -7,7 +7,7 @@
 
 "use strict";
 
-this.EXPORTED_SYMBOLS = [
+var EXPORTED_SYMBOLS = [
   "HandlerServiceTestUtils",
 ];
 
@@ -25,7 +25,7 @@ XPCOMUtils.defineLazyServiceGetter(this, "gMIMEService",
 // For now, we need consumers to provide a reference to Assert.jsm.
 var Assert = null;
 
-this.HandlerServiceTestUtils = {
+var HandlerServiceTestUtils = {
   set Assert(assert) {
     Assert = assert; // eslint-disable-line no-native-reassign
   },

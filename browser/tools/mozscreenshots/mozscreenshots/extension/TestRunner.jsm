@@ -4,7 +4,7 @@
 
 "use strict";
 
-this.EXPORTED_SYMBOLS = ["TestRunner"];
+var EXPORTED_SYMBOLS = ["TestRunner"];
 
 const env = Cc["@mozilla.org/process/environment;1"].getService(Ci.nsIEnvironment);
 const APPLY_CONFIG_TIMEOUT_MS = 60 * 1000;
@@ -34,7 +34,7 @@ XPCOMUtils.defineLazyGetter(this, "log", () => {
   return new ConsoleAPI(consoleOptions);
 });
 
-this.TestRunner = {
+var TestRunner = {
   combos: null,
   completedCombos: 0,
   currentComboIndex: 0,

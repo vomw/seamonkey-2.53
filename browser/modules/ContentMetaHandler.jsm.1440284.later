@@ -1,0 +1,30 @@
+--- ContentMetaHandler.jsm
++++ ContentMetaHandler.jsm
+@@ -63,25 +63,25 @@ function checkLoadURIStr(aURL) {
+     let principal = ssm.createNullPrincipal({});
+     ssm.checkLoadURIStrWithPrincipal(principal, aURL.href, ssm.DISALLOW_INHERIT_PRINCIPAL);
+   } catch (e) {
+     return false;
+   }
+   return true;
+ }
+ 
+-this.EXPORTED_SYMBOLS = [ "ContentMetaHandler" ];
++var EXPORTED_SYMBOLS = [ "ContentMetaHandler" ];
+ 
+ /*
+  * This listens to DOMMetaAdded events and collects relevant metadata about the
+  * meta tag received. Then, it sends the metadata gathered from the meta tags
+  * and the url of the page as it's payload to be inserted into moz_places.
+  */
+ 
+-this.ContentMetaHandler = {
++var ContentMetaHandler = {
+   init(chromeGlobal) {
+     // Store a locally-scoped (for this chromeGlobal) mapping of the best
+     // description and preview image collected so far for a given URL
+     const metaTags = new Map();
+     chromeGlobal.addEventListener("DOMMetaAdded", event => {
+       const metaTag = event.originalTarget;
+       const window = metaTag.ownerGlobal;
+ 

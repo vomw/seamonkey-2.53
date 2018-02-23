@@ -10,7 +10,7 @@
 
 "use strict";
 
-this.EXPORTED_SYMBOLS = ["ExtensionChildDevToolsUtils"];
+var EXPORTED_SYMBOLS = ["ExtensionChildDevToolsUtils"];
 
 ChromeUtils.import("resource://gre/modules/Services.jsm");
 ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
@@ -81,7 +81,7 @@ class ThemeChangeObserver extends EventEmitter {
   }
 }
 
-this.ExtensionChildDevToolsUtils = {
+var ExtensionChildDevToolsUtils = {
   /**
    * Creates an cached instance of the ThemeChangeObserver class and
    * initializes it with the current themeName. This cached instance is

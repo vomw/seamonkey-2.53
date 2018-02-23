@@ -2,7 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-this.EXPORTED_SYMBOLS = [
+var EXPORTED_SYMBOLS = [
   "EngineManager",
   "Engine",
   "SyncEngine",
@@ -37,7 +37,7 @@ ChromeUtils.defineModuleGetter(this, "OS",
  * want to sync.
  *
  */
-this.Tracker = function Tracker(name, engine) {
+function Tracker(name, engine) {
   if (!engine) {
     throw new Error("Tracker must be associated with an Engine instance.");
   }
@@ -65,7 +65,7 @@ this.Tracker = function Tracker(name, engine) {
   Svc.Obs.add("weave:engine:stop-tracking", this);
 
   Svc.Prefs.observe("engine." + this.engine.prefName, this);
-};
+}
 
 Tracker.prototype = {
   /*
@@ -288,7 +288,7 @@ Tracker.prototype = {
  * and/or applyIncoming function on top of the basic APIs.
  */
 
-this.Store = function Store(name, engine) {
+function Store(name, engine) {
   if (!engine) {
     throw new Error("Store must be associated with an Engine instance.");
   }
@@ -304,7 +304,7 @@ this.Store = function Store(name, engine) {
   XPCOMUtils.defineLazyGetter(this, "_timer", function() {
     return Cc["@mozilla.org/timer;1"].createInstance(Ci.nsITimer);
   });
-};
+}
 Store.prototype = {
 
   /**
@@ -478,7 +478,7 @@ Store.prototype = {
   }
 };
 
-this.EngineManager = function EngineManager(service) {
+function EngineManager(service) {
   this.service = service;
 
   this._engines = {};
@@ -487,7 +487,7 @@ this.EngineManager = function EngineManager(service) {
   this._declined = new Set();
   this._log = Log.repository.getLogger("Sync.EngineManager");
   this._log.level = Log.Level[Svc.Prefs.get("log.logger.service.engines", "Debug")];
-};
+}
 EngineManager.prototype = {
   get(name) {
     // Return an array of engines if we have an array of names
@@ -642,7 +642,7 @@ EngineManager.prototype = {
   },
 };
 
-this.Engine = function Engine(name, service) {
+function Engine(name, service) {
   if (!service) {
     throw new Error("Engine must be associated with a Service instance.");
   }
@@ -659,7 +659,7 @@ this.Engine = function Engine(name, service) {
   this._modified = this.emptyChangeset();
   this._tracker; // initialize tracker to load previously changed IDs
   this._log.debug("Engine constructed");
-};
+}
 Engine.prototype = {
   // _storeObj, and _trackerObj should to be overridden in subclasses
   _storeObj: Store,
@@ -758,7 +758,7 @@ Engine.prototype = {
   },
 };
 
-this.SyncEngine = function SyncEngine(name, service) {
+function SyncEngine(name, service) {
   Engine.call(this, name || "SyncEngine", service);
 
   // Async initializations can be made in the initialize() method.
@@ -790,7 +790,7 @@ this.SyncEngine = function SyncEngine(name, service) {
   // Additionally, we use this as the set of items to upload for bookmark
   // repair reponse, which has similar constraints.
   this._needWeakUpload = new Map();
-};
+}
 
 // Enumeration to define approaches to handling bad records.
 // Attached to the constructor to allow use as a kind of static enumeration.

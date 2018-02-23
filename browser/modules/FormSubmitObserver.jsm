@@ -14,7 +14,7 @@ var HTMLTextAreaElement = Ci.nsIDOMHTMLTextAreaElement;
 var HTMLSelectElement = Ci.nsIDOMHTMLSelectElement;
 var HTMLButtonElement = Ci.nsIDOMHTMLButtonElement;
 
-this.EXPORTED_SYMBOLS = [ "FormSubmitObserver" ];
+var EXPORTED_SYMBOLS = [ "FormSubmitObserver" ];
 
 ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 ChromeUtils.import("resource://gre/modules/Services.jsm");

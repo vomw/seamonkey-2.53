@@ -11,7 +11,7 @@ ChromeUtils.import("resource://gre/modules/PromiseUtils.jsm");
 // Make it possible to mock out timers for testing
 var MakeTimer = () => Cc["@mozilla.org/timer;1"].createInstance(Ci.nsITimer);
 
-this.EXPORTED_SYMBOLS = ["DeferredSave"];
+var EXPORTED_SYMBOLS = ["DeferredSave"];
 
 // If delay parameter is not provided, default is 50 milliseconds.
 const DEFAULT_SAVE_DELAY_MS = 50;
@@ -103,7 +103,7 @@ PrefObserver.init();
  *         - finalizeAt: An AsyncShutdown blocker during which to
  *           finalize any pending writes.
  */
-this.DeferredSave = function(aPath, aDataProvider, aOptions = {}) {
+var DeferredSave = function(aPath, aDataProvider, aOptions = {}) {
   if (typeof aOptions == "number") {
     aOptions = {delay: aOptions};
   }
