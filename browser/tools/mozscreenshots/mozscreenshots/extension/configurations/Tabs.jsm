@@ -4,7 +4,7 @@
 
 "use strict";
 
-this.EXPORTED_SYMBOLS = ["Tabs"];
+var EXPORTED_SYMBOLS = ["Tabs"];
 
 const CUST_TAB = "chrome://browser/skin/customizableui/customizeFavicon.ico";
 const PREFS_TAB = "chrome://browser/skin/preferences/in-content-new/favicon.ico";
@@ -14,7 +14,7 @@ const DEFAULT_FAVICON_TAB = `data:text/html,<meta charset="utf-8">
 ChromeUtils.import("resource://gre/modules/Services.jsm");
 ChromeUtils.import("resource://gre/modules/Timer.jsm");
 
-this.Tabs = {
+var Tabs = {
   init(libDir) {},
 
   configurations: {

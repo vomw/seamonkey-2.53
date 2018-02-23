@@ -1,0 +1,21 @@
+--- SyncedBookmarksMirror.jsm
++++ SyncedBookmarksMirror.jsm
+@@ -44,17 +44,17 @@
+  *
+  * - Once upload succeeds, we update the mirror with the uploaded records, so
+  *   that the mirror matches the server again. An interruption or error here
+  *   will leave the uploaded items flagged as changed in Places, so we'll merge
+  *   them again on the next sync. This is redundant work, but shouldn't cause
+  *   issues.
+  */
+ 
+-this.EXPORTED_SYMBOLS = ["SyncedBookmarksMirror"];
++var EXPORTED_SYMBOLS = ["SyncedBookmarksMirror"];
+ 
+ Cu.importGlobalProperties(["URL"]);
+ 
+ ChromeUtils.import("resource://gre/modules/Services.jsm");
+ ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
+ 
+ XPCOMUtils.defineLazyModuleGetters(this, {
+   AsyncShutdown: "resource://gre/modules/AsyncShutdown.jsm",

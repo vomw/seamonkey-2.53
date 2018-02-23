@@ -11,11 +11,11 @@ XPCOMUtils.defineLazyServiceGetter(this, "serviceWorkerManager",
                                    "@mozilla.org/serviceworkers/manager;1",
                                    "nsIServiceWorkerManager");
 
-this.EXPORTED_SYMBOLS = [
+var EXPORTED_SYMBOLS = [
   "SiteDataManager"
 ];
 
-this.SiteDataManager = {
+var SiteDataManager = {
 
   _qms: Services.qms,
 

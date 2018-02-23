@@ -3,7 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 "use strict";
 
-this.EXPORTED_SYMBOLS = ["fxAccounts", "FxAccounts"];
+var EXPORTED_SYMBOLS = ["fxAccounts", "FxAccounts"];
 
 Cu.importGlobalProperties(["URL"]);
 
@@ -319,7 +319,7 @@ function urlsafeBase64Encode(key) {
 /**
  * The public API's constructor.
  */
-this.FxAccounts = function(mockInternal) {
+var FxAccounts = function(mockInternal) {
   let internal = new FxAccountsInternal();
   let external = {};
 

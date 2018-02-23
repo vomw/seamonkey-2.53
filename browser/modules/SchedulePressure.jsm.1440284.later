@@ -1,0 +1,35 @@
+--- SchedulePressure.jsm
++++ SchedulePressure.jsm
+@@ -1,30 +1,30 @@
+ /* This Source Code Form is subject to the terms of the Mozilla Public
+  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+  * You can obtain one at http://mozilla.org/MPL/2.0/. */
+ 
+ "use strict";
+ 
+-this.EXPORTED_SYMBOLS = ["SchedulePressure"];
++var EXPORTED_SYMBOLS = ["SchedulePressure"];
+ 
+ ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
+ ChromeUtils.defineModuleGetter(this, "TelemetryStopwatch",
+   "resource://gre/modules/TelemetryStopwatch.jsm");
+ XPCOMUtils.defineLazyPreferenceGetter(this, "SCHEDULE_PRESSURE_ENABLED",
+   "browser.schedulePressure.enabled", true);
+ XPCOMUtils.defineLazyPreferenceGetter(this, "TIMEOUT_AMOUNT",
+   "browser.schedulePressure.timeoutMs", 1000);
+ 
+ /**
+  * The SchedulePressure object provides the ability to alter
+  * the behavior of a program based on the idle activity of the
+  * host machine.
+  */
+-this.SchedulePressure = {
++var SchedulePressure = {
+   _idleCallbackWeakMap: new WeakMap(),
+   _setTimeoutWeakMap: new WeakMap(),
+   _telemetryCallbackWeakMap: new WeakMap(),
+ 
+   _createTimeoutFn(window, callbackFn) {
+     return () => {
+       if (window.closed) {
+         TelemetryStopwatch.cancel("FX_SCHEDULE_PRESSURE_IDLE_SAMPLE_MS", window);

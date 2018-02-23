@@ -4,7 +4,7 @@
 
 "use strict";
 
-this.EXPORTED_SYMBOLS = ["DevTools"];
+var EXPORTED_SYMBOLS = ["DevTools"];
 
 ChromeUtils.import("resource://devtools/client/framework/gDevTools.jsm");
 ChromeUtils.import("resource://gre/modules/Services.jsm");
@@ -19,7 +19,7 @@ function getTargetForSelectedTab() {
   return target;
 }
 
-this.DevTools = {
+var DevTools = {
   init(libDir) {
     let panels = ["options", "webconsole", "jsdebugger", "styleeditor",
                   "performance", "netmonitor"];

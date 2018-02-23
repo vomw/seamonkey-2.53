@@ -6,7 +6,7 @@
 
 "use strict";
 
-this.EXPORTED_SYMBOLS = [
+var EXPORTED_SYMBOLS = [
   "DownloadImport",
 ];
 
@@ -43,7 +43,7 @@ const DOWNLOAD_QUEUED = 5;
  *                imported download will be added.
  * @param aPath   The path to the database file.
  */
-this.DownloadImport = function(aList, aPath) {
+var DownloadImport = function(aList, aPath) {
   this.list = aList;
   this.path = aPath;
 }

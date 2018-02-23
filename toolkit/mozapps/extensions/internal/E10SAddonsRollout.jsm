@@ -4,7 +4,7 @@
 
 "use strict";
 
-this.EXPORTED_SYMBOLS = [ "isAddonPartOfE10SRollout" ];
+var EXPORTED_SYMBOLS = [ "isAddonPartOfE10SRollout" ];
 
 ChromeUtils.import("resource://gre/modules/Services.jsm");
 

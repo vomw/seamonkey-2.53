@@ -4,7 +4,7 @@
 
 "use strict";
 
-this.EXPORTED_SYMBOLS = ["PanelMultiView"];
+var EXPORTED_SYMBOLS = ["PanelMultiView"];
 
 ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 ChromeUtils.defineModuleGetter(this, "AppConstants",
@@ -141,7 +141,7 @@ class SlidingPanelViews extends Array {
  *
  * @type {PanelMultiView}
  */
-this.PanelMultiView = class {
+var PanelMultiView = class {
   get document() {
     return this.node.ownerDocument;
   }

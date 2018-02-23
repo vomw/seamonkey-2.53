@@ -1,0 +1,24 @@
+--- Policies.jsm
++++ Policies.jsm
+@@ -21,19 +21,19 @@ XPCOMUtils.defineLazyGetter(this, "log",
+     prefix: "Policies.jsm",
+     // tip: set maxLogLevel to "debug" and use log.debug() to create detailed
+     // messages during development. See LOG_LEVELS in Console.jsm for details.
+     maxLogLevel: "error",
+     maxLogLevelPref: PREF_LOGLEVEL,
+   });
+ });
+ 
+-this.EXPORTED_SYMBOLS = ["Policies"];
++var EXPORTED_SYMBOLS = ["Policies"];
+ 
+-this.Policies = {
++var Policies = {
+   "BlockAboutAddons": {
+     onBeforeUIStartup(manager, param) {
+       if (param) {
+         manager.disallowFeature("about:addons", true);
+       }
+     }
+   },
+ 

@@ -11,7 +11,7 @@
 
 "use strict";
 
-this.EXPORTED_SYMBOLS = [
+var EXPORTED_SYMBOLS = [
   "PromiseTestUtils",
 ];
 
@@ -23,7 +23,7 @@ let JSMPromise = ChromeUtils.import("resource://gre/modules/Promise.jsm", {}).Pr
 // For now, we need test harnesses to provide a reference to Assert.jsm.
 let Assert = null;
 
-this.PromiseTestUtils = {
+var PromiseTestUtils = {
   /**
    * Array of objects containing the details of the Promise rejections that are
    * currently left uncaught. This includes DOM Promise and Promise.jsm. When

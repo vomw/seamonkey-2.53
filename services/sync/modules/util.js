@@ -2,7 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-this.EXPORTED_SYMBOLS = ["Utils", "Svc"];
+var EXPORTED_SYMBOLS = ["Utils", "Svc"];
 
 ChromeUtils.import("resource://services-common/observers.js");
 ChromeUtils.import("resource://services-common/utils.js");
@@ -41,7 +41,7 @@ class HMACMismatch extends Error {
 /*
  * Utility functions
  */
-this.Utils = {
+var Utils = {
   // Alias in functions from CommonUtils. These previously were defined here.
   // In the ideal world, references to these would be removed.
   nextTick: CommonUtils.nextTick,
@@ -647,7 +647,7 @@ XPCOMUtils.defineLazyGetter(Utils, "_utf8Converter", function() {
 /*
  * Commonly-used services
  */
-this.Svc = {};
+var Svc = {};
 Svc.Prefs = new Preferences(PREFS_BRANCH);
 Svc.Obs = Observers;
 

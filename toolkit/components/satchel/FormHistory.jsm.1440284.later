@@ -1,0 +1,40 @@
+--- FormHistory.jsm
++++ FormHistory.jsm
+@@ -326,17 +326,17 @@ function prepareInsertQuery(change, now)
+   };
+ }
+ 
+ // There is a fieldname / value uniqueness constraint that's at this time
+ // only enforced at this level. This Map maps fieldnames => values that
+ // are in the process of being inserted into the database so that we know
+ // not to try to insert the same ones on top. Attempts to do so will be
+ // ignored.
+-this.InProgressInserts = {
++var InProgressInserts = {
+   _inProgress: new Map(),
+ 
+   add(fieldname, value) {
+     let fieldnameSet = this._inProgress.get(fieldname);
+     if (!fieldnameSet) {
+       this._inProgress.set(fieldname, new Set([value]));
+       return true;
+     }
+@@ -600,17 +600,17 @@ function expireOldEntriesVacuum(aExpireT
+ }
+ 
+ 
+ /**
+  * Database creation and access. Used by FormHistory and some of the
+  * utility functions, but is not exposed to the outside world.
+  * @class
+  */
+-this.DB = {
++var DB = {
+   // Once we establish a database connection, we have to hold a reference
+   // to it so that it won't get GC'd.
+   _instance: null,
+   // MAX_ATTEMPTS is how many times we'll try to establish a connection
+   // or migrate a database before giving up.
+   MAX_ATTEMPTS: 2,
+ 
+   /** String representing where the FormHistory database is on the filesystem */
