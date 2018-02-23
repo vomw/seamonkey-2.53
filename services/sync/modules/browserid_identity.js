@@ -4,7 +4,7 @@
 
 "use strict";
 
-this.EXPORTED_SYMBOLS = ["BrowserIDManager", "AuthenticationError"];
+var EXPORTED_SYMBOLS = ["BrowserIDManager", "AuthenticationError"];
 
 ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 ChromeUtils.import("resource://gre/modules/Services.jsm");
@@ -71,7 +71,7 @@ AuthenticationError.prototype = {
   }
 };
 
-this.BrowserIDManager = function BrowserIDManager() {
+function BrowserIDManager() {
   // NOTE: _fxaService and _tokenServerClient are replaced with mocks by
   // the test suite.
   this._fxaService = fxAccounts;
@@ -80,7 +80,7 @@ this.BrowserIDManager = function BrowserIDManager() {
   // will be a promise that resolves when we are ready to authenticate
   this.whenReadyToAuthenticate = null;
   this._log = log;
-};
+}
 
 this.BrowserIDManager.prototype = {
   _fxaService: null,

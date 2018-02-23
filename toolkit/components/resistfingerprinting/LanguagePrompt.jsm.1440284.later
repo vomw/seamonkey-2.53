@@ -1,0 +1,19 @@
+--- LanguagePrompt.jsm
++++ LanguagePrompt.jsm
+@@ -1,15 +1,15 @@
+ // -*- indent-tabs-mode: nil; js-indent-level: 2 -*-
+ /* This Source Code Form is subject to the terms of the Mozilla Public
+  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+  * You can obtain one at http://mozilla.org/MPL/2.0/. */
+ "use strict";
+ 
+-this.EXPORTED_SYMBOLS = ["LanguagePrompt"];
++var EXPORTED_SYMBOLS = ["LanguagePrompt"];
+ 
+ ChromeUtils.import("resource://gre/modules/Services.jsm");
+ ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
+ 
+ const kPrefResistFingerprinting = "privacy.resistFingerprinting";
+ const kPrefSpoofEnglish = "privacy.spoof_english";
+ const kTopicHttpOnModifyRequest = "http-on-modify-request";
+ 

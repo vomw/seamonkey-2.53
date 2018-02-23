@@ -4,7 +4,7 @@
 
 "use strict";
 
-this.EXPORTED_SYMBOLS = [
+var EXPORTED_SYMBOLS = [
   "PageActions",
   // PageActions.Action
   // PageActions.Button
@@ -28,7 +28,7 @@ const ACTION_ID_BUILT_IN_SEPARATOR = "builtInSeparator";
 const PREF_PERSISTED_ACTIONS = "browser.pageActions.persistedActions";
 
 
-this.PageActions = {
+var PageActions = {
   /**
    * Inits.  Call to init.
    */

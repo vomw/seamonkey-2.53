@@ -5,7 +5,7 @@
 /* ownerGlobal doesn't exist in content privileged windows. */
 /* eslint-disable mozilla/use-ownerGlobal */
 
-this.EXPORTED_SYMBOLS = [ "InsecurePasswordUtils" ];
+var EXPORTED_SYMBOLS = [ "InsecurePasswordUtils" ];
 
 const STRINGS_URI = "chrome://global/locale/security/security.properties";
 
@@ -40,7 +40,7 @@ XPCOMUtils.defineLazyGetter(this, "log", () => {
  *  field as insecure in such circumstances would unnecessarily confuse our
  *  users.
  */
-this.InsecurePasswordUtils = {
+var InsecurePasswordUtils = {
   _formRootsWarned: new WeakMap(),
 
   /**

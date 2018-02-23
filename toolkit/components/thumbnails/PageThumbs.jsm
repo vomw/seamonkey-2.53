@@ -4,7 +4,7 @@
 
 "use strict";
 
-this.EXPORTED_SYMBOLS = ["PageThumbs", "PageThumbsStorage"];
+var EXPORTED_SYMBOLS = ["PageThumbs", "PageThumbsStorage"];
 
 const PREF_STORAGE_VERSION = "browser.pagethumbnails.storage_version";
 const LATEST_STORAGE_VERSION = 3;
@@ -88,7 +88,7 @@ const TaskUtils = {
  * Singleton providing functionality for capturing web page thumbnails and for
  * accessing them if already cached.
  */
-this.PageThumbs = {
+var PageThumbs = {
   _initialized: false,
 
   /**
@@ -502,7 +502,7 @@ this.PageThumbs = {
   },
 };
 
-this.PageThumbsStorage = {
+var PageThumbsStorage = {
   // The path for the storage
   _path: null,
   get path() {

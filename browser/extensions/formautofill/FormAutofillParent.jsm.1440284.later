@@ -1,0 +1,13 @@
+--- FormAutofillParent.jsm
++++ FormAutofillParent.jsm
+@@ -601,9 +601,9 @@ FormAutofillParent.prototype = {
+     if (!startedFillingMS) {
+       return;
+     }
+     let histogram = Services.telemetry.getKeyedHistogramById("FORM_FILLING_REQUIRED_TIME_MS");
+     histogram.add(`${formType}-${fillingType}`, Date.now() - startedFillingMS);
+   },
+ };
+ 
+-this.formAutofillParent = new FormAutofillParent();
++var formAutofillParent = new FormAutofillParent();

@@ -84,7 +84,7 @@
  * an error occurred.
  */
 
-this.EXPORTED_SYMBOLS = ["FormHistory"];
+var EXPORTED_SYMBOLS = ["FormHistory"];
 
 ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 ChromeUtils.import("resource://gre/modules/Services.jsm");
@@ -804,7 +804,7 @@ function expireOldEntriesVacuum(aExpireTime, aBeginningCount) {
   });
 }
 
-this.FormHistory = {
+var FormHistory = {
   get enabled() {
     return Prefs.enabled;
   },
