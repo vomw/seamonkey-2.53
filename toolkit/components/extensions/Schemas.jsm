@@ -28,7 +28,7 @@ XPCOMUtils.defineLazyServiceGetter(this, "contentPolicyService",
 
 XPCOMUtils.defineLazyGetter(this, "StartupCache", () => ExtensionParent.StartupCache);
 
-this.EXPORTED_SYMBOLS = ["Schemas"];
+var EXPORTED_SYMBOLS = ["Schemas"];
 
 const {DEBUG} = AppConstants;
 

@@ -2,7 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-this.EXPORTED_SYMBOLS = [
+var EXPORTED_SYMBOLS = [
   "AsyncResource",
   "Resource"
 ];
@@ -45,14 +45,14 @@ const DEFAULT_LOAD_FLAGS =
  * passed (=undefined) when an error occurs. Note that this is independent of
  * the status of the HTTP response.
  */
-this.AsyncResource = function AsyncResource(uri) {
+function AsyncResource(uri) {
   this._log = Log.repository.getLogger(this._logName);
   this._log.level =
     Log.Level[Svc.Prefs.get("log.logger.network.resources")];
   this.uri = uri;
   this._headers = {};
   this._onComplete = Utils.bind2(this, this._onComplete);
-};
+}
 AsyncResource.prototype = {
   _logName: "Sync.AsyncResource",
 
@@ -345,7 +345,7 @@ AsyncResource.prototype = {
 
 // TODO: We still export both "Resource" and "AsyncRecourse" as the same
 // object, but we should decide on one and unify all references.
-this.Resource = AsyncResource;
+var Resource = AsyncResource;
 
 // = ChannelListener =
 //

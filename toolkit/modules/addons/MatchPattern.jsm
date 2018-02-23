@@ -11,7 +11,7 @@ ChromeUtils.defineModuleGetter(this, "NetUtil",
 ChromeUtils.defineModuleGetter(this, "Services",
                                "resource://gre/modules/Services.jsm");
 
-this.EXPORTED_SYMBOLS = ["MatchPattern", "MatchGlobs", "MatchURLFilters"];
+var EXPORTED_SYMBOLS = ["MatchPattern", "MatchGlobs", "MatchURLFilters"];
 
 /* globals MatchPattern, MatchGlobs */
 
@@ -119,7 +119,7 @@ SingleMatchPattern.prototype = {
   get pattern() { return this.pat; },
 };
 
-this.MatchPattern = function(pat) {
+var MatchPattern = function(pat) {
   this.pat = pat;
   if (!pat) {
     this.matchers = [];
@@ -239,7 +239,7 @@ MatchPattern.prototype = {
 };
 
 // Globs can match everything. Be careful, this DOES NOT filter by allowed schemes!
-this.MatchGlobs = function(globs) {
+var MatchGlobs = function(globs) {
   this.original = globs;
   if (globs) {
     this.regexps = Array.from(globs, (glob) => globToRegexp(glob, true));
@@ -258,7 +258,7 @@ MatchGlobs.prototype = {
 };
 
 // Match WebNavigation URL Filters.
-this.MatchURLFilters = function(filters) {
+var MatchURLFilters = function(filters) {
   if (!Array.isArray(filters)) {
     throw new TypeError("filters should be an array");
   }

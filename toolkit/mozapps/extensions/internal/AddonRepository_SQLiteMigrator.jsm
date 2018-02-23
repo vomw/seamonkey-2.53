@@ -29,10 +29,10 @@ const LOGGER_ID = "addons.repository.sqlmigrator";
 // (Requires AddonManager.jsm)
 var logger = Log.repository.getLogger(LOGGER_ID);
 
-this.EXPORTED_SYMBOLS = ["AddonRepository_SQLiteMigrator"];
+var EXPORTED_SYMBOLS = ["AddonRepository_SQLiteMigrator"];
 
 
-this.AddonRepository_SQLiteMigrator = {
+var AddonRepository_SQLiteMigrator = {
 
   /**
    * Migrates data from a previous SQLite version of the

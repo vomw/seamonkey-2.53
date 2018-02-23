@@ -4,11 +4,11 @@
 
 "use strict";
 
-this.EXPORTED_SYMBOLS = ["AppMenu"];
+var EXPORTED_SYMBOLS = ["AppMenu"];
 
 ChromeUtils.import("resource://gre/modules/Services.jsm");
 
-this.AppMenu = {
+var AppMenu = {
 
   init(libDir) {},
 

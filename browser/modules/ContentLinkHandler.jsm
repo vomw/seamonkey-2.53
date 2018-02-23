@@ -4,7 +4,7 @@
 
 "use strict";
 
-this.EXPORTED_SYMBOLS = [ "ContentLinkHandler" ];
+var EXPORTED_SYMBOLS = [ "ContentLinkHandler" ];
 
 ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 ChromeUtils.import("resource://gre/modules/Services.jsm");
@@ -21,7 +21,7 @@ const SIZES_TELEMETRY_ENUM = {
   INVALID: 3,
 };
 
-this.ContentLinkHandler = {
+var ContentLinkHandler = {
   init(chromeGlobal) {
     chromeGlobal.addEventListener("DOMLinkAdded", (event) => {
       this.onLinkEvent(event, chromeGlobal);

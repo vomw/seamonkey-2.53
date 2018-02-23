@@ -4,14 +4,14 @@
 
 "use strict";
 
-this.EXPORTED_SYMBOLS = ["NewTabURL"];
+var EXPORTED_SYMBOLS = ["NewTabURL"];
 
 ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 XPCOMUtils.defineLazyServiceGetter(this, "aboutNewTabService",
                                    "@mozilla.org/browser/aboutnewtab-service;1",
                                    "nsIAboutNewTabService");
 
-this.NewTabURL = {
+var NewTabURL = {
 
   get() {
     return aboutNewTabService.newTabURL;

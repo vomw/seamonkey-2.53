@@ -4,7 +4,7 @@
 
 "use strict";
 
-this.EXPORTED_SYMBOLS = ["ExtensionUtils"];
+var EXPORTED_SYMBOLS = ["ExtensionUtils"];
 
 ChromeUtils.import("resource://gre/modules/Services.jsm");
 ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
@@ -633,7 +633,7 @@ function checkLoadURL(url, principal, options) {
   return true;
 }
 
-this.ExtensionUtils = {
+var ExtensionUtils = {
   checkLoadURL,
   defineLazyGetter,
   flushJarCache,

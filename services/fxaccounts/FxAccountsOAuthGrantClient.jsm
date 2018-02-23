@@ -8,7 +8,7 @@
  * IDs support this privilage.
  */
 
-this.EXPORTED_SYMBOLS = ["FxAccountsOAuthGrantClient", "FxAccountsOAuthGrantClientError"];
+var EXPORTED_SYMBOLS = ["FxAccountsOAuthGrantClient", "FxAccountsOAuthGrantClientError"];
 
 ChromeUtils.import("resource://gre/modules/Log.jsm");
 ChromeUtils.import("resource://gre/modules/FxAccountsCommon.js");
@@ -32,7 +32,7 @@ const DESTROY_ENDPOINT = "/destroy";
  *   Optional authorization endpoint for the OAuth server
  * @constructor
  */
-this.FxAccountsOAuthGrantClient = function(options) {
+var FxAccountsOAuthGrantClient = function(options) {
 
   this._validateOptions(options);
   this.parameters = options;
@@ -205,7 +205,7 @@ this.FxAccountsOAuthGrantClient.prototype = {
  *          Error message
  * @constructor
  */
-this.FxAccountsOAuthGrantClientError = function(details) {
+var FxAccountsOAuthGrantClientError = function(details) {
   details = details || {};
 
   this.name = "FxAccountsOAuthGrantClientError";

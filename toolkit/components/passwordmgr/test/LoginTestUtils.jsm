@@ -7,7 +7,7 @@
 
 "use strict";
 
-this.EXPORTED_SYMBOLS = [
+var EXPORTED_SYMBOLS = [
   "LoginTestUtils",
 ];
 
@@ -23,7 +23,7 @@ const LoginInfo =
 // For now, we need consumers to provide a reference to Assert.jsm.
 var Assert = null;
 
-this.LoginTestUtils = {
+var LoginTestUtils = {
   set Assert(assert) {
     Assert = assert; // eslint-disable-line no-native-reassign
   },

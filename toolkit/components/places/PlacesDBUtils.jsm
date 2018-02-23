@@ -11,13 +11,13 @@ XPCOMUtils.defineLazyModuleGetters(this, {
   PlacesUtils: "resource://gre/modules/PlacesUtils.jsm",
 });
 
-this.EXPORTED_SYMBOLS = [ "PlacesDBUtils" ];
+var EXPORTED_SYMBOLS = [ "PlacesDBUtils" ];
 
 // Constants
 
 const BYTES_PER_MEBIBYTE = 1048576;
 
-this.PlacesDBUtils = {
+var PlacesDBUtils = {
 
   /**
    * Converts the `Map` returned by `runTasks` to an array of messages (legacy).
