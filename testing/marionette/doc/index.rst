@@ -50,6 +50,7 @@ For developers
    Debugging.md
    PythonTests.md
    SeleniumAtoms.md
+   internals/index
 
 
 Bugs
