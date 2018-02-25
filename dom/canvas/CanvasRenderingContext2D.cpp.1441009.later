@@ -1,0 +1,64 @@
+--- CanvasRenderingContext2D.cpp
++++ CanvasRenderingContext2D.cpp
+@@ -4962,18 +4962,19 @@ CanvasRenderingContext2D::IsPointInPath(
+ {
+   if (!FloatValidate(aX, aY)) {
+     return false;
+   }
+ 
+   // Check for site-specific permission and return false if no permission.
+   if (mCanvasElement) {
+     nsCOMPtr<nsIDocument> ownerDoc = mCanvasElement->OwnerDoc();
+-    if (!ownerDoc || !CanvasUtils::IsImageExtractionAllowed(ownerDoc, aCx))
++    if (!CanvasUtils::IsImageExtractionAllowed(ownerDoc, aCx)) {
+       return false;
++    }
+   }
+ 
+   EnsureUserSpacePath(aWinding);
+   if (!mPath) {
+     return false;
+   }
+ 
+   if (mPathTransformWillUpdate) {
+@@ -5004,18 +5005,19 @@ CanvasRenderingContext2D::IsPointInStrok
+ {
+   if (!FloatValidate(aX, aY)) {
+     return false;
+   }
+ 
+   // Check for site-specific permission and return false if no permission.
+   if (mCanvasElement) {
+     nsCOMPtr<nsIDocument> ownerDoc = mCanvasElement->OwnerDoc();
+-    if (!ownerDoc || !CanvasUtils::IsImageExtractionAllowed(ownerDoc, aCx))
++    if (!CanvasUtils::IsImageExtractionAllowed(ownerDoc, aCx)) {
+       return false;
++    }
+   }
+ 
+   EnsureUserSpacePath();
+   if (!mPath) {
+     return false;
+   }
+ 
+   const ContextState &state = CurrentState();
+@@ -5873,18 +5875,17 @@ CanvasRenderingContext2D::GetImageDataAr
+   dstWriteRect.MoveBy(-aX, -aY);
+ 
+   // Check for site-specific permission.  This check is not needed if the
+   // canvas was created with a docshell (that is only done for special
+   // internal uses).
+   bool usePlaceholder = false;
+   if (mCanvasElement) {
+     nsCOMPtr<nsIDocument> ownerDoc = mCanvasElement->OwnerDoc();
+-    usePlaceholder = !ownerDoc ||
+-      !CanvasUtils::IsImageExtractionAllowed(ownerDoc, aCx);
++    usePlaceholder = !CanvasUtils::IsImageExtractionAllowed(ownerDoc, aCx);
+   }
+ 
+   do {
+     JS::AutoCheckCannotGC nogc;
+     bool isShared;
+     uint8_t* data = JS_GetUint8ClampedArrayData(darray, &isShared, nogc);
+     MOZ_ASSERT(!isShared);        // Should not happen, data was created above
+ 
