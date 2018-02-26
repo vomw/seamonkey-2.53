@@ -13,7 +13,6 @@ DIST_INSTALL = False
 NoVisibilityFlags()
 
 CONFIGURE_SUBST_FILES += [
-    'makefiles/test/Makefile',
     'tests/src-simple/Makefile',
 ]
 
