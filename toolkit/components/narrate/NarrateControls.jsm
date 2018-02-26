@@ -151,6 +151,7 @@ NarrateControls.prototype = {
         this._setupVoices();
         break;
       case "unload":
+        this.narrator.stop();
         break;
     }
   },
@@ -234,10 +235,9 @@ NarrateControls.prototype = {
         } else {
           this._updateSpeechControls(true);
           let options = { rate: this.rate, voice: this.voice };
-          this.narrator.start(options).then(() => {
-            this._updateSpeechControls(false);
-          }, err => {
+          this.narrator.start(options).catch(err => {
             Cu.reportError(`Narrate failed: ${err}.`);
+          }).then(() => {
             this._updateSpeechControls(false);
           });
         }
@@ -247,6 +247,11 @@ NarrateControls.prototype = {
 
   _updateSpeechControls(speaking) {
     let dropdown = this._doc.getElementById("narrate-dropdown");
+    if (!dropdown) {
+      // Elements got destroyed, but window lingers on for a bit.
+      return;
+    }
+
     dropdown.classList.toggle("keep-open", speaking);
     dropdown.classList.toggle("speaking", speaking);
 
