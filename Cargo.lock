@@ -1343,15 +1343,6 @@ dependencies = [
 
 [[package]]
 name = "rayon"
-version = "0.8.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b614fe08b6665cb9a231d07ac1364b0ef3cb3698f1239ee0c4c3a88a524f54c8"
-dependencies = [
- "rayon-core",
-]
-
-[[package]]
-name = "rayon"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "485541959c8ecc49865526fe6c4de9653dd6e60d829d6edf0be228167b60372d"
@@ -1609,7 +1600,7 @@ dependencies = [
  "owning_ref",
  "parking_lot",
  "precomputed-hash",
- "rayon 0.8.2",
+ "rayon",
  "regex",
  "selectors",
  "servo_arc",
@@ -1931,7 +1922,7 @@ dependencies = [
  "log 0.4.1",
  "num-traits 0.1.41",
  "plane-split",
- "rayon 1.0.0",
+ "rayon",
  "ron",
  "serde",
  "smallvec",
@@ -1969,7 +1960,7 @@ dependencies = [
  "foreign-types",
  "gleam",
  "log 0.4.1",
- "rayon 1.0.0",
+ "rayon",
  "thread_profiler",
  "webrender",
 ]
