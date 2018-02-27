@@ -987,7 +987,7 @@ HTMLTextAreaElement::BeforeSetAttr(int32_t aNameSpaceID, nsIAtom* aName,
 void
 HTMLTextAreaElement::CharacterDataChanged(nsIDocument* aDocument,
                                           nsIContent* aContent,
-                                          CharacterDataChangeInfo* aInfo)
+                                          const CharacterDataChangeInfo&)
 {
   ContentChanged(aContent);
 }
