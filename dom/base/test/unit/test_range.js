@@ -2,9 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-const C_i = Components.interfaces;
-
-const UNORDERED_TYPE = C_i.nsIDOMXPathResult.ANY_UNORDERED_NODE_TYPE;
+const UNORDERED_TYPE = Ci.nsIDOMXPathResult.ANY_UNORDERED_NODE_TYPE;
 
 /**
  * Determine if the data node has only ignorable white-space.
@@ -14,8 +12,8 @@ const UNORDERED_TYPE = C_i.nsIDOMXPathResult.ANY_UNORDERED_NODE_TYPE;
  */
 function isWhitespace(aNode) {
   return ((/\S/).test(aNode.nodeValue)) ?
-         C_i.nsIDOMNodeFilter.FILTER_SKIP :
-         C_i.nsIDOMNodeFilter.FILTER_ACCEPT;
+         Ci.nsIDOMNodeFilter.FILTER_SKIP :
+         Ci.nsIDOMNodeFilter.FILTER_ACCEPT;
 }
 
 /**
@@ -56,7 +54,7 @@ function dumpFragment(aFragment) {
  * @return nsIDOMNode  The target node retrieved from the XPath.
  */
 function evalXPathInDocumentFragment(aContextNode, aPath) {
-  do_check_true(aContextNode instanceof C_i.nsIDOMDocumentFragment);
+  do_check_true(aContextNode instanceof Ci.nsIDOMDocumentFragment);
   do_check_true(aContextNode.childNodes.length > 0);
   if (aPath == ".") {
     return aContextNode;
@@ -82,24 +80,24 @@ function evalXPathInDocumentFragment(aContextNode, aPath) {
     prefix = prefix.substr(0, bracketIndex);
   }
 
-  var targetType = C_i.nsIDOMNodeFilter.SHOW_ELEMENT;
+  var targetType = Ci.nsIDOMNodeFilter.SHOW_ELEMENT;
   var targetNodeName = prefix;
   if (prefix.indexOf("processing-instruction(") == 0) {
-    targetType = C_i.nsIDOMNodeFilter.SHOW_PROCESSING_INSTRUCTION;
+    targetType = Ci.nsIDOMNodeFilter.SHOW_PROCESSING_INSTRUCTION;
     targetNodeName = prefix.substring(prefix.indexOf("(") + 2, prefix.indexOf(")") - 1);
   }
   switch (prefix) {
     case "text()":
-      targetType = C_i.nsIDOMNodeFilter.SHOW_TEXT |
-                   C_i.nsIDOMNodeFilter.SHOW_CDATA_SECTION;
+      targetType = Ci.nsIDOMNodeFilter.SHOW_TEXT |
+                   Ci.nsIDOMNodeFilter.SHOW_CDATA_SECTION;
       targetNodeName = null;
       break;
     case "comment()":
-      targetType = C_i.nsIDOMNodeFilter.SHOW_COMMENT;
+      targetType = Ci.nsIDOMNodeFilter.SHOW_COMMENT;
       targetNodeName = null;
       break;
     case "node()":
-      targetType = C_i.nsIDOMNodeFilter.SHOW_ALL;
+      targetType = Ci.nsIDOMNodeFilter.SHOW_ALL;
       targetNodeName = null;
   }
 
@@ -110,19 +108,19 @@ function evalXPathInDocumentFragment(aContextNode, aPath) {
     acceptNode: function acceptNode(aNode) {
       if (aNode.parentNode != aContextNode) {
         // Don't bother looking at kids either.
-        return C_i.nsIDOMNodeFilter.FILTER_REJECT;
+        return Ci.nsIDOMNodeFilter.FILTER_REJECT;
       }
 
       if (targetNodeName && targetNodeName != aNode.nodeName) {
-        return C_i.nsIDOMNodeFilter.FILTER_SKIP;
+        return Ci.nsIDOMNodeFilter.FILTER_SKIP;
       }
 
       this.count++;
       if (this.count != childIndex) {
-        return C_i.nsIDOMNodeFilter.FILTER_SKIP;
+        return Ci.nsIDOMNodeFilter.FILTER_SKIP;
       }
 
-      return C_i.nsIDOMNodeFilter.FILTER_ACCEPT;
+      return Ci.nsIDOMNodeFilter.FILTER_ACCEPT;
     }
   };
 
@@ -149,8 +147,8 @@ function evalXPathInDocumentFragment(aContextNode, aPath) {
  * @return Range object.
  */
 function getRange(aSourceNode, aFragment) {
-  do_check_true(aSourceNode instanceof C_i.nsIDOMElement);
-  do_check_true(aFragment instanceof C_i.nsIDOMDocumentFragment);
+  do_check_true(aSourceNode instanceof Ci.nsIDOMElement);
+  do_check_true(aFragment instanceof Ci.nsIDOMDocumentFragment);
   var doc = aSourceNode.ownerDocument;
 
   var containerPath = aSourceNode.getAttribute("startContainer");
@@ -178,13 +176,13 @@ function getParsedDocument(aPath) {
 
 function processParsedDocument(doc) {
   do_check_true(doc.documentElement.localName != "parsererror");
-  do_check_true(doc instanceof C_i.nsIDOMXPathEvaluator);
-  do_check_true(doc instanceof C_i.nsIDOMDocument);
+  do_check_true(doc instanceof Ci.nsIDOMXPathEvaluator);
+  do_check_true(doc instanceof Ci.nsIDOMDocument);
 
   // Clean out whitespace.
   var walker = doc.createTreeWalker(doc,
-                                    C_i.nsIDOMNodeFilter.SHOW_TEXT |
-                                    C_i.nsIDOMNodeFilter.SHOW_CDATA_SECTION,
+                                    Ci.nsIDOMNodeFilter.SHOW_TEXT |
+                                    Ci.nsIDOMNodeFilter.SHOW_CDATA_SECTION,
                                     isWhitespace);
   while (walker.nextNode()) {
     var parent = walker.currentNode.parentNode;
@@ -278,7 +276,7 @@ function do_extract_test(doc) {
 
     dump("Ensure the original nodes weren't extracted - test " + i + "\n\n");
     var walker = doc.createTreeWalker(baseFrag,
-				      C_i.nsIDOMNodeFilter.SHOW_ALL,
+				      Ci.nsIDOMNodeFilter.SHOW_ALL,
 				      null);
     var foundStart = false;
     var foundEnd = false;
@@ -311,7 +309,7 @@ function do_extract_test(doc) {
 
     dump("Ensure the original nodes weren't deleted - test " + i + "\n\n");
     walker = doc.createTreeWalker(baseFrag,
-                                  C_i.nsIDOMNodeFilter.SHOW_ALL,
+                                  Ci.nsIDOMNodeFilter.SHOW_ALL,
                                   null);
     foundStart = false;
     foundEnd = false;
@@ -362,7 +360,7 @@ function do_miscellaneous_tests(doc) {
   // Text range manipulation.
   if ((endOffset > startOffset) &&
       (startContainer == endContainer) &&
-      (startContainer instanceof C_i.nsIDOMText)) {
+      (startContainer instanceof Ci.nsIDOMText)) {
     // Invalid start node
     try {
       baseRange.setStart(null, 0);
@@ -388,7 +386,7 @@ function do_miscellaneous_tests(doc) {
     }
   
     // Invalid index
-    var newOffset = startContainer instanceof C_i.nsIDOMText ?
+    var newOffset = startContainer instanceof Ci.nsIDOMText ?
                       startContainer.nodeValue.length + 1 :
                       startContainer.childNodes.length + 1;
     try {
@@ -444,14 +442,14 @@ function do_miscellaneous_tests(doc) {
 
   // Requested by smaug:  A range involving a comment as a document child.
   doc = parser.parseFromString("<!-- foo --><foo/>", "application/xml");
-  do_check_true(doc instanceof C_i.nsIDOMDocument);
+  do_check_true(doc instanceof Ci.nsIDOMDocument);
   do_check_eq(doc.childNodes.length, 2);
   baseRange = doc.createRange();
   baseRange.setStart(doc.firstChild, 1);
   baseRange.setEnd(doc.firstChild, 2);
   var frag = baseRange.extractContents();
   do_check_eq(frag.childNodes.length, 1);
-  do_check_true(frag.firstChild instanceof C_i.nsIDOMComment);
+  do_check_true(frag.firstChild instanceof Ci.nsIDOMComment);
   do_check_eq(frag.firstChild.nodeValue, "f");
 
   /* smaug also requested attribute tests.  Sadly, those are not yet supported

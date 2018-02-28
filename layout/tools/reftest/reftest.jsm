@@ -6,11 +6,6 @@
 
 this.EXPORTED_SYMBOLS = ["OnRefTestLoad", "OnRefTestUnload"];
 
-var CC = Components.classes;
-const CI = Components.interfaces;
-const CR = Components.results;
-const CU = Components.utils;
-
 const XHTML_NS = "http://www.w3.org/1999/xhtml";
 const XUL_NS = "http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul";
 
@@ -33,11 +28,11 @@ const NS_DIRECTORY_SERVICE_CONTRACTID =
 const NS_OBSERVER_SERVICE_CONTRACTID =
           "@mozilla.org/observer-service;1";
 
-CU.import("resource://gre/modules/FileUtils.jsm");
-CU.import("chrome://reftest/content/httpd.jsm", this);
-CU.import("chrome://reftest/content/StructuredLog.jsm", this);
-CU.import("resource://gre/modules/Services.jsm");
-CU.import("resource://gre/modules/NetUtil.jsm");
+Cu.import("resource://gre/modules/FileUtils.jsm");
+Cu.import("chrome://reftest/content/httpd.jsm", this);
+Cu.import("chrome://reftest/content/StructuredLog.jsm", this);
+Cu.import("resource://gre/modules/Services.jsm");
+Cu.import("resource://gre/modules/NetUtil.jsm");
 
 var gLoadTimeout = 0;
 var gTimeoutHook = null;
@@ -256,7 +251,7 @@ function IDForEventTarget(event)
 }
 
 function getTestPlugin(aName) {
-  var ph = CC["@mozilla.org/plugin/host;1"].getService(CI.nsIPluginHost);
+  var ph = Cc["@mozilla.org/plugin/host;1"].getService(Ci.nsIPluginHost);
   var tags = ph.getPluginTags();
 
   // Find the test plugin
@@ -271,22 +266,22 @@ function getTestPlugin(aName) {
 
 this.OnRefTestLoad = function OnRefTestLoad(win)
 {
-    gCrashDumpDir = CC[NS_DIRECTORY_SERVICE_CONTRACTID]
-                    .getService(CI.nsIProperties)
-                    .get("ProfD", CI.nsIFile);
+    gCrashDumpDir = Cc[NS_DIRECTORY_SERVICE_CONTRACTID]
+                      .getService(Ci.nsIProperties)
+                      .get("ProfD", Ci.nsIFile);
     gCrashDumpDir.append("minidumps");
 
-    gPendingCrashDumpDir = CC[NS_DIRECTORY_SERVICE_CONTRACTID]
-                    .getService(CI.nsIProperties)
-                    .get("UAppData", CI.nsIFile);
+    gPendingCrashDumpDir = Cc[NS_DIRECTORY_SERVICE_CONTRACTID]
+                             .getService(Ci.nsIProperties)
+                             .get("UAppData", Ci.nsIFile);
     gPendingCrashDumpDir.append("Crash Reports");
     gPendingCrashDumpDir.append("pending");
 
-    var env = CC["@mozilla.org/process/environment;1"].
-              getService(CI.nsIEnvironment);
+    var env = Cc["@mozilla.org/process/environment;1"]
+                .getService(Ci.nsIEnvironment);
 
-    var prefs = Cc["@mozilla.org/preferences-service;1"].
-                getService(Ci.nsIPrefBranch);
+    var prefs = Cc["@mozilla.org/preferences-service;1"]
+                  .getService(Ci.nsIPrefBranch);
     gBrowserIsRemote = prefs.getBoolPref("browser.tabs.remote.autostart", false);
 
     gBrowserIsIframe = prefs.getBoolPref("reftest.browser.iframe.enabled", false);
@@ -330,13 +325,13 @@ this.OnRefTestLoad = function OnRefTestLoad(win)
     let plugin2 = getTestPlugin("Second Test Plug-in");
     if (plugin1 && plugin2) {
       gTestPluginEnabledStates = [plugin1.enabledState, plugin2.enabledState];
-      plugin1.enabledState = CI.nsIPluginTag.STATE_ENABLED;
-      plugin2.enabledState = CI.nsIPluginTag.STATE_ENABLED;
+      plugin1.enabledState = Ci.nsIPluginTag.STATE_ENABLED;
+      plugin2.enabledState = Ci.nsIPluginTag.STATE_ENABLED;
     } else {
       logger.warning("Could not get test plugin tags.");
     }
 
-    gBrowserMessageManager = gBrowser.QueryInterface(CI.nsIFrameLoaderOwner)
+    gBrowserMessageManager = gBrowser.QueryInterface(Ci.nsIFrameLoaderOwner)
                                      .frameLoader.messageManager;
     // The content script waits for the initial onload, then notifies
     // us.
@@ -403,12 +398,12 @@ function InitAndStartRefTests()
     } catch(e) {}
 #endif
 
-    gWindowUtils = gContainingWindow.QueryInterface(CI.nsIInterfaceRequestor).getInterface(CI.nsIDOMWindowUtils);
+    gWindowUtils = gContainingWindow.QueryInterface(Ci.nsIInterfaceRequestor).getInterface(Ci.nsIDOMWindowUtils);
     if (!gWindowUtils || !gWindowUtils.compareCanvases)
         throw "nsIDOMWindowUtils inteface missing";
 
-    gIOService = CC[IO_SERVICE_CONTRACTID].getService(CI.nsIIOService);
-    gDebug = CC[DEBUG_CONTRACTID].getService(CI.nsIDebug2);
+    gIOService = Cc[IO_SERVICE_CONTRACTID].getService(Ci.nsIIOService);
+    gDebug = Cc[DEBUG_CONTRACTID].getService(Ci.nsIDebug2);
 
     RegisterProcessCrashObservers();
 
@@ -611,8 +606,8 @@ function OnRefTestUnload()
 function getStreamContent(inputStream)
 {
     var streamBuf = "";
-    var sis = CC["@mozilla.org/scriptableinputstream;1"].
-                  createInstance(CI.nsIScriptableInputStream);
+    var sis = Cc["@mozilla.org/scriptableinputstream;1"].
+                  createInstance(Ci.nsIScriptableInputStream);
     sis.init(inputStream);
 
     var available;
@@ -626,13 +621,13 @@ function getStreamContent(inputStream)
 // Build the sandbox for fails-if(), etc., condition evaluation.
 function BuildConditionSandbox(aURL) {
     var sandbox = new Cu.Sandbox(aURL.spec);
-    var xr = CC[NS_XREAPPINFO_CONTRACTID].getService(CI.nsIXULRuntime);
-    var appInfo = CC[NS_XREAPPINFO_CONTRACTID].getService(CI.nsIXULAppInfo);
+    var xr = Cc[NS_XREAPPINFO_CONTRACTID].getService(Ci.nsIXULRuntime);
+    var appInfo = Cc[NS_XREAPPINFO_CONTRACTID].getService(Ci.nsIXULAppInfo);
     sandbox.isDebugBuild = gDebug.isDebugBuild;
-    var prefs = CC["@mozilla.org/preferences-service;1"].
-                getService(CI.nsIPrefBranch);
-    var env = CC["@mozilla.org/process/environment;1"].
-                getService(CI.nsIEnvironment);
+    var prefs = Cc["@mozilla.org/preferences-service;1"]
+                  .getService(Ci.nsIPrefBranch);
+    var env = Cc["@mozilla.org/process/environment;1"]
+                .getService(Ci.nsIEnvironment);
 
     // xr.XPCOMABI throws exception for configurations without full ABI
     // support (mobile builds on ARM)
@@ -641,7 +636,7 @@ function BuildConditionSandbox(aURL) {
         XPCOMABI = xr.XPCOMABI;
     } catch(e) {}
 
-    sandbox.xulRuntime = CU.cloneInto({widgetToolkit: xr.widgetToolkit, OS: xr.OS, XPCOMABI: XPCOMABI}, sandbox);
+    sandbox.xulRuntime = Cu.cloneInto({widgetToolkit: xr.widgetToolkit, OS: xr.OS, XPCOMABI: XPCOMABI}, sandbox);
 
     var testRect = gBrowser.getBoundingClientRect();
     sandbox.smallScreen = false;
@@ -649,7 +644,7 @@ function BuildConditionSandbox(aURL) {
         sandbox.smallScreen = true;
     }
 
-    var gfxInfo = (NS_GFXINFO_CONTRACTID in CC) && CC[NS_GFXINFO_CONTRACTID].getService(CI.nsIGfxInfo);
+    var gfxInfo = (NS_GFXINFO_CONTRACTID in Cc) && Cc[NS_GFXINFO_CONTRACTID].getService(Ci.nsIGfxInfo);
     let readGfxInfo = function (obj, key) {
       if (gContentGfxInfo && (key in gContentGfxInfo)) {
         return gContentGfxInfo[key];
@@ -706,7 +701,7 @@ function BuildConditionSandbox(aURL) {
     sandbox.transparentScrollbars = xr.widgetToolkit == "gtk3";
 
     if (sandbox.Android) {
-        var sysInfo = CC["@mozilla.org/system-info;1"].getService(CI.nsIPropertyBag2);
+        var sysInfo = Cc["@mozilla.org/system-info;1"].getService(Ci.nsIPropertyBag2);
 
         // This is currently used to distinguish Android 4.0.3 (SDK version 15)
         // and later from Android 2.x
@@ -741,8 +736,8 @@ function BuildConditionSandbox(aURL) {
     sandbox.release_or_beta = false;
 #endif
 
-    var hh = CC[NS_NETWORK_PROTOCOL_CONTRACTID_PREFIX + "http"].
-                 getService(CI.nsIHttpProtocolHandler);
+    var hh = Cc[NS_NETWORK_PROTOCOL_CONTRACTID_PREFIX + "http"].
+                 getService(Ci.nsIHttpProtocolHandler);
     var httpProps = ["userAgent", "appName", "appVersion", "vendor",
                      "vendorSub", "product", "productSub", "platform",
                      "oscpu", "language", "misc"];
@@ -770,7 +765,7 @@ function BuildConditionSandbox(aURL) {
     }
     sandbox.gpuProcessForceEnabled = prefs.getBoolPref("layers.gpu-process.force-enabled", false);
 
-    sandbox.prefs = CU.cloneInto({
+    sandbox.prefs = Cu.cloneInto({
         getBoolPref: function(p) { return prefs.getBoolPref(p); },
         getIntPref:  function(p) { return prefs.getIntPref(p); }
     }, sandbox, { cloneFunctions: true });
@@ -787,7 +782,7 @@ function BuildConditionSandbox(aURL) {
 
     if (!gDumpedConditionSandbox) {
         logger.info("Dumping JSON representation of sandbox");
-        logger.info(JSON.stringify(CU.waiveXrays(sandbox)));
+        logger.info(JSON.stringify(Cu.waiveXrays(sandbox)));
         gDumpedConditionSandbox = true;
     }
 
@@ -902,8 +897,8 @@ function ReadManifest(aURL, inherited_status, aFilter)
     }
     gManifestsLoaded[aURL.spec] = aFilter[1];
 
-    var secMan = CC[NS_SCRIPTSECURITYMANAGER_CONTRACTID]
-                     .getService(CI.nsIScriptSecurityManager);
+    var secMan = Cc[NS_SCRIPTSECURITYMANAGER_CONTRACTID]
+                     .getService(Ci.nsIScriptSecurityManager);
 
     var listURL = aURL;
     var channel = NetUtil.newChannel({uri: aURL, loadUsingSystemPrincipal: true});
@@ -1118,7 +1113,7 @@ function ReadManifest(aURL, inherited_status, aFilter)
                 throw "Error in manifest file " + aURL.spec + " line " + lineNo + ": use of include with http";
             var incURI = gIOService.newURI(items[1], null, listURL);
             secMan.checkLoadURIWithPrincipal(principal, incURI,
-                                             CI.nsIScriptSecurityManager.DISALLOW_SCRIPT);
+                                             Ci.nsIScriptSecurityManager.DISALLOW_SCRIPT);
             ReadManifest(incURI, expected_status, aFilter);
         } else if (items[0] == TYPE_LOAD) {
             if (items.length != 2)
@@ -1134,7 +1129,7 @@ function ReadManifest(aURL, inherited_status, aFilter)
                            ? gIOService.newURI(items[1], null, listURL).spec
                            : testURI.spec;
             secMan.checkLoadURIWithPrincipal(principal, testURI,
-                                             CI.nsIScriptSecurityManager.DISALLOW_SCRIPT);
+                                             Ci.nsIScriptSecurityManager.DISALLOW_SCRIPT);
             AddTestItem({ type: TYPE_LOAD,
                           expected: expected_status,
                           allowSilentFail: allow_silent_fail,
@@ -1163,7 +1158,7 @@ function ReadManifest(aURL, inherited_status, aFilter)
                            ? gIOService.newURI(items[1], null, listURL).spec
                            : testURI.spec;
             secMan.checkLoadURIWithPrincipal(principal, testURI,
-                                             CI.nsIScriptSecurityManager.DISALLOW_SCRIPT);
+                                             Ci.nsIScriptSecurityManager.DISALLOW_SCRIPT);
             AddTestItem({ type: TYPE_SCRIPT,
                           expected: expected_status,
                           allowSilentFail: allow_silent_fail,
@@ -1200,9 +1195,9 @@ function ReadManifest(aURL, inherited_status, aFilter)
                            ? gIOService.newURI(items[1], null, listURL).spec
                            : testURI.spec;
             secMan.checkLoadURIWithPrincipal(principal, testURI,
-                                             CI.nsIScriptSecurityManager.DISALLOW_SCRIPT);
+                                             Ci.nsIScriptSecurityManager.DISALLOW_SCRIPT);
             secMan.checkLoadURIWithPrincipal(principal, refURI,
-                                             CI.nsIScriptSecurityManager.DISALLOW_SCRIPT);
+                                             Ci.nsIScriptSecurityManager.DISALLOW_SCRIPT);
             var type = items[0];
             if (gCompareStyloToGecko) {
                 type = TYPE_REFTEST_EQUAL;
@@ -1268,7 +1263,7 @@ function BuildUseCounts()
 
 function ServeFiles(manifestPrincipal, depth, aURL, files)
 {
-    var listURL = aURL.QueryInterface(CI.nsIFileURL);
+    var listURL = aURL.QueryInterface(Ci.nsIFileURL);
     var directory = listURL.file.parent;
 
     // Allow serving a tree that's an ancestor of the directory containing
@@ -1284,8 +1279,8 @@ function ServeFiles(manifestPrincipal, depth, aURL, files)
     var path = "/" + Date.now() + "/" + gCount;
     gServer.registerDirectory(path + "/", directory);
 
-    var secMan = CC[NS_SCRIPTSECURITYMANAGER_CONTRACTID]
-                     .getService(CI.nsIScriptSecurityManager);
+    var secMan = Cc[NS_SCRIPTSECURITYMANAGER_CONTRACTID]
+                     .getService(Ci.nsIScriptSecurityManager);
 
     var testbase = gIOService.newURI("http://localhost:" + gHttpServerPort +
                                      path + dirPath);
@@ -1301,7 +1296,7 @@ function ServeFiles(manifestPrincipal, depth, aURL, files)
 
         // XXX necessary?  manifestURL guaranteed to be file, others always HTTP
         secMan.checkLoadURIWithPrincipal(manifestPrincipal, testURI,
-                                         CI.nsIScriptSecurityManager.DISALLOW_SCRIPT);
+                                         Ci.nsIScriptSecurityManager.DISALLOW_SCRIPT);
 
         return testURI;
     }
@@ -1312,11 +1307,11 @@ function ServeFiles(manifestPrincipal, depth, aURL, files)
 // Return true iff this window is focused when this function returns.
 function Focus()
 {
-    var fm = CC["@mozilla.org/focus-manager;1"].getService(CI.nsIFocusManager);
+    var fm = Cc["@mozilla.org/focus-manager;1"].getService(Ci.nsIFocusManager);
     fm.focusedWindow = gContainingWindow;
 #ifdef XP_MACOSX
     try {
-        var dock = CC["@mozilla.org/widget/macdocksupport;1"].getService(CI.nsIMacDockSupport);
+        var dock = Cc["@mozilla.org/widget/macdocksupport;1"].getService(Ci.nsIMacDockSupport);
         dock.activateApplication(true);
     } catch(ex) {
     }
@@ -1495,8 +1490,8 @@ function DoneTests()
     }
 
     function onStopped() {
-        let appStartup = CC["@mozilla.org/toolkit/app-startup;1"].getService(CI.nsIAppStartup);
-        appStartup.quit(CI.nsIAppStartup.eForceQuit);
+        let appStartup = Cc["@mozilla.org/toolkit/app-startup;1"].getService(Ci.nsIAppStartup);
+        appStartup.quit(Ci.nsIAppStartup.eForceQuit);
     }
     if (gServer) {
         gServer.stop(onStopped);
@@ -1923,7 +1918,7 @@ function FindUnexpectedCrashDumpFiles()
 
     let foundCrashDumpFile = false;
     while (entries.hasMoreElements()) {
-        let file = entries.getNext().QueryInterface(CI.nsIFile);
+        let file = entries.getNext().QueryInterface(Ci.nsIFile);
         let path = String(file.path);
         if (path.match(/\.(dmp|extra)$/) && !gUnexpectedCrashDumpFiles[path]) {
             if (!foundCrashDumpFile) {
@@ -1949,7 +1944,7 @@ function RemovePendingCrashDumpFiles()
 
     let entries = gPendingCrashDumpDir.directoryEntries;
     while (entries.hasMoreElements()) {
-        let file = entries.getNext().QueryInterface(CI.nsIFile);
+        let file = entries.getNext().QueryInterface(Ci.nsIFile);
         if (file.isFile()) {
           file.remove(false);
           logger.info("This test left pending crash dumps; deleted "+file.path);
@@ -2180,7 +2175,7 @@ function RecvUpdateWholeCanvasForInvalidation()
 function OnProcessCrashed(subject, topic, data)
 {
     var id;
-    subject = subject.QueryInterface(CI.nsIPropertyBag2);
+    subject = subject.QueryInterface(Ci.nsIPropertyBag2);
     if (topic == "plugin-crashed") {
         id = subject.getPropertyAsAString("pluginDumpID");
     } else if (topic == "ipc:content-shutdown") {
@@ -2194,8 +2189,8 @@ function OnProcessCrashed(subject, topic, data)
 
 function RegisterProcessCrashObservers()
 {
-    var os = CC[NS_OBSERVER_SERVICE_CONTRACTID]
-             .getService(CI.nsIObserverService);
+    var os = Cc[NS_OBSERVER_SERVICE_CONTRACTID]
+             .getService(Ci.nsIObserverService);
     os.addObserver(OnProcessCrashed, "plugin-crashed");
     os.addObserver(OnProcessCrashed, "ipc:content-shutdown");
 }
