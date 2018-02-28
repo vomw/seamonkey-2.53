@@ -1487,7 +1487,7 @@ Object.defineProperty(OS.File, "queue", {
 // It would be nicer to go through `Services.appInfo`, but some tests need to be
 // able to replace that field with a custom implementation before it is first
 // called.
-const isContent = Components.classes["@mozilla.org/xre/app-info;1"].getService(Ci.nsIXULRuntime).processType == Ci.nsIXULRuntime.PROCESS_TYPE_CONTENT;
+const isContent = Cc["@mozilla.org/xre/app-info;1"].getService(Ci.nsIXULRuntime).processType == Ci.nsIXULRuntime.PROCESS_TYPE_CONTENT;
 
 /**
  * Shutdown barriers, to let clients register to be informed during shutdown.

@@ -571,7 +571,7 @@ const PanelUI = {
           let results = await Promise.all(detail.blockers);
           cancel = cancel || results.some(val => val === false);
         } catch (e) {
-          Components.utils.reportError(e);
+          Cu.reportError(e);
           cancel = true;
         }
       }

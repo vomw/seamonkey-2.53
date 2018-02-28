@@ -52,8 +52,8 @@
 const IS_MAC = navigator.platform.indexOf("Mac") == 0;
 const IS_WIN = navigator.platform.indexOf("Win") == 0;
 const OS_VERSION =
-  IS_WIN  ? parseFloat(Components.classes["@mozilla.org/system-info;1"]
-                         .getService(Components.interfaces.nsIPropertyBag2)
+  IS_WIN  ? parseFloat(Cc["@mozilla.org/system-info;1"]
+                         .getService(Ci.nsIPropertyBag2)
                          .getProperty("version")) : 0;
 const WIN7 = 6.1;
 const WIN8 = 6.2;
@@ -186,7 +186,7 @@ function synthesizeKey(aEvent, aFocusElementId, aCallback)
 // also keydown/keyup events too.
 function* runKeyEventTests()
 {
-  const nsIDOMKeyEvent = Components.interfaces.nsIDOMKeyEvent;
+  const nsIDOMKeyEvent = Ci.nsIDOMKeyEvent;
   var eventList, keyDownFlags, keyUpFlags, testingEvent, expectedDOMKeyCode;
   const kShiftFlag    = 0x1;
   const kCtrlFlag     = 0x2;

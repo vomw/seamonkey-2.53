@@ -795,7 +795,7 @@ ComponentsUtilsInterposition.methods.Sandbox =
       }
       return SandboxParent.makeContentSandbox(addon, chromeGlobal, array, ...rest);
     }
-    return Components.utils.Sandbox(principals, ...rest);
+    return Cu.Sandbox(principals, ...rest);
   };
 
 ComponentsUtilsInterposition.methods.evalInSandbox =
@@ -803,7 +803,7 @@ ComponentsUtilsInterposition.methods.evalInSandbox =
     if (sandbox && Cu.isCrossProcessWrapper(sandbox)) {
       return SandboxParent.evalInSandbox(code, sandbox, ...rest);
     }
-    return Components.utils.evalInSandbox(code, sandbox, ...rest);
+    return Cu.evalInSandbox(code, sandbox, ...rest);
   };
 
 // This interposition handles cases where an add-on tries to import a
@@ -1057,7 +1057,7 @@ var RemoteAddonsParent = {
     Services.ppmm.initialProcessData.remoteAddonsParentInitted = true;
 
     Services.ppmm.loadProcessScript("data:,new " + function() {
-      Components.utils.import("resource://gre/modules/RemoteAddonsChild.jsm");
+      Cu.import("resource://gre/modules/RemoteAddonsChild.jsm");
     }, true);
 
     this.globalToBrowser = new WeakMap();

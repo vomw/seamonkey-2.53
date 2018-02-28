@@ -54,8 +54,8 @@ var MigrationWizard = { /* exported MigrationWizard */
   },
 
   uninit() {
-    var os = Components.classes["@mozilla.org/observer-service;1"]
-                       .getService(Components.interfaces.nsIObserverService);
+    var os = Cc["@mozilla.org/observer-service;1"]
+               .getService(Ci.nsIObserverService);
     os.removeObserver(this, "Migration:Started");
     os.removeObserver(this, "Migration:ItemBeforeMigrate");
     os.removeObserver(this, "Migration:ItemAfterMigrate");
@@ -415,8 +415,8 @@ var MigrationWizard = { /* exported MigrationWizard */
           if (this._newHomePage) {
             try {
               // set homepage properly
-              var prefSvc = Components.classes["@mozilla.org/preferences-service;1"]
-                                      .getService(Components.interfaces.nsIPrefService);
+              var prefSvc = Cc["@mozilla.org/preferences-service;1"]
+                              .getService(Ci.nsIPrefService);
               var prefBranch = prefSvc.getBranch(null);
 
               if (this._newHomePage == "DEFAULT") {
@@ -426,9 +426,9 @@ var MigrationWizard = { /* exported MigrationWizard */
                                          this._newHomePage);
               }
 
-              var dirSvc = Components.classes["@mozilla.org/file/directory_service;1"]
-                                     .getService(Components.interfaces.nsIProperties);
-              var prefFile = dirSvc.get("ProfDS", Components.interfaces.nsIFile);
+              var dirSvc = Cc["@mozilla.org/file/directory_service;1"]
+                             .getService(Ci.nsIProperties);
+              var prefFile = dirSvc.get("ProfDS", Ci.nsIFile);
               prefFile.append("prefs.js");
               prefSvc.savePrefFile(prefFile);
             } catch (ex) {

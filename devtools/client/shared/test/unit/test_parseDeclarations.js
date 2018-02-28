@@ -5,7 +5,7 @@
 
 "use strict";
 
-const {require} = Components.utils.import("resource://devtools/shared/Loader.jsm", {});
+const {require} = Cu.import("resource://devtools/shared/Loader.jsm", {});
 const {
   parseDeclarations,
   _parseCommentDeclarations,

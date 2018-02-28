@@ -115,7 +115,7 @@ add_task(async function test() {
   // These are available to frame scripts.
   /* global addMessageListener:false, removeMessageListener: false */
   function initScript() {
-    const {GCTelemetry} = Components.utils.import("resource://gre/modules/GCTelemetry.jsm", {});
+    const {GCTelemetry} = Cu.import("resource://gre/modules/GCTelemetry.jsm", {});
 
     /*
      * Don't shut down GC telemetry if it was already running before the test!
@@ -170,7 +170,7 @@ add_task(async function test() {
   // Make sure we have a GC to work with in both processes.
   Cu.forceGC();
   if (multiprocess) {
-    runRemote(() => Components.utils.forceGC());
+    runRemote(() => Cu.forceGC());
   }
 
   info("Waiting for GCs");

@@ -6,7 +6,7 @@
 
 /* exported startup, shutdown, install, uninstall */
 
-Components.utils.import("resource://gre/modules/Extension.jsm");
+Cu.import("resource://gre/modules/Extension.jsm");
 
 var extension;
 

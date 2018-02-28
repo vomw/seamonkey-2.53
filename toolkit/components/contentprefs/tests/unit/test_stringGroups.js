@@ -108,7 +108,7 @@ function enumerateAndCheck(prefs, expectedSum, expectedNames) {
   var enumerator = prefs.enumerator;
   var sum = 0;
   while (enumerator.hasMoreElements()) {
-    var property = enumerator.getNext().QueryInterface(Components.interfaces.nsIProperty);
+    var property = enumerator.getNext().QueryInterface(Ci.nsIProperty);
     sum += parseInt(property.value);
 
     // remove the pref name from the list of expected names

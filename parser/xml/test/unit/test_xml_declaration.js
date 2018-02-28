@@ -26,9 +26,9 @@ function run_test() {
     evts.splice(evts.length, 0, version, encoding, standalone);
   }
 
-  const nsISAXXMLReader = Components.interfaces.nsISAXXMLReader;
-  var saxReader = Components.classes["@mozilla.org/saxparser/xmlreader;1"]
-                            .createInstance(nsISAXXMLReader);
+  const nsISAXXMLReader = Ci.nsISAXXMLReader;
+  var saxReader = Cc["@mozilla.org/saxparser/xmlreader;1"]
+                    .createInstance(nsISAXXMLReader);
   saxReader.contentHandler = contentHandler;
   saxReader.declarationHandler = XMLDeclHandler;
 

@@ -64,8 +64,8 @@ function sanitizeCache() {
 }
 
 function get_cache_service() {
-  return Components.classes["@mozilla.org/netwerk/cache-storage-service;1"]
-                   .getService(Components.interfaces.nsICacheStorageService);
+  return Cc["@mozilla.org/netwerk/cache-storage-service;1"]
+           .getService(Ci.nsICacheStorageService);
 }
 
 function getStorageEntryCount(device, goon) {

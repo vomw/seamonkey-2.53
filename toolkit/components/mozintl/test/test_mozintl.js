@@ -2,8 +2,8 @@
    http://creativecommons.org/publicdomain/zero/1.0/ */
 
 function run_test() {
-  const mozIntl = Components.classes["@mozilla.org/mozintl;1"]
-                            .getService(Components.interfaces.mozIMozIntl);
+  const mozIntl = Cc["@mozilla.org/mozintl;1"]
+                    .getService(Ci.mozIMozIntl);
 
   test_methods_presence(mozIntl);
   test_methods_calling(mozIntl);

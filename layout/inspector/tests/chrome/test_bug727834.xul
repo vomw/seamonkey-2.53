@@ -17,8 +17,8 @@ http://creativecommons.org/publicdomain/zero/1.0/
 function RunTests() {
   SimpleTest.waitForExplicitFinish();
 
-  let DOMUtils = Components.classes["@mozilla.org/inspector/dom-utils;1"]
-                   .getService(Components.interfaces.inIDOMUtils);
+  let DOMUtils = Cc["@mozilla.org/inspector/dom-utils;1"]
+                   .getService(Ci.inIDOMUtils);
   let body = document.querySelector("body");
   let testSheet = document.styleSheets[2];
   let rule = document.styleSheets[2].cssRules[0];

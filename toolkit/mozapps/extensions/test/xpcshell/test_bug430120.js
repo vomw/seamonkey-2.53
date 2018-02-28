@@ -13,8 +13,8 @@ const PREF_GENERAL_USERAGENT_LOCALE   = "general.useragent.locale";
 const CATEGORY_UPDATE_TIMER           = "update-timer";
 
 // Get the HTTP server.
-Components.utils.import("resource://testing-common/httpd.js");
-Components.utils.import("resource://testing-common/MockRegistrar.jsm");
+Cu.import("resource://testing-common/httpd.js");
+Cu.import("resource://testing-common/MockRegistrar.jsm");
 var testserver;
 var gOSVersion;
 var gBlocklist;
@@ -23,11 +23,11 @@ var gBlocklist;
 var timerService = {
 
   hasTimer(id) {
-    var catMan = Components.classes["@mozilla.org/categorymanager;1"]
-                           .getService(Components.interfaces.nsICategoryManager);
+    var catMan = Cc["@mozilla.org/categorymanager;1"]
+                   .getService(Ci.nsICategoryManager);
     var entries = catMan.enumerateCategory(CATEGORY_UPDATE_TIMER);
     while (entries.hasMoreElements()) {
-      var entry = entries.getNext().QueryInterface(Components.interfaces.nsISupportsCString).data;
+      var entry = entries.getNext().QueryInterface(Ci.nsISupportsCString).data;
       var value = catMan.getCategoryEntry(CATEGORY_UPDATE_TIMER, entry);
       var timerID = value.split(",")[2];
       if (id == timerID) {
@@ -38,15 +38,15 @@ var timerService = {
   },
 
   fireTimer(id) {
-    gBlocklist.QueryInterface(Components.interfaces.nsITimerCallback).notify(null);
+    gBlocklist.QueryInterface(Ci.nsITimerCallback).notify(null);
   },
 
   QueryInterface(iid) {
-    if (iid.equals(Components.interfaces.nsIUpdateTimerManager)
-     || iid.equals(Components.interfaces.nsISupports))
+    if (iid.equals(Ci.nsIUpdateTimerManager)
+     || iid.equals(Ci.nsISupports))
       return this;
 
-    throw Components.results.NS_ERROR_NO_INTERFACE;
+    throw Cr.NS_ERROR_NO_INTERFACE;
   }
 };
 
@@ -61,8 +61,8 @@ function pathHandler(metadata, response) {
   // the blacklist service special-cases ABI for Universal binaries,
   // so do the same here.
   if ("@mozilla.org/xpcom/mac-utils;1" in Components.classes) {
-    var macutils = Components.classes["@mozilla.org/xpcom/mac-utils;1"]
-                             .getService(Components.interfaces.nsIMacUtils);
+    var macutils = Cc["@mozilla.org/xpcom/mac-utils;1"]
+                     .getService(Ci.nsIMacUtils);
     if (macutils.isUniversalBinary)
       ABI += "-u-" + macutils.architecturesInBinary;
   }
@@ -78,8 +78,8 @@ function pathHandler(metadata, response) {
 
 function run_test() {
   var osVersion;
-  var sysInfo = Components.classes["@mozilla.org/system-info;1"]
-                          .getService(Components.interfaces.nsIPropertyBag2);
+  var sysInfo = Cc["@mozilla.org/system-info;1"]
+                  .getService(Ci.nsIPropertyBag2);
   try {
     osVersion = sysInfo.getProperty("name") + " " + sysInfo.getProperty("version");
     if (osVersion) {
@@ -101,9 +101,9 @@ function run_test() {
   gPort = testserver.identity.primaryPort;
 
   // Initialise the blocklist service
-  gBlocklist = Components.classes["@mozilla.org/extensions/blocklist;1"]
-                         .getService(Components.interfaces.nsIBlocklistService)
-                         .QueryInterface(Components.interfaces.nsIObserver);
+  gBlocklist = Cc["@mozilla.org/extensions/blocklist;1"]
+                 .getService(Ci.nsIBlocklistService)
+                 .QueryInterface(Ci.nsIObserver);
   gBlocklist.observe(null, "profile-after-change", "");
 
   do_check_true(timerService.hasTimer(BLOCKLIST_TIMER));
@@ -116,7 +116,7 @@ function run_test() {
   timerService.fireTimer(BLOCKLIST_TIMER);
 
   // Some values have to be on the default branch to work
-  var defaults = Services.prefs.QueryInterface(Components.interfaces.nsIPrefService)
+  var defaults = Services.prefs.QueryInterface(Ci.nsIPrefService)
                        .getDefaultBranch(null);
   defaults.setCharPref(PREF_APP_UPDATE_CHANNEL, "updatechannel");
   defaults.setCharPref(PREF_APP_DISTRIBUTION, "distribution");

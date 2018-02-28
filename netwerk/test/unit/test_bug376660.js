@@ -7,7 +7,7 @@ var listener = {
         iid.equals(Ci.nsIUnicharStreamLoaderObserver)) {
       return this;
     }
-    throw Components.results.NS_ERROR_NO_INTERFACE;
+    throw Cr.NS_ERROR_NO_INTERFACE;
   },
   onDetermineCharset : function onDetermineCharset(loader, context, data)
   {
@@ -19,7 +19,7 @@ var listener = {
       if (this.expect_failure)
         do_check_false(Components.isSuccessCode(status));
       else
-        do_check_eq(status, Components.results.NS_OK);
+        do_check_eq(status, Cr.NS_OK);
       do_check_eq(data, "");
       do_check_neq(loader.channel, null);
       tests[current_test++]();

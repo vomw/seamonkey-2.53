@@ -6,8 +6,8 @@
 
 function macWindowMenuDidShow() {
   var windowManagerDS =
-    Components.classes["@mozilla.org/rdf/datasource;1?name=window-mediator"]
-              .getService(Components.interfaces.nsIWindowDataSource);
+    Cc["@mozilla.org/rdf/datasource;1?name=window-mediator"]
+      .getService(Ci.nsIWindowDataSource);
   var sep = document.getElementById("sep-window-list");
   // Using double parens to avoid warning
   while ((sep = sep.nextSibling)) {
@@ -29,8 +29,8 @@ function toOpenWindow( aWindow ) {
 
 function ShowWindowFromResource( node ) {
   var windowManagerDS =
-    Components.classes["@mozilla.org/rdf/datasource;1?name=window-mediator"]
-              .getService(Components.interfaces.nsIWindowDataSource);
+    Cc["@mozilla.org/rdf/datasource;1?name=window-mediator"]
+      .getService(Ci.nsIWindowDataSource);
 
   var desiredWindow = null;
   var url = node.getAttribute("id");

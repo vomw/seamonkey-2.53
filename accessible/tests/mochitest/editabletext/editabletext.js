@@ -223,10 +223,10 @@ function editableTextTest(aID)
   function getValue(aID)
   {
     var elm = getNode(aID);
-    if (elm instanceof Components.interfaces.nsIDOMNSEditableElement)
+    if (elm instanceof Ci.nsIDOMNSEditableElement)
       return elm.value;
 
-    if (elm instanceof Components.interfaces.nsIDOMHTMLDocument)
+    if (elm instanceof Ci.nsIDOMHTMLDocument)
       return elm.body.textContent;
 
     return elm.textContent;

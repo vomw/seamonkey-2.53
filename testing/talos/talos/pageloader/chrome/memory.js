@@ -10,12 +10,12 @@ var gMemCallback = null;
 function initializeMemoryCollector(callback, args) {
     gMemCallback = function() { return callback(args); };
 
-    var os = Components.classes["@mozilla.org/observer-service;1"].
-        getService(Components.interfaces.nsIObserverService);
+    var os = Cc["@mozilla.org/observer-service;1"].
+        getService(Ci.nsIObserverService);
 
     os.addObserver(function() {
-        var os = Components.classes["@mozilla.org/observer-service;1"].
-            getService(Components.interfaces.nsIObserverService);
+        var os = Cc["@mozilla.org/observer-service;1"].
+            getService(Ci.nsIObserverService);
 
         memTimer.cancel();
         memTimer = null;
@@ -37,8 +37,8 @@ function initializeMemoryCollector(callback, args) {
       }
     }
 
-    var memTimer = Components.classes["@mozilla.org/timer;1"].createInstance(Components.interfaces.nsITimer);
-    memTimer.initWithCallback(event, 10000, Components.interfaces.nsITimer.TYPE_ONE_SHOT);
+    var memTimer = Cc["@mozilla.org/timer;1"].createInstance(Ci.nsITimer);
+    memTimer.initWithCallback(event, 10000, Ci.nsITimer.TYPE_ONE_SHOT);
 
     os.notifyObservers(null, "child-memory-reporter-request", "generation=1 anonymize=0 minimize=0 DMDident=0");
 }
@@ -50,8 +50,8 @@ function collectMemory(callback, args) {
   gMemCallback = function() { return callback(args); };
 
   if (gChildProcess) {
-    var os = Components.classes["@mozilla.org/observer-service;1"].
-        getService(Components.interfaces.nsIObserverService);
+    var os = Cc["@mozilla.org/observer-service;1"].
+        getService(Ci.nsIObserverService);
 
     os.notifyObservers(null, "child-memory-reporter-request");
   } else {
@@ -65,8 +65,8 @@ function collectAndReport(aSubject, aTopic, aData) {
 }
 
 function collectRSS() {
-  var mgr = Components.classes["@mozilla.org/memory-reporter-manager;1"].
-      getService(Components.interfaces.nsIMemoryReporterManager);
+  var mgr = Cc["@mozilla.org/memory-reporter-manager;1"].
+      getService(Ci.nsIMemoryReporterManager);
   return "RSS: Main: " + mgr.resident + "\n";
 }
 

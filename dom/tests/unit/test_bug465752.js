@@ -5,8 +5,8 @@
 
 function run_test()
 {
-  const ios = Components.classes["@mozilla.org/network/io-service;1"]
-                        .getService(Components.interfaces.nsIIOService);
+  const ios = Cc["@mozilla.org/network/io-service;1"]
+                .getService(Ci.nsIIOService);
   const str = "javascript:10";
   var uri = ios.newURI(str);
   var uri2 = ios.newURI(str);
@@ -19,8 +19,8 @@ function run_test()
   do_check_false(uri3.equals(uri2));
   do_check_false(uri2.equals(uri3));
 
-  var simple = Components.classes["@mozilla.org/network/simple-uri;1"]
-                         .createInstance(Components.interfaces.nsIURI);
+  var simple = Cc["@mozilla.org/network/simple-uri;1"]
+                 .createInstance(Ci.nsIURI);
   simple.spec = str;
   do_check_eq(simple.spec, uri.spec);
   do_check_false(simple.equals(uri));

@@ -16,8 +16,8 @@ function test_kill()
 {
   var file = get_test_program("TestBlockingProcess");
  
-  var process = Components.classes["@mozilla.org/process/util;1"]
-                          .createInstance(Components.interfaces.nsIProcess);
+  var process = Cc["@mozilla.org/process/util;1"]
+                  .createInstance(Ci.nsIProcess);
   process.init(file);
 
   do_check_false(process.isRunning);
@@ -49,8 +49,8 @@ function test_quick()
 {
   var file = get_test_program("TestQuickReturn");
   
-  var process = Components.classes["@mozilla.org/process/util;1"]
-                          .createInstance(Components.interfaces.nsIProcess);
+  var process = Cc["@mozilla.org/process/util;1"]
+                  .createInstance(Ci.nsIProcess);
   process.init(file);
   
   // to get an exit value it must be a blocking process
@@ -61,8 +61,8 @@ function test_quick()
 
 function test_args(file, args, argsAreASCII)
 {
-  var process = Components.classes["@mozilla.org/process/util;1"]
-                          .createInstance(Components.interfaces.nsIProcess);
+  var process = Cc["@mozilla.org/process/util;1"]
+                  .createInstance(Ci.nsIProcess);
   process.init(file);
 
   if (argsAreASCII)  
@@ -120,13 +120,13 @@ function test_notify_blocking()
 {
   var file = get_test_program("TestQuickReturn");
 
-  var process = Components.classes["@mozilla.org/process/util;1"]
-                          .createInstance(Components.interfaces.nsIProcess);
+  var process = Cc["@mozilla.org/process/util;1"]
+                  .createInstance(Ci.nsIProcess);
   process.init(file);
 
   process.runAsync([], 0, {
     observe: function(subject, topic, data) {
-      process = subject.QueryInterface(Components.interfaces.nsIProcess);
+      process = subject.QueryInterface(Ci.nsIProcess);
       do_check_eq(topic, "process-finished");
       do_check_eq(process.exitValue, 42);
       test_notify_nonblocking();
@@ -139,13 +139,13 @@ function test_notify_nonblocking()
 {
   var file = get_test_program("TestArguments");
 
-  var process = Components.classes["@mozilla.org/process/util;1"]
-                          .createInstance(Components.interfaces.nsIProcess);
+  var process = Cc["@mozilla.org/process/util;1"]
+                  .createInstance(Ci.nsIProcess);
   process.init(file);
 
   process.runAsync(TEST_ARGS, TEST_ARGS.length, {
     observe: function(subject, topic, data) {
-      process = subject.QueryInterface(Components.interfaces.nsIProcess);
+      process = subject.QueryInterface(Ci.nsIProcess);
       do_check_eq(topic, "process-finished");
       do_check_eq(process.exitValue, 0);
       test_notify_killed();
@@ -158,13 +158,13 @@ function test_notify_killed()
 {
   var file = get_test_program("TestBlockingProcess");
 
-  var process = Components.classes["@mozilla.org/process/util;1"]
-                          .createInstance(Components.interfaces.nsIProcess);
+  var process = Cc["@mozilla.org/process/util;1"]
+                  .createInstance(Ci.nsIProcess);
   process.init(file);
 
   process.runAsync([], 0, {
     observe: function(subject, topic, data) {
-      process = subject.QueryInterface(Components.interfaces.nsIProcess);
+      process = subject.QueryInterface(Ci.nsIProcess);
       do_check_eq(topic, "process-finished");
       do_test_finished();
     }

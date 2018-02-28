@@ -1,5 +1,5 @@
 function check_cl(iface, desc) {
-    do_check_eq(iface.QueryInterface(Components.interfaces.nsIClassInfo).classDescription, desc);
+    do_check_eq(iface.QueryInterface(Ci.nsIClassInfo).classDescription, desc);
 }
 
 function run_test() {

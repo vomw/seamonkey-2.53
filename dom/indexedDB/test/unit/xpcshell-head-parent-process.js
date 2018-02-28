@@ -227,15 +227,15 @@ function scheduleGC()
 }
 
 function setTimeout(fun, timeout) {
-  let timer = Components.classes["@mozilla.org/timer;1"]
-                        .createInstance(Components.interfaces.nsITimer);
+  let timer = Cc["@mozilla.org/timer;1"]
+                .createInstance(Ci.nsITimer);
   var event = {
     notify(timer) {
       fun();
     }
   };
   timer.initWithCallback(event, timeout,
-                         Components.interfaces.nsITimer.TYPE_ONE_SHOT);
+                         Ci.nsITimer.TYPE_ONE_SHOT);
   return timer;
 }
 
@@ -444,7 +444,7 @@ function verifyBuffers(buffer1, buffer2)
 
 function verifyBlob(blob1, blob2)
 {
-  is(blob1 instanceof Components.interfaces.nsIDOMBlob, true,
+  is(blob1 instanceof Ci.nsIDOMBlob, true,
      "Instance of nsIDOMBlob");
   is(blob1 instanceof File, blob2 instanceof File,
      "Instance of DOM File");
@@ -567,9 +567,9 @@ function getPrincipal(url)
 
 var SpecialPowers = {
   isMainProcess() {
-    return Components.classes["@mozilla.org/xre/app-info;1"]
-                     .getService(Components.interfaces.nsIXULRuntime)
-                     .processType == Ci.nsIXULRuntime.PROCESS_TYPE_DEFAULT;
+    return Cc["@mozilla.org/xre/app-info;1"]
+             .getService(Ci.nsIXULRuntime)
+             .processType == Ci.nsIXULRuntime.PROCESS_TYPE_DEFAULT;
   },
   notifyObservers(subject, topic, data) {
     var obsvc = Cc["@mozilla.org/observer-service;1"]
@@ -600,7 +600,7 @@ var SpecialPowers = {
 
     function doPreciseGCandCC() {
       function scheduledGCCallback() {
-        Components.utils.forceCC();
+        Cu.forceCC();
 
         if (++count < 2) {
           doPreciseGCandCC();
@@ -609,7 +609,7 @@ var SpecialPowers = {
         }
       }
 
-      Components.utils.schedulePreciseGC(scheduledGCCallback);
+      Cu.schedulePreciseGC(scheduledGCCallback);
     }
 
     doPreciseGCandCC();

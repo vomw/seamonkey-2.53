@@ -91,7 +91,7 @@
       <property name="editor" readonly="true">
         <getter><![CDATA[
           if (!this.mEditor) {
-            const nsIDOMNSEditableElement = Components.interfaces.nsIDOMNSEditableElement;
+            const nsIDOMNSEditableElement = Ci.nsIDOMNSEditableElement;
             this.mEditor = this.inputField.QueryInterface(nsIDOMNSEditableElement).editor;
           }
           return this.mEditor;
@@ -135,7 +135,7 @@
         <body><![CDATA[
           var str = this.getAttribute("newlines");
           if (str && this.editor) {
-            const nsIPlaintextEditor = Components.interfaces.nsIPlaintextEditor;
+            const nsIPlaintextEditor = Ci.nsIPlaintextEditor;
             for (var x in nsIPlaintextEditor) {
               if (/^eNewlines/.test(x)) {
                 if (str == RegExp.rightContext.toLowerCase()) {
@@ -261,10 +261,10 @@
     <implementation>
       <constructor><![CDATA[
         try {
-          var consoleService = Components.classes["@mozilla.org/consoleservice;1"]
-                                         .getService(Components.interfaces.nsIConsoleService);
-          var scriptError = Components.classes["@mozilla.org/scripterror;1"]
-                                      .createInstance(Components.interfaces.nsIScriptError);
+          var consoleService = Cc["@mozilla.org/consoleservice;1"]
+                                 .getService(Ci.nsIConsoleService);
+          var scriptError = Cc["@mozilla.org/scripterror;1"]
+                              .createInstance(Ci.nsIScriptError);
           scriptError.init("Timed textboxes are deprecated. Consider using type=\"search\" instead.",
                            this.ownerDocument.location.href, null, null,
                            null, scriptError.warningFlag, "XUL Widgets");
@@ -583,7 +583,7 @@
               return null;
 
             try {
-              Components.utils.import("resource://gre/modules/InlineSpellChecker.jsm", this);
+              Cu.import("resource://gre/modules/InlineSpellChecker.jsm", this);
               this.InlineSpellCheckerUI = new this.InlineSpellChecker(textbox.editor);
             } catch (ex) { }
           }

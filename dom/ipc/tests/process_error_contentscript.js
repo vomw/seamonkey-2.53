@@ -1,4 +1,4 @@
-Components.utils.import("resource://gre/modules/ctypes.jsm");
+Cu.import("resource://gre/modules/ctypes.jsm");
 
 privateNoteIntentionalCrash();
 

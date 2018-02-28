@@ -1,5 +1,5 @@
-Components.utils.import("resource://testing-common/httpd.js");
-Components.utils.import("resource://gre/modules/osfile.jsm");
+Cu.import("resource://testing-common/httpd.js");
+Cu.import("resource://gre/modules/osfile.jsm");
 
 var gServer;
 
@@ -316,7 +316,7 @@ add_task(async function test_restart2() {
   // one is incompatible.  Both are MPC=false but that should not trigger
   // the startup notification since flipping allow-non-mpc-extensions
   // won't re-enable either extension.
-  const {STATE_BLOCKED} = Components.interfaces.nsIBlocklistService;
+  const {STATE_BLOCKED} = Ci.nsIBlocklistService;
   [addon1, addon2] = await AddonManager.getAddonsByIDs([ID1, ID2]);
   do_check_neq(addon1, null);
   do_check_eq(addon1.appDisabled, true);

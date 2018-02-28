@@ -37,7 +37,7 @@ const kFromUserInput = 1;
 ////////////////////////////////////////////////////////////////////////////////
 // General
 
-Components.utils.import("resource://gre/modules/Services.jsm");
+Cu.import("resource://gre/modules/Services.jsm");
 
 /**
  * Set up this variable to dump events into DOM.
@@ -1307,9 +1307,9 @@ function synthFocus(aNodeOrID, aCheckerOrEventSeq)
 
   this.invoke = function synthFocus_invoke()
   {
-    if (this.DOMNode instanceof Components.interfaces.nsIDOMNSEditableElement &&
+    if (this.DOMNode instanceof Ci.nsIDOMNSEditableElement &&
         this.DOMNode.editor ||
-        this.DOMNode instanceof Components.interfaces.nsIDOMXULTextBoxElement) {
+        this.DOMNode instanceof Ci.nsIDOMXULTextBoxElement) {
       this.DOMNode.selectionStart = this.DOMNode.selectionEnd = this.DOMNode.value.length;
     }
     this.DOMNode.focus();
@@ -1485,8 +1485,8 @@ function synthSelectAll(aNodeOrID, aCheckerOrEventSeq)
 
   this.invoke = function synthSelectAll_invoke()
   {
-    if (this.DOMNode instanceof Components.interfaces.nsIDOMHTMLInputElement ||
-        this.DOMNode instanceof Components.interfaces.nsIDOMXULTextBoxElement) {
+    if (this.DOMNode instanceof Ci.nsIDOMHTMLInputElement ||
+        this.DOMNode instanceof Ci.nsIDOMXULTextBoxElement) {
       this.DOMNode.select();
 
     } else {

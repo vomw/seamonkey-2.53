@@ -56,16 +56,16 @@ var expectLoggedMessages = null;
 
 function get_RDF() {
   try {
-    return Components.classes["@mozilla.org/rdf/rdf-service;1"].
-             getService(Components.interfaces.nsIRDFService);
+    return Cc["@mozilla.org/rdf/rdf-service;1"].
+             getService(Ci.nsIRDFService);
   } catch (ex) { }
 }
 
 function get_ContainerUtils()
 {
   try {
-    return Components.classes["@mozilla.org/rdf/container-utils;1"].
-             getService(Components.interfaces.nsIRDFContainerUtils);
+    return Cc["@mozilla.org/rdf/container-utils;1"].
+             getService(Ci.nsIRDFContainerUtils);
   } catch(ex) { }
 }
 
@@ -80,15 +80,15 @@ function test_template()
 
   var ds;
   if (queryType == "rdf" && RDF) {
-    var ioService = Components.classes["@mozilla.org/network/io-service;1"].
-                      getService(Components.interfaces.nsIIOService);
+    var ioService = Cc["@mozilla.org/network/io-service;1"].
+                      getService(Ci.nsIIOService);
 
     var src = window.location.href.replace(/test_tmpl.*xul/, "animals.rdf");
     ds = RDF.GetDataSourceBlocking(src);
 
     if (expectLoggedMessages) {
-      Components.classes["@mozilla.org/consoleservice;1"].
-                 getService(Components.interfaces.nsIConsoleService).reset();
+      Cc["@mozilla.org/consoleservice;1"].
+                 getService(Ci.nsIConsoleService).reset();
     }
 
     if (root.getAttribute("datasources") == "rdf:null")
@@ -132,8 +132,8 @@ function test_template()
 
 function iterateChanged(root, ds)
 {
-  Components.classes["@mozilla.org/consoleservice;1"].
-             getService(Components.interfaces.nsIConsoleService).reset();
+  Cc["@mozilla.org/consoleservice;1"].
+             getService(Ci.nsIConsoleService).reset();
 
   for (var c = 0; c < changes.length; c++) {
     changes[c](ds, root);
@@ -340,15 +340,15 @@ function copyRDFDataSource(root, sourceds)
   var composite = root.database;
   var dsources = composite.GetDataSources();
   while (dsources.hasMoreElements()) {
-    sourceds = dsources.getNext().QueryInterface(Components.interfaces.nsIRDFDataSource);
+    sourceds = dsources.getNext().QueryInterface(Ci.nsIRDFDataSource);
     dsourcesArr.push(sourceds);
   }
 
   for (var d = 0; d < dsourcesArr.length; d++)
     composite.RemoveDataSource(dsourcesArr[d]);
 
-  var newds = Components.classes["@mozilla.org/rdf/datasource;1?name=in-memory-datasource"].
-                createInstance(Components.interfaces.nsIRDFDataSource);
+  var newds = Cc["@mozilla.org/rdf/datasource;1?name=in-memory-datasource"].
+                createInstance(Ci.nsIRDFDataSource);
 
   var sourcelist = sourceds.GetAllResources();
   while (sourcelist.hasMoreElements()) {
@@ -356,7 +356,7 @@ function copyRDFDataSource(root, sourceds)
     var props = sourceds.ArcLabelsOut(source);
     while (props.hasMoreElements()) {
       var prop = props.getNext();
-      if (prop instanceof Components.interfaces.nsIRDFResource) {
+      if (prop instanceof Ci.nsIRDFResource) {
         var targets = sourceds.GetTargets(source, prop, true);
         while (targets.hasMoreElements())
           newds.Assert(source, prop, targets.getNext(), true);
@@ -437,8 +437,8 @@ function expectConsoleMessage(ref, id, isNew, isActive, extra)
 
 function compareConsoleMessages()
 {
-  var consoleService = Components.classes["@mozilla.org/consoleservice;1"].
-                         getService(Components.interfaces.nsIConsoleService);
+  var consoleService = Cc["@mozilla.org/consoleservice;1"].
+                         getService(Ci.nsIConsoleService);
   var messages = consoleService.getMessageArray() || [];
   messages = messages.map(m => m.message);
   // Copy to avoid modifying expectedConsoleMessages

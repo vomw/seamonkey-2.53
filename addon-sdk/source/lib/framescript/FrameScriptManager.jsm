@@ -3,8 +3,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 "use strict";
 
-const globalMM = Components.classes["@mozilla.org/globalmessagemanager;1"].
-                 getService(Components.interfaces.nsIMessageListenerManager);
+const globalMM = Cc["@mozilla.org/globalmessagemanager;1"].
+                 getService(Ci.nsIMessageListenerManager);
 
 // Load frame scripts from the same dir as this module.
 // Since this JSM will be loaded using require(), PATH will be
@@ -19,7 +19,7 @@ this.getNewLoaderID = () => {
 }
 
 const frame_script = function(contentFrame, PATH) {
-  let { registerContentFrame } = Components.utils.import(PATH + 'framescript/content.jsm', {});
+  let { registerContentFrame } = Cu.import(PATH + 'framescript/content.jsm', {});
   registerContentFrame(contentFrame);
 }
 globalMM.loadFrameScript("data:,(" + frame_script.toString() + ")(this, " + JSON.stringify(PATH) + ");", true);

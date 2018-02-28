@@ -10,7 +10,7 @@
 const TOOL_ID = "test-tool";
 
 const { DevToolsShim } =
-    Components.utils.import("chrome://devtools-shim/content/DevToolsShim.jsm", {});
+    Cu.import("chrome://devtools-shim/content/DevToolsShim.jsm", {});
 
 add_task(function* () {
   yield addTab("about:blank");

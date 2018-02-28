@@ -41,15 +41,15 @@
 */
 
 function canQuitApplication() {
-  var os = Components.classes["@mozilla.org/observer-service;1"]
-    .getService(Components.interfaces.nsIObserverService);
+  var os = Cc["@mozilla.org/observer-service;1"]
+    .getService(Ci.nsIObserverService);
   if (!os) {
     return true;
   }
 
   try {
-    var cancelQuit = Components.classes["@mozilla.org/supports-PRBool;1"]
-      .createInstance(Components.interfaces.nsISupportsPRBool);
+    var cancelQuit = Cc["@mozilla.org/supports-PRBool;1"]
+      .createInstance(Ci.nsISupportsPRBool);
     os.notifyObservers(cancelQuit, "quit-application-requested");
 
     // Something aborted the quit process.
@@ -72,13 +72,13 @@ function goQuitApplication() {
   var forceQuit;
 
   if (kAppStartup in Components.classes) {
-    appService = Components.classes[kAppStartup].
-      getService(Components.interfaces.nsIAppStartup);
-    forceQuit  = Components.interfaces.nsIAppStartup.eForceQuit;
+    appService = Cc[kAppStartup].
+      getService(Ci.nsIAppStartup);
+    forceQuit  = Ci.nsIAppStartup.eForceQuit;
   } else if (kAppShell in Components.classes) {
-    appService = Components.classes[kAppShell].
-      getService(Components.interfaces.nsIAppShellService);
-    forceQuit = Components.interfaces.nsIAppShellService.eForceQuit;
+    appService = Cc[kAppShell].
+      getService(Ci.nsIAppShellService);
+    forceQuit = Ci.nsIAppShellService.eForceQuit;
   } else {
     throw "goQuitApplication: no AppStartup/appShell";
   }

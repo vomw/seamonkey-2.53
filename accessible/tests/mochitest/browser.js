@@ -101,7 +101,7 @@ function reloadButton()
 ////////////////////////////////////////////////////////////////////////////////
 // private section
 
-Components.utils.import("resource://gre/modules/Services.jsm");
+Cu.import("resource://gre/modules/Services.jsm");
 
 var gBrowserContext =
 {

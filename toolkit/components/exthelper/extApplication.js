@@ -5,14 +5,14 @@
 // This file expects these globals to be declared before it is included.
 /* global Ci, Cc */
 
-Components.utils.import("resource://gre/modules/XPCOMUtils.jsm");
-Components.utils.import("resource://gre/modules/AddonManager.jsm");
+Cu.import("resource://gre/modules/XPCOMUtils.jsm");
+Cu.import("resource://gre/modules/AddonManager.jsm");
 
 // =================================================
 // Console constructor
 function Console() {
-  this._console = Components.classes["@mozilla.org/consoleservice;1"]
-                            .getService(Ci.nsIConsoleService);
+  this._console = Cc["@mozilla.org/consoleservice;1"]
+                    .getService(Ci.nsIConsoleService);
 }
 
 // =================================================
@@ -23,12 +23,12 @@ Console.prototype = {
   },
 
   open: function cs_open() {
-    var wMediator = Components.classes["@mozilla.org/appshell/window-mediator;1"]
-                              .getService(Ci.nsIWindowMediator);
+    var wMediator = Cc["@mozilla.org/appshell/window-mediator;1"]
+                      .getService(Ci.nsIWindowMediator);
     var console = wMediator.getMostRecentWindow("global:console");
     if (!console) {
-      var wWatch = Components.classes["@mozilla.org/embedcomp/window-watcher;1"]
-                             .getService(Ci.nsIWindowWatcher);
+      var wWatch = Cc["@mozilla.org/embedcomp/window-watcher;1"]
+                     .getService(Ci.nsIWindowWatcher);
       wWatch.openWindow(null, "chrome://global/content/console.xul", "_blank",
                         "chrome,dialog=no,all", null);
     } else {
@@ -203,9 +203,9 @@ function PreferenceBranch(aBranch) {
     aBranch = "";
 
   this._root = aBranch;
-  this._prefs = Components.classes["@mozilla.org/preferences-service;1"]
-                          .getService(Ci.nsIPrefService)
-                          .QueryInterface(Ci.nsIPrefBranch);
+  this._prefs = Cc["@mozilla.org/preferences-service;1"]
+                  .getService(Ci.nsIPrefService)
+                  .QueryInterface(Ci.nsIPrefBranch);
 
   if (aBranch)
     this._prefs = this._prefs.getBranch(aBranch);
@@ -690,26 +690,26 @@ extApplication.prototype = {
 
   // helper method for correct quitting/restarting
   _quitWithFlags: function app__quitWithFlags(aFlags) {
-    let cancelQuit = Components.classes["@mozilla.org/supports-PRBool;1"]
-                               .createInstance(Components.interfaces.nsISupportsPRBool);
-    let quitType = aFlags & Components.interfaces.nsIAppStartup.eRestart ? "restart" : null;
+    let cancelQuit = Cc["@mozilla.org/supports-PRBool;1"]
+                       .createInstance(Ci.nsISupportsPRBool);
+    let quitType = aFlags & Ci.nsIAppStartup.eRestart ? "restart" : null;
     this._obs.notifyObservers(cancelQuit, "quit-application-requested", quitType);
     if (cancelQuit.data)
       return false; // somebody canceled our quit request
 
-    let appStartup = Components.classes["@mozilla.org/toolkit/app-startup;1"]
-                               .getService(Components.interfaces.nsIAppStartup);
+    let appStartup = Cc["@mozilla.org/toolkit/app-startup;1"]
+                       .getService(Ci.nsIAppStartup);
     appStartup.quit(aFlags);
     return true;
   },
 
   quit: function app_quit() {
-    return this._quitWithFlags(Components.interfaces.nsIAppStartup.eAttemptQuit);
+    return this._quitWithFlags(Ci.nsIAppStartup.eAttemptQuit);
   },
 
   restart: function app_restart() {
-    return this._quitWithFlags(Components.interfaces.nsIAppStartup.eAttemptQuit |
-                               Components.interfaces.nsIAppStartup.eRestart);
+    return this._quitWithFlags(Ci.nsIAppStartup.eAttemptQuit |
+                               Ci.nsIAppStartup.eRestart);
   },
 
   QueryInterface: XPCOMUtils.generateQI([Ci.extIApplication, Ci.nsISupportsWeakReference])

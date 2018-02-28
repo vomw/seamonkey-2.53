@@ -15,7 +15,7 @@ Cu.import("resource:///modules/syncedtabs/TabListView.js");
 let { getChromeWindow } = Cu.import("resource:///modules/syncedtabs/util.js", {});
 
 XPCOMUtils.defineLazyGetter(this, "FxAccountsCommon", function() {
-  return Components.utils.import("resource://gre/modules/FxAccountsCommon.js", {});
+  return Cu.import("resource://gre/modules/FxAccountsCommon.js", {});
 });
 
 let log = Cu.import("resource://gre/modules/Log.jsm", {})

@@ -15,7 +15,7 @@ var observer = {
 
   onStopRequest: function(request, context, status)
   {
-    do_check_eq(status, Components.results.NS_OK);
+    do_check_eq(status, Cr.NS_OK);
 
     zipW.close();
 

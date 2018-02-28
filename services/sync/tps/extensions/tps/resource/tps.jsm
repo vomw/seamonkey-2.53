@@ -807,7 +807,7 @@ var TPS = {
                    .createInstance(Ci.nsIFileInputStream);
 
       let jsonReader = Cc["@mozilla.org/dom/json;1"]
-                       .createInstance(Components.interfaces.nsIJSON);
+                       .createInstance(Ci.nsIJSON);
 
       stream.init(schemaFile, FileUtils.MODE_RDONLY, FileUtils.PERMS_FILE, 0);
       let schema = jsonReader.decodeFromStream(stream, stream.available());

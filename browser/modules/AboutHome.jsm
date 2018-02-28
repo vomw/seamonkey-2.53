@@ -157,7 +157,7 @@ var AboutHome = {
   // gets re-sent when the search engine changes.
   sendAboutHomeData(target) {
     let wrapper = {};
-    Components.utils.import("resource:///modules/sessionstore/SessionStore.jsm",
+    Cu.import("resource:///modules/sessionstore/SessionStore.jsm",
       wrapper);
     let ss = wrapper.SessionStore;
 

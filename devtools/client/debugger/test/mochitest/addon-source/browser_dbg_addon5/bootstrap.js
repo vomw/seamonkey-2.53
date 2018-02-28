@@ -2,18 +2,18 @@
    http://creativecommons.org/publicdomain/zero/1.0/ */
 
 function startup(aParams, aReason) {
-  Components.utils.import("resource://gre/modules/Services.jsm");
+  Cu.import("resource://gre/modules/Services.jsm");
   let res = Services.io.getProtocolHandler("resource")
                        .QueryInterface(Ci.nsIResProtocolHandler);
   res.setSubstitution("browser_dbg_addon5", aParams.resourceURI);
 
   // Load a JS module
-  Components.utils.import("resource://browser_dbg_addon5/test.jsm");
+  Cu.import("resource://browser_dbg_addon5/test.jsm");
 }
 
 function shutdown(aParams, aReason) {
   // Unload the JS module
-  Components.utils.unload("resource://browser_dbg_addon5/test.jsm");
+  Cu.unload("resource://browser_dbg_addon5/test.jsm");
 
   let res = Services.io.getProtocolHandler("resource")
                        .QueryInterface(Ci.nsIResProtocolHandler);

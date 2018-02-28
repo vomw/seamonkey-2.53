@@ -1,6 +1,6 @@
-Components.utils.import("resource://gre/modules/Services.jsm", this);
-Components.utils.import("resource://gre/modules/Promise.jsm", this);
-Components.utils.import("resource://gre/modules/osfile.jsm", this);
+Cu.import("resource://gre/modules/Services.jsm", this);
+Cu.import("resource://gre/modules/Promise.jsm", this);
+Cu.import("resource://gre/modules/osfile.jsm", this);
 
 add_task(function init() {
   do_get_profile();
@@ -28,7 +28,7 @@ add_task(async function system_shutdown() {
       let observer = function(aMessage) {
         try {
           do_print("Got message: " + aMessage);
-          if (!(aMessage instanceof Components.interfaces.nsIConsoleMessage)) {
+          if (!(aMessage instanceof Ci.nsIConsoleMessage)) {
             return;
           }
           let message = aMessage.message;

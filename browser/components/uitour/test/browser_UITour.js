@@ -7,8 +7,8 @@ var gTestTab;
 var gContentAPI;
 var gContentWindow;
 
-Components.utils.import("resource://testing-common/TelemetryArchiveTesting.jsm", this);
-Components.utils.import("resource://gre/modules/ProfileAge.jsm", this);
+Cu.import("resource://testing-common/TelemetryArchiveTesting.jsm", this);
+Cu.import("resource://gre/modules/ProfileAge.jsm", this);
 
 
 function test() {
@@ -161,7 +161,7 @@ var tests = [
           done();
         }, "Highlight should move to the appMenu button");
       }, "Highlight should be shown after showHighlight() for fixed panel items");
-    }).catch(Components.utils.reportError);
+    }).catch(Cu.reportError);
   },
   function test_highlight_effect(done) {
     function waitForHighlightWithEffect(highlightEl, effect, next, error) {
