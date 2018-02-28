@@ -302,8 +302,8 @@ function ReadTests() {
         }
 
         g.urls = [];
-        var prefs = Components.classes["@mozilla.org/preferences-service;1"].
-                    getService(Components.interfaces.nsIPrefBranch);
+        var prefs = Cc["@mozilla.org/preferences-service;1"].
+                    getService(Ci.nsIPrefBranch);
 
         /* There are three modes implemented here:
          * 1) reftest.manifests

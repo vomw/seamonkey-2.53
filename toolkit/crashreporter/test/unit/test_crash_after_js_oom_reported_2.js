@@ -9,7 +9,7 @@ function run_test() {
       crashType = CrashTestUtils.CRASH_MOZ_CRASH;
       crashReporter.annotateCrashReport("TestingOOMCrash", "Yes");
       Cu.getJSTestingFunctions().reportOutOfMemory();
-      Cu.forceGC();  // recover from first OOM
+      Cu.forceGC(); // recover from first OOM
       Cu.getJSTestingFunctions().reportOutOfMemory();
     },
     function(mdump, extra) {

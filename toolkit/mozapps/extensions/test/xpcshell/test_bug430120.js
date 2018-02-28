@@ -98,7 +98,7 @@ function run_test() {
   gPort = testserver.identity.primaryPort;
 
   // Initialise the blocklist service
-  gBlocklist = Services.blocklist.QueryInterface(Components.interfaces.nsIObserver);
+  gBlocklist = Services.blocklist.QueryInterface(Ci.nsIObserver);
   gBlocklist.observe(null, "profile-after-change", "");
 
   Assert.ok(timerService.hasTimer(BLOCKLIST_TIMER));
