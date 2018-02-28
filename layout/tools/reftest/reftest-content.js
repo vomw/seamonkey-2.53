@@ -4,11 +4,6 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-var CC = Components.classes;
-const CI = Components.interfaces;
-const CR = Components.results;
-const CU = Components.utils;
-
 const XHTML_NS = "http://www.w3.org/1999/xhtml";
 
 const DEBUG_CONTRACTID = "@mozilla.org/xpcom/debug;1";
@@ -20,8 +15,8 @@ const NS_GFXINFO_CONTRACTID = "@mozilla.org/gfx/info;1";
 // "<!--CLEAR-->"
 const BLANK_URL_FOR_CLEARING = "data:text/html;charset=UTF-8,%3C%21%2D%2DCLEAR%2D%2D%3E";
 
-CU.import("resource://gre/modules/Timer.jsm");
-CU.import("chrome://reftest/content/AsyncSpellCheckTestHelper.jsm");
+Cu.import("resource://gre/modules/Timer.jsm");
+Cu.import("chrome://reftest/content/AsyncSpellCheckTestHelper.jsm");
 
 var gBrowserIsRemote;
 var gIsWebRenderEnabled;
@@ -57,12 +52,12 @@ function markupDocumentViewer() {
 }
 
 function webNavigation() {
-    return docShell.QueryInterface(CI.nsIWebNavigation);
+    return docShell.QueryInterface(Ci.nsIWebNavigation);
 }
 
 function windowUtilsForWindow(w) {
-    return w.QueryInterface(CI.nsIInterfaceRequestor)
-            .getInterface(CI.nsIDOMWindowUtils);
+    return w.QueryInterface(Ci.nsIInterfaceRequestor)
+            .getInterface(Ci.nsIDOMWindowUtils);
 }
 
 function windowUtils() {
@@ -102,8 +97,8 @@ function OnInitialLoad()
 {
     removeEventListener("load", OnInitialLoad, true);
 
-    gDebug = CC[DEBUG_CONTRACTID].getService(CI.nsIDebug2);
-    var env = CC[ENVIRONMENT_CONTRACTID].getService(CI.nsIEnvironment);
+    gDebug = Cc[DEBUG_CONTRACTID].getService(Ci.nsIDebug2);
+    var env = Cc[ENVIRONMENT_CONTRACTID].getService(Ci.nsIEnvironment);
     gVerbose = !!env.get("MOZ_REFTEST_VERBOSE");
 
     RegisterMessageListeners();
@@ -190,7 +185,7 @@ function doPrintMode(contentRootElement) {
 
 function setupPrintMode() {
    var PSSVC =
-       CC[PRINTSETTINGS_CONTRACTID].getService(CI.nsIPrintSettingsService);
+       Cc[PRINTSETTINGS_CONTRACTID].getService(Ci.nsIPrintSettingsService);
    var ps = PSSVC.newPrintSettings;
    ps.paperWidth = 5;
    ps.paperHeight = 3;
@@ -414,8 +409,8 @@ function FlushRendering() {
     var anyPendingPaintsGeneratedInDescendants = false;
 
     function flushWindow(win) {
-        var utils = win.QueryInterface(CI.nsIInterfaceRequestor)
-                    .getInterface(CI.nsIDOMWindowUtils);
+        var utils = win.QueryInterface(Ci.nsIInterfaceRequestor)
+                    .getInterface(Ci.nsIDOMWindowUtils);
         var afterPaintWasPending = utils.isMozAfterPaintPending;
 
         var root = win.document.documentElement;
@@ -579,7 +574,7 @@ function WaitForTestEnd(contentRootElement, inPrintMode, spellCheckedElements) {
             LogInfo("MakeProgress: STATE_WAITING_FOR_APZ_FLUSH");
             gFailureReason = "timed out waiting for APZ flush to complete";
 
-            var os = CC[NS_OBSERVER_SERVICE_CONTRACTID].getService(CI.nsIObserverService);
+            var os = Cc[NS_OBSERVER_SERVICE_CONTRACTID].getService(Ci.nsIObserverService);
             var flushWaiter = function(aSubject, aTopic, aData) {
                 if (aTopic) LogInfo("MakeProgress: apz-repaints-flushed fired");
                 os.removeObserver(flushWaiter, "apz-repaints-flushed");
@@ -1032,7 +1027,7 @@ function SendAssertionCount(numAssertions)
 
 function SendContentReady()
 {
-    let gfxInfo = (NS_GFXINFO_CONTRACTID in CC) && CC[NS_GFXINFO_CONTRACTID].getService(CI.nsIGfxInfo);
+    let gfxInfo = (NS_GFXINFO_CONTRACTID in Cc) && Cc[NS_GFXINFO_CONTRACTID].getService(Ci.nsIGfxInfo);
     let info = gfxInfo.getInfo();
 
     // The webrender check has to be separate from the d2d checks
