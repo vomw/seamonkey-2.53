@@ -45,7 +45,7 @@ const RELOAD_ACTION_MOVE = 3;
  */
 function InsertionPoint({ parentId, parentGuid,
                           index = PlacesUtils.bookmarks.DEFAULT_INDEX,
-                          orientation = Components.interfaces.nsITreeView.DROP_ON,
+                          orientation = Ci.nsITreeView.DROP_ON,
                           tagName = null,
                           dropNearNode = null }) {
   this.itemId = parentId;
