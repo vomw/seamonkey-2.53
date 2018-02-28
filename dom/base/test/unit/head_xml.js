@@ -4,27 +4,24 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-const I                    = Components.interfaces;
-const C                    = Components.classes;
+const nsILocalFile         = Ci.nsILocalFile;
+const nsIProperties        = Ci.nsIProperties;
+const nsIFileInputStream   = Ci.nsIFileInputStream;
+const nsIInputStream       = Ci.nsIInputStream;
 
-const nsILocalFile         = I.nsILocalFile;
-const nsIProperties        = I.nsIProperties;
-const nsIFileInputStream   = I.nsIFileInputStream;
-const nsIInputStream       = I.nsIInputStream;
-
-const nsIDOMParser         = I.nsIDOMParser;
-const nsIDOMSerializer     = I.nsIDOMSerializer;
-const nsIDOMDocument       = I.nsIDOMDocument;
-const nsIDOMElement        = I.nsIDOMElement;
-const nsIDOMNode           = I.nsIDOMNode;
-const nsIDOMCharacterData  = I.nsIDOMCharacterData;
-const nsIDOMAttr           = I.nsIDOMAttr;
-const nsIDOMNodeList       = I.nsIDOMNodeList;
-const nsIDOMXULElement     = I.nsIDOMXULElement;
-const nsIDOMProcessingInstruction = I.nsIDOMProcessingInstruction;
+const nsIDOMParser         = Ci.nsIDOMParser;
+const nsIDOMSerializer     = Ci.nsIDOMSerializer;
+const nsIDOMDocument       = Ci.nsIDOMDocument;
+const nsIDOMElement        = Ci.nsIDOMElement;
+const nsIDOMNode           = Ci.nsIDOMNode;
+const nsIDOMCharacterData  = Ci.nsIDOMCharacterData;
+const nsIDOMAttr           = Ci.nsIDOMAttr;
+const nsIDOMNodeList       = Ci.nsIDOMNodeList;
+const nsIDOMXULElement     = Ci.nsIDOMXULElement;
+const nsIDOMProcessingInstruction = Ci.nsIDOMProcessingInstruction;
 
 function DOMParser() {
-  var parser = C["@mozilla.org/xmlextras/domparser;1"].createInstance(nsIDOMParser);
+  var parser = Cc["@mozilla.org/xmlextras/domparser;1"].createInstance(nsIDOMParser);
   parser.init();
   return parser;
 }
@@ -43,7 +40,7 @@ function ParseFile(file) {
 
   do_check_eq(file instanceof nsILocalFile, true);
 
-  var fileStr = C["@mozilla.org/network/file-input-stream;1"]
+  var fileStr = Cc["@mozilla.org/network/file-input-stream;1"]
                  .createInstance(nsIFileInputStream);
   // Init for readonly reading
   fileStr.init(file,  0x01, 0o400, nsIFileInputStream.CLOSE_ON_EOF);
@@ -62,7 +59,7 @@ function ParseXML(data) {
 }
 
 function DOMSerializer() {
-  return C["@mozilla.org/xmlextras/xmlserializer;1"]
+  return Cc["@mozilla.org/xmlextras/xmlserializer;1"]
           .createInstance(nsIDOMSerializer);
 }
 
@@ -137,18 +134,18 @@ function do_check_serialize(dom) {
 }
 
 function Pipe() {
-  var p = C["@mozilla.org/pipe;1"].createInstance(I.nsIPipe);
+  var p = Cc["@mozilla.org/pipe;1"].createInstance(Ci.nsIPipe);
   p.init(false, false, 0, 0xffffffff, null);
   return p;
 }
 
 function ScriptableInput(arg) {
-  if (arg instanceof I.nsIPipe) {
+  if (arg instanceof Ci.nsIPipe) {
     arg = arg.inputStream;
   }
 
-  var str = C["@mozilla.org/scriptableinputstream;1"].
-    createInstance(I.nsIScriptableInputStream);
+  var str = Cc["@mozilla.org/scriptableinputstream;1"].
+    createInstance(Ci.nsIScriptableInputStream);
 
   str.init(arg);
 

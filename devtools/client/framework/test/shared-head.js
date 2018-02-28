@@ -10,8 +10,7 @@
 // devtools.
 // It contains various common helper functions.
 
-const {classes: Cc, interfaces: Ci, utils: Cu, results: Cr, Constructor: CC}
-  = Components;
+const CC = Components.Constructor;
 
 function scopedCuImport(path) {
   const scope = {};
@@ -634,7 +633,7 @@ function stopRecordingTelemetryLogs(Telemetry) {
  */
 function emptyClipboard() {
   let clipboard = Cc["@mozilla.org/widget/clipboard;1"]
-    .getService(SpecialPowers.Ci.nsIClipboard);
+                    .getService(SpecialPowers.Ci.nsIClipboard);
   clipboard.emptyClipboard(clipboard.kGlobalClipboard);
 }
 

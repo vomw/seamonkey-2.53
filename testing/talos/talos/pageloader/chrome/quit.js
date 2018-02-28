@@ -71,13 +71,13 @@ function goQuitApplication() {
   var appService;
   var forceQuit;
 
-  if (kAppStartup in Components.classes) {
-    appService = Cc[kAppStartup].
-      getService(Ci.nsIAppStartup);
+  if (kAppStartup in Cc) {
+    appService = Cc[kAppStartup]
+                   .getService(Ci.nsIAppStartup);
     forceQuit  = Ci.nsIAppStartup.eForceQuit;
-  } else if (kAppShell in Components.classes) {
-    appService = Cc[kAppShell].
-      getService(Ci.nsIAppShellService);
+  } else if (kAppShell in Cc) {
+    appService = Cc[kAppShell]
+                   .getService(Ci.nsIAppShellService);
     forceQuit = Ci.nsIAppShellService.eForceQuit;
   } else {
     throw "goQuitApplication: no AppStartup/appShell";
