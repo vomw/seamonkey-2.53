@@ -55,7 +55,7 @@ function run_test() {
   // try to create a component
   do_load_manifest("component_import.manifest");
   const contractID = "@mozilla.org/tests/module-importer;";
-  do_check_true((contractID + "1") in Components.classes);
+  do_check_true((contractID + "1") in Cc);
   var foo = Cc[contractID + "1"]
               .createInstance(Ci.nsIClassInfo);
   do_check_true(Boolean(foo));
@@ -80,7 +80,7 @@ function run_test() {
   do_check_true(foo.contractID == contractID + "1");
 
   // try to create another component which doesn't directly implement QI
-  do_check_true((contractID + "2") in Components.classes);
+  do_check_true((contractID + "2") in Cc);
   var bar = Cc[contractID + "2"]
               .createInstance(Ci.nsIClassInfo);
   do_check_true(Boolean(bar));

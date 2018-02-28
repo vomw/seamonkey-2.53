@@ -2,9 +2,6 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-const C = Components.classes;
-const I = Components.interfaces;
-
 Cu.import("resource://gre/modules/AppConstants.jsm");
 
 const ToolkitProfileService = "@mozilla.org/toolkit/profile-service;1";
@@ -23,11 +20,11 @@ var gProfileDisplay;
 // Called once when the wizard is opened.
 function initWizard() {
   try {
-    gProfileService = C[ToolkitProfileService].getService(I.nsIToolkitProfileService);
+    gProfileService = Cc[ToolkitProfileService].getService(Ci.nsIToolkitProfileService);
     gProfileManagerBundle = document.getElementById("bundle_profileManager");
 
-    var dirService = C["@mozilla.org/file/directory_service;1"].getService(I.nsIProperties);
-    gDefaultProfileParent = dirService.get("DefProfRt", I.nsIFile);
+    var dirService = Cc["@mozilla.org/file/directory_service;1"].getService(Ci.nsIProperties);
+    gDefaultProfileParent = dirService.get("DefProfRt", Ci.nsIFile);
 
     // Initialize the profile location display.
     gProfileDisplay = document.getElementById("profileDisplay").firstChild;
@@ -78,10 +75,10 @@ function updateProfileDisplay() {
 function chooseProfileFolder() {
   var newProfileRoot;
 
-  var dirChooser = C["@mozilla.org/filepicker;1"].createInstance(I.nsIFilePicker);
+  var dirChooser = Cc["@mozilla.org/filepicker;1"].createInstance(Ci.nsIFilePicker);
   dirChooser.init(window, gProfileManagerBundle.getString("chooseFolder"),
-                  I.nsIFilePicker.modeGetFolder);
-  dirChooser.appendFilters(I.nsIFilePicker.filterAll);
+                  Ci.nsIFilePicker.modeGetFolder);
+  dirChooser.appendFilters(Ci.nsIFilePicker.filterAll);
 
   // default to the Profiles folder
   dirChooser.displayDirectory = gDefaultProfileParent;
@@ -157,7 +154,7 @@ function checkProfileName(profileNameToCheck) {
 function profileExists(aName) {
   var profiles = gProfileService.profiles;
   while (profiles.hasMoreElements()) {
-    var profile = profiles.getNext().QueryInterface(I.nsIToolkitProfile);
+    var profile = profiles.getNext().QueryInterface(Ci.nsIToolkitProfile);
     if (profile.name.toLowerCase() == aName.toLowerCase())
       return true;
   }
@@ -182,8 +179,8 @@ function onFinish() {
       gProfileManagerBundle.getString("profileCreationFailed");
     var profileCreationFailedTitle =
       gProfileManagerBundle.getString("profileCreationFailedTitle");
-    var promptService = C["@mozilla.org/embedcomp/prompt-service;1"].
-      getService(I.nsIPromptService);
+    var promptService = Cc["@mozilla.org/embedcomp/prompt-service;1"].
+      getService(Ci.nsIPromptService);
     promptService.alert(window, profileCreationFailedTitle,
                         profileCreationFailed + "\n" + e);
 
@@ -199,7 +196,7 @@ function onFinish() {
     // Use the newly created Profile.
     var profileLock = profile.lock(null);
 
-    var dialogParams = window.arguments[0].QueryInterface(I.nsIDialogParamBlock);
+    var dialogParams = window.arguments[0].QueryInterface(Ci.nsIDialogParamBlock);
     dialogParams.objects.insertElementAt(profileLock, 0, false);
   }
 
