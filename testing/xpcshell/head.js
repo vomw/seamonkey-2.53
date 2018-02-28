@@ -85,7 +85,7 @@ try {
 
 // Only if building of places is enabled.
 if (runningInParent &&
-    "mozIAsyncHistory" in Components.interfaces) {
+    "mozIAsyncHistory" in Ci) {
   // Ensure places history is enabled for xpcshell-tests as some non-FF
   // apps disable it.
   let prefs = Cc["@mozilla.org/preferences-service;1"]
@@ -103,7 +103,7 @@ try {
     prefs.setBoolPref("network.disable.ipc.security", true);
 
     // Disable IPv6 lookups for 'localhost' on windows.
-    if ("@mozilla.org/windows-registry-key;1" in Components.classes) {
+    if ("@mozilla.org/windows-registry-key;1" in Cc) {
       prefs.setCharPref("network.dns.ipv4OnlyDomains", "localhost");
     }
   }
@@ -116,7 +116,7 @@ try {
 // crashreporter component.
 try {
   if (runningInParent &&
-      "@mozilla.org/toolkit/crash-reporter;1" in Components.classes) {
+      "@mozilla.org/toolkit/crash-reporter;1" in Cc) {
     let crashReporter =
           Cc["@mozilla.org/toolkit/crash-reporter;1"]
           .getService(Ci.nsICrashReporter);
@@ -933,17 +933,17 @@ function do_check_matches(pattern, value) {
 }
 
 // Check that |func| throws an nsIException that has
-// |Components.results[resultName]| as the value of its 'result' property.
+// |Cr[resultName]| as the value of its 'result' property.
 function do_check_throws_nsIException(func, resultName,
                                       stack = Components.stack.caller, todo = false) {
   let expected = Cr[resultName];
   if (typeof expected !== "number") {
-    do_throw("do_check_throws_nsIException requires a Components.results" +
+    do_throw("do_check_throws_nsIException requires a Cr" +
              " property name, not " + uneval(resultName), stack);
   }
 
   let msg = ("do_check_throws_nsIException: func should throw" +
-             " an nsIException whose 'result' is Components.results." +
+             " an nsIException whose 'result' is Cr." +
              resultName);
 
   try {
@@ -965,7 +965,7 @@ function do_check_throws_nsIException(func, resultName,
 }
 
 // Produce a human-readable form of |exception|. This looks up
-// Components.results values, tries toString methods, and so on.
+// Cr values, tries toString methods, and so on.
 function legible_exception(exception) {
   switch (typeof exception) {
     case "object":
@@ -975,7 +975,7 @@ function legible_exception(exception) {
     return exception.toString();
 
     case "number":
-    for (let name in Components.results) {
+    for (let name in Cr) {
       if (exception === Cr[name]) {
         return "Components.results." + name;
       }
@@ -1193,7 +1193,7 @@ function do_get_profile(notifyProfileAfterChange = false) {
 
   // We need to update the crash events directory when the profile changes.
   if (runningInParent &&
-      "@mozilla.org/toolkit/crash-reporter;1" in Components.classes) {
+      "@mozilla.org/toolkit/crash-reporter;1" in Cc) {
     let crashReporter =
         Cc["@mozilla.org/toolkit/crash-reporter;1"]
           .getService(Ci.nsICrashReporter);
@@ -1431,7 +1431,7 @@ function add_test(properties, func = properties, isTask = false) {
  * });
  *
  * add_task({
- *   skip_if: () => !("@mozilla.org/telephony/volume-service;1" in Components.classes),
+ *   skip_if: () => !("@mozilla.org/telephony/volume-service;1" in Cc),
  * }, async function test_volume_service() {
  *   let volumeService = Cc["@mozilla.org/telephony/volume-service;1"]
  *     .getService(Ci.nsIVolumeService);
