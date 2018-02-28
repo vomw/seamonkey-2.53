@@ -1153,7 +1153,7 @@ function insertFaviconForNode(node) {
         PlacesUtils.favicons.FAVICON_LOAD_NON_PRIVATE, null,
         Services.scriptSecurityManager.getSystemPrincipal());
     } catch (ex) {
-      Components.utils.reportError("Failed to import favicon data:" + ex);
+      Cu.reportError("Failed to import favicon data:" + ex);
     }
   }
 
@@ -1167,7 +1167,7 @@ function insertFaviconForNode(node) {
       PlacesUtils.favicons.FAVICON_LOAD_NON_PRIVATE, null,
       Services.scriptSecurityManager.getSystemPrincipal());
   } catch (ex) {
-    Components.utils.reportError("Failed to import favicon URI:" + ex);
+    Cu.reportError("Failed to import favicon URI:" + ex);
   }
 }
 

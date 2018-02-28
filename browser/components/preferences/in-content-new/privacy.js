@@ -1103,8 +1103,8 @@ var gPrivacyPane = {
       malwareTable.value = malware.join(",");
 
       // Force an update after changing the malware table.
-      let listmanager = Components.classes["@mozilla.org/url-classifier/listmanager;1"]
-                        .getService(Components.interfaces.nsIUrlListManager);
+      let listmanager = Cc["@mozilla.org/url-classifier/listmanager;1"]
+                        .getService(Ci.nsIUrlListManager);
       if (listmanager) {
         listmanager.forceUpdates(malwareTable.value);
       }
