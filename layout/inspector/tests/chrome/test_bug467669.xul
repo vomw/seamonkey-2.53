@@ -18,15 +18,12 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=467669
 SimpleTest.waitForExplicitFinish();
 
 function RunTest() {
-  const CI = Components.interfaces;
-  const CC = Components.classes;
-
   const kIsLinux = navigator.platform.indexOf("Linux") == 0;
   const kIsMac = navigator.platform.indexOf("Mac") == 0;
   const kIsWin = navigator.platform.indexOf("Win") == 0;
 
   var domUtils =
-    CC["@mozilla.org/inspector/dom-utils;1"].getService(CI.inIDOMUtils);
+    Cc["@mozilla.org/inspector/dom-utils;1"].getService(Ci.inIDOMUtils);
 
   var rng = document.createRange();
   var elem, fonts, f;
