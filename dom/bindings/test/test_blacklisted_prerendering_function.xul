@@ -23,15 +23,15 @@
       this.mCallback = aCallback;
     },
     QueryInterface: function(aIID) {
-      if (aIID.equals(Components.interfaces.nsIWebProgressListener) ||
-          aIID.equals(Components.interfaces.nsISupportsWeakReference) ||
-          aIID.equals(Components.interfaces.nsISupports))
+      if (aIID.equals(Ci.nsIWebProgressListener) ||
+          aIID.equals(Ci.nsISupportsWeakReference) ||
+          aIID.equals(Ci.nsISupports))
         return this;
-      throw Components.results.NS_NOINTERFACE;
+      throw Cr.NS_NOINTERFACE;
     },
     onStateChange : function(aWebProgress, aRequest, aStateFlags, aStatus) {
-      if ((aStateFlags & Components.interfaces.nsIWebProgressListener.STATE_STOP) &&
-          (aStateFlags & Components.interfaces.nsIWebProgressListener.STATE_IS_DOCUMENT)) {
+      if ((aStateFlags & Ci.nsIWebProgressListener.STATE_STOP) &&
+          (aStateFlags & Ci.nsIWebProgressListener.STATE_IS_DOCUMENT)) {
         var doc = this.mBrowser.contentDocument;
         var stage = doc.getElementById("stage");
         if (this.mPrerendered) {
@@ -102,10 +102,10 @@
     var browser = document.getElementById(aPrerendered ? "prerendered" : "normal");;
     progressListener = new Listener(browser, aPrerendered, aCallback);
     var docShell = browser.docShell;
-    progress = docShell.QueryInterface(Components.interfaces.nsIInterfaceRequestor)
-                       .getInterface(Components.interfaces.nsIWebProgress);
+    progress = docShell.QueryInterface(Ci.nsIInterfaceRequestor)
+                       .getInterface(Ci.nsIWebProgress);
     progress.addProgressListener(progressListener,
-                                 Components.interfaces.nsIWebProgress.NOTIFY_ALL);
+                                 Ci.nsIWebProgress.NOTIFY_ALL);
     browser.loadURI("chrome://mochitests/content/chrome/dom/bindings/test/" + aFileName);
   }
 

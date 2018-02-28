@@ -57,8 +57,8 @@ function shutdownApplication(aFlags) {
   // components to finish up with any shutdown code. Please note that we don't
   // care if other components or add-ons want to prevent this via cancelQuit,
   // we really force the shutdown.
-  let cancelQuit = Components.classes["@mozilla.org/supports-PRBool;1"].
-                   createInstance(Components.interfaces.nsISupportsPRBool);
+  let cancelQuit = Cc["@mozilla.org/supports-PRBool;1"].
+                   createInstance(Ci.nsISupportsPRBool);
   Services.obs.notifyObservers(cancelQuit, "quit-application-requested");
 
   // Use a timer to trigger the application restart, which will allow us to
@@ -517,7 +517,7 @@ Collector.prototype.loadFile = function (path, collector) {
   this.loadTestResources();
 
   var systemPrincipal = Services.scriptSecurityManager.getSystemPrincipal();
-  var module = new Components.utils.Sandbox(systemPrincipal);
+  var module = new Cu.Sandbox(systemPrincipal);
   module.assert = assert;
   module.Cc = Cc;
   module.Ci = Ci;

@@ -12,7 +12,7 @@ var observer = {
 
   onStopRequest: function(request, context, status)
   {
-    do_check_eq(status, Components.results.NS_ERROR_FILE_NOT_FOUND);
+    do_check_eq(status, Cr.NS_ERROR_FILE_NOT_FOUND);
     zipW.close();
     do_check_eq(ZIP_EOCDR_HEADER_SIZE, tmpFile.fileSize);
     do_test_finished();

@@ -4,8 +4,8 @@
 
 // Tests the semantics of extension proxy files and symlinks
 
-Components.utils.import("resource://gre/modules/AppConstants.jsm");
-Components.utils.import("resource://gre/modules/osfile.jsm");
+Cu.import("resource://gre/modules/AppConstants.jsm");
+Cu.import("resource://gre/modules/osfile.jsm");
 
 var ADDONS = [
   {

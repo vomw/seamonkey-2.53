@@ -1,10 +1,10 @@
 "use strict";
 
 /* global ExtensionAPIs */
-Components.utils.import("resource://gre/modules/ExtensionAPI.jsm");
-const {ExtensionManager} = Components.utils.import("resource://gre/modules/ExtensionChild.jsm", {});
+Cu.import("resource://gre/modules/ExtensionAPI.jsm");
+const {ExtensionManager} = Cu.import("resource://gre/modules/ExtensionChild.jsm", {});
 
-Components.utils.importGlobalProperties(["Blob", "URL"]);
+Cu.importGlobalProperties(["Blob", "URL"]);
 
 let schema = [
   {
@@ -95,7 +95,7 @@ add_task(async function test_local() {
   let apiString = `this.userinputtest = ${API.toString()};`;
   let apiUrl = URL.createObjectURL(new Blob([apiString]));
   await Schemas.load(schemaUrl);
-  const {apiManager} = Components.utils.import("resource://gre/modules/ExtensionPageChild.jsm", {});
+  const {apiManager} = Cu.import("resource://gre/modules/ExtensionPageChild.jsm", {});
   apiManager.registerModules({
     userinputtest: {
       url: apiUrl,

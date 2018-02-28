@@ -238,7 +238,7 @@ const BrowserGlueServiceFactory = {
   _instance: null,
   createInstance: function BGSF_createInstance(outer, iid) {
     if (outer != null)
-      throw Components.results.NS_ERROR_NO_AGGREGATION;
+      throw Cr.NS_ERROR_NO_AGGREGATION;
     return this._instance == null ?
       this._instance = new BrowserGlue() : this._instance;
   }
@@ -1689,7 +1689,7 @@ BrowserGlue.prototype = {
 
     var helpTopic = "places-locked";
     var url = Cc["@mozilla.org/toolkit/URLFormatterService;1"].
-              getService(Components.interfaces.nsIURLFormatter).
+              getService(Ci.nsIURLFormatter).
               formatURLPref("app.support.baseURL");
     url += helpTopic;
 
