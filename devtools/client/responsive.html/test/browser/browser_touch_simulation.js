@@ -202,9 +202,6 @@ function* injectEventUtils(ui) {
 
     EventUtils.window = {};
     EventUtils.parent = EventUtils.window;
-    /* eslint-disable camelcase */
-    EventUtils._EU_Ci = Components.interfaces;
-    EventUtils._EU_Cc = Components.classes;
     /* eslint-enable camelcase */
     // EventUtils' `sendChar` function relies on the navigator to synthetize events.
     EventUtils.navigator = content.navigator;
