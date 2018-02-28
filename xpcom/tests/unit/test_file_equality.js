@@ -15,7 +15,7 @@ function run_test()
 function test_normalized_vs_non_normalized()
 {
   // get a directory that exists on all platforms
-  var dirProvider = Components.classes["@mozilla.org/file/directory_service;1"].getService(Ci.nsIProperties);
+  var dirProvider = Cc["@mozilla.org/file/directory_service;1"].getService(Ci.nsIProperties);
   var tmp1 = dirProvider.get("TmpD", Ci.nsILocalFile);
   var exists = tmp1.exists();
   do_check_true(exists);

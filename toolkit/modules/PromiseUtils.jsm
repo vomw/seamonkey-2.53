@@ -6,7 +6,7 @@
 
 this.EXPORTED_SYMBOLS = ["PromiseUtils"];
 
-Components.utils.import("resource://gre/modules/Timer.jsm");
+Cu.import("resource://gre/modules/Timer.jsm");
 
 this.PromiseUtils = {
   /*

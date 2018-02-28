@@ -20,8 +20,8 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=608669
 
 var gOrigMaxTotalViewers = undefined;
 function setCachePref(enabled) {
-  var prefBranch = Components.classes["@mozilla.org/preferences-service;1"]
-                             .getService(Components.interfaces.nsIPrefBranch);
+  var prefBranch = Cc["@mozilla.org/preferences-service;1"]
+                     .getService(Ci.nsIPrefBranch);
   if (enabled) {
     is(typeof gOrigMaxTotalViewers, "undefined", "don't double-enable bfcache");
     prefBranch.setBoolPref("browser.sessionhistory.cache_subframes", true);
@@ -66,8 +66,8 @@ function* doTest() {
     }
   };
 
-  var os = Components.classes["@mozilla.org/observer-service;1"].
-    getService(Components.interfaces.nsIObserverService);
+  var os = Cc["@mozilla.org/observer-service;1"].
+    getService(Ci.nsIObserverService);
   os.addObserver(observer, "chrome-document-global-created");
   os.addObserver(observer, "content-document-global-created");
 

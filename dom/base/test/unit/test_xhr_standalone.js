@@ -7,8 +7,8 @@
 
 function run_test()
 {
-    var xhr = Components.classes['@mozilla.org/xmlextras/xmlhttprequest;1'].
-          createInstance(Components.interfaces.nsIXMLHttpRequest);
+    var xhr = Cc['@mozilla.org/xmlextras/xmlhttprequest;1'].
+          createInstance(Ci.nsIXMLHttpRequest);
     xhr.open('GET', 'data:,', false);
     var exceptionThrown = false;
     try {

@@ -48,7 +48,7 @@ Form History test: form field autocomplete
 /** Test for Form History autocomplete **/
 
 var input = $_(1, "field1");
-const shiftModifier = Components.interfaces.nsIDOMEvent.SHIFT_MASK;
+const shiftModifier = Ci.nsIDOMEvent.SHIFT_MASK;
 
 function setupFormHistory(aCallback) {
   updateFormHistory([

@@ -8,9 +8,9 @@ var gDebugger;
 var gRTestIndexList;
 var gRTestURLList = null;
 
-const nsILayoutDebuggingTools = Components.interfaces.nsILayoutDebuggingTools;
-const nsIDocShell = Components.interfaces.nsIDocShell;
-const nsIWebProgressListener = Components.interfaces.nsIWebProgressListener;
+const nsILayoutDebuggingTools = Ci.nsILayoutDebuggingTools;
+const nsIDocShell = Ci.nsIDocShell;
+const nsIWebProgressListener = Ci.nsIWebProgressListener;
 
 const NS_LAYOUT_DEBUGGINGTOOLS_CONTRACTID = "@mozilla.org/layout-debug/layout-debuggingtools;1";
 
@@ -33,11 +33,11 @@ nsLDBBrowserContentListener.prototype = {
 
   QueryInterface : function(aIID)
     {
-      if (aIID.equals(Components.interfaces.nsIWebProgressListener) ||
-          aIID.equals(Components.interfaces.nsISupportsWeakReference) ||
-          aIID.equals(Components.interfaces.nsISupports))
+      if (aIID.equals(Ci.nsIWebProgressListener) ||
+          aIID.equals(Ci.nsISupportsWeakReference) ||
+          aIID.equals(Ci.nsISupports))
         return this;
-      throw Components.results.NS_NOINTERFACE;
+      throw Cr.NS_NOINTERFACE;
     },
 
   // nsIWebProgressListener implementation
@@ -115,7 +115,7 @@ function OnLDBLoad()
   gProgressListener = new nsLDBBrowserContentListener();
   gBrowser.addProgressListener(gProgressListener);
 
-  gDebugger = Components.classes[NS_LAYOUT_DEBUGGINGTOOLS_CONTRACTID].
+  gDebugger = Cc[NS_LAYOUT_DEBUGGINGTOOLS_CONTRACTID].
                   createInstance(nsILayoutDebuggingTools);
 
   if (window.arguments && window.arguments[0])
@@ -162,8 +162,8 @@ function toggle(menuitem)
 
 function openFile()
 {
-  var nsIFilePicker = Components.interfaces.nsIFilePicker;
-  var fp = Components.classes["@mozilla.org/filepicker;1"]
+  var nsIFilePicker = Ci.nsIFilePicker;
+  var fp = Cc["@mozilla.org/filepicker;1"]
         .createInstance(nsIFilePicker);
   fp.init(window, "Select a File", nsIFilePicker.modeOpen);
   fp.appendFilters(nsIFilePicker.filterHTML | nsIFilePicker.filterAll);
@@ -185,22 +185,22 @@ RTestIndexList.prototype = {
 
   init : function()
     {
-      const nsIPrefService = Components.interfaces.nsIPrefService;
+      const nsIPrefService = Ci.nsIPrefService;
       const PREF_SERVICE_CONTRACTID = "@mozilla.org/preferences-service;1";
       const PREF_BRANCH_NAME = "layout_debugger.rtest_url.";
-      const nsIRDFService = Components.interfaces.nsIRDFService;
+      const nsIRDFService = Ci.nsIRDFService;
       const RDF_SERVICE_CONTRACTID = "@mozilla.org/rdf/rdf-service;1";
-      const nsIRDFDataSource = Components.interfaces.nsIRDFDataSource;
+      const nsIRDFDataSource = Ci.nsIRDFDataSource;
       const RDF_DATASOURCE_CONTRACTID =
           "@mozilla.org/rdf/datasource;1?name=in-memory-datasource";
 
-      this.mPrefService = Components.classes[PREF_SERVICE_CONTRACTID].
+      this.mPrefService = Cc[PREF_SERVICE_CONTRACTID].
                               getService(nsIPrefService);
       this.mPrefBranch = this.mPrefService.getBranch(PREF_BRANCH_NAME);
 
-      this.mRDFService = Components.classes[RDF_SERVICE_CONTRACTID].
+      this.mRDFService = Cc[RDF_SERVICE_CONTRACTID].
                              getService(nsIRDFService);
-      this.mDataSource = Components.classes[RDF_DATASOURCE_CONTRACTID].
+      this.mDataSource = Cc[RDF_DATASOURCE_CONTRACTID].
                              createInstance(nsIRDFDataSource);
 
       this.mLDB_Root = this.mRDFService.GetResource(LDB_RDFNS + "Root");
@@ -221,8 +221,8 @@ RTestIndexList.prototype = {
     {
       this.mPrefBranch.deleteBranch("");
 
-      const nsIRDFLiteral = Components.interfaces.nsIRDFLiteral;
-      const nsIRDFResource = Components.interfaces.nsIRDFResource;
+      const nsIRDFLiteral = Ci.nsIRDFLiteral;
+      const nsIRDFResource = Ci.nsIRDFResource;
       var etor = this.mDataSource.GetTargets(this.mLDB_Root,
                                              this.mNC_Child, true);
       var i = 0;
@@ -256,10 +256,10 @@ RTestIndexList.prototype = {
   /* Add a new list of regression tests to the menus. */
   add : function()
     {
-      const nsIFilePicker = Components.interfaces.nsIFilePicker;
+      const nsIFilePicker = Ci.nsIFilePicker;
       const NS_FILEPICKER_CONTRACTID = "@mozilla.org/filepicker;1";
 
-      var fp = Components.classes[NS_FILEPICKER_CONTRACTID].
+      var fp = Cc[NS_FILEPICKER_CONTRACTID].
                    createInstance(nsIFilePicker);
 
       // XXX l10n (but this is just for 5 developers, so no problem)
@@ -300,13 +300,13 @@ RTestIndexList.prototype = {
   mNC_Name : null
 }
 
-const nsIFileInputStream = Components.interfaces.nsIFileInputStream;
-const nsILineInputStream = Components.interfaces.nsILineInputStream;
-const nsIFile = Components.interfaces.nsIFile;
-const nsILocalFile = Components.interfaces.nsILocalFile;
-const nsIFileURL = Components.interfaces.nsIFileURL;
-const nsIIOService = Components.interfaces.nsIIOService;
-const nsILayoutRegressionTester = Components.interfaces.nsILayoutRegressionTester;
+const nsIFileInputStream = Ci.nsIFileInputStream;
+const nsILineInputStream = Ci.nsILineInputStream;
+const nsIFile = Ci.nsIFile;
+const nsILocalFile = Ci.nsILocalFile;
+const nsIFileURL = Ci.nsIFileURL;
+const nsIIOService = Ci.nsIIOService;
+const nsILayoutRegressionTester = Ci.nsILayoutRegressionTester;
 
 const NS_LOCAL_FILE_CONTRACTID = "@mozilla.org/file/local;1";
 const IO_SERVICE_CONTRACTID = "@mozilla.org/network/io-service;1";
@@ -324,7 +324,7 @@ function RunRTest(aFilename, aIsBaseline, aIsPrinting)
   dump("Running " + (aIsBaseline?"baseline":"verify") + 
       (aIsPrinting?" PrintMode":"") + " test for " + aFilename + ".\n");
 
-  var listFile = Components.classes[NS_LOCAL_FILE_CONTRACTID].
+  var listFile = Cc[NS_LOCAL_FILE_CONTRACTID].
                     createInstance(nsILocalFile);
   listFile.persistentDescriptor = aFilename;
   gRTestURLList = new RTestURLList(listFile, aIsBaseline, aIsPrinting);
@@ -343,17 +343,17 @@ RTestURLList.prototype = {
       this.mURLs = new Array();
       this.readFileList(aLocalFile);
       this.mRegressionTester =
-        Components.classes["@mozilla.org/layout-debug/regressiontester;1"].
+        Cc["@mozilla.org/layout-debug/regressiontester;1"].
           createInstance(nsILayoutRegressionTester)
     },
 
   readFileList : function(aLocalFile)
     {
-      var ios = Components.classes[IO_SERVICE_CONTRACTID]
+      var ios = Cc[IO_SERVICE_CONTRACTID]
                 .getService(nsIIOService);
       var dirURL = ios.newFileURI(aLocalFile.parent);
 
-      var fis = Components.classes[NS_LOCALFILEINPUTSTREAM_CONTRACTID].
+      var fis = Cc[NS_LOCALFILEINPUTSTREAM_CONTRACTID].
                     createInstance(nsIFileInputStream);
       fis.init(aLocalFile, -1, -1, false);
       var lis = fis.QueryInterface(nsILineInputStream);

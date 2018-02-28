@@ -26,26 +26,26 @@
 
 const LAST_DIR_PREF = "browser.download.lastDir";
 const SAVE_PER_SITE_PREF = LAST_DIR_PREF + ".savePerSite";
-const nsIFile = Components.interfaces.nsIFile;
+const nsIFile = Ci.nsIFile;
 
 this.EXPORTED_SYMBOLS = [ "DownloadLastDir" ];
 
-Components.utils.import("resource://gre/modules/XPCOMUtils.jsm");
-Components.utils.import("resource://gre/modules/Services.jsm");
-Components.utils.import("resource://gre/modules/PrivateBrowsingUtils.jsm");
+Cu.import("resource://gre/modules/XPCOMUtils.jsm");
+Cu.import("resource://gre/modules/Services.jsm");
+Cu.import("resource://gre/modules/PrivateBrowsingUtils.jsm");
 
-let nonPrivateLoadContext = Components.classes["@mozilla.org/loadcontext;1"].
-                              createInstance(Components.interfaces.nsILoadContext);
-let privateLoadContext = Components.classes["@mozilla.org/privateloadcontext;1"].
-                              createInstance(Components.interfaces.nsILoadContext);
+let nonPrivateLoadContext = Cc["@mozilla.org/loadcontext;1"].
+                              createInstance(Ci.nsILoadContext);
+let privateLoadContext = Cc["@mozilla.org/privateloadcontext;1"].
+                              createInstance(Ci.nsILoadContext);
 
 var observer = {
   QueryInterface(aIID) {
-    if (aIID.equals(Components.interfaces.nsIObserver) ||
-        aIID.equals(Components.interfaces.nsISupports) ||
-        aIID.equals(Components.interfaces.nsISupportsWeakReference))
+    if (aIID.equals(Ci.nsIObserver) ||
+        aIID.equals(Ci.nsISupports) ||
+        aIID.equals(Ci.nsISupportsWeakReference))
       return this;
-    throw Components.results.NS_NOINTERFACE;
+    throw Cr.NS_NOINTERFACE;
   },
   observe(aSubject, aTopic, aData) {
     switch (aTopic) {
@@ -58,8 +58,8 @@ var observer = {
           Services.prefs.clearUserPref(LAST_DIR_PREF);
         // Ensure that purging session history causes both the session-only PB cache
         // and persistent prefs to be cleared.
-        let cps2 = Components.classes["@mozilla.org/content-pref/service;1"].
-                     getService(Components.interfaces.nsIContentPrefService2);
+        let cps2 = Cc["@mozilla.org/content-pref/service;1"].
+                     getService(Ci.nsIContentPrefService2);
 
         cps2.removeByName(LAST_DIR_PREF, nonPrivateLoadContext);
         cps2.removeByName(LAST_DIR_PREF, privateLoadContext);
@@ -68,8 +68,8 @@ var observer = {
   }
 };
 
-var os = Components.classes["@mozilla.org/observer-service;1"]
-                   .getService(Components.interfaces.nsIObserverService);
+var os = Cc["@mozilla.org/observer-service;1"]
+           .getService(Ci.nsIObserverService);
 os.addObserver(observer, "last-pb-context-exited", true);
 os.addObserver(observer, "browser:purge-session-history", true);
 
@@ -92,9 +92,9 @@ function isContentPrefEnabled() {
 var gDownloadLastDirFile = readLastDirPref();
 
 this.DownloadLastDir = function DownloadLastDir(aWindow) {
-  let loadContext = aWindow.QueryInterface(Components.interfaces.nsIInterfaceRequestor)
-                           .getInterface(Components.interfaces.nsIWebNavigation)
-                           .QueryInterface(Components.interfaces.nsILoadContext);
+  let loadContext = aWindow.QueryInterface(Ci.nsIInterfaceRequestor)
+                           .getInterface(Ci.nsIWebNavigation)
+                           .QueryInterface(Ci.nsILoadContext);
   // Need this in case the real thing has gone away by the time we need it.
   // We only care about the private browsing state. All the rest of the
   // load context isn't of interest to the content pref service.
@@ -116,7 +116,7 @@ DownloadLastDir.prototype = {
   // This function is now deprecated as it uses the sync nsIContentPrefService
   // interface. New consumers should use the getFileAsync function.
   getFile(aURI) {
-    let Deprecated = Components.utils.import("resource://gre/modules/Deprecated.jsm", {}).Deprecated;
+    let Deprecated = Cu.import("resource://gre/modules/Deprecated.jsm", {}).Deprecated;
     Deprecated.warning("DownloadLastDir.getFile is deprecated. Please use getFileAsync instead.",
                        "https://developer.mozilla.org/en-US/docs/Mozilla/JavaScript_code_modules/DownloadLastDir.jsm",
                        Components.stack.caller);
@@ -124,8 +124,8 @@ DownloadLastDir.prototype = {
     if (aURI && isContentPrefEnabled()) {
       let lastDir = Services.contentPrefs.getPref(aURI, LAST_DIR_PREF, this.fakeContext);
       if (lastDir) {
-        var lastDirFile = Components.classes["@mozilla.org/file/local;1"]
-                                    .createInstance(Components.interfaces.nsIFile);
+        var lastDirFile = Cc["@mozilla.org/file/local;1"]
+                            .createInstance(Ci.nsIFile);
         lastDirFile.initWithPath(lastDir);
         return lastDirFile;
       }
@@ -152,18 +152,18 @@ DownloadLastDir.prototype = {
       return;
     }
 
-    let uri = aURI instanceof Components.interfaces.nsIURI ? aURI.spec : aURI;
-    let cps2 = Components.classes["@mozilla.org/content-pref/service;1"]
-                         .getService(Components.interfaces.nsIContentPrefService2);
+    let uri = aURI instanceof Ci.nsIURI ? aURI.spec : aURI;
+    let cps2 = Cc["@mozilla.org/content-pref/service;1"]
+                 .getService(Ci.nsIContentPrefService2);
     let result = null;
     cps2.getByDomainAndName(uri, LAST_DIR_PREF, this.fakeContext, {
       handleResult: aResult => result = aResult,
       handleCompletion(aReason) {
         let file = plainPrefFile;
-        if (aReason == Components.interfaces.nsIContentPrefCallback2.COMPLETE_OK &&
-           result instanceof Components.interfaces.nsIContentPref) {
-          file = Components.classes["@mozilla.org/file/local;1"]
-                           .createInstance(Components.interfaces.nsIFile);
+        if (aReason == Ci.nsIContentPrefCallback2.COMPLETE_OK &&
+           result instanceof Ci.nsIContentPref) {
+          file = Cc["@mozilla.org/file/local;1"]
+                   .createInstance(Ci.nsIFile);
           file.initWithPath(result.value);
         }
         aCallback(file);
@@ -173,20 +173,20 @@ DownloadLastDir.prototype = {
 
   setFile(aURI, aFile) {
     if (aURI && isContentPrefEnabled()) {
-      let uri = aURI instanceof Components.interfaces.nsIURI ? aURI.spec : aURI;
-      let cps2 = Components.classes["@mozilla.org/content-pref/service;1"]
-                           .getService(Components.interfaces.nsIContentPrefService2);
-      if (aFile instanceof Components.interfaces.nsIFile)
+      let uri = aURI instanceof Ci.nsIURI ? aURI.spec : aURI;
+      let cps2 = Cc["@mozilla.org/content-pref/service;1"]
+                   .getService(Ci.nsIContentPrefService2);
+      if (aFile instanceof Ci.nsIFile)
         cps2.set(uri, LAST_DIR_PREF, aFile.path, this.fakeContext);
       else
         cps2.removeByDomainAndName(uri, LAST_DIR_PREF, this.fakeContext);
     }
     if (this.isPrivate()) {
-      if (aFile instanceof Components.interfaces.nsIFile)
+      if (aFile instanceof Ci.nsIFile)
         gDownloadLastDirFile = aFile.clone();
       else
         gDownloadLastDirFile = null;
-    } else if (aFile instanceof Components.interfaces.nsIFile) {
+    } else if (aFile instanceof Ci.nsIFile) {
       Services.prefs.setComplexValue(LAST_DIR_PREF, nsIFile, aFile);
     } else if (Services.prefs.prefHasUserValue(LAST_DIR_PREF)) {
       Services.prefs.clearUserPref(LAST_DIR_PREF);

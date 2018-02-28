@@ -42,7 +42,7 @@ function dumpConsoleAndQuit() {
 
   try {
     netscape.security.PrivilegeManager.enablePrivilege("UniversalXPConnect");
-    var consoleService = Components.classes["@mozilla.org/consoleservice;1"].getService(Components.interfaces.nsIConsoleService);
+    var consoleService = Cc["@mozilla.org/consoleservice;1"].getService(Ci.nsIConsoleService);
     consoleService.getMessageArray(messages, {});
   } catch (ex) {
     dumpLog(ex + "\n");

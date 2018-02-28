@@ -5,9 +5,9 @@
 /* import-globals-from preferences.js */
 
 // Load DownloadUtils module for convertByteUnits
-Components.utils.import("resource://gre/modules/DownloadUtils.jsm");
-Components.utils.import("resource://gre/modules/LoadContextInfo.jsm");
-Components.utils.import("resource://gre/modules/XPCOMUtils.jsm");
+Cu.import("resource://gre/modules/DownloadUtils.jsm");
+Cu.import("resource://gre/modules/LoadContextInfo.jsm");
+Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 
 XPCOMUtils.defineLazyModuleGetter(this, "SiteDataManager",
                                   "resource:///modules/SiteDataManager.jsm");
@@ -408,8 +408,8 @@ var gAdvancedPane = {
       },
 
       QueryInterface: XPCOMUtils.generateQI([
-        Components.interfaces.nsICacheStorageConsumptionObserver,
-        Components.interfaces.nsISupportsWeakReference
+        Ci.nsICacheStorageConsumptionObserver,
+        Ci.nsISupportsWeakReference
       ])
     };
 
@@ -417,8 +417,8 @@ var gAdvancedPane = {
 
     try {
       var cacheService =
-        Components.classes["@mozilla.org/netwerk/cache-storage-service;1"]
-                  .getService(Components.interfaces.nsICacheStorageService);
+        Cc["@mozilla.org/netwerk/cache-storage-service;1"]
+          .getService(Ci.nsICacheStorageService);
       cacheService.asyncGetDiskConsumption(this.observer);
     } catch (e) {}
   },
@@ -467,8 +467,8 @@ var gAdvancedPane = {
    */
   clearCache() {
     try {
-      var cache = Components.classes["@mozilla.org/netwerk/cache-storage-service;1"]
-                            .getService(Components.interfaces.nsICacheStorageService);
+      var cache = Cc["@mozilla.org/netwerk/cache-storage-service;1"]
+                    .getService(Ci.nsICacheStorageService);
       cache.clear();
     } catch (ex) {}
     this.updateActualCacheSize();
@@ -497,7 +497,7 @@ var gAdvancedPane = {
    * Clears the application cache.
    */
   clearOfflineAppCache() {
-    Components.utils.import("resource:///modules/offlineAppCache.jsm");
+    Cu.import("resource:///modules/offlineAppCache.jsm");
     OfflineAppCacheHelper.clear();
 
     this.updateActualAppCacheSize();
@@ -523,8 +523,8 @@ var gAdvancedPane = {
 
     try {
       var cacheService =
-        Components.classes["@mozilla.org/netwerk/cache-storage-service;1"]
-                  .getService(Components.interfaces.nsICacheStorageService);
+        Cc["@mozilla.org/netwerk/cache-storage-service;1"]
+          .getService(Ci.nsICacheStorageService);
       var storage = cacheService.appCacheStorage(LoadContextInfo.default, null);
       storage.asyncVisitStorage(visitor, false);
     } catch (e) {}
@@ -544,7 +544,7 @@ var gAdvancedPane = {
                    allowVisible: false,
                    prefilledHost: "",
                    permissionType: "offline-app",
-                   manageCapability: Components.interfaces.nsIPermissionManager.DENY_ACTION,
+                   manageCapability: Ci.nsIPermissionManager.DENY_ACTION,
                    windowTitle: bundlePreferences.getString("offlinepermissionstitle"),
                    introText: bundlePreferences.getString("offlinepermissionstext") };
     gSubDialog.open("chrome://browser/content/preferences/permissions.xul",
@@ -579,8 +579,8 @@ var gAdvancedPane = {
    * Updates the list of offline applications
    */
   updateOfflineApps() {
-    var pm = Components.classes["@mozilla.org/permissionmanager;1"]
-                       .getService(Components.interfaces.nsIPermissionManager);
+    var pm = Cc["@mozilla.org/permissionmanager;1"]
+               .getService(Ci.nsIPermissionManager);
 
     var list = document.getElementById("offlineAppsList");
     while (list.firstChild) {
@@ -589,8 +589,8 @@ var gAdvancedPane = {
 
     var groups;
     try {
-      var cacheService = Components.classes["@mozilla.org/network/application-cache-service;1"].
-                         getService(Components.interfaces.nsIApplicationCacheService);
+      var cacheService = Cc["@mozilla.org/network/application-cache-service;1"].
+                         getService(Ci.nsIApplicationCacheService);
       groups = cacheService.getGroups();
     } catch (e) {
       return;
@@ -600,10 +600,10 @@ var gAdvancedPane = {
 
     var enumerator = pm.enumerator;
     while (enumerator.hasMoreElements()) {
-      var perm = enumerator.getNext().QueryInterface(Components.interfaces.nsIPermission);
+      var perm = enumerator.getNext().QueryInterface(Ci.nsIPermission);
       if (perm.type == "offline-app" &&
-          perm.capability != Components.interfaces.nsIPermissionManager.DEFAULT_ACTION &&
-          perm.capability != Components.interfaces.nsIPermissionManager.DENY_ACTION) {
+          perm.capability != Ci.nsIPermissionManager.DEFAULT_ACTION &&
+          perm.capability != Ci.nsIPermissionManager.DENY_ACTION) {
         var row = document.createElement("listitem");
         row.id = "";
         row.className = "offlineapp";
@@ -634,8 +634,8 @@ var gAdvancedPane = {
     var origin = item.getAttribute("origin");
     var principal = Services.scriptSecurityManager.createCodebasePrincipalFromOrigin(origin);
 
-    var prompts = Components.classes["@mozilla.org/embedcomp/prompt-service;1"]
-                            .getService(Components.interfaces.nsIPromptService);
+    var prompts = Cc["@mozilla.org/embedcomp/prompt-service;1"]
+                    .getService(Ci.nsIPromptService);
     var flags = prompts.BUTTON_TITLE_IS_STRING * prompts.BUTTON_POS_0 +
                 prompts.BUTTON_TITLE_CANCEL * prompts.BUTTON_POS_1;
 
@@ -649,14 +649,14 @@ var gAdvancedPane = {
       return;
 
     // get the permission
-    var pm = Components.classes["@mozilla.org/permissionmanager;1"]
-                       .getService(Components.interfaces.nsIPermissionManager);
+    var pm = Cc["@mozilla.org/permissionmanager;1"]
+               .getService(Ci.nsIPermissionManager);
     var perm = pm.getPermissionObject(principal, "offline-app", true);
     if (perm) {
       // clear offline cache entries
       try {
-        var cacheService = Components.classes["@mozilla.org/network/application-cache-service;1"].
-                           getService(Components.interfaces.nsIApplicationCacheService);
+        var cacheService = Cc["@mozilla.org/network/application-cache-service;1"].
+                           getService(Ci.nsIApplicationCacheService);
         var groups = cacheService.getGroups();
         for (var i = 0; i < groups.length; i++) {
           var uri = Services.io.newURI(groups[i]);
@@ -722,8 +722,8 @@ var gAdvancedPane = {
       else                      // enabledPref.value && !autoPref.value
         radiogroup.value = "checkOnly"; // 2. Check, but let me choose
 
-      var canCheck = Components.classes["@mozilla.org/updates/update-service;1"].
-                       getService(Components.interfaces.nsIApplicationUpdateService).
+      var canCheck = Cc["@mozilla.org/updates/update-service;1"].
+                       getService(Ci.nsIApplicationUpdateService).
                        canCheckForUpdates;
       // canCheck is false if the enabledPref is false and locked,
       // or the binary platform or OS version is not known.
@@ -735,8 +735,8 @@ var gAdvancedPane = {
         // If it is don't show the preference at all.
         var installed;
         try {
-          var wrk = Components.classes["@mozilla.org/windows-registry-key;1"]
-                    .createInstance(Components.interfaces.nsIWindowsRegKey);
+          var wrk = Cc["@mozilla.org/windows-registry-key;1"]
+                    .createInstance(Ci.nsIWindowsRegKey);
           wrk.open(wrk.ROOT_KEY_LOCAL_MACHINE,
                    "SOFTWARE\\Mozilla\\MaintenanceService",
                    wrk.ACCESS_READ | wrk.WOW64_64);

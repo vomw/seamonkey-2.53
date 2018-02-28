@@ -33,8 +33,8 @@ var notWorkingYet = false;
 var notWorkingYetDynamic = false;
 var expectedOutput = document.getElementById("output");
 
-Components.classes["@mozilla.org/consoleservice;1"].
-           getService(Components.interfaces.nsIConsoleService).reset();
+Cc["@mozilla.org/consoleservice;1"].
+           getService(Ci.nsIConsoleService).reset();
 
 expectLoggedMessages = function()
 {

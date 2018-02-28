@@ -9,4 +9,4 @@ function foo() {
 }
 
 var bar = {}
-Components.utils.import("resource://test/recursive_importB.jsm", bar);
+Cu.import("resource://test/recursive_importB.jsm", bar);

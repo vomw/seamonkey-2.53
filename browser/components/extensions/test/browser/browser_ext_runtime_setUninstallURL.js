@@ -1,7 +1,7 @@
 "use strict";
 
-let {AddonManager} = Components.utils.import("resource://gre/modules/AddonManager.jsm", {});
-let {Extension} = Components.utils.import("resource://gre/modules/Extension.jsm", {});
+let {AddonManager} = Cu.import("resource://gre/modules/AddonManager.jsm", {});
+let {Extension} = Cu.import("resource://gre/modules/Extension.jsm", {});
 
 async function makeAndInstallXPI(id, backgroundScript, loadedURL) {
   let xpi = Extension.generateXPI({

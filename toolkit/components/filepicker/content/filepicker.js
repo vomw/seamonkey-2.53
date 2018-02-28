@@ -4,19 +4,19 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-const nsIFilePicker       = Components.interfaces.nsIFilePicker;
-const nsIProperties       = Components.interfaces.nsIProperties;
+const nsIFilePicker       = Ci.nsIFilePicker;
+const nsIProperties       = Ci.nsIProperties;
 const NS_DIRECTORYSERVICE_CONTRACTID = "@mozilla.org/file/directory_service;1";
 const NS_IOSERVICE_CONTRACTID = "@mozilla.org/network/io-service;1";
-const nsIFileView = Components.interfaces.nsIFileView;
+const nsIFileView = Ci.nsIFileView;
 const NS_FILEVIEW_CONTRACTID = "@mozilla.org/filepicker/fileview;1";
-const nsITreeView = Components.interfaces.nsITreeView;
-const nsILocalFile = Components.interfaces.nsILocalFile;
-const nsIFile = Components.interfaces.nsIFile;
+const nsITreeView = Ci.nsITreeView;
+const nsILocalFile = Ci.nsILocalFile;
+const nsIFile = Ci.nsIFile;
 const NS_LOCAL_FILE_CONTRACTID = "@mozilla.org/file/local;1";
 const NS_PROMPTSERVICE_CONTRACTID = "@mozilla.org/embedcomp/prompt-service;1";
 
-var sfile = Components.classes[NS_LOCAL_FILE_CONTRACTID].createInstance(nsILocalFile);
+var sfile = Cc[NS_LOCAL_FILE_CONTRACTID].createInstance(nsILocalFile);
 var retvals;
 var filePickerMode;
 var homeDir;
@@ -37,7 +37,7 @@ function filepickerLoad() {
 
   textInput = document.getElementById("textInput");
   okButton = document.documentElement.getButton("accept");
-  treeView = Components.classes[NS_FILEVIEW_CONTRACTID].createInstance(nsIFileView);
+  treeView = Cc[NS_FILEVIEW_CONTRACTID].createInstance(nsIFileView);
 
   if (window.arguments) {
     var o = window.arguments[0];
@@ -139,11 +139,11 @@ function filepickerLoad() {
 
 function setInitialDirectory(directories) {
   // Start in the user's home directory
-  var dirService = Components.classes[NS_DIRECTORYSERVICE_CONTRACTID]
-                             .getService(nsIProperties);
+  var dirService = Cc[NS_DIRECTORYSERVICE_CONTRACTID]
+                     .getService(nsIProperties);
   homeDir = dirService.get(directories.specialDirectory
                              ? directories.specialDirectory : "Home",
-                           Components.interfaces.nsIFile);
+                           Ci.nsIFile);
 
   if (directories.directory) {
     sfile.initWithPath(directories.directory);
@@ -176,7 +176,7 @@ function showErrorDialog(titleStrName, messageStrName, file) {
   var errorMessage =
     gFilePickerBundle.getFormattedString(messageStrName, [file.path]);
   var promptService =
-    Components.classes[NS_PROMPTSERVICE_CONTRACTID].getService(Components.interfaces.nsIPromptService);
+    Cc[NS_PROMPTSERVICE_CONTRACTID].getService(Ci.nsIPromptService);
 
   promptService.alert(window, errorTitle, errorMessage);
 }
@@ -201,10 +201,10 @@ function selectOnOK() {
 
   if (allowURLs) {
     try {
-      var ios = Components.classes[NS_IOSERVICE_CONTRACTID].getService(Components.interfaces.nsIIOService);
+      var ios = Cc[NS_IOSERVICE_CONTRACTID].getService(Ci.nsIIOService);
       retvals.fileURL = ios.newURI(textInput.value);
       let fileList = [];
-      if (retvals.fileURL instanceof Components.interfaces.nsIFileURL)
+      if (retvals.fileURL instanceof Ci.nsIFileURL)
         fileList.push(retvals.fileURL.file);
       gFilesEnumerator.mFiles = fileList;
       retvals.files = gFilesEnumerator;
@@ -295,7 +295,7 @@ function selectOnOK() {
             gFilePickerBundle.getFormattedString("confirmFileReplacing",
                                                  [file.path]);
 
-          promptService = Components.classes[NS_PROMPTSERVICE_CONTRACTID].getService(Components.interfaces.nsIPromptService);
+          promptService = Cc[NS_PROMPTSERVICE_CONTRACTID].getService(Ci.nsIPromptService);
           var rv = promptService.confirm(window, confirmTitle, message);
           if (rv) {
             ret = nsIFilePicker.returnReplace;
@@ -337,7 +337,7 @@ function selectOnOK() {
             errorMessage =
               gFilePickerBundle.getFormattedString("saveWithoutPermissionMessage_dir", [parent.path]);
           }
-          promptService = Components.classes[NS_PROMPTSERVICE_CONTRACTID].getService(Components.interfaces.nsIPromptService);
+          promptService = Cc[NS_PROMPTSERVICE_CONTRACTID].getService(Ci.nsIPromptService);
           promptService.alert(window, errorTitle, errorMessage);
           ret = nsIFilePicker.returnCancel;
         }
@@ -370,7 +370,7 @@ var gFilesEnumerator = {
   },
   getNext() {
     if (this.mIndex >= this.mFiles.length)
-      throw Components.results.NS_ERROR_FAILURE;
+      throw Cr.NS_ERROR_FAILURE;
     return this.mFiles[this.mIndex++];
   }
 };
@@ -571,7 +571,7 @@ function onTextFieldFocus() {
 function onDirectoryChanged(target) {
   var path = target.getAttribute("label");
 
-  var file = Components.classes[NS_LOCAL_FILE_CONTRACTID].createInstance(nsILocalFile);
+  var file = Cc[NS_LOCAL_FILE_CONTRACTID].createInstance(nsILocalFile);
   file.initWithPath(path);
 
   if (!sfile.equals(file)) {
@@ -626,7 +626,7 @@ function goHome() {
 function newDir() {
   var file;
   var promptService =
-    Components.classes[NS_PROMPTSERVICE_CONTRACTID].getService(Components.interfaces.nsIPromptService);
+    Cc[NS_PROMPTSERVICE_CONTRACTID].getService(Ci.nsIPromptService);
   var dialogTitle =
     gFilePickerBundle.getString("promptNewDirTitle");
   var dialogMsg =

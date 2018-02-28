@@ -1,5 +1,5 @@
-Components.utils.import("resource://gre/modules/XPCOMUtils.jsm");
-Components.utils.import("resource:///modules/SitePermissions.jsm");
+Cu.import("resource://gre/modules/XPCOMUtils.jsm");
+Cu.import("resource:///modules/SitePermissions.jsm");
 
 
 const PREF_PERMISSION_FAKE = "media.navigator.permission.fake";

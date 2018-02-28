@@ -22,13 +22,13 @@
       }
 
       var bundleServ =
-        Components.classes["@mozilla.org/intl/stringbundle;1"].
-        getService(Components.interfaces.nsIStringBundleService);
+        Cc["@mozilla.org/intl/stringbundle;1"].
+        getService(Ci.nsIStringBundleService);
       var brandBundle =
         bundleServ.createBundle("chrome://branding/locale/brand.properties");
 
-      var appInfo = Components.classes["@mozilla.org/xre/app-info;1"].
-        getService(Components.interfaces.nsIXULAppInfo);
+      var appInfo = Cc["@mozilla.org/xre/app-info;1"].
+        getService(Ci.nsIXULAppInfo);
 
       // nsIAccessible::name
       var applicationName = "";

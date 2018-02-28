@@ -1,4 +1,4 @@
-const nsIDOMKeyEvent = Components.interfaces.nsIDOMKeyEvent;
+const nsIDOMKeyEvent = Ci.nsIDOMKeyEvent;
 
 /**
  * Create grid object based on HTML table.

@@ -201,7 +201,7 @@ this.SiteDataManager = {
       let e = Services.cookies.getCookiesFromHost(principal.URI.host, principal.originAttributes);
       while (e.hasMoreElements()) {
         let cookie = e.getNext();
-        if (cookie instanceof Components.interfaces.nsICookie) {
+        if (cookie instanceof Ci.nsICookie) {
           if (this.isPrivateCookie(cookie)) {
             continue;
           }

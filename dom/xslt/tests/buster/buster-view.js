@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-Components.utils.import("resource://gre/modules/Services.jsm");
+Cu.import("resource://gre/modules/Services.jsm");
 
 var view = 
 {
@@ -98,8 +98,8 @@ var view =
     },
     loadHtml : function(aUrl, aListener)
     {
-        const nsIIRequestor = Components.interfaces.nsIInterfaceRequestor;
-        const nsIWebProgress = Components.interfaces.nsIWebProgress;
+        const nsIIRequestor = Ci.nsIInterfaceRequestor;
+        const nsIWebProgress = Ci.nsIWebProgress;
         var req = this.mIframe.webNavigation.QueryInterface(nsIIRequestor);
         var prog = req.getInterface(nsIWebProgress);
         prog.addProgressListener(aListener, nsIWebProgress.NOTIFY_ALL);

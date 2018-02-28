@@ -248,7 +248,7 @@
             // collecting the child nodes could trigger constructors
             // which would blow away our list.
 
-            const nsIDOMNodeFilter = Components.interfaces.nsIDOMNodeFilter;
+            const nsIDOMNodeFilter = Ci.nsIDOMNodeFilter;
             var iterator = doc.createTreeWalker(this,
                                                 nsIDOMNodeFilter.SHOW_ELEMENT,
                                                 this._filterRadioGroup);

@@ -1,8 +1,8 @@
 function run_test() {
   var is_win7_or_newer = false;
   var is_windows = false;
-  var ph = Components.classes["@mozilla.org/network/protocol;1?name=http"]
-             .getService(Components.interfaces.nsIHttpProtocolHandler);
+  var ph = Cc["@mozilla.org/network/protocol;1?name=http"]
+             .getService(Ci.nsIHttpProtocolHandler);
   var match = ph.userAgent.match(/Windows NT (\d+).(\d+)/);
   if (match) {
       is_windows = true;
@@ -40,7 +40,7 @@ function run_test() {
 
              // TelemetrySession setup will trigger the session annotation
              let scope = {};
-             Components.utils.import("resource://gre/modules/TelemetryController.jsm", scope);
+             Cu.import("resource://gre/modules/TelemetryController.jsm", scope);
              scope.TelemetryController.testSetup();
            },
            function(mdump, extra) {
@@ -61,8 +61,8 @@ function run_test() {
   do_crash(function() {
     // Enable the FHR, official policy bypass (since we're in a test) and
     // specify a telemetry server & client ID.
-    let prefs = Components.classes["@mozilla.org/preferences-service;1"]
-                          .getService(Components.interfaces.nsIPrefBranch);
+    let prefs = Cc["@mozilla.org/preferences-service;1"]
+                  .getService(Ci.nsIPrefBranch);
     prefs.setBoolPref("datareporting.policy.dataSubmissionPolicyBypassNotification", true);
     prefs.setBoolPref("datareporting.healthreport.uploadEnabled", true);
     prefs.setCharPref("toolkit.telemetry.server", "http://a.telemetry.server");
@@ -71,8 +71,8 @@ function run_test() {
 
     // TelemetrySession setup will trigger the session annotation
     let scope = {};
-    Components.utils.import("resource://gre/modules/TelemetryController.jsm", scope);
-    Components.utils.import("resource://gre/modules/TelemetrySend.jsm", scope);
+    Cu.import("resource://gre/modules/TelemetryController.jsm", scope);
+    Cu.import("resource://gre/modules/TelemetrySend.jsm", scope);
     scope.TelemetrySend.setTestModeEnabled(true);
     scope.TelemetryController.testSetup();
   }, function(mdump, extra) {
@@ -89,15 +89,15 @@ function run_test() {
 
   do_crash(function() {
     // Disable the FHR upload, no telemetry annotations should be present.
-    let prefs = Components.classes["@mozilla.org/preferences-service;1"]
-                          .getService(Components.interfaces.nsIPrefBranch);
+    let prefs = Cc["@mozilla.org/preferences-service;1"]
+                  .getService(Ci.nsIPrefBranch);
     prefs.setBoolPref("datareporting.policy.dataSubmissionPolicyBypassNotification", true);
     prefs.setBoolPref("datareporting.healthreport.uploadEnabled", false);
 
     // TelemetrySession setup will trigger the session annotation
     let scope = {};
-    Components.utils.import("resource://gre/modules/TelemetryController.jsm", scope);
-    Components.utils.import("resource://gre/modules/TelemetrySend.jsm", scope);
+    Cu.import("resource://gre/modules/TelemetryController.jsm", scope);
+    Cu.import("resource://gre/modules/TelemetrySend.jsm", scope);
     scope.TelemetrySend.setTestModeEnabled(true);
     scope.TelemetryController.testSetup();
   }, function(mdump, extra) {
@@ -110,15 +110,15 @@ function run_test() {
   do_crash(function() {
     // No telemetry annotations should be present if the user has not been
     // notified yet
-    let prefs = Components.classes["@mozilla.org/preferences-service;1"]
-                          .getService(Components.interfaces.nsIPrefBranch);
+    let prefs = Cc["@mozilla.org/preferences-service;1"]
+                  .getService(Ci.nsIPrefBranch);
     prefs.setBoolPref("datareporting.policy.dataSubmissionPolicyBypassNotification", false);
     prefs.setBoolPref("datareporting.healthreport.uploadEnabled", true);
 
     // TelemetrySession setup will trigger the session annotation
     let scope = {};
-    Components.utils.import("resource://gre/modules/TelemetryController.jsm", scope);
-    Components.utils.import("resource://gre/modules/TelemetrySend.jsm", scope);
+    Cu.import("resource://gre/modules/TelemetryController.jsm", scope);
+    Cu.import("resource://gre/modules/TelemetrySend.jsm", scope);
     scope.TelemetrySend.setTestModeEnabled(true);
     scope.TelemetryController.testSetup();
   }, function(mdump, extra) {

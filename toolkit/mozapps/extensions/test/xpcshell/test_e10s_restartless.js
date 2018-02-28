@@ -522,7 +522,7 @@ add_task(async function() {
   await promiseRestartManager();
 });
 
-const { GlobalManager } = Components.utils.import("resource://gre/modules/Extension.jsm", {});
+const { GlobalManager } = Cu.import("resource://gre/modules/Extension.jsm", {});
 
 // Test web extension add-on's should not block multi
 add_task(async function() {
