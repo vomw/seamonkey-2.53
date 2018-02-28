@@ -63,7 +63,7 @@ var gSitePermissionsManager = {
     if (topic !== "perm-changed")
       return;
 
-    let permission = subject.QueryInterface(Components.interfaces.nsIPermission);
+    let permission = subject.QueryInterface(Ci.nsIPermission);
 
     // Ignore unrelated permission types.
     if (permission.type !== this._type)
@@ -124,7 +124,7 @@ var gSitePermissionsManager = {
     // load permissions into a table.
     let enumerator = Services.perms.enumerator;
     while (enumerator.hasMoreElements()) {
-      let nextPermission = enumerator.getNext().QueryInterface(Components.interfaces.nsIPermission);
+      let nextPermission = enumerator.getNext().QueryInterface(Ci.nsIPermission);
       this._addPermissionToList(nextPermission);
     }
 
