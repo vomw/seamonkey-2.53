@@ -16,11 +16,8 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=695639
 SimpleTest.waitForExplicitFinish();
 
 function RunTest() {
-  const CI = Components.interfaces;
-  const CC = Components.classes;
-
   var domUtils =
-    CC["@mozilla.org/inspector/dom-utils;1"].getService(CI.inIDOMUtils);
+    Cc["@mozilla.org/inspector/dom-utils;1"].getService(Ci.inIDOMUtils);
 
   var rng = document.createRange();
   var elem, fonts, f;
