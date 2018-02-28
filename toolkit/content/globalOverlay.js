@@ -3,13 +3,13 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 function closeWindow(aClose, aPromptFunction) {
-  let { AppConstants } = Components.utils.import("resource://gre/modules/AppConstants.jsm", {});
+  let { AppConstants } = Cu.import("resource://gre/modules/AppConstants.jsm", {});
 
   // Closing the last window doesn't quit the application on OS X.
   if (AppConstants.platform != "macosx") {
     var windowCount = 0;
-    var wm = Components.classes["@mozilla.org/appshell/window-mediator;1"]
-                       .getService(Components.interfaces.nsIWindowMediator);
+    var wm = Cc["@mozilla.org/appshell/window-mediator;1"]
+               .getService(Ci.nsIWindowMediator);
     var e = wm.getEnumerator(null);
 
     while (e.hasMoreElements()) {
@@ -39,13 +39,13 @@ function closeWindow(aClose, aPromptFunction) {
 }
 
 function canQuitApplication(aData) {
-  var os = Components.classes["@mozilla.org/observer-service;1"]
-                     .getService(Components.interfaces.nsIObserverService);
+  var os = Cc["@mozilla.org/observer-service;1"]
+             .getService(Ci.nsIObserverService);
   if (!os) return true;
 
   try {
-    var cancelQuit = Components.classes["@mozilla.org/supports-PRBool;1"]
-                              .createInstance(Components.interfaces.nsISupportsPRBool);
+    var cancelQuit = Cc["@mozilla.org/supports-PRBool;1"]
+                              .createInstance(Ci.nsISupportsPRBool);
     os.notifyObservers(cancelQuit, "quit-application-requested", aData || null);
 
     // Something aborted the quit process.
@@ -59,10 +59,10 @@ function goQuitApplication() {
   if (!canQuitApplication())
     return false;
 
-  var appStartup = Components.classes["@mozilla.org/toolkit/app-startup;1"].
-                     getService(Components.interfaces.nsIAppStartup);
+  var appStartup = Cc["@mozilla.org/toolkit/app-startup;1"].
+                     getService(Ci.nsIAppStartup);
 
-  appStartup.quit(Components.interfaces.nsIAppStartup.eAttemptQuit);
+  appStartup.quit(Ci.nsIAppStartup.eAttemptQuit);
   return true;
 }
 
@@ -80,8 +80,8 @@ function goUpdateCommand(aCommand) {
 
     goSetCommandEnabled(aCommand, enabled);
   } catch (e) {
-    Components.utils.reportError("An error occurred updating the " +
-                                 aCommand + " command: " + e);
+    Cu.reportError("An error occurred updating the " +
+                   aCommand + " command: " + e);
   }
 }
 
@@ -92,8 +92,8 @@ function goDoCommand(aCommand) {
     if (controller && controller.isCommandEnabled(aCommand))
       controller.doCommand(aCommand);
   } catch (e) {
-    Components.utils.reportError("An error occurred executing the " +
-                                 aCommand + " command: " + e);
+    Cu.reportError("An error occurred executing the " +
+                   aCommand + " command: " + e);
   }
 }
 
@@ -153,7 +153,7 @@ Object.defineProperty(this, "NS_ASSERT", {
   get() {
     delete this.NS_ASSERT;
     var tmpScope = {};
-    Components.utils.import("resource://gre/modules/debug.js", tmpScope);
+    Cu.import("resource://gre/modules/debug.js", tmpScope);
     return this.NS_ASSERT = tmpScope.NS_ASSERT;
   },
 });

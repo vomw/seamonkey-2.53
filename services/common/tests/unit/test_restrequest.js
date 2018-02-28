@@ -98,7 +98,7 @@ add_test(function test_forbidden_port() {
     if (!error) {
       do_throw("Should have got an error.");
     }
-    do_check_eq(error.result, Components.results.NS_ERROR_PORT_ACCESS_NOT_ALLOWED);
+    do_check_eq(error.result, Cr.NS_ERROR_PORT_ACCESS_NOT_ALLOWED);
     run_next_test();
   });
 });

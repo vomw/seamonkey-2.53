@@ -3,7 +3,7 @@
 try {
   // We might be running without privileges, in which case it's up to the
   // harness to give us the 'ctypes' object.
-  Components.utils.import("resource://gre/modules/ctypes.jsm");
+  Cu.import("resource://gre/modules/ctypes.jsm");
 } catch (e) {
 }
 
@@ -111,7 +111,7 @@ function structural_check_eq_aux(a, b) {
 
 function trigger_gc() {
   dump("Triggering garbage-collection");
-  Components.utils.forceGC();
+  Cu.forceGC();
 }
 
 function must_throw(f, expected) {
@@ -128,5 +128,5 @@ function must_throw(f, expected) {
 }
 
 function get_os() {
-  return Components.classes["@mozilla.org/xre/app-info;1"].getService(Components.interfaces.nsIXULRuntime).OS;
+  return Cc["@mozilla.org/xre/app-info;1"].getService(Ci.nsIXULRuntime).OS;
 }

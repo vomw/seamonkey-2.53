@@ -3,7 +3,7 @@
  */
 
 // This verifies that forcing undo for uninstall works for themes
-Components.utils.import("resource://gre/modules/LightweightThemeManager.jsm");
+Cu.import("resource://gre/modules/LightweightThemeManager.jsm");
 
 const PREF_GENERAL_SKINS_SELECTEDSKIN = "general.skins.selectedSkin";
 

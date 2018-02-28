@@ -182,8 +182,8 @@ function unload(reason) {
   // parent and child
   Services.ppmm.loadProcessScript("data:,(" + function (scriptReason) {
     /* Flush message manager cached frame scripts as well as chrome locales */
-    let obs = Components.classes["@mozilla.org/observer-service;1"]
-                        .getService(Components.interfaces.nsIObserverService);
+    let obs = Cc["@mozilla.org/observer-service;1"]
+                .getService(Ci.nsIObserverService);
     obs.notifyObservers(null, "message-manager-flush-caches");
 
     /* Also purge cached modules in child processes, we do it a few lines after

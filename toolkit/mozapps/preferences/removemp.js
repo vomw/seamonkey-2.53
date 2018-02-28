@@ -11,8 +11,8 @@ var gRemovePasswordDialog = {
   _okButton: null,
   _password: null,
   init() {
-    this._prompt = Components.classes["@mozilla.org/embedcomp/prompt-service;1"]
-                             .getService(Components.interfaces.nsIPromptService);
+    this._prompt = Cc["@mozilla.org/embedcomp/prompt-service;1"]
+                     .getService(Ci.nsIPromptService);
     this._bundle = document.getElementById("bundlePreferences");
 
     this._okButton = document.documentElement.getButton("accept");
@@ -20,8 +20,8 @@ var gRemovePasswordDialog = {
 
     this._password = document.getElementById("password");
 
-    var pk11db = Components.classes["@mozilla.org/security/pk11tokendb;1"]
-                           .getService(Components.interfaces.nsIPK11TokenDB);
+    var pk11db = Cc["@mozilla.org/security/pk11tokendb;1"]
+                   .getService(Ci.nsIPK11TokenDB);
     this._token = pk11db.getInternalKeyToken();
 
     // Initialize the enabled state of the Remove button by checking the

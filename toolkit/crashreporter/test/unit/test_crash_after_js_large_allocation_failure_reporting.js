@@ -13,10 +13,10 @@ function run_test() {
         CrashTestUtils.crash(crashType);
       }
 
-      var observerService = Components.classes["@mozilla.org/observer-service;1"]
-        .getService(Components.interfaces.nsIObserverService);
+      var observerService = Cc["@mozilla.org/observer-service;1"]
+        .getService(Ci.nsIObserverService);
       observerService.addObserver(crashWhileReporting, "memory-pressure");
-      Components.utils.getJSTestingFunctions().reportLargeAllocationFailure();
+      Cu.getJSTestingFunctions().reportLargeAllocationFailure();
     },
     function(mdump, extra) {
       do_check_eq(extra.TestingOOMCrash, "Yes");

@@ -22,12 +22,12 @@ function run_test() {
     endPrefixMapping: noop
   };
 
-  const nsISAXXMLReader = Components.interfaces.nsISAXXMLReader;
+  const nsISAXXMLReader = Ci.nsISAXXMLReader;
   const src = "<a:x xmlns:a='foo' y='bar'/>";
   const NS_PREFIX = "http://xml.org/sax/features/namespace-prefixes";
 
-  var saxReader = Components.classes["@mozilla.org/saxparser/xmlreader;1"]
-                            .createInstance(nsISAXXMLReader);
+  var saxReader = Cc["@mozilla.org/saxparser/xmlreader;1"]
+                    .createInstance(nsISAXXMLReader);
   do_check_false(saxReader.getFeature(NS_PREFIX));
   saxReader.contentHandler = contentHandler;
   contentHandler.reset();
