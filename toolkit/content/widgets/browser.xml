@@ -1246,8 +1246,8 @@
               window.removeEventListener("keyup", this, true);
               this.messageManager.sendAsyncMessage("Autoscroll:Stop");
 
-              var os = Components.classes["@mozilla.org/observer-service;1"]
-                                 .getService(Components.interfaces.nsIObserverService);
+              var os = Cc["@mozilla.org/observer-service;1"]
+                         .getService(Ci.nsIObserverService);
               try {
                 os.removeObserver(this, "apz:cancel-autoscroll");
               } catch (ex) {
