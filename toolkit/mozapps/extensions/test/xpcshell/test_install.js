@@ -186,7 +186,7 @@ function check_test_1(installSyncGUID) {
           // Ensure that extension bundle (or icon if unpacked) has updated
           // lastModifiedDate.
           let testURI = a1.getResourceURI(TEST_UNPACKED ? "icon.png" : "");
-          let testFile = testURI.QueryInterface(Components.interfaces.nsIFileURL).file;
+          let testFile = testURI.QueryInterface(Ci.nsIFileURL).file;
           do_check_true(testFile.exists());
           difference = testFile.lastModifiedTime - Date.now();
           do_check_true(Math.abs(difference) < MAX_TIME_DIFFERENCE);
@@ -226,7 +226,7 @@ function run_test_2() {
       install.addListener({
         onDownloadProgress() {
           do_execute_soon(function() {
-            Components.utils.forceGC();
+            Cu.forceGC();
           });
         }
       });
@@ -1320,7 +1320,7 @@ function run_test_26() {
         return;
 
       // Request should have been cancelled
-      do_check_eq(aChannel.status, Components.results.NS_BINDING_ABORTED);
+      do_check_eq(aChannel.status, Cr.NS_BINDING_ABORTED);
 
       observerService.removeObserver(this);
 

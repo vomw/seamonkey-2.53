@@ -3,7 +3,7 @@
  */
 
 // This verifies that language packs can be used without restarts.
-Components.utils.import("resource://gre/modules/Services.jsm");
+Cu.import("resource://gre/modules/Services.jsm");
 
 // Enable loading extensions from the user scopes
 Services.prefs.setIntPref("extensions.enabledScopes",
@@ -24,8 +24,8 @@ distroDir.append("distribution");
 distroDir.append("extensions");
 registerDirectory("XREAppDist", distroDir.parent);
 
-var chrome = Components.classes["@mozilla.org/chrome/chrome-registry;1"]
-  .getService(Components.interfaces.nsIXULChromeRegistry);
+var chrome = Cc["@mozilla.org/chrome/chrome-registry;1"]
+  .getService(Ci.nsIXULChromeRegistry);
 
 function do_unregister_manifest() {
   let path = getFileForAddon(profileDir, "langpack-x-testing@tests.mozilla.org");

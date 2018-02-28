@@ -1,4 +1,4 @@
-Components.utils.importGlobalProperties(["URL"]);
+Cu.importGlobalProperties(["URL"]);
 
 /**
  * shortURL - Creates a short version of a link's url, used for display purposes

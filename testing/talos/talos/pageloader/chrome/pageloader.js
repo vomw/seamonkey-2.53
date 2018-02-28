@@ -6,8 +6,8 @@
 /* import-globals-from report.js */
 /* eslint mozilla/avoid-Date-timing: "off" */
 
-Components.utils.import("resource://gre/modules/Services.jsm");
-Components.utils.import("resource:///modules/E10SUtils.jsm");
+Cu.import("resource://gre/modules/Services.jsm");
+Cu.import("resource:///modules/E10SUtils.jsm");
 
 var NUM_CYCLES = 5;
 var numPageCycles = 1;
@@ -158,8 +158,8 @@ function plInit() {
     doRenderTest = args.doRender;
 
     if (forceCC &&
-        !window.QueryInterface(Components.interfaces.nsIInterfaceRequestor)
-               .getInterface(Components.interfaces.nsIDOMWindowUtils)
+        !window.QueryInterface(Ci.nsIInterfaceRequestor)
+               .getInterface(Ci.nsIDOMWindowUtils)
                .garbageCollect) {
       forceCC = false;
     }
@@ -469,8 +469,8 @@ var plNextPage = async function() {
   if (doNextPage == true) {
     if (forceCC) {
       var tccstart = new Date();
-      window.QueryInterface(Components.interfaces.nsIInterfaceRequestor)
-            .getInterface(Components.interfaces.nsIDOMWindowUtils)
+      window.QueryInterface(Ci.nsIInterfaceRequestor)
+            .getInterface(Ci.nsIDOMWindowUtils)
             .garbageCollect();
       var tccend = new Date();
       report.recordCCTime(tccend - tccstart);
@@ -544,8 +544,8 @@ function plLoadHandlerCapturing(evt) {
   }
 
   content.contentWindow.wrappedJSObject.plGarbageCollect = function() {
-    window.QueryInterface(Components.interfaces.nsIInterfaceRequestor)
-          .getInterface(Components.interfaces.nsIDOMWindowUtils)
+    window.QueryInterface(Ci.nsIInterfaceRequestor)
+          .getInterface(Ci.nsIDOMWindowUtils)
           .garbageCollect();
   }
 
@@ -570,8 +570,8 @@ function plWaitForPaintingCapturing() {
   if (gPaintListener)
     return;
 
-  var utils = gPaintWindow.QueryInterface(Components.interfaces.nsIInterfaceRequestor)
-                   .getInterface(Components.interfaces.nsIDOMWindowUtils);
+  var utils = gPaintWindow.QueryInterface(Ci.nsIInterfaceRequestor)
+                   .getInterface(Ci.nsIDOMWindowUtils);
 
   if (utils.isMozAfterPaintPending && useMozAfterPaint) {
     if (gPaintListener == false)
@@ -627,8 +627,8 @@ function plLoadHandler(evt) {
 // This is called after we have received a load event, now we wait for painted
 function waitForPainted() {
 
-  var utils = gPaintWindow.QueryInterface(Components.interfaces.nsIInterfaceRequestor)
-                   .getInterface(Components.interfaces.nsIDOMWindowUtils);
+  var utils = gPaintWindow.QueryInterface(Ci.nsIInterfaceRequestor)
+                   .getInterface(Ci.nsIDOMWindowUtils);
 
   if (!utils.isMozAfterPaintPending || !useMozAfterPaint) {
     _loadHandler();

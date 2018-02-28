@@ -1,4 +1,4 @@
-Components.utils.import("resource:///modules/RecentWindow.jsm");
+Cu.import("resource:///modules/RecentWindow.jsm");
 
 XPCOMUtils.defineLazyModuleGetter(this, "CaptivePortalWatcher",
   "resource:///modules/CaptivePortalWatcher.jsm");

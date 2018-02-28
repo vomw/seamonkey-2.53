@@ -7,12 +7,12 @@
 var dialog;
 var gPrintBundle;
 var gPrintSettings = null;
-var gPrintSettingsInterface  = Components.interfaces.nsIPrintSettings;
+var gPrintSettingsInterface  = Ci.nsIPrintSettings;
 var gPaperArray;
 var gPrefs;
 var gParamBlock;
 
-var gPrintSetInterface = Components.interfaces.nsIPrintSettings;
+var gPrintSetInterface = Ci.nsIPrintSettings;
 var doDebug            = true;
 
 // ---------------------------------------------------
@@ -209,7 +209,7 @@ function loadDialog() {
   var print_color            = true;
   var print_jobtitle         = "";
 
-  gPrefs = Components.classes["@mozilla.org/preferences-service;1"].getService(Components.interfaces.nsIPrefBranch);
+  gPrefs = Cc["@mozilla.org/preferences-service;1"].getService(Ci.nsIPrefBranch);
 
   if (gPrintSettings) {
     print_paper_unit       = gPrintSettings.paperSizeUnit;
@@ -304,7 +304,7 @@ function onLoad() {
   initDialog();
 
   gPrintSettings = window.arguments[0].QueryInterface(gPrintSetInterface);
-  gParamBlock = window.arguments[1].QueryInterface(Components.interfaces.nsIDialogParamBlock);
+  gParamBlock = window.arguments[1].QueryInterface(Ci.nsIDialogParamBlock);
 
   if (doDebug) {
     if (gPrintSettings == null) alert("PrintSettings is null!");

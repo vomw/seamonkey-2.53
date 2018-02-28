@@ -63,8 +63,8 @@ function getFocusedElementForBrowser(browser, dontCheckExtraFocus = false) {
 }
 
 function focusInChild() {
-  var contentFM = Components.classes["@mozilla.org/focus-manager;1"].
-                      getService(Components.interfaces.nsIFocusManager);
+  var contentFM = Cc["@mozilla.org/focus-manager;1"].
+                      getService(Ci.nsIFocusManager);
 
   function getWindowDocId(target) {
     return (String(target.location).indexOf("1") >= 0) ? "window1" : "window2";
@@ -75,9 +75,9 @@ function focusInChild() {
     event.stopImmediatePropagation();
 
     var id;
-    if (event.target instanceof Components.interfaces.nsIDOMWindow)
+    if (event.target instanceof Ci.nsIDOMWindow)
       id = getWindowDocId(event.originalTarget) + "-window";
-    else if (event.target instanceof Components.interfaces.nsIDOMDocument)
+    else if (event.target instanceof Ci.nsIDOMDocument)
       id = getWindowDocId(event.originalTarget) + "-document";
     else
       id = event.originalTarget.id;

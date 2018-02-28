@@ -4,8 +4,8 @@ var gTestTab;
 var gContentAPI;
 var gContentWindow;
 
-Components.utils.import("resource://gre/modules/UITelemetry.jsm");
-Components.utils.import("resource:///modules/BrowserUITelemetry.jsm");
+Cu.import("resource://gre/modules/UITelemetry.jsm");
+Cu.import("resource:///modules/BrowserUITelemetry.jsm");
 
 add_task(async function setup_telemetry() {
   UITelemetry._enabled = true;

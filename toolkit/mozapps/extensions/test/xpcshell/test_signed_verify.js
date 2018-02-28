@@ -1,5 +1,5 @@
 
-Components.utils.import("resource://gre/modules/AppConstants.jsm");
+Cu.import("resource://gre/modules/AppConstants.jsm");
 
 // Enable signature checks for these tests
 gUseRealCertChecks = true;
@@ -37,7 +37,7 @@ function verifySignatures() {
     Services.obs.addObserver(observer, "xpi-signature-changed");
 
     do_print("Verifying signatures");
-    let XPIscope = Components.utils.import("resource://gre/modules/addons/XPIProvider.jsm", {});
+    let XPIscope = Cu.import("resource://gre/modules/addons/XPIProvider.jsm", {});
     XPIscope.XPIProvider.verifySignatures();
   });
 }

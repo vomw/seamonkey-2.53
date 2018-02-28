@@ -11,8 +11,8 @@ function initTest() {
     const searchTerm = "example";
     const dummyTerm = "elpmaxe";
 
-    var cm =  Components.classes["@mozilla.org/cookiemanager;1"]
-                        .getService(Components.interfaces.nsICookieManager);
+    var cm =  Cc["@mozilla.org/cookiemanager;1"]
+                .getService(Ci.nsICookieManager);
 
     // delete all cookies (might be left over from other tests)
     cm.removeAll();
@@ -29,10 +29,10 @@ function initTest() {
     // matches must correspond to above data
     const matches = 6;
 
-    var ios = Components.classes["@mozilla.org/network/io-service;1"]
-                        .getService(Components.interfaces.nsIIOService);
-    var cookieSvc = Components.classes["@mozilla.org/cookieService;1"]
-                              .getService(Components.interfaces.nsICookieService);
+    var ios = Cc["@mozilla.org/network/io-service;1"]
+                .getService(Ci.nsIIOService);
+    var cookieSvc = Cc["@mozilla.org/cookieService;1"]
+                      .getService(Ci.nsICookieService);
     var v;
     // inject cookies
     for (v in vals) {
@@ -55,8 +55,8 @@ function isDisabled(win, expectation) {
 }
 
 function runTest(win, searchTerm, cookies, matches) {
-    var cm =  Components.classes["@mozilla.org/cookiemanager;1"]
-                        .getService(Components.interfaces.nsICookieManager);
+    var cm =  Cc["@mozilla.org/cookiemanager;1"]
+                .getService(Ci.nsICookieManager);
 
 
     // number of cookies should match injected cookies

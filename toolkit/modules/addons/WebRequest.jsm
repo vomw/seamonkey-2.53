@@ -626,12 +626,12 @@ HttpObserverManager = {
     try {
       return channel.QueryInterface(Ci.nsIChannel)
                     .notificationCallbacks
-                    .getInterface(Components.interfaces.nsILoadContext);
+                    .getInterface(Ci.nsILoadContext);
     } catch (e) {
       try {
         return channel.loadGroup
                       .notificationCallbacks
-                      .getInterface(Components.interfaces.nsILoadContext);
+                      .getInterface(Ci.nsILoadContext);
       } catch (e) {
         return null;
       }

@@ -7,8 +7,8 @@
 // Defined in dialog.xml.
 /* globals moveToAlertPosition */
 
-Components.utils.import("resource://gre/modules/Services.jsm");
-Components.utils.import("resource://gre/modules/FormHistory.jsm");
+Cu.import("resource://gre/modules/Services.jsm");
+Cu.import("resource://gre/modules/FormHistory.jsm");
 
 var dialog;     // Quick access to document/form elements.
 var gFindInst;   // nsIWebBrowserFind that we're going to use
@@ -36,8 +36,8 @@ function initDialogObject() {
 
 function fillDialog() {
   // get the find service, which stores global find state
-  var findService = Components.classes["@mozilla.org/find/find_service;1"]
-                              .getService(Components.interfaces.nsIFindService);
+  var findService = Cc["@mozilla.org/find/find_service;1"]
+                      .getService(Ci.nsIFindService);
 
   // Set initial dialog field contents. Use the gFindInst attributes first,
   // this is necessary for window.find()
@@ -53,8 +53,8 @@ function fillDialog() {
 
 function saveFindData() {
   // get the find service, which stores global find state
-  var findService = Components.classes["@mozilla.org/find/find_service;1"]
-                         .getService(Components.interfaces.nsIFindService);
+  var findService = Cc["@mozilla.org/find/find_service;1"]
+                         .getService(Ci.nsIFindService);
 
   // Set data attributes per user input.
   findService.searchString  = dialog.findKey.value;
@@ -70,7 +70,7 @@ function onLoad() {
   var arg0 = window.arguments[0];
   // If the dialog was opened from window.find(),
   // arg0 will be an instance of nsIWebBrowserFind
-  if (arg0 instanceof Components.interfaces.nsIWebBrowserFind) {
+  if (arg0 instanceof Ci.nsIWebBrowserFind) {
     gFindInst = arg0;
   } else {
     gFindInstData = arg0;
@@ -136,8 +136,8 @@ function updateFormHistory() {
       value: dialog.findKey.value
     }, {
       handleError(aError) {
-        Components.utils.reportError("Saving find to form history failed: " +
-                                     aError.message);
+        Cu.reportError("Saving find to form history failed: " +
+                       aError.message);
       }
     });
   }

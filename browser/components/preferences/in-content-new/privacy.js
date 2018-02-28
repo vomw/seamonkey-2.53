@@ -4,8 +4,8 @@
 
 /* import-globals-from preferences.js */
 
-Components.utils.import("resource://gre/modules/AppConstants.jsm");
-Components.utils.import("resource://gre/modules/PluralForm.jsm");
+Cu.import("resource://gre/modules/AppConstants.jsm");
+Cu.import("resource://gre/modules/PluralForm.jsm");
 
 XPCOMUtils.defineLazyModuleGetter(this, "PluralForm",
                                   "resource://gre/modules/PluralForm.jsm");
@@ -14,7 +14,7 @@ XPCOMUtils.defineLazyModuleGetter(this, "LoginHelper",
 XPCOMUtils.defineLazyModuleGetter(this, "SiteDataManager",
                                   "resource:///modules/SiteDataManager.jsm");
 
-Components.utils.import("resource://gre/modules/PrivateBrowsingUtils.jsm");
+Cu.import("resource://gre/modules/PrivateBrowsingUtils.jsm");
 
 const PREF_UPLOAD_ENABLED = "datareporting.healthreport.uploadEnabled";
 
@@ -78,8 +78,8 @@ var gPrivacyPane = {
    * Initialize autocomplete to ensure prefs are in sync.
    */
   _initAutocomplete() {
-    Components.classes["@mozilla.org/autocomplete/search;1?name=unifiedcomplete"]
-              .getService(Components.interfaces.mozIPlacesAutoComplete);
+    Cc["@mozilla.org/autocomplete/search;1?name=unifiedcomplete"]
+      .getService(Ci.mozIPlacesAutoComplete);
   },
 
   /**
@@ -294,9 +294,9 @@ var gPrivacyPane = {
     ]);
 
     // Notify observers that the UI is now ready
-    Components.classes["@mozilla.org/observer-service;1"]
-              .getService(Components.interfaces.nsIObserverService)
-              .notifyObservers(window, "privacy-pane-loaded");
+    Cc["@mozilla.org/observer-service;1"]
+      .getService(Ci.nsIObserverService)
+      .notifyObservers(window, "privacy-pane-loaded");
   },
 
   // TRACKING PROTECTION MODE
@@ -1183,8 +1183,8 @@ var gPrivacyPane = {
    */
   clearCache() {
     try {
-      var cache = Components.classes["@mozilla.org/netwerk/cache-storage-service;1"]
-                            .getService(Components.interfaces.nsICacheStorageService);
+      var cache = Cc["@mozilla.org/netwerk/cache-storage-service;1"]
+                    .getService(Ci.nsICacheStorageService);
       cache.clear();
     } catch (ex) {}
     this.updateActualCacheSize();
@@ -1197,7 +1197,7 @@ var gPrivacyPane = {
                    allowVisible: false,
                    prefilledHost: "",
                    permissionType: "offline-app",
-                   manageCapability: Components.interfaces.nsIPermissionManager.DENY_ACTION,
+                   manageCapability: Ci.nsIPermissionManager.DENY_ACTION,
                    windowTitle: bundlePreferences.getString("offlinepermissionstitle"),
                    introText: bundlePreferences.getString("offlinepermissionstext") };
     gSubDialog.open("chrome://browser/content/preferences/permissions.xul",
@@ -1255,8 +1255,8 @@ var gPrivacyPane = {
       },
 
       QueryInterface: XPCOMUtils.generateQI([
-        Components.interfaces.nsICacheStorageConsumptionObserver,
-        Components.interfaces.nsISupportsWeakReference
+        Ci.nsICacheStorageConsumptionObserver,
+        Ci.nsISupportsWeakReference
       ])
     };
 
@@ -1264,8 +1264,8 @@ var gPrivacyPane = {
 
     try {
       var cacheService =
-        Components.classes["@mozilla.org/netwerk/cache-storage-service;1"]
-                  .getService(Components.interfaces.nsICacheStorageService);
+        Cc["@mozilla.org/netwerk/cache-storage-service;1"]
+          .getService(Ci.nsICacheStorageService);
       cacheService.asyncGetDiskConsumption(this.observer);
     } catch (e) {}
   },
@@ -1392,7 +1392,7 @@ var gPrivacyPane = {
    * Clears the application cache.
    */
   clearOfflineAppCache() {
-    Components.utils.import("resource:///modules/offlineAppCache.jsm");
+    Cu.import("resource:///modules/offlineAppCache.jsm");
     OfflineAppCacheHelper.clear();
 
     this.updateActualAppCacheSize();
@@ -1418,8 +1418,8 @@ var gPrivacyPane = {
 
     try {
       var cacheService =
-        Components.classes["@mozilla.org/netwerk/cache-storage-service;1"]
-                  .getService(Components.interfaces.nsICacheStorageService);
+        Cc["@mozilla.org/netwerk/cache-storage-service;1"]
+          .getService(Ci.nsICacheStorageService);
       var storage = cacheService.appCacheStorage(LoadContextInfo.default, null);
       storage.asyncVisitStorage(visitor, false);
     } catch (e) {}
@@ -1460,8 +1460,8 @@ var gPrivacyPane = {
    * Updates the list of offline applications
    */
   updateOfflineApps() {
-    var pm = Components.classes["@mozilla.org/permissionmanager;1"]
-                       .getService(Components.interfaces.nsIPermissionManager);
+    var pm = Cc["@mozilla.org/permissionmanager;1"]
+               .getService(Ci.nsIPermissionManager);
 
     var list = document.getElementById("offlineAppsList");
     while (list.firstChild) {
@@ -1470,8 +1470,8 @@ var gPrivacyPane = {
 
     var groups;
     try {
-      var cacheService = Components.classes["@mozilla.org/network/application-cache-service;1"].
-                         getService(Components.interfaces.nsIApplicationCacheService);
+      var cacheService = Cc["@mozilla.org/network/application-cache-service;1"].
+                         getService(Ci.nsIApplicationCacheService);
       groups = cacheService.getGroups();
     } catch (e) {
       return;
@@ -1481,10 +1481,10 @@ var gPrivacyPane = {
 
     var enumerator = pm.enumerator;
     while (enumerator.hasMoreElements()) {
-      var perm = enumerator.getNext().QueryInterface(Components.interfaces.nsIPermission);
+      var perm = enumerator.getNext().QueryInterface(Ci.nsIPermission);
       if (perm.type == "offline-app" &&
-          perm.capability != Components.interfaces.nsIPermissionManager.DEFAULT_ACTION &&
-          perm.capability != Components.interfaces.nsIPermissionManager.DENY_ACTION) {
+          perm.capability != Ci.nsIPermissionManager.DEFAULT_ACTION &&
+          perm.capability != Ci.nsIPermissionManager.DENY_ACTION) {
         var row = document.createElement("listitem");
         row.id = "";
         row.className = "offlineapp";
@@ -1505,8 +1505,8 @@ var gPrivacyPane = {
     var origin = item.getAttribute("origin");
     var principal = Services.scriptSecurityManager.createCodebasePrincipalFromOrigin(origin);
 
-    var prompts = Components.classes["@mozilla.org/embedcomp/prompt-service;1"]
-                            .getService(Components.interfaces.nsIPromptService);
+    var prompts = Cc["@mozilla.org/embedcomp/prompt-service;1"]
+                    .getService(Ci.nsIPromptService);
     var flags = prompts.BUTTON_TITLE_IS_STRING * prompts.BUTTON_POS_0 +
                 prompts.BUTTON_TITLE_CANCEL * prompts.BUTTON_POS_1;
 
@@ -1520,14 +1520,14 @@ var gPrivacyPane = {
       return;
 
     // get the permission
-    var pm = Components.classes["@mozilla.org/permissionmanager;1"]
-                       .getService(Components.interfaces.nsIPermissionManager);
+    var pm = Cc["@mozilla.org/permissionmanager;1"]
+               .getService(Ci.nsIPermissionManager);
     var perm = pm.getPermissionObject(principal, "offline-app", true);
     if (perm) {
       // clear offline cache entries
       try {
-        var cacheService = Components.classes["@mozilla.org/network/application-cache-service;1"].
-                           getService(Components.interfaces.nsIApplicationCacheService);
+        var cacheService = Cc["@mozilla.org/network/application-cache-service;1"].
+                           getService(Ci.nsIApplicationCacheService);
         var groups = cacheService.getGroups();
         for (var i = 0; i < groups.length; i++) {
           var uri = Services.io.newURI(groups[i]);

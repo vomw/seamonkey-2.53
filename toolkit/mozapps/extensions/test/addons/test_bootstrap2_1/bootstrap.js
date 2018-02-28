@@ -1,1 +1,1 @@
-Components.utils.import("resource://xpcshell-data/BootstrapMonitor.jsm").monitor(this);
+Cu.import("resource://xpcshell-data/BootstrapMonitor.jsm").monitor(this);
