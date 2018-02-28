@@ -11,7 +11,7 @@
 // cross-compartment wrappers with interesting properties, and this is the
 // xpcshell test directory most closely related to the JS Debugger API.
 
-Components.utils.import("resource://gre/modules/jsdebugger.jsm");
+Cu.import("resource://gre/modules/jsdebugger.jsm");
 addDebuggerToGlobal(this);
 
 // Add a method to Debugger.Object for fetching value properties
@@ -30,17 +30,17 @@ Debugger.Object.prototype.getProperty = function (name) {
 
 function run_test() {
   // Create a low-privilege sandbox, and a chrome-privilege sandbox.
-  let contentBox = Components.utils.Sandbox("http://www.example.com");
-  let chromeBox = Components.utils.Sandbox(this);
+  let contentBox = Cu.Sandbox("http://www.example.com");
+  let chromeBox = Cu.Sandbox(this);
 
   // Create an objects in this compartment, and one in each sandbox. We'll
   // refer to the objects as "mainObj", "contentObj", and "chromeObj", in
   // variable and property names.
   let mainObj = { name: "mainObj" };
-  Components.utils.evalInSandbox('var contentObj = { name: "contentObj" };',
-                                 contentBox);
-  Components.utils.evalInSandbox('var chromeObj = { name: "chromeObj" };',
-                                 chromeBox);
+  Cu.evalInSandbox('var contentObj = { name: "contentObj" };',
+                   contentBox);
+  Cu.evalInSandbox('var chromeObj = { name: "chromeObj" };',
+                   chromeBox);
 
   // Give each global a pointer to all the other globals' objects.
   contentBox.mainObj = chromeBox.mainObj = mainObj;
@@ -53,17 +53,17 @@ function run_test() {
 
   // The objects appear as global variables in the sandbox, and as
   // the sandbox object's properties in chrome.
-  do_check_true(Components.utils.evalInSandbox("mainObj", contentBox)
+  do_check_true(Cu.evalInSandbox("mainObj", contentBox)
                 === contentBox.mainObj);
-  do_check_true(Components.utils.evalInSandbox("contentObj", contentBox)
+  do_check_true(Cu.evalInSandbox("contentObj", contentBox)
                 === contentBox.contentObj);
-  do_check_true(Components.utils.evalInSandbox("chromeObj", contentBox)
+  do_check_true(Cu.evalInSandbox("chromeObj", contentBox)
                 === contentBox.chromeObj);
-  do_check_true(Components.utils.evalInSandbox("mainObj", chromeBox)
+  do_check_true(Cu.evalInSandbox("mainObj", chromeBox)
                 === chromeBox.mainObj);
-  do_check_true(Components.utils.evalInSandbox("contentObj", chromeBox)
+  do_check_true(Cu.evalInSandbox("contentObj", chromeBox)
                 === chromeBox.contentObj);
-  do_check_true(Components.utils.evalInSandbox("chromeObj", chromeBox)
+  do_check_true(Cu.evalInSandbox("chromeObj", chromeBox)
                 === chromeBox.chromeObj);
 
   // We (the main global) can see properties of all objects in all globals.
@@ -72,21 +72,21 @@ function run_test() {
   do_check_true(contentBox.chromeObj.name === "chromeObj");
 
   // chromeBox can see properties of all objects in all globals.
-  do_check_eq(Components.utils.evalInSandbox("mainObj.name", chromeBox),
+  do_check_eq(Cu.evalInSandbox("mainObj.name", chromeBox),
               "mainObj");
-  do_check_eq(Components.utils.evalInSandbox("contentObj.name", chromeBox),
+  do_check_eq(Cu.evalInSandbox("contentObj.name", chromeBox),
               "contentObj");
-  do_check_eq(Components.utils.evalInSandbox("chromeObj.name", chromeBox),
+  do_check_eq(Cu.evalInSandbox("chromeObj.name", chromeBox),
               "chromeObj");
 
   // contentBox can see properties of the content object, but not of either
   // chrome object, because by default, content -> chrome wrappers hide all
   // object properties.
-  do_check_eq(Components.utils.evalInSandbox("mainObj.name", contentBox),
+  do_check_eq(Cu.evalInSandbox("mainObj.name", contentBox),
               undefined);
-  do_check_eq(Components.utils.evalInSandbox("contentObj.name", contentBox),
+  do_check_eq(Cu.evalInSandbox("contentObj.name", contentBox),
               "contentObj");
-  do_check_eq(Components.utils.evalInSandbox("chromeObj.name", contentBox),
+  do_check_eq(Cu.evalInSandbox("chromeObj.name", contentBox),
               undefined);
 
   // When viewing an object in compartment A from the vantage point of

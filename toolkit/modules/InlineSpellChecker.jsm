@@ -254,8 +254,8 @@ InlineSpellChecker.prototype = {
 
     if (!gLanguageBundle) {
       // Create the bundles for language and region names.
-      var bundleService = Components.classes["@mozilla.org/intl/stringbundle;1"]
-                                    .getService(Components.interfaces.nsIStringBundleService);
+      var bundleService = Cc["@mozilla.org/intl/stringbundle;1"]
+                            .getService(Ci.nsIStringBundleService);
       gLanguageBundle = bundleService.createBundle(
           "chrome://global/locale/languageNames.properties");
       gRegionBundle = bundleService.createBundle(

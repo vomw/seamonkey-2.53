@@ -13,8 +13,8 @@
   <![CDATA[
     SimpleTest.waitForExplicitFinish();
 
-    const kPref = Components.classes["@mozilla.org/preferences-service;1"]
-                            .getService(Components.interfaces.nsIPrefBranch);
+    const kPref = Cc["@mozilla.org/preferences-service;1"]
+                    .getService(Ci.nsIPrefBranch);
 
     // preference values, set 1
     const kPrefValueSet1 =
@@ -26,12 +26,12 @@
         unichar_data: "äöüßÄÖÜ",
         file_data:    "/",
 
-        wstring: Components.classes["@mozilla.org/pref-localizedstring;1"]
-                           .createInstance(Components.interfaces.nsIPrefLocalizedString),
-        unichar: Components.classes["@mozilla.org/supports-string;1"]
-                           .createInstance(Components.interfaces.nsISupportsString),
-        file:    Components.classes["@mozilla.org/file/local;1"]
-                           .createInstance(Components.interfaces.nsILocalFile)
+        wstring: Cc["@mozilla.org/pref-localizedstring;1"]
+                   .createInstance(Ci.nsIPrefLocalizedString),
+        unichar: Cc["@mozilla.org/supports-string;1"]
+                   .createInstance(Ci.nsISupportsString),
+        file:    Cc["@mozilla.org/file/local;1"]
+                   .createInstance(Ci.nsILocalFile)
     };
     kPrefValueSet1.wstring.data = kPrefValueSet1.wstring_data;
     kPrefValueSet1.unichar.data = kPrefValueSet1.unichar_data;
@@ -47,12 +47,12 @@
         unichar_data: "áôùšŽ",
         file_data:    "/home",
 
-        wstring: Components.classes["@mozilla.org/pref-localizedstring;1"]
-                           .createInstance(Components.interfaces.nsIPrefLocalizedString),
-        unichar: Components.classes["@mozilla.org/supports-string;1"]
-                           .createInstance(Components.interfaces.nsISupportsString),
-        file:    Components.classes["@mozilla.org/file/local;1"]
-                           .createInstance(Components.interfaces.nsILocalFile)
+        wstring: Cc["@mozilla.org/pref-localizedstring;1"]
+                   .createInstance(Ci.nsIPrefLocalizedString),
+        unichar: Cc["@mozilla.org/supports-string;1"]
+                   .createInstance(Ci.nsISupportsString),
+        file:    Cc["@mozilla.org/file/local;1"]
+                   .createInstance(Ci.nsILocalFile)
     };
     kPrefValueSet2.wstring.data = kPrefValueSet2.wstring_data;
     kPrefValueSet2.unichar.data = kPrefValueSet2.unichar_data;
@@ -93,13 +93,13 @@
       kPref.setBoolPref("tests.static_preference_bool",   aPrefValueSet.bool);
       kPref.setCharPref("tests.static_preference_string", aPrefValueSet.string);
       kPref.setComplexValue("tests.static_preference_wstring",
-                            Components.interfaces.nsIPrefLocalizedString,
+                            Ci.nsIPrefLocalizedString,
                             aPrefValueSet.wstring);
       kPref.setComplexValue("tests.static_preference_unichar",
-                            Components.interfaces.nsISupportsString,
+                            Ci.nsISupportsString,
                             aPrefValueSet.unichar);
       kPref.setComplexValue("tests.static_preference_file",
-                            Components.interfaces.nsILocalFile,
+                            Ci.nsILocalFile,
                             aPrefValueSet.file);
     }
 
@@ -113,21 +113,21 @@
       try
       {
         result.wstring = kPref.getComplexValue("tests.static_preference_wstring",
-                                               Components.interfaces.nsIPrefLocalizedString);
+                                               Ci.nsIPrefLocalizedString);
         result.wstring_data = result.wstring.data;
       }
       catch (ignored) {};
       try
       {
         result.unichar = kPref.getComplexValue("tests.static_preference_unichar",
-                                               Components.interfaces.nsISupportsString);
+                                               Ci.nsISupportsString);
         result.unichar_data = result.unichar.data;
       }
       catch (ignored) {};
       try
       {
         result.file = kPref.getComplexValue("tests.static_preference_file",
-                                            Components.interfaces.nsILocalFile);
+                                            Ci.nsILocalFile);
         result.file_data    = result.file.data;
       }
       catch (ignored) {};
@@ -161,12 +161,12 @@
         wstring_data: GetXULElement(aPrefWindow, "tests.static_preference_wstring").value,
         unichar_data: GetXULElement(aPrefWindow, "tests.static_preference_unichar").value,
         file_data:    GetXULElement(aPrefWindow, "tests.static_preference_file"   ).value,
-        wstring: Components.classes["@mozilla.org/pref-localizedstring;1"]
-                           .createInstance(Components.interfaces.nsIPrefLocalizedString),
-        unichar: Components.classes["@mozilla.org/supports-string;1"]
-                           .createInstance(Components.interfaces.nsISupportsString),
-        file:    Components.classes["@mozilla.org/file/local;1"]
-                           .createInstance(Components.interfaces.nsILocalFile)
+        wstring: Cc["@mozilla.org/pref-localizedstring;1"]
+                   .createInstance(Ci.nsIPrefLocalizedString),
+        unichar: Cc["@mozilla.org/supports-string;1"]
+                   .createInstance(Ci.nsISupportsString),
+        file:    Cc["@mozilla.org/file/local;1"]
+                   .createInstance(Ci.nsILocalFile)
       }
       result.wstring.data = result.wstring_data;
       result.unichar.data = result.unichar_data;
@@ -196,12 +196,12 @@
         wstring_data: GetXULElement(aPrefWindow, "static_element_wstring").value,
         unichar_data: GetXULElement(aPrefWindow, "static_element_unichar").value,
         file_data:    GetXULElement(aPrefWindow, "static_element_file"   ).value,
-        wstring: Components.classes["@mozilla.org/pref-localizedstring;1"]
-                           .createInstance(Components.interfaces.nsIPrefLocalizedString),
-        unichar: Components.classes["@mozilla.org/supports-string;1"]
-                           .createInstance(Components.interfaces.nsISupportsString),
-        file:    Components.classes["@mozilla.org/file/local;1"]
-                           .createInstance(Components.interfaces.nsILocalFile)
+        wstring: Cc["@mozilla.org/pref-localizedstring;1"]
+                   .createInstance(Ci.nsIPrefLocalizedString),
+        unichar: Cc["@mozilla.org/supports-string;1"]
+                   .createInstance(Ci.nsISupportsString),
+        file:    Cc["@mozilla.org/file/local;1"]
+                   .createInstance(Ci.nsILocalFile)
       }
       result.wstring.data = result.wstring_data;
       result.unichar.data = result.unichar_data;

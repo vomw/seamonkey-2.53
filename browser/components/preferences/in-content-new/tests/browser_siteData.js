@@ -74,8 +74,8 @@ const cacheUsageGetter = {
     cacheUsageGetter._resolve(usage);
   },
   QueryInterface: XPCOMUtils.generateQI([
-    Components.interfaces.nsICacheStorageConsumptionObserver,
-    Components.interfaces.nsISupportsWeakReference
+    Ci.nsICacheStorageConsumptionObserver,
+    Ci.nsISupportsWeakReference
   ]),
 };
 

@@ -12,7 +12,7 @@ var gPrintSettings = null;
 var gStringBundle  = null;
 var gDoingMetric   = false;
 
-var gPrintSettingsInterface = Components.interfaces.nsIPrintSettings;
+var gPrintSettingsInterface = Ci.nsIPrintSettings;
 var gDoDebug = false;
 
 // ---------------------------------------------------
@@ -143,8 +143,8 @@ function changeMargins() {
 function customize( node ) {
   // If selection is now "Custom..." then prompt user for custom setting.
   if ( node.value == 6 ) {
-    var prompter = Components.classes["@mozilla.org/embedcomp/prompt-service;1"]
-                     .getService( Components.interfaces.nsIPromptService );
+    var prompter = Cc["@mozilla.org/embedcomp/prompt-service;1"]
+                     .getService( Ci.nsIPromptService );
     var title      = gDialog.strings["customPrompt.title"];
     var promptText = gDialog.strings["customPrompt.prompt"];
     var result = { value: node.custom };
@@ -236,13 +236,13 @@ function loadDialog() {
   var print_margin_right  = 0.5;
 
   try {
-    gPrefs = Components.classes["@mozilla.org/preferences-service;1"].getService(Components.interfaces.nsIPrefBranch);
+    gPrefs = Cc["@mozilla.org/preferences-service;1"].getService(Ci.nsIPrefBranch);
 
-    gPrintService = Components.classes["@mozilla.org/gfx/printsettings-service;1"];
+    gPrintService = Cc["@mozilla.org/gfx/printsettings-service;1"];
     if (gPrintService) {
       gPrintService = gPrintService.getService();
       if (gPrintService) {
-        gPrintService = gPrintService.QueryInterface(Components.interfaces.nsIPrintSettingsService);
+        gPrintService = gPrintService.QueryInterface(Ci.nsIPrintSettingsService);
       }
     }
   } catch (ex) {
@@ -332,8 +332,8 @@ function onLoad() {
   initDialog();
 
   if (window.arguments[0] != null) {
-    gPrintSettings = window.arguments[0].QueryInterface(Components.interfaces.nsIPrintSettings);
-    paramBlock     = window.arguments[1].QueryInterface(Components.interfaces.nsIDialogParamBlock);
+    gPrintSettings = window.arguments[0].QueryInterface(Ci.nsIPrintSettings);
+    paramBlock     = window.arguments[1].QueryInterface(Ci.nsIDialogParamBlock);
   } else if (gDoDebug) {
     alert("window.arguments[0] == null!");
   }

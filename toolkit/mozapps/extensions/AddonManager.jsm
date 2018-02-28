@@ -87,7 +87,7 @@ XPCOMUtils.defineLazyModuleGetter(this, "PromptUtils",
 
 XPCOMUtils.defineLazyGetter(this, "CertUtils", function() {
   let certUtils = {};
-  Components.utils.import("resource://gre/modules/CertUtils.jsm", certUtils);
+  Cu.import("resource://gre/modules/CertUtils.jsm", certUtils);
   return certUtils;
 });
 
@@ -853,7 +853,7 @@ var AddonManagerInternal = {
         for (let url of DEFAULT_PROVIDERS) {
           try {
             let scope = {};
-            Components.utils.import(url, scope);
+            Cu.import(url, scope);
             // Sanity check - make sure the provider exports a symbol that
             // has a 'startup' method
             let syms = Object.keys(scope);
@@ -879,7 +879,7 @@ var AddonManagerInternal = {
         let url = catman.getCategoryEntry(CATEGORY_PROVIDER_MODULE, entry);
 
         try {
-          Components.utils.import(url, {});
+          Cu.import(url, {});
           logger.debug(`Loaded provider scope for ${url}`);
         } catch (e) {
           AddonManagerPrivate.recordException("AMI", "provider " + url + " load failed", e);
@@ -1365,7 +1365,7 @@ var AddonManagerInternal = {
 
       if (this.updateEnabled) {
         let scope = {};
-        Components.utils.import("resource://gre/modules/LightweightThemeManager.jsm", scope);
+        Cu.import("resource://gre/modules/LightweightThemeManager.jsm", scope);
         scope.LightweightThemeManager.updateCurrentTheme();
 
         let allAddons = await this.getAllAddons();
@@ -1426,7 +1426,7 @@ var AddonManagerInternal = {
           appDisabled: false
         }, url);
 
-        Components.utils.import("resource://gre/modules/addons/AddonUpdateChecker.jsm");
+        Cu.import("resource://gre/modules/addons/AddonUpdateChecker.jsm");
         let update = null;
         try {
           let foundUpdates = await new Promise((resolve, reject) => {

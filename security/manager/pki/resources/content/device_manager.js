@@ -3,19 +3,19 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 "use strict";
 
-const nsIPKCS11Slot = Components.interfaces.nsIPKCS11Slot;
-const nsIPKCS11Module = Components.interfaces.nsIPKCS11Module;
+const nsIPKCS11Slot = Ci.nsIPKCS11Slot;
+const nsIPKCS11Module = Ci.nsIPKCS11Module;
 const nsPKCS11ModuleDB = "@mozilla.org/security/pkcs11moduledb;1";
-const nsIPKCS11ModuleDB = Components.interfaces.nsIPKCS11ModuleDB;
-const nsIPK11Token = Components.interfaces.nsIPK11Token;
+const nsIPKCS11ModuleDB = Ci.nsIPKCS11ModuleDB;
+const nsIPK11Token = Ci.nsIPK11Token;
 const nsPK11TokenDB = "@mozilla.org/security/pk11tokendb;1";
-const nsIPK11TokenDB = Components.interfaces.nsIPK11TokenDB;
-const nsIDialogParamBlock = Components.interfaces.nsIDialogParamBlock;
+const nsIPK11TokenDB = Ci.nsIPK11TokenDB;
+const nsIDialogParamBlock = Ci.nsIDialogParamBlock;
 const nsDialogParamBlock = "@mozilla.org/embedcomp/dialogparam;1";
-const nsIPKCS11 = Components.interfaces.nsIPKCS11;
+const nsIPKCS11 = Ci.nsIPKCS11;
 const nsPKCS11ContractID = "@mozilla.org/security/pkcs11;1";
 
-var { Services } = Components.utils.import("resource://gre/modules/Services.jsm", {});
+var { Services } = Cu.import("resource://gre/modules/Services.jsm", {});
 
 var bundle;
 var secmoddb;
@@ -35,7 +35,7 @@ function DeregisterSmartCardObservers() {
 /* Do the initial load of all PKCS# modules and list them. */
 function LoadModules() {
   bundle = document.getElementById("pippki_bundle");
-  secmoddb = Components.classes[nsPKCS11ModuleDB].getService(nsIPKCS11ModuleDB);
+  secmoddb = Cc[nsPKCS11ModuleDB].getService(nsIPKCS11ModuleDB);
   Services.obs.addObserver(smartCardObserver, "smartcard-insert");
   Services.obs.addObserver(smartCardObserver, "smartcard-remove");
 
@@ -43,7 +43,7 @@ function LoadModules() {
 }
 
 function getPKCS11() {
-  return Components.classes[nsPKCS11ContractID].getService(nsIPKCS11);
+  return Cc[nsPKCS11ContractID].getService(nsIPKCS11);
 }
 
 function getNSSString(name) {
@@ -51,14 +51,14 @@ function getNSSString(name) {
 }
 
 function doPrompt(msg) {
-  let prompts = Components.classes["@mozilla.org/embedcomp/prompt-service;1"].
-    getService(Components.interfaces.nsIPromptService);
+  let prompts = Cc["@mozilla.org/embedcomp/prompt-service;1"].
+    getService(Ci.nsIPromptService);
   prompts.alert(window, null, msg);
 }
 
 function doConfirm(msg) {
-  let prompts = Components.classes["@mozilla.org/embedcomp/prompt-service;1"].
-    getService(Components.interfaces.nsIPromptService);
+  let prompts = Cc["@mozilla.org/embedcomp/prompt-service;1"].
+    getService(Ci.nsIPromptService);
   return prompts.confirm(window, null, msg);
 }
 
@@ -387,8 +387,8 @@ function onSmartCardChange() {
 
 function changePassword() {
   getSelectedItem();
-  let params = Components.classes[nsDialogParamBlock]
-                         .createInstance(nsIDialogParamBlock);
+  let params = Cc[nsDialogParamBlock]
+                 .createInstance(nsIDialogParamBlock);
   params.SetString(1, selected_slot.tokenName);
   window.openDialog("changepassword.xul", "", "chrome,centerscreen,modal",
                     params);
@@ -418,7 +418,7 @@ function toggleFIPS() {
     // In FIPS mode the password must be non-empty.
     // This is different from what we allow in NON-Fips mode.
 
-    var tokendb = Components.classes[nsPK11TokenDB].getService(nsIPK11TokenDB);
+    var tokendb = Cc[nsPK11TokenDB].getService(nsIPK11TokenDB);
     var internal_token = tokendb.getInternalKeyToken(); // nsIPK11Token
     if (!internal_token.hasPassword) {
       // Token has either no or an empty password.

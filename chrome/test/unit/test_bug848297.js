@@ -8,7 +8,7 @@ var MANIFESTS = [
 ];
 
 // Stub in the locale service so we can control what gets returned as the OS locale setting
-Components.utils.import("resource://gre/modules/XPCOMUtils.jsm");
+Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 
 registerManifests(MANIFESTS);
 

@@ -81,12 +81,12 @@ var ContentPrefTest = {
     }
     // if running in a content process, this just returns the path
     // profile was initialized in the ipc head file
-    let env = Components.classes["@mozilla.org/process/environment;1"]
-                        .getService(Components.interfaces.nsIEnvironment);
+    let env = Cc["@mozilla.org/process/environment;1"]
+                .getService(Ci.nsIEnvironment);
     // the python harness sets this in the environment for us
     let profd = env.get("XPCSHELL_TEST_PROFILE_DIR");
-    let file = Components.classes["@mozilla.org/file/local;1"]
-                         .createInstance(Components.interfaces.nsILocalFile);
+    let file = Cc["@mozilla.org/file/local;1"]
+                 .createInstance(Ci.nsILocalFile);
     file.initWithPath(profd);
     return file;
   },

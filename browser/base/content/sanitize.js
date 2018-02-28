@@ -5,8 +5,8 @@
 
 /* import-globals-from sanitizeDialog.js */
 
-Components.utils.import("resource://gre/modules/XPCOMUtils.jsm");
-Components.utils.import("resource://gre/modules/Services.jsm");
+Cu.import("resource://gre/modules/XPCOMUtils.jsm");
+Cu.import("resource://gre/modules/Services.jsm");
 XPCOMUtils.defineLazyModuleGetter(this, "AppConstants",
                                   "resource://gre/modules/AppConstants.jsm");
 XPCOMUtils.defineLazyModuleGetter(this, "PlacesUtils",
@@ -238,8 +238,8 @@ Sanitizer.prototype = {
         // Clear cookies.
         TelemetryStopwatch.start("FX_SANITIZE_COOKIES_2", refObj);
         try {
-          let cookieMgr = Components.classes["@mozilla.org/cookiemanager;1"]
-                                    .getService(Ci.nsICookieManager);
+          let cookieMgr = Cc["@mozilla.org/cookiemanager;1"]
+                            .getService(Ci.nsICookieManager);
           if (range) {
             // Iterate through the cookies and delete any created after our cutoff.
             let cookiesEnum = cookieMgr.enumerator;
@@ -269,8 +269,8 @@ Sanitizer.prototype = {
 
         // Clear deviceIds. Done asynchronously (returns before complete).
         try {
-          let mediaMgr = Components.classes["@mozilla.org/mediaManagerService;1"]
-                                   .getService(Ci.nsIMediaManagerService);
+          let mediaMgr = Cc["@mozilla.org/mediaManagerService;1"]
+                           .getService(Ci.nsIMediaManagerService);
           mediaMgr.sanitizeDeviceIds(range && range[0]);
         } catch (ex) {
           seenException = ex;
@@ -292,7 +292,7 @@ Sanitizer.prototype = {
     offlineApps: {
       async clear(range) {
         // AppCache
-        Components.utils.import("resource:///modules/offlineAppCache.jsm");
+        Cu.import("resource:///modules/offlineAppCache.jsm");
         // This doesn't wait for the cleanup to be complete.
         OfflineAppCacheHelper.clear();
 
@@ -365,8 +365,8 @@ Sanitizer.prototype = {
         }
 
         try {
-          let predictor = Components.classes["@mozilla.org/network/predictor;1"]
-                                    .getService(Components.interfaces.nsINetworkPredictor);
+          let predictor = Cc["@mozilla.org/network/predictor;1"]
+                            .getService(Ci.nsINetworkPredictor);
           predictor.reset();
         } catch (ex) {
           seenException = ex;
@@ -473,8 +473,8 @@ Sanitizer.prototype = {
 
         try {
           // clear all auth tokens
-          let sdr = Components.classes["@mozilla.org/security/sdr;1"]
-                              .getService(Components.interfaces.nsISecretDecoderRing);
+          let sdr = Cc["@mozilla.org/security/sdr;1"]
+                      .getService(Ci.nsISecretDecoderRing);
           sdr.logoutAndTeardown();
 
           // clear FTP and plain HTTP auth sessions
@@ -508,8 +508,8 @@ Sanitizer.prototype = {
 
         try {
           // Clear site-specific settings like page-zoom level
-          let cps = Components.classes["@mozilla.org/content-pref/service;1"]
-                              .getService(Components.interfaces.nsIContentPrefService2);
+          let cps = Cc["@mozilla.org/content-pref/service;1"]
+                      .getService(Ci.nsIContentPrefService2);
           if (startDateMS == null) {
             cps.removeAllDomains(null);
           } else {
@@ -782,7 +782,7 @@ Sanitizer.clearPluginData = async function(range) {
             ph.clearSiteData(tag, null, FLAG_CLEAR_ALL, age, resolve)
           );
           // If the plugin doesn't support clearing by age, clear everything.
-          if (rv == Components.results.NS_ERROR_PLUGIN_TIME_RANGE_NOT_SUPPORTED) {
+          if (rv == Cr.NS_ERROR_PLUGIN_TIME_RANGE_NOT_SUPPORTED) {
             await new Promise(resolve =>
               ph.clearSiteData(tag, null, FLAG_CLEAR_ALL, -1, resolve)
             );
@@ -822,8 +822,8 @@ Sanitizer.clearPluginData = async function(range) {
 Sanitizer._prefs = null;
 Sanitizer.__defineGetter__("prefs", function() {
   return Sanitizer._prefs ? Sanitizer._prefs
-    : Sanitizer._prefs = Components.classes["@mozilla.org/preferences-service;1"]
-                         .getService(Components.interfaces.nsIPrefService)
+    : Sanitizer._prefs = Cc["@mozilla.org/preferences-service;1"]
+                         .getService(Ci.nsIPrefService)
                          .getBranch(Sanitizer.PREF_DOMAIN);
 });
 

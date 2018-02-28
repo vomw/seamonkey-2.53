@@ -49,8 +49,8 @@ async function expectFocusOnF6(backward, expectedDocument, expectedElement, onCo
       }
 
       contentExpectedElement.addEventListener("focus", function() {
-        const contentFM = Components.classes["@mozilla.org/focus-manager;1"].
-                            getService(Components.interfaces.nsIFocusManager);
+        const contentFM = Cc["@mozilla.org/focus-manager;1"].
+                            getService(Ci.nsIFocusManager);
         let details = contentFM.focusedWindow.document.documentElement.id;
         if (contentFM.focusedElement) {
           details += "," + contentFM.focusedElement.id;

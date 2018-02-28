@@ -2,13 +2,13 @@
  * http://creativecommons.org/publicdomain/zero/1.0/
  */
 
-Components.utils.import("resource://gre/modules/Services.jsm");
+Cu.import("resource://gre/modules/Services.jsm");
 
 // restartManager() mucks with XPIProvider.jsm importing, so we hack around.
 this.__defineGetter__("XPIProvider", function() {
   let scope = {};
-  return Components.utils.import("resource://gre/modules/addons/XPIProvider.jsm", scope)
-                   .XPIProvider;
+  return Cu.import("resource://gre/modules/addons/XPIProvider.jsm", scope)
+           .XPIProvider;
 });
 
 const addonId = "addon1@tests.mozilla.org";

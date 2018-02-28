@@ -5,7 +5,7 @@ gUseRealCertChecks = true;
 const DATA = "data/signing_checks/";
 const ID = "test@tests.mozilla.org";
 
-Components.utils.import("resource://testing-common/httpd.js");
+Cu.import("resource://testing-common/httpd.js");
 var gServer = new HttpServer();
 gServer.start();
 
@@ -36,7 +36,7 @@ function verifySignatures() {
     Services.obs.addObserver(observer, "xpi-signature-changed");
 
     do_print("Verifying signatures");
-    let XPIscope = Components.utils.import("resource://gre/modules/addons/XPIProvider.jsm", {});
+    let XPIscope = Cu.import("resource://gre/modules/addons/XPIProvider.jsm", {});
     XPIscope.XPIProvider.verifySignatures();
   });
 }

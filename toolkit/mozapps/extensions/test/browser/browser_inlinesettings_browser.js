@@ -4,9 +4,9 @@
 
 /* globals TestUtils */
 
-var {Extension} = Components.utils.import("resource://gre/modules/Extension.jsm", {});
+var {Extension} = Cu.import("resource://gre/modules/Extension.jsm", {});
 
-Components.utils.import("resource://testing-common/ContentTask.jsm", {});
+Cu.import("resource://testing-common/ContentTask.jsm", {});
 
 var gAddon;
 var gOtherAddon;

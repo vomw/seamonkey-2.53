@@ -1,9 +1,9 @@
 function newCacheBackEndUsed()
 {
-  var cache1srv = Components.classes["@mozilla.org/network/cache-service;1"]
-                            .getService(Components.interfaces.nsICacheService);
-  var cache2srv = Components.classes["@mozilla.org/netwerk/cache-storage-service;1"]
-                            .getService(Components.interfaces.nsICacheStorageService);
+  var cache1srv = Cc["@mozilla.org/network/cache-service;1"]
+                    .getService(Ci.nsICacheService);
+  var cache2srv = Cc["@mozilla.org/netwerk/cache-storage-service;1"]
+                    .getService(Ci.nsICacheStorageService);
 
   return cache1srv.cacheIOTarget != cache2srv.ioTarget;
 }
@@ -98,7 +98,7 @@ OpenCallback.prototype =
         iid.equals(Ci.nsICacheEntryOpenCallback)) {
       return this;
     }
-    throw Components.results.NS_ERROR_NO_INTERFACE;
+    throw Cr.NS_ERROR_NO_INTERFACE;
   },
   onCacheEntryCheck: function(entry, appCache)
   {
@@ -299,7 +299,7 @@ VisitCallback.prototype =
         iid.equals(Ci.nsICacheStorageVisitor)) {
       return this;
     }
-    throw Components.results.NS_ERROR_NO_INTERFACE;
+    throw Cr.NS_ERROR_NO_INTERFACE;
   },
   onCacheStorageInfo: function(num, consumption)
   {
@@ -375,7 +375,7 @@ EvictionCallback.prototype =
         iid.equals(Ci.nsICacheEntryDoomCallback)) {
       return this;
     }
-    throw Components.results.NS_ERROR_NO_INTERFACE;
+    throw Cr.NS_ERROR_NO_INTERFACE;
   },
   onCacheEntryDoomed: function(result)
   {

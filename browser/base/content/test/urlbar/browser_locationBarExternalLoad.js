@@ -44,8 +44,8 @@ async function testURL(url, loadFunc, endFunc) {
 
   await ContentTask.spawn(browser, { isRemote: gMultiProcessBrowser },
     async function(arg) {
-      const fm = Components.classes["@mozilla.org/focus-manager;1"].
-                            getService(Components.interfaces.nsIFocusManager);
+      const fm = Cc["@mozilla.org/focus-manager;1"].
+                            getService(Ci.nsIFocusManager);
       Assert.equal(fm.focusedElement, null, "focusedElement not null");
 
       if (arg.isRemote) {

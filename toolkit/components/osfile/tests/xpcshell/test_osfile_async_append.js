@@ -2,7 +2,7 @@
 
 do_print("starting tests");
 
-Components.utils.import("resource://gre/modules/osfile.jsm");
+Cu.import("resource://gre/modules/osfile.jsm");
 
 /**
  * A test to check that the |append| mode flag is correctly implemented.

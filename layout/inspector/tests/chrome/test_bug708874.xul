@@ -14,10 +14,10 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=708874
 
 /** Test for Bug 708874 - API for locking pseudo-class state of an element **/
 
-var DOMUtils = Components.classes["@mozilla.org/inspector/dom-utils;1"]
-               .getService(Components.interfaces.inIDOMUtils);
-var DOMWindowUtils = window.QueryInterface(Components.interfaces.nsIInterfaceRequestor)
-                     .getInterface(Components.interfaces.nsIDOMWindowUtils);
+var DOMUtils = Cc["@mozilla.org/inspector/dom-utils;1"]
+               .getService(Ci.inIDOMUtils);
+var DOMWindowUtils = window.QueryInterface(Ci.nsIInterfaceRequestor)
+                     .getInterface(Ci.nsIDOMWindowUtils);
 
 var defaultColor = "rgb(0, 0, 0)";
 var disabledColor = "rgb(40, 0, 0)";

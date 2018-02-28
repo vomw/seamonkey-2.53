@@ -1,7 +1,7 @@
 
 
-const nsIFilePicker = Components.interfaces.nsIFilePicker;
-const nsILayoutRegressionTester = Components.interfaces.nsILayoutRegressionTester;
+const nsIFilePicker = Ci.nsIFilePicker;
+const nsILayoutRegressionTester = Ci.nsILayoutRegressionTester;
 
 const kTestTypeBaseline         = 1;
 const kTestTypeVerify           = 2;
@@ -109,33 +109,33 @@ function SaveFormToPrefs()
 
 function GetURISpecFromFile(inFile)
 {
-  var ioService = Components.classes["@mozilla.org/network/io-service;1"].getService(Components.interfaces.nsIIOService);
-  var fileHandler = ioService.getProtocolHandler("file").QueryInterface(Components.interfaces.nsIFileProtocolHandler);
+  var ioService = Cc["@mozilla.org/network/io-service;1"].getService(Ci.nsIIOService);
+  var fileHandler = ioService.getProtocolHandler("file").QueryInterface(Ci.nsIFileProtocolHandler);
   return fileHandler.getURLSpecFromFile(inFile);
 }
 
 function GetFileFromURISpec(uriSpec)
 {
-  var ioService = Components.classes["@mozilla.org/network/io-service;1"].getService(Components.interfaces.nsIIOService);
-  var fileHandler = ioService.getProtocolHandler("file").QueryInterface(Components.interfaces.nsIFileProtocolHandler);
+  var ioService = Cc["@mozilla.org/network/io-service;1"].getService(Ci.nsIIOService);
+  var fileHandler = ioService.getProtocolHandler("file").QueryInterface(Ci.nsIFileProtocolHandler);
   return fileHandler.getFileFromURLSpec(uriSpec);
 }
 
 function SaveStringPref(inPrefName, inPrefValue)
 {
-  var prefs = Components.classes["@mozilla.org/preferences-service;1"].getService(Components.interfaces.nsIPrefBranch);
+  var prefs = Cc["@mozilla.org/preferences-service;1"].getService(Ci.nsIPrefBranch);
   prefs.setCharPref(inPrefName, inPrefValue);
 }
 
 function GetStringPref(inPrefName)
 {
-  var prefs = Components.classes["@mozilla.org/preferences-service;1"].getService(Components.interfaces.nsIPrefBranch);
+  var prefs = Cc["@mozilla.org/preferences-service;1"].getService(Ci.nsIPrefBranch);
   return prefs.getCharPref(inPrefName); 
 }
 
 function ClearPref(inPrefName)
 {
-  var prefs = Components.classes["@mozilla.org/preferences-service;1"].getService(Components.interfaces.nsIPrefBranch);
+  var prefs = Cc["@mozilla.org/preferences-service;1"].getService(Ci.nsIPrefBranch);
   prefs.clearUserPref(inPrefName); 
 }
 
@@ -166,7 +166,7 @@ function PickDirectory()
 {
   netscape.security.PrivilegeManager.enablePrivilege("UniversalXPConnect");
 
-  var fp = Components.classes["@mozilla.org/filepicker;1"].createInstance(nsIFilePicker);
+  var fp = Cc["@mozilla.org/filepicker;1"].createInstance(nsIFilePicker);
   fp.init(window, "Pick a directory", nsIFilePicker.modeGetFolder);
   var result = fp.show();
   if (result == nsIFilePicker.returnCancel)
@@ -182,7 +182,7 @@ function PickFileURL()
 {
   netscape.security.PrivilegeManager.enablePrivilege("UniversalXPConnect");
 
-  var fp = Components.classes["@mozilla.org/filepicker;1"].createInstance(nsIFilePicker);
+  var fp = Cc["@mozilla.org/filepicker;1"].createInstance(nsIFilePicker);
   fp.init(window, "Pick a directory", nsIFilePicker.modeOpen);
   fp.appendFilters(nsIFilePicker.filterHTML + nsIFilePicker.filterText);
   
@@ -320,7 +320,7 @@ function ChooseOutputDirectory(inputElementID)
 
 function CompareFrameDumps(testFileBasename, baselineDir, baselineExt, verifyDir, verifyExt)
 {
-  var debugObject = Components.classes["@mozilla.org/layout-debug/regressiontester;1"].createInstance(nsILayoutRegressionTester);
+  var debugObject = Cc["@mozilla.org/layout-debug/regressiontester;1"].createInstance(nsILayoutRegressionTester);
   
   var baseFile = baselineDir.clone();
   baseFile.append(testFileBasename + baselineExt);
@@ -341,7 +341,7 @@ function CompareFrameDumps(testFileBasename, baselineDir, baselineExt, verifyDir
 
 function DumpFrames(testWindow, testFileName, outputDir, outputFileExtension)
 {
-  var debugObject = Components.classes["@mozilla.org/layout-debug/regressiontester;1"].createInstance(nsILayoutRegressionTester);
+  var debugObject = Cc["@mozilla.org/layout-debug/regressiontester;1"].createInstance(nsILayoutRegressionTester);
 
   var outputFile = outputDir.clone();
   outputFile.append(testFileName.replace(".html", outputFileExtension));
@@ -420,7 +420,7 @@ function AddDirectoryEntriesToTestList(inDirFile, inRequiredExtension)
   while (enumerator.hasMoreElements())
   {
     var curFile = enumerator.getNext();
-    curFile = curFile.QueryInterface(Components.interfaces.nsIFile);
+    curFile = curFile.QueryInterface(Ci.nsIFile);
 
     var leafName = curFile.leafName;
     if (leafName.indexOf(inRequiredExtension) != -1)
@@ -441,7 +441,7 @@ function DirectoryEntriesToArray(inDirFile, inRequiredExtension)
   while (enumerator.hasMoreElements())
   {
     var curFile = enumerator.getNext();
-    curFile = curFile.QueryInterface(Components.interfaces.nsIFile);
+    curFile = curFile.QueryInterface(Ci.nsIFile);
     var leafName = curFile.leafName;
     if (leafName.indexOf(inRequiredExtension) != -1)
     {

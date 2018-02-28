@@ -21,12 +21,12 @@
       "use strict";
 
       var ios =
-          Components.classes["@mozilla.org/network/io-service;1"]
-                    .getService(Components.interfaces.nsIIOService);
+          Cc["@mozilla.org/network/io-service;1"]
+            .getService(Ci.nsIIOService);
       /* global Ci, addMessageListener */
       let cr =
-          Components.classes["@mozilla.org/chrome/chrome-registry;1"]
-                    .getService(Ci.nsIXULChromeRegistry);
+          Cc["@mozilla.org/chrome/chrome-registry;1"]
+            .getService(Ci.nsIXULChromeRegistry);
       addMessageListener("test687194:resolveChromeURI", function(message) {
         let result;
         let threw = false;

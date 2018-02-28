@@ -3,11 +3,11 @@
 // http://creativecommons.org/publicdomain/zero/1.0/
 
 "use strict";
-const { require } = Components.utils.import("resource://devtools/shared/Loader.jsm", {});
+const { require } = Cu.import("resource://devtools/shared/Loader.jsm", {});
 const { FallibleJSPropertyProvider: JSPropertyProvider } =
   require("devtools/shared/webconsole/js-property-provider");
 
-Components.utils.import("resource://gre/modules/jsdebugger.jsm");
+Cu.import("resource://gre/modules/jsdebugger.jsm");
 addDebuggerToGlobal(this);
 
 function run_test() {
@@ -28,14 +28,14 @@ function run_test() {
   const testHyphenated = 'var testHyphenated = {"prop-A": "res-A"}';
   const testLet = "let foobar = {a: ''}; const blargh = {a: 1};";
 
-  let sandbox = Components.utils.Sandbox("http://example.com");
+  let sandbox = Cu.Sandbox("http://example.com");
   let dbg = new Debugger();
   let dbgObject = dbg.addDebuggee(sandbox);
   let dbgEnv = dbgObject.asEnvironment();
-  Components.utils.evalInSandbox(testArray, sandbox);
-  Components.utils.evalInSandbox(testObject, sandbox);
-  Components.utils.evalInSandbox(testHyphenated, sandbox);
-  Components.utils.evalInSandbox(testLet, sandbox);
+  Cu.evalInSandbox(testArray, sandbox);
+  Cu.evalInSandbox(testObject, sandbox);
+  Cu.evalInSandbox(testHyphenated, sandbox);
+  Cu.evalInSandbox(testLet, sandbox);
 
   do_print("Running tests with dbgObject");
   runChecks(dbgObject, null);

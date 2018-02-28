@@ -3,7 +3,7 @@
  * You can obtain one at http://mozilla.org/MPL/2.0/. */
 "use strict";
 
-Components.utils.import("resource://gre/modules/PropertyListUtils.jsm");
+Cu.import("resource://gre/modules/PropertyListUtils.jsm");
 
 function checkValue(aPropertyListObject, aType, aValue) {
   do_check_eq(PropertyListUtils.getObjectType(aPropertyListObject), aType);

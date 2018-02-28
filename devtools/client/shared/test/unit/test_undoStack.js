@@ -5,7 +5,7 @@
 
 "use strict";
 
-const {Loader} = Components.utils.import("resource://gre/modules/commonjs/toolkit/loader.js", {});
+const {Loader} = Cu.import("resource://gre/modules/commonjs/toolkit/loader.js", {});
 
 const loader = new Loader.Loader({
   paths: {

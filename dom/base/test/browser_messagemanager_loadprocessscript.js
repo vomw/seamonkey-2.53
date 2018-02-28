@@ -17,8 +17,8 @@ function checkBaseProcessCount(description) {
 }
 
 function processScript() {
-  let cpmm = Components.classes["@mozilla.org/childprocessmessagemanager;1"]
-           .getService(Components.interfaces.nsISyncMessageSender);
+  let cpmm = Cc["@mozilla.org/childprocessmessagemanager;1"]
+           .getService(Ci.nsISyncMessageSender);
   if (cpmm !== this) {
     dump("Test failed: wrong global object\n");
     return;

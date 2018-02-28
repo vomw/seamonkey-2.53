@@ -1,7 +1,7 @@
 "use strict";
 
-var {ObjectUtils} = Components.utils.import("resource://gre/modules/ObjectUtils.jsm", {});
-var {PromiseTestUtils} = Components.utils.import("resource://testing-common/PromiseTestUtils.jsm", {});
+var {ObjectUtils} = Cu.import("resource://gre/modules/ObjectUtils.jsm", {});
+var {PromiseTestUtils} = Cu.import("resource://testing-common/PromiseTestUtils.jsm", {});
 
 add_task(async function test_strict() {
   let loose = { a: 1 };
