@@ -120,8 +120,8 @@ function restartClicked() {
 
   window.close();
 
-  let appStartup = Components.classes["@mozilla.org/toolkit/app-startup;1"].
-                   getService(Components.interfaces.nsIAppStartup);
+  let appStartup = Cc["@mozilla.org/toolkit/app-startup;1"].
+                   getService(Ci.nsIAppStartup);
   appStartup.quit(Ci.nsIAppStartup.eAttemptQuit | Ci.nsIAppStartup.eRestart);
 }
 

@@ -12,7 +12,7 @@ var view =
     browseForConfig: function()
     {
         enablePrivilege('UniversalXPConnect');
-        var fp = Components.classes["@mozilla.org/filepicker;1"].
+        var fp = Cc["@mozilla.org/filepicker;1"].
         createInstance(nsIFilePicker);
         fp.init(window,'XSLTMark Description File',nsIFilePicker.modeOpen);
         fp.appendFilter('*.conf', '*.conf');
@@ -20,7 +20,7 @@ var view =
         var res = fp.show();
 
         if (res == nsIFilePicker.returnOK) {
-            this.configUrl = Components.classes[STDURL_CTRID].createInstance(nsIURI);
+            this.configUrl = Cc[STDURL_CTRID].createInstance(nsIURI);
             this.configUrl.spec = fp.fileURL.spec;
             document.getElementById('config').setAttribute('value', this.configUrl.spec);
         }
@@ -153,7 +153,7 @@ var view =
         enablePrivilege('UniversalXPConnect');
         if (!this.testArray) {
             if (!this.configUrl) {
-                this.configUrl = Components.classes[STDURL_CTRID].createInstance(nsIURI);
+                this.configUrl = Cc[STDURL_CTRID].createInstance(nsIURI);
                 this.configUrl.spec = document.getElementById('config').value;
             }
             this.parseConfig();

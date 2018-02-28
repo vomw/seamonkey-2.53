@@ -1328,7 +1328,7 @@ BrowserElementChild.prototype = {
 
   _initFinder: function() {
     if (!this._finder) {
-      let {Finder} = Components.utils.import("resource://gre/modules/Finder.jsm", {});
+      let {Finder} = Cu.import("resource://gre/modules/Finder.jsm", {});
       this._finder = new Finder(docShell);
     }
     let listener = {

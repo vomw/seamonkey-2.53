@@ -6,14 +6,14 @@
 // helper function to shortcut component creation
 function doCreate(aContract, aInterface)
 {
-    return Components.classes[aContract].createInstance(aInterface);
+    return Cc[aContract].createInstance(aInterface);
 }
 
 // for the items, loading a text file
 const IOSERVICE_CTRID = "@mozilla.org/network/io-service;1";
-const nsIIOService    = Components.interfaces.nsIIOService;
+const nsIIOService    = Ci.nsIIOService;
 const SIS_CTRID       = "@mozilla.org/scriptableinputstream;1"
-const nsISIS          = Components.interfaces.nsIScriptableInputStream;
+const nsISIS          = Ci.nsIScriptableInputStream;
 
 // rdf foo, onload handler
 const kRDFSvcContractID = "@mozilla.org/rdf/rdf-service;1";
@@ -22,27 +22,27 @@ const kRDFInMemContractID =
 const kRDFContUtilsID = "@mozilla.org/rdf/container-utils;1";
 const kRDFXMLSerializerID = "@mozilla.org/rdf/xml-serializer;1";
 const kIOSvcContractID  = "@mozilla.org/network/io-service;1";
-const kStandardURL = Components.classes["@mozilla.org/network/standard-url;1"];
-const nsIURL = Components.interfaces.nsIURL;
-const nsIStandardURL = Components.interfaces.nsIStandardURL;
-const nsIFilePicker = Components.interfaces.nsIFilePicker;
-const nsIXULTreeBuilder = Components.interfaces.nsIXULTreeBuilder;
-const nsIXULTemplateBuilder = Components.interfaces.nsIXULTemplateBuilder;
-const kIOSvc = Components.classes[kIOSvcContractID]
-    .getService(Components.interfaces.nsIIOService);
-const nsIRDFService = Components.interfaces.nsIRDFService;
-const nsIRDFDataSource = Components.interfaces.nsIRDFDataSource;
-const nsIRDFRemoteDataSource = Components.interfaces.nsIRDFRemoteDataSource;
+const kStandardURL = Cc["@mozilla.org/network/standard-url;1"];
+const nsIURL = Ci.nsIURL;
+const nsIStandardURL = Ci.nsIStandardURL;
+const nsIFilePicker = Ci.nsIFilePicker;
+const nsIXULTreeBuilder = Ci.nsIXULTreeBuilder;
+const nsIXULTemplateBuilder = Ci.nsIXULTemplateBuilder;
+const kIOSvc = Cc[kIOSvcContractID]
+    .getService(Ci.nsIIOService);
+const nsIRDFService = Ci.nsIRDFService;
+const nsIRDFDataSource = Ci.nsIRDFDataSource;
+const nsIRDFRemoteDataSource = Ci.nsIRDFRemoteDataSource;
 const nsIRDFPurgeableDataSource =
-    Components.interfaces.nsIRDFPurgeableDataSource;
-const nsIRDFResource = Components.interfaces.nsIRDFResource;
-const nsIRDFLiteral = Components.interfaces.nsIRDFLiteral;
-const nsIRDFInt = Components.interfaces.nsIRDFInt;
-const nsIRDFContainerUtils = Components.interfaces.nsIRDFContainerUtils;
-const nsIRDFXMLSerializer = Components.interfaces.nsIRDFXMLSerializer;
-const nsIRDFXMLSource = Components.interfaces.nsIRDFXMLSource;
+    Ci.nsIRDFPurgeableDataSource;
+const nsIRDFResource = Ci.nsIRDFResource;
+const nsIRDFLiteral = Ci.nsIRDFLiteral;
+const nsIRDFInt = Ci.nsIRDFInt;
+const nsIRDFContainerUtils = Ci.nsIRDFContainerUtils;
+const nsIRDFXMLSerializer = Ci.nsIRDFXMLSerializer;
+const nsIRDFXMLSource = Ci.nsIRDFXMLSource;
 const kRDFSvc =
-    Components.classes[kRDFSvcContractID].getService(nsIRDFService);
+    Cc[kRDFSvcContractID].getService(nsIRDFService);
 const krTypeCat = kRDFSvc.GetResource("http://home.netscape.com/NC-rdf#category");
 const krTypeFailCount = kRDFSvc.GetResource("http://home.netscape.com/NC-rdf#failCount");
 const krTypeName = kRDFSvc.GetResource("http://home.netscape.com/NC-rdf#name");

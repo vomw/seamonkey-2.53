@@ -1,4 +1,4 @@
-Components.utils.import("resource://gre/modules/XPCOMUtils.jsm");
+Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 
 
 function is_hidden(element) {
@@ -89,7 +89,7 @@ function isSecurityState(browser, expectedState) {
     return;
   }
 
-  const wpl = Components.interfaces.nsIWebProgressListener;
+  const wpl = Ci.nsIWebProgressListener;
 
   // determine the security state
   let isSecure = ui.state & wpl.STATE_IS_SECURE;

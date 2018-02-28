@@ -113,7 +113,7 @@ describe("Top Stories Feed", () => {
       FakePrefs.prototype.prefs["feeds.section.topstories.options"] = "invalid";
       instance.init();
 
-      assert.called(Components.utils.reportError);
+      assert.called(Cu.reportError);
     });
     it("should report error for missing api key", () => {
       let fakeServices = {prefs: {getCharPref: sinon.spy()}, locale: {getRequestedLocale: sinon.spy()}};
@@ -125,7 +125,7 @@ describe("Top Stories Feed", () => {
       }`;
       instance.init();
 
-      assert.called(Components.utils.reportError);
+      assert.called(Cu.reportError);
     });
     it("should deregister section", () => {
       instance.onAction({type: at.UNINIT});
@@ -200,7 +200,7 @@ describe("Top Stories Feed", () => {
       assert.calledOnce(fetchStub);
       assert.calledWithExactly(fetchStub, instance.stories_endpoint);
       assert.notCalled(instance.store.dispatch);
-      assert.called(Components.utils.reportError);
+      assert.called(Cu.reportError);
     });
     it("should exclude blocked (dismissed) URLs", async () => {
       let fetchStub = globals.sandbox.stub();
@@ -277,7 +277,7 @@ describe("Top Stories Feed", () => {
       assert.calledOnce(fetchStub);
       assert.calledWithExactly(fetchStub, instance.topics_endpoint);
       assert.notCalled(instance.store.dispatch);
-      assert.called(Components.utils.reportError);
+      assert.called(Cu.reportError);
     });
   });
   describe("#update", () => {

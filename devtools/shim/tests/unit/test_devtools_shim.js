@@ -5,7 +5,7 @@
 "use strict";
 
 const { DevToolsShim: realDevToolsShim } =
-    Components.utils.import("chrome://devtools-shim/content/DevToolsShim.jsm", {});
+    Cu.import("chrome://devtools-shim/content/DevToolsShim.jsm", {});
 
 // Create a copy of the DevToolsShim for the test.
 const DevToolsShim = Object.assign({}, realDevToolsShim);

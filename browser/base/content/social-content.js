@@ -77,8 +77,8 @@ const SocialErrorListener = {
 
   init() {
     addMessageListener("Social:SetErrorURL", this);
-    let webProgress = docShell.QueryInterface(Components.interfaces.nsIInterfaceRequestor)
-                              .getInterface(Components.interfaces.nsIWebProgress);
+    let webProgress = docShell.QueryInterface(Ci.nsIInterfaceRequestor)
+                              .getInterface(Ci.nsIWebProgress);
     webProgress.addProgressListener(this, Ci.nsIWebProgress.NOTIFY_STATE_REQUEST |
                                           Ci.nsIWebProgress.NOTIFY_LOCATION);
   },
@@ -131,14 +131,14 @@ const SocialErrorListener = {
           failure = aRequest.responseStatus >= 400 &&
                     aRequest.responseStatus < 600;
         } catch (e) {
-          failure = aStatus != Components.results.NS_OK;
+          failure = aStatus != Cr.NS_OK;
         }
       }
     }
 
     // Calling cancel() will raise some OnStateChange notifications by itself,
     // so avoid doing that more than once
-    if (failure && aStatus != Components.results.NS_BINDING_ABORTED) {
+    if (failure && aStatus != Cr.NS_BINDING_ABORTED) {
       // if tp is enabled and we get a failure, ignore failures (ie. STATE_STOP)
       // on child resources since they *may* have been blocked. We don't have an
       // easy way to know if a particular url is blocked by TP, only that
@@ -152,14 +152,14 @@ const SocialErrorListener = {
         }
       }
 
-      aRequest.cancel(Components.results.NS_BINDING_ABORTED);
+      aRequest.cancel(Cr.NS_BINDING_ABORTED);
       this.setErrorPage();
     }
   },
 
   onLocationChange(aWebProgress, aRequest, aLocation, aFlags) {
     if (aRequest && aFlags & Ci.nsIWebProgressListener.LOCATION_CHANGE_ERROR_PAGE) {
-      aRequest.cancel(Components.results.NS_BINDING_ABORTED);
+      aRequest.cancel(Cr.NS_BINDING_ABORTED);
       this.setErrorPage();
     }
   },

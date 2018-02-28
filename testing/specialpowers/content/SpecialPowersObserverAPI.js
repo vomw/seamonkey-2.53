@@ -4,8 +4,8 @@
 
 "use strict";
 
-Components.utils.import("resource://gre/modules/Services.jsm");
-Components.utils.import("resource://gre/modules/NetUtil.jsm");
+Cu.import("resource://gre/modules/Services.jsm");
+Cu.import("resource://gre/modules/NetUtil.jsm");
 
 this.SpecialPowersError = function(aMsg) {
   Error.call(this);
@@ -462,7 +462,7 @@ SpecialPowersObserverAPI.prototype = {
         if (!sandboxOptions) {
           sandboxOptions = {}
         }
-        let sb = Components.utils.Sandbox(systemPrincipal, sandboxOptions);
+        let sb = Cu.Sandbox(systemPrincipal, sandboxOptions);
         let mm = aMessage.target
                          .QueryInterface(Ci.nsIFrameLoaderOwner)
                          .frameLoader
@@ -485,7 +485,7 @@ SpecialPowersObserverAPI.prototype = {
         };
         Object.defineProperty(sb, "assert", {
           get() {
-            let scope = Components.utils.createObjectIn(sb);
+            let scope = Cu.createObjectIn(sb);
             Services.scriptloader.loadSubScript("chrome://specialpowers/content/Assert.jsm",
                                                 scope);
 
@@ -498,7 +498,7 @@ SpecialPowersObserverAPI.prototype = {
 
         // Evaluate the chrome script
         try {
-          Components.utils.evalInSandbox(jsScript, sb, "1.8", scriptName, 1);
+          Cu.evalInSandbox(jsScript, sb, "1.8", scriptName, 1);
         } catch (e) {
           throw new SpecialPowersError(
             "Error while executing chrome script '" + scriptName + "':\n" +
@@ -520,7 +520,7 @@ SpecialPowersObserverAPI.prototype = {
       case "SPImportInMainProcess": {
         var message = { hadError: false, errorMessage: null };
         try {
-          Components.utils.import(aMessage.data);
+          Cu.import(aMessage.data);
         } catch (e) {
           message.hadError = true;
           message.errorMessage = e.toString();
@@ -553,7 +553,7 @@ SpecialPowersObserverAPI.prototype = {
       }
 
       case "SPLoadExtension": {
-        let {Extension} = Components.utils.import("resource://gre/modules/Extension.jsm", {});
+        let {Extension} = Cu.import("resource://gre/modules/Extension.jsm", {});
 
         let id = aMessage.data.id;
         let ext = aMessage.data.ext;
@@ -581,7 +581,7 @@ SpecialPowersObserverAPI.prototype = {
       }
 
       case "SPStartupExtension": {
-        let {ExtensionData} = Components.utils.import("resource://gre/modules/Extension.jsm", {});
+        let {ExtensionData} = Cu.import("resource://gre/modules/Extension.jsm", {});
 
         let id = aMessage.data.id;
         let extension = this._extensions.get(id);

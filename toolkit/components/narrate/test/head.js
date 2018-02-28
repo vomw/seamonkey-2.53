@@ -13,7 +13,7 @@ const TEST_ARTICLE =
 const TEST_ITALIAN_ARTICLE =
   "http://example.com/browser/toolkit/components/narrate/test/inferno.html";
 
-Components.utils.import("resource://gre/modules/XPCOMUtils.jsm");
+Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 
 XPCOMUtils.defineLazyModuleGetter(this, "Services",
   "resource://gre/modules/Services.jsm");
@@ -65,7 +65,7 @@ function spawnInNewReaderTab(url, func) {
           // This imports the test utils for all tests, so we'll declare it as
           // a global here which will make it ESLint happy.
           /* global NarrateTestUtils */
-          Components.utils.import("chrome://mochitests/content/browser/" +
+          Cu.import("chrome://mochitests/content/browser/" +
             "toolkit/components/narrate/test/NarrateTestUtils.jsm");
 
           await NarrateTestUtils.getReaderReadyPromise(content);

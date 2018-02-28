@@ -1,4 +1,4 @@
-Components.utils.import("resource://gre/modules/FileUtils.jsm");
+Cu.import("resource://gre/modules/FileUtils.jsm");
 
 function run_test()
 {

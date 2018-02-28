@@ -4,7 +4,7 @@ const BASE = getRootDirectory(gTestPath)
 
 Cu.import("resource:///modules/ExtensionsUI.jsm");
 XPCOMUtils.defineLazyGetter(this, "Management", () => {
-  const {Management} = Components.utils.import("resource://gre/modules/Extension.jsm", {});
+  const {Management} = Cu.import("resource://gre/modules/Extension.jsm", {});
   return Management;
 });
 

@@ -5,7 +5,7 @@
 function test_BrokenFile(path, shouldThrow, expectedName) {
   var didThrow = false;
   try {
-    Components.utils.import(path);
+    Cu.import(path);
   } catch (ex) {
     var exceptionName = ex.name;
     print("ex: " + ex + "; name = " + ex.name);
@@ -32,11 +32,11 @@ function run_test() {
 
   // check that we can access modules' global objects even if
   // EXPORTED_SYMBOLS is missing or ill-formed:
-  do_check_eq(typeof(Components.utils.import("resource://test/bogus_exports_type.jsm",
-                                             null)),
+  do_check_eq(typeof(Cu.import("resource://test/bogus_exports_type.jsm",
+                               null)),
               "object");
 
-  do_check_eq(typeof(Components.utils.import("resource://test/bogus_element_type.jsm",
-                                             null)),
+  do_check_eq(typeof(Cu.import("resource://test/bogus_element_type.jsm",
+                               null)),
               "object");
 }
