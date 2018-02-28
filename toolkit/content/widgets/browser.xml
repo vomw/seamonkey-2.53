@@ -1128,8 +1128,8 @@
                   // If APZ is handling the autoscroll, it may decide to cancel
                   // it of its own accord, so register an observer to allow it
                   // to notify us of that.
-                  var os = Components.classes["@mozilla.org/observer-service;1"]
-                                     .getService(Components.interfaces.nsIObserverService);
+                  var os = Cc["@mozilla.org/observer-service;1"]
+                             .getService(Ci.nsIObserverService);
                   os.addObserver(this, "apz:cancel-autoscroll", true);
 
                   usingApz = tabParent.startApzAutoscroll(
@@ -1267,8 +1267,8 @@
               window.removeEventListener("keyup", this, true);
               this.messageManager.sendAsyncMessage("Autoscroll:Stop");
 
-              var os = Components.classes["@mozilla.org/observer-service;1"]
-                                 .getService(Components.interfaces.nsIObserverService);
+              var os = Cc["@mozilla.org/observer-service;1"]
+                         .getService(Ci.nsIObserverService);
               try {
                 os.removeObserver(this, "apz:cancel-autoscroll");
               } catch (ex) {
