@@ -49,6 +49,6 @@ function cssProperties() {
  */
 function pseudoElements() {
   const domUtils = Cc["@mozilla.org/inspector/dom-utils;1"]
-                             .getService(Ci.inIDOMUtils);
+                     .getService(Ci.inIDOMUtils);
   return domUtils.getCSSPseudoElementNames();
 }
