@@ -73,9 +73,9 @@ var TemplateBuilderListener = {
 
   QueryInterface: function (aIID)
   {
-    if (!aIID.equals(Components.interfaces.nsIXULBuilderListener) &&
-        !aIID.equals(Components.interfaces.nsISupports))
-      throw Components.results.NS_ERROR_NO_INTERFACE;
+    if (!aIID.equals(Ci.nsIXULBuilderListener) &&
+        !aIID.equals(Ci.nsISupports))
+      throw Cr.NS_ERROR_NO_INTERFACE;
     return this;
   }
 };
@@ -85,8 +85,8 @@ function runTest() {
   var treec = document.getElementById('tc');
 
   try {
-    var rdfService = Components.classes["@mozilla.org/rdf/rdf-service;1"].
-                       getService(Components.interfaces.nsIRDFService);
+    var rdfService = Cc["@mozilla.org/rdf/rdf-service;1"].
+                       getService(Ci.nsIRDFService);
 
     var s1 = window.location.href.replace(/test_bug441785.xul/, "bug441785-1.rdf");
     var ds1 = rdfService.GetDataSourceBlocking(s1);
@@ -127,8 +127,8 @@ function continueTest() {
   is(treec.treeBoxObject.getFirstVisibleRow(), 0, "second tree row count datasource 2");
 
   try {
-    window.QueryInterface(Components.interfaces.nsIInterfaceRequestor)
-            .getInterface(Components.interfaces.nsIDOMWindowUtils)
+    window.QueryInterface(Ci.nsIInterfaceRequestor)
+            .getInterface(Ci.nsIDOMWindowUtils)
             .garbageCollect();
   } 
   catch (e) { }

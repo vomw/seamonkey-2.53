@@ -1,7 +1,7 @@
 function run_test() {
   dump("INFO | test_crashreporter.js | Get crashreporter service.\n");
-  var cr = Components.classes["@mozilla.org/toolkit/crash-reporter;1"]
-                     .getService(Components.interfaces.nsICrashReporter);
+  var cr = Cc["@mozilla.org/toolkit/crash-reporter;1"]
+             .getService(Ci.nsICrashReporter);
   do_check_neq(cr, null);
 
   do_check_true(cr.enabled);
@@ -10,12 +10,12 @@ function run_test() {
     cr.serverURL;
     do_throw("Getting serverURL when not set should have thrown!");
   } catch (ex) {
-    do_check_eq(ex.result, Components.results.NS_ERROR_FAILURE);
+    do_check_eq(ex.result, Cr.NS_ERROR_FAILURE);
   }
 
   // check setting/getting serverURL
-  var ios = Components.classes["@mozilla.org/network/io-service;1"]
-                      .getService(Components.interfaces.nsIIOService);
+  var ios = Cc["@mozilla.org/network/io-service;1"]
+              .getService(Ci.nsIIOService);
 
   // try it with two different URLs, just for kicks
   var testspecs = ["http://example.com/submit",
@@ -30,7 +30,7 @@ function run_test() {
     cr.serverURL = ios.newURI("ftp://example.com/submit");
     do_throw("Setting serverURL to a non-http(s) URL should have thrown!");
   } catch (ex) {
-    do_check_eq(ex.result, Components.results.NS_ERROR_INVALID_ARG);
+    do_check_eq(ex.result, Cr.NS_ERROR_INVALID_ARG);
   }
 
   // check getting/setting minidumpPath
@@ -45,19 +45,19 @@ function run_test() {
     cr.annotateCrashReport("equal=equal", "");
     do_throw("Calling annotateCrashReport() with an '=' in key should have thrown!");
   } catch (ex) {
-    do_check_eq(ex.result, Components.results.NS_ERROR_INVALID_ARG);
+    do_check_eq(ex.result, Cr.NS_ERROR_INVALID_ARG);
   }
   try {
     cr.annotateCrashReport("new\nline", "");
     do_throw("Calling annotateCrashReport() with a '\\n' in key should have thrown!");
   } catch (ex) {
-    do_check_eq(ex.result, Components.results.NS_ERROR_INVALID_ARG);
+    do_check_eq(ex.result, Cr.NS_ERROR_INVALID_ARG);
   }
   try {
     cr.annotateCrashReport("", "da\0ta");
     do_throw("Calling annotateCrashReport() with a '\\0' in data should have thrown!");
   } catch (ex) {
-    do_check_eq(ex.result, Components.results.NS_ERROR_INVALID_ARG);
+    do_check_eq(ex.result, Cr.NS_ERROR_INVALID_ARG);
   }
   cr.annotateCrashReport("testKey", "testData1");
   // Replace previous data.
@@ -67,7 +67,7 @@ function run_test() {
     cr.appendAppNotesToCrashReport("da\0ta");
     do_throw("Calling appendAppNotesToCrashReport() with a '\\0' in data should have thrown!");
   } catch (ex) {
-    do_check_eq(ex.result, Components.results.NS_ERROR_INVALID_ARG);
+    do_check_eq(ex.result, Cr.NS_ERROR_INVALID_ARG);
   }
   cr.appendAppNotesToCrashReport("additional testData3");
   // Add more data.

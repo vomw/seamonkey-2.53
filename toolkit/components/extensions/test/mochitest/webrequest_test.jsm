@@ -2,7 +2,7 @@
 
 this.EXPORTED_SYMBOLS = ["webrequest_test"];
 
-Components.utils.importGlobalProperties(["fetch", "XMLHttpRequest"]);
+Cu.importGlobalProperties(["fetch", "XMLHttpRequest"]);
 
 this.webrequest_test = {
   testFetch(url) {

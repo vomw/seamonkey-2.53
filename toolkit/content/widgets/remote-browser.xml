@@ -25,15 +25,15 @@
               return null;
 
             let jsm = "resource://gre/modules/RemoteSecurityUI.jsm";
-            let RemoteSecurityUI = Components.utils.import(jsm, {}).RemoteSecurityUI;
+            let RemoteSecurityUI = Cu.import(jsm, {}).RemoteSecurityUI;
             this._securityUI = new RemoteSecurityUI();
           }
 
           // We want to double-wrap the JS implemented interface, so that QI and instanceof works.
-          var ptr = Components.classes["@mozilla.org/supports-interface-pointer;1"]
-                              .createInstance(Components.interfaces.nsISupportsInterfacePointer);
+          var ptr = Cc["@mozilla.org/supports-interface-pointer;1"]
+                      .createInstance(Ci.nsISupportsInterfacePointer);
           ptr.data = this._securityUI;
-          return ptr.data.QueryInterface(Components.interfaces.nsISecureBrowserUI);
+          return ptr.data.QueryInterface(Ci.nsISecureBrowserUI);
         ]]></getter>
       </property>
 
@@ -59,7 +59,7 @@
                 return null;
 
               let jsm = "resource://gre/modules/RemoteWebProgress.jsm";
-              let { RemoteWebProgressManager } = Components.utils.import(jsm, {});
+              let { RemoteWebProgressManager } = Cu.import(jsm, {});
               this._remoteWebProgressManager = new RemoteWebProgressManager(this);
               this._remoteWebProgress = this._remoteWebProgressManager.topLevelWebProgress;
             }
@@ -79,7 +79,7 @@
               return null;
 
             let jsm = "resource://gre/modules/RemoteFinder.jsm";
-            let { RemoteFinder } = Components.utils.import(jsm, {});
+            let { RemoteFinder } = Cu.import(jsm, {});
             this._remoteFinder = new RemoteFinder(this);
           }
           return this._remoteFinder;
@@ -212,7 +212,7 @@
 
       <property name="hasContentOpener">
         <getter><![CDATA[
-          let {frameLoader} = this.QueryInterface(Components.interfaces.nsIFrameLoaderOwner);
+          let {frameLoader} = this.QueryInterface(Ci.nsIFrameLoaderOwner);
           return frameLoader.tabParent.hasContentOpener;
         ]]></getter>
       </property>
@@ -232,13 +232,13 @@
       <property name="docShellIsActive">
         <getter>
           <![CDATA[
-            let {frameLoader} = this.QueryInterface(Components.interfaces.nsIFrameLoaderOwner);
+            let {frameLoader} = this.QueryInterface(Ci.nsIFrameLoaderOwner);
             return frameLoader.tabParent.docShellIsActive;
           ]]>
         </getter>
         <setter>
           <![CDATA[
-            let {frameLoader} = this.QueryInterface(Components.interfaces.nsIFrameLoaderOwner);
+            let {frameLoader} = this.QueryInterface(Ci.nsIFrameLoaderOwner);
             frameLoader.tabParent.docShellIsActive = val;
             return val;
           ]]>
@@ -248,7 +248,7 @@
       <method name="preserveLayers">
         <parameter name="preserve"/>
         <body><![CDATA[
-          let {frameLoader} = this.QueryInterface(Components.interfaces.nsIFrameLoaderOwner);
+          let {frameLoader} = this.QueryInterface(Ci.nsIFrameLoaderOwner);
           if (frameLoader.tabParent) {
             frameLoader.tabParent.preserveLayers(preserve);
           }
@@ -284,7 +284,7 @@
       <method name="permitUnload">
         <body>
         <![CDATA[
-          let { frameLoader } = this.QueryInterface(Components.interfaces.nsIFrameLoaderOwner);
+          let { frameLoader } = this.QueryInterface(Ci.nsIFrameLoaderOwner);
           let tabParent = frameLoader.tabParent;
 
           if (!tabParent.hasBeforeUnload) {
@@ -298,7 +298,7 @@
           let permitUnload;
           let id = this._permitUnloadId++;
           let mm = this.messageManager;
-          let Services = Components.utils.import("resource://gre/modules/Services.jsm", {}).Services;
+          let Services = Cu.import("resource://gre/modules/Services.jsm", {}).Services;
 
           let msgListener = msg => {
             if (msg.data.id != id) {
@@ -338,7 +338,7 @@
             Services.tm.dispatchToMainThread(function() {});
           }
 
-          let timer = Components.classes["@mozilla.org/timer;1"].createInstance(Components.interfaces.nsITimer);
+          let timer = Cc["@mozilla.org/timer;1"].createInstance(Ci.nsITimer);
           timer.initWithCallback(timeout, kTimeout, timer.TYPE_ONE_SHOT);
 
           while (!finished && !timedOut) {
@@ -357,13 +357,13 @@
            * the <browser> element may not be initialized yet.
            */
 
-          this._remoteWebNavigation = Components.classes["@mozilla.org/remote-web-navigation;1"]
-                                                .createInstance(Components.interfaces.nsIWebNavigation);
+          this._remoteWebNavigation = Cc["@mozilla.org/remote-web-navigation;1"]
+                                        .createInstance(Ci.nsIWebNavigation);
           this._remoteWebNavigationImpl = this._remoteWebNavigation.wrappedJSObject;
           this._remoteWebNavigationImpl.swapBrowser(this);
 
           // Initialize contentPrincipal to the about:blank principal for this loadcontext
-          let {Services} = Components.utils.import("resource://gre/modules/Services.jsm", {});
+          let {Services} = Cu.import("resource://gre/modules/Services.jsm", {});
           let aboutBlank = Services.io.newURI("about:blank");
           let ssm = Services.scriptSecurityManager;
           this._contentPrincipal = ssm.getLoadContextCodebasePrincipal(aboutBlank, this.loadContext);
@@ -389,7 +389,7 @@
           }
 
           let jsm = "resource://gre/modules/RemoteController.jsm";
-          let RemoteController = Components.utils.import(jsm, {}).RemoteController;
+          let RemoteController = Cu.import(jsm, {}).RemoteController;
           this._controller = new RemoteController(this);
           this.controllers.appendController(this._controller);
         ]]>
@@ -425,7 +425,7 @@
           }
 
           if (!this.hasAttribute("disablehistory")) {
-            let Services = Components.utils.import("resource://gre/modules/Services.jsm", {}).Services;
+            let Services = Cu.import("resource://gre/modules/Services.jsm", {}).Services;
             try {
               Services.obs.removeObserver(this, "browser:purge-session-history");
             } catch (ex) {
@@ -496,15 +496,15 @@
             }
 
             case "DOMFullscreen:RequestExit": {
-              let windowUtils = window.QueryInterface(Components.interfaces.nsIInterfaceRequestor)
-                                      .getInterface(Components.interfaces.nsIDOMWindowUtils);
+              let windowUtils = window.QueryInterface(Ci.nsIInterfaceRequestor)
+                                      .getInterface(Ci.nsIDOMWindowUtils);
               windowUtils.exitFullscreen();
               break;
             }
 
             case "DOMFullscreen:RequestRollback": {
-              let windowUtils = window.QueryInterface(Components.interfaces.nsIInterfaceRequestor)
-                                      .getInterface(Components.interfaces.nsIDOMWindowUtils);
+              let windowUtils = window.QueryInterface(Ci.nsIInterfaceRequestor)
+                                      .getInterface(Ci.nsIDOMWindowUtils);
               windowUtils.remoteFrameFullscreenReverted();
               break;
             }
@@ -543,7 +543,7 @@
               this.messageManager.sendAsyncMessage("Browser:PurgeSessionHistory");
             } catch (ex) {
               // This can throw if the browser has started to go away.
-              if (ex.result != Components.results.NS_ERROR_NOT_INITIALIZED) {
+              if (ex.result != Cr.NS_ERROR_NOT_INITIALIZED) {
                 throw ex;
               }
             }
@@ -561,7 +561,7 @@
             // needed to create a document with the given principal.
             let permissionPrincipal =
               BrowserUtils.principalWithMatchingOA(aPrincipal, this.contentPrincipal);
-            let {frameLoader} = this.QueryInterface(Components.interfaces.nsIFrameLoaderOwner);
+            let {frameLoader} = this.QueryInterface(Ci.nsIFrameLoaderOwner);
             frameLoader.tabParent.transmitPermissionsForPrincipal(permissionPrincipal);
 
             // Create the about blank content viewer in the content process

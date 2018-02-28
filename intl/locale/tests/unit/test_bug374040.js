@@ -1,7 +1,7 @@
 function test_full() {
     var date = new Date();
     var scriptableDateServ =
-    Components.classes["@mozilla.org/intl/scriptabledateformat;1"].createInstance(Components.interfaces.nsIScriptableDateFormat);
+    Cc["@mozilla.org/intl/scriptabledateformat;1"].createInstance(Ci.nsIScriptableDateFormat);
 
     var dateStrXpcom = scriptableDateServ.FormatDateTime("",
     scriptableDateServ.dateFormatLong, scriptableDateServ.timeFormatSeconds,
@@ -17,7 +17,7 @@ function test_full() {
 function test_kTimeFormatSeconds() {
     var date = new Date();
     var scriptableDateServ =
-    Components.classes["@mozilla.org/intl/scriptabledateformat;1"].createInstance(Components.interfaces.nsIScriptableDateFormat);
+    Cc["@mozilla.org/intl/scriptabledateformat;1"].createInstance(Ci.nsIScriptableDateFormat);
 
     var dateStrXpcom = scriptableDateServ.FormatDateTime("",
     scriptableDateServ.dateFormatLong, scriptableDateServ.timeFormatNone,

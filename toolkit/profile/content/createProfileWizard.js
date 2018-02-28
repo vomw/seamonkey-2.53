@@ -5,7 +5,7 @@
 const C = Components.classes;
 const I = Components.interfaces;
 
-Components.utils.import("resource://gre/modules/AppConstants.jsm");
+Cu.import("resource://gre/modules/AppConstants.jsm");
 
 const ToolkitProfileService = "@mozilla.org/toolkit/profile-service;1";
 

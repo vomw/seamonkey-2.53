@@ -51,7 +51,7 @@ XPCOMUtils.defineLazyGetter(this, "SyncPingSchema", function() {
   let stream = Cc["@mozilla.org/network/file-input-stream;1"]
                .createInstance(Ci.nsIFileInputStream);
   let jsonReader = Cc["@mozilla.org/dom/json;1"]
-                   .createInstance(Components.interfaces.nsIJSON);
+                   .createInstance(Ci.nsIJSON);
   let schema;
   try {
     let schemaFile = do_get_file("sync_ping_schema.json");

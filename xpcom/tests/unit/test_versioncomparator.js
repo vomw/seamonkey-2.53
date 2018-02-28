@@ -30,8 +30,8 @@ var equality = [
 
 function run_test()
 {
-  var vc = Components.classes["@mozilla.org/xpcom/version-comparator;1"]
-                     .getService(Components.interfaces.nsIVersionComparator);
+  var vc = Cc["@mozilla.org/xpcom/version-comparator;1"]
+             .getService(Ci.nsIVersionComparator);
 
   for (var i = 0; i < comparisons.length; i++) {
     for (var j = 0; j < comparisons.length; j++) {

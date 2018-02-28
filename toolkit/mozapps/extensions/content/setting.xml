@@ -38,7 +38,7 @@
               aIID.equals(Ci.nsISupports))
             return this;
 
-          throw Components.Exception("No interface", Components.results.NS_ERROR_NO_INTERFACE);
+          throw Components.Exception("No interface", Cr.NS_ERROR_NO_INTERFACE);
         },
 
         observe(aSubject, aTopic, aPrefName) {
@@ -77,7 +77,7 @@
         <![CDATA[
           // Should be code to set the from the preference input.value
           throw Components.Exception("No valueFromPreference implementation",
-                                     Components.results.NS_ERROR_NOT_IMPLEMENTED);
+                                     Cr.NS_ERROR_NOT_IMPLEMENTED);
         ]]>
         </body>
       </method>
@@ -87,7 +87,7 @@
         <![CDATA[
           // Should be code to set the input.value from the preference
           throw Components.Exception("No valueToPreference implementation",
-                                     Components.results.NS_ERROR_NOT_IMPLEMENTED);
+                                     Cr.NS_ERROR_NOT_IMPLEMENTED);
         ]]>
         </body>
       </method>
@@ -204,7 +204,7 @@
       <method name="valueFromPreference">
         <body>
         <![CDATA[
-          let val = Services.prefs.getComplexValue(this.pref, Components.interfaces.nsIPrefLocalizedString).data;
+          let val = Services.prefs.getComplexValue(this.pref, Ci.nsIPrefLocalizedString).data;
           if (this.inverted) val = !val;
           this.value = (val == "true");
          ]]>
@@ -216,9 +216,9 @@
         <![CDATA[
           let val = this.value;
           if (this.inverted) val = !val;
-          let pref = Components.classes["@mozilla.org/pref-localizedstring;1"].createInstance(Components.interfaces.nsIPrefLocalizedString);
+          let pref = Cc["@mozilla.org/pref-localizedstring;1"].createInstance(Ci.nsIPrefLocalizedString);
           pref.data = this.inverted ? (!val).toString() : val.toString();
-          Services.prefs.setComplexValue(this.pref, Components.interfaces.nsIPrefLocalizedString, pref);
+          Services.prefs.setComplexValue(this.pref, Ci.nsIPrefLocalizedString, pref);
         ]]>
         </body>
       </method>

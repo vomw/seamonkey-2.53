@@ -6,8 +6,8 @@
 
 /* exported startup, shutdown, install, uninstall, ExtensionAPIs */
 
-Components.utils.import("resource://gre/modules/ExtensionAPI.jsm");
-Components.utils.import("resource://gre/modules/Services.jsm");
+Cu.import("resource://gre/modules/ExtensionAPI.jsm");
+Cu.import("resource://gre/modules/Services.jsm");
 
 var namespace;
 var resource;
@@ -21,7 +21,7 @@ function startup(data, reason) {
   resource = `extension-${namespace}-api`;
 
   resProto = Services.io.getProtocolHandler("resource")
-                     .QueryInterface(Components.interfaces.nsIResProtocolHandler);
+                     .QueryInterface(Ci.nsIResProtocolHandler);
 
   resProto.setSubstitution(resource, data.resourceURI);
 

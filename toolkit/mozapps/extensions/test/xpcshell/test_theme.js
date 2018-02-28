@@ -2,7 +2,7 @@
  * http://creativecommons.org/publicdomain/zero/1.0/
  */
 
-Components.utils.import("resource://gre/modules/NetUtil.jsm");
+Cu.import("resource://gre/modules/NetUtil.jsm");
 
 // The maximum allowable time since install. If an add-on claims to have been
 // installed longer ago than this the the test will fail.
@@ -12,7 +12,7 @@ const MAX_INSTALL_TIME = 10000;
 
 const PREF_GENERAL_SKINS_SELECTEDSKIN = "general.skins.selectedSkin";
 
-Components.utils.import("resource://gre/modules/LightweightThemeManager.jsm");
+Cu.import("resource://gre/modules/LightweightThemeManager.jsm");
 
 const profileDir = gProfD.clone();
 profileDir.append("extensions");
@@ -30,7 +30,7 @@ var LightweightThemeObserver = {
 };
 
 AM_Cc["@mozilla.org/observer-service;1"]
-     .getService(Components.interfaces.nsIObserverService)
+     .getService(Ci.nsIObserverService)
      .addObserver(LightweightThemeObserver, "lightweight-theme-styling-update");
 
 

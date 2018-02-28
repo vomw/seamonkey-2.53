@@ -281,7 +281,7 @@ SocialShare = {
   get messageManager() {
     // The xbl bindings for the iframe may not exist yet, so we can't
     // access iframe.messageManager directly - but can get at it with this dance.
-    return this.iframe.QueryInterface(Components.interfaces.nsIFrameLoaderOwner).frameLoader.messageManager;
+    return this.iframe.QueryInterface(Ci.nsIFrameLoaderOwner).frameLoader.messageManager;
   },
 
   receiveMessage(aMessage) {

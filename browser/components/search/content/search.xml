@@ -88,7 +88,7 @@
                 this.updateDisplay();
                 BrowserSearch.updateOpenSearchBadge();
               } else {
-                Components.utils.reportError("Cannot initialize search service, bailing out: " + aStatus);
+                Cu.reportError("Cannot initialize search service, bailing out: " + aStatus);
               }
             });
           });
@@ -449,7 +449,7 @@
                 fieldname: textBox.getAttribute("autocompletesearchparam"),
                 value: aData },
               { handleError(aError) {
-                  Components.utils.reportError("Saving search to form history failed: " + aError.message);
+                  Cu.reportError("Saving search to form history failed: " + aError.message);
               }});
           }
 
@@ -969,7 +969,7 @@
           if (aEvent.button == 2)
             return;
 
-          var controller = this.view.QueryInterface(Components.interfaces.nsIAutoCompleteController);
+          var controller = this.view.QueryInterface(Ci.nsIAutoCompleteController);
 
           var searchBar = BrowserSearch.searchBar;
           var popupForSearchBar = searchBar && searchBar.textbox == this.mInput;

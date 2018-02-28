@@ -116,7 +116,7 @@ function* spawnTest() {
   prefBranch.setIntPref("devtools.editor.tabsize", tabSizeOrig);
   supportsString.data = remoteHostOrig;
   prefBranch.setComplexValue("devtools.debugger.remote-host",
-          Components.interfaces.nsISupportsString,
+          Ci.nsISupportsString,
           supportsString);
 
   yield helpers.closeTab(options);

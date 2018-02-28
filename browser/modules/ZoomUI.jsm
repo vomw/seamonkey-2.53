@@ -7,7 +7,7 @@
 
 this.EXPORTED_SYMBOLS = [ "ZoomUI" ];
 
-Components.utils.import("resource://gre/modules/Services.jsm");
+Cu.import("resource://gre/modules/Services.jsm");
 
 var ZoomUI = {
   init(aWindow) {
@@ -100,7 +100,7 @@ function updateZoomUI(aBrowser, aAnimate = false) {
   }
 }
 
-Components.utils.import("resource:///modules/CustomizableUI.jsm");
+Cu.import("resource:///modules/CustomizableUI.jsm");
 let customizationListener = {
   onAreaNodeRegistered(aAreaType, aAreaNode) {
     if (aAreaType == CustomizableUI.AREA_PANEL) {

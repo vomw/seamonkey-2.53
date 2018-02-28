@@ -4,7 +4,7 @@
  
 function run_test() {
   var scope = {};
-  Components.utils.import("resource://test/recursive_importA.jsm", scope);
+  Cu.import("resource://test/recursive_importA.jsm", scope);
 
   // A imported correctly
   do_check_true(scope.foo() == "foo");

@@ -54,7 +54,7 @@ Http2CheckListener.prototype = {
       do_throw("Channel succeeded unexpectedly!");
     }
 
-    do_check_true(request instanceof Components.interfaces.nsIHttpChannel);
+    do_check_true(request instanceof Ci.nsIHttpChannel);
     do_check_eq(request.requestSucceeded, this.shouldSucceed);
     if (this.shouldSucceed) {
       do_check_eq(request.responseStatus, 200);
@@ -181,7 +181,7 @@ Http2ContinuedHeaderListener.prototype.QueryInterface = function (aIID) {
   if (aIID.equals(Ci.nsIHttpPushListener) ||
       aIID.equals(Ci.nsIStreamListener))
     return this;
-  throw Components.results.NS_ERROR_NO_INTERFACE;
+  throw Cr.NS_ERROR_NO_INTERFACE;
 };
 
 Http2ContinuedHeaderListener.prototype.getInterface = function(aIID) {
@@ -301,7 +301,7 @@ ResumeStalledChannelListener.prototype = {
     if (!Components.isSuccessCode(request.status))
       do_throw("Channel should have a success code! (" + request.status + ")");
 
-    do_check_true(request instanceof Components.interfaces.nsIHttpChannel);
+    do_check_true(request instanceof Ci.nsIHttpChannel);
     do_check_eq(request.responseStatus, 200);
     do_check_eq(request.requestSucceeded, true);
   },
@@ -593,12 +593,12 @@ Cu.import("resource://gre/modules/NetUtil.jsm");
 
 var httpserv = null;
 var httpserv2 = null;
-var ios = Components.classes["@mozilla.org/network/io-service;1"]
-                    .getService(Components.interfaces.nsIIOService);
+var ios = Cc["@mozilla.org/network/io-service;1"]
+            .getService(Ci.nsIIOService);
 
 var altsvcClientListener = {
   onStartRequest: function test_onStartR(request, ctx) {
-    do_check_eq(request.status, Components.results.NS_OK);
+    do_check_eq(request.status, Cr.NS_OK);
   },
 
   onDataAvailable: function test_ODA(request, cx, stream, offset, cnt) {
@@ -606,11 +606,11 @@ var altsvcClientListener = {
   },
 
   onStopRequest: function test_onStopR(request, ctx, status) {
-    var isHttp2Connection = checkIsHttp2(request.QueryInterface(Components.interfaces.nsIHttpChannel));
+    var isHttp2Connection = checkIsHttp2(request.QueryInterface(Ci.nsIHttpChannel));
     if (!isHttp2Connection) {
       dump("/altsvc1 not over h2 yet - retry\n");
       var chan = makeChan("http://foo.example.com:" + httpserv.identity.primaryPort + "/altsvc1")
-                .QueryInterface(Components.interfaces.nsIHttpChannel);
+                .QueryInterface(Ci.nsIHttpChannel);
       // we use this header to tell the server to issue a altsvc frame for the
       // speficied origin we will use in the next part of the test
       chan.setRequestHeader("x-redirect-origin",
@@ -620,7 +620,7 @@ var altsvcClientListener = {
     } else {
       do_check_true(isHttp2Connection);
       var chan = makeChan("http://foo.example.com:" + httpserv2.identity.primaryPort + "/altsvc2")
-                .QueryInterface(Components.interfaces.nsIHttpChannel);
+                .QueryInterface(Ci.nsIHttpChannel);
       chan.loadFlags = Ci.nsIRequest.LOAD_BYPASS_CACHE;
       chan.asyncOpen2(altsvcClientListener2);
     }
@@ -629,7 +629,7 @@ var altsvcClientListener = {
 
 var altsvcClientListener2 = {
   onStartRequest: function test_onStartR(request, ctx) {
-    do_check_eq(request.status, Components.results.NS_OK);
+    do_check_eq(request.status, Cr.NS_OK);
   },
 
   onDataAvailable: function test_ODA(request, cx, stream, offset, cnt) {
@@ -637,11 +637,11 @@ var altsvcClientListener2 = {
   },
 
   onStopRequest: function test_onStopR(request, ctx, status) {
-    var isHttp2Connection = checkIsHttp2(request.QueryInterface(Components.interfaces.nsIHttpChannel));
+    var isHttp2Connection = checkIsHttp2(request.QueryInterface(Ci.nsIHttpChannel));
     if (!isHttp2Connection) {
       dump("/altsvc2 not over h2 yet - retry\n");
       var chan = makeChan("http://foo.example.com:" + httpserv2.identity.primaryPort + "/altsvc2")
-                .QueryInterface(Components.interfaces.nsIHttpChannel);
+                .QueryInterface(Ci.nsIHttpChannel);
       chan.loadFlags = Ci.nsIRequest.LOAD_BYPASS_CACHE;
       chan.asyncOpen2(altsvcClientListener2);
     } else {
@@ -697,7 +697,7 @@ function h1ServerWK2(metadata, response) {
 }
 function test_http2_altsvc() {
   var chan = makeChan("http://foo.example.com:" + httpserv.identity.primaryPort + "/altsvc1")
-           .QueryInterface(Components.interfaces.nsIHttpChannel);
+           .QueryInterface(Ci.nsIHttpChannel);
   chan.asyncOpen2(altsvcClientListener);
 }
 
@@ -714,7 +714,7 @@ Http2PushApiListener.prototype = {
     if (aIID.equals(Ci.nsIHttpPushListener) ||
         aIID.equals(Ci.nsIStreamListener))
       return this;
-    throw Components.results.NS_ERROR_NO_INTERFACE;
+    throw Cr.NS_ERROR_NO_INTERFACE;
   },
 
   // nsIHttpPushListener
@@ -724,7 +724,7 @@ Http2PushApiListener.prototype = {
 
     pushChannel.asyncOpen2(this);
     if (pushChannel.originalURI.spec == "https://localhost:" + serverPort + "/pushapi1/2") {
-      pushChannel.cancel(Components.results.NS_ERROR_ABORT);
+      pushChannel.cancel(Cr.NS_ERROR_ABORT);
     } else if (pushChannel.originalURI.spec == "https://localhost:" + serverPort + "/pushapi1/3") {
       do_check_true(pushChannel.getRequestHeader("Accept-Encoding").includes("br"));
     }
@@ -755,9 +755,9 @@ Http2PushApiListener.prototype = {
 
   onStopRequest: function test_onStopR(request, ctx, status) {
     if (request.originalURI.spec == "https://localhost:" + serverPort + "/pushapi1/2") {
-      do_check_eq(request.status, Components.results.NS_ERROR_ABORT);
+      do_check_eq(request.status, Cr.NS_ERROR_ABORT);
     } else {
-      do_check_eq(request.status, Components.results.NS_OK);
+      do_check_eq(request.status, Cr.NS_OK);
     }
 
     --this.checksPending; // 5 times - one for each push plus the pull
@@ -984,7 +984,7 @@ FromDiskCacheListener.prototype = {
       do_throw("Channel should have a success code! (" + request.status + ")");
     }
 
-    do_check_true(request instanceof Components.interfaces.nsIHttpChannel);
+    do_check_true(request instanceof Ci.nsIHttpChannel);
     do_check_true(request.requestSucceeded);
     do_check_eq(request.responseStatus, 200);
   },
@@ -1189,7 +1189,7 @@ CertOverrideListener.prototype = {
         aIID.equals(Ci.nsIInterfaceRequestor) ||
         aIID.equals(Ci.nsISupports))
       return this;
-    throw Components.results.NS_ERROR_NO_INTERFACE;
+    throw Cr.NS_ERROR_NO_INTERFACE;
   },
 
   notifyCertProblem: function(socketInfo, sslStatus, targetHost) {

@@ -37,8 +37,8 @@ function _dump(str) {
 // Disable automatic network detection, so tests work correctly when
 // not connected to a network.
 {
-  let ios = Components.classes["@mozilla.org/network/io-service;1"]
-             .getService(Components.interfaces.nsIIOService2);
+  let ios = Cc["@mozilla.org/network/io-service;1"]
+             .getService(Ci.nsIIOService2);
   ios.manageOfflineStatus = false;
   ios.offline = false;
 }
@@ -46,16 +46,16 @@ function _dump(str) {
 // Determine if we're running on parent or child
 var runningInParent = true;
 try {
-  runningInParent = Components.classes["@mozilla.org/xre/runtime;1"].
-                    getService(Components.interfaces.nsIXULRuntime).processType
-                    == Components.interfaces.nsIXULRuntime.PROCESS_TYPE_DEFAULT;
+  runningInParent = Cc["@mozilla.org/xre/runtime;1"].
+                    getService(Ci.nsIXULRuntime).processType
+                    == Ci.nsIXULRuntime.PROCESS_TYPE_DEFAULT;
 }
 catch (e) { }
 
 try {
   if (runningInParent) {
-    let prefs = Components.classes["@mozilla.org/preferences-service;1"]
-                .getService(Components.interfaces.nsIPrefBranch);
+    let prefs = Cc["@mozilla.org/preferences-service;1"]
+                .getService(Ci.nsIPrefBranch);
 
     // disable necko IPC security checks for xpcshell, as they lack the
     // docshells needed to pass them
@@ -80,8 +80,8 @@ try { // nsIXULRuntime is not available in some configurations.
     // Remember to update </toolkit/crashreporter/test/unit/test_crashreporter.js>
     // too if you change this initial setting.
     let crashReporter =
-          Components.classes["@mozilla.org/toolkit/crash-reporter;1"]
-          .getService(Components.interfaces.nsICrashReporter);
+          Cc["@mozilla.org/toolkit/crash-reporter;1"]
+          .getService(Ci.nsICrashReporter);
     crashReporter.enabled = true;
     crashReporter.minidumpPath = do_get_cwd();
   }
@@ -108,8 +108,8 @@ function _Timer(func, delay) {
   this._start = Date.now();
   this._delay = delay;
 
-  var timer = Components.classes["@mozilla.org/timer;1"]
-                        .createInstance(Components.interfaces.nsITimer);
+  var timer = Cc["@mozilla.org/timer;1"]
+                .createInstance(Ci.nsITimer);
   timer.initWithCallback(this, delay + _timerFuzz, timer.TYPE_ONE_SHOT);
 
   // Keep timer alive until it fires
@@ -118,11 +118,11 @@ function _Timer(func, delay) {
 
 _Timer.prototype = {
   QueryInterface: function(iid) {
-    if (iid.equals(Components.interfaces.nsITimerCallback) ||
-        iid.equals(Components.interfaces.nsISupports))
+    if (iid.equals(Ci.nsITimerCallback) ||
+        iid.equals(Ci.nsISupports))
       return this;
 
-    throw Components.results.NS_ERROR_NO_INTERFACE;
+    throw Cr.NS_ERROR_NO_INTERFACE;
   },
 
   notify: function(timer) {
@@ -196,8 +196,8 @@ function do_timeout(delay, func) {
 
 function do_execute_soon(callback) {
   do_test_pending();
-  var tm = Components.classes["@mozilla.org/thread-manager;1"]
-                     .getService(Components.interfaces.nsIThreadManager);
+  var tm = Cc["@mozilla.org/thread-manager;1"]
+             .getService(Ci.nsIThreadManager);
 
   tm.dispatchToMainThread({
     run: function() {
@@ -209,7 +209,7 @@ function do_execute_soon(callback) {
         // has already been logged so there is no need to log it again. It's
         // possible that this will mask an NS_ERROR_ABORT that happens after a
         // do_check failure though.
-        if (!_quit || e != Components.results.NS_ERROR_ABORT) {
+        if (!_quit || e != Cr.NS_ERROR_ABORT) {
           _dump("TEST-UNEXPECTED-FAIL | (xpcshell/head.js) | " + e);
           if (e.stack) {
             dump(" - See following stack:\n");
@@ -241,7 +241,7 @@ function do_throw(text, stack) {
   }
 
   _do_quit();
-  throw Components.results.NS_ERROR_ABORT;
+  throw Cr.NS_ERROR_ABORT;
 }
 
 function do_throw_todo(text, stack) {
@@ -257,7 +257,7 @@ function do_throw_todo(text, stack) {
   }
 
   _do_quit();
-  throw Components.results.NS_ERROR_ABORT;
+  throw Cr.NS_ERROR_ABORT;
 }
 
 function do_report_unexpected_exception(ex, text) {
@@ -269,7 +269,7 @@ function do_report_unexpected_exception(ex, text) {
         "\n");
 
   _do_quit();
-  throw Components.results.NS_ERROR_ABORT;
+  throw Cr.NS_ERROR_ABORT;
 }
 
 function do_note_exception(ex, text) {
@@ -581,9 +581,9 @@ function do_test_finished() {
 
 function do_get_file(path, allowNonexistent) {
   try {
-    let lf = Components.classes["@mozilla.org/file/directory_service;1"]
-      .getService(Components.interfaces.nsIProperties)
-      .get("CurWorkD", Components.interfaces.nsILocalFile);
+    let lf = Cc["@mozilla.org/file/directory_service;1"]
+      .getService(Ci.nsIProperties)
+      .get("CurWorkD", Ci.nsILocalFile);
 
     let bits = path.split("/");
     for (let i = 0; i < bits.length; i++) {
@@ -619,7 +619,7 @@ function do_get_cwd() {
 
 function do_load_manifest(path) {
   var lf = do_get_file(path);
-  const nsIComponentRegistrar = Components.interfaces.nsIComponentRegistrar;
+  const nsIComponentRegistrar = Ci.nsIComponentRegistrar;
   do_check_true(Components.manager instanceof nsIComponentRegistrar);
   Components.manager.autoRegister(lf);
 }
@@ -708,7 +708,7 @@ var _Task;
 function add_task(func) {
   if (!_Task) {
     let ns = {};
-    _Task = Components.utils.import("resource://gre/modules/Task.jsm", ns).Task;
+    _Task = Cu.import("resource://gre/modules/Task.jsm", ns).Task;
   }
 
   _gTests.push([true, func]);
@@ -779,10 +779,10 @@ function JavaBridge(obj) {
 
 JavaBridge.prototype = {
 
-  _Services: Components.utils.import(
+  _Services: Cu.import(
     "resource://gre/modules/Services.jsm", {}).Services,
 
-  _EventDispatcher: Components.utils.import(
+  _EventDispatcher: Cu.import(
     "resource://gre/modules/Messaging.jsm", {}).EventDispatcher.instance,
 
   _getArgs: function (args) {

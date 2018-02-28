@@ -4,7 +4,7 @@
 
 // Tests caching in AddonRepository.jsm
 
-Components.utils.import("resource://gre/modules/addons/AddonRepository.jsm");
+Cu.import("resource://gre/modules/addons/AddonRepository.jsm");
 
 var gServer;
 

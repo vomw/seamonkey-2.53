@@ -16,8 +16,8 @@ add_task(async function() {
   await SimpleTest.promiseFocus(browser.contentWindowAsCPOW);
 
   const modifier = (navigator.platform.indexOf("Mac") >= 0) ?
-                   Components.interfaces.nsIDOMWindowUtils.MODIFIER_META :
-                   Components.interfaces.nsIDOMWindowUtils.MODIFIER_CONTROL;
+                   Ci.nsIDOMWindowUtils.MODIFIER_META :
+                   Ci.nsIDOMWindowUtils.MODIFIER_CONTROL;
 
   // On windows, HTML clipboard includes extra data.
   // The values are from widget/windows/nsDataObj.cpp.
@@ -29,8 +29,8 @@ add_task(async function() {
     var main = doc.getElementById("main");
     main.focus();
 
-    const utils = content.QueryInterface(Components.interfaces.nsIInterfaceRequestor)
-                         .getInterface(Components.interfaces.nsIDOMWindowUtils);
+    const utils = content.QueryInterface(Ci.nsIInterfaceRequestor)
+                         .getInterface(Ci.nsIDOMWindowUtils);
 
     function sendKey(key) {
       if (utils.sendKeyEvent("keydown", key, 0, arg.modifier)) {
@@ -154,8 +154,8 @@ add_task(async function() {
         resolve();
       }, true)
 
-      const utils = content.QueryInterface(Components.interfaces.nsIInterfaceRequestor)
-                           .getInterface(Components.interfaces.nsIDOMWindowUtils);
+      const utils = content.QueryInterface(Ci.nsIInterfaceRequestor)
+                           .getInterface(Ci.nsIDOMWindowUtils);
 
       if (utils.sendKeyEvent("keydown", "v", 0, arg.modifier)) {
         utils.sendKeyEvent("keypress", "v", "v".charCodeAt(0), arg.modifier);

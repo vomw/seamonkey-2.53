@@ -44,8 +44,8 @@ add_task(async function test_addCrash() {
 
   // Ensure that the nsICrashReporter methods can find the dump
   let crashReporter =
-      Components.classes["@mozilla.org/toolkit/crash-reporter;1"]
-                .getService(Components.interfaces.nsICrashReporter);
+      Cc["@mozilla.org/toolkit/crash-reporter;1"]
+        .getService(Ci.nsICrashReporter);
   crashReporter.minidumpPath = dir;
 
   let cs = Cc["@mozilla.org/crashservice;1"].getService(Ci.nsICrashService);

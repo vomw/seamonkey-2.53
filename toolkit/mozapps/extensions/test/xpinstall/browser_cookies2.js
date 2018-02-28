@@ -7,8 +7,8 @@ function test() {
   Harness.installsCompletedCallback = finish_test;
   Harness.setup();
 
-  var cm = Components.classes["@mozilla.org/cookiemanager;1"]
-                     .getService(Components.interfaces.nsICookieManager2);
+  var cm = Cc["@mozilla.org/cookiemanager;1"]
+             .getService(Ci.nsICookieManager2);
   cm.add("example.com", "/browser/" + RELATIVE_DIR, "xpinstall", "true", false,
          false, true, (Date.now() / 1000) + 60, {});
 
@@ -29,8 +29,8 @@ function install_ended(install, addon) {
 function finish_test(count) {
   is(count, 1, "1 Add-on should have been successfully installed");
 
-  var cm = Components.classes["@mozilla.org/cookiemanager;1"]
-                     .getService(Components.interfaces.nsICookieManager2);
+  var cm = Cc["@mozilla.org/cookiemanager;1"]
+             .getService(Ci.nsICookieManager2);
   cm.remove("example.com", "xpinstall", "/browser/" + RELATIVE_DIR, false, {});
 
   Services.perms.remove(makeURI("http://example.com"), "install");

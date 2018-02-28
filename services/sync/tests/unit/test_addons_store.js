@@ -295,8 +295,8 @@ add_test(function test_addon_syncability() {
   do_check_false(store.isSourceURITrusted(null));
 
   function createURI(s) {
-    let service = Components.classes["@mozilla.org/network/io-service;1"]
-                  .getService(Components.interfaces.nsIIOService);
+    let service = Cc["@mozilla.org/network/io-service;1"]
+                  .getService(Ci.nsIIOService);
     return service.newURI(s);
   }
 

@@ -1,7 +1,7 @@
 "use strict";
 
-Components.utils.import("resource://gre/modules/osfile.jsm");
-Components.utils.import("resource://gre/modules/Services.jsm");
+Cu.import("resource://gre/modules/osfile.jsm");
+Cu.import("resource://gre/modules/Services.jsm");
 
 /**
  * Tests logging by passing OS.Shared.LOG both an object with its own
@@ -17,7 +17,7 @@ function run_test() {
   let consoleListener = {
     observe: function (aMessage) {
       //Ignore unexpected messages.
-      if (!(aMessage instanceof Components.interfaces.nsIConsoleMessage)) {
+      if (!(aMessage instanceof Ci.nsIConsoleMessage)) {
         return;
       }
       // This is required, as printing to the |Services.console|

@@ -1,7 +1,7 @@
 /* Any copyright is dedicated to the Public Domain.
    http://creativecommons.org/publicdomain/zero/1.0/ */
 
-Components.utils.import("resource://gre/modules/FileUtils.jsm");
+Cu.import("resource://gre/modules/FileUtils.jsm");
 
 function do_check_throws(f, result, stack) {
   if (!stack)
@@ -21,7 +21,7 @@ const gProfD = do_get_profile();
 
 add_test(function test_getFile() {
   let file = FileUtils.getFile("ProfD", ["foobar"]);
-  do_check_true(file instanceof Components.interfaces.nsIFile);
+  do_check_true(file instanceof Ci.nsIFile);
   do_check_false(file.exists());
 
   let other = gProfD.clone();
@@ -34,14 +34,14 @@ add_test(function test_getFile() {
 add_test(function test_getFile_nonexistentDir() {
   do_check_throws(function() {
     FileUtils.getFile("NonexistentD", ["foobar"]);
-  }, Components.results.NS_ERROR_FAILURE);
+  }, Cr.NS_ERROR_FAILURE);
 
   run_next_test();
 });
 
 add_test(function test_getFile_createDirs() {
   let file = FileUtils.getFile("ProfD", ["a", "b", "foobar"]);
-  do_check_true(file instanceof Components.interfaces.nsIFile);
+  do_check_true(file instanceof Ci.nsIFile);
   do_check_false(file.exists());
 
   let other = gProfD.clone();
@@ -57,7 +57,7 @@ add_test(function test_getFile_createDirs() {
 
 add_test(function test_getDir() {
   let dir = FileUtils.getDir("ProfD", ["foodir"]);
-  do_check_true(dir instanceof Components.interfaces.nsIFile);
+  do_check_true(dir instanceof Ci.nsIFile);
   do_check_false(dir.exists());
 
   let other = gProfD.clone();
@@ -70,14 +70,14 @@ add_test(function test_getDir() {
 add_test(function test_getDir_nonexistentDir() {
   do_check_throws(function() {
     FileUtils.getDir("NonexistentD", ["foodir"]);
-  }, Components.results.NS_ERROR_FAILURE);
+  }, Cr.NS_ERROR_FAILURE);
 
   run_next_test();
 });
 
 add_test(function test_getDir_shouldCreate() {
   let dir = FileUtils.getDir("ProfD", ["c", "d", "foodir"], true);
-  do_check_true(dir instanceof Components.interfaces.nsIFile);
+  do_check_true(dir instanceof Ci.nsIFile);
   do_check_true(dir.exists());
 
   let other = gProfD.clone();
@@ -102,9 +102,9 @@ var openFileOutputStream_defaultFlags = function(aKind, aFileName) {
   } else {
     fos = FileUtils.openFileOutputStream(file);
   }
-  do_check_true(fos instanceof Components.interfaces.nsIFileOutputStream);
+  do_check_true(fos instanceof Ci.nsIFileOutputStream);
   if (aKind == "atomic" || aKind == "safe") {
-    do_check_true(fos instanceof Components.interfaces.nsISafeOutputStream);
+    do_check_true(fos instanceof Ci.nsISafeOutputStream);
   }
 
   // FileUtils.openFileOutputStream or FileUtils.openAtomicFileOutputStream()
@@ -141,7 +141,7 @@ var openFileOutputStream_modeFlags = function(aKind, aFileName) {
   let data = "test_modeFlags";
   do_check_throws(function() {
     fos.write(data, data.length);
-  }, Components.results.NS_ERROR_FILE_NOT_FOUND);
+  }, Cr.NS_ERROR_FILE_NOT_FOUND);
   do_check_false(file.exists());
 
   run_next_test();
@@ -169,7 +169,7 @@ var closeFileOutputStream = function(aKind, aFileName) {
   }
   do_check_throws(function() {
     fos.write(data, data.length);
-  }, Components.results.NS_BASE_STREAM_CLOSED);
+  }, Cr.NS_BASE_STREAM_CLOSED);
   run_next_test();
 };
 
@@ -215,7 +215,7 @@ add_test(function test_newFile() {
   let testfile = FileUtils.getFile("ProfD", ["test"]);
   let testpath = testfile.path;
   let file = new FileUtils.File(testpath);
-  do_check_true(file instanceof Components.interfaces.nsILocalFile);
+  do_check_true(file instanceof Ci.nsILocalFile);
   do_check_true(file.equals(testfile));
   do_check_eq(file.path, testpath);
   run_next_test();

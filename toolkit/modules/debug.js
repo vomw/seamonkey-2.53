@@ -34,9 +34,9 @@ this.NS_ASSERT = function NS_ASSERT(condition, message) {
     return;
 
   var releaseBuild = true;
-  var defB = Components.classes["@mozilla.org/preferences-service;1"]
-                       .getService(Components.interfaces.nsIPrefService)
-                       .getDefaultBranch(null);
+  var defB = Cc["@mozilla.org/preferences-service;1"]
+               .getService(Ci.nsIPrefService)
+               .getDefaultBranch(null);
   try {
     switch (defB.getCharPref("app.update.channel")) {
       case "nightly":
@@ -51,7 +51,7 @@ this.NS_ASSERT = function NS_ASSERT(condition, message) {
   var assertionText = "ASSERT: " + message + "\n";
 
   // Report the error to the console
-  Components.utils.reportError(assertionText);
+  Cu.reportError(assertionText);
 
   if (releaseBuild) {
     return;
