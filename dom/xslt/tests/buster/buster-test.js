@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-Components.utils.import("resource://gre/modules/NetUtil.jsm");
+Cu.import("resource://gre/modules/NetUtil.jsm");
 
 var parser = new DOMParser();
 var methodExpr = (new XPathEvaluator).createExpression("xsl:output/@method",
@@ -16,7 +16,7 @@ var methodExpr = (new XPathEvaluator).createExpression("xsl:output/@method",
         }
     });
 
-const nsIWebProgListener = Components.interfaces.nsIWebProgressListener;
+const nsIWebProgListener = Ci.nsIWebProgressListener;
 
 var runQueue = 
 {

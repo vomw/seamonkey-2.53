@@ -156,7 +156,7 @@ IdpSandbox.createIdpUri = function(domain, protocol) {
   let message = "Invalid IdP parameters: ";
   try {
     let wkIdp = "https://" + domain + "/.well-known/idp-proxy/" + protocol;
-    let ioService = Components.classes["@mozilla.org/network/io-service;1"]
+    let ioService = Cc["@mozilla.org/network/io-service;1"]
                     .getService(Ci.nsIIOService);
     let uri = ioService.newURI(wkIdp);
 

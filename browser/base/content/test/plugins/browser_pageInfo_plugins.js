@@ -2,10 +2,10 @@ var gHttpTestRoot = getRootDirectory(gTestPath).replace("chrome://mochitests/con
 var gPageInfo = null;
 var gNextTest = null;
 var gTestBrowser = null;
-var gPluginHost = Components.classes["@mozilla.org/plugin/host;1"]
-                    .getService(Components.interfaces.nsIPluginHost);
-var gPermissionManager = Components.classes["@mozilla.org/permissionmanager;1"]
-                           .getService(Components.interfaces.nsIPermissionManager);
+var gPluginHost = Cc["@mozilla.org/plugin/host;1"]
+                    .getService(Ci.nsIPluginHost);
+var gPermissionManager = Cc["@mozilla.org/permissionmanager;1"]
+                           .getService(Ci.nsIPermissionManager);
 var gTestPermissionString = gPluginHost.getPermissionStringForType("application/x-test");
 var gSecondTestPermissionString = gPluginHost.getPermissionStringForType("application/x-second-test");
 

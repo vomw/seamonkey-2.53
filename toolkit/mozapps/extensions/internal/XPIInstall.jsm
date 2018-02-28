@@ -540,7 +540,7 @@ async function loadManifestFromRDF(aUri, aStream) {
       pos += count;
       count = aStream.available();
     }
-    listener.onStopRequest(channel, null, Components.results.NS_OK);
+    listener.onStopRequest(channel, null, Cr.NS_OK);
   } catch (e) {
     listener.onStopRequest(channel, null, e.result);
     throw e;
@@ -2738,7 +2738,7 @@ this.UpdateChecker = function(aAddon, aListener, aReason, aAppVersion, aPlatform
   if (!aListener || !aReason)
     throw Cr.NS_ERROR_INVALID_ARG;
 
-  Components.utils.import("resource://gre/modules/addons/AddonUpdateChecker.jsm");
+  Cu.import("resource://gre/modules/addons/AddonUpdateChecker.jsm");
 
   this.addon = aAddon;
   aAddon._updateCheck = this;

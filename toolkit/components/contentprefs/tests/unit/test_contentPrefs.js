@@ -371,7 +371,7 @@ add_task(async function() {
       var enumerator = prefsByName.enumerator;
       var sum = 0;
       while (enumerator.hasMoreElements()) {
-        var property = enumerator.getNext().QueryInterface(Components.interfaces.nsIProperty);
+        var property = enumerator.getNext().QueryInterface(Ci.nsIProperty);
         sum += parseInt(property.value);
 
         // remove the domain from the list of expected domains

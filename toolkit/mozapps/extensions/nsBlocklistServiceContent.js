@@ -4,8 +4,8 @@
 
 "use strict";
 
-Components.utils.import("resource://gre/modules/XPCOMUtils.jsm");
-Components.utils.import("resource://gre/modules/Services.jsm");
+Cu.import("resource://gre/modules/XPCOMUtils.jsm");
+Cu.import("resource://gre/modules/Services.jsm");
 
 const kMissingAPIMessage = "Unsupported blocklist call in the child process."
 
@@ -81,7 +81,7 @@ Blocklist.prototype = {
   },
 
   getAddonBlocklistState(aAddon, aAppVersion, aToolkitVersion) {
-    return Components.interfaces.nsIBlocklistService.STATE_BLOCKED;
+    return Ci.nsIBlocklistService.STATE_BLOCKED;
   },
 
   // There are a few callers in layout that rely on this.

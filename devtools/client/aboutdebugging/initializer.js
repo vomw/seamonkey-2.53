@@ -7,9 +7,9 @@
 
 "use strict";
 
-const { loader } = Components.utils.import(
+const { loader } = Cu.import(
   "resource://devtools/shared/Loader.jsm", {});
-const { BrowserLoader } = Components.utils.import(
+const { BrowserLoader } = Cu.import(
   "resource://devtools/client/shared/browser-loader.js", {});
 
 loader.lazyRequireGetter(this, "DebuggerClient",

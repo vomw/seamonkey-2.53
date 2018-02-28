@@ -173,7 +173,7 @@ describe("TelemetrySender", () => {
 
       await tSender.sendPing(fakePingJSON);
 
-      assert.called(Components.utils.reportError);
+      assert.called(Cu.reportError);
     });
 
     it("should log an error using Cu.reportError if fetch rejects", async () => {
@@ -181,7 +181,7 @@ describe("TelemetrySender", () => {
 
       await tSender.sendPing(fakePingJSON);
 
-      assert.called(Components.utils.reportError);
+      assert.called(Cu.reportError);
     });
 
     it("should log if logging is on && if action is not activity_stream_performance", async () => {

@@ -10,8 +10,8 @@ function run_test() {
     var sql = "PRAGMA " + colName;
 
     var file = getTestDB();
-    var storageService = Components.classes["@mozilla.org/storage/service;1"].
-                         getService(Components.interfaces.mozIStorageService);
+    var storageService = Cc["@mozilla.org/storage/service;1"].
+                         getService(Ci.mozIStorageService);
     var conn = storageService.openDatabase(file);
     var statement = conn.createStatement(sql);
     try {

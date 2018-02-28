@@ -26,7 +26,7 @@ function promiseURIDeleted(testURI) {
 
 add_task(async function test_autocomplete_on_value_removed() {
   let listener = Cc["@mozilla.org/autocomplete/search;1?name=unifiedcomplete"].
-                 getService(Components.interfaces.nsIAutoCompleteSimpleResultListener);
+                 getService(Ci.nsIAutoCompleteSimpleResultListener);
 
   let testUri = NetUtil.newURI("http://foo.mozilla.com/");
   await PlacesTestUtils.addVisits({

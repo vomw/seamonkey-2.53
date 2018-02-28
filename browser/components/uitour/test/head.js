@@ -130,7 +130,7 @@ function waitForPopupAtAnchor(popup, anchorNode, nextTestFn, msg) {
 function getConfigurationPromise(configName) {
   return ContentTask.spawn(gTestTab.linkedBrowser, configName, contentConfigName => {
     return new Promise((resolve) => {
-      let contentWin = Components.utils.waiveXrays(content);
+      let contentWin = Cu.waiveXrays(content);
       contentWin.Mozilla.UITour.getConfiguration(contentConfigName, resolve);
     });
   });
@@ -151,7 +151,7 @@ function showInfoPromise(target, title, text, icon, buttonsFunctionName, options
   let popup = document.getElementById("UITourTooltip");
   let shownPromise = promisePanelElementShown(window, popup);
   return ContentTask.spawn(gTestTab.linkedBrowser, [...arguments], args => {
-    let contentWin = Components.utils.waiveXrays(content);
+    let contentWin = Cu.waiveXrays(content);
     let [contentTarget,
          contentTitle,
          contentText,
@@ -173,7 +173,7 @@ function showHighlightPromise(...args) {
 function showMenuPromise(name) {
   return ContentTask.spawn(gTestTab.linkedBrowser, name, contentName => {
     return new Promise((resolve) => {
-      let contentWin = Components.utils.waiveXrays(content);
+      let contentWin = Cu.waiveXrays(content);
       contentWin.Mozilla.UITour.showMenu(contentName, resolve);
     });
   });
@@ -181,7 +181,7 @@ function showMenuPromise(name) {
 
 function waitForCallbackResultPromise() {
   return ContentTask.spawn(gTestTab.linkedBrowser, null, async function() {
-    let contentWin = Components.utils.waiveXrays(content);
+    let contentWin = Cu.waiveXrays(content);
     await ContentTaskUtils.waitForCondition(() => {
       return contentWin.callbackResult;
     }, "callback should be called");
@@ -266,7 +266,7 @@ function loadUITourTestPage(callback, host = "https://example.org/") {
               args,
             };
             return ContentTask.spawn(gTestTab.linkedBrowser, taskArgs, contentArgs => {
-              let contentWin = Components.utils.waiveXrays(content);
+              let contentWin = Cu.waiveXrays(content);
               return contentWin[contentArgs.methodName].apply(contentWin, contentArgs.args);
             });
           };
@@ -309,7 +309,7 @@ function loadUITourTestPage(callback, host = "https://example.org/") {
               fnIndices,
             };
             return ContentTask.spawn(browser, taskArgs, async function(contentArgs) {
-              let contentWin = Components.utils.waiveXrays(content);
+              let contentWin = Cu.waiveXrays(content);
               let callbacksCalled = 0;
               let resolveCallbackPromise;
               let allCallbacksCalledPromise = new Promise(resolve => resolveCallbackPromise = resolve);
@@ -337,7 +337,7 @@ function loadUITourTestPage(callback, host = "https://example.org/") {
       };
       gContentAPI = new Proxy({}, UITourHandler);
     } else {
-      gContentWindow = Components.utils.waiveXrays(gTestTab.linkedBrowser.contentDocument.defaultView);
+      gContentWindow = Cu.waiveXrays(gTestTab.linkedBrowser.contentDocument.defaultView);
       gContentAPI = gContentWindow.Mozilla.UITour;
     }
 

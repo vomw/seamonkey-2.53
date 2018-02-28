@@ -4,10 +4,10 @@
 
 /* import-globals-from pageInfo.js */
 
-Components.utils.import("resource:///modules/SitePermissions.jsm");
-Components.utils.import("resource://gre/modules/BrowserUtils.jsm");
+Cu.import("resource:///modules/SitePermissions.jsm");
+Cu.import("resource://gre/modules/BrowserUtils.jsm");
 
-const nsIQuotaManagerService = Components.interfaces.nsIQuotaManagerService;
+const nsIQuotaManagerService = Ci.nsIQuotaManagerService;
 
 var gPermURI;
 var gPermPrincipal;
@@ -24,7 +24,7 @@ gPermissions.push("plugins");
 var permissionObserver = {
   observe(aSubject, aTopic, aData) {
     if (aTopic == "perm-changed") {
-      var permission = aSubject.QueryInterface(Components.interfaces.nsIPermission);
+      var permission = aSubject.QueryInterface(Ci.nsIPermission);
       if (permission.matchesURI(gPermURI, true)) {
         if (gPermissions.indexOf(permission.type) > -1)
           initRow(permission.type);
@@ -45,8 +45,8 @@ function onLoadPermission(uri, principal) {
 
     for (var i of gPermissions)
       initRow(i);
-    var os = Components.classes["@mozilla.org/observer-service;1"]
-                       .getService(Components.interfaces.nsIObserverService);
+    var os = Cc["@mozilla.org/observer-service;1"]
+               .getService(Ci.nsIObserverService);
     os.addObserver(permissionObserver, "perm-changed");
     onUnloadRegistry.push(onUnloadPermission);
     permTab.hidden = false;
@@ -55,8 +55,8 @@ function onLoadPermission(uri, principal) {
 }
 
 function onUnloadPermission() {
-  var os = Components.classes["@mozilla.org/observer-service;1"]
-                     .getService(Components.interfaces.nsIObserverService);
+  var os = Cc["@mozilla.org/observer-service;1"]
+             .getService(Ci.nsIObserverService);
   os.removeObserver(permissionObserver, "perm-changed");
 
   if (gUsageRequest) {
@@ -192,8 +192,8 @@ function initIndexedDBRow() {
   row.appendChild(extras);
 
   var quotaManagerService =
-    Components.classes["@mozilla.org/dom/quota-manager-service;1"]
-              .getService(nsIQuotaManagerService);
+    Cc["@mozilla.org/dom/quota-manager-service;1"]
+      .getService(nsIQuotaManagerService);
   gUsageRequest =
     quotaManagerService.getUsageForPrincipal(gPermPrincipal,
                                              onIndexedDBUsageCallback);
@@ -207,13 +207,13 @@ function initIndexedDBRow() {
 }
 
 function onIndexedDBClear() {
-  Components.classes["@mozilla.org/dom/quota-manager-service;1"]
-            .getService(nsIQuotaManagerService)
-            .clearStoragesForPrincipal(gPermPrincipal);
+  Cc["@mozilla.org/dom/quota-manager-service;1"]
+    .getService(nsIQuotaManagerService)
+    .clearStoragesForPrincipal(gPermPrincipal);
 
-  Components.classes["@mozilla.org/serviceworkers/manager;1"]
-            .getService(Components.interfaces.nsIServiceWorkerManager)
-            .removeAndPropagate(gPermURI.host);
+  Cc["@mozilla.org/serviceworkers/manager;1"]
+    .getService(Ci.nsIServiceWorkerManager)
+    .removeAndPropagate(gPermURI.host);
 
   SitePermissions.remove(gPermURI, "indexedDB");
   initIndexedDBRow();
@@ -228,7 +228,7 @@ function onIndexedDBUsageCallback(request) {
   let usage = request.result.usage;
   if (usage) {
     if (!("DownloadUtils" in window)) {
-      Components.utils.import("resource://gre/modules/DownloadUtils.jsm");
+      Cu.import("resource://gre/modules/DownloadUtils.jsm");
     }
 
     var status = document.getElementById("indexedDBStatus");
@@ -274,7 +274,7 @@ function clearPluginPermissionTemplate() {
 
 function initPluginsRow() {
   let vulnerableLabel = document.getElementById("browserBundle").getString("pluginActivateVulnerable.label");
-  let pluginHost = Components.classes["@mozilla.org/plugin/host;1"].getService(Components.interfaces.nsIPluginHost);
+  let pluginHost = Cc["@mozilla.org/plugin/host;1"].getService(Ci.nsIPluginHost);
 
   let permissionMap = new Map();
 

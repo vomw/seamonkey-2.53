@@ -479,7 +479,7 @@ this.XPCOMUtils = {
                   "must be that JSM's global object (hint: use this)");
 
     Cu.importGlobalProperties(["URL"]);
-    Components.utils.import(new URL(path, that.__URI__).href, scope || that);
+    Cu.import(new URL(path, that.__URI__).href, scope || that);
   },
 
   /**

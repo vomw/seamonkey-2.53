@@ -5,9 +5,9 @@
 "use strict";
 
 let syncService = {};
-Components.utils.import("resource://services-sync/service.js", syncService);
+Cu.import("resource://services-sync/service.js", syncService);
 const service = syncService.Service;
-Components.utils.import("resource://services-sync/UIState.jsm");
+Cu.import("resource://services-sync/UIState.jsm");
 
 let getState;
 let originalSync;

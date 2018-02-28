@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-Components.utils.import("resource://gre/modules/Services.jsm");
+Cu.import("resource://gre/modules/Services.jsm");
 const SYSTEMPRINCIPAL = Services.scriptSecurityManager.getSystemPrincipal();
 
 function onNewResultView(event)
@@ -43,7 +43,7 @@ function onResultViewLoad(event)
     dump("onResultViewLoad\n");
     aResultItem = window.arguments[0];
     aRunItem = window.arguments[1];
-    var loadFlags = Components.interfaces.nsIWebNavigation.LOAD_FLAGS_NONE;
+    var loadFlags = Ci.nsIWebNavigation.LOAD_FLAGS_NONE;
     document.getElementById('src').webNavigation.loadURI('view-source:'+
         aResultItem.testpath+'.xml', loadFlags, null, null, null,
         SYSTEMPRINCIPAL);

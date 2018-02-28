@@ -25,9 +25,9 @@
   <script type="application/javascript">
 
     const nsIDOMNSEditableElement =
-      Components.interfaces.nsIDOMNSEditableElement;
+      Ci.nsIDOMNSEditableElement;
 
-    Components.utils.import("resource://gre/modules/InlineSpellChecker.jsm");
+    Cu.import("resource://gre/modules/InlineSpellChecker.jsm");
 
     function spelledTextInvoker(aID)
     {

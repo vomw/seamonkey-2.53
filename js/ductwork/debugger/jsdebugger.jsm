@@ -18,7 +18,7 @@ this.EXPORTED_SYMBOLS = [ "addDebuggerToGlobal" ];
  *   https://developer.mozilla.org/en-US/docs/Tools/Debugger-API
  */
 
-const init = Components.classes["@mozilla.org/jsdebugger;1"].createInstance(Components.interfaces.IJSDebugger);
+const init = Cc["@mozilla.org/jsdebugger;1"].createInstance(Ci.IJSDebugger);
 this.addDebuggerToGlobal = function addDebuggerToGlobal(global) {
   init.addClass(global);
   initPromiseDebugging(global);

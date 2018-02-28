@@ -12,7 +12,7 @@ var paramBlock;
 var gPrefs             = null;
 var gPrintSettings     = null;
 var gWebBrowserPrint   = null;
-var gPrintSetInterface = Components.interfaces.nsIPrintSettings;
+var gPrintSetInterface = Ci.nsIPrintSettings;
 var doDebug            = false;
 
 // ---------------------------------------------------
@@ -126,9 +126,9 @@ function getPrinters() {
   var printerEnumerator;
   try {
     printerEnumerator =
-        Components.classes["@mozilla.org/gfx/printerenumerator;1"]
-                  .getService(Components.interfaces.nsIPrinterEnumerator)
-                  .printerNameList;
+        Cc["@mozilla.org/gfx/printerenumerator;1"]
+          .getService(Ci.nsIPrinterEnumerator)
+          .printerNameList;
   } catch (e) { printerEnumerator = null; }
 
   selectElement.appendPrinterNames(printerEnumerator);
@@ -161,8 +161,8 @@ function setPrinterDefaultsForSelectedPrinter() {
 function displayPropertiesDialog() {
   gPrintSettings.numCopies = dialog.numCopiesInput.value;
   try {
-    var printingPromptService = Components.classes["@mozilla.org/embedcomp/printingprompt-service;1"]
-                                                 .getService(Components.interfaces.nsIPrintingPromptService);
+    var printingPromptService = Cc["@mozilla.org/embedcomp/printingprompt-service;1"]
+                                                 .getService(Ci.nsIPrintingPromptService);
     if (printingPromptService) {
       printingPromptService.showPrinterProperties(null, dialog.printerList.value, gPrintSettings);
       dialog.numCopiesInput.value = gPrintSettings.numCopies;
@@ -196,13 +196,13 @@ function loadDialog() {
   var print_tofile        = "";
 
   try {
-    gPrefs = Components.classes["@mozilla.org/preferences-service;1"].getService(Components.interfaces.nsIPrefBranch);
+    gPrefs = Cc["@mozilla.org/preferences-service;1"].getService(Ci.nsIPrefBranch);
 
-    printService = Components.classes["@mozilla.org/gfx/printsettings-service;1"];
+    printService = Cc["@mozilla.org/gfx/printsettings-service;1"];
     if (printService) {
       printService = printService.getService();
       if (printService) {
-        printService = printService.QueryInterface(Components.interfaces.nsIPrintSettingsService);
+        printService = printService.QueryInterface(Ci.nsIPrintSettingsService);
       }
     }
   } catch (e) {}
@@ -283,8 +283,8 @@ function onLoad() {
   // param[1]: container for return value (1 = print, 0 = cancel)
 
   gPrintSettings   = window.arguments[0].QueryInterface(gPrintSetInterface);
-  gWebBrowserPrint = window.arguments[1].QueryInterface(Components.interfaces.nsIWebBrowserPrint);
-  paramBlock       = window.arguments[2].QueryInterface(Components.interfaces.nsIDialogParamBlock);
+  gWebBrowserPrint = window.arguments[1].QueryInterface(Ci.nsIWebBrowserPrint);
+  paramBlock       = window.arguments[2].QueryInterface(Ci.nsIDialogParamBlock);
 
   // default return value is "cancel"
   paramBlock.SetInt(0, 0);
@@ -390,15 +390,15 @@ function onCancel() {
 }
 
 // ---------------------------------------------------
-const nsIFilePicker = Components.interfaces.nsIFilePicker;
+const nsIFilePicker = Ci.nsIFilePicker;
 function chooseFile() {
   return new Promise(resolve => {
-    var fp = Components.classes["@mozilla.org/filepicker;1"]
-                       .createInstance(nsIFilePicker);
+    var fp = Cc["@mozilla.org/filepicker;1"]
+               .createInstance(nsIFilePicker);
     fp.init(window, dialog.fpDialog.getAttribute("label"), nsIFilePicker.modeSave);
     fp.appendFilters(nsIFilePicker.filterAll);
     fp.open(rv => {
-      if (rv != Components.interfaces.nsIFilePicker.returnCancel &&
+      if (rv != Ci.nsIFilePicker.returnCancel &&
           fp.file && fp.file.path) {
         gPrintSettings.toFileName = fp.file.path;
         resolve(null);

@@ -9,8 +9,8 @@
 
 this.EXPORTED_SYMBOLS = ["trackBrowserWindow"];
 
-Components.utils.import("resource://gre/modules/XPCOMUtils.jsm");
-Components.utils.import("resource://gre/modules/Services.jsm");
+Cu.import("resource://gre/modules/XPCOMUtils.jsm");
+Cu.import("resource://gre/modules/Services.jsm");
 
 // Lazy getters
 XPCOMUtils.defineLazyServiceGetter(this, "_focusManager",
@@ -48,7 +48,7 @@ function _updateCurrentContentOuterWindowID(aBrowser) {
         " id=" + aBrowser.outerWindowID);
 
   _lastTopLevelWindowID = aBrowser.outerWindowID;
-  let windowIDWrapper = Components.classes["@mozilla.org/supports-PRUint64;1"]
+  let windowIDWrapper = Cc["@mozilla.org/supports-PRUint64;1"]
                           .createInstance(Ci.nsISupportsPRUint64);
   windowIDWrapper.data = _lastTopLevelWindowID;
   Services.obs.notifyObservers(windowIDWrapper,

@@ -1,5 +1,5 @@
 
-Components.utils.import("resource://gre/modules/addons/AddonSettings.jsm")
+Cu.import("resource://gre/modules/addons/AddonSettings.jsm")
 
 function run_test() {
   run_next_test();

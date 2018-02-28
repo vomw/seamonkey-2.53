@@ -17,7 +17,7 @@ function runTests()
 {
   var doc = frames[0].document;
   var cs = doc.defaultView.getComputedStyle(doc.body);
-  var nsIDOMCSSValueList = Components.interfaces.nsIDOMCSSValueList;
+  var nsIDOMCSSValueList = Ci.nsIDOMCSSValueList;
   ok(cs.getPropertyCSSValue("cursor") instanceof nsIDOMCSSValueList,
      "CSSValueList should be a nsIDOMCSSValueList");
   SimpleTest.finish();

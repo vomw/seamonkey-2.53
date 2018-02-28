@@ -3,8 +3,8 @@
 const StandardURL = Components.Constructor("@mozilla.org/network/standard-url;1",
                                            "nsIStandardURL",
                                            "init");
-const nsIStandardURL = Components.interfaces.nsIStandardURL;
-const gPrefs = Components.classes["@mozilla.org/preferences-service;1"].getService(Components.interfaces.nsIPrefBranch);
+const nsIStandardURL = Ci.nsIStandardURL;
+const gPrefs = Cc["@mozilla.org/preferences-service;1"].getService(Ci.nsIPrefBranch);
 
 function symmetricEquality(expect, a, b)
 {
@@ -33,7 +33,7 @@ function symmetricEquality(expect, a, b)
 function stringToURL(str) {
   return (new StandardURL(nsIStandardURL.URLTYPE_AUTHORITY, 80,
 			 str, "UTF-8", null))
-         .QueryInterface(Components.interfaces.nsIURL);
+         .QueryInterface(Ci.nsIURL);
 }
 
 function pairToURLs(pair) {
@@ -96,10 +96,10 @@ add_test(function test_setQuery()
   provided.query = "foo";
   symmetricEquality(false, provided, target);
 
-  var newProvided = Components.classes["@mozilla.org/network/io-service;1"]
-                              .getService(Components.interfaces.nsIIOService)
-                              .newURI("#bar", null, provided)
-                              .QueryInterface(Components.interfaces.nsIURL);
+  var newProvided = Cc["@mozilla.org/network/io-service;1"]
+                      .getService(Ci.nsIIOService)
+                      .newURI("#bar", null, provided)
+                      .QueryInterface(Ci.nsIURL);
 
   do_check_eq(newProvided.spec, target.spec);
   symmetricEquality(true, newProvided, target);
@@ -510,7 +510,7 @@ add_test(function test_idna_host() {
   equal(url.prePath, "http://user:password@ält.example.org:8080");
   equal(url.spec, "http://user:password@ält.example.org:8080/path?query#etc");
   equal(url.specIgnoringRef, "http://user:password@ält.example.org:8080/path?query");
-  equal(url.QueryInterface(Components.interfaces.nsISensitiveInfoHiddenURI).getSensitiveInfoHiddenSpec(), "http://user:****@ält.example.org:8080/path?query#etc");
+  equal(url.QueryInterface(Ci.nsISensitiveInfoHiddenURI).getSensitiveInfoHiddenSpec(), "http://user:****@ält.example.org:8080/path?query#etc");
 
   equal(url.displayHost, "ält.example.org");
   equal(url.displayHostPort, "ält.example.org:8080");
@@ -538,7 +538,7 @@ add_test(function test_idna_host() {
   equal(url.prePath, "http://user:password@xn--lt-uia.example.org:8080");
   equal(url.spec, "http://user:password@xn--lt-uia.example.org:8080/path?query#etc");
   equal(url.specIgnoringRef, "http://user:password@xn--lt-uia.example.org:8080/path?query");
-  equal(url.QueryInterface(Components.interfaces.nsISensitiveInfoHiddenURI).getSensitiveInfoHiddenSpec(), "http://user:****@xn--lt-uia.example.org:8080/path?query#etc");
+  equal(url.QueryInterface(Ci.nsISensitiveInfoHiddenURI).getSensitiveInfoHiddenSpec(), "http://user:****@xn--lt-uia.example.org:8080/path?query#etc");
 
   equal(url.displayHost, "ält.example.org");
   equal(url.displayHostPort, "ält.example.org:8080");
