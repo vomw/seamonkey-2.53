@@ -583,6 +583,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "euclid"
+version = "0.17.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b2744c002882c67d0f6d6e8cfdf16eae729dc27744d312745132e62218b7de5c"
+dependencies = [
+ "num-traits 0.1.41",
+]
+
+[[package]]
 name = "fallible"
 version = "0.0.1"
 dependencies = [
@@ -936,7 +945,7 @@ version = "0.0.1"
 dependencies = [
  "app_units",
  "cssparser",
- "euclid",
+ "euclid 0.17.0",
  "hashglobe",
  "selectors",
  "servo_arc",
@@ -1575,7 +1584,7 @@ dependencies = [
  "cfg-if",
  "cssparser",
  "debug_unreachable",
- "euclid",
+ "euclid 0.17.0",
  "fallible",
  "fnv",
  "hashglobe",
@@ -1629,7 +1638,7 @@ dependencies = [
  "app_units",
  "bitflags 1.0.1",
  "cssparser",
- "euclid",
+ "euclid 0.17.0",
  "malloc_size_of",
  "malloc_size_of_derive",
  "selectors",
