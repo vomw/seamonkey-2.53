@@ -5,9 +5,9 @@
 // Tests the list view
 
 var tempScope = {};
-Components.utils.import("resource://gre/modules/LightweightThemeManager.jsm", tempScope);
+Cu.import("resource://gre/modules/LightweightThemeManager.jsm", tempScope);
 var LightweightThemeManager = tempScope.LightweightThemeManager;
- Components.utils.import("resource://gre/modules/AppConstants.jsm");
+ Cu.import("resource://gre/modules/AppConstants.jsm");
 
 var gProvider;
 var gManagerWindow;

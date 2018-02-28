@@ -25,8 +25,8 @@ var gGotOnError = false;
 
 function createURI(urispec)
 {
-  var ioServ = Components.classes["@mozilla.org/network/io-service;1"]
-                         .getService(Components.interfaces.nsIIOService);
+  var ioServ = Cc["@mozilla.org/network/io-service;1"]
+                 .getService(Ci.nsIIOService);
   return ioServ.newURI(urispec);
 }
 

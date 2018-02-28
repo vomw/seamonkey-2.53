@@ -22,7 +22,7 @@ function run_test()
       do_throw("Should have thrown NS_ERROR_FILE_CORRUPTED on " +
                invalidArchive + " !");
     } catch (e if (e instanceof Ci.nsIException &&
-                   e.result == Components.results.NS_ERROR_FILE_CORRUPTED)) {
+                   e.result == Cr.NS_ERROR_FILE_CORRUPTED)) {
       // do nothing
     }
   });

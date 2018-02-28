@@ -51,8 +51,8 @@
       <field name="_textRevertedHandler">null</field>
 
       <constructor><![CDATA[
-        this.mController = Components.classes["@mozilla.org/autocomplete/controller;1"].
-          getService(Components.interfaces.nsIAutoCompleteController);
+        this.mController = Cc["@mozilla.org/autocomplete/controller;1"].
+          getService(Ci.nsIAutoCompleteController);
 
         this._searchBeginHandler = this.initEventHandler("searchbegin");
         this._searchCompleteHandler = this.initEventHandler("searchcomplete");
@@ -159,7 +159,7 @@
       <property name="PrivateBrowsingUtils" readonly="true">
         <getter><![CDATA[
           let module = {};
-          Components.utils.import("resource://gre/modules/PrivateBrowsingUtils.jsm", module);
+          Cu.import("resource://gre/modules/PrivateBrowsingUtils.jsm", module);
           Object.defineProperty(this, "PrivateBrowsingUtils", {
             configurable: true,
             enumerable: true,
@@ -192,8 +192,8 @@
         <parameter name="aValue"/>
         <parameter name="aReason"/>
         <body><![CDATA[
-          if (aReason == Components.interfaces.nsIAutoCompleteInput
-                                   .TEXTVALUE_REASON_COMPLETEDEFAULT) {
+          if (aReason == Ci.nsIAutoCompleteInput
+                           .TEXTVALUE_REASON_COMPLETEDEFAULT) {
             this._disableTrim = true;
           }
           this.textValue = aValue;
@@ -617,7 +617,7 @@
       <field name="_pasteController"><![CDATA[
         ({
           _autocomplete: this,
-          _kGlobalClipboard: Components.interfaces.nsIClipboard.kGlobalClipboard,
+          _kGlobalClipboard: Ci.nsIClipboard.kGlobalClipboard,
           supportsCommand: aCommand => aCommand == "cmd_paste",
           doCommand(aCommand) {
             this._autocomplete._valueIsPasted = true;
@@ -837,16 +837,16 @@
         <body><![CDATA[
           if (!this.mPopupOpen) {
             this.mInput = aInput;
-            this.view = aInput.controller.QueryInterface(Components.interfaces.nsITreeView);
+            this.view = aInput.controller.QueryInterface(Ci.nsITreeView);
             this.invalidate();
 
             this.showCommentColumn = this.mInput.showCommentColumn;
             this.showImageColumn = this.mInput.showImageColumn;
 
             var rect = aElement.getBoundingClientRect();
-            var nav = aElement.ownerGlobal.QueryInterface(Components.interfaces.nsIInterfaceRequestor)
-                              .getInterface(Components.interfaces.nsIWebNavigation);
-            var docShell = nav.QueryInterface(Components.interfaces.nsIDocShell);
+            var nav = aElement.ownerGlobal.QueryInterface(Ci.nsIInterfaceRequestor)
+                              .getInterface(Ci.nsIWebNavigation);
+            var docShell = nav.QueryInterface(Ci.nsIDocShell);
             var docViewer = docShell.contentViewer;
             var width = (rect.right - rect.left) * docViewer.fullZoom;
             this.setAttribute("width", width > 100 ? width : 100);
@@ -990,7 +990,7 @@ extends="chrome://global/content/bindings/popup.xml#popup">
       <method name="onPopupClick">
         <parameter name="aEvent"/>
         <body><![CDATA[
-          var controller = this.view.QueryInterface(Components.interfaces.nsIAutoCompleteController);
+          var controller = this.view.QueryInterface(Ci.nsIAutoCompleteController);
           controller.handleEnter(true, aEvent);
         ]]></body>
       </method>
@@ -1028,7 +1028,7 @@ extends="chrome://global/content/bindings/popup.xml#popup">
         var isListActive = true;
         if (this.selectedIndex == -1)
           isListActive = false;
-        var controller = this.view.QueryInterface(Components.interfaces.nsIAutoCompleteController);
+        var controller = this.view.QueryInterface(Ci.nsIAutoCompleteController);
         controller.stopSearch();
 
         this.removeAttribute("autocompleteinput");
@@ -1367,7 +1367,7 @@ extends="chrome://global/content/bindings/popup.xml#popup">
             // due to new results, but only when: the item is the same, *OR*
             // we are about to replace the currently moused-over item, to
             // avoid surprising the user.
-            let iface = Components.interfaces.nsIAutoCompletePopup;
+            let iface = Ci.nsIAutoCompletePopup;
             if (reusable &&
                 originalText == trimmedSearchString &&
                 invalidateReason == iface.INVALIDATE_REASON_NEW_RESULT &&
@@ -1729,8 +1729,8 @@ extends="chrome://global/content/bindings/popup.xml#popup">
           <![CDATA[
           if (!this._boundaryCutoff) {
             this._boundaryCutoff =
-              Components.classes["@mozilla.org/preferences-service;1"].
-              getService(Components.interfaces.nsIPrefBranch).
+              Cc["@mozilla.org/preferences-service;1"].
+              getService(Ci.nsIPrefBranch).
               getIntPref("toolkit.autocomplete.richBoundaryCutoff");
           }
           return this._boundaryCutoff;
@@ -2067,8 +2067,8 @@ extends="chrome://global/content/bindings/popup.xml#popup">
           <![CDATA[
           if (!this._textToSubURI) {
             this._textToSubURI =
-              Components.classes["@mozilla.org/intl/texttosuburi;1"]
-                        .getService(Components.interfaces.nsITextToSubURI);
+              Cc["@mozilla.org/intl/texttosuburi;1"]
+                .getService(Ci.nsITextToSubURI);
           }
           return this._textToSubURI.unEscapeURIForUI("UTF-8", url);
           ]]>

@@ -67,14 +67,14 @@ file, You can obtain one at http://mozilla.org/MPL/2.0/.
       </field>
 
       <constructor><![CDATA[
-        this._prefs = Components.classes["@mozilla.org/preferences-service;1"]
-                                .getService(Components.interfaces.nsIPrefService)
-                                .getBranch("browser.urlbar.");
+        this._prefs = Cc["@mozilla.org/preferences-service;1"]
+                        .getService(Ci.nsIPrefService)
+                        .getBranch("browser.urlbar.");
         this._prefs.addObserver("", this);
 
-        this._defaultPrefs = Components.classes["@mozilla.org/preferences-service;1"]
-                                       .getService(Components.interfaces.nsIPrefService)
-                                       .getDefaultBranch("browser.urlbar.");
+        this._defaultPrefs = Cc["@mozilla.org/preferences-service;1"]
+                               .getService(Ci.nsIPrefService)
+                               .getDefaultBranch("browser.urlbar.");
 
         Services.prefs.addObserver("browser.search.suggest.enabled", this);
         this.browserSearchSuggestEnabled = Services.prefs.getBoolPref("browser.search.suggest.enabled");
@@ -1691,7 +1691,7 @@ file, You can obtain one at http://mozilla.org/MPL/2.0/.
             return;
           }
           // Otherwise "call super" -- do what autocomplete-base-popup does.
-          let controller = this.view.QueryInterface(Components.interfaces.nsIAutoCompleteController);
+          let controller = this.view.QueryInterface(Ci.nsIAutoCompleteController);
           controller.handleEnter(true, aEvent);
         ]]></body>
       </method>
@@ -1844,7 +1844,7 @@ file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
           this.mInput = aInput;
           aInput.controller.setInitiallySelectedIndex(this._isFirstResultHeuristic ? 0 : -1);
-          this.view = aInput.controller.QueryInterface(Components.interfaces.nsITreeView);
+          this.view = aInput.controller.QueryInterface(Ci.nsITreeView);
           this._invalidate();
 
           var rect = window.document.documentElement.getBoundingClientRect();
@@ -1906,7 +1906,7 @@ file, You can obtain one at http://mozilla.org/MPL/2.0/.
             }
           } catch (ex) {
             // Not critical for the urlbar functionality, just report the error.
-            Components.utils.reportError(ex);
+            Cu.reportError(ex);
           }
 
           // Position the popup below the navbar.  To get the y-coordinate,
@@ -2352,7 +2352,7 @@ file, You can obtain one at http://mozilla.org/MPL/2.0/.
       <property name="DownloadUtils" readonly="true">
         <getter><![CDATA[
           let module = {};
-          Components.utils.import("resource://gre/modules/DownloadUtils.jsm", module);
+          Cu.import("resource://gre/modules/DownloadUtils.jsm", module);
           Object.defineProperty(this, "DownloadUtils", {
             configurable: true,
             enumerable: true,

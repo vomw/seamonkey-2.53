@@ -4,7 +4,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-Components.utils.import("resource://gre/modules/Services.jsm");
+Cu.import("resource://gre/modules/Services.jsm");
 
 var gFindBundle;
 
@@ -34,7 +34,7 @@ nsFindInstData.prototype =
   init() {
     var findInst = this.webBrowserFind;
     // set up the find to search the focussedWindow, bounded by the content window.
-    var findInFrames = findInst.QueryInterface(Components.interfaces.nsIWebBrowserFindInFrames);
+    var findInFrames = findInst.QueryInterface(Ci.nsIWebBrowserFindInFrames);
     findInFrames.rootSearchFrame = this.rootSearchWindow;
     findInFrames.currentSearchFrame = this.currentSearchWindow;
 
@@ -67,8 +67,8 @@ function findAgainInPage(findInstData, reverse) {
     // get the find service, which stores global find state, and init the
     // nsIWebBrowser find with it. We don't assume that there was a previous
     // Find that set this up.
-    var findService = Components.classes["@mozilla.org/find/find_service;1"]
-                           .getService(Components.interfaces.nsIFindService);
+    var findService = Cc["@mozilla.org/find/find_service;1"]
+                           .getService(Ci.nsIFindService);
 
     var searchString = findService.searchString;
     if (searchString.length == 0) {
@@ -99,8 +99,8 @@ function findAgainInPage(findInstData, reverse) {
 }
 
 function canFindAgainInPage() {
-    var findService = Components.classes["@mozilla.org/find/find_service;1"]
-                           .getService(Components.interfaces.nsIFindService);
+    var findService = Cc["@mozilla.org/find/find_service;1"]
+                           .getService(Ci.nsIFindService);
     return (findService.searchString.length > 0);
 }
 

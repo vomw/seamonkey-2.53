@@ -144,8 +144,8 @@ var EOFCHAR_TESTS = [
 
 function run_test()
 {
-  let domutils = Components.classes["@mozilla.org/inspector/dom-utils;1"]
-                           .getService(Components.interfaces.inIDOMUtils);
+  let domutils = Cc["@mozilla.org/inspector/dom-utils;1"]
+                   .getService(Ci.inIDOMUtils);
 
   let text, result;
   for ([text, result] of LEX_TESTS) {

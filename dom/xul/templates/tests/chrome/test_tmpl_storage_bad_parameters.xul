@@ -31,9 +31,9 @@ var notWorkingYetDynamic = false;
 var expectedOutput = document.getElementById("output");
 
 
-Components.classes["@mozilla.org/consoleservice;1"]
-          .getService(Components.interfaces.nsIConsoleService)
-          .reset();
+Cc["@mozilla.org/consoleservice;1"]
+  .getService(Ci.nsIConsoleService)
+  .reset();
 
 copyToProfile('animals.sqlite');
 expectedConsoleMessages.push("Error parsing template: the given named parameter is unknown in the SQL query");

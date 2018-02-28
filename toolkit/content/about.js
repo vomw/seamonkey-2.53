@@ -3,8 +3,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 // get release notes and vendor URL from prefs
-var formatter = Components.classes["@mozilla.org/toolkit/URLFormatterService;1"]
-                          .getService(Components.interfaces.nsIURLFormatter);
+var formatter = Cc["@mozilla.org/toolkit/URLFormatterService;1"]
+                  .getService(Ci.nsIURLFormatter);
 var releaseNotesURL = formatter.formatURLPref("app.releaseNotesURL");
 if (releaseNotesURL != "about:blank") {
   var relnotes = document.getElementById("releaseNotesURL");
@@ -19,9 +19,9 @@ if (vendorURL != "about:blank") {
 }
 
 // insert the version of the XUL application (!= XULRunner platform version)
-var versionNum = Components.classes["@mozilla.org/xre/app-info;1"]
-                           .getService(Components.interfaces.nsIXULAppInfo)
-                           .version;
+var versionNum = Cc["@mozilla.org/xre/app-info;1"]
+                   .getService(Ci.nsIXULAppInfo)
+                   .version;
 var version = document.getElementById("version");
 version.textContent += " " + versionNum;
 

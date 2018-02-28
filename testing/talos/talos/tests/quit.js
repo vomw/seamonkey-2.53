@@ -41,15 +41,15 @@
 */
 
 function canQuitApplication() {
-  var os = Components.classes["@mozilla.org/observer-service;1"]
-    .getService(Components.interfaces.nsIObserverService);
+  var os = Cc["@mozilla.org/observer-service;1"]
+    .getService(Ci.nsIObserverService);
   if (!os) {
     return true;
   }
 
   try {
-    var cancelQuit = Components.classes["@mozilla.org/supports-PRBool;1"]
-      .createInstance(Components.interfaces.nsISupportsPRBool);
+    var cancelQuit = Cc["@mozilla.org/supports-PRBool;1"]
+      .createInstance(Ci.nsISupportsPRBool);
     os.notifyObservers(cancelQuit, "quit-application-requested");
 
     // Something aborted the quit process.
@@ -72,8 +72,8 @@ function goQuitApplication(waitForSafeBrowsing) {
     throw ("goQuitApplication: privilege failure " + ex);
   }
 
-  var xulRuntime = Components.classes["@mozilla.org/xre/app-info;1"]
-                 .getService(Components.interfaces.nsIXULRuntime);
+  var xulRuntime = Cc["@mozilla.org/xre/app-info;1"]
+                 .getService(Ci.nsIXULRuntime);
   if (xulRuntime.processType == xulRuntime.PROCESS_TYPE_CONTENT) {
     // If we're running in a remote browser, emit an event for a
     // frame script to pick up to quit the whole browser.
@@ -83,7 +83,7 @@ function goQuitApplication(waitForSafeBrowsing) {
   }
 
   if (waitForSafeBrowsing) {
-    var SafeBrowsing = Components.utils.
+    var SafeBrowsing = Cu.
       import("resource://gre/modules/SafeBrowsing.jsm", {}).SafeBrowsing;
 
     var whenDone = () => {
@@ -105,21 +105,20 @@ function goQuitApplication(waitForSafeBrowsing) {
   var appService;
 
   if (kAppStartup in Components.classes) {
-    appService = Components.classes[kAppStartup].
-      getService(Components.interfaces.nsIAppStartup);
+    appService = Cc[kAppStartup].
+      getService(Ci.nsIAppStartup);
 
   } else if (kAppShell in Components.classes) {
-    appService = Components.classes[kAppShell].
-      getService(Components.interfaces.nsIAppShellService);
+    appService = Cc[kAppShell].
+      getService(Ci.nsIAppShellService);
   } else {
     throw "goQuitApplication: no AppStartup/appShell";
   }
 
-  var windowManager = Components.
-    classes["@mozilla.org/appshell/window-mediator;1"].getService();
+  var windowManager = Cc["@mozilla.org/appshell/window-mediator;1"].getService();
 
   var windowManagerInterface = windowManager.
-    QueryInterface(Components.interfaces.nsIWindowMediator);
+    QueryInterface(Ci.nsIWindowMediator);
 
   var enumerator = windowManagerInterface.getEnumerator(null);
 

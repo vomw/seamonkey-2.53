@@ -1,4 +1,4 @@
-const nsIStandardURL = Components.interfaces.nsIStandardURL;
+const nsIStandardURL = Ci.nsIStandardURL;
 
 let rustIsMissing = false;
 let RustURL;
@@ -40,7 +40,7 @@ function symmetricEquality(expect, a, b)
 function stringToURL(str) {
   return (new RustURL(nsIStandardURL.URLTYPE_AUTHORITY, 80,
 			 str, "UTF-8", null))
-         .QueryInterface(Components.interfaces.nsIURL);
+         .QueryInterface(Ci.nsIURL);
 }
 
 function pairToURLs(pair) {
@@ -109,10 +109,10 @@ add_test({ skip_if: () => rustIsMissing }, function test_setQuery()
   provided.query = "foo";
   symmetricEquality(false, provided, target);
 
-  var newProvided = Components.classes["@mozilla.org/network/io-service;1"]
-                              .getService(Components.interfaces.nsIIOService)
-                              .newURI("#bar", null, provided)
-                              .QueryInterface(Components.interfaces.nsIURL);
+  var newProvided = Cc["@mozilla.org/network/io-service;1"]
+                      .getService(Ci.nsIIOService)
+                      .newURI("#bar", null, provided)
+                      .QueryInterface(Ci.nsIURL);
 
   do_check_eq(newProvided.spec, target.spec);
   symmetricEquality(true, newProvided, target);

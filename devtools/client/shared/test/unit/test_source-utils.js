@@ -7,7 +7,7 @@
  * Tests utility functions contained in `source-utils.js`
  */
 
-const { require } = Components.utils.import("resource://devtools/shared/Loader.jsm", {});
+const { require } = Cu.import("resource://devtools/shared/Loader.jsm", {});
 const sourceUtils = require("devtools/client/shared/source-utils");
 
 function run_test() {

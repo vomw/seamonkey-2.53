@@ -20,8 +20,8 @@
      */
     function turnCaretBrowsing(aIsOn)
     {
-      var prefs = Components.classes["@mozilla.org/preferences-service;1"].
-        getService(Components.interfaces.nsIPrefBranch);
+      var prefs = Cc["@mozilla.org/preferences-service;1"].
+        getService(Ci.nsIPrefBranch);
       prefs.setBoolPref("accessibility.browsewithcaret", aIsOn);
     }
 

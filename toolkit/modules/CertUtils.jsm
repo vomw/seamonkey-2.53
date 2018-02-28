@@ -6,7 +6,7 @@ this.EXPORTED_SYMBOLS = [ "BadCertHandler", "checkCert", "readCertPrefs", "valid
 
 const Ce = Components.Exception;
 
-Components.utils.import("resource://gre/modules/Services.jsm");
+Cu.import("resource://gre/modules/Services.jsm");
 
 /**
  * Reads a set of expected certificate attributes from preferences. The returned
@@ -184,7 +184,7 @@ BadCertHandler.prototype = {
   // nsIChannelEventSink
   asyncOnChannelRedirect(oldChannel, newChannel, flags, callback) {
     if (this.allowNonBuiltInCerts) {
-      callback.onRedirectVerifyCallback(Components.results.NS_OK);
+      callback.onRedirectVerifyCallback(Cr.NS_OK);
       return;
     }
 
@@ -194,7 +194,7 @@ BadCertHandler.prototype = {
     if (!(flags & Ci.nsIChannelEventSink.REDIRECT_INTERNAL))
       checkCert(oldChannel);
 
-    callback.onRedirectVerifyCallback(Components.results.NS_OK);
+    callback.onRedirectVerifyCallback(Cr.NS_OK);
   },
 
   // nsIInterfaceRequestor
