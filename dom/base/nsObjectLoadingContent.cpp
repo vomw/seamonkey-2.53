@@ -2094,7 +2094,7 @@ void nsObjectLoadingContent::ConfigureFallback() {
     for (nsIContent* child = thisContent->GetFirstChild(); child; ) {
       hasHtmlFallback =
           hasHtmlFallback || (!child->IsHTMLElement(nsGkAtoms::param) &&
-                              nsStyleUtil::IsSignificantChild(child, true, false));
+                              nsStyleUtil::IsSignificantChild(child, false));
 
       // <object> and <embed> elements in the fallback need to StartObjectLoad.
       // Their children should be ignored since they are part of those
