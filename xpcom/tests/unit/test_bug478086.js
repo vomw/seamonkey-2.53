@@ -2,8 +2,8 @@
  * http://creativecommons.org/licenses/publicdomain/  */
 
 function run_test() {
-  var nsILocalFile = Components.interfaces.nsILocalFile;
-  var root = Components.classes["@mozilla.org/file/local;1"].
+  var nsILocalFile = Ci.nsILocalFile;
+  var root = Cc["@mozilla.org/file/local;1"].
               createInstance(nsILocalFile);
 
   // copied from http://mxr.mozilla.org/mozilla-central/source/image/test/unit/test_imgtools.js#135

@@ -24,8 +24,8 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=495648
 
   function doTest() {
     var list = document.getElementById('l');
-    var ios = Components.classes["@mozilla.org/network/io-service;1"].getService(Components.interfaces.nsIIOService);
-    var rdfService = Components.classes["@mozilla.org/rdf/rdf-service;1"].getService(Components.interfaces.nsIRDFService);
+    var ios = Cc["@mozilla.org/network/io-service;1"].getService(Ci.nsIIOService);
+    var rdfService = Cc["@mozilla.org/rdf/rdf-service;1"].getService(Ci.nsIRDFService);
     var rdf = rdfService.GetDataSourceBlocking(uri);
     list.database.AddDataSource(rdf);
     list.builder.rebuild();

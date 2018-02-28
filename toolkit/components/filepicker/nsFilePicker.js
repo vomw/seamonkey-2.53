@@ -17,7 +17,7 @@
  * platform-specific code, you can't throw across an XPCOM method boundary.)
  */
 
-Components.utils.import("resource://gre/modules/XPCOMUtils.jsm");
+Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 
 const DEBUG = false; /* set to true to enable debug messages */
 var debug;
@@ -26,18 +26,18 @@ const LOCAL_FILE_CONTRACTID = "@mozilla.org/file/local;1";
 const APPSHELL_SERV_CONTRACTID  = "@mozilla.org/appshell/appShellService;1";
 const STRBUNDLE_SERV_CONTRACTID = "@mozilla.org/intl/stringbundle;1";
 
-const nsIAppShellService    = Components.interfaces.nsIAppShellService;
-const nsILocalFile          = Components.interfaces.nsILocalFile;
-const nsIFileURL            = Components.interfaces.nsIFileURL;
-const nsISupports           = Components.interfaces.nsISupports;
-const nsIFactory            = Components.interfaces.nsIFactory;
-const nsIFilePicker         = Components.interfaces.nsIFilePicker;
-const nsIInterfaceRequestor = Components.interfaces.nsIInterfaceRequestor;
-const nsIDOMWindow          = Components.interfaces.nsIDOMWindow;
-const nsIStringBundleService = Components.interfaces.nsIStringBundleService;
-const nsIWebNavigation      = Components.interfaces.nsIWebNavigation;
-const nsIDocShellTreeItem   = Components.interfaces.nsIDocShellTreeItem;
-const nsIBaseWindow         = Components.interfaces.nsIBaseWindow;
+const nsIAppShellService    = Ci.nsIAppShellService;
+const nsILocalFile          = Ci.nsILocalFile;
+const nsIFileURL            = Ci.nsIFileURL;
+const nsISupports           = Ci.nsISupports;
+const nsIFactory            = Ci.nsIFactory;
+const nsIFilePicker         = Ci.nsIFilePicker;
+const nsIInterfaceRequestor = Ci.nsIInterfaceRequestor;
+const nsIDOMWindow          = Ci.nsIDOMWindow;
+const nsIStringBundleService = Ci.nsIStringBundleService;
+const nsIWebNavigation      = Ci.nsIWebNavigation;
+const nsIDocShellTreeItem   = Ci.nsIDocShellTreeItem;
+const nsIBaseWindow         = Ci.nsIBaseWindow;
 
 var titleBundle           = null;
 var filterBundle          = null;
@@ -58,7 +58,7 @@ function nsFilePicker() {
   this.mDisplaySpecialDirectory = null;
   if (lastDirectory) {
     try {
-      var dir = Components.classes[LOCAL_FILE_CONTRACTID].createInstance(nsILocalFile);
+      var dir = Cc[LOCAL_FILE_CONTRACTID].createInstance(nsILocalFile);
       dir.initWithPath(lastDirectory);
       this.mDisplayDirectory = dir;
     } catch (e) {}
@@ -73,7 +73,7 @@ nsFilePicker.prototype = {
         iid.equals(nsISupports))
       return this;
 
-    throw Components.results.NS_ERROR_NO_INTERFACE;
+    throw Cr.NS_ERROR_NO_INTERFACE;
   },
 
 
@@ -124,8 +124,8 @@ nsFilePicker.prototype = {
     if (!this.mFilesEnumerator)
       return null;
 
-      var ioService = Components.classes["@mozilla.org/network/io-service;1"]
-                    .getService(Components.interfaces.nsIIOService);
+      var ioService = Cc["@mozilla.org/network/io-service;1"]
+                    .getService(Ci.nsIIOService);
 
     return this.mFileURL = ioService.newFileURI(this.file);
   },
@@ -208,10 +208,10 @@ nsFilePicker.prototype = {
   },
 
   open(aFilePickerShownCallback) {
-    var tm = Components.classes["@mozilla.org/thread-manager;1"]
-                       .getService(Components.interfaces.nsIThreadManager);
+    var tm = Cc["@mozilla.org/thread-manager;1"]
+               .getService(Ci.nsIThreadManager);
     tm.dispatchToMainThread(() => {
-      let result = Components.interfaces.nsIFilePicker.returnCancel;
+      let result = Ci.nsIFilePicker.returnCancel;
       try {
         result = this.show();
       } catch (ex) {
@@ -223,7 +223,7 @@ nsFilePicker.prototype = {
       // async operation.
       if (this.mFilesEnumerator) {
         this.mDOMFilesEnumerator = {
-          QueryInterface: XPCOMUtils.generateQI([Components.interfaces.nsISimpleEnumerator]),
+          QueryInterface: XPCOMUtils.generateQI([Ci.nsISimpleEnumerator]),
 
           mFiles: [],
           mIndex: 0,
@@ -234,7 +234,7 @@ nsFilePicker.prototype = {
 
           getNext() {
             if (this.mIndex >= this.mFiles.length) {
-              throw Components.results.NS_ERROR_FAILURE;
+              throw Cr.NS_ERROR_FAILURE;
             }
             return this.mFiles[this.mIndex++];
           }
@@ -281,7 +281,7 @@ nsFilePicker.prototype = {
       parent = window;
     } else {
       try {
-        var appShellService = Components.classes[APPSHELL_SERV_CONTRACTID].getService(nsIAppShellService);
+        var appShellService = Cc[APPSHELL_SERV_CONTRACTID].getService(nsIAppShellService);
         parent = appShellService.hiddenDOMWindow;
       } catch (ex) {
         debug("Can't get parent.  xpconnect hates me so we can't get one from the appShellService.\n");
@@ -322,7 +322,7 @@ function srGetStrBundle(path) {
 
   if (!strBundleService) {
     try {
-      strBundleService = Components.classes[STRBUNDLE_SERV_CONTRACTID].getService(nsIStringBundleService);
+      strBundleService = Cc[STRBUNDLE_SERV_CONTRACTID].getService(nsIStringBundleService);
     } catch (ex) {
       dump("\n--** strBundleService createInstance failed **--\n");
       return null;

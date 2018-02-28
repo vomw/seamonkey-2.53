@@ -41,7 +41,7 @@ function run_test() {
           result += temp;
         }
       } catch(e) {
-	do_check_eq(e.result, Components.results.NS_BASE_STREAM_CLOSED);
+	do_check_eq(e.result, Cr.NS_BASE_STREAM_CLOSED);
       }
       do_check_eq(result, testStr);
       do_test_finished();

@@ -401,7 +401,7 @@
         <parameter name="aBrowser" />
         <body>
         <![CDATA[
-          let Deprecated = Components.utils.import("resource://gre/modules/Deprecated.jsm", {}).Deprecated;
+          let Deprecated = Cu.import("resource://gre/modules/Deprecated.jsm", {}).Deprecated;
           let text = "_getTabForBrowser` is now deprecated, please use `getTabForBrowser";
           let url = "https://developer.mozilla.org/docs/Mozilla/Tech/XUL/Method/getTabForBrowser";
           Deprecated.warning(text, url);
@@ -492,7 +492,7 @@
                     rv = false;
                 } catch (e) {
                   // don't inhibit other listeners
-                  Components.utils.reportError(e);
+                  Cu.reportError(e);
                 }
               }
             }
@@ -615,7 +615,7 @@
 
               // If the state has STATE_STOP, and no requests were in flight, then this
               // must be the initial "stop" for the initial about:blank document.
-              const nsIWebProgressListener = Components.interfaces.nsIWebProgressListener;
+              const nsIWebProgressListener = Ci.nsIWebProgressListener;
               if (aStateFlags & nsIWebProgressListener.STATE_STOP &&
                   this.mRequestCount == 0 &&
                   !aLocation) {
@@ -655,8 +655,8 @@
               if (!aRequest)
                 return;
 
-              const nsIWebProgressListener = Components.interfaces.nsIWebProgressListener;
-              const nsIChannel = Components.interfaces.nsIChannel;
+              const nsIWebProgressListener = Ci.nsIWebProgressListener;
+              const nsIChannel = Ci.nsIChannel;
               let location, originalLocation;
               try {
                 aRequest.QueryInterface(nsIChannel)
@@ -903,12 +903,12 @@
             },
 
             QueryInterface(aIID) {
-              if (aIID.equals(Components.interfaces.nsIWebProgressListener) ||
-                  aIID.equals(Components.interfaces.nsIWebProgressListener2) ||
-                  aIID.equals(Components.interfaces.nsISupportsWeakReference) ||
-                  aIID.equals(Components.interfaces.nsISupports))
+              if (aIID.equals(Ci.nsIWebProgressListener) ||
+                  aIID.equals(Ci.nsIWebProgressListener2) ||
+                  aIID.equals(Ci.nsISupportsWeakReference) ||
+                  aIID.equals(Ci.nsISupports))
                 return this;
-              throw Components.results.NS_NOINTERFACE;
+              throw Cr.NS_NOINTERFACE;
             }
           });
         ]]>
@@ -1223,7 +1223,7 @@
 
             // If the new tab is busy, and our current state is not busy, then
             // we need to fire a start to all progress listeners.
-            const nsIWebProgressListener = Components.interfaces.nsIWebProgressListener;
+            const nsIWebProgressListener = Ci.nsIWebProgressListener;
             if (this.mCurrentTab.hasAttribute("busy") && !this.mIsBusy) {
               this.mIsBusy = true;
               this._callProgressListeners(null, "onStateChange",
@@ -1537,8 +1537,8 @@
                 // in case the URI is not ASCII.
                 try {
                   var characterSet = browser.characterSet;
-                  const textToSubURI = Components.classes["@mozilla.org/intl/texttosuburi;1"]
-                                                 .getService(Components.interfaces.nsITextToSubURI);
+                  const textToSubURI = Cc["@mozilla.org/intl/texttosuburi;1"]
+                                         .getService(Ci.nsITextToSubURI);
                   title = textToSubURI.unEscapeNonAsciiURI(characterSet, title);
                 } catch (ex) { /* Do nothing. */ }
               } else {
@@ -3492,10 +3492,10 @@
         <body>
           <![CDATA[
             if (arguments.length != 1) {
-              Components.utils.reportError("gBrowser.addProgressListener was " +
-                                           "called with a second argument, " +
-                                           "which is not supported. See bug " +
-                                           "608628. Call stack: " + new Error().stack);
+              Cu.reportError("gBrowser.addProgressListener was " +
+                             "called with a second argument, " +
+                             "which is not supported. See bug " +
+                             "608628. Call stack: " + new Error().stack);
             }
 
             this.mProgressListeners.push(aListener);
@@ -4071,7 +4071,7 @@
               };
 
               var timer = Cc["@mozilla.org/timer;1"]
-                .createInstance(Components.interfaces.nsITimer);
+                .createInstance(Ci.nsITimer);
               timer.initWithCallback(event, timeout, Ci.nsITimer.TYPE_ONE_SHOT);
               return timer;
             },
@@ -5463,9 +5463,9 @@
 
           this.mCurrentTab = this.tabContainer.firstChild;
           const nsIEventListenerService =
-            Components.interfaces.nsIEventListenerService;
-          let els = Components.classes["@mozilla.org/eventlistenerservice;1"]
-                              .getService(nsIEventListenerService);
+            Ci.nsIEventListenerService;
+          let els = Cc["@mozilla.org/eventlistenerservice;1"]
+                      .getService(nsIEventListenerService);
           els.addSystemEventListener(document, "keydown", this, false);
           if (AppConstants.platform == "macosx") {
             els.addSystemEventListener(document, "keypress", this, false);
@@ -5491,9 +5491,9 @@
 
           // Hook up the event listeners to the first browser
           var tabListener = this.mTabProgressListener(this.mCurrentTab, this.mCurrentBrowser, true, false);
-          const nsIWebProgress = Components.interfaces.nsIWebProgress;
-          const filter = Components.classes["@mozilla.org/appshell/component/browser-status-filter;1"]
-                                   .createInstance(nsIWebProgress);
+          const nsIWebProgress = Ci.nsIWebProgress;
+          const filter = Cc["@mozilla.org/appshell/component/browser-status-filter;1"]
+                           .createInstance(nsIWebProgress);
           filter.addProgressListener(tabListener, nsIWebProgress.NOTIFY_ALL);
           this._tabListeners.set(this.mCurrentTab, tabListener);
           this._tabFilters.set(this.mCurrentTab, filter);
@@ -5587,9 +5587,9 @@
             }
           }
           const nsIEventListenerService =
-            Components.interfaces.nsIEventListenerService;
-          let els = Components.classes["@mozilla.org/eventlistenerservice;1"]
-                              .getService(nsIEventListenerService);
+            Ci.nsIEventListenerService;
+          let els = Cc["@mozilla.org/eventlistenerservice;1"]
+                      .getService(nsIEventListenerService);
           els.removeSystemEventListener(document, "keydown", this, false);
           if (AppConstants.platform == "macosx") {
             els.removeSystemEventListener(document, "keypress", this, false);

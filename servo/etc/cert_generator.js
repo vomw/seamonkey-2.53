@@ -32,7 +32,7 @@ function getPEMString(cert)
          + "\r\n-----END CERTIFICATE-----\r\n";
 }
 
-let certdb = Components.classes["@mozilla.org/security/x509certdb;1"].createInstance(Ci.nsIX509CertDB);
+let certdb = Cc["@mozilla.org/security/x509certdb;1"].createInstance(Ci.nsIX509CertDB);
 let enumerator = certdb.getCerts().getEnumerator();
 let certlist = [];
 let certstring="";
@@ -48,9 +48,9 @@ while(enumerator.hasMoreElements()){
 
 function save(path) {
   // https://developer.mozilla.org/en-US/Add-ons/Code_snippets/File_I_O
-  Components.utils.import("resource://gre/modules/FileUtils.jsm");
+  Cu.import("resource://gre/modules/FileUtils.jsm");
   var file = new FileUtils.File(path);
-  Components.utils.import("resource://gre/modules/NetUtil.jsm");
+  Cu.import("resource://gre/modules/NetUtil.jsm");
 
   // file is nsIFile, data is a string
 
@@ -58,8 +58,8 @@ function save(path) {
   // FileUtils.MODE_WRONLY | FileUtils.MODE_CREATE | FileUtils.MODE_TRUNCATE;
   var ostream = FileUtils.openSafeFileOutputStream(file);
 
-  var converter = Components.classes["@mozilla.org/intl/scriptableunicodeconverter"].
-                  createInstance(Components.interfaces.nsIScriptableUnicodeConverter);
+  var converter = Cc["@mozilla.org/intl/scriptableunicodeconverter"].
+                  createInstance(Ci.nsIScriptableUnicodeConverter);
   converter.charset = "UTF-8";
   var istream = converter.convertToInputStream(certstring);
 

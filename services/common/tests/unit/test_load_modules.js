@@ -1,7 +1,7 @@
 /* Any copyright is dedicated to the Public Domain.
  * http://creativecommons.org/publicdomain/zero/1.0/ */
 
-Components.utils.import("resource://gre/modules/AppConstants.jsm");
+Cu.import("resource://gre/modules/AppConstants.jsm");
 
 const MODULE_BASE = "resource://services-common/";
 const shared_modules = [
@@ -29,7 +29,7 @@ function expectImportsToSucceed(mm, base = MODULE_BASE) {
     let resource = base + m;
     let succeeded = false;
     try {
-      Components.utils.import(resource, {});
+      Cu.import(resource, {});
       succeeded = true;
     } catch (e) {}
 
@@ -44,7 +44,7 @@ function expectImportsToFail(mm, base = MODULE_BASE) {
     let resource = base + m;
     let succeeded = false;
     try {
-      Components.utils.import(resource, {});
+      Cu.import(resource, {});
       succeeded = true;
     } catch (e) {}
 

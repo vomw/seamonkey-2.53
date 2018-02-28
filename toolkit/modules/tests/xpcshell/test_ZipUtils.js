@@ -8,9 +8,9 @@ const SUBDIR = "zen";
 const SYMLINK = "beyond_link";
 const ENTRIES = ["beyond.txt", SYMLINK, "waterwood.txt"];
 
-Components.utils.import("resource://gre/modules/ZipUtils.jsm");
-Components.utils.import("resource://gre/modules/FileUtils.jsm");
-Components.utils.import("resource://gre/modules/Services.jsm");
+Cu.import("resource://gre/modules/ZipUtils.jsm");
+Cu.import("resource://gre/modules/FileUtils.jsm");
+Cu.import("resource://gre/modules/Services.jsm");
 
 const archive = do_get_file(ARCHIVE, false);
 const dir = do_get_profile().clone();
@@ -63,7 +63,7 @@ add_task(function test_extractFiles() {
 add_task(async function test_extractFilesAsync() {
   let target = dir.clone();
   target.append("test_extractFilesAsync");
-  target.create(Components.interfaces.nsIFile.DIRECTORY_TYPE,
+  target.create(Ci.nsIFile.DIRECTORY_TYPE,
     FileUtils.PERMS_DIRECTORY);
 
   await ZipUtils.extractFilesAsync(archive, target).then(

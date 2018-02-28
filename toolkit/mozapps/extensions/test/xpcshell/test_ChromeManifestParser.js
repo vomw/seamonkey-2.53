@@ -4,7 +4,7 @@
 
 // Tests ChromeManifestParser.js
 
-Components.utils.import("resource://gre/modules/ChromeManifestParser.jsm");
+Cu.import("resource://gre/modules/ChromeManifestParser.jsm");
 
 
 function run_test() {

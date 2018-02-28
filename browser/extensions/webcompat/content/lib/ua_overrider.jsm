@@ -45,7 +45,7 @@ class UAOverrider {
       return;
     }
 
-    let channel = subject.QueryInterface(Components.interfaces.nsIHttpChannel);
+    let channel = subject.QueryInterface(Ci.nsIHttpChannel);
     let uaOverride = this.lookupUAOverride(channel.URI);
 
     if (uaOverride) {
