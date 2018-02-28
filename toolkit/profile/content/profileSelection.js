@@ -7,9 +7,6 @@
 Cu.import("resource://gre/modules/AppConstants.jsm");
 Cu.import("resource://gre/modules/Services.jsm");
 
-const C = Components.classes;
-const I = Components.interfaces;
-
 const ToolkitProfileService = "@mozilla.org/toolkit/profile-service;1";
 
 var gDialogParams;
@@ -20,9 +17,9 @@ var gProfileService;
 function startup() {
   try {
     gDialogParams = window.arguments[0].
-      QueryInterface(I.nsIDialogParamBlock);
+      QueryInterface(Ci.nsIDialogParamBlock);
 
-    gProfileService = C[ToolkitProfileService].getService(I.nsIToolkitProfileService);
+    gProfileService = Cc[ToolkitProfileService].getService(Ci.nsIToolkitProfileService);
 
     gProfileManagerBundle = document.getElementById("bundle_profileManager");
     gBrandBundle = document.getElementById("bundle_brand");
@@ -33,7 +30,7 @@ function startup() {
 
     var profileList = gProfileService.profiles;
     while (profileList.hasMoreElements()) {
-      var profile = profileList.getNext().QueryInterface(I.nsIToolkitProfile);
+      var profile = profileList.getNext().QueryInterface(Ci.nsIToolkitProfile);
 
       var listitem = profilesElement.appendItem(profile.name, "");
 

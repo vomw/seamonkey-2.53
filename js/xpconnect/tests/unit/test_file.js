@@ -5,7 +5,7 @@
 add_task(function() {
   do_load_manifest("component-file.manifest");
   const contractID = "@mozilla.org/tests/component-file;1";
-  do_check_true(contractID in Components.classes);
+  do_check_true(contractID in Cc);
   var foo = Cc[contractID]
               .createInstance(Ci.nsIClassInfo);
   do_check_true(Boolean(foo));
