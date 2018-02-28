@@ -3,7 +3,7 @@ function run_test() {
            createInstance(Ci.nsIPrincipal);
   var s = Cu.Sandbox(sp);
   s.a = [];
-  s.Cu = Components.utils;
+  s.Cu = Cu;
   s.C = Components;
   s.do_check_neq = do_check_neq;
   Cu.evalInSandbox("do_check_neq(Cu.import, undefined);", s);
