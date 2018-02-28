@@ -70,7 +70,7 @@
       <constructor><![CDATA[
         if (this.hasAttribute("lightweightthemes")) {
           let temp = {};
-          Components.utils.import("resource://gre/modules/LightweightThemeConsumer.jsm", temp);
+          Cu.import("resource://gre/modules/LightweightThemeConsumer.jsm", temp);
           this._lightweightTheme = new temp.LightweightThemeConsumer(this.ownerDocument);
         }
       ]]></constructor>
@@ -87,7 +87,7 @@
     <implementation>
       <property name="docShell" readonly="true">
         <getter><![CDATA[
-          let frameLoader = this.QueryInterface(Components.interfaces.nsIFrameLoaderOwner).frameLoader;
+          let frameLoader = this.QueryInterface(Ci.nsIFrameLoaderOwner).frameLoader;
           return frameLoader ? frameLoader.docShell : null;
         ]]></getter>
       </property>

@@ -1,5 +1,5 @@
 
-Components.utils.import("resource://gre/modules/KeyValueParser.jsm");
+Cu.import("resource://gre/modules/KeyValueParser.jsm");
 
 var success = false;
 var observerFired = false;
@@ -69,7 +69,7 @@ var testObserver = {
         iid.equals(Ci.nsISupportsWeakReference) ||
         iid.equals(Ci.nsISupports))
       return this;
-    throw Components.results.NS_NOINTERFACE;
+    throw Cr.NS_NOINTERFACE;
   }
 };
 

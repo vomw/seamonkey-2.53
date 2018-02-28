@@ -472,7 +472,7 @@ this.SocialService = {
       try {
         listener(topic, origin, providers);
       } catch (ex) {
-        Components.utils.reportError("SocialService: provider listener threw an exception: " + ex);
+        Cu.reportError("SocialService: provider listener threw an exception: " + ex);
       }
     }
   },

@@ -37,13 +37,13 @@ var _XPCSHELL_PROCESS;
 // modules.
 _register_modules_protocol_handler();
 
-var _Promise = Components.utils.import("resource://gre/modules/Promise.jsm", {}).Promise;
-var _PromiseTestUtils = Components.utils.import("resource://testing-common/PromiseTestUtils.jsm", {}).PromiseTestUtils;
-var _Task = Components.utils.import("resource://gre/modules/Task.jsm", {}).Task;
-Components.utils.importGlobalProperties(["XMLHttpRequest"]);
+var _Promise = Cu.import("resource://gre/modules/Promise.jsm", {}).Promise;
+var _PromiseTestUtils = Cu.import("resource://testing-common/PromiseTestUtils.jsm", {}).PromiseTestUtils;
+var _Task = Cu.import("resource://gre/modules/Task.jsm", {}).Task;
+Cu.importGlobalProperties(["XMLHttpRequest"]);
 
 // Support a common assertion library, Assert.jsm.
-var AssertCls = Components.utils.import("resource://testing-common/Assert.jsm", null).Assert;
+var AssertCls = Cu.import("resource://testing-common/Assert.jsm", null).Assert;
 // Pass a custom report function for xpcshell-test style reporting.
 var Assert = new AssertCls(function(err, message, stack) {
   if (err) {
@@ -63,14 +63,14 @@ var _dumpLog = function(raw_msg) {
   dump("\n" + JSON.stringify(raw_msg) + "\n");
 }
 
-var _LoggerClass = Components.utils.import("resource://testing-common/StructuredLog.jsm", null).StructuredLogger;
+var _LoggerClass = Cu.import("resource://testing-common/StructuredLog.jsm", null).StructuredLogger;
 var _testLogger = new _LoggerClass("xpcshell/head.js", _dumpLog, [_add_params]);
 
 // Disable automatic network detection, so tests work correctly when
 // not connected to a network.
 {
-  let ios = Components.classes["@mozilla.org/network/io-service;1"]
-                      .getService(Components.interfaces.nsIIOService2);
+  let ios = Cc["@mozilla.org/network/io-service;1"]
+              .getService(Ci.nsIIOService2);
   ios.manageOfflineStatus = false;
   ios.offline = false;
 }
@@ -78,9 +78,9 @@ var _testLogger = new _LoggerClass("xpcshell/head.js", _dumpLog, [_add_params]);
 // Determine if we're running on parent or child
 var runningInParent = true;
 try {
-  runningInParent = Components.classes["@mozilla.org/xre/runtime;1"].
-                    getService(Components.interfaces.nsIXULRuntime).processType
-                    == Components.interfaces.nsIXULRuntime.PROCESS_TYPE_DEFAULT;
+  runningInParent = Cc["@mozilla.org/xre/runtime;1"].
+                    getService(Ci.nsIXULRuntime).processType
+                    == Ci.nsIXULRuntime.PROCESS_TYPE_DEFAULT;
 } catch (e) { }
 
 // Only if building of places is enabled.
@@ -88,15 +88,15 @@ if (runningInParent &&
     "mozIAsyncHistory" in Components.interfaces) {
   // Ensure places history is enabled for xpcshell-tests as some non-FF
   // apps disable it.
-  let prefs = Components.classes["@mozilla.org/preferences-service;1"]
-              .getService(Components.interfaces.nsIPrefBranch);
+  let prefs = Cc["@mozilla.org/preferences-service;1"]
+              .getService(Ci.nsIPrefBranch);
   prefs.setBoolPref("places.history.enabled", true);
 }
 
 try {
   if (runningInParent) {
-    let prefs = Components.classes["@mozilla.org/preferences-service;1"]
-                .getService(Components.interfaces.nsIPrefBranch);
+    let prefs = Cc["@mozilla.org/preferences-service;1"]
+                .getService(Ci.nsIPrefBranch);
 
     // disable necko IPC security checks for xpcshell, as they lack the
     // docshells needed to pass them
@@ -118,8 +118,8 @@ try {
   if (runningInParent &&
       "@mozilla.org/toolkit/crash-reporter;1" in Components.classes) {
     let crashReporter =
-          Components.classes["@mozilla.org/toolkit/crash-reporter;1"]
-          .getService(Components.interfaces.nsICrashReporter);
+          Cc["@mozilla.org/toolkit/crash-reporter;1"]
+          .getService(Ci.nsICrashReporter);
     crashReporter.UpdateCrashEventsDir();
     crashReporter.minidumpPath = do_get_minidumpdir();
   }
@@ -130,14 +130,14 @@ try {
 try {
   let levelNames = {}
   for (let level of ["debug", "info", "warn", "error"]) {
-    levelNames[Components.interfaces.nsIConsoleMessage[level]] = level;
+    levelNames[Ci.nsIConsoleMessage[level]] = level;
   }
 
   let listener = {
     QueryInterface(iid) {
-      if (!iid.equals(Components.interfaces.nsISupports) &&
-          !iid.equals(Components.interfaces.nsIConsoleListener)) {
-        throw Components.results.NS_NOINTERFACE;
+      if (!iid.equals(Ci.nsISupports) &&
+          !iid.equals(Ci.nsIConsoleListener)) {
+        throw Cr.NS_NOINTERFACE;
       }
       return this;
     },
@@ -146,9 +146,9 @@ try {
         do_print("CONSOLE_MESSAGE: (" + levelNames[msg.logLevel] + ") " + msg.toString());
     }
   };
-  Components.classes["@mozilla.org/consoleservice;1"]
-            .getService(Components.interfaces.nsIConsoleService)
-            .registerListener(listener);
+  Cc["@mozilla.org/consoleservice;1"]
+    .getService(Ci.nsIConsoleService)
+    .registerListener(listener);
 } catch (e) {}
 /**
  * Date.now() is not necessarily monotonically increasing (insert sob story
@@ -170,8 +170,8 @@ function _Timer(func, delay) {
   this._start = Date.now();
   this._delay = delay;
 
-  var timer = Components.classes["@mozilla.org/timer;1"]
-                        .createInstance(Components.interfaces.nsITimer);
+  var timer = Cc["@mozilla.org/timer;1"]
+                .createInstance(Ci.nsITimer);
   timer.initWithCallback(this, delay + _timerFuzz, timer.TYPE_ONE_SHOT);
 
   // Keep timer alive until it fires
@@ -179,11 +179,11 @@ function _Timer(func, delay) {
 }
 _Timer.prototype = {
   QueryInterface(iid) {
-    if (iid.equals(Components.interfaces.nsITimerCallback) ||
-        iid.equals(Components.interfaces.nsISupports))
+    if (iid.equals(Ci.nsITimerCallback) ||
+        iid.equals(Ci.nsISupports))
       return this;
 
-    throw Components.results.NS_ERROR_NO_INTERFACE;
+    throw Cr.NS_ERROR_NO_INTERFACE;
   },
 
   notify(timer) {
@@ -216,7 +216,7 @@ function _do_main() {
 
   _testLogger.info("running event loop");
 
-  var tm = Components.classes["@mozilla.org/thread-manager;1"].getService();
+  var tm = Cc["@mozilla.org/thread-manager;1"].getService();
 
   tm.spinEventLoopUntil(() => _quit);
 
@@ -242,7 +242,7 @@ var _fakeIdleService = {
   get registrar() {
     delete this.registrar;
     return this.registrar =
-      Components.manager.QueryInterface(Components.interfaces.nsIComponentRegistrar);
+      Components.manager.QueryInterface(Ci.nsIComponentRegistrar);
   },
   contractID: "@mozilla.org/widget/idleservice;1",
   get CID() {
@@ -253,8 +253,8 @@ var _fakeIdleService = {
     if (!this.originalFactory) {
       // Save original factory.
       this.originalFactory =
-        Components.manager.getClassObject(Components.classes[this.contractID],
-                                          Components.interfaces.nsIFactory);
+        Components.manager.getClassObject(Cc[this.contractID],
+                                          Ci.nsIFactory);
       // Unregister original factory.
       this.registrar.unregisterFactory(this.CID, this.originalFactory);
       // Replace with the mock.
@@ -279,19 +279,19 @@ var _fakeIdleService = {
     // nsIFactory
     createInstance(aOuter, aIID) {
       if (aOuter) {
-        throw Components.results.NS_ERROR_NO_AGGREGATION;
+        throw Cr.NS_ERROR_NO_AGGREGATION;
       }
       return _fakeIdleService.QueryInterface(aIID);
     },
     lockFactory(aLock) {
-      throw Components.results.NS_ERROR_NOT_IMPLEMENTED;
+      throw Cr.NS_ERROR_NOT_IMPLEMENTED;
     },
     QueryInterface(aIID) {
-      if (aIID.equals(Components.interfaces.nsIFactory) ||
-          aIID.equals(Components.interfaces.nsISupports)) {
+      if (aIID.equals(Ci.nsIFactory) ||
+          aIID.equals(Ci.nsISupports)) {
         return this;
       }
-      throw Components.results.NS_ERROR_NO_INTERFACE;
+      throw Cr.NS_ERROR_NO_INTERFACE;
     }
   },
 
@@ -304,14 +304,14 @@ var _fakeIdleService = {
 
   QueryInterface(aIID) {
     // Useful for testing purposes, see test_get_idle.js.
-    if (aIID.equals(Components.interfaces.nsIFactory)) {
+    if (aIID.equals(Ci.nsIFactory)) {
       return this.factory;
     }
-    if (aIID.equals(Components.interfaces.nsIIdleService) ||
-        aIID.equals(Components.interfaces.nsISupports)) {
+    if (aIID.equals(Ci.nsIIdleService) ||
+        aIID.equals(Ci.nsISupports)) {
       return this;
     }
-    throw Components.results.NS_ERROR_NO_INTERFACE;
+    throw Cr.NS_ERROR_NO_INTERFACE;
   }
 }
 
@@ -321,18 +321,18 @@ var _fakeIdleService = {
  */
 function do_get_idle() {
   _fakeIdleService.deactivate();
-  return Components.classes[_fakeIdleService.contractID]
-                   .getService(Components.interfaces.nsIIdleService);
+  return Cc[_fakeIdleService.contractID]
+           .getService(Ci.nsIIdleService);
 }
 
 // Map resource://test/ to current working directory and
 // resource://testing-common/ to the shared test modules directory.
 function _register_protocol_handlers() {
-  let ios = Components.classes["@mozilla.org/network/io-service;1"]
-                      .getService(Components.interfaces.nsIIOService);
+  let ios = Cc["@mozilla.org/network/io-service;1"]
+              .getService(Ci.nsIIOService);
   let protocolHandler =
     ios.getProtocolHandler("resource")
-       .QueryInterface(Components.interfaces.nsIResProtocolHandler);
+       .QueryInterface(Ci.nsIResProtocolHandler);
 
   let curDirURI = ios.newFileURI(do_get_cwd());
   protocolHandler.setSubstitution("test", curDirURI);
@@ -347,14 +347,14 @@ function _register_modules_protocol_handler() {
                     "head.js is included.");
   }
 
-  let ios = Components.classes["@mozilla.org/network/io-service;1"]
-                      .getService(Components.interfaces.nsIIOService);
+  let ios = Cc["@mozilla.org/network/io-service;1"]
+              .getService(Ci.nsIIOService);
   let protocolHandler =
     ios.getProtocolHandler("resource")
-       .QueryInterface(Components.interfaces.nsIResProtocolHandler);
+       .QueryInterface(Ci.nsIResProtocolHandler);
 
-  let modulesFile = Components.classes["@mozilla.org/file/local;1"].
-                    createInstance(Components.interfaces.nsILocalFile);
+  let modulesFile = Cc["@mozilla.org/file/local;1"].
+                    createInstance(Ci.nsILocalFile);
   modulesFile.initWithPath(_TESTING_MODULES_DIR);
 
   if (!modulesFile.exists()) {
@@ -375,15 +375,15 @@ function _register_modules_protocol_handler() {
 /* Debugging support */
 // Used locally and by our self-tests.
 function _setupDebuggerServer(breakpointFiles, callback) {
-  let prefs = Components.classes["@mozilla.org/preferences-service;1"]
-              .getService(Components.interfaces.nsIPrefBranch);
+  let prefs = Cc["@mozilla.org/preferences-service;1"]
+              .getService(Ci.nsIPrefBranch);
 
   // Always allow remote debugging.
   prefs.setBoolPref("devtools.debugger.remote-enabled", true);
 
   // for debugging-the-debugging, let an env var cause log spew.
-  let env = Components.classes["@mozilla.org/process/environment;1"]
-                      .getService(Components.interfaces.nsIEnvironment);
+  let env = Cc["@mozilla.org/process/environment;1"]
+              .getService(Ci.nsIEnvironment);
   if (env.get("DEVTOOLS_DEBUGGER_LOG")) {
     prefs.setBoolPref("devtools.debugger.log", true);
   }
@@ -393,7 +393,7 @@ function _setupDebuggerServer(breakpointFiles, callback) {
 
   let require;
   try {
-    ({ require } = Components.utils.import("resource://devtools/shared/Loader.jsm", {}));
+    ({ require } = Cu.import("resource://devtools/shared/Loader.jsm", {}));
   } catch (e) {
     throw new Error("resource://devtools appears to be inaccessible from the " +
                     "xpcshell environment.\n" +
@@ -414,8 +414,8 @@ function _setupDebuggerServer(breakpointFiles, callback) {
 
   // An observer notification that tells us when we can "resume" script
   // execution.
-  let obsSvc = Components.classes["@mozilla.org/observer-service;1"].
-               getService(Components.interfaces.nsIObserverService);
+  let obsSvc = Cc["@mozilla.org/observer-service;1"].
+               getService(Ci.nsIObserverService);
 
   const TOPICS = ["devtools-thread-resumed", "xpcshell-test-devtools-shutdown"];
   let observe = function(subject, topic, data) {
@@ -477,7 +477,7 @@ function _initDebugging(port) {
   listener.open();
 
   // spin an event loop until the debugger connects.
-  let tm = Components.classes["@mozilla.org/thread-manager;1"].getService();
+  let tm = Cc["@mozilla.org/thread-manager;1"].getService();
   tm.spinEventLoopUntil(() => {
     if (initialized) {
       return true;
@@ -514,7 +514,7 @@ function _execute_test() {
 
   let coverageCollector = null;
   if (typeof _JSCOV_DIR === "string") {
-    let _CoverageCollector = Components.utils.import("resource://testing-common/CoverageUtils.jsm", {}).CoverageCollector;
+    let _CoverageCollector = Cu.import("resource://testing-common/CoverageUtils.jsm", {}).CoverageCollector;
     coverageCollector = new _CoverageCollector(_JSCOV_DIR);
   }
 
@@ -555,7 +555,7 @@ function _execute_test() {
     // possible that this will mask an NS_ERROR_ABORT that happens after a
     // do_check failure though.
 
-    if (!_quit || e != Components.results.NS_ERROR_ABORT) {
+    if (!_quit || e != Cr.NS_ERROR_ABORT) {
       let extra = {};
       if (e.fileName) {
         extra.source_file = e.fileName;
@@ -585,7 +585,7 @@ function _execute_test() {
     } else {
       stack = Components.stack.caller;
     }
-    if (stack instanceof Components.interfaces.nsIStackFrame) {
+    if (stack instanceof Ci.nsIStackFrame) {
       filename = stack.filename;
     } else if (ex.fileName) {
       filename = ex.fileName;
@@ -608,7 +608,7 @@ function _execute_test() {
     }
     _cleanupFunctions = [];
   }).catch(reportCleanupError).then(() => complete = true);
-  let tm = Components.classes["@mozilla.org/thread-manager;1"].getService();
+  let tm = Cc["@mozilla.org/thread-manager;1"].getService();
   tm.spinEventLoopUntil(() => complete);
 
   // Restore idle service to avoid leaks.
@@ -617,8 +617,8 @@ function _execute_test() {
   if (_profileInitialized) {
     // Since we have a profile, we will notify profile shutdown topics at
     // the end of the current test, to ensure correct cleanup on shutdown.
-    let obs = Components.classes["@mozilla.org/observer-service;1"]
-                        .getService(Components.interfaces.nsIObserverService);
+    let obs = Cc["@mozilla.org/observer-service;1"]
+                .getService(Ci.nsIObserverService);
     obs.notifyObservers(null, "profile-change-net-teardown");
     obs.notifyObservers(null, "profile-change-teardown");
     obs.notifyObservers(null, "profile-before-change");
@@ -692,8 +692,8 @@ function do_timeout(delay, func) {
 function do_execute_soon(callback, aName) {
   let funcName = (aName ? aName : callback.name);
   do_test_pending(funcName);
-  var tm = Components.classes["@mozilla.org/thread-manager;1"]
-                     .getService(Components.interfaces.nsIThreadManager);
+  var tm = Cc["@mozilla.org/thread-manager;1"]
+             .getService(Ci.nsIThreadManager);
 
   tm.dispatchToMainThread({
     run() {
@@ -705,7 +705,7 @@ function do_execute_soon(callback, aName) {
         // has already been logged so there is no need to log it again. It's
         // possible that this will mask an NS_ERROR_ABORT that happens after a
         // do_check failure though.
-        if (!_quit || e != Components.results.NS_ERROR_ABORT) {
+        if (!_quit || e != Cr.NS_ERROR_ABORT) {
           let stack = e.stack ? _format_stack(e.stack) : null;
           _testLogger.testStatus(_TEST_NAME,
                                  funcName,
@@ -735,7 +735,7 @@ function do_throw(error, stack) {
   // otherwise get it from our call context
   stack = stack || error.stack || Components.stack.caller;
 
-  if (stack instanceof Components.interfaces.nsIStackFrame)
+  if (stack instanceof Ci.nsIStackFrame)
     filename = stack.filename;
   else if (error.fileName)
     filename = error.fileName;
@@ -752,12 +752,12 @@ function _abort_failed_test() {
   // Called to abort the test run after all failures are logged.
   _passed = false;
   _do_quit();
-  throw Components.results.NS_ERROR_ABORT;
+  throw Cr.NS_ERROR_ABORT;
 }
 
 function _format_stack(stack) {
   let normalized;
-  if (stack instanceof Components.interfaces.nsIStackFrame) {
+  if (stack instanceof Ci.nsIStackFrame) {
     let frames = [];
     for (let frame = stack; frame; frame = frame.caller) {
       frames.push(frame.filename + ":" + frame.name + ":" + frame.lineNumber);
@@ -803,7 +803,7 @@ function do_report_unexpected_exception(ex, text) {
                       stack: _format_stack(ex.stack)
                     });
   _do_quit();
-  throw Components.results.NS_ERROR_ABORT;
+  throw Cr.NS_ERROR_ABORT;
 }
 
 function do_note_exception(ex, text) {
@@ -936,7 +936,7 @@ function do_check_matches(pattern, value) {
 // |Components.results[resultName]| as the value of its 'result' property.
 function do_check_throws_nsIException(func, resultName,
                                       stack = Components.stack.caller, todo = false) {
-  let expected = Components.results[resultName];
+  let expected = Cr[resultName];
   if (typeof expected !== "number") {
     do_throw("do_check_throws_nsIException requires a Components.results" +
              " property name, not " + uneval(resultName), stack);
@@ -949,7 +949,7 @@ function do_check_throws_nsIException(func, resultName,
   try {
     func();
   } catch (ex) {
-    if (!(ex instanceof Components.interfaces.nsIException) ||
+    if (!(ex instanceof Ci.nsIException) ||
         ex.result !== expected) {
       do_report_result(false, msg + ", threw " + legible_exception(ex) +
                        " instead", stack, todo);
@@ -969,14 +969,14 @@ function do_check_throws_nsIException(func, resultName,
 function legible_exception(exception) {
   switch (typeof exception) {
     case "object":
-    if (exception instanceof Components.interfaces.nsIException) {
+    if (exception instanceof Ci.nsIException) {
       return "nsIException instance: " + uneval(exception.toString());
     }
     return exception.toString();
 
     case "number":
     for (let name in Components.results) {
-      if (exception === Components.results[name]) {
+      if (exception === Cr[name]) {
         return "Components.results." + name;
       }
     }
@@ -1017,9 +1017,9 @@ function do_test_finished(aName) {
 
 function do_get_file(path, allowNonexistent) {
   try {
-    let lf = Components.classes["@mozilla.org/file/directory_service;1"]
-      .getService(Components.interfaces.nsIProperties)
-      .get("CurWorkD", Components.interfaces.nsILocalFile);
+    let lf = Cc["@mozilla.org/file/directory_service;1"]
+      .getService(Ci.nsIProperties)
+      .get("CurWorkD", Ci.nsILocalFile);
 
     let bits = path.split("/");
     for (let i = 0; i < bits.length; i++) {
@@ -1054,7 +1054,7 @@ function do_get_cwd() {
 
 function do_load_manifest(path) {
   var lf = do_get_file(path);
-  const nsIComponentRegistrar = Components.interfaces.nsIComponentRegistrar;
+  const nsIComponentRegistrar = Ci.nsIComponentRegistrar;
   do_check_true(Components.manager instanceof nsIComponentRegistrar);
   // Previous do_check_true() is not a test check.
   Components.manager.autoRegister(lf);
@@ -1082,8 +1082,8 @@ function do_parse_document(aPath, aType) {
   }
 
   let file = do_get_file(aPath),
-      ios = Components.classes["@mozilla.org/network/io-service;1"]
-            .getService(Components.interfaces.nsIIOService),
+      ios = Cc["@mozilla.org/network/io-service;1"]
+            .getService(Ci.nsIIOService),
       url = ios.newFileURI(file).spec;
   file = null;
   return new Promise((resolve, reject) => {
@@ -1116,12 +1116,12 @@ function do_register_cleanup(aFunction) {
  * @return nsILocalFile of the temporary directory
  */
 function do_get_tempdir() {
-  let env = Components.classes["@mozilla.org/process/environment;1"]
-                      .getService(Components.interfaces.nsIEnvironment);
+  let env = Cc["@mozilla.org/process/environment;1"]
+              .getService(Ci.nsIEnvironment);
   // the python harness sets this in the environment for us
   let path = env.get("XPCSHELL_TEST_TEMP_DIR");
-  let file = Components.classes["@mozilla.org/file/local;1"]
-                       .createInstance(Components.interfaces.nsILocalFile);
+  let file = Cc["@mozilla.org/file/local;1"]
+               .createInstance(Ci.nsILocalFile);
   file.initWithPath(path);
   return file;
 }
@@ -1132,13 +1132,13 @@ function do_get_tempdir() {
  * @return nsILocalFile of the minidump directory
  */
 function do_get_minidumpdir() {
-  let env = Components.classes["@mozilla.org/process/environment;1"]
-                      .getService(Components.interfaces.nsIEnvironment);
+  let env = Cc["@mozilla.org/process/environment;1"]
+              .getService(Ci.nsIEnvironment);
   // the python harness may set this in the environment for us
   let path = env.get("XPCSHELL_MINIDUMP_DIR");
   if (path) {
-    let file = Components.classes["@mozilla.org/file/local;1"]
-                         .createInstance(Components.interfaces.nsILocalFile);
+    let file = Cc["@mozilla.org/file/local;1"]
+                 .createInstance(Ci.nsILocalFile);
     file.initWithPath(path);
     return file;
   }
@@ -1158,16 +1158,16 @@ function do_get_profile(notifyProfileAfterChange = false) {
     return null;
   }
 
-  let env = Components.classes["@mozilla.org/process/environment;1"]
-                      .getService(Components.interfaces.nsIEnvironment);
+  let env = Cc["@mozilla.org/process/environment;1"]
+              .getService(Ci.nsIEnvironment);
   // the python harness sets this in the environment for us
   let profd = env.get("XPCSHELL_TEST_PROFILE_DIR");
-  let file = Components.classes["@mozilla.org/file/local;1"]
-                       .createInstance(Components.interfaces.nsILocalFile);
+  let file = Cc["@mozilla.org/file/local;1"]
+               .createInstance(Ci.nsILocalFile);
   file.initWithPath(profd);
 
-  let dirSvc = Components.classes["@mozilla.org/file/directory_service;1"]
-                         .getService(Components.interfaces.nsIProperties);
+  let dirSvc = Cc["@mozilla.org/file/directory_service;1"]
+                 .getService(Ci.nsIProperties);
   let provider = {
     getFile(prop, persistent) {
       persistent.value = true;
@@ -1178,25 +1178,25 @@ function do_get_profile(notifyProfileAfterChange = false) {
       return null;
     },
     QueryInterface(iid) {
-      if (iid.equals(Components.interfaces.nsIDirectoryServiceProvider) ||
-          iid.equals(Components.interfaces.nsISupports)) {
+      if (iid.equals(Ci.nsIDirectoryServiceProvider) ||
+          iid.equals(Ci.nsISupports)) {
         return this;
       }
-      throw Components.results.NS_ERROR_NO_INTERFACE;
+      throw Cr.NS_ERROR_NO_INTERFACE;
     }
   };
-  dirSvc.QueryInterface(Components.interfaces.nsIDirectoryService)
+  dirSvc.QueryInterface(Ci.nsIDirectoryService)
         .registerProvider(provider);
 
-  let obsSvc = Components.classes["@mozilla.org/observer-service;1"].
-        getService(Components.interfaces.nsIObserverService);
+  let obsSvc = Cc["@mozilla.org/observer-service;1"].
+        getService(Ci.nsIObserverService);
 
   // We need to update the crash events directory when the profile changes.
   if (runningInParent &&
       "@mozilla.org/toolkit/crash-reporter;1" in Components.classes) {
     let crashReporter =
-        Components.classes["@mozilla.org/toolkit/crash-reporter;1"]
-                          .getService(Components.interfaces.nsICrashReporter);
+        Cc["@mozilla.org/toolkit/crash-reporter;1"]
+          .getService(Ci.nsICrashReporter);
     crashReporter.UpdateCrashEventsDir();
   }
 
@@ -1524,8 +1524,8 @@ try {
   if (runningInParent) {
     // Always use network provider for geolocation tests
     // so we bypass the OSX dialog raised by the corelocation provider
-    let prefs = Components.classes["@mozilla.org/preferences-service;1"]
-      .getService(Components.interfaces.nsIPrefBranch);
+    let prefs = Cc["@mozilla.org/preferences-service;1"]
+      .getService(Ci.nsIPrefBranch);
 
     prefs.setBoolPref("geo.provider.testing", true);
   }
@@ -1533,8 +1533,8 @@ try {
 // We need to avoid hitting the network with certain components.
 try {
   if (runningInParent) {
-    let prefs = Components.classes["@mozilla.org/preferences-service;1"]
-      .getService(Components.interfaces.nsIPrefBranch);
+    let prefs = Cc["@mozilla.org/preferences-service;1"]
+      .getService(Ci.nsIPrefBranch);
 
     prefs.setCharPref("media.gmp-manager.url.override", "http://%(server)s/dummy-gmp-manager.xml");
     prefs.setCharPref("media.gmp-manager.updateEnabled", false);
@@ -1551,8 +1551,8 @@ try {
 // selected by default).
 try {
   if (runningInParent) {
-    let prefs = Components.classes["@mozilla.org/preferences-service;1"]
-      .getService(Components.interfaces.nsIPrefBranch);
+    let prefs = Cc["@mozilla.org/preferences-service;1"]
+      .getService(Ci.nsIPrefBranch);
 
     prefs.deleteBranch("lightweightThemes.selectedThemeID");
     prefs.deleteBranch("browser.devedition.theme.enabled");
@@ -1560,14 +1560,14 @@ try {
 } catch (e) { }
 
 function _load_mozinfo() {
-  let mozinfoFile = Components.classes["@mozilla.org/file/local;1"]
-    .createInstance(Components.interfaces.nsIFile);
+  let mozinfoFile = Cc["@mozilla.org/file/local;1"]
+    .createInstance(Ci.nsIFile);
   mozinfoFile.initWithPath(_MOZINFO_JS_PATH);
-  let stream = Components.classes["@mozilla.org/network/file-input-stream;1"]
-    .createInstance(Components.interfaces.nsIFileInputStream);
+  let stream = Cc["@mozilla.org/network/file-input-stream;1"]
+    .createInstance(Ci.nsIFileInputStream);
   stream.init(mozinfoFile, -1, 0, 0);
-  let json = Components.classes["@mozilla.org/dom/json;1"]
-    .createInstance(Components.interfaces.nsIJSON);
+  let json = Cc["@mozilla.org/dom/json;1"]
+    .createInstance(Ci.nsIJSON);
   let mozinfo = json.decodeFromStream(stream, stream.available());
   stream.close();
   return mozinfo;

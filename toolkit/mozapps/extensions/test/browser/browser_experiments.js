@@ -2,10 +2,10 @@
  * http://creativecommons.org/publicdomain/zero/1.0/
  */
 
-Components.utils.import("resource://gre/modules/Promise.jsm", this);
+Cu.import("resource://gre/modules/Promise.jsm", this);
 
-var {AddonManagerTesting} = Components.utils.import("resource://testing-common/AddonManagerTesting.jsm", {});
-var {HttpServer} = Components.utils.import("resource://testing-common/httpd.js", {});
+var {AddonManagerTesting} = Cu.import("resource://testing-common/AddonManagerTesting.jsm", {});
+var {HttpServer} = Cu.import("resource://testing-common/httpd.js", {});
 
 var gManagerWindow;
 var gCategoryUtilities;

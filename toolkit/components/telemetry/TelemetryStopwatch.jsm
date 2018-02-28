@@ -341,7 +341,7 @@ this.TelemetryStopwatchImpl = {
       return false;
     }
 
-    return Timers.put(histogram, object, key, Components.utils.now());
+    return Timers.put(histogram, object, key, Cu.now());
   },
 
   running(histogram, object, key) {
@@ -364,7 +364,7 @@ this.TelemetryStopwatchImpl = {
     }
 
     try {
-      let delta = Components.utils.now() - startTime
+      let delta = Cu.now() - startTime
       return Math.round(delta);
     } catch (e) {
       Cu.reportError("TelemetryStopwatch: failed to calculate elapsed time " +

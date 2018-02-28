@@ -6,7 +6,7 @@
 /**
  * Test the suggestion-picker helper methods.
  */
-const {require} = Components.utils.import("resource://devtools/shared/Loader.jsm", {});
+const {require} = Cu.import("resource://devtools/shared/Loader.jsm", {});
 const {
   findMostRelevantIndex,
   findMostRelevantCssPropertyIndex

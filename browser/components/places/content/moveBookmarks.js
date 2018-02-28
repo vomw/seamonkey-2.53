@@ -54,7 +54,7 @@ var gMoveBookmarksDialog = {
         await PlacesTransactions.Move({ guid: node.bookmarkGuid,
                                         newParentGuid }).transact();
       }
-    }).catch(Components.utils.reportError);
+    }).catch(Cu.reportError);
   },
 
   newFolder: function MBD_newFolder() {

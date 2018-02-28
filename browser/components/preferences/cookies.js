@@ -3,12 +3,12 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-const nsICookie = Components.interfaces.nsICookie;
+const nsICookie = Ci.nsICookie;
 
-Components.utils.import("resource://gre/modules/AppConstants.jsm");
-Components.utils.import("resource://gre/modules/PluralForm.jsm");
-Components.utils.import("resource://gre/modules/Services.jsm")
-Components.utils.import("resource://gre/modules/XPCOMUtils.jsm");
+Cu.import("resource://gre/modules/AppConstants.jsm");
+Cu.import("resource://gre/modules/PluralForm.jsm");
+Cu.import("resource://gre/modules/Services.jsm")
+Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 
 XPCOMUtils.defineLazyModuleGetter(this, "SiteDataManager",
                                   "resource:///modules/SiteDataManager.jsm");
@@ -16,16 +16,16 @@ XPCOMUtils.defineLazyModuleGetter(this, "ContextualIdentityService",
                                   "resource://gre/modules/ContextualIdentityService.jsm");
 
 var gCookiesWindow = {
-  _cm: Components.classes["@mozilla.org/cookiemanager;1"]
-                    .getService(Components.interfaces.nsICookieManager),
+  _cm: Cc["@mozilla.org/cookiemanager;1"]
+                    .getService(Ci.nsICookieManager),
   _hosts: {},
   _hostOrder: [],
   _tree: null,
   _bundle: null,
 
   init() {
-    var os = Components.classes["@mozilla.org/observer-service;1"]
-                       .getService(Components.interfaces.nsIObserverService);
+    var os = Cc["@mozilla.org/observer-service;1"]
+               .getService(Ci.nsIObserverService);
     os.addObserver(this, "cookie-changed");
     os.addObserver(this, "perm-changed");
 
@@ -47,8 +47,8 @@ var gCookiesWindow = {
   },
 
   uninit() {
-    var os = Components.classes["@mozilla.org/observer-service;1"]
-                       .getService(Components.interfaces.nsIObserverService);
+    var os = Cc["@mozilla.org/observer-service;1"]
+               .getService(Ci.nsIObserverService);
     os.removeObserver(this, "cookie-changed");
     os.removeObserver(this, "perm-changed");
   },
@@ -87,7 +87,7 @@ var gCookiesWindow = {
     if (aTopic != "cookie-changed")
       return;
 
-    if (aCookie instanceof Components.interfaces.nsICookie) {
+    if (aCookie instanceof Ci.nsICookie) {
       if (SiteDataManager.isPrivateCookie(aCookie)) {
         return;
       }
@@ -481,7 +481,7 @@ var gCookiesWindow = {
     this._hostOrder = [];
     while (e.hasMoreElements()) {
       var cookie = e.getNext();
-      if (cookie && cookie instanceof Components.interfaces.nsICookie) {
+      if (cookie && cookie instanceof Ci.nsICookie) {
         if (SiteDataManager.isPrivateCookie(cookie)) {
           continue;
         }
@@ -576,8 +576,8 @@ var gCookiesWindow = {
   },
 
   performDeletion: function gCookiesWindow_performDeletion(deleteItems) {
-    var psvc = Components.classes["@mozilla.org/preferences-service;1"]
-                         .getService(Components.interfaces.nsIPrefBranch);
+    var psvc = Cc["@mozilla.org/preferences-service;1"]
+                 .getService(Ci.nsIPrefBranch);
     var blockFutureCookies = false;
     if (psvc.prefHasUserValue("network.cookie.blockFutureCookies"))
       blockFutureCookies = psvc.getBoolPref("network.cookie.blockFutureCookies");

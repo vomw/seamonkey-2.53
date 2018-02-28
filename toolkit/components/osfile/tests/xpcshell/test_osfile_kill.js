@@ -1,10 +1,10 @@
 "use strict";
 
-Components.utils.import("resource://gre/modules/osfile.jsm");
+Cu.import("resource://gre/modules/osfile.jsm");
 
 // We want the actual global to get at the internals since Scheduler is not
 // exported.
-var AsyncFrontGlobal = Components.utils.import(
+var AsyncFrontGlobal = Cu.import(
                          "resource://gre/modules/osfile/osfile_async_front.jsm",
                           null);
 var Scheduler = AsyncFrontGlobal.Scheduler;

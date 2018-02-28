@@ -33,8 +33,8 @@ function doTests()
 {
   var box = document.getElementById("box");
 
-  const sortService = Components.classes["@mozilla.org/xul/xul-sort-service;1"].
-                        getService(Components.interfaces.nsIXULSortService);
+  const sortService = Cc["@mozilla.org/xul/xul-sort-service;1"].
+                        getService(Ci.nsIXULSortService);
 
   for (let t = 0; t < tests.length; t++) {
     var test = tests[t];

@@ -8,7 +8,7 @@ function test() {
   Services.prefs.setIntPref("network.cookie.cookieBehavior", 1);
 
   Services.obs.addObserver(function (theSubject, theTopic, theData) {
-    var uri = theSubject.QueryInterface(Components.interfaces.nsIURI);
+    var uri = theSubject.QueryInterface(Ci.nsIURI);
     var domain = uri.host;
 
     if (domain == "example.org") {

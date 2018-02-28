@@ -13,7 +13,7 @@ const PREF_MIN_PLATFORM_COMPAT        = "extensions.minCompatiblePlatformVersion
 const PREF_METADATA_LASTUPDATE        = "extensions.getAddons.cache.lastUpdate";
 
 var repo = {};
-Components.utils.import("resource://gre/modules/addons/AddonRepository.jsm", repo);
+Cu.import("resource://gre/modules/addons/AddonRepository.jsm", repo);
 
 /**
  * Test add-ons:

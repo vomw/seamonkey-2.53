@@ -1,8 +1,8 @@
 Cu.import("resource://gre/modules/NetUtil.jsm");
 
 function run_test() {
-  var ios = Components.classes["@mozilla.org/network/io-service;1"].
-            getService(Components.interfaces.nsIIOService);
+  var ios = Cc["@mozilla.org/network/io-service;1"].
+            getService(Ci.nsIIOService);
                       
   var dataFile = do_get_file("data/bug121341.properties");
   var channel = NetUtil.newChannel({
@@ -11,8 +11,8 @@ function run_test() {
   });
   var inp = channel.open2();
 
-  var properties = Components.classes["@mozilla.org/persistent-properties;1"].
-                   createInstance(Components.interfaces.nsIPersistentProperties);
+  var properties = Cc["@mozilla.org/persistent-properties;1"].
+                   createInstance(Ci.nsIPersistentProperties);
   properties.load(inp);
 
   var value;
@@ -58,8 +58,8 @@ function run_test() {
   });
   inp = channel.open2();
 
-  var properties2 = Components.classes["@mozilla.org/persistent-properties;1"].
-                    createInstance(Components.interfaces.nsIPersistentProperties);
+  var properties2 = Cc["@mozilla.org/persistent-properties;1"].
+                    createInstance(Ci.nsIPersistentProperties);
   try {
     properties2.load(inp);
     do_throw("load() didn't fail");

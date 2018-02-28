@@ -490,8 +490,8 @@ function gc() {
     }
 
     try {
-        window.QueryInterface(Components.interfaces.nsIInterfaceRequestor)
-              .getInterface(Components.interfaces.nsIDOMWindowUtils)
+        window.QueryInterface(Ci.nsIInterfaceRequestor)
+              .getInterface(Ci.nsIDOMWindowUtils)
               .garbageCollect();
         return;
     } catch(e) {}

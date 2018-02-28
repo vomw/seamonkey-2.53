@@ -209,7 +209,7 @@ function run_test_2(aAddon) {
       install.addListener({
         onDownloadProgress() {
           do_execute_soon(function() {
-            Components.utils.forceGC();
+            Cu.forceGC();
           });
         }
       });
@@ -1299,7 +1299,7 @@ function run_test_26() {
         return;
 
       // Request should have been cancelled
-      do_check_eq(aChannel.status, Components.results.NS_BINDING_ABORTED);
+      do_check_eq(aChannel.status, Cr.NS_BINDING_ABORTED);
 
       observerService.removeObserver(this);
 

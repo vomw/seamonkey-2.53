@@ -69,7 +69,7 @@
     shortStrings.push(str);
   }
 
-  let mySandbox = Components.utils.Sandbox(document.nodePrincipal,
+  let mySandbox = Cu.Sandbox(document.nodePrincipal,
                     { sandboxName: "this-is-a-sandbox-name" });
 
   function handleReportNormal(aProcess, aPath, aKind, aUnits, aAmount,
