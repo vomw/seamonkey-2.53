@@ -68,7 +68,6 @@ const startupPhases = {
       "chrome://webcompat-reporter/content/WebCompatReporter.jsm",
       "resource:///modules/AboutNewTab.jsm",
       "resource:///modules/ContentCrashHandlers.jsm",
-      "resource:///modules/DirectoryLinksProvider.jsm",
       "resource://gre/modules/NewTabUtils.jsm",
       "resource://gre/modules/PageThumbs.jsm",
       "resource://gre/modules/Promise.jsm", // imported by devtools during _delayedStartup
