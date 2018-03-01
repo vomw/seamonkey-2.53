@@ -1231,9 +1231,6 @@ pref("browser.newtabpage.rows", 3);
 // number of columns of newtab grid
 pref("browser.newtabpage.columns", 5);
 
-// directory tiles download URL
-pref("browser.newtabpage.directory.source", "https://tiles.services.mozilla.com/v3/links/fetch/%LOCALE%/%CHANNEL%");
-
 // activates Activity Stream
 #ifdef NIGHTLY_BUILD
 pref("browser.newtabpage.activity-stream.enabled", true);
