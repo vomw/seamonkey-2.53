@@ -694,6 +694,7 @@ PostWriteElementBarrier(JSRuntime* rt, JSObject* obj, int32_t index)
         MOZ_ASSERT(uint32_t(index) < obj->as<NativeObject>().getDenseInitializedLength());
     } else {
         if (MOZ_UNLIKELY(!obj->is<NativeObject>()) ||
+            // uint32_t(index) >= NativeObject::MAX_DENSE_ELEMENTS_COUNT))
             uint32_t(index) >= obj->as<NativeObject>().getDenseInitializedLength())
         {
             rt->gc.storeBuffer().putWholeCell(obj);
