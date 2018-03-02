@@ -144,9 +144,9 @@ dependencies = [
 
 [[package]]
 name = "bindgen"
-version = "0.32.2"
+version = "0.32.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6ed9557522980fcdb4986097c2ea9d2504eafa7e5818f393110205b5325a52ce"
+checksum = "8b242e11a8f446f5fc7b76b37e81d737cabca562a927bd33766dac55b5f1177f"
 dependencies = [
  "cexpr",
  "cfg-if",
@@ -156,7 +156,8 @@ dependencies = [
  "lazy_static 1.0.0",
  "log 0.3.9",
  "peeking_take_while",
- "quote 0.3.15",
+ "proc-macro2",
+ "quote 0.4.2",
  "regex",
  "which",
 ]
@@ -1287,9 +1288,9 @@ version = "0.0.1"
 
 [[package]]
 name = "proc-macro2"
-version = "0.2.2"
+version = "0.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d1cb7aaaa4bf022ec2b14ff2f2ba1643a22f3cee88df014a85e14b392282c61d"
+checksum = "cd07deb3c6d1d9ff827999c7f9b04cdfd66b1b17ae508e14fe47b620f2282ae0"
 dependencies = [
  "unicode-xid 0.1.0",
 ]
@@ -1327,7 +1328,7 @@ version = "0.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1eca14c727ad12702eb4b6bfb5a232287dcf8385cb8ca83a3eeaf6519c44c408"
 dependencies = [
- "proc-macro2 0.2.2",
+ "proc-macro2",
 ]
 
 [[package]]
