@@ -158,9 +158,9 @@ dependencies = [
 
 [[package]]
 name = "bindgen"
-version = "0.32.2"
+version = "0.32.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6ed9557522980fcdb4986097c2ea9d2504eafa7e5818f393110205b5325a52ce"
+checksum = "8b242e11a8f446f5fc7b76b37e81d737cabca562a927bd33766dac55b5f1177f"
 dependencies = [
  "cexpr",
  "cfg-if",
@@ -170,7 +170,8 @@ dependencies = [
  "lazy_static 1.0.0",
  "log 0.3.9",
  "peeking_take_while",
- "quote",
+ "proc-macro2",
+ "quote 0.4.2",
  "regex",
  "which",
 ]
@@ -348,7 +349,7 @@ dependencies = [
  "matches",
  "phf",
  "procedural-masquerade",
- "quote",
+ "quote 0.3.15",
  "smallvec",
  "syn",
 ]
@@ -361,7 +362,7 @@ checksum = "079adec4af52bb5275eadd004292028c79eb3c5f5b4ee8086a36d4197032f6df"
 dependencies = [
  "phf_codegen",
  "procedural-masquerade",
- "quote",
+ "quote 0.3.15",
  "syn",
 ]
 
@@ -432,7 +433,7 @@ checksum = "1486a8b00b45062c997f767738178b43219133dd0c8c826cb811e60563810821"
 dependencies = [
  "ident_case",
  "lazy_static 0.2.11",
- "quote",
+ "quote 0.3.15",
  "syn",
 ]
 
@@ -443,7 +444,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8a86ec160aa0c3dd492dd4a14ec8104ad8f1a9400a820624db857998cc1f80f9"
 dependencies = [
  "darling_core",
- "quote",
+ "quote 0.3.15",
  "syn",
 ]
 
@@ -915,7 +916,7 @@ dependencies = [
 name = "malloc_size_of_derive"
 version = "0.0.1"
 dependencies = [
- "quote",
+ "quote 0.3.15",
  "syn",
  "synstructure",
 ]
@@ -1242,6 +1243,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "925383efa346730478fb4838dbe9137d2a47675ad789c546d150a6e1dd4ab31c"
 
 [[package]]
+name = "proc-macro2"
+version = "0.2.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cd07deb3c6d1d9ff827999c7f9b04cdfd66b1b17ae508e14fe47b620f2282ae0"
+dependencies = [
+ "unicode-xid 0.1.0",
+]
+
+[[package]]
 name = "procedural-masquerade"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1267,6 +1277,15 @@ name = "quote"
 version = "0.3.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7a6e920b65c65f10b2ae65c831a81a073a89edd28c7cce89475bff467ab4167a"
+
+[[package]]
+name = "quote"
+version = "0.4.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1eca14c727ad12702eb4b6bfb5a232287dcf8385cb8ca83a3eeaf6519c44c408"
+dependencies = [
+ "proc-macro2",
+]
 
 [[package]]
 name = "rand"
@@ -1454,7 +1473,7 @@ name = "serde_derive"
 version = "1.0.27"
 source = "git+https://github.com/gankro/serde?branch=deserialize_from_enums4#93e24f268ab99c0df10e2183587284e02ca30e9e"
 dependencies = [
- "quote",
+ "quote 0.3.15",
  "serde_derive_internals",
  "syn",
 ]
@@ -1565,7 +1584,7 @@ name = "style_derive"
 version = "0.0.1"
 dependencies = [
  "darling",
- "quote",
+ "quote 0.3.15",
  "syn",
  "synstructure",
 ]
@@ -1590,9 +1609,9 @@ version = "0.11.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d3b891b9015c88c576343b9b3e41c2c11a51c219ef067b264bd9c8aa9b441dad"
 dependencies = [
- "quote",
+ "quote 0.3.15",
  "synom",
- "unicode-xid",
+ "unicode-xid 0.0.4",
 ]
 
 [[package]]
@@ -1601,7 +1620,7 @@ version = "0.11.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "27e31aa4b09b9f4cb12dff3c30ba503e17b1a624413d764d32dab76e3920e5bc"
 dependencies = [
- "unicode-xid",
+ "unicode-xid 0.0.4",
 ]
 
 [[package]]
@@ -1610,7 +1629,7 @@ version = "0.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf318c34a2f8381a4f3d4db2c91b45bca2b1cd8cbe56caced900647be164800c"
 dependencies = [
- "quote",
+ "quote 0.3.15",
  "syn",
 ]
 
@@ -1770,6 +1789,12 @@ name = "unicode-xid"
 version = "0.0.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8c1f860d7d29cf02cb2f3f359fd35991af3d30bac52c57d265a3c461074cb4dc"
+
+[[package]]
+name = "unicode-xid"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fc72304796d0818e357ead4e000d19c9c174ab23dc11093ac919054d20a6a7fc"
 
 [[package]]
 name = "unreachable"
