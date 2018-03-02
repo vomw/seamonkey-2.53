@@ -1,0 +1,18 @@
+--- browser_fluent.js
++++ browser_fluent.js
+@@ -36,14 +36,14 @@ add_task(async function() {
+   ]);
+ 
+   let elem = doc.querySelector(
+     `#contentProcessCount > menupopup > menuitem[value="${defaultProcessCount}"]`);
+ 
+   Assert.deepEqual(msg, {
+     value: null,
+     attrs: [
+-      ["label", elem.getAttribute("label")]
++      {name: "label", value: elem.getAttribute("label")}
+     ]
+   });
+ 
+   await BrowserTestUtils.removeTab(gBrowser.selectedTab);
+ });
