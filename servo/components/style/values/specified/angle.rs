@@ -6,7 +6,6 @@
 
 use cssparser::{Parser, Token};
 use parser::{ParserContext, Parse};
-#[allow(unused_imports)] use std::ascii::AsciiExt;
 use std::fmt;
 use style_traits::{ToCss, ParseError};
 use values::CSSFloat;

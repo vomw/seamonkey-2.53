@@ -13,6 +13,7 @@ use properties::{PropertyId, PropertyDeclaration, PropertyParserContext, SourceP
 use selectors::parser::SelectorParseErrorKind;
 use servo_arc::Arc;
 use shared_lock::{DeepCloneParams, DeepCloneWithLock, Locked, SharedRwLock, SharedRwLockReadGuard, ToCssWithGuard};
+/// -#[allow(unused_imports)] use std::ascii::AsciiExt; servo: Merge #19526
 use std::fmt;
 use style_traits::{ToCss, ParseError};
 use stylesheets::{CssRuleType, CssRules};
