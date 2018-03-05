@@ -161,11 +161,6 @@ nsLayoutStatics::Initialize()
   NS_SealStaticAtomTable();
 
   StartupJSEnvironment();
-  rv = nsRegion::InitStatic();
-  if (NS_FAILED(rv)) {
-    NS_ERROR("Could not initialize nsRegion");
-    return rv;
-  }
 
   nsGlobalWindow::Init();
   Navigator::Init();
@@ -420,8 +415,6 @@ nsLayoutStatics::Shutdown()
   nsHtml5Module::ReleaseStatics();
 
   mozilla::dom::FallbackEncoding::Shutdown();
-
-  nsRegion::ShutdownStatic();
 
   mozilla::EventDispatcher::Shutdown();
 
