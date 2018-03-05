@@ -291,18 +291,18 @@ dependencies = [
 
 [[package]]
 name = "core-foundation-sys"
-version = "0.3.1"
+version = "0.4.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "41115a6aa5d3e1e5ef98148373f25971d1fad53818553f216495f9e67e90a624"
+checksum = "bc9fb3d6cb663e6fd7cf1c63f9b144ee2b1e4a78595a0451dd34bff85b9a3387"
 dependencies = [
  "libc",
 ]
 
 [[package]]
 name = "core-foundation-sys"
-version = "0.4.4"
+version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bc9fb3d6cb663e6fd7cf1c63f9b144ee2b1e4a78595a0451dd34bff85b9a3387"
+checksum = "716c271e8613ace48344f723b60b900a93150271e5be206212d052bbc0883efa"
 dependencies = [
  "libc",
 ]
@@ -1690,14 +1690,17 @@ checksum = "736b60249cb25337bc196faa43ee12c705e426f3d55c214d73a4e7be06f92cb4"
 name = "u2fhid"
 version = "0.1.0"
 dependencies = [
+ "base64",
+ "bitflags 0.9.1",
  "boxfnonce",
- "core-foundation-sys 0.3.1",
+ "core-foundation-sys 0.5.1",
  "env_logger",
  "libc",
  "libudev",
  "log 0.3.9",
  "rand",
  "runloop",
+ "rust-crypto",
  "winapi",
 ]
 
