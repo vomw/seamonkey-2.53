@@ -4,10 +4,16 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-with Files('*'):
-    BUG_COMPONENT = ('Toolkit', 'Download Manager')
+XPCSHELL_TESTS_MANIFESTS += ['test/unit/xpcshell.ini']
+BROWSER_CHROME_MANIFESTS += ['test/browser/browser.ini']
+
+TEST_HARNESS_FILES.xpcshell.toolkit.components.downloads.test.data += [
+    'test/data/empty.txt',
+    'test/data/source.txt',
+]
 
 XPIDL_SOURCES += [
+    'mozIDownloadPlatform.idl',
     'nsIDownload.idl',
     'nsIDownloadManager.idl',
     'nsIDownloadManagerUI.idl',
@@ -16,10 +22,38 @@ XPIDL_SOURCES += [
 
 XPIDL_MODULE = 'downloads'
 
+CXXFLAGS += CONFIG['TK_CFLAGS']
+
 UNIFIED_SOURCES += [
-    'nsDownloadManager.cpp'
+    'nsDownloadManager.cpp',
 ]
+
+SOURCES += [
+    'DownloadPlatform.cpp',
+]
+
+EXTRA_COMPONENTS += [
+    'DownloadLegacy.js',
+    'Downloads.manifest',
+]
+
+EXTRA_JS_MODULES += [
+    'DownloadCore.jsm',
+    'DownloadImport.jsm',
+    'DownloadIntegration.jsm',
+    'DownloadList.jsm',
+    'DownloadPaths.jsm',
+    'Downloads.jsm',
+    'DownloadStore.jsm',
+    'DownloadUIHelper.jsm',
+]
+
+if CONFIG['MOZ_PLACES']:
+    EXTRA_JS_MODULES += [
+        'DownloadHistory.jsm',
+    ]
 
 FINAL_LIBRARY = 'xul'
 
-CXXFLAGS += CONFIG['TK_CFLAGS']
+with Files('*'):
+    BUG_COMPONENT = ('Toolkit', 'Download Manager')
