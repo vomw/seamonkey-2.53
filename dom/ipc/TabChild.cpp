@@ -2605,7 +2605,7 @@ TabChild::RecvRenderLayers(const bool& aEnabled, const uint64_t& aLayerObserverE
     if (nsCOMPtr<nsIPresShell> presShell = docShell->GetPresShell()) {
       presShell->SetIsActive(true);
 
-      if (nsIFrame* root = presShell->FrameConstructor()->GetRootFrame()) {
+      if (nsIFrame* root = presShell->GetRootFrame()) {
         FrameLayerBuilder::InvalidateAllLayersForFrame(
           nsLayoutUtils::GetDisplayRootFrame(root));
         root->SchedulePaint();
