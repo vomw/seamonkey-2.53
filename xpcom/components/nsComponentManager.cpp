@@ -546,10 +546,8 @@ CutExtension(nsCString& aPath)
 static void
 DoRegisterManifest(NSLocationType aType,
                    FileLocation& aFile,
-                   bool aChromeOnly,
-                   bool aXPTOnly)
+                   bool aChromeOnly)
 {
-  MOZ_ASSERT(!aXPTOnly || !nsComponentManagerImpl::gComponentManager);
   uint32_t len;
   FileLocation::Data data;
   UniquePtr<char[]> buf;
@@ -563,7 +561,7 @@ DoRegisterManifest(NSLocationType aType,
   }
   if (NS_SUCCEEDED(rv)) {
     buf[len] = '\0';
-    ParseManifest(aType, aFile, buf.get(), aChromeOnly, aXPTOnly);
+    ParseManifest(aType, aFile, buf.get(), aChromeOnly);
   } else if (NS_BOOTSTRAPPED_LOCATION != aType) {
     nsCString uri;
     aFile.GetURIString(uri);
@@ -576,7 +574,7 @@ nsComponentManagerImpl::RegisterManifest(NSLocationType aType,
                                          FileLocation& aFile,
                                          bool aChromeOnly)
 {
-  DoRegisterManifest(aType, aFile, aChromeOnly, false);
+  DoRegisterManifest(aType, aFile, aChromeOnly);
 }
 
 void
