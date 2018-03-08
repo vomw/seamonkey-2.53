@@ -131,7 +131,8 @@ public:
   nsresult CreateThread(nsIThread** aThread, nsIRunnable* aInitialEvent)
   {
     return NS_NewNamedThread(mThreadNaming.GetNextThreadName("ImgDecoder"),
-                             aThread, aInitialEvent);
+                             aThread, aInitialEvent,
+                             nsIThreadManager::kThreadPoolStackSize);
   }
 
 private:
