@@ -560,9 +560,9 @@ checksum = "ff511d5dc435d703f4971bc399647c9bc38e20cb41452e3b9feb4765419ed3f3"
 
 [[package]]
 name = "euclid"
-version = "0.17.0"
+version = "0.17.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b2744c002882c67d0f6d6e8cfdf16eae729dc27744d312745132e62218b7de5c"
+checksum = "adfe67a9343519c1449d208da5998c6de582de698f7a39c4ac82ffba23d131a5"
 dependencies = [
  "num-traits 0.1.41",
  "serde",
