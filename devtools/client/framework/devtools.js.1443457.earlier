@@ -1,0 +1,21 @@
+--- devtools.js
++++ devtools.js
+@@ -650,17 +650,17 @@ DevTools.prototype = {
+ 
+     await onNewNode;
+     // Now that the node has been selected, wait until the inspector is
+     // fully updated.
+     await inspector.once("inspector-updated");
+   },
+ 
+   /**
+-   * Either the SDK Loader has been destroyed by the add-on contribution
++   * Either the DevTools Loader has been destroyed by the add-on contribution
+    * workflow, or firefox is shutting down.
+ 
+    * @param {boolean} shuttingDown
+    *        True if firefox is currently shutting down. We may prevent doing
+    *        some cleanups to speed it up. Otherwise everything need to be
+    *        cleaned up in order to be able to load devtools again.
+    */
+   destroy({ shuttingDown }) {
