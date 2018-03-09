@@ -88,13 +88,6 @@ const RECOMMENDED_PREFS = new Map([
   // as it is picked up at runtime.
   ["browser.EULA.override", true],
 
-  // Turn off about:newtab and make use of about:blank instead for new
-  // opened tabs.
-  //
-  // This should also be set in the profile prior to starting Firefox,
-  // as it is picked up at runtime.
-  ["browser.newtabpage.enabled", false],
-
   // Assume the about:newtab page's intro panels have been shown to not
   // depend on which test runs first and happens to open about:newtab
   ["browser.newtabpage.introShown", true],
