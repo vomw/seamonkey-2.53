@@ -289,7 +289,6 @@ Performance::ResolveTimestampFromName(const nsAString& aName,
                                       ErrorResult& aRv)
 {
   AutoTArray<RefPtr<PerformanceEntry>, 1> arr;
-  DOMHighResTimeStamp ts;
   Optional<nsAString> typeParam;
   nsAutoString str;
   str.AssignLiteral("mark");
@@ -304,7 +303,7 @@ Performance::ResolveTimestampFromName(const nsAString& aName,
     return 0;
   }
 
-  ts = GetPerformanceTimingFromString(aName);
+  DOMHighResTimeStamp ts = GetPerformanceTimingFromString(aName);
   if (!ts) {
     aRv.Throw(NS_ERROR_DOM_INVALID_ACCESS_ERR);
     return 0;
@@ -326,11 +325,6 @@ Performance::Measure(const nsAString& aName,
 
   DOMHighResTimeStamp startTime;
   DOMHighResTimeStamp endTime;
-
-  if (IsPerformanceTimingAttribute(aName)) {
-    aRv.Throw(NS_ERROR_DOM_SYNTAX_ERR);
-    return;
-  }
 
   if (aStartMark.WasPassed()) {
     startTime = ResolveTimestampFromName(aStartMark.Value(), aRv);
