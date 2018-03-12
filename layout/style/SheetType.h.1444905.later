@@ -1,0 +1,20 @@
+--- SheetType.h
++++ SheetType.h
+@@ -37,17 +36,16 @@ enum class SheetType : uint8_t {
+ // a StyleSheet object.
+ inline bool
+ IsCSSSheetType(SheetType aSheetType)
+ {
+   switch (aSheetType) {
+     case SheetType::Agent:
+     case SheetType::User:
+     case SheetType::Doc:
+-    case SheetType::ScopedDoc:
+     case SheetType::Override:
+       return true;
+     default:
+       return false;
+   }
+ }
+ 
+ } // namespace mozilla
