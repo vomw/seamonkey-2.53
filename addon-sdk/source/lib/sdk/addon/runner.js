@@ -20,7 +20,7 @@ const Startup = Cu.import("resource://gre/modules/sdk/system/Startup.js", {}).ex
 
 Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 XPCOMUtils.defineLazyGetter(this, "DevToolsShim", function () {
-  return Cu.import("chrome://devtools-shim/content/DevToolsShim.jsm", {}).
+  return Cu.import("chrome://devtools-startup/content/DevToolsShim.jsm", {}).
          DevToolsShim;
 });
 
