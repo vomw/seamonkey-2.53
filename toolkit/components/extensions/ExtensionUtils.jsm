@@ -12,8 +12,6 @@ ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 ChromeUtils.defineModuleGetter(this, "ConsoleAPI",
                                "resource://gre/modules/Console.jsm");
 
-Cu.importGlobalProperties(["crypto", "TextDecoder", "TextEncoder"]);
-
 function getConsole() {
   return new ConsoleAPI({
     maxLogLevelPref: "extensions.webextensions.log.level",
@@ -22,13 +20,6 @@ function getConsole() {
 }
 
 XPCOMUtils.defineLazyGetter(this, "console", getConsole);
-
-XPCOMUtils.defineLazyGetter(this, "utf8Encoder", () => {
-  return new TextEncoder("utf-8");
-});
-XPCOMUtils.defineLazyGetter(this, "utf8Decoder", () => {
-  return new TextDecoder("utf-8");
-});
 
 // It would be nicer to go through `Services.appinfo`, but some tests need to be
 // able to replace that field with a custom implementation before it is first
@@ -640,21 +631,6 @@ function checkLoadURL(url, principal, options) {
   return true;
 }
 
-/**
- * Return the cryptographic hash given a string of text (using MD5 by default).
- *
- * @param {string} text
- *   The string of text to hash.
- * @param {string} [algo]
- *   An optional algorithm to be re-used to generate the hash ("SHA-1" by default).
- * @returns {string} text
- *   The hashed string.
- */
-async function stringToCryptoHash(text, algo = "SHA-1") {
-  const buffer = await crypto.subtle.digest(algo, utf8Encoder.encode(text));
-  return utf8Decoder.decode(buffer);
-}
-
 var ExtensionUtils = {
   checkLoadURL,
   defineLazyGetter,
@@ -672,7 +648,6 @@ var ExtensionUtils = {
   promiseEvent,
   promiseObserved,
   runSafeSyncWithoutClone,
-  stringToCryptoHash,
   withHandlingUserInput,
   DefaultMap,
   DefaultWeakMap,
