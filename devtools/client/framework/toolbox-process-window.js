@@ -53,7 +53,7 @@ function hideStatusMessage() {
   toggleStatusMessage(false);
 }
 
-var connect = async function () {
+var connect = async function() {
   // Initiate the connection
   let env = Cc["@mozilla.org/process/environment;1"]
     .getService(Ci.nsIEnvironment);
@@ -105,7 +105,7 @@ function setPrefDefaults() {
   Services.prefs.setBoolPref("devtools.webconsole.new-frontend-enabled", false);
   Services.prefs.setBoolPref("devtools.preference.new-panel-enabled", false);
 }
-window.addEventListener("load", async function () {
+window.addEventListener("load", async function() {
   let cmdClose = document.getElementById("toolbox-cmd-close");
   cmdClose.addEventListener("command", onCloseCommand);
   setPrefDefaults();
