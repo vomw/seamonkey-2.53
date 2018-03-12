@@ -21,7 +21,7 @@ function getRandomInt(min, max) {
  * Adds a browser tab with the given url in the specified window and waits
  * for it to load.
  */
-exports.addTab = function ({ url, win }, options = {}) {
+exports.addTab = function({ url, win }, options = {}) {
   let id = getRandomInt(0, Number.MAX_SAFE_INTEGER - 1);
   url += `#${id}`;
 
