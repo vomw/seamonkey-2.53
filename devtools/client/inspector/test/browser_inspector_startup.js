@@ -13,7 +13,7 @@ const server = createTestHTTPServer();
 server.registerContentType("gif", "image/gif");
 function onPageResourceRequest() {
   return new Promise(done => {
-    server.registerPathHandler("/slow.gif", function (metadata, response) {
+    server.registerPathHandler("/slow.gif", function(metadata, response) {
       info("Image has been requested");
       response.processAsync();
       done(response);
@@ -70,14 +70,14 @@ add_task(function* () {
 
 function waitForLinkedBrowserEvent(tab, event) {
   return new Promise(resolve => {
-    tab.linkedBrowser.addEventListener(event, function () {
+    tab.linkedBrowser.addEventListener(event, function() {
       resolve();
     }, {capture: true, once: true});
   });
 }
 
 function contentReadyState(tab) {
-  return ContentTask.spawn(tab.linkedBrowser, null, function () {
+  return ContentTask.spawn(tab.linkedBrowser, null, function() {
     return content.document.readyState;
   });
 }
