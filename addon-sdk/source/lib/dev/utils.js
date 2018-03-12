@@ -5,7 +5,7 @@
 "use strict";
 
 const { Cu } = require("chrome");
-const { DevToolsShim } = Cu.import("chrome://devtools-shim/content/DevToolsShim.jsm", {});
+const { DevToolsShim } = Cu.import("chrome://devtools-startup/content/DevToolsShim.jsm", {});
 
 const { getActiveTab } = require("../sdk/tabs/utils");
 const { getMostRecentBrowserWindow } = require("../sdk/window/utils");
