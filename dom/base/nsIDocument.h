@@ -3573,10 +3573,6 @@ protected:
   // True if this document is for an SVG-in-OpenType font.
   bool mIsSVGGlyphsDocument : 1;
 
-  // Whether <style scoped> support is enabled in this document.
-  enum { eScopedStyle_Unknown, eScopedStyle_Disabled, eScopedStyle_Enabled };
-  unsigned int mIsScopedStyleEnabled : 2;
-
   // Compatibility mode
   nsCompatibility mCompatMode;
 
