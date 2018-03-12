@@ -250,7 +250,6 @@ public:
                     const nsAString& aTitle,
                     const nsAString& aMedia,
                     ReferrerPolicy aReferrerPolicy,
-                    mozilla::dom::Element* aScopeElement,
                     nsICSSLoaderObserver* aObserver);
 
   /**
@@ -513,7 +512,6 @@ private:
                             const nsAString& aTitle,
                             const nsAString& aMediaString,
                             dom::MediaList* aMediaList,
-                            dom::Element* aScopeElement,
                             IsAlternate);
 
   nsresult InsertSheetInDoc(StyleSheet* aSheet,
