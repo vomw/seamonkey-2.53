@@ -2928,7 +2928,8 @@ NS_ShouldSecureUpgrade(nsIURI* aURI,
                             0, // aLineNumber
                             0, // aColumnNumber
                             nsIScriptError::warningFlag, "CSP",
-                            innerWindowId);
+                            innerWindowId,
+                            !!aLoadInfo->GetOriginAttributes().mPrivateBrowsingId);
 
         aShouldUpgrade = true;
         return NS_OK;
