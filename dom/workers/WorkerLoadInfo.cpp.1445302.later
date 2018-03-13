@@ -1,0 +1,21 @@
+--- WorkerLoadInfo.cpp
++++ WorkerLoadInfo.cpp
+@@ -524,17 +524,17 @@ InterfaceRequestor::GetAnyLiveTabChild()
+ 
+     // Does this tab child still exist?  If so, return it.  We are done.  If the
+     // PBrowser actor is no longer useful, don't bother returning this tab.
+     if (tabChild && !static_cast<TabChild*>(tabChild.get())->IsDestroyed()) {
+       return tabChild.forget();
+     }
+ 
+     // Otherwise remove the stale weak reference and check the next one
+-    mTabChildList.RemoveElementAt(mTabChildList.Length() - 1);
++    mTabChildList.RemoveLastElement();
+   }
+ 
+   return nullptr;
+ }
+ 
+ NS_IMPL_ADDREF(WorkerLoadInfo::InterfaceRequestor)
+ NS_IMPL_RELEASE(WorkerLoadInfo::InterfaceRequestor)
+ NS_IMPL_QUERY_INTERFACE(WorkerLoadInfo::InterfaceRequestor,
