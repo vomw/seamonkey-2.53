@@ -1,0 +1,21 @@
+--- gfxVRPuppet.cpp
++++ gfxVRPuppet.cpp
+@@ -743,17 +743,17 @@ VRSystemManagerPuppet::Enumerate()
+   while (mPuppetHMDs.Length() < mPuppetDisplayCount) {
+     VRDisplayPuppet* puppetDisplay = new VRDisplayPuppet();
+     uint32_t deviceID = mPuppetHMDs.Length();
+     puppetDisplay->SetDisplayInfo(mPuppetDisplayInfo[deviceID]);
+     puppetDisplay->SetSensorState(mPuppetDisplaySensorState[deviceID]);
+     mPuppetHMDs.AppendElement(puppetDisplay);
+   }
+   while (mPuppetHMDs.Length() > mPuppetDisplayCount) {
+-    mPuppetHMDs.RemoveElementAt(mPuppetHMDs.Length() - 1);
++    mPuppetHMDs.RemoveLastElement();
+   }
+ }
+ 
+ void
+ VRSystemManagerPuppet::SetPuppetDisplayInfo(const uint32_t& aDeviceID,
+                                             const VRDisplayInfo& aDisplayInfo)
+ {
+   if (aDeviceID >= mPuppetDisplayCount) {

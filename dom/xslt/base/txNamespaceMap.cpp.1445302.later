@@ -1,0 +1,21 @@
+--- txNamespaceMap.cpp
++++ txNamespaceMap.cpp
+@@ -52,17 +52,17 @@ txNamespaceMap::mapNamespace(nsIAtom* aPr
+     }
+ 
+     // New mapping
+     if (!mPrefixes.AppendElement(prefix)) {
+         return NS_ERROR_OUT_OF_MEMORY;
+     }
+ 
+     if (mNamespaces.AppendElement(nsId) == nullptr) {
+-        mPrefixes.RemoveElementAt(mPrefixes.Length() - 1);
++        mPrefixes.RemoveLastElement();
+ 
+         return NS_ERROR_OUT_OF_MEMORY;
+     }
+ 
+     return NS_OK;
+ }
+ 
+ int32_t
