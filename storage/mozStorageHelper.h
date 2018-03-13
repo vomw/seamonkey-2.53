@@ -223,7 +223,8 @@ protected:
       nsCOMPtr<nsIScriptError> e = do_CreateInstance(NS_SCRIPTERROR_CONTRACTID);   \
       if (e && NS_SUCCEEDED(e->Init(NS_ConvertUTF8toUTF16(msg), EmptyString(),     \
                                     EmptyString(), 0, 0,                           \
-                                    nsIScriptError::errorFlag, "Storage"))) {      \
+                                    nsIScriptError::errorFlag, "Storage",          \
+                                    false))) {                                     \
         cs->LogMessage(e);                                                         \
       }                                                                            \
     }                                                                              \

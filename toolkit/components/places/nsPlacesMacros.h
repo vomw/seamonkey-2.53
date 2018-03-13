@@ -75,7 +75,8 @@
     nsCOMPtr<nsIScriptError> e = do_CreateInstance(NS_SCRIPTERROR_CONTRACTID); \
     if (e && NS_SUCCEEDED(e->Init(NS_ConvertUTF8toUTF16(msg), EmptyString(),   \
                                   EmptyString(), 0, 0,                         \
-                                  nsIScriptError::errorFlag, "Places"))) {     \
+                                  nsIScriptError::errorFlag, "Places",         \
+                                  false))) {                                   \
       cs->LogMessage(e);                                                       \
     }                                                                          \
   }                                                                            \
