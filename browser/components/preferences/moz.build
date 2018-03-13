@@ -11,7 +11,9 @@ DIRS += [
 
 BROWSER_CHROME_MANIFESTS += [
     'in-content-new/tests/browser.ini',
-    'in-content/tests/browser.ini'
+    'in-content-new/tests/siteData/browser.ini',
+    'in-content/tests/browser.ini',
+    'in-content/tests/siteData/browser.ini'
 ]
 
 for var in ('MOZ_APP_NAME', 'MOZ_MACBUNDLE_NAME'):
