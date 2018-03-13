@@ -1,62 +1,8 @@
 "use strict";
 
-// Test search on the host column
-add_task(async function() {
-  await SpecialPowers.pushPrefEnv({set: [["browser.storageManager.enabled", true]]});
-  mockSiteDataManager.register([
-    {
-      usage: 1024,
-      origin: "https://account.xyz.com",
-      persisted: true
-    },
-    {
-      usage: 1024,
-      origin: "https://shopping.xyz.com",
-      persisted: false
-    },
-    {
-      usage: 1024,
-      origin: "http://cinema.bar.com",
-      persisted: true
-    },
-    {
-      usage: 1024,
-      origin: "http://email.bar.com",
-      persisted: false
-    },
-  ]);
-  let fakeHosts = mockSiteDataManager.fakeSites.map(site => site.principal.URI.host);
-
-  let updatePromise = promiseSitesUpdated();
-  await openPreferencesViaOpenPreferencesAPI("advanced", "networkTab", { leaveOpen: true });
-  await updatePromise;
-  await openSettingsDialog();
-
-  let win = gBrowser.selectedBrowser.contentWindow;
-  let doc = gBrowser.selectedBrowser.contentDocument;
-  let frameDoc = win.gSubDialog._topDialog._frame.contentDocument;
-  let searchBox = frameDoc.getElementById("searchBox");
-
-  searchBox.value = "xyz";
-  searchBox.doCommand();
-  assertSitesListed(doc, fakeHosts.filter(host => host.includes("xyz")));
-
-  searchBox.value = "bar";
-  searchBox.doCommand();
-  assertSitesListed(doc, fakeHosts.filter(host => host.includes("bar")));
-
-  searchBox.value = "";
-  searchBox.doCommand();
-  assertSitesListed(doc, fakeHosts);
-
-  await mockSiteDataManager.unregister();
-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
-});
-
 // Test not displaying sites which store 0 byte and don't have persistent storage.
 add_task(async function() {
-  await SpecialPowers.pushPrefEnv({set: [["browser.storageManager.enabled", true]]});
-  mockSiteDataManager.register([
+  mockSiteDataManager.register(SiteDataManager, [
     {
       usage: 0,
       origin: "https://account.xyz.com",
@@ -86,12 +32,69 @@ add_task(async function() {
   ]);
   let fakeHosts = mockSiteDataManager.fakeSites.map(site => site.principal.URI.host);
 
-  let updatePromise = promiseSitesUpdated();
+  let updatePromise = promiseSiteDataManagerSitesUpdated();
   let doc = gBrowser.selectedBrowser.contentDocument;
-  await openPreferencesViaOpenPreferencesAPI("advanced", "networkTab", { leaveOpen: true });
+  await openPreferencesViaOpenPreferencesAPI("privacy", { leaveOpen: true });
   await updatePromise;
-  await openSettingsDialog();
+  await openSiteDataSettingsDialog();
   assertSitesListed(doc, fakeHosts.filter(host => host != "shopping.xyz.com"));
+
+  await mockSiteDataManager.unregister();
+  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
+});
+
+// Test grouping and listing sites across scheme, port and origin attributes by host
+add_task(async function() {
+  const quotaUsage = 1024;
+  mockSiteDataManager.register(SiteDataManager, [
+    {
+      usage: quotaUsage,
+      origin: "https://account.xyz.com^userContextId=1",
+      cookies: 2,
+      persisted: true
+    },
+    {
+      usage: quotaUsage,
+      origin: "https://account.xyz.com",
+      cookies: 1,
+      persisted: false
+    },
+    {
+      usage: quotaUsage,
+      origin: "https://account.xyz.com:123",
+      cookies: 1,
+      persisted: false
+    },
+    {
+      usage: quotaUsage,
+      origin: "http://account.xyz.com",
+      cookies: 1,
+      persisted: false
+    },
+  ]);
+
+  let updatedPromise = promiseSiteDataManagerSitesUpdated();
+  await openPreferencesViaOpenPreferencesAPI("privacy", { leaveOpen: true });
+  await updatedPromise;
+  await openSiteDataSettingsDialog();
+  let win = gBrowser.selectedBrowser.contentWindow;
+  let dialogFrame = win.gSubDialog._topDialog._frame;
+  let frameDoc = dialogFrame.contentDocument;
+
+  let siteItems = frameDoc.getElementsByTagName("richlistitem");
+  is(siteItems.length, 1, "Should group sites across scheme, port and origin attributes");
+
+  let columns = siteItems[0].querySelectorAll(".item-box > label");
+
+  let expected = "account.xyz.com";
+  is(columns[0].value, expected, "Should group and list sites by host");
+
+  is(columns[1].value, "5", "Should group cookies across scheme, port and origin attributes");
+
+  let prefStrBundle = frameDoc.getElementById("bundlePreferences");
+  expected = prefStrBundle.getFormattedString("siteUsagePersistent",
+    DownloadUtils.convertByteUnits(quotaUsage * mockSiteDataManager.fakeSites.length));
+  is(columns[2].value, expected, "Should sum up usages across scheme, port, origin attributes and persistent status");
 
   await mockSiteDataManager.unregister();
   await BrowserTestUtils.removeTab(gBrowser.selectedTab);
@@ -99,8 +102,7 @@ add_task(async function() {
 
 // Test sorting
 add_task(async function() {
-  await SpecialPowers.pushPrefEnv({set: [["browser.storageManager.enabled", true]]});
-  mockSiteDataManager.register([
+  mockSiteDataManager.register(SiteDataManager, [
     {
       usage: 1024,
       origin: "https://account.xyz.com",
@@ -147,7 +149,7 @@ add_task(async function() {
   hostCol.click();
   assertSortByBaseDomain("ascending");
   hostCol.click();
-  assertSortByBaseDomain("descending");
+  assertSortByBaseDomain("descending")
 
   // Test sorting on the cookies column
   cookiesCol.click();
@@ -214,7 +216,7 @@ add_task(async function() {
 // Test sorting based on access date (separate from cookies for simplicity,
 // since cookies access date affects this as well, but we don't mock our cookies)
 add_task(async function() {
-  mockSiteDataManager.register([
+  mockSiteDataManager.register(SiteDataManager, [
     {
       usage: 1024,
       origin: "https://account.xyz.com",
