@@ -18,6 +18,7 @@
 #include "SVGObserverUtils.h"
 #include "imgIContainer.h"
 #include "Image.h"
+#include "mozilla/layers/WebRenderUserData.h"
 
 namespace mozilla {
 namespace css {
@@ -356,7 +357,7 @@ void InvalidateImages(nsIFrame* aFrame)
     }
   }
   if (auto userDataTable =
-       aFrame->GetProperty(nsIFrame::WebRenderUserDataProperty())) {
+       aFrame->GetProperty(layers::WebRenderUserDataProperty::Key())) {
     for (auto iter = userDataTable->Iter(); !iter.Done(); iter.Next()) {
       RefPtr<layers::WebRenderUserData> data = iter.UserData();
       if (data->GetType() == layers::WebRenderAnimationData::UserDataType::eFallback &&
