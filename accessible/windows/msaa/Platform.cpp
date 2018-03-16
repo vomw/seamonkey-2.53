@@ -329,7 +329,7 @@ AppendVersionInfo(nsIFile* aClientExe, nsAString& aStrToAppend)
 }
 
 static void
-AccumulateInstantiatorStats(nsIFile* aClientExe, const nsAString& aValue)
+AccumulateInstantiatorStats(const nsAString& aValue)
 {
   MOZ_ASSERT(NS_IsMainThread());
 
@@ -351,11 +351,10 @@ GatherInstantiatorStats(nsIFile* aClientExe)
     AppendVersionInfo(aClientExe, value);
   }
 
-  nsCOMPtr<nsIFile> ref(aClientExe);
   nsCOMPtr<nsIRunnable> runnable(
     NS_NewRunnableFunction("a11y::AccumulateInstantiatorStats",
-                           [ref, value]() -> void {
-                             AccumulateInstantiatorStats(ref, value);
+                           [value]() -> void {
+                             AccumulateInstantiatorStats(value);
                            }));
 
   // Now that we've (possibly) obtained version info, send the resulting
@@ -368,8 +367,20 @@ a11y::SetInstantiator(const uint32_t aPid)
 {
   nsCOMPtr<nsIFile> clientExe;
   if (!GetInstantiatorExecutable(aPid, getter_AddRefs(clientExe))) {
-    AccumulateInstantiatorStats(nullptr, NS_LITERAL_STRING("(Failed to retrieve client image name)"));
+    AccumulateInstantiatorStats(NS_LITERAL_STRING("(Failed to retrieve client image name)"));
     return;
+  }
+
+  // Only record the instantiator if it is the first instantiator, or if it does
+  // not match the previous one. Some blocked clients are repeatedly requesting
+  // a11y over and over so we don't want to be spawning countless statistics
+  // threads.
+  if (gInstantiator) {
+    bool equal;
+    nsresult rv = gInstantiator->Equals(clientExe, &equal);
+    if (NS_SUCCEEDED(rv) && equal) {
+      return;
+    }
   }
 
   gInstantiator = clientExe;
@@ -381,7 +392,7 @@ a11y::SetInstantiator(const uint32_t aPid)
                            }));
 
   nsCOMPtr<nsIThread> statsThread;
-  NS_NewThread(getter_AddRefs(statsThread), runnable);
+  NS_NewNamedThread("a11y statistics", getter_AddRefs(statsThread), runnable);
 }
 
 bool
