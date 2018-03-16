@@ -1,0 +1,21 @@
+--- remotecppunittests.py
++++ remotecppunittests.py
+@@ -163,17 +163,17 @@ class RemoteCPPUnitTests(cppunittests.CP
+         self.add_option("--deviceSerial", action="store",
+                         type="string", dest="device_serial",
+                         help="serial ID of device")
+         defaults["device_serial"] = None
+ 
+         self.add_option("--adbPath", action="store",
+                         type="string", dest="adb_path",
+                         help="Path to adb")
+-        defaults["adb_path"] = None
++        defaults["adb_path"] = "adb"
+ 
+         self.add_option("--noSetup", action="store_false",
+                         dest="setup",
+                         help="do not copy any files to device (to be used only if "
+                         "device is already setup)")
+         defaults["setup"] = True
+ 
+         self.add_option("--localLib", action="store",
