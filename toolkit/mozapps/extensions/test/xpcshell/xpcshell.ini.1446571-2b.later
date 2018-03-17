@@ -1,0 +1,110 @@
+--- xpcshell.ini
++++ xpcshell.ini
+@@ -67,17 +67,16 @@ tags = webextensions
+ [test_reload.js]
+ # Bug 676992: test consistently hangs on Android
+ # There's a problem removing a temp file without manually clearing the cache on Windows
+ skip-if = os == "android" || os == "win"
+ tags = webextensions
+ [test_AddonRepository_cache.js]
+ # Bug 676992: test consistently hangs on Android
+ skip-if = os == "android"
+-run-sequentially = Uses hardcoded ports in xpi files.
+ [test_AddonRepository_paging.js]
+ [test_LightweightThemeManager.js]
+ [test_backgroundupdate.js]
+ [test_bad_json.js]
+ [test_badschema.js]
+ [test_blocklistchange.js]
+ # Times out during parallel runs on desktop
+ requesttimeoutfactor = 2
+@@ -92,46 +91,41 @@ tags = blocklist
+ skip-if = os == "android"
+ tags = blocklist
+ [test_bootstrap.js]
+ skip-if = true # Bug 1358846 Bug 1365021 Bug 676992
+ [test_bootstrap_const.js]
+ [test_bug299716.js]
+ # Bug 676992: test consistently hangs on Android
+ skip-if = os == "android"
+-run-sequentially = Uses hardcoded ports in xpi files.
+ [test_bug299716_2.js]
+ # Bug 676992: test consistently hangs on Android
+ skip-if = os == "android"
+-run-sequentially = Hardcoded port in install.rdf.
+ [test_bug324121.js]
+ # Bug 676992: test consistently hangs on Android
+ # Bug 1026805: frequent hangs on OSX 10.8
+ skip-if = os == "android" || os == "mac"
+-run-sequentially = Uses hardcoded ports in xpi files.
+ [test_bug335238.js]
+ # Bug 676992: test consistently hangs on Android
+ skip-if = os == "android"
+-run-sequentially = Uses hardcoded ports in xpi files.
+ tags = blocklist
+ [test_bug371495.js]
+ # Bug 676992: test consistently hangs on Android
+ skip-if = os == "android"
+ [test_bug384052.js]
+ # Bug 676992: test consistently hangs on Android
+ skip-if = os == "android"
+ [test_bug393285.js]
+ # Bug 676992: test consistently hangs on Android
+ skip-if = os == "android"
+ tags = blocklist
+ [test_bug394300.js]
+ # Bug 676992: test consistently hangs on Android
+ # Bug 1026805: frequent hangs on OSX 10.8
+ skip-if = os == "android" || os == "mac"
+-run-sequentially = Uses hardcoded ports in xpi files.
+ [test_bug397778.js]
+ # Bug 676992: test consistently hangs on Android
+ skip-if = os == "android"
+ [test_bug406118.js]
+ # Bug 676992: test consistently hangs on Android
+ skip-if = os == "android"
+ tags = blocklist
+ [test_bug425657.js]
+@@ -271,17 +265,16 @@ skip-if = true
+ tags = blocklist
+ [test_install.js]
+ [test_install_icons.js]
+ # Bug 676992: test consistently hangs on Android
+ skip-if = os == "android"
+ [test_install_strictcompat.js]
+ # Bug 676992: test consistently hangs on Android
+ skip-if = os == "android"
+-run-sequentially = Uses hardcoded ports in xpi files.
+ [test_isDebuggable.js]
+ [test_legacy.js]
+ skip-if = !allow_legacy_extensions || appname == "thunderbird"
+ [test_locale.js]
+ [test_locked.js]
+ [test_locked2.js]
+ [test_locked_strictcompat.js]
+ [test_manifest.js]
+@@ -335,24 +328,22 @@ tags = webextensions
+ [test_update_strictcompat.js]
+ # Bug 676992: test consistently hangs on Android
+ skip-if = os == "android"
+ [test_update_ignorecompat.js]
+ skip-if = true # Bug 676922 Bug 1437697
+ [test_updatecheck.js]
+ # Bug 676992: test consistently hangs on Android
+ skip-if = os == "android"
+-run-sequentially = Uses hardcoded ports in xpi files.
+ [test_json_updatecheck.js]
+ [test_migrate_state_prefs.js]
+ [test_seen.js]
+ [test_updateid.js]
+ # Bug 676992: test consistently hangs on Android
+ skip-if = os == "android"
+-run-sequentially = Uses hardcoded ports in xpi files.
+ [test_update_compatmode.js]
+ [test_upgrade.js]
+ # Bug 676992: test consistently hangs on Android
+ skip-if = os == "android"
+ run-sequentially = Uses global XCurProcD dir.
+ [test_upgrade_strictcompat.js]
+ # Bug 676992: test consistently hangs on Android
+ skip-if = os == "android"
