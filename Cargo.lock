@@ -23,7 +23,7 @@ version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "29069a9b483f7780aebb55dafb360c6225eefdc1f98c8d336a65148fd10c37b1"
 dependencies = [
- "num-traits 0.1.41",
+ "num-traits 0.1.43",
  "serde",
 ]
 
@@ -564,7 +564,7 @@ version = "0.17.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "adfe67a9343519c1449d208da5998c6de582de698f7a39c4ac82ffba23d131a5"
 dependencies = [
- "num-traits 0.1.41",
+ "num-traits 0.1.43",
  "serde",
 ]
 
@@ -814,7 +814,7 @@ dependencies = [
  "libc",
  "log 0.3.9",
  "mozjs_sys",
- "num-traits 0.1.41",
+ "num-traits 0.1.43",
 ]
 
 [[package]]
@@ -1117,14 +1117,17 @@ version = "0.1.33"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "21e4df1098d1d797d27ef0c69c178c3fab64941559b290fcae198e0825c9c8b5"
 dependencies = [
- "num-traits 0.1.41",
+ "num-traits 0.1.43",
 ]
 
 [[package]]
 name = "num-traits"
-version = "0.1.41"
+version = "0.1.43"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cacfcab5eb48250ee7d0c7896b51a2c5eec99c1feea5f32025635f5ae4b00070"
+checksum = "92e5113e9fd4cc14ded8e499429f396a20f98c772a47cc8622a736e1ec843c31"
+dependencies = [
+ "num-traits 0.2.0",
+]
 
 [[package]]
 name = "num-traits"
@@ -1147,7 +1150,7 @@ version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "da12c96037889ae0be29dd2bdd260e5a62a7df24e6466d5a15bb8131c1c200a8"
 dependencies = [
- "num-traits 0.1.41",
+ "num-traits 0.1.43",
  "unreachable",
 ]
 
@@ -1257,7 +1260,7 @@ dependencies = [
  "binary-space-partition",
  "euclid",
  "log 0.4.1",
- "num-traits 0.1.41",
+ "num-traits 0.1.43",
 ]
 
 [[package]]
@@ -1574,7 +1577,7 @@ dependencies = [
  "matches",
  "nsstring",
  "num-integer",
- "num-traits 0.1.41",
+ "num-traits 0.1.43",
  "num_cpus",
  "ordered-float",
  "owning_ref",
@@ -1903,7 +1906,7 @@ dependencies = [
  "gleam",
  "lazy_static 1.0.0",
  "log 0.4.1",
- "num-traits 0.1.41",
+ "num-traits 0.1.43",
  "plane-split",
  "rayon",
  "ron",
