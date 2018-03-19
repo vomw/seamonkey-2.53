@@ -1614,7 +1614,7 @@ impl ExtraStyleData {
         guard: &SharedRwLockReadGuard,
         rule: &Arc<Locked<CounterStyleRule>>,
     ) {
-        let name = rule.read_with(guard).mName.raw::<nsIAtom>().into();
+        let name = unsafe { Atom::from_raw(rule.read_with(guard).mName.raw::<nsIAtom>()) };
         self.counter_styles.insert(name, rule.clone());
     }
 
