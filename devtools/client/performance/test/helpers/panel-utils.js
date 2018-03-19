@@ -97,10 +97,10 @@ exports.initConsoleInTab = function* ({ tab }) {
 /**
  * Tears down a toolbox panel and removes an associated tab.
  */
-exports.teardownToolboxAndRemoveTab = function* (panel, options) {
+exports.teardownToolboxAndRemoveTab = function* (panel) {
   dump("Destroying panel.\n");
 
   let tab = panel.target.tab;
   yield panel.toolbox.destroy();
-  yield removeTab(tab, options);
+  yield removeTab(tab);
 };

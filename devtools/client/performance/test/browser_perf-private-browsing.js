@@ -19,7 +19,7 @@ add_task(function* () {
   yield testPrivateWindow();
   yield testRecordingFailingInWindow(0);
   yield testRecordingFailingInWindow(1);
-  yield teardownPerfInWindow(1, { shouldCloseWindow: true, dontWaitForTabClose: true });
+  yield teardownPerfInWindow(1, { shouldCloseWindow: true });
   yield testRecordingSucceedingInWindow(0);
   yield teardownPerfInWindow(0, { shouldCloseWindow: false });
 
@@ -106,7 +106,7 @@ function* testRecordingSucceedingInWindow(index) {
 
 function* teardownPerfInWindow(index, options) {
   let { panel, win } = gPanelWinTuples[index];
-  yield teardownToolboxAndRemoveTab(panel, options);
+  yield teardownToolboxAndRemoveTab(panel);
 
   if (options.shouldCloseWindow) {
     win.close();
