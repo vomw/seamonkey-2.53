@@ -25,4 +25,7 @@ USE_LIBS += [
     'mozsandbox',
 ]
 
+# -if CONFIG['MOZ_ALSA']:
+# -    DEFINES['MOZ_ALSA'] = True
+
 FINAL_LIBRARY = 'xul'
