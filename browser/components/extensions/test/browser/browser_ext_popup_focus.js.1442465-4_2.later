@@ -1,0 +1,34 @@
+--- browser_ext_popup_focus.js
++++ browser_ext_popup_focus.js
+@@ -29,17 +29,17 @@ add_task(async function testPageActionFo
+   let tab = await BrowserTestUtils.openNewForegroundTab(gBrowser, DUMMY_PAGE);
+ 
+   await extension.startup();
+   let finish = extension.awaitFinish("focused");
+   await clickPageAction(extension);
+   await finish;
+   await closePageAction(extension);
+ 
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+   await extension.unload();
+ });
+ 
+ add_task(async function testBrowserActionFocus() {
+   let extension = ExtensionTestUtils.loadExtension({
+     manifest: {
+       "browser_action": {"default_popup": "popup.html"},
+     },
+@@ -61,11 +61,11 @@ add_task(async function testBrowserActio
+ 
+   let tab = await BrowserTestUtils.openNewForegroundTab(gBrowser, DUMMY_PAGE);
+   let finish = extension.awaitFinish("focused");
+   await clickBrowserAction(extension);
+   await finish;
+ 
+   await closeBrowserAction(extension);
+ 
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+   await extension.unload();
+ });

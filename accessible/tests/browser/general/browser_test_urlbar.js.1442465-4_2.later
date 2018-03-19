@@ -1,0 +1,18 @@
+--- browser_test_urlbar.js
++++ browser_test_urlbar.js
+@@ -21,14 +21,14 @@ add_task(async function testAutocomplete
+   info("Waiting for accessibility to be created for the richlistbox");
+   let richlistbox = document.getAnonymousElementByAttribute(urlbarPopup, "anonid", "richlistbox");
+   await BrowserTestUtils.waitForCondition(() => accService.getAccessibleFor(richlistbox));
+ 
+   info("Confirming that the special case is handled in XULListboxAccessible");
+   let accessible = accService.getAccessibleFor(richlistbox);
+   is(accessible.role, ROLE_COMBOBOX_LIST, "Right role");
+ 
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ });
+ 
+ registerCleanupFunction(async function() {
+   await shutdownAccessibilityService();
+ });

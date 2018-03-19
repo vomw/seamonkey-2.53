@@ -1,0 +1,40 @@
+--- browser_PageActions.js
++++ browser_PageActions.js
+@@ -1312,17 +1312,17 @@ add_task(async function contextMenu() {
+   Assert.equal(menuItems[2].label, "Manage Extension\u2026",
+                "'Manage' item is present");
+   contextMenuPromise = promisePanelHidden("pageActionContextMenu");
+   let aboutAddonsPromise =
+     BrowserTestUtils.waitForNewTab(gBrowser, "about:addons");
+   EventUtils.synthesizeMouseAtCenter(menuItems[2], {});
+   let values = await Promise.all([aboutAddonsPromise, contextMenuPromise]);
+   let aboutAddonsTab = values[0];
+-  await BrowserTestUtils.removeTab(aboutAddonsTab);
++  BrowserTestUtils.removeTab(aboutAddonsTab);
+ 
+   // Open the context menu on the action's urlbar button.
+   let urlbarButton = BrowserPageActions.urlbarButtonNodeForActionID(action.id);
+   contextMenuPromise = promisePanelShown("pageActionContextMenu");
+   EventUtils.synthesizeMouseAtCenter(urlbarButton, {
+     type: "contextmenu",
+     button: 2,
+   });
+@@ -1398,17 +1398,17 @@ add_task(async function contextMenu() {
+   Assert.equal(menuItems[2].label, "Manage Extension\u2026",
+                "'Manage' item is present");
+   contextMenuPromise = promisePanelHidden("pageActionContextMenu");
+   aboutAddonsPromise =
+     BrowserTestUtils.waitForNewTab(gBrowser, "about:addons");
+   EventUtils.synthesizeMouseAtCenter(menuItems[2], {});
+   values = await Promise.all([aboutAddonsPromise, contextMenuPromise]);
+   aboutAddonsTab = values[0];
+-  await BrowserTestUtils.removeTab(aboutAddonsTab);
++  BrowserTestUtils.removeTab(aboutAddonsTab);
+ 
+   // Done, clean up.
+   action.remove();
+ 
+   // urlbar tests that run after this one can break if the mouse is left over
+   // the area where the urlbar popup appears, which seems to happen due to the
+   // above synthesized mouse events.  Move it over the urlbar.
+   EventUtils.synthesizeMouseAtCenter(gURLBar, { type: "mousemove" });

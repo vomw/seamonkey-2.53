@@ -1,0 +1,14 @@
+--- browser_ext_menus_event_order.js
++++ browser_ext_menus_event_order.js
+@@ -72,10 +72,10 @@ add_task(async function test_menus_click
+     const menu = await openToolsMenu();
+     let menuitem = menu.querySelector("menuitem[label='item in tools menu']");
+     ok(menuitem, "Tools menu item should exist");
+     await closeToolsMenu(menuitem);
+     await verifyResults("tools_menu");
+   }
+ 
+   await extension.unload();
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ });

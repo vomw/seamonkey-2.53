@@ -94,7 +94,7 @@ add_task(async function test_newTab() {
   let tab = await BrowserTestUtils.openNewForegroundTab(window.gBrowser, dummy + "?newTab");
 
   await extension.awaitMessage("done");
-  await BrowserTestUtils.removeTab(tab);
+  BrowserTestUtils.removeTab(tab);
 });
 
 add_task(async function test_subframe() {

@@ -15,7 +15,7 @@ add_task(async function init() {
     url: "http://example.com/",
   });
   registerCleanupFunction(async () => {
-    await BrowserTestUtils.removeTab(tab);
+    BrowserTestUtils.removeTab(tab);
   });
 });
 

@@ -1,0 +1,21 @@
+--- browser_customization_context_menus.js
++++ browser_customization_context_menus.js
+@@ -69,17 +69,17 @@ add_task(async function tabstrip_context
+     ["---"],
+     [".viewCustomizeToolbar", true]
+   );
+   checkContextMenu(contextMenu, expectedEntries);
+ 
+   let hiddenPromise = popupHidden(contextMenu);
+   contextMenu.hidePopup();
+   await hiddenPromise;
+-  await BrowserTestUtils.removeTab(extraTab);
++  BrowserTestUtils.removeTab(extraTab);
+ });
+ 
+ // Right-click on an empty bit of extra toolbar should
+ // show a context menu with moving options disabled,
+ // and a toggle option for the extra toolbar
+ add_task(async function empty_toolbar_context() {
+   let contextMenu = document.getElementById("toolbar-context-menu");
+   let shownPromise = popupShown(contextMenu);

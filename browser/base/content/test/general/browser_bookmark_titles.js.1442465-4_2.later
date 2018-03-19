@@ -1,0 +1,21 @@
+--- browser_bookmark_titles.js
++++ browser_bookmark_titles.js
+@@ -80,17 +80,17 @@ add_task(async function check_override_b
+   let promiseLoaded = promisePageLoaded(browser);
+   BrowserTestUtils.loadURI(browser, url);
+ 
+   await promiseLoaded;
+ 
+   // Test that a bookmark of this URI gets the correct title if we provide one
+   await checkBookmarkedPageTitle(url, default_title, "An overridden title");
+ 
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ });
+ 
+ // Bookmark a page and confirm that the new bookmark has the expected title.
+ // (Then delete the bookmark.)
+ async function checkBookmarkedPageTitle(url, default_title, overridden_title) {
+   let promiseBookmark = PlacesTestUtils.waitForNotification("onItemAdded",
+     (id, parentId, index, type, itemUrl) => itemUrl.equals(Services.io.newURI(url)));
+ 

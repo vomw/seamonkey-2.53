@@ -16,6 +16,6 @@ add_task(async function() {
   is(updates, 1, "only one command update per tab switch");
 
   updater.removeEventListener("commandupdate", countUpdates, true);
-  await BrowserTestUtils.removeTab(tab1);
-  await BrowserTestUtils.removeTab(tab2);
+  BrowserTestUtils.removeTab(tab1);
+  BrowserTestUtils.removeTab(tab2);
 });

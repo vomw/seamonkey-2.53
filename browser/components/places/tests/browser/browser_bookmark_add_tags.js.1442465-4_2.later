@@ -1,0 +1,21 @@
+--- browser_bookmark_add_tags.js
++++ browser_bookmark_add_tags.js
+@@ -29,17 +29,17 @@ add_task(async function test_add_bookmar
+   let tab = await BrowserTestUtils.openNewForegroundTab({
+     gBrowser,
+     opening: TEST_URL,
+     waitForStateStop: true
+   });
+ 
+   // Cleanup.
+   registerCleanupFunction(async function() {
+-    await BrowserTestUtils.removeTab(tab);
++    BrowserTestUtils.removeTab(tab);
+   });
+ 
+   let bookmarkPanelTitle = document.getElementById("editBookmarkPanelTitle");
+ 
+   // The bookmarks panel is expected to auto-close after this step.
+   await hideBookmarksPanel(async () => {
+     // Click the bookmark star to bookmark the page.
+     await clickBookmarkStar();

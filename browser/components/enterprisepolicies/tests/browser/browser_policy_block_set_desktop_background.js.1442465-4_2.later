@@ -1,0 +1,14 @@
+--- browser_policy_block_set_desktop_background.js
++++ browser_policy_block_set_desktop_background.js
+@@ -29,10 +29,10 @@ add_task(async function test_check_set_d
+ 
+   let buttonElement = document.getElementById("context-setDesktopBackground");
+   is(buttonElement.hidden, true,
+      "The \"Set Desktop Background\" context menu element should be hidden");
+ 
+   let promiseContextMenuHidden = BrowserTestUtils.waitForEvent(contextMenu, "popuphidden");
+   contextMenu.hidePopup();
+   await promiseContextMenuHidden;
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ });

@@ -41,7 +41,7 @@ add_task(async function setup() {
     }
   );
 
-  await BrowserTestUtils.removeTab(tab);
+  BrowserTestUtils.removeTab(tab);
 });
 
 add_task(async function test_allow_permission() {
@@ -58,7 +58,7 @@ add_task(async function test_allow_permission() {
 
   ok(!!controller, "page should be controlled with storage allowed");
 
-  await BrowserTestUtils.removeTab(tab);
+  BrowserTestUtils.removeTab(tab);
 });
 
 add_task(async function test_deny_permission() {
@@ -75,7 +75,7 @@ add_task(async function test_deny_permission() {
 
   is(controller, null, "page should be not controlled with storage denied");
 
-  await BrowserTestUtils.removeTab(tab);
+  BrowserTestUtils.removeTab(tab);
   Services.perms.remove(Services.io.newURI(PAGE_URI), "cookie");
 });
 
@@ -93,7 +93,7 @@ add_task(async function test_session_permission() {
 
   is(controller, null, "page should be not controlled with session storage");
 
-  await BrowserTestUtils.removeTab(tab);
+  BrowserTestUtils.removeTab(tab);
   Services.perms.remove(Services.io.newURI(PAGE_URI), "cookie");
 });
 
@@ -122,5 +122,5 @@ add_task(async function cleanup() {
     });
   });
 
-  await BrowserTestUtils.removeTab(tab);
+  BrowserTestUtils.removeTab(tab);
 });

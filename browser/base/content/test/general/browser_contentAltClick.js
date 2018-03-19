@@ -41,7 +41,7 @@ async function clean_up() {
   await PlacesTestUtils.clearHistory();
 
   Services.prefs.clearUserPref("browser.altClickSave");
-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
+  BrowserTestUtils.removeTab(gBrowser.selectedTab);
 }
 
 add_task(async function test_alt_click() {

@@ -1,0 +1,21 @@
+--- browser_action_searchengine.js
++++ browser_action_searchengine.js
+@@ -9,17 +9,17 @@ add_task(async function() {
+   Services.search.currentEngine = engine;
+ 
+   let tab = await BrowserTestUtils.openNewForegroundTab(gBrowser, "about:mozilla");
+ 
+   registerCleanupFunction(async function() {
+     Services.search.currentEngine = originalEngine;
+     Services.search.removeEngine(engine);
+     try {
+-      await BrowserTestUtils.removeTab(tab);
++      BrowserTestUtils.removeTab(tab);
+     } catch (ex) { /* tab may have already been closed in case of failure */ }
+     await PlacesUtils.history.clear();
+   });
+ 
+   await promiseAutocompleteResultPopup("open a search");
+   let result = await waitForAutocompleteResultAt(0);
+   isnot(result, null, "Should have a result");
+   is(result.getAttribute("url"),

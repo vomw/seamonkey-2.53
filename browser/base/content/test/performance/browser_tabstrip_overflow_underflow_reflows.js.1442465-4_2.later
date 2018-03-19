@@ -1,0 +1,58 @@
+--- browser_tabstrip_overflow_underflow_reflows.js
++++ browser_tabstrip_overflow_underflow_reflows.js
+@@ -61,17 +61,17 @@ add_task(async function() {
+     await switchDone;
+     await BrowserTestUtils.waitForCondition(() => {
+       return gBrowser.tabContainer.arrowScrollbox.hasAttribute("scrolledtoend");
+     });
+   }, [], window);
+ 
+   await withReflowObserver(async function(dirtyFrame) {
+     let switchDone = BrowserTestUtils.waitForEvent(window, "TabSwitchDone");
+-    await BrowserTestUtils.removeTab(gBrowser.selectedTab, { animate: true });
++    BrowserTestUtils.removeTab(gBrowser.selectedTab, { animate: true });
+     await switchDone;
+   }, [], window);
+ 
+   // At this point, we have an overflowed tab strip, and we've got the last tab
+   // selected. This should mean that the first tab is scrolled out of view.
+   // Let's test that we don't reflow when switching to that first tab.
+   let lastTab = gBrowser.selectedTab;
+   let arrowScrollbox = gBrowser.tabContainer.arrowScrollbox;
+@@ -87,17 +87,17 @@ add_task(async function() {
+     await BrowserTestUtils.switchTab(gBrowser, firstTab);
+     await BrowserTestUtils.waitForCondition(() => {
+       return gBrowser.tabContainer.arrowScrollbox.hasAttribute("scrolledtostart");
+     });
+   }, [], window);
+ 
+   // Okay, now close the last tab. The tabstrip should stay overflowed, but removing
+   // one more after that should underflow it.
+-  await BrowserTestUtils.removeTab(lastTab);
++  BrowserTestUtils.removeTab(lastTab);
+ 
+   Assert.ok(gBrowser.tabContainer.hasAttribute("overflow"),
+             "Tabs should still be overflowed.");
+ 
+   // Depending on the size of the window, it might take one or more tab
+   // removals to put the tab strip out of the overflow state, so we'll just
+   // keep testing removals until that occurs.
+   while (gBrowser.tabContainer.hasAttribute("overflow")) {
+@@ -105,16 +105,16 @@ add_task(async function() {
+     if (gBrowser.selectedTab !== lastTab) {
+       await BrowserTestUtils.switchTab(gBrowser, lastTab);
+     }
+ 
+     // ... and make sure we don't flush layout when closing it, and exiting
+     // the overflowed state.
+     await withReflowObserver(async function() {
+       let switchDone = BrowserTestUtils.waitForEvent(window, "TabSwitchDone");
+-      await BrowserTestUtils.removeTab(lastTab, { animate: true });
++      BrowserTestUtils.removeTab(lastTab, { animate: true });
+       await switchDone;
+       await BrowserTestUtils.waitForCondition(() => !lastTab.isConnected);
+     }, EXPECTED_UNDERFLOW_REFLOWS, window);
+   }
+ 
+   await removeAllButFirstTab();
+ });

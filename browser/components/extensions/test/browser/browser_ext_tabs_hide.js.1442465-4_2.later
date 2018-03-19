@@ -1,0 +1,35 @@
+--- browser_ext_tabs_hide.js
++++ browser_ext_tabs_hide.js
+@@ -138,17 +138,17 @@ add_task(async function test_tabs_showhi
+     ok(tabs[i].hidden, "tab hidden value is correct");
+     let id = SessionStore.getTabValue(tabs[i], "hiddenBy");
+     is(id, extension.id, "tab hiddenBy value is correct");
+   }
+ 
+   // Test closing the last visible tab, the next tab which is hidden should become
+   // the selectedTab and will be visible.
+   ok(!otherwin.gBrowser.selectedTab.hidden, "selected tab is not hidden");
+-  await BrowserTestUtils.removeTab(otherwin.gBrowser.selectedTab);
++  BrowserTestUtils.removeTab(otherwin.gBrowser.selectedTab);
+   ok(!otherwin.gBrowser.selectedTab.hidden, "tab was unhidden");
+ 
+   // Showall will unhide any remaining hidden tabs.
+   extension.sendMessage("showall");
+   await extension.awaitMessage("shown");
+ 
+   // Check from chrome code that all tabs are visible again.
+   for (let win of BrowserWindowIterator()) {
+@@ -214,11 +214,11 @@ add_task(async function test_tabs_shutdo
+     extension.awaitMessage("ready"),
+     extension.awaitMessage("changeInfo"),
+   ]);
+   Assert.ok(tabs[0].hidden, "Tab is hidden by extension");
+ 
+   await extension.unload();
+ 
+   Assert.ok(!tabs[0].hidden, "Tab is not hidden after unloading extension");
+-  await BrowserTestUtils.removeTab(tabs[0]);
+-  await BrowserTestUtils.removeTab(tabs[1]);
++  BrowserTestUtils.removeTab(tabs[0]);
++  BrowserTestUtils.removeTab(tabs[1]);
+ });

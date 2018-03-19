@@ -1,0 +1,37 @@
+--- browser_aboutnewtab_process_selection.js
++++ browser_aboutnewtab_process_selection.js
+@@ -64,18 +64,18 @@ add_task(async function(){
+   await ContentTask.spawn(tab1.linkedBrowser, null, async function() {
+     const TEST_URL = "http://www.example.com/browser/dom/base/test/dummy.html";
+     content.location.href = TEST_URL;
+   });
+   await BrowserTestUtils.browserLoaded(tab1.linkedBrowser, false, TEST_URL);
+   is(ppmm.childCount, originalChildCount + 2,
+      "Navigating away from the preloaded browser (child side) should create a new content process.")
+ 
+-  await BrowserTestUtils.removeTab(tab1);
+-  await BrowserTestUtils.removeTab(tab2);
++  BrowserTestUtils.removeTab(tab1);
++  BrowserTestUtils.removeTab(tab2);
+ 
+   // Make sure the preload browser does not keep any of the new processes alive.
+   gBrowser.removePreloadedBrowser();
+ 
+   // Since we kept alive all the processes, we can shut down the ones that do
+   // not host any tabs reliably.
+   ppmm.releaseCachedProcesses();
+ });
+@@ -97,12 +97,12 @@ add_task(async function preloaded_state_
+   is(preloadedTabState, PRELOADED_STATE, "The preloaded browser has the correct attribute");
+ 
+   // Navigate away and check that the attribute has been removed altogether
+   gBrowser.selectedBrowser.loadURI(TEST_URL);
+   let navigatedTabHasState = gBrowser.selectedBrowser.hasAttribute("preloadedState");
+   ok(!navigatedTabHasState, "Correctly removed the preloadState attribute when navigating away");
+ 
+   // Remove tabs and preloaded browsers
+-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
++  BrowserTestUtils.removeTab(gBrowser.selectedTab);
+   gBrowser.removePreloadedBrowser();
+ });
+ 

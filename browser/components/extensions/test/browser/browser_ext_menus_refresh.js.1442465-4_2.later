@@ -1,0 +1,71 @@
+--- browser_ext_menus_refresh.js
++++ browser_ext_menus_refresh.js
+@@ -175,17 +175,17 @@ add_task(async function refresh_menus_wi
+     contexts: ["tab"],
+     async doOpenMenu() {
+       await openTabContextMenu();
+     },
+     async doCloseMenu() {
+       await closeTabContextMenu();
+     },
+   });
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ });
+ 
+ add_task(async function refresh_menus_with_tools_menu() {
+   await testRefreshMenusWhileVisible({
+     contexts: ["tools_menu"],
+     async doOpenMenu() {
+       await openToolsMenu();
+     },
+@@ -201,17 +201,17 @@ add_task(async function refresh_menus_wi
+     contexts: ["page"],
+     async doOpenMenu() {
+       await openContextMenu("body");
+     },
+     async doCloseMenu() {
+       await closeExtensionContextMenu();
+     },
+   });
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ });
+ 
+ add_task(async function refresh_without_menus_at_onShown() {
+   const tab = await BrowserTestUtils.openNewForegroundTab(gBrowser, PAGE);
+   let extension = loadExtensionWithMenusApi();
+   await extension.startup();
+ 
+   const doOpenMenu = () => openContextMenu("body");
+@@ -238,17 +238,17 @@ add_task(async function refresh_without_
+   await doCloseMenu();
+   await doOpenMenu();
+   await extension.awaitMessage("onShown fired");
+   elem = extension.getXULElementByMenuId("too late");
+   is(elem.getAttribute("label"), "the menu item", "previously registered item");
+   await doCloseMenu();
+ 
+   await extension.unload();
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ });
+ 
+ add_task(async function refresh_menus_with_browser_action() {
+   let extension = loadExtensionWithMenusApi();
+   let other_extension = loadExtensionWithMenusApi();
+   await extension.startup();
+   await other_extension.startup();
+ 
+@@ -339,10 +339,10 @@ add_task(async function refresh_menus_du
+   // should be used.
+   elem = extension.getXULElementByMenuId("item1");
+   is(elem, null, "menu item 1 should be hidden");
+   elem = extension.getXULElementByMenuId("item2");
+   is(elem.getAttribute("label"), "item2", "menu item 2 should be shown");
+ 
+   await closeActionContextMenu();
+   await extension.unload();
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ });

@@ -1,0 +1,21 @@
+--- browser_urlBar_zoom.js
++++ browser_urlBar_zoom.js
+@@ -30,17 +30,17 @@ async function testZoomButtonAppearsAndD
+   let zoomResetPromise = BrowserTestUtils.waitForEvent(window, zoomEventType);
+   zoomResetButton.click();
+   await zoomResetPromise;
+   pageZoomLevel = Math.floor(ZoomManager.zoom * 100);
+   expectedZoomLevel = 100;
+   is(pageZoomLevel, expectedZoomLevel, "Clicking zoom button successfully resets browser zoom to 100%");
+   is(zoomResetButton.hidden, true, "Zoom reset button returns to being hidden");
+ 
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ }
+ 
+ add_task(async function() {
+   await testZoomButtonAppearsAndDisappearsBasedOnZoomChanges("FullZoomChange");
+   await SpecialPowers.pushPrefEnv({"set": [["browser.zoom.full", false]]});
+   await testZoomButtonAppearsAndDisappearsBasedOnZoomChanges("TextZoomChange");
+   await SpecialPowers.pushPrefEnv({"set": [["browser.zoom.full", true]]});
+ });

@@ -1,0 +1,59 @@
+--- browser_storage_permission.js
++++ browser_storage_permission.js
+@@ -129,17 +129,17 @@ add_task(async function test_block_stora
+     content.document.body.appendChild(f);
+     await new Promise(resolve => f.onload = resolve);
+     return !!f.contentWindow.navigator.serviceWorker.controller;
+   });
+ 
+   ok(!!controller3, "page should be controlled with storage allowed");
+ 
+   await SpecialPowers.popPrefEnv();
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ });
+ 
+ // Test to verify a blob URL iframe successfully inherits the
+ // parent's controller when storage is blocked between opening the
+ // parent page and creating the iframe.
+ add_task(async function test_block_storage_before_blob_iframe() {
+   Services.perms.remove(Services.io.newURI(PAGE_URI), "cookie");
+ 
+@@ -177,17 +177,17 @@ add_task(async function test_block_stora
+     content.document.body.appendChild(f);
+     await new Promise(resolve => f.onload = resolve);
+     return !!f.contentWindow.navigator.serviceWorker.controller;
+   });
+ 
+   ok(!!controller3, "page should be controlled with storage allowed");
+ 
+   await SpecialPowers.popPrefEnv();
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ });
+ 
+ // Test to verify a blob worker script does not hit our service
+ // worker storage assertions when storage is blocked between opening
+ // the parent page and creating the worker.  Note, we cannot
+ // explicitly check if the worker is controlled since we don't expose
+ // WorkerNavigator.serviceWorkers.controller yet.
+ add_task(async function test_block_storage_before_blob_worker() {
+@@ -229,17 +229,17 @@ add_task(async function test_block_stora
+     return await new Promise(resolve => {
+       w.onmessage = e => resolve(e.data);
+     });
+   });
+ 
+   ok(scriptURL2.startsWith("blob:"), "blob URL worker should run");
+ 
+   await SpecialPowers.popPrefEnv();
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ });
+ 
+ add_task(async function cleanup() {
+   Services.perms.remove(Services.io.newURI(PAGE_URI), "cookie");
+ 
+   let tab = BrowserTestUtils.addTab(gBrowser, PAGE_URI);
+   let browser = gBrowser.getBrowserForTab(tab);
+   await BrowserTestUtils.browserLoaded(browser);

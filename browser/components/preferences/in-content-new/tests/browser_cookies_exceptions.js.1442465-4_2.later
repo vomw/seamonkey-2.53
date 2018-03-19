@@ -1,0 +1,21 @@
+--- browser_cookies_exceptions.js
++++ browser_cookies_exceptions.js
+@@ -266,17 +266,17 @@ async function runTest(test, observances
+     allow: Ci.nsIPermissionManager.ALLOW_ACTION,
+     deny: Ci.nsIPermissionManager.DENY_ACTION,
+   };
+   let btnApplyChanges = doc.getElementById("btnApplyChanges");
+   let observeAllPromise = createObserveAllPromise(observances);
+ 
+   await test(params, observeAllPromise, () => btnApplyChanges.doCommand());
+ 
+-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
++  BrowserTestUtils.removeTab(gBrowser.selectedTab);
+ }
+ 
+ function createObserveAllPromise(observances) {
+   return new Promise(resolve => {
+     let permObserver = {
+       observe(aSubject, aTopic, aData) {
+         if (aTopic != "perm-changed")
+           return;

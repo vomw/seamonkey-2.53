@@ -53,7 +53,7 @@ add_task(async function() {
   PanelUI.hide();
   await panelHidePromise;
 
-  await BrowserTestUtils.removeTab(newTab);
+  BrowserTestUtils.removeTab(newTab);
 });
 
 add_task(async function asyncCleanup() {

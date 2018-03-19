@@ -1,0 +1,40 @@
+--- browser_autoplay_policy_user_gestures.js
++++ browser_autoplay_policy_user_gestures.js
+@@ -66,17 +66,17 @@ async function test_play_without_user_ge
+     info("- call play() without user activation -");
+     await video.play().catch(function() {
+       ok(video.paused, "video can't start play without user input.");
+     });
+   }
+   await ContentTask.spawn(tab.linkedBrowser, null, play_video);
+ 
+   info("- remove tab -");
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ }
+ 
+ async function test_play_with_user_gesture(gesture) {
+   info("- open new tab -");
+   let tab = await BrowserTestUtils.openNewForegroundTab(window.gBrowser,
+                                                         "about:blank");
+   tab.linkedBrowser.loadURI(VIDEO_PAGE);
+   await BrowserTestUtils.browserLoaded(tab.linkedBrowser);
+@@ -94,17 +94,17 @@ async function test_play_with_user_gestu
+     } catch (e) {
+       ok(!gesture.isActivationGesture, "user gesture can not activate the page");
+       ok(video.paused, "video can not start playing.");
+     }
+   }
+   await ContentTask.spawn(tab.linkedBrowser, gesture, play_video);
+ 
+   info("- remove tab -");
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ }
+ 
+ add_task(async function start_test() {
+   info("- setup test preference -");
+   await setup_test_preference();
+ 
+   info("- test play when page doesn't be activated -");
+   await test_play_without_user_gesture();
