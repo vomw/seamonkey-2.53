@@ -1,0 +1,14 @@
+--- browser_policy_block_about_addons.js
++++ browser_policy_block_about_addons.js
+@@ -20,10 +20,10 @@ add_task(async function test_about_addon
+     // There is currently a testing-specific race condition that causes this test
+     // to fail, but it is not a problem if we test after the first page load.
+     // Until the race condition is fixed, just make sure to test this *after*
+     // testing the page load.
+     is(Services.policies.isAllowed("about:addons"), false,
+        "Policy Engine should report about:addons as not allowed");
+   });
+ 
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ });

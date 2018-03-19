@@ -1,0 +1,14 @@
+--- browser_multiple_icons_in_short_timeframe.js
++++ browser_multiple_icons_in_short_timeframe.js
+@@ -31,10 +31,10 @@ add_task(async function() {
+     head.appendChild(link2);
+   });
+ 
+   await promiseIcon;
+   // The test must have at least one pass.
+   Assert.equal(gBrowser.getIcon(), ROOT + "two.png",
+                "The expected icon has been set");
+ 
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ });

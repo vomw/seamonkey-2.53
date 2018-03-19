@@ -1,0 +1,31 @@
+--- browser_validation_invisible.js
++++ browser_validation_invisible.js
+@@ -24,26 +24,26 @@ add_task(async function test_display_non
+   incrementTest();
+   let testPage =
+     "data:text/html;charset=utf-8," +
+     '<form target="t"><input type="url"  placeholder="url" value="http://" style="display: none;"><input id="s" type="button" value="check"></form>';
+   let tab = await BrowserTestUtils.openNewForegroundTab(gBrowser, testPage);
+   await BrowserTestUtils.synthesizeMouse("#s", 0, 0, {}, gBrowser.selectedBrowser);
+ 
+   checkPopupHide();
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ });
+ 
+ /**
+  * In this test, we check that no popup appears if the element visibility is hidden.
+  */
+ add_task(async function test_visibility_hidden() {
+   incrementTest();
+   let testPage =
+     "data:text/html;charset=utf-8," +
+     '<form target="t"><input type="url"  placeholder="url" value="http://" style="visibility: hidden;"><input id="s" type="button" value="check"></form>';
+   let tab = await BrowserTestUtils.openNewForegroundTab(gBrowser, testPage);
+   await BrowserTestUtils.synthesizeMouse("#s", 0, 0, {}, gBrowser.selectedBrowser);
+ 
+   checkPopupHide();
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ });
+ 

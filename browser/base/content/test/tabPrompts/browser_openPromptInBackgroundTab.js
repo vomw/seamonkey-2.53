@@ -75,5 +75,5 @@ add_task(async function() {
   // should be switched back
   ok(openedTab.selected, "Ta-dah, the other tab should now be selected again!");
 
-  await BrowserTestUtils.removeTab(openedTab);
+  BrowserTestUtils.removeTab(openedTab);
 });

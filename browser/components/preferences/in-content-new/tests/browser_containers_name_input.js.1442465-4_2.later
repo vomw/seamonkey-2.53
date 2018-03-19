@@ -1,0 +1,18 @@
+--- browser_containers_name_input.js
++++ browser_containers_name_input.js
+@@ -1,14 +1,14 @@
+ const CONTAINERS_URL = "chrome://browser/content/preferences/containers.xul";
+ 
+ add_task(async function setup() {
+   await openPreferencesViaOpenPreferencesAPI("containers", { leaveOpen: true });
+   registerCleanupFunction(async function() {
+-    await BrowserTestUtils.removeTab(gBrowser.selectedTab);
++    BrowserTestUtils.removeTab(gBrowser.selectedTab);
+   });
+ });
+ 
+ add_task(async function() {
+   async function openDialog() {
+     let doc = gBrowser.selectedBrowser.contentDocument;
+ 
+     let dialogPromise = promiseLoadSubDialog(CONTAINERS_URL);

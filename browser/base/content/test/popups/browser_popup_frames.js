@@ -82,6 +82,6 @@ add_task(async function test_opening_blocked_popups() {
   ok(document.getElementById("page-report-button").hidden,
      "URL bar popup indicator should be hidden");
 
-  await BrowserTestUtils.removeTab(tab);
+  BrowserTestUtils.removeTab(tab);
 });
 

@@ -1,0 +1,21 @@
+--- browser_favicon_load.js
++++ browser_favicon_load.js
+@@ -125,17 +125,17 @@ async function doTest(aTestPage, aFavico
+   // Open the tab.
+   let tab = await BrowserTestUtils.openNewForegroundTab(gBrowser, aTestPage);
+   // Waiting for favicon requests are all made.
+   await observer.promise;
+   // Waiting for favicon loaded.
+   await promiseWaitOnFaviconLoaded;
+ 
+   // Close the tab.
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ }
+ 
+ async function setupTailingPreference(aTailingEnabled) {
+   await SpecialPowers.pushPrefEnv({"set": [
+       ["network.http.tailing.enabled", aTailingEnabled]
+   ]});
+ }
+ 
