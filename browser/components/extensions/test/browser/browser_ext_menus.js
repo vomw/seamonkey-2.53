@@ -95,7 +95,7 @@ add_task(async function test_actionContextMenus() {
     is(tab.id, tabId, "Click event tab ID is correct");
   }
 
-  await BrowserTestUtils.removeTab(tab);
+  BrowserTestUtils.removeTab(tab);
   await extension.unload();
 });
 
@@ -168,7 +168,7 @@ add_task(async function test_tabContextMenu() {
   is(click.tab.id, tabId, "Click event tab ID is correct");
   is(click.info.frameId, undefined, "no frameId on chrome");
 
-  await BrowserTestUtils.removeTab(tab);
+  BrowserTestUtils.removeTab(tab);
   await first.unload();
   await second.unload();
 });
@@ -206,7 +206,7 @@ add_task(async function test_onclick_frameid() {
   isnot(info.frameId, undefined, "frame click, frameId is not undefined");
   isnot(info.frameId, 0, "frame click, frameId probably okay");
 
-  await BrowserTestUtils.removeTab(tab);
+  BrowserTestUtils.removeTab(tab);
   await extension.unload();
 });
 
@@ -252,7 +252,7 @@ add_task(async function test_multiple_contexts_init() {
   const info = await extension.awaitMessage("click");
   is(info.menuItemId, "child", "onClicked the correct item");
 
-  await BrowserTestUtils.removeTab(tab);
+  BrowserTestUtils.removeTab(tab);
   await extension.unload();
 });
 
@@ -307,7 +307,7 @@ add_task(async function test_tools_menu() {
   is(click.info.pageUrl, "http://example.com/", "Click info pageUrl is correct");
   is(click.tab.id, tabId, "Click event tab ID is correct");
 
-  await BrowserTestUtils.removeTab(tab);
+  BrowserTestUtils.removeTab(tab);
   await first.unload();
   await second.unload();
 });

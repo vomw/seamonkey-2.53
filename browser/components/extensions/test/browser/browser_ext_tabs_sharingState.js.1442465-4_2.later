@@ -1,0 +1,14 @@
+--- browser_ext_tabs_sharingState.js
++++ browser_ext_tabs_sharingState.js
+@@ -64,10 +64,10 @@ add_task(async function test_tabs_mediaI
+   // Test that onUpdated is called after the sharing state is changed from
+   // chrome code.
+   await extension.awaitMessage("ready");
+   gBrowser.setBrowserSharing(tab.linkedBrowser, {});
+ 
+   await extension.awaitFinish("done");
+   await extension.unload();
+ 
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ });

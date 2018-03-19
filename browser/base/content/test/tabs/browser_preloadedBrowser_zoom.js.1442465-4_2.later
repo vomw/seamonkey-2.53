@@ -1,0 +1,21 @@
+--- browser_preloadedBrowser_zoom.js
++++ browser_preloadedBrowser_zoom.js
+@@ -31,17 +31,17 @@ add_task(async function test_default_zoo
+ 
+ /**
+  * Helper to open about:newtab and zoom then check matching preloaded zoom
+  */
+ async function zoomNewTab(changeZoom, message) {
+   const tab = await BrowserTestUtils.openNewForegroundTab(gBrowser, "about:newtab");
+   changeZoom();
+   const level = tab.linkedBrowser.fullZoom;
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ 
+   await checkPreloadedZoom(level, `${message}: ${level}`);
+ }
+ 
+ add_task(async function test_preloaded_zoom_out() {
+   await zoomNewTab(() => FullZoom.reduce(), "zoomed out applied to preloaded");
+ });
+ 

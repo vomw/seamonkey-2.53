@@ -1,0 +1,15 @@
+--- browser_telemetry_checks.js
++++ browser_telemetry_checks.js
+@@ -87,11 +87,11 @@ add_task(async function() {
+   Assert.equal(getSnapShot().parent[kLivemarkOpened], 1, "Should count livemark opening");
+ 
+   // And opening an item in the popup:
+   let item = await TestUtils.waitForCondition(
+     () => popup.querySelector("menuitem.bookmark-item"));
+   item.doCommand();
+   Assert.equal(getSnapShot().parent[kLivemarkItemOpened], 1, "Should count livemark item opening");
+   popup.hidePopup();
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ });
+ 

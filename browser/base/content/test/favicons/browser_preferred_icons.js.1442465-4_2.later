@@ -1,0 +1,21 @@
+--- browser_preferred_icons.js
++++ browser_preferred_icons.js
+@@ -35,17 +35,17 @@ function createLinks(linkInfos) {
+     }
+   });
+ }
+ 
+ add_task(async function setup() {
+   const URL = ROOT + "discovery.html";
+   let tab = await BrowserTestUtils.openNewForegroundTab(gBrowser, URL);
+   registerCleanupFunction(async function() {
+-    await BrowserTestUtils.removeTab(tab);
++    BrowserTestUtils.removeTab(tab);
+   });
+ });
+ 
+ add_task(async function prefer_svg() {
+   let promise = waitIcon(ROOT + "icon.svg");
+   await createLinks([
+     { href: ROOT + "icon.ico",
+       type: "image/x-icon"

@@ -1,0 +1,21 @@
+--- browser_keywordBookmarklets.js
++++ browser_keywordBookmarklets.js
+@@ -7,17 +7,17 @@ add_task(async function test_keyword_boo
+   let tab = await BrowserTestUtils.openNewForegroundTab(gBrowser);
+   let bm = await PlacesUtils.bookmarks.insert({
+     parentGuid: PlacesUtils.bookmarks.unfiledGuid,
+     title: "bookmarklet",
+     url: "javascript:'1';"
+   });
+ 
+   registerCleanupFunction(async function() {
+-    await BrowserTestUtils.removeTab(tab);
++    BrowserTestUtils.removeTab(tab);
+     await PlacesUtils.bookmarks.remove(bm);
+   });
+ 
+   let originalPrincipal = gBrowser.contentPrincipal;
+   let originalPrincipalURI = await getPrincipalURI(tab.linkedBrowser);
+ 
+   await PlacesUtils.keywords.insert({ keyword: "bm", url: "javascript:'1';" });
+ 

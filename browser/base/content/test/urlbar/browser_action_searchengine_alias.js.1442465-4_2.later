@@ -1,0 +1,21 @@
+--- browser_action_searchengine_alias.js
++++ browser_action_searchengine_alias.js
+@@ -10,17 +10,17 @@ add_task(async function() {
+   Services.search.currentEngine = engine;
+ 
+   let tab = await BrowserTestUtils.openNewForegroundTab(gBrowser, "about:mozilla");
+ 
+   registerCleanupFunction(async function() {
+     Services.search.currentEngine = originalEngine;
+     Services.search.removeEngine(engine);
+     try {
+-      await BrowserTestUtils.removeTab(tab);
++      BrowserTestUtils.removeTab(tab);
+     } catch (ex) { /* tab may have already been closed in case of failure */ }
+     await PlacesUtils.history.clear();
+   });
+ 
+   await promiseAutocompleteResultPopup("moz open a search");
+   let result = await waitForAutocompleteResultAt(0);
+   ok(result.hasAttribute("image"), "Result should have an image attribute");
+   ok(result.getAttribute("image") === engine.iconURI.spec,

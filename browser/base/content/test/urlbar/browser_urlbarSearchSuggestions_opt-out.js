@@ -75,7 +75,7 @@ add_task(async function new_tab() {
   assertVisible(true);
   assertFooterVisible(false);
   Assert.equal(gURLBar.popup._matchCount, 0, "popup should have no results");
-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
+  BrowserTestUtils.removeTab(gBrowser.selectedTab);
   Assert.ok(!gURLBar.popup.popupOpen, "popup should be closed");
 });
 

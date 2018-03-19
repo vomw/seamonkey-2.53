@@ -1,0 +1,14 @@
+--- browser_policy_set_homepage.js
++++ browser_policy_set_homepage.js
+@@ -161,10 +161,10 @@ add_task(async function homepage_test_lo
+        "Homepage input should be disabled");
+     is(content.document.getElementById("useCurrent").disabled, true,
+        "\"Use Current Page\" button should be disabled");
+     is(content.document.getElementById("useBookmark").disabled, true,
+        "\"Use Bookmark...\" button should be disabled");
+     is(content.document.getElementById("restoreDefaultHomePage").disabled, true,
+        "\"Restore to Default\" button should be disabled");
+   });
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ });

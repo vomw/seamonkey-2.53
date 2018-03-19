@@ -42,6 +42,6 @@ add_task(async function test_sending_message_from_newtab_page() {
   ok(url.endsWith(NEWTAB_URI_1),
      "Newtab url is overriden by the extension.");
 
-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
+  BrowserTestUtils.removeTab(gBrowser.selectedTab);
   await extension.unload();
 });

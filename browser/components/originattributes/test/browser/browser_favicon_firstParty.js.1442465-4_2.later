@@ -1,0 +1,40 @@
+--- browser_favicon_firstParty.js
++++ browser_favicon_firstParty.js
+@@ -284,17 +284,17 @@ async function doTestForAllTabsFavicon(a
+   await allTabsPopupShownPromise;
+ 
+   // Close the popup of allTabs and wait until it's done.
+   let allTabsPopupHiddenPromise = BrowserTestUtils.waitForEvent(allTabsBtn, "popuphidden");
+   EventUtils.synthesizeMouseAtCenter(allTabsBtn, {});
+   await allTabsPopupHiddenPromise;
+ 
+   // Close the tab.
+-  await BrowserTestUtils.removeTab(tabInfo.tab);
++  BrowserTestUtils.removeTab(tabInfo.tab);
+ 
+   faviconURI = aIsThirdParty ? THIRD_PARTY_SITE + FAVICON_URI :
+                                TEST_SITE_TWO + FAVICON_URI;
+ 
+   // Start to observe the event of that favicon has been fully loaded.
+   promiseFaviconLoaded = waitOnFaviconLoaded(faviconURI);
+ 
+   // Open the tab for the second site.
+@@ -317,17 +317,17 @@ async function doTestForAllTabsFavicon(a
+   await allTabsPopupShownPromise;
+ 
+   // Close the popup of allTabs and wait until it's done.
+   allTabsPopupHiddenPromise = BrowserTestUtils.waitForEvent(allTabsBtn, "popuphidden");
+   EventUtils.synthesizeMouseAtCenter(allTabsBtn, {});
+   await allTabsPopupHiddenPromise;
+ 
+   // Close the tab.
+-  await BrowserTestUtils.removeTab(tabInfo.tab);
++  BrowserTestUtils.removeTab(tabInfo.tab);
+ 
+   // Reset the 'overflow' attribute to make the allTabs button hidden again.
+   tabBrowser.removeAttribute("overflow");
+ }
+ 
+ add_task(async function setup() {
+   // Make sure first party isolation is enabled.
+   await SpecialPowers.pushPrefEnv({"set": [

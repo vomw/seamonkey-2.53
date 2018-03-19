@@ -1,0 +1,21 @@
+--- browser_ext_menus_events.js
++++ browser_ext_menus_events.js
+@@ -115,17 +115,17 @@ async function testShowHideEvent({menuCr
+     extension.sendMessage("optional-menu-shown-with-permissions");
+     let shownEvent2 = await extension.awaitMessage("onShown-event-data2");
+     Assert.deepEqual(shownEvent2, expectedShownEventWithPermissions,
+                      "expected onShown info when host permissions are enabled");
+     await doCloseMenu();
+   }
+ 
+   await extension.unload();
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ }
+ 
+ // Make sure that we won't trigger onShown when extensions cannot add menus.
+ add_task(async function test_no_show_hide_for_unsupported_menu() {
+   let extension = ExtensionTestUtils.loadExtension({
+     background() {
+       let events = [];
+       browser.menus.onShown.addListener(data => events.push(data));

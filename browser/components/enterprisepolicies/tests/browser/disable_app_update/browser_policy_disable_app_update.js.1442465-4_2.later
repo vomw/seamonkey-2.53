@@ -1,0 +1,14 @@
+--- browser_policy_disable_app_update.js
++++ browser_policy_disable_app_update.js
+@@ -19,10 +19,10 @@ add_task(async function test_update_pref
+   await ContentTask.spawn(tab.linkedBrowser, null, async function() {
+     let updateRadioGroup = content.document.getElementById("updateRadioGroup");
+     is(updateRadioGroup.disabled, true,
+        "Update choices should be diabled when app update is locked by policy");
+     is(updateRadioGroup.value, "manual",
+        "Update choice should be set to \"manual\" when app update is disabled by policy");
+   });
+ 
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ });

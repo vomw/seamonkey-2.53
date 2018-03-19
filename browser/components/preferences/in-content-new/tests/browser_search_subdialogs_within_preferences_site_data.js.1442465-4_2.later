@@ -1,0 +1,35 @@
+--- browser_search_subdialogs_within_preferences_site_data.js
++++ browser_search_subdialogs_within_preferences_site_data.js
+@@ -8,28 +8,28 @@ add_task(async function() {
+ });
+ 
+ /**
+  * Test for searching for the "Settings - Site Data" subdialog.
+  */
+ add_task(async function() {
+   await openPreferencesViaOpenPreferencesAPI("paneGeneral", {leaveOpen: true});
+   await evaluateSearchResults("cookies", ["siteDataGroup", "historyGroup"]);
+-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
++  BrowserTestUtils.removeTab(gBrowser.selectedTab);
+ });
+ 
+ add_task(async function() {
+   await openPreferencesViaOpenPreferencesAPI("paneGeneral", {leaveOpen: true});
+   await evaluateSearchResults("site data", ["siteDataGroup", "historyGroup"]);
+-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
++  BrowserTestUtils.removeTab(gBrowser.selectedTab);
+ });
+ 
+ add_task(async function() {
+   await openPreferencesViaOpenPreferencesAPI("paneGeneral", {leaveOpen: true});
+   await evaluateSearchResults("cache", ["siteDataGroup", "historyGroup"]);
+-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
++  BrowserTestUtils.removeTab(gBrowser.selectedTab);
+ });
+ 
+ add_task(async function() {
+   await openPreferencesViaOpenPreferencesAPI("paneGeneral", {leaveOpen: true});
+   await evaluateSearchResults("third-party", "siteDataGroup");
+-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
++  BrowserTestUtils.removeTab(gBrowser.selectedTab);
+ });
