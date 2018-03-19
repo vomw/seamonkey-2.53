@@ -1,0 +1,21 @@
+--- browser_autocomplete_autoselect.js
++++ browser_autocomplete_autoselect.js
+@@ -30,17 +30,17 @@ function is_selected_one_off(index) {
+ 
+ add_task(async function() {
+   let maxResults = Services.prefs.getIntPref("browser.urlbar.maxRichResults");
+   Services.prefs.setBoolPref(ONEOFF_URLBAR_PREF, true);
+   let tab = await BrowserTestUtils.openNewForegroundTab(gBrowser, "about:mozilla");
+   registerCleanupFunction(async function() {
+     await PlacesUtils.history.clear();
+     Services.prefs.clearUserPref(ONEOFF_URLBAR_PREF);
+-    await BrowserTestUtils.removeTab(tab);
++    BrowserTestUtils.removeTab(tab);
+   });
+ 
+   let visits = [];
+   repeat(maxResults, i => {
+     visits.push({
+       uri: makeURI("http://example.com/autocomplete/?" + i),
+     });
+   });

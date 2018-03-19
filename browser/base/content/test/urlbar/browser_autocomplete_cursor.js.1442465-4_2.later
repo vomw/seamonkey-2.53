@@ -1,0 +1,14 @@
+--- browser_autocomplete_cursor.js
++++ browser_autocomplete_cursor.js
+@@ -11,10 +11,10 @@ add_task(async function() {
+   is(gURLBar.popup.richlistbox.selectedIndex, 0, "Should have selected something");
+ 
+   EventUtils.synthesizeKey("KEY_ArrowRight");
+   await promisePopupHidden(gURLBar.popup);
+ 
+   is(gURLBar.selectionStart, 5, "Should have moved the cursor");
+   is(gURLBar.selectionEnd, 5, "And not selected anything");
+ 
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ });

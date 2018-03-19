@@ -1,0 +1,139 @@
+--- browser_stayopenmenu.js
++++ browser_stayopenmenu.js
+@@ -6,17 +6,17 @@
+ 
+ async function locateBookmarkAndTestCtrlClick(menupopup) {
+   let testMenuitem = [...menupopup.childNodes].find(node => node.label == "Test1");
+   ok(testMenuitem, "Found test bookmark.");
+   let promiseTabOpened = BrowserTestUtils.waitForNewTab(gBrowser, null);
+   EventUtils.synthesizeMouseAtCenter(testMenuitem, {accelKey: true});
+   let newTab = await promiseTabOpened;
+   ok(true, "Bookmark ctrl-click opened new tab.");
+-  await BrowserTestUtils.removeTab(newTab);
++  BrowserTestUtils.removeTab(newTab);
+   return testMenuitem;
+ }
+ 
+ async function testContextmenu(menuitem) {
+   let doc = menuitem.ownerDocument;
+   let cm = doc.getElementById("placesContext");
+   let promiseEvent = BrowserTestUtils.waitForEvent(cm, "popupshown");
+   EventUtils.synthesizeMouseAtCenter(menuitem, {type: "contextmenu", button: 2});
+@@ -98,28 +98,28 @@ add_task(async function testStayopenBook
+   var menuitem = await locateBookmarkAndTestCtrlClick(BMBpopup);
+   ok(BMB.open, "Bookmarks Menu Button's Popup should still be open.");
+ 
+   // Test Bookmarks Menu Button stayopen clicks: middle-click.
+   let promiseTabOpened = BrowserTestUtils.waitForNewTab(gBrowser, null);
+   EventUtils.synthesizeMouseAtCenter(menuitem, {button: 1});
+   let newTab = await promiseTabOpened;
+   ok(true, "Bookmark middle-click opened new tab.");
+-  await BrowserTestUtils.removeTab(newTab);
++  BrowserTestUtils.removeTab(newTab);
+   ok(BMB.open, "Bookmarks Menu Button's Popup should still be open.");
+ 
+   // Test Bookmarks Menu Button stayopen clicks - 'Open in new tab' on context menu.
+   newTab = await testContextmenu(menuitem);
+   ok(true, "Bookmark contextmenu opened new tab.");
+   ok(BMB.open, "Bookmarks Menu Button's Popup should still be open.");
+   promiseEvent = BrowserTestUtils.waitForEvent(BMBpopup, "popuphidden");
+   BMB.open = false;
+   await promiseEvent;
+   info("Closing menu");
+-  await BrowserTestUtils.removeTab(newTab);
++  BrowserTestUtils.removeTab(newTab);
+ 
+   // Test App Menu's Bookmarks Library stayopen clicks.
+   let appMenu = document.getElementById("PanelUI-menu-button");
+   let appMenuPopup = document.getElementById("appMenu-popup");
+   let PopupShownPromise = BrowserTestUtils.waitForEvent(appMenuPopup, "popupshown");
+   appMenu.click();
+   await PopupShownPromise;
+   let libView = document.getElementById("appMenu-libraryView");
+@@ -140,17 +140,17 @@ add_task(async function testStayopenBook
+   var testMenuitem = await locateBookmarkAndTestCtrlClick(menu);
+   ok(appMenu.open, "Menu should remain open.");
+ 
+   // Test App Menu's Bookmarks Library stayopen clicks: middle-click.
+   promiseTabOpened = BrowserTestUtils.waitForNewTab(gBrowser, null);
+   EventUtils.synthesizeMouseAtCenter(testMenuitem, {button: 1});
+   newTab = await promiseTabOpened;
+   ok(true, "Bookmark middle-click opened new tab.");
+-  await BrowserTestUtils.removeTab(newTab);
++  BrowserTestUtils.removeTab(newTab);
+   ok(PanelView.forNode(BMview).active, "Should still show the bookmarks subview");
+   ok(appMenu.open, "Menu should remain open.");
+ 
+   // Close the App Menu
+   appMenuPopup.hidePopup();
+   ok(!appMenu.open, "The menu should now be closed.");
+ 
+   // Disable the rest of the tests on Mac due to Mac's handling of menus being
+@@ -169,23 +169,23 @@ add_task(async function testStayopenBook
+   menuitem = await locateBookmarkAndTestCtrlClick(BMpopup);
+   ok(BM.open, "Bookmarks Menu's Popup should still be open.");
+ 
+   // Test Bookmarks Menu (menubar) stayopen clicks: middle-click.
+   promiseTabOpened = BrowserTestUtils.waitForNewTab(gBrowser, null);
+   EventUtils.synthesizeMouseAtCenter(menuitem, {button: 1});
+   newTab = await promiseTabOpened;
+   ok(true, "Bookmark middle-click opened new tab.");
+-  await BrowserTestUtils.removeTab(newTab);
++  BrowserTestUtils.removeTab(newTab);
+   ok(BM.open, "Bookmarks Menu's Popup should still be open.");
+ 
+   // Test Bookmarks Menu (menubar) stayopen clicks: 'Open in new tab' on context menu.
+   newTab = await testContextmenu(menuitem);
+   ok(true, "Bookmark contextmenu opened new tab.");
+-  await BrowserTestUtils.removeTab(newTab);
++  BrowserTestUtils.removeTab(newTab);
+   ok(BM.open, "Bookmarks Menu's Popup should still be open.");
+   promiseEvent = BrowserTestUtils.waitForEvent(BMpopup, "popuphidden");
+   BM.open = false;
+   await promiseEvent;
+ 
+   // Test Bookmarks Toolbar stayopen clicks - Ctrl-click.
+   let BT = document.getElementById("PlacesToolbarItems");
+   let toolbarbutton = BT.firstChild;
+@@ -200,38 +200,38 @@ add_task(async function testStayopenBook
+   promiseTabOpened = BrowserTestUtils.waitForNewTab(gBrowser, null);
+   EventUtils.synthesizeMouseAtCenter(menuitem, {ctrlKey: true});
+   newTab = await promiseTabOpened;
+   ok(true, "Bookmark in folder on bookmark's toolbar ctrl-click opened new tab.");
+   ok(toolbarbutton.open, "Popup of folder on bookmark's toolbar should still be open.");
+   promiseEvent = BrowserTestUtils.waitForEvent(buttonMenupopup, "popuphidden");
+   toolbarbutton.open = false;
+   await promiseEvent;
+-  await BrowserTestUtils.removeTab(newTab);
++  BrowserTestUtils.removeTab(newTab);
+ 
+   // Test Bookmarks Toolbar stayopen clicks: middle-click.
+   promiseEvent = BrowserTestUtils.waitForEvent(buttonMenupopup, "popupshown");
+   EventUtils.synthesizeMouseAtCenter(toolbarbutton, {});
+   await promiseEvent;
+   ok(true, "Bookmarks toolbar folder's popup is open.");
+   promiseTabOpened = BrowserTestUtils.waitForNewTab(gBrowser, null);
+   EventUtils.synthesizeMouseAtCenter(menuitem, {button: 1});
+   newTab = await promiseTabOpened;
+   ok(true, "Bookmark in folder on Bookmarks Toolbar middle-click opened new tab.");
+   ok(toolbarbutton.open, "Popup of folder on bookmark's toolbar should still be open.");
+   promiseEvent = BrowserTestUtils.waitForEvent(buttonMenupopup, "popuphidden");
+   toolbarbutton.open = false;
+   await promiseEvent;
+-  await BrowserTestUtils.removeTab(newTab);
++  BrowserTestUtils.removeTab(newTab);
+ 
+   // Test Bookmarks Toolbar stayopen clicks: 'Open in new tab' on context menu.
+   promiseEvent = BrowserTestUtils.waitForEvent(buttonMenupopup, "popupshown");
+   EventUtils.synthesizeMouseAtCenter(toolbarbutton, {});
+   await promiseEvent;
+   ok(true, "Bookmarks toolbar folder's popup is open.");
+   newTab = await testContextmenu(menuitem);
+   ok(true, "Bookmark on Bookmarks Toolbar contextmenu opened new tab.");
+   ok(toolbarbutton.open, "Popup of folder on bookmark's toolbar should still be open.");
+   promiseEvent = BrowserTestUtils.waitForEvent(buttonMenupopup, "popuphidden");
+   toolbarbutton.open = false;
+   await promiseEvent;
+-  await BrowserTestUtils.removeTab(newTab);
++  BrowserTestUtils.removeTab(newTab);
+ });

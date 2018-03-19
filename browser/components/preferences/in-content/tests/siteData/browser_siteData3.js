@@ -49,7 +49,7 @@ add_task(async function() {
   assertSitesListed(doc, fakeHosts);
 
   await mockSiteDataManager.unregister();
-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
+  BrowserTestUtils.removeTab(gBrowser.selectedTab);
 });
 
 // Test not displaying sites which store 0 byte and don't have persistent storage.
@@ -92,7 +92,7 @@ add_task(async function() {
   assertSitesListed(doc, fakeHosts.filter(host => host != "shopping.xyz.com"));
 
   await mockSiteDataManager.unregister();
-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
+  BrowserTestUtils.removeTab(gBrowser.selectedTab);
 });
 
 // Test sorting
@@ -153,7 +153,7 @@ add_task(async function() {
   assertSortByCookies("descending");
 
   await mockSiteDataManager.unregister();
-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
+  BrowserTestUtils.removeTab(gBrowser.selectedTab);
 
   function assertSortByBaseDomain(order) {
     let siteItems = sitesList.getElementsByTagName("richlistitem");
@@ -251,7 +251,7 @@ add_task(async function() {
   assertSortByDate("descending");
 
   await mockSiteDataManager.unregister();
-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
+  BrowserTestUtils.removeTab(gBrowser.selectedTab);
 
   function assertSortByDate(order) {
     let siteItems = sitesList.getElementsByTagName("richlistitem");

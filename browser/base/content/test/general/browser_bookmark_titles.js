@@ -67,7 +67,7 @@ add_task(async function() {
   });
   await checkBookmark(url, title);
 
-  await BrowserTestUtils.removeTab(tab);
+  BrowserTestUtils.removeTab(tab);
 });
 
 // Bookmark the current page and confirm that the new bookmark has the expected

@@ -1,0 +1,158 @@
+--- browser_ext_url_overrides_newtab.js
++++ browser_ext_url_overrides_newtab.js
+@@ -158,27 +158,27 @@ add_task(async function test_new_tab_ign
+ 
+   // Ensure panel is closed and the setting still isn't set.
+   ok(panel.getAttribute("panelopen") != "true",
+      "The notification panel is closed");
+   is(getNotificationSetting(extensionId), null,
+      "The New Tab notification is not set after ignoring the doorhanger");
+ 
+   // Close the first tab and open another new tab.
+-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
++  BrowserTestUtils.removeTab(gBrowser.selectedTab);
+   let newTabOpened = waitForNewTab();
+   BrowserOpenTab();
+   await newTabOpened;
+ 
+   // Verify the doorhanger is not shown a second time.
+   ok(panel.getAttribute("panelopen") != "true",
+      "The notification panel doesn't open after ignoring the doorhanger");
+   is(gURLBar.focused, true, "The URL bar is focused with no doorhanger");
+ 
+-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
++  BrowserTestUtils.removeTab(gBrowser.selectedTab);
+   await extension.unload();
+ });
+ 
+ add_task(async function test_new_tab_keep_settings() {
+   await ExtensionSettingsStore.initialize();
+   let notification = getNewTabDoorhanger();
+   let panel = notification.closest("panel");
+   let extensionId = "newtabkeep@mochi.test";
+@@ -223,25 +223,25 @@ add_task(async function test_new_tab_kee
+ 
+   // Ensure panel is closed and setting is updated.
+   ok(panel.getAttribute("panelopen") != "true",
+      "The notification panel is closed after click");
+   is(getNotificationSetting(extensionId).value, true,
+      "The New Tab notification is set after keeping the changes");
+ 
+   // Close the first tab and open another new tab.
+-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
++  BrowserTestUtils.removeTab(gBrowser.selectedTab);
+   BrowserOpenTab();
+   await extension.awaitMessage("newtab");
+ 
+   // Verify the doorhanger is not shown a second time.
+   ok(panel.getAttribute("panelopen") != "true",
+      "The notification panel is not opened after keeping the changes");
+ 
+-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
++  BrowserTestUtils.removeTab(gBrowser.selectedTab);
+ 
+   let upgradedExtension = ExtensionTestUtils.loadExtension({
+     manifest: Object.assign({}, manifest, {version: "2.0"}),
+     files,
+     useAddonManager: "permanent",
+   });
+ 
+   await upgradedExtension.startup();
+@@ -250,17 +250,17 @@ add_task(async function test_new_tab_kee
+   await upgradedExtension.awaitMessage("newtab");
+ 
+   // Ensure panel is closed and setting is still set.
+   ok(panel.getAttribute("panelopen") != "true",
+      "The notification panel is closed after click");
+   is(getNotificationSetting(extensionId).value, true,
+      "The New Tab notification is set after keeping the changes");
+ 
+-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
++  BrowserTestUtils.removeTab(gBrowser.selectedTab);
+   await upgradedExtension.unload();
+   await extension.unload();
+ });
+ 
+ add_task(async function test_new_tab_restore_settings() {
+   await ExtensionSettingsStore.initialize();
+   let notification = getNewTabDoorhanger();
+   let panel = notification.closest("panel");
+@@ -312,17 +312,17 @@ add_task(async function test_new_tab_res
+      "The user has been redirected to about:newtab");
+ 
+   // Wait for the next event tick to make sure the remaining part of the test
+   // is not executed inside tabbrowser's onLocationChange.
+   // See bug 1416153 for more details.
+   await TestUtils.waitForTick();
+ 
+   // Reopen a browser tab and verify that there's no doorhanger.
+-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
++  BrowserTestUtils.removeTab(gBrowser.selectedTab);
+   let newTabOpened = waitForNewTab();
+   BrowserOpenTab();
+   await newTabOpened;
+ 
+   ok(panel.getAttribute("panelopen") != "true",
+      "The notification panel is not opened after keeping the changes");
+ 
+   // FIXME: We need to enable the add-on so it gets cleared from the
+@@ -334,17 +334,17 @@ add_task(async function test_new_tab_res
+           AddonManager.removeAddonListener(listener);
+           resolve();
+         }
+       },
+     };
+     AddonManager.addAddonListener(listener);
+   });
+   addon.userDisabled = false;
+-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
++  BrowserTestUtils.removeTab(gBrowser.selectedTab);
+   await addonEnabled;
+   await extension.unload();
+ });
+ 
+ add_task(async function test_new_tab_restore_settings_multiple() {
+   await ExtensionSettingsStore.initialize();
+   let notification = getNewTabDoorhanger();
+   let panel = notification.closest("panel");
+@@ -437,25 +437,25 @@ add_task(async function test_new_tab_res
+      "The user is now on the original New Tab URL since all extensions are disabled");
+ 
+   // Wait for the next event tick to make sure the remaining part of the test
+   // is not executed inside tabbrowser's onLocationChange.
+   // See bug 1416153 for more details.
+   await TestUtils.waitForTick();
+ 
+   // Reopen a browser tab and verify that there's no doorhanger.
+-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
++  BrowserTestUtils.removeTab(gBrowser.selectedTab);
+   let newTabOpened = waitForNewTab();
+   BrowserOpenTab();
+   await newTabOpened;
+ 
+   ok(panel.getAttribute("panelopen") != "true",
+      "The notification panel is not opened after keeping the changes");
+ 
+-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
++  BrowserTestUtils.removeTab(gBrowser.selectedTab);
+ 
+   // FIXME: We need to enable the add-on so it gets cleared from the
+   // ExtensionSettingsStore for now. See bug 1408226.
+   let addonsEnabled = Promise.all([
+     waitForAddonEnabled(addonOne), waitForAddonEnabled(addonTwo)]);
+   addonOne.userDisabled = false;
+   addonTwo.userDisabled = false;
+   await addonsEnabled;
+@@ -504,11 +504,11 @@ add_task(async function dontTemporarilyS
+   let tab = await BrowserTestUtils.openNewForegroundTab({gBrowser, url});
+ 
+   gBrowser.removeProgressListener(wpl);
+   is(gURLBar.value, "", "URL bar value should be empty.");
+   ContentTask.spawn(tab.linkedBrowser, null, function() {
+     is(content.document.body.textContent, "New tab!", "New tab page is loaded.");
+   });
+ 
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+   await extension.unload();
+ });

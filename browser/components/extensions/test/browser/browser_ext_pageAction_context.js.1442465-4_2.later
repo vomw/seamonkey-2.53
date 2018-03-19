@@ -1,0 +1,16 @@
+--- browser_ext_pageAction_context.js
++++ browser_ext_pageAction_context.js
+@@ -282,12 +282,12 @@ add_task(async function testNavigationCl
+   info("Set tab-specific data.");
+   await setTabSpecificData();
+ 
+   info("Push history state. Does not cause navigation.");
+   await historyPushState(url + "/path");
+   await expectTabSpecificData("history.pushState() does not clear tab-specific data");
+ 
+   for (let tab of tabs) {
+-    await BrowserTestUtils.removeTab(tab);
++    BrowserTestUtils.removeTab(tab);
+   }
+   await extension.unload();
+ });

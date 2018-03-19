@@ -157,6 +157,6 @@ add_task(async function test_ignoring_window_opener() {
 
     gIdentityHandler._identityPopup.hidden = true;
 
-    await BrowserTestUtils.removeTab(tab);
+    BrowserTestUtils.removeTab(tab);
   });
 });

@@ -1,0 +1,15 @@
+--- browser_overflowScroll.js
++++ browser_overflowScroll.js
+@@ -74,11 +74,11 @@ add_task(async function() {
+   isLeft(element, "Scrolled one page of tabs with a double click");
+ 
+   EventUtils.synthesizeMouseAtCenter(upButton, {clickCount: 3});
+   var firstScrollableLeft = left(firstScrollable());
+   ok(left(scrollbox) <= firstScrollableLeft, "Scrolled to the start with a triple click " +
+      "(" + left(scrollbox) + " <= " + firstScrollableLeft + ")");
+ 
+   while (tabs.length > 1) {
+-    await BrowserTestUtils.removeTab(gBrowser.tabs[0]);
++    BrowserTestUtils.removeTab(gBrowser.tabs[0]);
+   }
+ });

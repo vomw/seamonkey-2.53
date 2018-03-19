@@ -1,0 +1,127 @@
+--- browser_extension_controlled.js
++++ browser_extension_controlled.js
+@@ -132,17 +132,17 @@ add_task(async function testExtensionCon
+   let addon = await AddonManager.getAddonByID("@set_homepage");
+   // Enable the extension so we get the UNINSTALL event, which is needed by
+   // ExtensionPreferencesManager to clean up properly.
+   // FIXME: See https://bugzilla.mozilla.org/show_bug.cgi?id=1408226.
+   addon.userDisabled = false;
+   await waitForMessageShown("browserHomePageExtensionContent");
+   // Do the uninstall now that the enable code has been run.
+   addon.uninstall();
+-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
++  BrowserTestUtils.removeTab(gBrowser.selectedTab);
+ });
+ 
+ add_task(async function testPrefLockedHomepage() {
+   await openPreferencesViaOpenPreferencesAPI("paneGeneral", {leaveOpen: true});
+   let doc = gBrowser.contentDocument;
+   is(gBrowser.currentURI.spec, "about:preferences#general",
+      "#general should be in the URI for about:preferences");
+ 
+@@ -263,17 +263,17 @@ add_task(async function testPrefLockedHo
+   is(homePageInput.value, "", "The homepage is clear after being unlocked");
+   is(homePageInput.disabled, false, "The homepage is enabled after clearing lock");
+   buttonPrefs.forEach(pref => {
+     is(getButton(pref).disabled, false, `The ${pref} button is enabled when unlocked`);
+   });
+   is(controlledContent.hidden, true,
+      "The extension controlled message is hidden when unlocked with no extension");
+ 
+-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
++  BrowserTestUtils.removeTab(gBrowser.selectedTab);
+ });
+ 
+ add_task(async function testExtensionControlledNewTab() {
+   await openPreferencesViaOpenPreferencesAPI("paneGeneral", {leaveOpen: true});
+   let doc = gBrowser.contentDocument;
+   is(gBrowser.currentURI.spec, "about:preferences#general",
+      "#general should be in the URI for about:preferences");
+ 
+@@ -310,17 +310,17 @@ add_task(async function testExtensionCon
+   dismissButton.click();
+   await hidden;
+ 
+   // Ensure the New Tab page has been reset and there is no message.
+   ok(!aboutNewTabService.newTabURL.startsWith("moz-extension:"), "new tab page is set back to default");
+   is(controlledContent.hidden, true, "The extension controlled row is shown");
+ 
+   // Cleanup the tab and add-on.
+-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
++  BrowserTestUtils.removeTab(gBrowser.selectedTab);
+   let addon = await AddonManager.getAddonByID("@set_newtab");
+   addon.uninstall();
+ });
+ 
+ add_task(async function testExtensionControlledDefaultSearch() {
+   await openPreferencesViaOpenPreferencesAPI("paneSearch", {leaveOpen: true});
+   let doc = gBrowser.contentDocument;
+   let extensionId = "@set_default_search";
+@@ -406,34 +406,34 @@ add_task(async function testExtensionCon
+   // Verify the extension is updated and search engine didn't change.
+   is(addon.version, "2.0", "The updated addon has the expected version");
+   is(controlledContent.hidden, true, "The extension controlled row is hidden after update");
+   is(initialEngine, Services.search.currentEngine,
+      "default search engine is still the initial engine after update");
+ 
+   await originalExtension.unload();
+   await updatedExtension.unload();
+-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
++  BrowserTestUtils.removeTab(gBrowser.selectedTab);
+ });
+ 
+ add_task(async function testExtensionControlledHomepageUninstalledAddon() {
+   async function checkHomepageEnabled() {
+     await openPreferencesViaOpenPreferencesAPI("paneGeneral", {leaveOpen: true});
+     let doc = gBrowser.contentDocument;
+     is(gBrowser.currentURI.spec, "about:preferences#general",
+       "#general should be in the URI for about:preferences");
+     let controlledContent = doc.getElementById("browserHomePageExtensionContent");
+ 
+     // The homepage is enabled.
+     let homepageInut = doc.getElementById("browserHomePage");
+     is(homepageInut.disabled, false, "The homepage input is enabled");
+     is(homepageInut.value, "", "The homepage input is empty");
+     is(controlledContent.hidden, true, "The extension controlled row is hidden");
+ 
+-    await BrowserTestUtils.removeTab(gBrowser.selectedTab);
++    BrowserTestUtils.removeTab(gBrowser.selectedTab);
+   }
+ 
+   await ExtensionSettingsStore.initialize();
+ 
+   // Verify the setting isn't reported as controlled and the inputs are enabled.
+   is(ExtensionSettingsStore.getSetting("prefs", "homepage_override"), null,
+      "The homepage_override is not set");
+   await checkHomepageEnabled();
+@@ -607,17 +607,17 @@ add_task(async function testExtensionCon
+ 
+   // Enable the extension so we get the UNINSTALL event, which is needed by
+   // ExtensionPreferencesManager to clean up properly.
+   // TODO: BUG 1408226
+   await reEnableExtension(addon);
+ 
+   await extension.unload();
+ 
+-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
++  BrowserTestUtils.removeTab(gBrowser.selectedTab);
+ });
+ 
+ add_task(async function testExtensionControlledProxyConfig() {
+   const proxySvc = Ci.nsIProtocolProxyService;
+   const PROXY_DEFAULT = proxySvc.PROXYCONFIG_SYSTEM;
+   const EXTENSION_ID = "@set_proxy";
+   const CONTROLLED_SECTION_ID = "proxyExtensionContent";
+   const CONTROLLED_BUTTON_ID = "disableProxyExtension";
+@@ -809,10 +809,10 @@ add_task(async function testExtensionCon
+ 
+   // Enable the extension so we get the UNINSTALL event, which is needed by
+   // ExtensionPreferencesManager to clean up properly.
+   // TODO: BUG 1408226
+   await reEnableExtension(addon);
+ 
+   await extension.unload();
+ 
+-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
++  BrowserTestUtils.removeTab(gBrowser.selectedTab);
+ });
