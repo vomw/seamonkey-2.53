@@ -78,9 +78,6 @@ if CONFIG['MOZ_GMP_SANDBOX']:
         'SandboxOpenedFiles.cpp',
     ]
 
-if CONFIG['MOZ_ALSA']:
-    DEFINES['MOZ_ALSA'] = True
-
 # This copy of SafeSPrintf doesn't need to avoid the Chromium logging
 # dependency like the one in libxul does, but this way the behavior is
 # consistent.  See also the comment in SandboxLogging.h.
@@ -103,6 +100,9 @@ if CONFIG['CC_TYPE'] in ('clang', 'gcc'):
 for f in CONFIG['OS_CXXFLAGS']:
     if f.startswith('-flto') and CONFIG['CC_TYPE'] != 'clang':
         LDFLAGS += ['--param lto-partitions=1']
+
+# -if CONFIG['MOZ_ALSA']:
+# -    DEFINES['MOZ_ALSA'] = True
 
 DEFINES['NS_NO_XPCOM'] = True
 DisableStlWrapping()
