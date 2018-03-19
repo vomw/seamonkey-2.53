@@ -1,0 +1,43 @@
+--- browser_favicon_userContextId.js
++++ browser_favicon_userContextId.js
+@@ -246,17 +249,20 @@ async function doTestForAllTabsFavicon(a
+   EventUtils.synthesizeMouseAtCenter(allTabsBtn, {});
+   await allTabsPopupHiddenPromise;
+ 
+   // Remove the observer for not receiving the favicon requests for opening a tab
+   // since we want to focus on the favicon of allTabs menu here.
+   Services.obs.removeObserver(observer, "http-on-modify-request");
+ 
+   // Close the tab.
+-  await BrowserTestUtils.removeTab(tabInfo.tab);
++  BrowserTestUtils.removeTab(tabInfo.tab);
++  // FIXME: We need to wait for the next event tick here to avoid observing
++  //        the previous tab info in the next step (bug 1446725).
++  await new Promise(executeSoon);
+ 
+   // Open the tab under the work container and wait until the favicon is loaded.
+   promiseWaitOnFaviconLoaded = waitOnFaviconLoaded(aFaviconURL);
+   tabInfo = await openTabInUserContext(aTestPage, USER_CONTEXT_ID_WORK);
+   await promiseWaitOnFaviconLoaded;
+ 
+   // Clear the image cache again.
+   clearAllImageCaches();
+@@ -276,17 +282,17 @@ async function doTestForAllTabsFavicon(a
+   // Close the popup of allTabs and wait until it's done.
+   allTabsPopupHiddenPromise = BrowserTestUtils.waitForEvent(allTabsBtn, "popuphidden");
+   EventUtils.synthesizeMouseAtCenter(allTabsBtn, {});
+   await allTabsPopupHiddenPromise;
+ 
+   Services.obs.removeObserver(observer, "http-on-modify-request");
+ 
+   // Close the tab.
+-  await BrowserTestUtils.removeTab(tabInfo.tab);
++  BrowserTestUtils.removeTab(tabInfo.tab);
+ 
+   // Reset the 'overflow' attribute to make the allTabs button hidden again.
+   tabBrowser.removeAttribute("overflow");
+ }
+ 
+ add_task(async function setup() {
+   // Make sure userContext is enabled.
+   await SpecialPowers.pushPrefEnv({"set": [
