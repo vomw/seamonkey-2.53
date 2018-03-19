@@ -182,7 +182,7 @@ async function assignCookiesUnderFirstParty(aURL, aFirstParty, aCookieValue) {
     content.document.cookie = value;
   });
 
-  await BrowserTestUtils.removeTab(tabInfo.tab);
+  BrowserTestUtils.removeTab(tabInfo.tab);
 }
 
 async function generateCookies(aThirdParty) {
@@ -241,7 +241,7 @@ async function doTest(aTestPage, aExpectedCookies, aFaviconURL) {
   // Waiting until favicon requests are all made.
   await promiseObserveFavicon;
 
-  await BrowserTestUtils.removeTab(tabInfo.tab);
+  BrowserTestUtils.removeTab(tabInfo.tab);
 }
 
 add_task(async function setup() {
@@ -329,7 +329,7 @@ add_task(async function test_favicon_cache_firstParty() {
   is(response.topic, "http-on-examine-response", "The favicon image should be loaded through network again.");
   is(response.firstPartyDomain, FIRST_PARTY_TWO, "We should only observe the network response for the second first party.");
 
-  await BrowserTestUtils.removeTab(tabInfoA.tab);
-  await BrowserTestUtils.removeTab(tabInfoB.tab);
-  await BrowserTestUtils.removeTab(tabInfoC.tab);
+  BrowserTestUtils.removeTab(tabInfoA.tab);
+  BrowserTestUtils.removeTab(tabInfoB.tab);
+  BrowserTestUtils.removeTab(tabInfoC.tab);
 });

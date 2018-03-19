@@ -1,0 +1,36 @@
+--- browser_meta_tags.js
++++ browser_meta_tags.js
+@@ -13,17 +13,17 @@ const TEST_PATH = getRootDirectory(gTest
+ add_task(async function test_metadata() {
+   const tab = await BrowserTestUtils.openNewForegroundTab(gBrowser, TEST_PATH);
+ 
+   // Wait until places has stored the page info
+   const pageInfo = await waitForPageInfo(TEST_PATH);
+   is(pageInfo.description, "og:description", "got the correct description");
+   is(pageInfo.previewImageURL.href, "https://test.com/og-image-secure-url.jpg", "got the correct preview image");
+ 
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+   await PlacesUtils.history.clear();
+ });
+ 
+ /**
+  * This test is almost like the previous one except it opens a second tab to
+  * make sure the extra tab does not cause the debounce logic to be skipped. If
+  * incorrectly skipped, the updated metadata would not include the delayed meta.
+  */
+@@ -34,12 +34,12 @@ add_task(async function multiple_tabs() 
+   // desired URL in a background tab, which results in its timers being throttled.
+   gBrowser.addTab();
+ 
+   // Wait until places has stored the page info
+   const pageInfo = await waitForPageInfo(TEST_PATH);
+   is(pageInfo.description, "og:description", "got the correct description");
+   is(pageInfo.previewImageURL.href, "https://test.com/og-image-secure-url.jpg", "got the correct preview image");
+ 
+-  await BrowserTestUtils.removeTab(tab);
+-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
++  BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(gBrowser.selectedTab);
+   await PlacesUtils.history.clear();
+ });

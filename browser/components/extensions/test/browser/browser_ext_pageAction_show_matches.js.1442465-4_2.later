@@ -1,0 +1,66 @@
+--- browser_ext_pageAction_show_matches.js
++++ browser_ext_pageAction_show_matches.js
+@@ -99,21 +99,21 @@ add_task(async function test_pageAction_
+       let tab = await BrowserTestUtils.openNewForegroundTab(gBrowser, url, true, true);
+       await check(extension, tab, expected, msg + " (new)");
+ 
+       info("Check switched tab.");
+       await BrowserTestUtils.switchTab(gBrowser, switchTab);
+       await BrowserTestUtils.switchTab(gBrowser, tab);
+       await check(extension, tab, expected, msg + " (switched)");
+ 
+-      await BrowserTestUtils.removeTab(tab);
++      BrowserTestUtils.removeTab(tab);
+     }
+     await extension.unload();
+   }
+-  await BrowserTestUtils.removeTab(switchTab);
++  BrowserTestUtils.removeTab(switchTab);
+ });
+ 
+ add_task(async function test_pageAction_default_show_install() {
+   info("Check show_matches and hide_matches are respected when installing the extension");
+   for (let [i, test] of tests.entries()) {
+     info(`test ${i}: ${test.name}`);
+     for (let expected of [true, false]) {
+       let j = test.shown.indexOf(expected);
+@@ -124,18 +124,18 @@ add_task(async function test_pageAction_
+       await extension.startup();
+       let msg = `test ${i} url ${j}: page action is ${expected ? "shown" : "hidden"} for ${urls[j]}`;
+       await check(extension, installTab, expected, msg + " (active)");
+ 
+       // initialTab has not been activated after installation, so we have not evaluated whether the page
+       // action should be shown in it. Check that pageAction.isShown works anyways.
+       await sendMessage(extension, "isShown", {tabId: getId(initialTab)}, expected, msg + " (inactive)");
+ 
+-      await BrowserTestUtils.removeTab(initialTab);
+-      await BrowserTestUtils.removeTab(installTab);
++      BrowserTestUtils.removeTab(initialTab);
++      BrowserTestUtils.removeTab(installTab);
+       await extension.unload();
+     }
+   }
+ });
+ 
+ add_task(async function test_pageAction_history() {
+   info("Check match patterns are reevaluated when using history.pushState");
+   let url1 = "http://example.com/";
+@@ -155,17 +155,17 @@ add_task(async function test_pageAction_
+   info("Use hide()");
+   await sendMessage(extension, "hide", getId(tab));
+   await check(extension, tab, false, "page action is still hidden");
+ 
+   info("Use history.pushState to revert to first url");
+   await historyPushState(tab, url1);
+   await check(extension, tab, false, "hide() has more precedence than pattern matching");
+ 
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+   await extension.unload();
+ });
+ 
+ add_task(async function test_pageAction_all_urls() {
+   info("Check <all_urls> is not allowed in hide_matches");
+   let extension = getExtension({
+     "show_matches": ["*://mochi.test/*"],
+     "hide_matches": ["<all_urls>"],

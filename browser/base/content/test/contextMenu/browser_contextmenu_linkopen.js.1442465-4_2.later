@@ -1,0 +1,14 @@
+--- browser_contextmenu_linkopen.js
++++ browser_contextmenu_linkopen.js
+@@ -60,10 +60,10 @@ async function activateContextAndWaitFor
+ 
+ add_task(async function test_select_text_link() {
+   let testTab = await BrowserTestUtils.openNewForegroundTab(gBrowser, RESOURCE_LINK);
+   for (let elementID of ["test-link", "test-image-link", "svg-with-link", "svg-with-relative-link"]) {
+     for (let where of ["tab", "window", "privatewindow"]) {
+       await activateContextAndWaitFor("#" + elementID, where);
+     }
+   }
+-  await BrowserTestUtils.removeTab(testTab);
++  BrowserTestUtils.removeTab(testTab);
+ });

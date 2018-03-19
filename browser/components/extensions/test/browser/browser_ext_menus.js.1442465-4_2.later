@@ -1,0 +1,21 @@
+--- browser_ext_menus.js
++++ browser_ext_menus.js
+@@ -148,17 +148,17 @@ add_task(async function test_hiddenPageA
+ 
+   is(dontShowItem.label, "Don\u2019t Show in Address Bar", "Correct first child");
+   is(separator.tagName, "menuseparator", "Correct second child");
+   is(manageItem.label, "Manage Extension\u2026", "Correct third child");
+ 
+   await closeChromeContextMenu(menu.id);
+   await closeChromeContextMenu(BrowserPageActions.panelNode.id);
+ 
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+   await extension.unload();
+ });
+ 
+ add_task(async function test_tabContextMenu() {
+   const first = ExtensionTestUtils.loadExtension({
+     manifest: {
+       permissions: ["menus"],
+     },

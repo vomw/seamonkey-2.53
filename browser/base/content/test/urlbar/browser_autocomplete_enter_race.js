@@ -7,7 +7,7 @@ add_task(async function setup() {
                                                 title: "test" });
   registerCleanupFunction(async function() {
     await PlacesUtils.bookmarks.remove(bm);
-    await BrowserTestUtils.removeTab(tab);
+    BrowserTestUtils.removeTab(tab);
   });
   await PlacesUtils.keywords.insert({ keyword: "keyword",
                                       url: "http://example.com/?q=%s" });

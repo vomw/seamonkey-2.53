@@ -1,0 +1,72 @@
+--- browser_urlbar_whereToOpen.js
++++ browser_urlbar_whereToOpen.js
+@@ -35,17 +35,17 @@ add_task(async function openInTab() {
+     info(test.desc);
+ 
+     Preferences.set("browser.urlbar.openintab", test.pref);
+     let where = gURLBar._whereToOpen(test.event);
+     is(where, "tab", "URL would be loaded in a new tab");
+   }
+ 
+   // Clean up.
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ });
+ 
+ add_task(async function keepEmptyTab() {
+   // Open an empty tab.
+   let tab = gBrowser.selectedTab = await BrowserTestUtils.openNewForegroundTab(gBrowser, EMPTY_TAB);
+ 
+   for (let test of [{pref: false, event: META_CLICK,
+                      desc: "Meta+click, empty tab, default prefs"},
+@@ -54,17 +54,17 @@ add_task(async function keepEmptyTab() {
+     info(test.desc);
+ 
+     Preferences.set("browser.urlbar.openintab", test.pref);
+     let where = gURLBar._whereToOpen(test.event);
+     is(where, "tab", "URL would be loaded in a new tab");
+   }
+ 
+   // Clean up.
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ });
+ 
+ add_task(async function reuseEmptyTab() {
+   // Open an empty tab.
+   let tab = gBrowser.selectedTab = await BrowserTestUtils.openNewForegroundTab(gBrowser, EMPTY_TAB);
+ 
+   for (let test of [{pref: false, event: ALT_ENTER,
+                      desc: "Alt+Enter, empty tab, default prefs"},
+@@ -74,17 +74,17 @@ add_task(async function reuseEmptyTab() 
+                      desc: "Normal click, empty tab, openInTab"}]) {
+     info(test.desc);
+     Preferences.set("browser.urlbar.openintab", test.pref);
+     let where = gURLBar._whereToOpen(test.event);
+     is(where, "current", "New URL would reuse the current empty tab");
+   }
+ 
+   // Clean up.
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ });
+ 
+ add_task(async function openInCurrentTab() {
+   for (let test of [{pref: false, url: NON_EMPTY_TAB, event: ENTER,
+                      desc: "Enter, non-empty tab, default prefs"},
+                     {pref: false, url: NON_EMPTY_TAB, event: CLICK,
+                      desc: "Normal click, non-empty tab, default prefs"},
+                     {pref: false, url: EMPTY_TAB, event: ENTER,
+@@ -102,11 +102,11 @@ add_task(async function openInCurrentTab
+     // Open a new tab.
+     let tab = gBrowser.selectedTab = await BrowserTestUtils.openNewForegroundTab(gBrowser, test.url);
+ 
+     Preferences.set("browser.urlbar.openintab", test.pref);
+     let where = gURLBar._whereToOpen(test.event);
+     is(where, "current", "URL would open in the current tab");
+ 
+     // Clean up.
+-    await BrowserTestUtils.removeTab(tab);
++    BrowserTestUtils.removeTab(tab);
+   }
+ });

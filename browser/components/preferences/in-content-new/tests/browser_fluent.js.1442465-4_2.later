@@ -1,0 +1,14 @@
+--- browser_fluent.js
++++ browser_fluent.js
+@@ -39,10 +39,10 @@ add_task(async function() {
+ 
+   Assert.deepEqual(msg, {
+     value: null,
+     attrs: [
+       {name: "label", value: elem.getAttribute("label")}
+     ]
+   });
+ 
+-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
++  BrowserTestUtils.removeTab(gBrowser.selectedTab);
+ });

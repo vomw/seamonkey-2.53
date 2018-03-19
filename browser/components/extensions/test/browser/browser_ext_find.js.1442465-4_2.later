@@ -1,0 +1,14 @@
+--- browser_ext_find.js
++++ browser_ext_find.js
+@@ -175,10 +175,10 @@ add_task(async function testAboutFind() 
+       "permissions": ["find", "tabs"],
+     },
+     background,
+   });
+ 
+   await extension.startup();
+   await extension.awaitMessage("done");
+   await extension.unload();
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ });

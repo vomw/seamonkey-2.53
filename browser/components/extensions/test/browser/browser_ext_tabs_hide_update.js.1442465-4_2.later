@@ -1,0 +1,33 @@
+--- browser_ext_tabs_hide_update.js
++++ browser_ext_tabs_hide_update.js
+@@ -103,17 +103,17 @@ add_task(async function test_tabs_update
+     },
+     permissions: ["tabs"],
+   };
+   await updateExtension(ID, extdata);
+   Assert.ok(!tab.hidden, "Tab is not hidden hidden after update");
+ 
+   await extension.unload();
+ 
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ });
+ 
+ 
+ // Test our update handling.  Currently this means any hidden tabs will be
+ // shown when a tabHide extension is shutdown.  We additionally test the
+ // tabs.onUpdated listener gets called with hidden state changes.
+ add_task(async function test_tabs_disable() {
+   await SpecialPowers.pushPrefEnv({
+@@ -134,10 +134,10 @@ add_task(async function test_tabs_disabl
+   Assert.ok(tab.hidden, "Tab is hidden by extension");
+ 
+   // Test that disable does hide tabs.
+   await disableExtension(ID);
+   Assert.ok(!tab.hidden, "Tab is not hidden hidden after disable");
+ 
+   await extension.unload();
+ 
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ });

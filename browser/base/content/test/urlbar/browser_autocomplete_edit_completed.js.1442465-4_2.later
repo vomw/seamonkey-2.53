@@ -1,0 +1,21 @@
+--- browser_autocomplete_edit_completed.js
++++ browser_autocomplete_edit_completed.js
+@@ -3,17 +3,17 @@ add_task(async function() {
+ 
+   await PlacesTestUtils.addVisits([
+     { uri: makeURI("http://example.com/foo") },
+     { uri: makeURI("http://example.com/foo/bar") },
+   ]);
+ 
+   let tab = await BrowserTestUtils.openNewForegroundTab(gBrowser, "about:blank");
+   registerCleanupFunction(async function() {
+-    await BrowserTestUtils.removeTab(tab);
++    BrowserTestUtils.removeTab(tab);
+     await PlacesUtils.history.clear();
+   });
+ 
+   await promiseAutocompleteResultPopup("http://example.com");
+   await waitForAutocompleteResultAt(1);
+ 
+   let popup = gURLBar.popup;
+   let list = popup.richlistbox;

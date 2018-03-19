@@ -1,0 +1,21 @@
+--- browser_bookmarks_change_title.js
++++ browser_bookmarks_change_title.js
+@@ -44,17 +44,17 @@ add_task(async function test_change_titl
+ 
+   let tab = await BrowserTestUtils.openNewForegroundTab({
+     gBrowser,
+     opening: TEST_URL,
+     waitForStateStop: true
+   });
+ 
+   registerCleanupFunction(async () => {
+-    await BrowserTestUtils.removeTab(tab);
++    BrowserTestUtils.removeTab(tab);
+   });
+ 
+   let bookmarkPanel = document.getElementById("editBookmarkPanel");
+   let shownPromise = promisePopupShown(bookmarkPanel);
+ 
+   let bookmarkStar = BookmarkingUI.star;
+   bookmarkStar.click();
+ 

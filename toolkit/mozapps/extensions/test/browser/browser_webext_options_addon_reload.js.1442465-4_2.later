@@ -1,0 +1,16 @@
+--- browser_webext_options_addon_reload.js
++++ browser_webext_options_addon_reload.js
+@@ -94,12 +94,12 @@ add_task(async function test_options_on_
+     info("Wait the new options_ui page XUL browser to be created");
+     await onceOptionsReloaded;
+ 
+     let optionsBrowsers = aboutAddonsDocument.querySelectorAll("#addon-options");
+ 
+     Assert.equal(optionsBrowsers.length, 1, "Got a single XUL browser for the addon options_ui page");
+   }
+ 
+-  await BrowserTestUtils.removeTab(gBrowser.selectedTab);
++  BrowserTestUtils.removeTab(gBrowser.selectedTab);
+ 
+   await extension.unload();
+ });

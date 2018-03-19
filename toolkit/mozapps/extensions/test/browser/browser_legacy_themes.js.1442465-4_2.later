@@ -1,0 +1,16 @@
+--- browser_legacy_themes.js
++++ browser_legacy_themes.js
+@@ -68,12 +68,12 @@ add_task(async function() {
+   // In automation, app.support.baseURL points to a page on localhost.
+   // The actual page is 404 in the test but that doesn't matter here,
+   // just the fact that we load the right URL.
+   let url = Services.prefs.getStringPref("app.support.baseURL") + "complete-themes";
+   let tabPromise = BrowserTestUtils.waitForNewTab(gBrowser, url);
+   button.click();
+   let tab = await tabPromise;
+   ok(true, "Find a replacement button opened SUMO page");
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ 
+   await close_manager(mgrWin);
+ });

@@ -1,0 +1,52 @@
+--- browser_multi_redirect_frecency.js
++++ browser_multi_redirect_frecency.js
+@@ -57,17 +57,17 @@ add_task(async function test_multiple_re
+   await visitedPromise;
+   ok(redirectNotified, "The redirect should have been notified");
+ 
+   await check_uri(REDIRECT_URI, redirectSourceFrecency, 1);
+   await check_uri(INTERMEDIATE_URI_1, redirectSourceFrecency, 1);
+   await check_uri(INTERMEDIATE_URI_2, redirectSourceFrecency, 1);
+   await check_uri(TARGET_URI, redirectTargetFrecency, 0);
+ 
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ });
+ 
+ add_task(async function redirect_check_second_typed_visit() {
+   // A second visit with a typed url.
+   PlacesUtils.history.markPageAsTyped(REDIRECT_URI);
+ 
+   redirectSourceFrecency += REDIRECT_SOURCE_VISIT_BONUS;
+   // TODO Bug 487813 - This should be TYPED_VISIT_BONUS, however as we don't
+@@ -91,17 +91,17 @@ add_task(async function redirect_check_s
+   await visitedPromise;
+   ok(redirectNotified, "The redirect should have been notified");
+ 
+   await check_uri(REDIRECT_URI, redirectSourceFrecency, 1);
+   await check_uri(INTERMEDIATE_URI_1, redirectSourceFrecency, 1);
+   await check_uri(INTERMEDIATE_URI_2, redirectSourceFrecency, 1);
+   await check_uri(TARGET_URI, redirectTargetFrecency, 0);
+ 
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ });
+ 
+ 
+ add_task(async function redirect_check_subsequent_link_visit() {
+   // Another visit, but this time as a visited url.
+   redirectSourceFrecency += REDIRECT_SOURCE_VISIT_BONUS;
+   // TODO Bug 487813 - This should be TYPED_VISIT_BONUS, however as we don't
+   // currently track redirects across multiple redirects, we fallback to the
+@@ -124,10 +124,10 @@ add_task(async function redirect_check_s
+   await visitedPromise;
+   ok(redirectNotified, "The redirect should have been notified");
+ 
+   await check_uri(REDIRECT_URI, redirectSourceFrecency, 1);
+   await check_uri(INTERMEDIATE_URI_1, redirectSourceFrecency, 1);
+   await check_uri(INTERMEDIATE_URI_2, redirectSourceFrecency, 1);
+   await check_uri(TARGET_URI, redirectTargetFrecency, 0);
+ 
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ });

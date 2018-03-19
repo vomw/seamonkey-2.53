@@ -1,0 +1,21 @@
+--- browser_ext_tabs_captureTab.js
++++ browser_ext_tabs_captureTab.js
+@@ -116,17 +116,17 @@ async function runTest(options) {
+   });
+ 
+   await extension.startup();
+ 
+   await extension.awaitFinish("captureTab");
+ 
+   await extension.unload();
+ 
+-  await BrowserTestUtils.removeTab(tab);
++  BrowserTestUtils.removeTab(tab);
+ }
+ 
+ add_task(async function testCaptureTab() {
+   await runTest({color: [0, 0, 0], fullZoom: 1});
+ 
+   await runTest({color: [0, 0, 0], fullZoom: 2});
+ 
+   await runTest({color: [0, 0, 0], fullZoom: 0.5});
