@@ -3,6 +3,11 @@
 
 SOURCES += [
     'bar1.cc',
+    'bar2.cc',
+]
+
+DIRS += [
+    'bar_helper',
 ]
 
 FINAL_LIBRARY = 'bar'
