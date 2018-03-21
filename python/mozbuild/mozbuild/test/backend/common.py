@@ -236,6 +236,7 @@ class BackendTester(unittest.TestCase):
         environment is cleaned up automatically when the test finishes.
         """
         config = CONFIGS[name]
+        config['substs']['MOZ_UI_LOCALE'] = 'en-US'
 
         srcdir = mozpath.join(test_data_path, name)
         config['substs']['top_srcdir'] = srcdir
