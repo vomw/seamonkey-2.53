@@ -4080,10 +4080,8 @@
             // removed from the set upon MozAfterPaint.
             maybeVisibleTabs: new Set([this.selectedTab]),
 
-            // This holds onto the set of tabs that we've been asked to warm up.
-            // This is used only for Telemetry and logging, and (in order to not
-            // over-complicate the async tab switcher any further) has nothing to do
-            // with how warmed tabs are loaded and unloaded.
+            // This holds onto the set of tabs that we've been asked to warm up,
+            // and tabs are evicted once they're done loading or are unloaded.
             warmingTabs: new WeakSet(),
 
             STATE_UNLOADED: 0,
@@ -4822,16 +4820,21 @@
                 return false;
               }
 
-              // Similarly, if the tab is already in STATE_LOADING or
-              // STATE_LOADED somehow, there's no point in trying to
-              // warm it up.
-              let state = this.getTabState(tab);
-              if (state === this.STATE_LOADING ||
-                  state === this.STATE_LOADED) {
-                return false;
+              return true;
+            },
+
+            shouldWarmTab(tab) {
+              if (this.canWarmTab(tab)) {
+                // Tabs that are already in STATE_LOADING or STATE_LOADED
+                // have no need to be warmed up.
+                let state = this.getTabState(tab);
+                if (state === this.STATE_UNLOADING ||
+                    state === this.STATE_UNLOADED) {
+                  return true;
+                }
               }
 
-              return true;
+              return false;
             },
 
             unwarmTab(tab) {
@@ -4839,7 +4842,7 @@
             },
 
             warmupTab(tab) {
-              if (!this.canWarmTab(tab)) {
+              if (!this.shouldWarmTab(tab)) {
                 return;
               }
 
