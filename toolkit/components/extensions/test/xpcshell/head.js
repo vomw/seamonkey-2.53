@@ -36,7 +36,7 @@ ExtensionTestUtils.init(this);
 var createHttpServer = (...args) => {
   AddonTestUtils.maybeInit(this);
   return AddonTestUtils.createHttpServer(...args);
-}
+};
 
 if (AppConstants.platform === "android") {
   Services.io.offline = true;
