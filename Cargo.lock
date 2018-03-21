@@ -1163,26 +1163,24 @@ dependencies = [
 
 [[package]]
 name = "parking_lot"
-version = "0.4.4"
+version = "0.5.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "37f364e2ce5efa24c7d0b6646d5bb61145551a0112f107ffd7499f1a3e322fbd"
+checksum = "9fd9d732f2de194336fb02fe11f9eed13d9e76f13f4315b4d88a14ca411750cd"
 dependencies = [
  "owning_ref",
  "parking_lot_core",
- "thread-id",
 ]
 
 [[package]]
 name = "parking_lot_core"
-version = "0.2.7"
+version = "0.2.13"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6c677d78851950b3aec390e681a411f78cc250cba277d4f578758a377f727970"
+checksum = "538ef00b7317875071d5e00f603f24d16f0b474c1a5fc0ccb8b454ca72eafa79"
 dependencies = [
- "kernel32-sys",
  "libc",
- "rand 0.3.22",
+ "rand 0.4.2",
  "smallvec",
- "winapi 0.2.8",
+ "winapi 0.3.4",
 ]
 
 [[package]]
