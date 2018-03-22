@@ -88,6 +88,9 @@ with Files("ReaderParent.jsm"):
 with Files("Sanitizer.jsm"):
     BUG_COMPONENT = ("Firefox", "Preferences")
 
+with Files("SiteDataManager.jsm"):
+    BUG_COMPONENT = ("Firefox", "Preferences")
+
 with Files("SitePermissions.jsm"):
     BUG_COMPONENT = ("Firefox", "Site Identity and Permission Panels")
 
@@ -144,6 +147,7 @@ EXTRA_JS_MODULES += [
     'RecentWindow.jsm',
     'RemotePrompt.jsm',
     'Sanitizer.jsm',
+    'SiteDataManager.jsm',
     'SitePermissions.jsm',
     'TransientPrefs.jsm',
     'UpdateTopLevelContentWindowIDHelper.jsm',
