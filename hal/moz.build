@@ -99,7 +99,6 @@ else:
 UNIFIED_SOURCES += [
     'fallback/FallbackProcessPriority.cpp',
     'fallback/FallbackThreadPriority.cpp',
-    'fallback/FallbackTime.cpp',
 ]
 
 # Fallbacks for backends implemented on Android only.
