@@ -527,6 +527,7 @@ load 1429962.html
 pref(dom.webcomponents.shadowdom.enabled,true) load 1439016.html
 load 1442506.html
 asserts-if(!stylo,1) load 1437155.html
+load 1443027-1.html
 load 1448841-1.html
 pref(layout.css.resizeobserver.enabled,true) load 1548057.html
 load 1599518.html
