@@ -661,6 +661,9 @@ pref("media.av1.use-dav1d", false);
 #ifdef NIGHTLY_BUILD
 // Cubeb sandbox (remoting) control
 pref("media.cubeb.sandbox", true);
+pref("media.audioipc.pool_size", 2);
+// 64 kB stack per pool thread.
+pref("media.audioipc.stack_size", 65536);
 #endif
 
 // Set to true to force demux/decode warnings to be treated as errors.
