@@ -42,3 +42,7 @@ with Files("update-packaging/**"):
 
 SPHINX_TREES['lint'] = 'lint/docs'
 SPHINX_TREES['compare-locales'] = 'compare-locales/docs'
+
+PYTHON_UNITTEST_MANIFESTS += [
+    'lint/test/python.ini',
+]
