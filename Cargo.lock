@@ -55,7 +55,7 @@ dependencies = [
 
 [[package]]
 name = "audioipc"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "bincode",
  "bytes",
@@ -76,7 +76,7 @@ dependencies = [
 
 [[package]]
 name = "audioipc-client"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "audioipc",
  "cubeb-backend",
@@ -390,27 +390,27 @@ dependencies = [
 
 [[package]]
 name = "cubeb"
-version = "0.4.1"
+version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ed237804b9799d1c29089e6cab3f4b7160186179981a61865feff13d55a902f8"
+checksum = "7923bed2d5a1a64ba0c3e8b6badc360508ba488d1f2f59f16a688802e755bb85"
 dependencies = [
  "cubeb-core",
 ]
 
 [[package]]
 name = "cubeb-backend"
-version = "0.4.1"
+version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4f6d8f189a1cf9cce9aec45eb0aeb1d221514d788b89a1cd6bc2b76110ee4d81"
+checksum = "fdcac95519416d9ec814db2dc40e6293e7da25b906023d93f48b87f0587ab138"
 dependencies = [
  "cubeb-core",
 ]
 
 [[package]]
 name = "cubeb-core"
-version = "0.4.4"
+version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7dcedc8ffadc0481f1dfbdeb315e7d7ae9afe6a70815d22efcca8e0bd2ba89e0"
+checksum = "169d9a36f5daa60f9c4597905132aef056cf62693addd4a3421492853ccad565"
 dependencies = [
  "bitflags 1.0.1",
  "cubeb-sys",
@@ -418,7 +418,7 @@ dependencies = [
 
 [[package]]
 name = "cubeb-pulse"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "cubeb-backend",
  "pulse",
@@ -428,9 +428,9 @@ dependencies = [
 
 [[package]]
 name = "cubeb-sys"
-version = "0.4.1"
+version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fab28c0e152330f74bcbec1572c374397458957d5ad50605879352ec562f41aa"
+checksum = "e405ad4dff2c1a7cbfa6998e5925e8ceafe900feeacfcad35a3e3790bea0f2aa"
 dependencies = [
  "cmake",
  "gcc",
