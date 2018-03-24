@@ -1,0 +1,21 @@
+--- InspectorUtils.cpp
++++ InspectorUtils.cpp
+@@ -477,17 +477,17 @@ static void GetColorsForProperty(const u
+   if (aParserVariant & VARIANT_COLOR) {
+     // GetKeywordsForProperty and GetOtherValuesForProperty assume aArray is sorted,
+     // and if aArray is not empty here, then it's not going to be sorted coming out.
+     MOZ_ASSERT(aArray.Length() == 0);
+     size_t size;
+     const char * const *allColorNames = NS_AllColorNames(&size);
+     nsString* utf16Names = aArray.AppendElements(size);
+     for (size_t i = 0; i < size; i++) {
+-      CopyASCIItoUTF16(allColorNames[i], utf16Names[i]);
++      utf16Names[i].AssignASCII(allColorNames[i]);
+     }
+     InsertNoDuplicates(aArray, NS_LITERAL_STRING("currentColor"));
+   }
+ }
+ 
+ static void GetOtherValuesForProperty(const uint32_t aParserVariant,
+                                       nsTArray<nsString>& aArray)
+ {
