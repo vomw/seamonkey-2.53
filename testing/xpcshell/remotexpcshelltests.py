@@ -245,8 +245,7 @@ class XPCShellRemote(xpcshell.XPCShellTests, object):
 
         # Add Android version (SDK level) to mozinfo so that manifest entries
         # can be conditional on android_version.
-        androidVersion = devmgr.shellCheckOutput(['getprop', 'ro.build.version.sdk'])
-        mozinfo.info['android_version'] = androidVersion
+        mozinfo.info['android_version'] = self.device.version
 
         self.localLib = options['localLib']
         self.localBin = options['localBin']
