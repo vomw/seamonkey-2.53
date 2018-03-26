@@ -11,12 +11,9 @@ const PREF_GETADDONS_CACHE_ENABLED = "extensions.getAddons.cache.enabled";
 Services.prefs.setBoolPref(PREF_EM_CHECK_UPDATE_SECURITY, false);
 Services.prefs.setBoolPref(PREF_EM_STRICT_COMPATIBILITY, false);
 
-var testserver = createHttpServer();
-gPort = testserver.identity.primaryPort;
-mapFile("/data/test_update.rdf", testserver);
-mapFile("/data/test_update.json", testserver);
-mapFile("/data/test_update.xml", testserver);
-testserver.registerDirectory("/addons/", do_get_file("addons"));
+var testserver = AddonTestUtils.createHttpServer({hosts: ["example.com"]});
+testserver.registerDirectory("/data/", do_get_file("data"));
+testserver.registerDirectory("/data/", do_get_file("data"));
 
 const profileDir = gProfD.clone();
 profileDir.append("extensions");
@@ -40,7 +37,7 @@ for (let test of testParams) {
     writeInstallRDFForExtension({
       id: "addon9@tests.mozilla.org",
       version: "1.0",
-      updateURL: "http://localhost:" + gPort + "/data/" + updateFile,
+      updateURL: "http://example.com/data/" + updateFile,
       targetApplications: [{
         id: appId,
         minVersion: "0.1",
@@ -63,7 +60,7 @@ for (let test of testParams) {
     });
 
     Services.prefs.setCharPref(PREF_GETADDONS_BYIDS_PERFORMANCE,
-                               "http://localhost:" + gPort + "/data/" + updateFile);
+                               "http://example.com/data/" + updateFile);
     Services.prefs.setBoolPref(PREF_GETADDONS_CACHE_ENABLED, true);
 
     AddonManagerInternal.backgroundUpdateCheck();
@@ -75,7 +72,7 @@ for (let test of testParams) {
     writeInstallRDFForExtension({
       id: "addon11@tests.mozilla.org",
       version: "1.0",
-      updateURL: "http://localhost:" + gPort + "/data/" + updateFile,
+      updateURL: "http://example.com/data/" + updateFile,
       targetApplications: [{
         id: appId,
         minVersion: "0.1",
