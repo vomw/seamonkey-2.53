@@ -905,6 +905,8 @@ public:
   virtual void SetAdditionalStyleContext(int32_t aIndex,
                                          nsStyleContext* aStyleContext) = 0;
 
+  already_AddRefed<nsStyleContext> ComputeSelectionStyle() const;
+
   /**
    * Accessor functions for geometric parent.
    */
