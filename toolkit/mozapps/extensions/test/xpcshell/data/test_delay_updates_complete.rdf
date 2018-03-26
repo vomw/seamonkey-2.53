@@ -15,7 +15,7 @@
                 <em:id>xpcshell@tests.mozilla.org</em:id>
                 <em:minVersion>1</em:minVersion>
                 <em:maxVersion>1</em:maxVersion>
-                <em:updateLink>http://localhost:%PORT%/addons/test_delay_update_complete_v2.xpi</em:updateLink>
+                <em:updateLink>http://example.com/addons/test_delay_update_complete_v2.xpi</em:updateLink>
               </Description>
             </em:targetApplication>
           </Description>

@@ -6,7 +6,7 @@
 
 ChromeUtils.import("resource://gre/modules/addons/AddonRepository.jsm");
 
-var gServer = AddonTestUtils.createHttpServer();
+var gServer = AddonTestUtils.createHttpServer({hosts: ["example.com"]});
 
 const PREF_GETADDONS_BROWSEADDONS        = "extensions.getAddons.browseAddons";
 const PREF_GETADDONS_BROWSERECOMMENDED   = "extensions.getAddons.recommended.browseURL";
@@ -15,7 +15,7 @@ const PREF_GETADDONS_BROWSESEARCHRESULTS = "extensions.getAddons.search.browseUR
 const PREF_GETADDONS_GETSEARCHRESULTS    = "extensions.getAddons.search.url";
 
 const PORT          = gServer.identity.primaryPort;
-const BASE_URL      = "http://localhost:" + PORT;
+const BASE_URL      = "http://example.com";
 const DEFAULT_URL   = "about:blank";
 
 const ADDONS = [
@@ -366,26 +366,20 @@ add_task(async function setup() {
   gServer.registerFile(INSTALL_URL3, xpis[2]);
 
   // Register files used to test search failure
-  mapUrlToFile(GET_TEST.failedURL,
-               do_get_file("data/test_AddonRepository_failed.xml"),
-               gServer);
-  mapUrlToFile(RECOMMENDED_TEST.failedURL,
-               do_get_file("data/test_AddonRepository_failed.xml"),
-               gServer);
-  mapUrlToFile(SEARCH_TEST.failedURL,
-               do_get_file("data/test_AddonRepository_failed.xml"),
-               gServer);
+  gServer.registerFile(GET_TEST.failedURL,
+                       do_get_file("data/test_AddonRepository_failed.xml"));
+  gServer.registerFile(RECOMMENDED_TEST.failedURL,
+                       do_get_file("data/test_AddonRepository_failed.xml"));
+  gServer.registerFile(SEARCH_TEST.failedURL,
+                       do_get_file("data/test_AddonRepository_failed.xml"));
 
   // Register files used to test search success
-  mapUrlToFile(GET_TEST.successfulURL,
-               do_get_file("data/test_AddonRepository_getAddonsByIDs.xml"),
-               gServer);
-  mapUrlToFile(RECOMMENDED_TEST.successfulURL,
-               do_get_file("data/test_AddonRepository.xml"),
-               gServer);
-  mapUrlToFile(SEARCH_TEST.successfulURL,
-               do_get_file("data/test_AddonRepository.xml"),
-               gServer);
+  gServer.registerFile(GET_TEST.successfulURL,
+                       do_get_file("data/test_AddonRepository_getAddonsByIDs.xml"));
+  gServer.registerFile(RECOMMENDED_TEST.successfulURL,
+                       do_get_file("data/test_AddonRepository.xml"));
+  gServer.registerFile(SEARCH_TEST.successfulURL,
+                       do_get_file("data/test_AddonRepository.xml"));
 
   await promiseStartupManager();
 

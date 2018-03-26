@@ -1,0 +1,18 @@
+--- test_updatecompatmode_ignore.json
++++ test_updatecompatmode_ignore.json
+@@ -5,14 +5,14 @@
+         {
+           "applications": {
+             "gecko": {
+               "strict_min_version": "1",
+               "advisory_max_version": "2"
+             }
+           },
+           "version": "2.0",
+-          "update_link": "https://localhost:%PORT%/addons/test1.xpi"
++          "update_link": "https://example.com/addons/test1.xpi"
+         }
+       ]
+     }
+   }
+ }
