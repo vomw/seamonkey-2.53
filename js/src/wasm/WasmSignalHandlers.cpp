@@ -959,12 +959,6 @@ IsHeapAccessAddress(const Instance &instance, uint8_t* faultingAddress)
            faultingAddress < instance.memoryBase() + accessLimit;
 }
 
-MOZ_COLD static bool
-IsActiveContext(JSContext* cx)
-{
-    return cx == cx->runtime()->activeContext();
-}
-
 #if defined(XP_WIN)
 
 static bool
@@ -984,7 +978,7 @@ HandleFault(PEXCEPTION_POINTERS exception)
 
     // Don't allow recursive handling of signals, see AutoSetHandlingSegFault.
     JSContext* cx = TlsContext.get();
-    if (!cx || cx->handlingSegFault || !IsActiveContext(cx))
+    if (!cx || cx->handlingSegFault || (cx != cx->runtime()->mainContextFromAnyThread()))
         return false;
     AutoSetHandlingSegFault handling(cx);
 
@@ -1076,7 +1070,7 @@ static bool
 HandleMachException(JSContext* cx, const ExceptionRequest& request)
 {
     // Don't allow recursive handling of signals, see AutoSetHandlingSegFault.
-    if (cx->handlingSegFault || !IsActiveContext(cx))
+    if (cx->handlingSegFault || (cx != cx->runtime()->mainContextFromAnyThread()))
         return false;
     AutoSetHandlingSegFault handling(cx);
 
@@ -1330,7 +1324,7 @@ HandleFault(int signum, siginfo_t* info, void* ctx)
 
     // Don't allow recursive handling of signals, see AutoSetHandlingSegFault.
     JSContext* cx = TlsContext.get();
-    if (!cx || cx->handlingSegFault || !IsActiveContext(cx))
+    if (!cx || cx->handlingSegFault || (cx != cx->runtime()->mainContextFromAnyThread()))
         return false;
     AutoSetHandlingSegFault handling(cx);
 
@@ -1462,9 +1456,8 @@ wasm::InInterruptibleCode(JSContext* cx, uint8_t* pc, const CodeSegment** cs)
 static bool
 RedirectJitCodeToInterruptCheck(JSContext* cx, CONTEXT* context)
 {
-    // Jitcode may only be modified on the runtime's active thread.
-    if (cx != cx->runtime()->activeContext())
-        return false;
+    // Jitcode may only be modified on the runtime's main thread.
+    MOZ_ASSERT(cx == cx->runtime()->mainContextFromAnyThread());
 
     // The faulting thread is suspended so we can access cx fields that can
     // normally only be accessed by the cx's active thread.
