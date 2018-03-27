@@ -974,6 +974,7 @@ class MacroAssemblerCompat : public vixl::MacroAssembler
     void branchStackPtr(Condition cond, T rhs, Label* label);
     template <typename T>
     void branchStackPtrRhs(Condition cond, T lhs, Label* label);
+    inline void branchStackPtrRhs(Condition cond, AbsoluteAddress lhs, Label* label);
 
     void testPtr(Register lhs, Register rhs) {
         Tst(ARMRegister(lhs, 64), Operand(ARMRegister(rhs, 64)));

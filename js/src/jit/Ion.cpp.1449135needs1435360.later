@@ -1,0 +1,24 @@
+--- Ion.cpp
++++ Ion.cpp
+@@ -3350,19 +3339,18 @@ jit::JitSupportsAtomics()
+ 
+ // If you change these, please also change the comment in TempAllocator.
+ /* static */ const size_t TempAllocator::BallastSize            = 16 * 1024;
+ /* static */ const size_t TempAllocator::PreferredLifoChunkSize = 32 * 1024;
+ 
+ static void
+ RedirectIonBackedgesToInterruptCheck(JSContext* cx)
+ {
+-    // Jitcode may only be modified on the runtime's active thread.
+-    if (cx != cx->runtime()->activeContext())
+-        return;
++    // Jitcode may only be modified on the runtime's main thread.
++    MOZ_ASSERT(cx == cx->runtime()->mainContextFromAnyThread());
+ 
+     // The faulting thread is suspended so we can access cx fields that can
+     // normally only be accessed by the cx's active thread.
+     AutoNoteSingleThreadedRegion anstr;
+ 
+     Zone* zone = cx->zoneRaw();
+     if (zone && !zone->isAtomsZone()) {
+         jit::JitRuntime* jitRuntime = cx->runtime()->jitRuntime();
