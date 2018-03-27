@@ -20,7 +20,6 @@
         [ "Shape.h", "incrementNumLinearSearches" ],
         [ "Shape.h", "isBigEnoughForAShapeTable" ],
         [ "Shape.h", "js::jit::CodeGenerator::emitGetPropertyPolymorphic(js::jit::LInstruction*, js::jit::Register, js::jit::Register, js::jit::TypedOrValueRegister const&)" ],
-        [ "ProtectedData.h", "operator=<js::CooperatingContext>" ],
         [ "ProtectedData.h", "js::ZoneGroup::leave()" ],
         [ "jsfriendapi.h", "GetObjectClass" ],
         [ "jsfriendapi.h", "numFixedSlots" ],
