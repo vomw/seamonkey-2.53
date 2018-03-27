@@ -220,7 +220,6 @@ assertParts(arPercentFormatter, -135.32,
              Integer("٥٣٢"),
              Decimal("٫"),
              Fraction("٠٠"),
-             Literal("\xA0"),
              PercentSign("٪\u{061C}")]);
 
 // Decimals.
