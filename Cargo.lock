@@ -553,6 +553,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "env_logger"
+version = "0.5.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0561146661ae44c579e993456bc76d11ce1e0c7d745e57b2fa7146b6e49fa2ad"
+dependencies = [
+ "atty",
+ "humantime",
+ "log 0.4.1",
+ "regex",
+ "termcolor",
+]
+
+[[package]]
 name = "error-chain"
 version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -674,9 +687,9 @@ dependencies = [
  "atomic_refcell",
  "cssparser",
  "cstr",
- "env_logger",
+ "env_logger 0.5.6",
  "libc",
- "log 0.3.9",
+ "log 0.4.1",
  "malloc_size_of",
  "nsstring",
  "parking_lot",
@@ -758,6 +771,15 @@ name = "hashglobe"
 version = "0.1.0"
 dependencies = [
  "libc",
+]
+
+[[package]]
+name = "humantime"
+version = "1.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0484fda3e7007f2a4a0d9c3a703ca38c71c54c55602ce4660c419fd32e188c9e"
+dependencies = [
+ "quick-error",
 ]
 
 [[package]]
@@ -1294,6 +1316,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "quick-error"
+version = "1.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "eda5fe9b71976e62bc81b781206aaa076401769b2143379d3eb2118388babac4"
+
+[[package]]
 name = "quote"
 version = "0.3.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1448,7 +1476,7 @@ dependencies = [
  "bitflags 1.0.1",
  "cssparser",
  "fnv",
- "log 0.3.9",
+ "log 0.4.1",
  "matches",
  "phf",
  "phf_codegen",
@@ -1566,7 +1594,7 @@ dependencies = [
  "itoa",
  "kernel32-sys",
  "lazy_static",
- "log 0.3.9",
+ "log 0.4.1",
  "malloc_size_of",
  "malloc_size_of_derive",
  "matches",
@@ -1660,6 +1688,15 @@ dependencies = [
  "quote 0.4.2",
  "syn 0.12.12",
  "unicode-xid 0.1.0",
+]
+
+[[package]]
+name = "termcolor"
+version = "0.3.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "adc4587ead41bf016f11af03e55a624c06568b5a19db4e90fde573d805074f83"
+dependencies = [
+ "wincolor",
 ]
 
 [[package]]
@@ -1997,6 +2034,15 @@ name = "winapi-x86_64-pc-windows-gnu"
 version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "712e227841d057c1ee1cd2fb22fa7e5a5461ae8e48fa2ca79ec42cfc1931183f"
+
+[[package]]
+name = "wincolor"
+version = "0.1.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "eeb06499a3a4d44302791052df005d5232b927ed1a9658146d842165c4de7767"
+dependencies = [
+ "winapi 0.3.4",
+]
 
 [[package]]
 name = "ws2_32-sys"
