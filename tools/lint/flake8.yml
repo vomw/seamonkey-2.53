@@ -16,7 +16,6 @@ flake8:
         - python/mozterm
         - python/mozversioncontrol
         - security/manager
-        - taskcluster
         - testing/firefox-ui
         - testing/mach_commands.py
         - testing/marionette/client
