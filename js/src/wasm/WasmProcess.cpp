@@ -240,12 +240,6 @@ wasm::LookupCode(const void* pc)
     return found ? &found->code() : nullptr;
 }
 
-bool
-wasm::Init()
-{
-    return InitSignatureSet();
-}
-
 void
 wasm::ShutDown()
 {
@@ -255,7 +249,6 @@ wasm::ShutDown()
     if (JSRuntime::hasLiveRuntimes())
         return;
 
-    ReleaseSignatureSet();
     ReleaseBuiltinThunks();
     processCodeSegmentMap.freeAll();
 }
