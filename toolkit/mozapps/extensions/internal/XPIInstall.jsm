@@ -140,15 +140,15 @@ const PROP_LOCALE_SINGLE = ["name", "description", "creator", "homepageURL"];
 const PROP_LOCALE_MULTI  = ["developers", "translators", "contributors"];
 const PROP_TARGETAPP     = ["id", "minVersion", "maxVersion"];
 
-// Map new string type identifiers to old style nsIUpdateItem types
-// Type 32 was previously used for multipackage xpi files so it should
-// not be re-used since old files with that type may be floating around.
+// Map new string type identifiers to old style nsIUpdateItem types.
+// Retired values:
+// 32 = multipackage xpi file
+// 128 = experiment
 const TYPES = {
   extension: 2,
   theme: 4,
   locale: 8,
   dictionary: 64,
-  experiment: 128,
   apiextension: 256,
 };
 
@@ -160,7 +160,6 @@ const COMPATIBLE_BY_DEFAULT_TYPES = {
 const RESTARTLESS_TYPES = new Set([
   "apiextension",
   "dictionary",
-  "experiment",
   "locale",
   "webextension",
   "webextension-theme",
@@ -169,7 +168,6 @@ const RESTARTLESS_TYPES = new Set([
 const SIGNED_TYPES = new Set([
   "apiextension",
   "extension",
-  "experiment",
   "webextension",
   "webextension-theme",
 ]);
@@ -697,24 +695,12 @@ async function loadManifestFromRDF(aUri, aStream) {
   if (isTheme(addon.type)) {
     addon.userDisabled = !!LightweightThemeManager.currentTheme ||
                          addon.internalName != XPIProvider.selectedSkin;
-  } else if (addon.type == "experiment") {
-    // Experiments are disabled by default. It is up to the Experiments Manager
-    // to enable them (it drives installation).
-    addon.userDisabled = true;
   } else {
     addon.userDisabled = false;
   }
 
   addon.softDisabled = addon.blocklistState == nsIBlocklistService.STATE_SOFTBLOCKED;
   addon.applyBackgroundUpdates = AddonManager.AUTOUPDATE_DEFAULT;
-
-  // Experiments are managed and updated through an external "experiments
-  // manager." So disable some built-in mechanisms.
-  if (addon.type == "experiment") {
-    addon.applyBackgroundUpdates = AddonManager.AUTOUPDATE_DISABLE;
-    addon.updateURL = null;
-    addon.updateKey = null;
-  }
 
   // icons will be filled by the calling function
   addon.icons = {};
