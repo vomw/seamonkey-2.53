@@ -10,12 +10,6 @@ ChromeUtils.import("resource://gre/modules/AddonManager.jsm");
 ChromeUtils.import("resource://gre/modules/Services.jsm");
 ChromeUtils.import("resource://gre/modules/AppConstants.jsm");
 
-var Experiments;
-try {
-  Experiments = ChromeUtils.import("resource:///modules/experiments/Experiments.jsm").Experiments;
-} catch (e) {
-}
-
 const env = Cc["@mozilla.org/process/environment;1"]
               .getService(Ci.nsIEnvironment);
 
@@ -318,18 +312,6 @@ var dataProviders = {
         }, {});
       }));
     });
-  },
-
-  experiments: function experiments(done) {
-    if (Experiments === undefined) {
-      done([]);
-      return;
-    }
-
-    // getExperiments promises experiment history
-    Experiments.instance().getExperiments().then(
-      experiments => done(experiments)
-    );
   },
 
   modifiedPreferences: function modifiedPreferences(done) {
