@@ -341,19 +341,20 @@ dependencies = [
 
 [[package]]
 name = "cssparser"
-version = "0.23.2"
+version = "0.23.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8a807ac3ab7a217829c2a3b65732b926b2befe6a35f33b4bf8b503692430f223"
+checksum = "b906ac3f6108d8d0bfd4158469abe5909df1497116c8400346b5e08944579edd"
 dependencies = [
  "cssparser-macros",
  "dtoa-short",
- "itoa",
+ "itoa 0.4.1",
  "matches",
  "phf",
+ "proc-macro2",
  "procedural-masquerade",
- "quote 0.3.15",
+ "quote 0.4.2",
  "smallvec",
- "syn 0.11.11",
+ "syn 0.12.12",
 ]
 
 [[package]]
@@ -823,6 +824,12 @@ name = "itoa"
 version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "eb2f404fbc66fd9aac13e998248505e7ecb2ad8e44ab6388684c5fb11c6c251c"
+
+[[package]]
+name = "itoa"
+version = "0.4.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c069bbec61e1ca5a596166e55dfe4773ff745c3d16b700013bcaff9a6df2c682"
 
 [[package]]
 name = "js"
@@ -1591,7 +1598,7 @@ dependencies = [
  "fnv",
  "hashglobe",
  "itertools",
- "itoa",
+ "itoa 0.3.1",
  "kernel32-sys",
  "lazy_static",
  "log 0.4.1",
