@@ -1019,9 +1019,8 @@ nsSocketTransportService::Run()
     // socket detach handlers get processed.
     NS_ProcessPendingEvents(mRawThread);
 
-    gSocketThread = nullptr;
-
     psm::StopSSLServerCertVerificationThreads();
+    gSocketThread = nullptr;
 
     SOCKET_LOG(("STS thread exit\n"));
 
