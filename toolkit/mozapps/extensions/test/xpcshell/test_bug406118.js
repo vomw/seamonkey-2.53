@@ -136,13 +136,17 @@ function run_test_1() {
 
     AddonManager.getAddonsByIDs(addonIDs,
                                function([a1, a2, a3, a4]) {
+      function isBlocklisted(addon, appVer, toolkitVer) {
+        return Services.blocklist.getAddonBlocklistState(addon, appVer, toolkitVer) != Services.blocklist.STATE_NOT_BLOCKED;
+      }
+
       // No info in blocklist, shouldn't be blocked
-      Assert.ok(!Services.blocklist.isAddonBlocklisted(a1, null, null));
+      Assert.ok(!isBlocklisted(a1, null, null));
 
       // All these should be blocklisted for the current app.
-      Assert.ok(Services.blocklist.isAddonBlocklisted(a2, null, null));
-      Assert.ok(Services.blocklist.isAddonBlocklisted(a3, null, null));
-      Assert.ok(Services.blocklist.isAddonBlocklisted(a4, null, null));
+      Assert.ok(isBlocklisted(a2, null, null));
+      Assert.ok(isBlocklisted(a3, null, null));
+      Assert.ok(isBlocklisted(a4, null, null));
 
       end_test();
     });
