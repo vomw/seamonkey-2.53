@@ -574,9 +574,9 @@ checksum = "5ebc04f19019fff1f2d627b5581574ead502f80c48c88900575a46e0840fe5d0"
 
 [[package]]
 name = "freetype"
-version = "0.3.0"
+version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "398b8a11884898184d55aca9806f002b3cf68f0e860e0cbb4586f834ee39b0e7"
+checksum = "b659e75b7a7338fe75afd7f909fc2b71937845cffb6ebe54ba2e50f13d8e903d"
 dependencies = [
  "libc",
 ]
@@ -1487,6 +1487,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "serde_bytes"
+version = "0.10.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "adb6e51a6b3696b301bc221d785f898b4457c619b51d7ce195a6d20baecb37b3"
+dependencies = [
+ "serde",
+]
+
+[[package]]
 name = "serde_derive"
 version = "1.0.35"
 source = "git+https://github.com/servo/serde?branch=deserialize_from_enums5#de4534b21f263752ed3b641c3c07e012574985bf"
@@ -1890,12 +1899,13 @@ dependencies = [
 
 [[package]]
 name = "webrender"
-version = "0.57.0"
+version = "0.57.2"
 dependencies = [
  "app_units",
  "bincode",
  "bitflags 1.0.1",
  "byteorder",
+ "cfg-if 0.1.10",
  "core-foundation",
  "core-graphics",
  "core-text",
@@ -1919,7 +1929,7 @@ dependencies = [
 
 [[package]]
 name = "webrender_api"
-version = "0.57.0"
+version = "0.57.2"
 dependencies = [
  "app_units",
  "bincode",
@@ -1930,6 +1940,7 @@ dependencies = [
  "dwrote",
  "euclid",
  "serde",
+ "serde_bytes",
  "serde_derive",
  "time",
 ]
