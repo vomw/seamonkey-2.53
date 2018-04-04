@@ -174,7 +174,6 @@
 #include "ds/Nestable.h"
 #include "frontend/BytecodeCompiler.h"
 #include "frontend/FullParseHandler.h"
-#include "frontend/LanguageExtensions.h"
 #include "frontend/NameAnalysisTypes.h"
 #include "frontend/NameCollections.h"
 #include "frontend/ParseContext.h"
@@ -334,10 +333,7 @@ class ParserBase
 
     bool isValidStrictBinding(PropertyName* name);
 
-    void addTelemetry(DeprecatedLanguageExtension e);
-
     bool hasValidSimpleStrictParameterNames();
-
 
     /*
      * Create a new function object given a name (which is optional if this is
