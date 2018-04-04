@@ -76,10 +76,6 @@ Blocklist.prototype = {
   // We support the addon methods here for completeness, but content currently
   // only calls getPluginBlocklistState.
 
-  isAddonBlocklisted(aAddon, aAppVersion, aToolkitVersion) {
-    return true;
-  },
-
   getAddonBlocklistState(aAddon, aAppVersion, aToolkitVersion) {
     return Ci.nsIBlocklistService.STATE_BLOCKED;
   },
