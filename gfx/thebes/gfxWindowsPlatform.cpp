@@ -308,6 +308,7 @@ NS_IMPL_ISUPPORTS(D3DSharedTexturesReporter, nsIMemoryReporter)
 
 gfxWindowsPlatform::gfxWindowsPlatform()
   : mRenderMode(RENDER_GDI)
+  , mUsingDirectWrite(false)
 {
   /*
    * Initialize COM
@@ -554,6 +555,7 @@ gfxWindowsPlatform::CreatePlatformFontList()
     if (IsNotWin7PreRTM() && DWriteEnabled()) {
         pfl = new gfxDWriteFontList();
         if (NS_SUCCEEDED(pfl->InitFontList())) {
+            mUsingDirectWrite = true;
             return pfl;
         }
         // DWrite font initialization failed! Don't know why this would happen,
@@ -564,6 +566,7 @@ gfxWindowsPlatform::CreatePlatformFontList()
                    NS_LITERAL_CSTRING("FEATURE_FAILURE_FONT_FAIL"));
     }
 
+    mUsingDirectWrite = false;
     pfl = new gfxGDIFontList();
 
     if (NS_SUCCEEDED(pfl->InitFontList())) {
@@ -2045,6 +2048,13 @@ gfxWindowsPlatform::BuildContentDeviceData(ContentDeviceData* aOut)
     DeviceManagerDx* dm = DeviceManagerDx::Get();
     dm->ExportDeviceInfo(&aOut->d3d11());
   }
+}
+
+bool
+gfxWindowsPlatform::CheckVariationFontSupport()
+{
+  // Variation font support is only on Fall Creators Update or later
+  return mUsingDirectWrite && IsWin10FallCreatorsUpdateOrLater();
 }
 
 bool
