@@ -359,14 +359,15 @@ dependencies = [
 
 [[package]]
 name = "cssparser-macros"
-version = "0.3.0"
+version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "079adec4af52bb5275eadd004292028c79eb3c5f5b4ee8086a36d4197032f6df"
+checksum = "9ce714f82ed2ca0e026ee351b7f25b2d70f81cf6f0f3214537a2edb67cd4d4d0"
 dependencies = [
  "phf_codegen",
+ "proc-macro2",
  "procedural-masquerade",
- "quote 0.3.15",
- "syn 0.11.11",
+ "quote",
+ "syn",
 ]
 
 [[package]]
@@ -725,7 +726,6 @@ dependencies = [
  "nserror",
  "nsstring",
  "rust_url_capi",
- "syn 0.11.11",
  "u2fhid",
  "webrender_bindings",
 ]
