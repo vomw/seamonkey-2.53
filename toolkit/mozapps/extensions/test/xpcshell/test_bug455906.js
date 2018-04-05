@@ -21,6 +21,11 @@ mapFile("/data/bug455906_empty.xml", gTestserver);
 const PREF_BLOCKLIST_ITEM_URL = "extensions.blocklist.itemURL";
 Services.prefs.setCharPref(PREF_BLOCKLIST_ITEM_URL, "http://localhost:" + gPort + "/blocklist/%blockID%");
 
+function getAddonBlocklistURL(addon) {
+  let entry = Services.blocklist.getAddonBlocklistEntry(addon);
+  return entry && entry.url;
+}
+
 var ADDONS = [{
   // Tests how the blocklist affects a disabled add-on
   id: "test_bug455906_1@tests.mozilla.org",
@@ -426,11 +431,11 @@ function check_test_pt3() {
     Assert.equal(check_addon_state(addons[3]), "false,false,true");
 
     // Check blockIDs are correct
-    Assert.equal(Services.blocklist.getAddonBlocklistURL(addons[0]), create_blocklistURL(addons[0].id));
-    Assert.equal(Services.blocklist.getAddonBlocklistURL(addons[1]), create_blocklistURL(addons[1].id));
-    Assert.equal(Services.blocklist.getAddonBlocklistURL(addons[2]), create_blocklistURL(addons[2].id));
-    Assert.equal(Services.blocklist.getAddonBlocklistURL(addons[3]), create_blocklistURL(addons[3].id));
-    Assert.equal(Services.blocklist.getAddonBlocklistURL(addons[4]), create_blocklistURL(addons[4].id));
+    Assert.equal(getAddonBlocklistURL(addons[0]), create_blocklistURL(addons[0].id));
+    Assert.equal(getAddonBlocklistURL(addons[1]), create_blocklistURL(addons[1].id));
+    Assert.equal(getAddonBlocklistURL(addons[2]), create_blocklistURL(addons[2].id));
+    Assert.equal(getAddonBlocklistURL(addons[3]), create_blocklistURL(addons[3].id));
+    Assert.equal(getAddonBlocklistURL(addons[4]), create_blocklistURL(addons[4].id));
 
     // All plugins have the same blockID on the test
     Assert.equal(Services.blocklist.getPluginBlocklistURL(PLUGINS[0]), create_blocklistURL("test_bug455906_plugin"));
