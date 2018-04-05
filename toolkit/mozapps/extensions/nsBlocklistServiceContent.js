@@ -89,10 +89,6 @@ Blocklist.prototype = {
     })[0];
   },
 
-  getAddonBlocklistURL(aAddon, aAppVersion, aToolkitVersion) {
-    throw new Error(kMissingAPIMessage);
-  },
-
   getPluginBlocklistURL(aPluginTag) {
     throw new Error(kMissingAPIMessage);
   },
