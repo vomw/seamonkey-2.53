@@ -545,16 +545,6 @@ dependencies = [
 
 [[package]]
 name = "env_logger"
-version = "0.4.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3ddf21e73e016298f5cb37d6ef8e8da8e39f91f9ec8b0df44b7deb16a9f8cd5b"
-dependencies = [
- "log 0.3.9",
- "regex",
-]
-
-[[package]]
-name = "env_logger"
 version = "0.5.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0561146661ae44c579e993456bc76d11ce1e0c7d745e57b2fa7146b6e49fa2ad"
@@ -688,7 +678,7 @@ dependencies = [
  "atomic_refcell",
  "cssparser",
  "cstr",
- "env_logger 0.5.6",
+ "env_logger",
  "libc",
  "log 0.4.1",
  "malloc_size_of",
@@ -841,7 +831,7 @@ dependencies = [
  "glob",
  "lazy_static",
  "libc",
- "log 0.3.9",
+ "log 0.4.1",
  "mozjs_sys",
  "num-traits 0.1.43",
 ]
@@ -1826,7 +1816,7 @@ dependencies = [
  "env_logger",
  "libc",
  "libudev",
- "log 0.3.9",
+ "log 0.4.1",
  "rand",
  "runloop",
  "rust-crypto",
