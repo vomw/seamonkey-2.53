@@ -41,7 +41,9 @@ class Documentation(MachCommandBase):
     def build_docs(self, what=None, format=None, outdir=None, auto_open=True,
                    http=None, archive=False):
         self._activate_virtualenv()
-        self.virtualenv_manager.install_pip_package('sphinx_rtd_theme==0.1.6')
+        self.virtualenv_manager.install_pip_requirements(
+            os.path.join(here, 'requirements.txt'), quiet=True)
+
 
         import sphinx
         import webbrowser
