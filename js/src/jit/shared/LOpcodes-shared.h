@@ -401,6 +401,7 @@
     _(IsObject)                     \
     _(IsObjectAndBranch)            \
     _(HasClass)                     \
+    _(GuardToClass)                 \
     _(ObjectClassToString)          \
     _(RecompileCheck)               \
     _(MemoryBarrier)                \
