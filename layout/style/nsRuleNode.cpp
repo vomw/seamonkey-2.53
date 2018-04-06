@@ -3650,8 +3650,8 @@ nsRuleNode::SetFont(nsPresContext* aPresContext, GeckoStyleContext* aContext,
   } else if (eCSSUnit_Enumerated == weightValue->GetUnit()) {
     int32_t value = weightValue->GetIntValue();
     switch (value) {
-      case NS_STYLE_FONT_WEIGHT_NORMAL:
-      case NS_STYLE_FONT_WEIGHT_BOLD:
+      case NS_FONT_WEIGHT_NORMAL:
+      case NS_FONT_WEIGHT_BOLD:
         aFont->mFont.weight = value;
         break;
       case NS_STYLE_FONT_WEIGHT_BOLDER: {
