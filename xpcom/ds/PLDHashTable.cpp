@@ -225,7 +225,6 @@ PLDHashTable::operator=(PLDHashTable&& aOther)
   }
 
   // |mOps| and |mEntrySize| are required to stay the same, they're
-  // require that they are equal. The justification for this is that they're
   // conceptually part of the type -- indeed, if PLDHashTable was a templated
   // type like nsTHashtable, they *would* be part of the type -- so it only
   // makes sense to assign in cases where they match.
