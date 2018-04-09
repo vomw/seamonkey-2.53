@@ -15,7 +15,6 @@ function assertAllSitesNotListed(win) {
 
 // Test selecting and removing all sites one by one
 add_task(async function() {
-  await SpecialPowers.pushPrefEnv({set: [["browser.storageManager.enabled", true]]});
   mockSiteDataManager.register(SiteDataManager, [
     {
       usage: 1024,
@@ -113,7 +112,6 @@ add_task(async function() {
 
 // Test selecting and removing partial sites
 add_task(async function() {
-  await SpecialPowers.pushPrefEnv({set: [["browser.storageManager.enabled", true]]});
   mockSiteDataManager.register(SiteDataManager, [
     {
       usage: 1024,
@@ -231,7 +229,6 @@ add_task(async function() {
 
 // Test searching and then removing only visible sites
 add_task(async function() {
-  await SpecialPowers.pushPrefEnv({set: [["browser.storageManager.enabled", true]]});
   mockSiteDataManager.register(SiteDataManager, [
     {
       usage: 1024,
@@ -290,7 +287,6 @@ add_task(async function() {
 
 // Test dynamically clearing all site data
 add_task(async function() {
-  await SpecialPowers.pushPrefEnv({set: [["browser.storageManager.enabled", true]]});
   mockSiteDataManager.register(SiteDataManager, [
     {
       usage: 1024,
