@@ -236,7 +236,7 @@
       </groupbox>
 
       <!-- Site Data -->
-      <groupbox id="siteDataGroup" hidden="true">
+      <groupbox id="siteDataGroup">
         <caption><label>&siteData.label;</label></caption>
 
         <hbox align="baseline">
