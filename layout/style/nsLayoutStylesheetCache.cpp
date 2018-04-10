@@ -39,10 +39,6 @@
 using namespace mozilla;
 using namespace mozilla::css;
 
-static bool sNumberControlEnabled;
-
-#define NUMBER_CONTROL_PREF "dom.forms.number"
-
 NS_IMPL_ISUPPORTS(
   nsLayoutStylesheetCache, nsIObserver, nsIMemoryReporter)
 
@@ -97,10 +93,6 @@ nsLayoutStylesheetCache::FormsSheet()
 StyleSheet*
 nsLayoutStylesheetCache::NumberControlSheet()
 {
-  if (!sNumberControlEnabled) {
-    return nullptr;
-  }
-
   if (!mNumberControlSheet) {
     LoadSheetURL("resource://gre-resources/number-control.css",
                  &mNumberControlSheet, eAgentSheetFeatures, eCrash);
@@ -396,9 +388,6 @@ nsLayoutStylesheetCache::For(StyleBackendType aType)
   if (mustInit) {
     // Initialization that only needs to be done once for both
     // nsLayoutStylesheetCaches.
-
-    Preferences::AddBoolVarCache(&sNumberControlEnabled, NUMBER_CONTROL_PREF,
-                                 true);
 
     // For each pref that controls a CSS feature that a UA style sheet depends
     // on (such as a pref that enables a property that a UA style sheet uses),
