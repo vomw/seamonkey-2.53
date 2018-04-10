@@ -9,9 +9,6 @@
 #ifndef mozilla_css_ErrorReporter_h_
 #define mozilla_css_ErrorReporter_h_
 
-// XXX turn this off for minimo builds
-#define CSS_REPORT_PARSE_ERRORS
-
 #include "nsString.h"
 
 struct nsCSSToken;
@@ -26,8 +23,6 @@ namespace css {
 
 class Loader;
 
-// If CSS_REPORT_PARSE_ERRORS is not defined, all of this class's
-// methods become inline stubs.
 class ErrorReporter {
 public:
   ErrorReporter(const nsCSSScanner &aScanner,
@@ -55,7 +50,9 @@ public:
 
   void OutputError();
   void OutputError(uint32_t aLineNumber, uint32_t aLineOffset);
-  void OutputError(uint32_t aLineNumber, uint32_t aLineOffset, const nsACString& aSource);
+  void OutputError(uint32_t aLineNumber,
+                   uint32_t aLineOffset,
+                   const nsACString& aSource);
   void ClearError();
 
   // In all overloads of ReportUnexpected, aMessage is a stringbundle
@@ -93,7 +90,6 @@ private:
 
   bool IsServo() const;
 
-#ifdef CSS_REPORT_PARSE_ERRORS
   nsAutoString mError;
   nsString mErrorLine;
   nsString mFileName;
@@ -105,34 +101,7 @@ private:
   uint32_t mErrorLineNumber;
   uint32_t mPrevErrorLineNumber;
   uint32_t mErrorColNumber;
-#endif
 };
-
-#ifndef CSS_REPORT_PARSE_ERRORS
-inline ErrorReporter::ErrorReporter(const nsCSSScanner&,
-                                    const StyleSheet*,
-                                    const Loader*,
-                                    nsIURI*) {}
-inline ErrorReporter::~ErrorReporter() {}
-
-inline void ErrorReporter::ReleaseGlobals() {}
-
-inline void ErrorReporter::OutputError() {}
-inline void ErrorReporter::ClearError() {}
-
-inline void ErrorReporter::ReportUnexpected(const char *) {}
-inline void ErrorReporter::ReportUnexpected(const char *, const nsString &) {}
-inline void ErrorReporter::ReportUnexpected(const char *, const nsCSSToken &) {}
-inline void ErrorReporter::ReportUnexpected(const char *, const nsCSSToken &,
-                                            char16_t) {}
-inline void ErrorReporter::ReportUnexpected(const char *, const nsString &,
-                                            const nsString &) {}
-
-inline void ErrorReporter::ReportUnexpectedEOF(const char *) {}
-inline void ErrorReporter::ReportUnexpectedEOF(char16_t) {}
-
-inline void ErrorReporter::AddToError(const nsString &) {}
-#endif
 
 } // namespace css
 } // namespace mozilla

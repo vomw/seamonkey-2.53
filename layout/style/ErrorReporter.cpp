@@ -25,8 +25,6 @@
 #include "nsThreadUtils.h"
 #include "nsNetUtil.h"
 
-#ifdef CSS_REPORT_PARSE_ERRORS
-
 using namespace mozilla;
 using namespace mozilla::css;
 
@@ -172,12 +170,9 @@ void
 ErrorReporter::OutputError()
 {
   MOZ_ASSERT(NS_IsMainThread());
+  MOZ_ASSERT(ShouldReportErrors());
 
   if (mError.IsEmpty()) {
-    return;
-  }
-  if (!ShouldReportErrors()) {
-    ClearError();
     return;
   }
 
@@ -431,5 +426,3 @@ ErrorReporter::IsServo() const
 
 } // namespace css
 } // namespace mozilla
-
-#endif
