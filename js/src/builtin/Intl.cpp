@@ -16,6 +16,7 @@
 #include "mozilla/HashFunctions.h"
 #include "mozilla/PodOperations.h"
 #include "mozilla/Range.h"
+#include "mozilla/TextUtils.h"
 #include "mozilla/TypeTraits.h"
 
 #include <string.h>
@@ -60,6 +61,7 @@
 using namespace js;
 
 using mozilla::AssertedCast;
+using mozilla::IsAsciiLowercaseAlpha;
 using mozilla::IsFinite;
 using mozilla::IsNaN;
 using mozilla::IsNegativeZero;
@@ -2755,7 +2757,7 @@ template<typename Char>
 static constexpr Char
 ToUpperASCII(Char c)
 {
-    return ('a' <= c && c <= 'z')
+    return IsAsciiLowercaseAlpha(c)
            ? (c & ~0x20)
            : c;
 }
