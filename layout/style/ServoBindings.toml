@@ -288,8 +288,6 @@ whitelist-types = [
     "nsCursorImage",
     "nsFont",
     "nsIAtom",
-    "nsMainThreadPtrHandle",
-    "nsMainThreadPtrHolder",
     "nsMargin",
     "nsMediaFeature",
     "nsMediaFeatures",
