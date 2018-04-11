@@ -1,0 +1,71 @@
+--- mod.rs
++++ mod.rs
+@@ -94,57 +94,55 @@ impl WeakAtom {
+     #[inline]
+     pub unsafe fn new<'a>(atom: *const nsIAtom) -> &'a mut Self {
+         &mut *(atom as *mut WeakAtom)
+     }
+ 
+     /// Clone this atom, bumping the refcount if the atom is not static.
+     #[inline]
+     pub fn clone(&self) -> Atom {
+-        unsafe {
+-            Atom::from_raw(self.as_ptr())
+-        }
++        unsafe { Atom::from_raw(self.as_ptr()) }
+     }
+ 
+     /// Get the atom hash.
+     #[inline]
+     pub fn get_hash(&self) -> u32 {
+         self.0.mHash
+     }
+ 
+     /// Get the atom as a slice of utf-16 chars.
+     #[inline]
+     pub fn as_slice(&self) -> &[u16] {
+         let string = if self.is_static() {
+-           let atom_ptr = self.as_ptr() as *const nsStaticAtom;
+-           let string_offset = unsafe { (*atom_ptr).mStringOffset };
+-           let string_offset = -(string_offset as isize);
+-           let u8_ptr = atom_ptr as *const u8;
+-           // It is safe to use offset() here because both addresses are within
+-           // the same struct, e.g. mozilla::detail::gGkAtoms.
+-           unsafe { u8_ptr.offset(string_offset) as *const u16 }
++            let atom_ptr = self.as_ptr() as *const nsStaticAtom;
++            let string_offset = unsafe { (*atom_ptr).mStringOffset };
++            let string_offset = -(string_offset as isize);
++            let u8_ptr = atom_ptr as *const u8;
++            // It is safe to use offset() here because both addresses are within
++            // the same struct, e.g. mozilla::detail::gGkAtoms.
++            unsafe { u8_ptr.offset(string_offset) as *const u16 }
+         } else {
+-           let atom_ptr = self.as_ptr() as *const nsDynamicAtom;
+-           unsafe { (*(atom_ptr)).mString }
++            let atom_ptr = self.as_ptr() as *const nsDynamicAtom;
++            unsafe { (*(atom_ptr)).mString }
+         };
+         unsafe { slice::from_raw_parts(string, self.len() as usize) }
+     }
+ 
+     // NOTE: don't expose this, since it's slow, and easy to be misused.
+     fn chars(&self) -> DecodeUtf16<Cloned<slice::Iter<u16>>> {
+         char::decode_utf16(self.as_slice().iter().cloned())
+     }
+ 
+     /// Execute `cb` with the string that this atom represents.
+     ///
+     /// Find alternatives to this function when possible, please, since it's
+     /// pretty slow.
+     pub fn with_str<F, Output>(&self, cb: F) -> Output
+     where
+-        F: FnOnce(&str) -> Output
++        F: FnOnce(&str) -> Output,
+     {
+         let mut buffer: [u8; 64] = unsafe { mem::uninitialized() };
+ 
+         // The total string length in utf16 is going to be less than or equal
+         // the slice length (each utf16 character is going to take at least one
+         // and at most 2 items in the utf16 slice).
+         //
+         // Each of those characters will take at most four bytes in the utf8

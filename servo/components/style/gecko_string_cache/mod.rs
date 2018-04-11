@@ -14,7 +14,7 @@ use gecko_bindings::structs::{nsIAtom, nsIAtom_AtomKind};
 use nsstring::{nsAString, nsStr};
 use precomputed_hash::PrecomputedHash;
 use std::{mem, slice, str};
-use std::borrow::{Cow, Borrow};
+use std::borrow::{Borrow, Cow};
 use std::char::{self, DecodeUtf16};
 use std::fmt::{self, Write};
 use std::hash::{Hash, Hasher};
@@ -33,7 +33,9 @@ pub mod namespace;
 pub use self::namespace::{Namespace, WeakNamespace};
 
 macro_rules! local_name {
-    ($s: tt) => { atom!($s) }
+    ($s:tt) => {
+        atom!($s)
+    };
 }
 
 /// A strong reference to a Gecko atom.
@@ -55,9 +57,7 @@ impl Deref for Atom {
 
     #[inline]
     fn deref(&self) -> &WeakAtom {
-        unsafe {
-            &*self.0
-        }
+        unsafe { &*self.0 }
     }
 }
 
@@ -99,9 +99,7 @@ impl WeakAtom {
     /// Clone this atom, bumping the refcount if the atom is not static.
     #[inline]
     pub fn clone(&self) -> Atom {
-        unsafe {
-            Atom::from_raw(self.as_ptr())
-        }
+        unsafe { Atom::from_raw(self.as_ptr()) }
     }
 
     /// Get the atom hash.
@@ -129,7 +127,7 @@ impl WeakAtom {
     /// pretty slow.
     pub fn with_str<F, Output>(&self, cb: F) -> Output
     where
-        F: FnOnce(&str) -> Output
+        F: FnOnce(&str) -> Output,
     {
         let mut buffer: [u8; 64] = unsafe { mem::uninitialized() };
 
@@ -173,9 +171,7 @@ impl WeakAtom {
     /// Returns the length of the atom string.
     #[inline]
     pub fn len(&self) -> u32 {
-        unsafe {
-            (*self.as_ptr()).mLength()
-        }
+        unsafe { (*self.as_ptr()).mLength() }
     }
 
     /// Returns whether this atom is the empty string.
@@ -194,7 +190,10 @@ impl WeakAtom {
     /// Convert this atom to ASCII lower-case
     pub fn to_ascii_lowercase(&self) -> Atom {
         let slice = self.as_slice();
-        match slice.iter().position(|&char16| (b'A' as u16) <= char16 && char16 <= (b'Z' as u16)) {
+        match slice
+            .iter()
+            .position(|&char16| (b'A' as u16) <= char16 && char16 <= (b'Z' as u16))
+        {
             None => self.clone(),
             Some(i) => {
                 let mut buffer: [u16; 64] = unsafe { mem::uninitialized() };
@@ -212,7 +211,7 @@ impl WeakAtom {
                     }
                 }
                 Atom::from(&*mutable_slice)
-            }
+            },
         }
     }
 
@@ -235,8 +234,9 @@ impl WeakAtom {
 
     /// Return whether this atom is an ASCII-case-insensitive match for the given string
     pub fn eq_str_ignore_ascii_case(&self, other: &str) -> bool {
-        self.chars().map(|r| r.map(|c: char| c.to_ascii_lowercase()))
-        .eq(other.chars().map(|c: char| Ok(c.to_ascii_lowercase())))
+        self.chars()
+            .map(|r| r.map(|c: char| c.to_ascii_lowercase()))
+            .eq(other.chars().map(|c: char| Ok(c.to_ascii_lowercase())))
     }
 }
 
@@ -257,7 +257,10 @@ impl fmt::Display for WeakAtom {
 
 impl Atom {
     /// Execute a callback with the atom represented by `ptr`.
-    pub unsafe fn with<F, R>(ptr: *mut nsIAtom, callback: F) -> R where F: FnOnce(&Atom) -> R {
+    pub unsafe fn with<F, R>(ptr: *mut nsIAtom, callback: F) -> R
+    where
+        F: FnOnce(&Atom) -> R,
+    {
         let atom = Atom(WeakAtom::new(ptr));
         let ret = callback(&atom);
         mem::forget(atom);
@@ -273,8 +276,10 @@ impl Atom {
     #[inline]
     pub unsafe fn from_static(ptr: *mut nsIAtom) -> Self {
         let atom = Atom(ptr as *mut WeakAtom);
-        debug_assert!(atom.is_static(),
-                      "Called from_static for a non-static atom!");
+        debug_assert!(
+            atom.is_static(),
+            "Called from_static for a non-static atom!"
+        );
         atom
     }
 
@@ -306,13 +311,19 @@ impl Atom {
 }
 
 impl Hash for Atom {
-    fn hash<H>(&self, state: &mut H) where H: Hasher {
+    fn hash<H>(&self, state: &mut H)
+    where
+        H: Hasher,
+    {
         state.write_u32(self.get_hash());
     }
 }
 
 impl Hash for WeakAtom {
-    fn hash<H>(&self, state: &mut H) where H: Hasher {
+    fn hash<H>(&self, state: &mut H)
+    where
+        H: Hasher,
+    {
         state.write_u32(self.get_hash());
     }
 }
@@ -320,9 +331,7 @@ impl Hash for WeakAtom {
 impl Clone for Atom {
     #[inline(always)]
     fn clone(&self) -> Atom {
-        unsafe {
-            Atom::from_raw(self.as_ptr())
-        }
+        unsafe { Atom::from_raw(self.as_ptr()) }
     }
 }
 
@@ -352,9 +361,7 @@ impl fmt::Debug for Atom {
 
 impl fmt::Display for Atom {
     fn fmt(&self, w: &mut fmt::Formatter) -> fmt::Result {
-        unsafe {
-            (&*self.0).fmt(w)
-        }
+        unsafe { (&*self.0).fmt(w) }
     }
 }
 
@@ -363,9 +370,10 @@ impl<'a> From<&'a str> for Atom {
     fn from(string: &str) -> Atom {
         debug_assert!(string.len() <= u32::max_value() as usize);
         unsafe {
-            Atom(WeakAtom::new(
-                Gecko_Atomize(string.as_ptr() as *const _, string.len() as u32)
-            ))
+            Atom(WeakAtom::new(Gecko_Atomize(
+                string.as_ptr() as *const _,
+                string.len() as u32,
+            )))
         }
     }
 }
@@ -380,11 +388,7 @@ impl<'a> From<&'a [u16]> for Atom {
 impl<'a> From<&'a nsAString> for Atom {
     #[inline]
     fn from(string: &nsAString) -> Atom {
-        unsafe {
-            Atom(WeakAtom::new(
-                Gecko_Atomize16(string)
-            ))
-        }
+        unsafe { Atom(WeakAtom::new(Gecko_Atomize16(string))) }
     }
 }
 
