@@ -9,10 +9,11 @@
 #ifndef mozilla_css_ErrorReporter_h_
 #define mozilla_css_ErrorReporter_h_
 
-#include "nsString.h"
+#include "nsStringFwd.h"
 
 struct nsCSSToken;
 class nsCSSScanner;
+class nsIDocument;
 class nsIURI;
 
 namespace mozilla {
@@ -42,11 +43,9 @@ public:
     }
   }
 
-  bool ShouldReportErrors() const
-  {
-    EnsureGlobalsInitialized();
-    return sReportErrors;
-  }
+  static bool ShouldReportErrors(const nsIDocument&);
+
+  bool ShouldReportErrors();
 
   void OutputError();
   void OutputError(uint32_t aLineNumber, uint32_t aLineOffset);
@@ -66,7 +65,7 @@ public:
   // one parameter, a token
   void ReportUnexpected(const char *aMessage, const nsCSSToken& aToken);
   // one parameter which has already been escaped appropriately
-  void ReportUnexpectedUnescaped(const char *aMessage,
+  void ReportUnexpectedUnescaped(const char* aMessage,
                                  const nsAutoString& aParam);
   // two parameters, a token and a character, in that order
   void ReportUnexpected(const char *aMessage, const nsCSSToken& aToken,
@@ -94,8 +93,8 @@ private:
   nsString mErrorLine;
   nsString mFileName;
   const nsCSSScanner *mScanner;
-  const StyleSheet *mSheet;
-  const Loader *mLoader;
+  const StyleSheet* mSheet;
+  const Loader* mLoader;
   nsIURI *mURI;
   uint64_t mInnerWindowID;
   uint32_t mErrorLineNumber;
