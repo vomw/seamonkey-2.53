@@ -11,7 +11,7 @@ used Mozilla applications, such as Firefox or B2G emulator.
 from __future__ import absolute_import
 
 from .application import get_app_context
-from .base import DeviceRunner, GeckoRuntimeRunner, FennecRunner
+from .base import DeviceRunner, GeckoRuntimeRunner, FennecRunner, BlinkRuntimeRunner
 from .devices import Emulator, EmulatorAVD, Device
 
 
@@ -93,6 +93,17 @@ def B2GDesktopRunner(*args, **kwargs):
     # There is no difference between a generic and b2g desktop runner,
     # but expose a separate entry point for clarity.
     return Runner(*args, **kwargs)
+
+
+def ChromeRunner(*args, **kwargs):
+    """
+    Create a desktop Google Chrome runner.
+
+    :param binary: Path to Chrome binary.
+    :param cmdargs: Arguments to pass into the binary.
+    """
+    kwargs['app_ctx'] = get_app_context('chrome')()
+    return BlinkRuntimeRunner(*args, **kwargs)
 
 
 def FennecEmulatorRunner(avd='mozemulator-4.3',
@@ -204,11 +215,12 @@ def B2GDeviceRunner(b2g_home=None,
 
 
 runners = {
+    'chrome': ChromeRunner,
     'default': Runner,
     'b2g_desktop': B2GDesktopRunner,
     'b2g_emulator': B2GEmulatorRunner,
     'b2g_device': B2GDeviceRunner,
+    'fennec': FennecEmulatorRunner,
     'firefox': FirefoxRunner,
     'thunderbird': ThunderbirdRunner,
-    'fennec': FennecEmulatorRunner
 }
