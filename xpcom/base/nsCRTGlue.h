@@ -100,8 +100,6 @@ bool NS_IsLower(char aChar);
 
 bool NS_IsAscii(char16_t aChar);
 bool NS_IsAscii(const char16_t* aString);
-bool NS_IsAsciiAlpha(char16_t aChar);
-bool NS_IsAsciiDigit(char16_t aChar);
 bool NS_IsAsciiWhitespace(char16_t aChar);
 bool NS_IsAscii(const char* aString);
 bool NS_IsAscii(const char* aString, uint32_t aLength);
