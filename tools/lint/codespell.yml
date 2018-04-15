@@ -3,15 +3,11 @@ codespell:
     description: Check code for common misspellings
     include:
         - browser/base/content/docs/
-        - browser/experiments/docs
         - build/docs
-        - mobile/android/docs
         - python/docs
         - python/mozlint
-        - taskcluster/docs
         - testing/mozbase/docs
         - toolkit/components/extensions/docs
-        - toolkit/components/telemetry/docs/
         - toolkit/crashreporter/docs
         - tools/lint
     exclude:
