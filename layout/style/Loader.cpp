@@ -625,7 +625,7 @@ SheetLoadData::OnStreamComplete(nsIUnicharStreamLoader* aLoader,
   nsCString bytes;
   aLoader->GetRawBuffer(bytes);
 
-  nsresult rv = VerifySheetReadyToParse(aStatus, bytes, channel);
+  nsresult rv = VerifySheetReadyToParse(aStatus, bytes, EmptyCString(), channel);
   if (rv != NS_OK_PARSE_SHEET) {
     return rv;
   }
@@ -648,7 +648,8 @@ SheetLoadData::OnStreamComplete(nsIUnicharStreamLoader* aLoader,
  */
 nsresult
 SheetLoadData::VerifySheetReadyToParse(nsresult aStatus,
-                                       const nsACString& aBytes,
+                                       const nsACString& aBytes1,
+                                       const nsACString& aBytes2,
                                        nsIChannel* aChannel)
 {
   LOG(("SheetLoadData::OnStreamComplete"));
@@ -841,7 +842,7 @@ SheetLoadData::VerifySheetReadyToParse(nsresult aStatus,
       mLoader->mDocument->GetDocumentURI()->GetAsciiSpec(sourceUri);
     }
     nsresult rv = SRICheck::VerifyIntegrity(
-      sriMetadata, aChannel, aBytes, sourceUri, mLoader->mReporter);
+      sriMetadata, aChannel, aBytes1, aBytes2, sourceUri, mLoader->mReporter);
 
     nsCOMPtr<nsILoadGroup> loadGroup;
     aChannel->GetLoadGroup(getter_AddRefs(loadGroup));
