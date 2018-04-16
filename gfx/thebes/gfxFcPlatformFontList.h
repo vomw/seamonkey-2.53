@@ -94,7 +94,7 @@ public:
     // of the font data and the FT_Face
     explicit gfxFontconfigFontEntry(const nsAString& aFaceName,
                                     uint16_t aWeight,
-                                    int16_t aStretch,
+                                    uint16_t aStretch,
                                     uint8_t aStyle,
                                     const uint8_t *aData,
                                     uint32_t aLength,
@@ -104,7 +104,7 @@ public:
     explicit gfxFontconfigFontEntry(const nsAString& aFaceName,
                                     FcPattern* aFontPattern,
                                     uint16_t aWeight,
-                                    int16_t aStretch,
+                                    uint16_t aStretch,
                                     uint8_t aStyle);
 
     gfxFontEntry* Clone() const override;
@@ -288,11 +288,11 @@ public:
 
     gfxFontEntry*
     LookupLocalFont(const nsAString& aFontName, uint16_t aWeight,
-                    int16_t aStretch, uint8_t aStyle) override;
+                    uint16_t aStretch, uint8_t aStyle) override;
 
     gfxFontEntry*
     MakePlatformFont(const nsAString& aFontName, uint16_t aWeight,
-                     int16_t aStretch,
+                     uint16_t aStretch,
                      uint8_t aStyle,
                      const uint8_t* aFontData,
                      uint32_t aLength) override;

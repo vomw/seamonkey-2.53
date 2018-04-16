@@ -97,7 +97,7 @@ public:
     virtual already_AddRefed<gfxUserFontEntry> CreateUserFontEntry(
                                    const nsTArray<gfxFontFaceSrc>& aFontFaceSrcList,
                                    uint32_t aWeight,
-                                   int32_t aStretch,
+                                   uint32_t aStretch,
                                    uint8_t aStyle,
                                    const nsTArray<gfxFontFeature>& aFeatureSettings,
                                    const nsTArray<gfxFontVariation>& aVariationSettings,
@@ -317,7 +317,7 @@ private:
               const nsAString& aFont,
               RefPtr<SharedFontList>& aFamilyList,
               uint32_t& aWeight,
-              int32_t& aStretch,
+              uint32_t& aStretch,
               uint8_t& aStyle,
               ErrorResult& aRv);
   void FindMatchingFontFaces(const nsAString& aFont,

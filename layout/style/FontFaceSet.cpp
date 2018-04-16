@@ -208,7 +208,7 @@ FontFaceSet::ParseFontShorthandForMatching(
                             const nsAString& aFont,
                             RefPtr<SharedFontList>& aFamilyList,
                             uint32_t& aWeight,
-                            int32_t& aStretch,
+                            uint32_t& aStretch,
                             uint8_t& aStyle,
                             ErrorResult& aRv)
 {
@@ -310,7 +310,7 @@ FontFaceSet::FindMatchingFontFaces(const nsAString& aFont,
 {
   RefPtr<SharedFontList> familyList;
   uint32_t weight;
-  int32_t stretch;
+  uint32_t stretch;
   uint8_t italicStyle;
   ParseFontShorthandForMatching(aFont, familyList, weight, stretch, italicStyle,
                                 aRv);
@@ -1026,7 +1026,7 @@ FontFaceSet::FindOrCreateUserFontEntryFromFontFace(const nsAString& aFamilyName,
   nsCSSUnit unit;
 
   uint32_t weight = NS_FONT_WEIGHT_NORMAL;
-  int32_t stretch = NS_STYLE_FONT_STRETCH_NORMAL;
+  uint32_t stretch = NS_STYLE_FONT_STRETCH_NORMAL;
   uint8_t italicStyle = NS_STYLE_FONT_STYLE_NORMAL;
   uint32_t languageOverride = NO_FONT_LANGUAGE_OVERRIDE;
   uint8_t fontDisplay = NS_FONT_DISPLAY_AUTO;
@@ -2009,7 +2009,7 @@ FontFaceSet::UserFontSet::DoRebuildUserFontSet()
 FontFaceSet::UserFontSet::CreateUserFontEntry(
                                const nsTArray<gfxFontFaceSrc>& aFontFaceSrcList,
                                uint32_t aWeight,
-                               int32_t aStretch,
+                               uint32_t aStretch,
                                uint8_t aStyle,
                                const nsTArray<gfxFontFeature>& aFeatureSettings,
                                const nsTArray<gfxFontVariation>& aVariationSettings,
