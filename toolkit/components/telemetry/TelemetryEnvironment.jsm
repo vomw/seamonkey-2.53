@@ -616,7 +616,6 @@ EnvironmentAddonBuilder.prototype = {
       activeAddons: await this._getActiveAddons(),
       theme: await this._getActiveTheme(),
       activeGMPlugins: await this._getActiveGMPlugins(),
-      activeExperiment: {},
       persona: personaId,
     };
 
