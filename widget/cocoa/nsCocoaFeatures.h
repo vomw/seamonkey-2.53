@@ -20,6 +20,7 @@ public:
   static int32_t macOSVersionBugFix();
   static bool OnYosemiteOrLater();
   static bool OnElCapitanOrLater();
+  static bool OnSierraExactly();
   static bool OnSierraOrLater();
   static bool OnHighSierraOrLater();
   static bool OnMojaveOrLater();
@@ -49,9 +50,9 @@ private:
   static int32_t mOSVersion;
 };
 
-// C-callable helper for cairo-quartz-font.c
+// C-callable helper for cairo-quartz-font.c and SkFontHost_mac.cpp
 extern "C" {
-    bool Gecko_OnSierraOrLater();
+    bool Gecko_OnSierraExactly();
 }
 
 #endif // nsCocoaFeatures_h_
