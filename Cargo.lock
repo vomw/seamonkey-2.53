@@ -55,7 +55,7 @@ dependencies = [
 
 [[package]]
 name = "audioipc"
-version = "0.2.3"
+version = "0.2.4"
 dependencies = [
  "bincode",
  "bytes",
@@ -91,11 +91,11 @@ dependencies = [
 
 [[package]]
 name = "audioipc-server"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "audioipc",
  "bytes",
- "cubeb",
+ "cubeb-core",
  "error-chain",
  "futures",
  "lazycell",
