@@ -154,12 +154,16 @@ nsCocoaFeatures::InitializeVersionNumbers() {
   return (macOSVersion() >= MACOS_VERSION_10_11_HEX);
 }
 
+/* static */ bool nsCocoaFeatures::OnSierraExactly() {
+  return (macOSVersion() >= MACOS_VERSION_10_12_HEX) && (macOSVersion() < MACOS_VERSION_10_13_HEX);
+}
+
+/* Version of OnSierraExactly as global function callable from cairo & skia */
+bool Gecko_OnSierraExactly() { return nsCocoaFeatures::OnSierraExactly(); }
+
 /* static */ bool nsCocoaFeatures::OnSierraOrLater() {
   return (macOSVersion() >= MACOS_VERSION_10_12_HEX);
 }
-
-/* Version of OnSierraOrLater as a global function callable from C (cairo) */
-bool Gecko_OnSierraOrLater() { return nsCocoaFeatures::OnSierraOrLater(); }
 
 /* static */ bool nsCocoaFeatures::OnHighSierraOrLater() {
   return (macOSVersion() >= MACOS_VERSION_10_13_HEX);
