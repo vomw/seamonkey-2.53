@@ -208,19 +208,6 @@ SetProcessPrioritySupported()
 }
 
 void
-SetCurrentThreadPriority(ThreadPriority aThreadPriority)
-{
-  NS_RUNTIMEABORT("Setting current thread priority cannot be called from sandboxed contexts.");
-}
-
-void
-SetThreadPriority(PlatformThreadId aThreadId,
-                  ThreadPriority aThreadPriority)
-{
-  NS_RUNTIMEABORT("Setting thread priority cannot be called from sandboxed contexts.");
-}
-
-void
 StartDiskSpaceWatcher()
 {
   MOZ_CRASH("StartDiskSpaceWatcher() can't be called from sandboxed contexts.");
