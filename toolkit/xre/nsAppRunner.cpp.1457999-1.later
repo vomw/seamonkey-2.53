@@ -1,0 +1,110 @@
+--- nsAppRunner.cpp
++++ nsAppRunner.cpp
+@@ -3156,43 +3020,16 @@ public:
+   bool mDisableRemote;
+ #endif
+ 
+ #if defined(MOZ_WIDGET_GTK)
+   GdkDisplay* mGdkDisplay;
+ #endif
+ };
+ 
+-#ifdef XP_WIN
+-namespace {
+-
+-bool PolicyHasRegValue(HKEY aKey, LPCWSTR aName, DWORD* aValue)
+-{
+-  DWORD len = sizeof(DWORD);
+-  LONG ret = ::RegGetValueW(aKey, L"SOFTWARE\\Policies\\Mozilla\\Firefox", aName,
+-                            RRF_RT_DWORD, nullptr, aValue, &len);
+-  return ret == ERROR_SUCCESS;
+-}
+-
+-bool SafeModeBlockedByPolicy()
+-{
+-  LPCTSTR policyName = L"DisableSafeMode";
+-  DWORD value;
+-  if (PolicyHasRegValue(HKEY_LOCAL_MACHINE, policyName, &value)) {
+-    return value == 1;
+-  }
+-  if (PolicyHasRegValue(HKEY_CURRENT_USER, policyName, &value)) {
+-    return value == 1;
+-  }
+-  return false;
+-}
+-
+-} // anonymous namespace
+-#endif // XP_WIN
+-
+ #if defined(XP_UNIX) && !defined(ANDROID)
+ static SmprintfPointer
+ FormatUid(uid_t aId)
+ {
+   if (const auto pw = getpwuid(aId)) {
+     return mozilla::Smprintf("%s", pw->pw_name);
+   }
+   return mozilla::Smprintf("uid %d", static_cast<int>(aId));
+@@ -3581,59 +3418,22 @@ XREMain::XRE_mainInit(bool* aExitFlag)
+   // Add the -override argument back (it is removed automatically be CheckArg) if there is one
+   if (override) {
+     gRestartArgv[gRestartArgc++] = const_cast<char*>("-override");
+     gRestartArgv[gRestartArgc++] = const_cast<char*>(override);
+   }
+ 
+   gRestartArgv[gRestartArgc] = nullptr;
+ 
+-
+-  ar = CheckArg("safe-mode", true);
+-  if (ar == ARG_BAD) {
+-    PR_fprintf(PR_STDERR, "Error: argument --safe-mode is invalid when argument --osint is specified\n");
++  Maybe<bool> safeModeRequested = IsSafeModeRequested(gArgc, gArgv);
++  if (!safeModeRequested) {
+     return 1;
+   }
+-  if (ar == ARG_FOUND) {
+-    gSafeMode = true;
+-  }
+-
+-#ifdef XP_WIN
+-  // If the shift key is pressed and the ctrl and / or alt keys are not pressed
+-  // during startup start in safe mode. GetKeyState returns a short and the high
+-  // order bit will be 1 if the key is pressed. By masking the returned short
+-  // with 0x8000 the result will be 0 if the key is not pressed and non-zero
+-  // otherwise.
+-  if ((GetKeyState(VK_SHIFT) & 0x8000) &&
+-      !(GetKeyState(VK_CONTROL) & 0x8000) &&
+-      !(GetKeyState(VK_MENU) & 0x8000) &&
+-      !EnvHasValue("MOZ_DISABLE_SAFE_MODE_KEY")) {
+-    gSafeMode = true;
+-  }
+-#endif
+-
+-#ifdef XP_MACOSX
+-  if ((GetCurrentEventKeyModifiers() & optionKey) &&
+-      !EnvHasValue("MOZ_DISABLE_SAFE_MODE_KEY"))
+-    gSafeMode = true;
+-#endif
+-
+-#ifdef XP_WIN
+-if (gSafeMode && SafeModeBlockedByPolicy()) {
+-    gSafeMode = false;
+-  }
+-#endif
+-
+-  // The Safe Mode Policy should not be enforced for the env var case
+-  // (used by updater and crash-recovery).
+-  if (EnvHasValue("MOZ_SAFE_MODE_RESTART")) {
+-    gSafeMode = true;
+-    // unset the env variable
+-    SaveToEnv("MOZ_SAFE_MODE_RESTART=");
+-  }
++
++  gSafeMode = safeModeRequested.value();
+ 
+ #ifdef XP_WIN
+   {
+     // Add CPU microcode version to the crash report as "CPUMicrocodeVersion".
+     // It feels like this code may belong in nsSystemInfo instead.
+     int cpuUpdateRevision = -1;
+     HKEY key;
+     static const WCHAR keyName[] =
