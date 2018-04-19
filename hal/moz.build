@@ -98,7 +98,6 @@ else:
 # Fallbacks for backends implemented on Gonk only.
 UNIFIED_SOURCES += [
     'fallback/FallbackProcessPriority.cpp',
-    'fallback/FallbackThreadPriority.cpp',
 ]
 
 # Fallbacks for backends implemented on Android only.
