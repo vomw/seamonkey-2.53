@@ -207,19 +207,6 @@ SetProcessPrioritySupported()
   return false;
 }
 
-void
-SetCurrentThreadPriority(ThreadPriority aThreadPriority)
-{
-  NS_RUNTIMEABORT("Setting current thread priority cannot be called from sandboxed contexts.");
-}
-
-void
-SetThreadPriority(PlatformThreadId aThreadId,
-                  ThreadPriority aThreadPriority)
-{
-  NS_RUNTIMEABORT("Setting thread priority cannot be called from sandboxed contexts.");
-}
-
 class HalParent : public PHalParent
                 , public BatteryObserver
                 , public NetworkObserver
