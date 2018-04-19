@@ -283,11 +283,6 @@ CompositorBridgeParent::FinishShutdown()
   sIndirectLayerTrees.clear();
 }
 
-static void SetThreadPriority()
-{
-  hal::SetCurrentThreadPriority(hal::THREAD_PRIORITY_COMPOSITOR);
-}
-
 #ifdef COMPOSITOR_PERFORMANCE_WARNING
 static int32_t
 CalculateCompositionFrameRate()
@@ -387,9 +382,6 @@ CompositorBridgeParent::Initialize()
   MOZ_ASSERT(CompositorLoop());
   CompositorLoop()->PostTask(NewRunnableFunction(&AddCompositor,
                                                  this, &mCompositorBridgeID));
-
-  CompositorLoop()->PostTask(NewRunnableFunction(SetThreadPriority));
-
 
   { // scope lock
     MonitorAutoLock lock(*sIndirectLayerTreesLock);
