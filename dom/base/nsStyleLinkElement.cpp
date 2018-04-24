@@ -201,7 +201,6 @@ nsStyleLinkElement::UpdateStyleSheetInternal(nsIDocument* aOldDocument,
                                              ShadowRoot* aOldShadowRoot,
                                              ForceUpdate aForceUpdate)
 {
-  bool notify, alternate;
   return DoUpdateStyleSheet(
     aOldDocument, aOldShadowRoot, nullptr, aForceUpdate);
 }
