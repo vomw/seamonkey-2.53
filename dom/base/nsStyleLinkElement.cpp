@@ -502,8 +502,6 @@ nsStyleLinkElement::DoUpdateStyleSheet(nsIDocument* aOldDocument,
     scopeElement->SetIsElementInStyleScopeFlagOnSubtree(true);
   }
 
-  bool doneLoading = false;
-  IsAlternate isAlternate = IsAlternate::No;
   if (isInline) {
     nsAutoString text;
     if (!nsContentUtils::GetNodeTextContent(thisContent, false, text, fallible)) {
@@ -524,49 +522,49 @@ nsStyleLinkElement::DoUpdateStyleSheet(nsIDocument* aOldDocument,
     }
 
     // Parse the style sheet.
-    rv = doc->CSSLoader()->
+    return doc->CSSLoader()->
       LoadInlineStyle(thisContent, text, mLineNumber, title, media,
-                      scopeElement, aObserver, &doneLoading, &isAlternate);
-    if (NS_FAILED(rv)) {
-      return Err(rv);
-    }
+                      scopeElement, aObserver);
   }
-  else {
-    nsAutoString integrity;
-    thisContent->GetAttr(kNameSpaceID_None, nsGkAtoms::integrity, integrity);
-    if (!integrity.IsEmpty()) {
-      MOZ_LOG(SRILogHelper::GetSriLog(), mozilla::LogLevel::Debug,
-              ("nsStyleLinkElement::DoUpdateStyleSheet, integrity=%s",
-               NS_ConvertUTF16toUTF8(integrity).get()));
-    }
-
-    // if referrer attributes are enabled in preferences, load the link's referrer
-    // attribute. If the link does not provide a referrer attribute, ignore this
-    // and use the document's referrer policy
-
-    net::ReferrerPolicy referrerPolicy = GetLinkReferrerPolicy();
-    if (referrerPolicy == net::RP_Unset) {
-      referrerPolicy = doc->GetReferrerPolicy();
-    }
-
-    // XXXbz clone the URI here to work around content policies modifying URIs.
-    nsCOMPtr<nsIURI> clonedURI;
-    uri->Clone(getter_AddRefs(clonedURI));
-    NS_ENSURE_TRUE(clonedURI, NS_ERROR_OUT_OF_MEMORY);
-    nsresult rv = doc->CSSLoader()->
-      LoadStyleLink(thisContent, clonedURI, title, media, hasAlternateRel,
-                    GetCORSMode(), referrerPolicy, integrity,
-                    aObserver, &isAlternate);
-    if (NS_FAILED(rv)) {
-      // Don't propagate LoadStyleLink() errors further than this, since some
-      // consumers (e.g. nsXMLContentSink) will completely abort on innocuous
-      // things like a stylesheet load being blocked by the security system.
-      return Update { };
-    }
+  nsAutoString integrity;
+  thisContent->GetAttr(kNameSpaceID_None, nsGkAtoms::integrity, integrity);
+  if (!integrity.IsEmpty()) {
+    MOZ_LOG(SRILogHelper::GetSriLog(), mozilla::LogLevel::Debug,
+            ("nsStyleLinkElement::DoUpdateStyleSheet, integrity=%s",
+             NS_ConvertUTF16toUTF8(integrity).get()));
   }
 
-  auto willNotify = doneLoading ? WillNotify::No : WillNotify::Yes;
-  return Update { willNotify, isAlternate };
+  // if referrer attributes are enabled in preferences, load the link's referrer
+  // attribute. If the link does not provide a referrer attribute, ignore this
+  // and use the document's referrer policy
+
+  net::ReferrerPolicy referrerPolicy = GetLinkReferrerPolicy();
+  if (referrerPolicy == net::RP_Unset) {
+    referrerPolicy = doc->GetReferrerPolicy();
+  }
+
+  // XXXbz clone the URI here to work around content policies modifying URIs.
+  nsCOMPtr<nsIURI> clonedURI;
+  uri->Clone(getter_AddRefs(clonedURI));
+  if (!clonedURI)
+    return Err(NS_ERROR_OUT_OF_MEMORY);
+  auto resultOrError =
+    doc->CSSLoader()->LoadStyleLink(thisContent,
+                                    clonedURI,
+                                    title,
+                                    media,
+                                    hasAlternateRel,
+                                    GetCORSMode(),
+                                    referrerPolicy,
+                                    integrity,
+                                    aObserver);
+  if (resultOrError.isErr()) {
+    // Don't propagate LoadStyleLink() errors further than this, since some
+    // consumers (e.g. nsXMLContentSink) will completely abort on innocuous
+    // things like a stylesheet load being blocked by the security system.
+    return Update { };
+  }
+  return resultOrError;
 }
 
 void
