@@ -1988,6 +1988,7 @@ dependencies = [
  "core-foundation",
  "core-graphics",
  "dwrote",
+ "env_logger",
  "euclid",
  "foreign-types",
  "gleam",
