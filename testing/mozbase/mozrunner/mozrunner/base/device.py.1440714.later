@@ -1,0 +1,26 @@
+--- device.py
++++ device.py
+@@ -111,20 +111,20 @@ class DeviceRunner(BaseRunner):
+ 
+     @property
+     def returncode(self):
+         """The returncode of the remote process.
+ 
+         A value of None indicates the process is still running. Otherwise 0 is
+         returned, because there is no known way yet to retrieve the real exit code.
+         """
+-        if self.app_ctx.dm.processExist(self.app_ctx.remote_process) is None:
+-            return 0
++        if self.app_ctx.device.process_exist(self.app_ctx.remote_process):
++            return None
+ 
+-        return None
++        return 0
+ 
+     def wait(self, timeout=None):
+         """Wait for the remote process to exit.
+ 
+         :param timeout: if not None, will return after timeout seconds.
+ 
+         :returns: the process return code or None if timeout was reached
+                   and the process is still running.
