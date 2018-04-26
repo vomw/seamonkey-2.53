@@ -153,6 +153,7 @@ const RESTARTLESS_TYPES = new Set([
   "apiextension",
   "dictionary",
   "webextension",
+  "webextension-dictionary",
   "webextension-theme",
 ]);
 
@@ -336,7 +337,7 @@ async function loadManifestFromWebManifest(aUri) {
   addon.version = manifest.version;
   addon.type = extension.type === "extension" ?
                "webextension" : `webextension-${extension.type}`;
-  addon.unpack = false;
+  addon.unpack = addon.type === "webextension-dictionary";;
   addon.strictCompatibility = true;
   addon.bootstrap = true;
   addon.multiprocessCompatible = true;
