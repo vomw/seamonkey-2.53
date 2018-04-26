@@ -172,6 +172,7 @@ const COMPATIBLE_BY_DEFAULT_TYPES = {
 const RESTARTLESS_TYPES = new Set([
   "dictionary",
   "webextension",
+  "webextension-dictionary",
   "webextension-theme",
 ]);
 
@@ -526,7 +527,7 @@ async function loadManifestFromWebManifest(aUri) {
   addon.version = manifest.version;
   addon.type = extension.type === "extension" ?
                "webextension" : `webextension-${extension.type}`;
-  addon.unpack = false;
+  addon.unpack = addon.type === "webextension-dictionary";;
   addon.strictCompatibility = true;
   addon.bootstrap = true;
   addon.multiprocessCompatible = true;
