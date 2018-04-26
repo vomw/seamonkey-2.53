@@ -298,7 +298,7 @@ public:
   }
 
 private:
-  wr::LayerRect ClipRect()
+  wr::LayoutRect ClipRect()
   {
     return wr::ToRoundedLayoutRect(mClipStack.LastElement());
   }
@@ -322,7 +322,7 @@ private:
   layers::WebRenderLayerManager* mManager;
 
   // Computed facts
-  wr::LayerRect mBoundsRect;
+  wr::LayoutRect mBoundsRect;
   nsTArray<LayoutDeviceRect> mClipStack;
   bool mBackfaceVisible;
 
