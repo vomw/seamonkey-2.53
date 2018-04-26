@@ -57,8 +57,8 @@ class DeviceRunner(BaseRunner):
     @property
     def command(self):
         cmd = [self.app_ctx.adb]
-        if self.app_ctx.dm._deviceSerial:
-            cmd.extend(['-s', self.app_ctx.dm._deviceSerial])
+        if self.app_ctx.device_serial:
+            cmd.extend(['-s', self.app_ctx.device_serial])
         cmd.append('shell')
         for k, v in self._device_env.iteritems():
             cmd.append('%s=%s' % (k, v))
@@ -87,7 +87,7 @@ class DeviceRunner(BaseRunner):
             if self.is_running():
                 break
             time.sleep(1)
-        else:
+        if not self.is_running():
             print("timed out waiting for '%s' process to start" % self.app_ctx.remote_process)
 
         if not self.device.wait_for_net():
@@ -106,8 +106,7 @@ class DeviceRunner(BaseRunner):
 
         remote_pid = self.is_running()
         if remote_pid:
-            self.app_ctx.dm.killProcess(
-                self.app_ctx.remote_process, sig=sig)
+            self.app_ctx.device.pkill(self.app_ctx.remote_process, sig=sig)
             if not _wait_for_shutdown(remote_pid) and sig is not None:
                 print("timed out waiting for '%s' process to exit, trying "
                       "without signal {}".format(
@@ -170,8 +169,8 @@ class FennecRunner(DeviceRunner):
     @property
     def command(self):
         cmd = [self.app_ctx.adb]
-        if self.app_ctx.dm._deviceSerial:
-            cmd.extend(["-s", self.app_ctx.dm._deviceSerial])
+        if self.app_ctx.device_serial:
+            cmd.extend(["-s", self.app_ctx.device_serial])
         cmd.append("shell")
         app = "%s/org.mozilla.gecko.BrowserApp" % self.app_ctx.remote_process
         am_subcommand = ["am", "start", "-a", "android.activity.MAIN", "-n", app]
