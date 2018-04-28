@@ -801,6 +801,8 @@ SERVO_BINDING_FUNC(Servo_ParseFontShorthandForMatching, bool,
 
 SERVO_BINDING_FUNC(Servo_Property_SupportsType, bool,
                    const nsACString* name, uint32_t ty, bool* found);
+SERVO_BINDING_FUNC(Servo_Property_GetCSSValuesForProperty, void,
+                   const nsACString* name, bool* found, nsTArray<nsString>* result)
 
 // AddRef / Release functions
 #define SERVO_ARC_TYPE(name_, type_)                                \
