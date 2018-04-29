@@ -19,8 +19,9 @@ class FreeBSDBootstrapper(BaseBootstrapper):
             'gtar',
             'npm',
             'pkgconf',
-            'rust',
             'py%s%s-sqlite3' % sys.version_info[0:2],
+            'python3',
+            'rust',
             'watchman',
             'zip',
         ]
