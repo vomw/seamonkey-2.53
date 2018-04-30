@@ -1,0 +1,38 @@
+--- BrowserTestUtils.jsm
++++ BrowserTestUtils.jsm
+@@ -972,16 +976,17 @@ var BrowserTestUtils = {
+                           autoremove = true) {
+     let id = gListenerId++;
+     let checkFnSource = checkFn ? encodeURIComponent(escape(checkFn.toSource())) : "";
+ 
+     // To correctly handle frameloader swaps, we load a frame script
+     // into all tabs but ignore messages from the ones not related to
+     // |browser|.
+ 
++    /* eslint-disable no-eval */
+     function frameScript(id, eventName, useCapture, checkFnSource, wantsUntrusted) {
+       let checkFn;
+       if (checkFnSource) {
+         checkFn = eval(`(() => (${unescape(checkFnSource)}))()`);
+       }
+ 
+       function listener(event) {
+         if (checkFn && !checkFn(event)) {
+@@ -993,16 +998,17 @@ var BrowserTestUtils = {
+         if (msg.data == id) {
+           removeMessageListener("ContentEventListener:Remove", removeListener);
+           removeEventListener(eventName, listener, useCapture, wantsUntrusted);
+         }
+       }
+       addMessageListener("ContentEventListener:Remove", removeListener);
+       addEventListener(eventName, listener, useCapture, wantsUntrusted);
+     }
++    /* eslint-enable no-eval */
+ 
+     let frameScriptSource =
+         `data:,(${frameScript.toString()})(${id}, "${eventName}", ${useCapture}, "${checkFnSource}", ${wantsUntrusted})`;
+ 
+     let mm = Services.mm;
+ 
+     function runListener(msg) {
+       if (msg.data == id && msg.target == browser) {
