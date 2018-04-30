@@ -1,0 +1,164 @@
+--- pageError.js
++++ pageError.js
+@@ -39,24 +39,24 @@ stubPreparedMessages.set(`ReferenceError
+     },
+     {
+       "filename": "http://example.com/browser/devtools/client/webconsole/test/fixtures/stub-generators/test-console-api.html",
+       "lineNumber": 9,
+       "columnNumber": 3,
+       "functionName": null
+     },
+     {
+-      "filename": "resource://testing-common/content-task.js line 50 > eval",
++      "filename": "resource://testing-common/content-task.js line 55 > eval",
+       "lineNumber": 7,
+       "columnNumber": 9,
+       "functionName": null
+     },
+     {
+       "filename": "resource://testing-common/content-task.js",
+-      "lineNumber": 51,
++      "lineNumber": 56,
+       "columnNumber": 20,
+       "functionName": null
+     }
+   ],
+   "frame": {
+     "source": "http://example.com/browser/devtools/client/webconsole/test/fixtures/stub-generators/test-console-api.html",
+     "line": 3,
+     "column": 5
+@@ -78,24 +78,24 @@ stubPreparedMessages.set(`SyntaxError: r
+   "type": "log",
+   "helperType": null,
+   "level": "error",
+   "messageText": "SyntaxError: redeclaration of let a",
+   "parameters": null,
+   "repeatId": "{\"frame\":{\"source\":\"http://example.com/browser/devtools/client/webconsole/test/fixtures/stub-generators/test-console-api.html\",\"line\":2,\"column\":9},\"groupId\":null,\"indent\":0,\"level\":\"error\",\"messageText\":\"SyntaxError: redeclaration of let a\",\"parameters\":null,\"source\":\"javascript\",\"type\":\"log\",\"userProvidedStyles\":null,\"private\":false}",
+   "stacktrace": [
+     {
+-      "filename": "resource://testing-common/content-task.js line 50 > eval",
++      "filename": "resource://testing-common/content-task.js line 55 > eval",
+       "lineNumber": 7,
+       "columnNumber": 9,
+       "functionName": null
+     },
+     {
+       "filename": "resource://testing-common/content-task.js",
+-      "lineNumber": 51,
++      "lineNumber": 56,
+       "columnNumber": 20,
+       "functionName": null
+     }
+   ],
+   "frame": {
+     "source": "http://example.com/browser/devtools/client/webconsole/test/fixtures/stub-generators/test-console-api.html",
+     "line": 2,
+     "column": 9
+@@ -136,24 +136,24 @@ stubPreparedMessages.set(`TypeError long
+   "stacktrace": [
+     {
+       "filename": "http://example.com/browser/devtools/client/webconsole/test/fixtures/stub-generators/test-console-api.html",
+       "lineNumber": 1,
+       "columnNumber": 7,
+       "functionName": null
+     },
+     {
+-      "filename": "resource://testing-common/content-task.js line 50 > eval",
++      "filename": "resource://testing-common/content-task.js line 55 > eval",
+       "lineNumber": 7,
+       "columnNumber": 9,
+       "functionName": null
+     },
+     {
+       "filename": "resource://testing-common/content-task.js",
+-      "lineNumber": 51,
++      "lineNumber": 56,
+       "columnNumber": 20,
+       "functionName": null
+     }
+   ],
+   "frame": {
+     "source": "http://example.com/browser/devtools/client/webconsole/test/fixtures/stub-generators/test-console-api.html",
+     "line": 1,
+     "column": 7
+@@ -242,24 +242,24 @@ stubPackets.set(`ReferenceError: asdf is
+       },
+       {
+         "filename": "http://example.com/browser/devtools/client/webconsole/test/fixtures/stub-generators/test-console-api.html",
+         "lineNumber": 9,
+         "columnNumber": 3,
+         "functionName": null
+       },
+       {
+-        "filename": "resource://testing-common/content-task.js line 50 > eval",
++        "filename": "resource://testing-common/content-task.js line 55 > eval",
+         "lineNumber": 7,
+         "columnNumber": 9,
+         "functionName": null
+       },
+       {
+         "filename": "resource://testing-common/content-task.js",
+-        "lineNumber": 51,
++        "lineNumber": 56,
+         "columnNumber": 20,
+         "functionName": null
+       }
+     ],
+     "notes": null
+   }
+ });
+ 
+@@ -278,24 +278,24 @@ stubPackets.set(`SyntaxError: redeclarat
+     "warning": false,
+     "error": false,
+     "exception": true,
+     "strict": false,
+     "info": false,
+     "private": false,
+     "stacktrace": [
+       {
+-        "filename": "resource://testing-common/content-task.js line 50 > eval",
++        "filename": "resource://testing-common/content-task.js line 55 > eval",
+         "lineNumber": 7,
+         "columnNumber": 9,
+         "functionName": null
+       },
+       {
+         "filename": "resource://testing-common/content-task.js",
+-        "lineNumber": 51,
++        "lineNumber": 56,
+         "columnNumber": 20,
+         "functionName": null
+       }
+     ],
+     "notes": [
+       {
+         "messageBody": "Previously declared at line 2, column 6",
+         "frame": {
+@@ -334,24 +334,24 @@ stubPackets.set(`TypeError longString me
+     "stacktrace": [
+       {
+         "filename": "http://example.com/browser/devtools/client/webconsole/test/fixtures/stub-generators/test-console-api.html",
+         "lineNumber": 1,
+         "columnNumber": 7,
+         "functionName": null
+       },
+       {
+-        "filename": "resource://testing-common/content-task.js line 50 > eval",
++        "filename": "resource://testing-common/content-task.js line 55 > eval",
+         "lineNumber": 7,
+         "columnNumber": 9,
+         "functionName": null
+       },
+       {
+         "filename": "resource://testing-common/content-task.js",
+-        "lineNumber": 51,
++        "lineNumber": 56,
+         "columnNumber": 20,
+         "functionName": null
+       }
+     ],
+     "notes": null
+   }
+ });
+ 
