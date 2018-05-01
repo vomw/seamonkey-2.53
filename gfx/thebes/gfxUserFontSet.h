@@ -652,8 +652,7 @@ public:
                  gfxCharacterMap* aUnicodeRanges,
                  uint8_t aFontDisplay);
 
-    gfxFont* CreateFontInstance(const gfxFontStyle* aFontStyle,
-                                bool aNeedsBold) override;
+    gfxFont* CreateFontInstance(const gfxFontStyle* aFontStyle) override;
 
     gfxFontEntry* GetPlatformFontEntry() const { return mPlatformFontEntry; }
 
