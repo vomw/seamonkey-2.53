@@ -36,6 +36,7 @@ cubeb-remoting = ["cubeb-core", "cubeb", "cubeb-backend", "audioipc-client", "au
 cubeb_pulse_rust = ["cubeb-pulse"]
 gecko_debug = ["geckoservo/gecko_debug", "nsstring/gecko_debug"]
 simd-accel = ["encoding_c/simd-accel", "encoding_glue/simd-accel"]
+oom_with_global_alloc = []
 
 [lib]
 path = "lib.rs"
