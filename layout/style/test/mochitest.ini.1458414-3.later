@@ -1,0 +1,20 @@
+--- mochitest.ini
++++ mochitest.ini
+@@ -53,17 +53,16 @@ support-files = Ahem.ttf file_animations
+ [test_animations_dynamic_changes.html]
+ [test_animations_effect_timing_duration.html]
+ [test_animations_effect_timing_enddelay.html]
+ [test_animations_effect_timing_iterations.html]
+ [test_animations_event_order.html]
+ [test_animations_event_handler_attribute.html]
+ [test_animations_iterationstart.html]
+ [test_animations_omta.html]
+-skip-if = webrender # bug 1424752
+ [test_animations_omta_start.html]
+ [test_animations_pausing.html]
+ [test_animations_playbackrate.html]
+ [test_animations_reverse.html]
+ [test_animations_styles_on_event.html]
+ [test_animations_variable_changes.html]
+ [test_animations_with_disabled_properties.html]
+ support-files = file_animations_with_disabled_properties.html
