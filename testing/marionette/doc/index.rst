@@ -61,6 +61,7 @@ For developers
    CodeStyle.md
    Patching.md
    SeleniumAtoms.md
+   Prefs.md
    internals/index
 
 
