@@ -39,6 +39,7 @@ class FxDesktopBuild(BuildScript, TryToolsMixin, object):
                 'checkout-sources',
                 'setup-mock',
                 'build',
+                'static-analysis-autotest',
                 'upload-files',  # upload from BB to TC
                 'sendchange',
                 'check-test',
