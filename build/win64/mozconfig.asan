@@ -24,3 +24,4 @@ ac_add_options --disable-profiling
 
 . "$topsrcdir/build/mozconfig.vs-common"
 . "$topsrcdir/build/mozconfig.clang-cl"
+. "$topsrcdir/build/mozconfig.lld-link"
