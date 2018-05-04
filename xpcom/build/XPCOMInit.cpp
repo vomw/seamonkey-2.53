@@ -735,6 +735,8 @@ NS_InitMinimalXPCOM()
   NS_InitAtomTable();
   mozilla::LogModule::Init();
 
+  GkRust_Init();
+
   nsresult rv = nsThreadManager::get().Init();
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
