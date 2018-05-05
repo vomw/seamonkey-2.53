@@ -1,0 +1,22 @@
+--- glue.rs
++++ glue.rs
+@@ -86,18 +86,18 @@ use style::gecko_bindings::bindings::Raw
+ use style::gecko_bindings::bindings::nsCSSValueBorrowedMut;
+ use style::gecko_bindings::bindings::nsTArrayBorrowed_uintptr_t;
+ use style::gecko_bindings::bindings::nsTimingFunctionBorrowed;
+ use style::gecko_bindings::bindings::nsTimingFunctionBorrowedMut;
+ use style::gecko_bindings::structs;
+ use style::gecko_bindings::structs::{CallerType, CSSPseudoElementType, CompositeOperation};
+ use style::gecko_bindings::structs::{Loader, LoaderReusableStyleSheets};
+ use style::gecko_bindings::structs::{RawServoStyleRule, ComputedStyleStrong, RustString};
++use style::gecko_bindings::structs::{SheetParsingMode, nsAtom, nsCSSPropertyID};
+ use style::gecko_bindings::structs::{StyleSheet as DomStyleSheet, SheetLoadData, SheetLoadDataHolder};
+-use style::gecko_bindings::structs::{SheetParsingMode, nsAtom, nsCSSPropertyID};
+ use style::gecko_bindings::structs::{nsCSSFontDesc, nsCSSCounterDesc};
+ use style::gecko_bindings::structs::{nsRestyleHint, nsChangeHint, PropertyValuePair};
+ use style::gecko_bindings::structs::AtomArray;
+ use style::gecko_bindings::structs::IterationCompositeOperation;
+ use style::gecko_bindings::structs::MallocSizeOf as GeckoMallocSizeOf;
+ use style::gecko_bindings::structs::OriginFlags;
+ use style::gecko_bindings::structs::OriginFlags_Author;
+ use style::gecko_bindings::structs::OriginFlags_User;
