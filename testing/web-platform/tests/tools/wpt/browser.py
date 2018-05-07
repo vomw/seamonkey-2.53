@@ -3,6 +3,7 @@ import os
 import platform
 import re
 import stat
+import tempfile
 from abc import ABCMeta, abstractmethod
 from ConfigParser import RawConfigParser
 from distutils.spawn import find_executable
@@ -148,15 +149,12 @@ class Firefox(Browser):
         return os.path.join(dest, bin_path)
 
     def install_prefs(self, dest=None):
+        channel = 0
+        version = 0
         if dest is None:
             dest = os.pwd
 
-        dest = os.path.join(dest, "profiles", "common")
-        if not os.path.exists(dest):
-            os.makedirs(dest)
-        with open(os.path.join(dest, "user.js"), "wb") as f:
-            resp = get("https://hg.mozilla.org/mozilla-central/raw-file/tip/testing/profiles/common/user.js")
-            f.write(resp.content)
+        dest = os.path.join(dest, "profiles", channel, version)
 
         return dest
 
