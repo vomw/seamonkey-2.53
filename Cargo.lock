@@ -752,9 +752,9 @@ dependencies = [
 
 [[package]]
 name = "gleam"
-version = "0.4.32"
+version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "70363479f033b72dbd558fd3b6f153dd824bf4f9dcd05dfcff6cd29a3eb9a63d"
+checksum = "e47b39459e47b76be4d2c82702932cdc66df09dcb8f813424167991adb8b3380"
 dependencies = [
  "gl_generator",
 ]
