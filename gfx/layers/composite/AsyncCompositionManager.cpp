@@ -637,13 +637,16 @@ SampleAnimations(Layer* aLayer,
           return;
         }
         isAnimating = true;
+        AnimatedValue* previousValue =
+          aStorage->GetAnimatedValue(layer->GetCompositorAnimationsId());
         AnimationValue animationValue = layer->GetBaseAnimationStyle();
         AnimationHelper::SampleResult sampleResult =
           AnimationHelper::SampleAnimationForEachNode(aPreviousFrameTime,
                                                       aCurrentFrameTime,
                                                       animations,
                                                       layer->GetAnimationData(),
-                                                      animationValue);
+                                                      animationValue,
+                                                      previousValue);
         switch (sampleResult) {
           case AnimationHelper::SampleResult::Sampled: {
             Animation& animation = animations.LastElement();
@@ -670,10 +673,9 @@ SampleAnimations(Layer* aLayer,
               case eCSSProperty_transform: {
                 MOZ_ASSERT(
                   layer->AsHostLayer()->GetShadowTransformSetByAnimation());
-                AnimatedValue* transform =
-                  aStorage->GetAnimatedValue(layer->GetCompositorAnimationsId());
+                MOZ_ASSERT(previousValue);
                 MOZ_ASSERT(
-                  transform->mTransform.mTransformInDevSpace.FuzzyEqualsMultiplicative(
+                  previousValue->mTransform.mTransformInDevSpace.FuzzyEqualsMultiplicative(
                     (layer->AsHostLayer()->GetShadowBaseTransform())));
                 break;
               }
