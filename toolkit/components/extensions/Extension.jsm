@@ -1658,7 +1658,7 @@ this.Dictionary = class extends ExtensionData {
   async startup(reason) {
     this.dictionaries = {};
     for (let [lang, path] of Object.entries(this.startupData.dictionaries)) {
-      let uri = Services.io.newURI(path, null, this.rootURI);
+      let uri = Services.io.newURI(path.slice(0, -4) + ".aff", null, this.rootURI);
       this.dictionaries[lang] = uri;
 
       spellCheck.addDictionary(lang, uri);
