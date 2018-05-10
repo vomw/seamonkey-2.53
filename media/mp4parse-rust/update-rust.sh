@@ -1,6 +1,8 @@
 #!/bin/sh -e
 # Script to update mp4parse-rust sources to latest upstream
 
+set -e
+
 # Default version.
 VER="681ce17e3a600e31844a9abbad6d46e413b2beba"
 
@@ -36,7 +38,7 @@ mkdir -p mp4parse_fallible
 cp _upstream/mp4parse_fallible/* mp4parse_fallible/
 
 echo "Applying patches..."
-patch -p4 < mp4parse-cargo.patch
+patch -p3 < mp4parse-cargo.patch
 
 echo "Cleaning up..."
 rm -rf _upstream
