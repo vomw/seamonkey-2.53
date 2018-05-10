@@ -247,7 +247,8 @@ const XPI_AFTER_UI_STARTUP = "AfterFinalUIStartup";
 
 const COMPATIBLE_BY_DEFAULT_TYPES = {
   extension: true,
-  dictionary: true
+  dictionary: true,
+  "webextension-dictionary": true,
 };
 
 const MSG_JAR_FLUSH = "AddonJarFlush";
