@@ -1,0 +1,22 @@
+--- XPIDatabase.jsm
++++ XPIDatabase.jsm
+@@ -100,17 +100,18 @@ const KEY_APP_TEMPORARY               = 
+ // Properties to cache and reload when an addon installation is pending
+ const PENDING_INSTALL_METADATA =
+     ["syncGUID", "targetApplications", "userDisabled", "softDisabled",
+      "existingAddonID", "sourceURI", "releaseNotesURI", "installDate",
+      "updateDate", "applyBackgroundUpdates", "compatibilityOverrides"];
+ 
+ const COMPATIBLE_BY_DEFAULT_TYPES = {
+   extension: true,
+-  dictionary: true
++  dictionary: true,
++  "webextension-dictionary": true,
+ };
+ 
+ // Properties that exist in the install manifest
+ const PROP_LOCALE_SINGLE = ["name", "description", "creator", "homepageURL"];
+ const PROP_LOCALE_MULTI  = ["developers", "translators", "contributors"];
+ 
+ // Properties to save in JSON file
+ const PROP_JSON_FIELDS = ["id", "syncGUID", "location", "version", "type",
