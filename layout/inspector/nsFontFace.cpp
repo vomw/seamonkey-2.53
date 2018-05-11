@@ -18,7 +18,7 @@ using namespace mozilla::dom;
 
 nsFontFace::nsFontFace(gfxFontEntry*      aFontEntry,
                        gfxFontGroup*      aFontGroup,
-                       uint8_t            aMatchType)
+                       gfxTextRange::MatchType aMatchType)
   : mFontEntry(aFontEntry),
     mFontGroup(aFontGroup),
     mMatchType(aMatchType)
@@ -40,24 +40,24 @@ NS_IMPL_ISUPPORTS(nsFontFace, nsIDOMFontFace)
 NS_IMETHODIMP
 nsFontFace::GetFromFontGroup(bool * aFromFontGroup)
 {
-  *aFromFontGroup =
-    (mMatchType & gfxTextRange::kFontGroup) != 0;
+  *aFromFontGroup = bool(mMatchType &
+                         gfxTextRange::MatchType::kFontGroup);
   return NS_OK;
 }
 
 NS_IMETHODIMP
 nsFontFace::GetFromLanguagePrefs(bool * aFromLanguagePrefs)
 {
-  *aFromLanguagePrefs =
-    (mMatchType & gfxTextRange::kPrefsFallback) != 0;
+  *aFromLanguagePrefs = bool(mMatchType &
+                             gfxTextRange::MatchType::kPrefsFallback);
   return NS_OK;
 }
 
 NS_IMETHODIMP
 nsFontFace::GetFromSystemFallback(bool * aFromSystemFallback)
 {
-  *aFromSystemFallback =
-    (mMatchType & gfxTextRange::kSystemFallback) != 0;
+  *aFromSystemFallback = bool(mMatchType &
+                              gfxTextRange::MatchType::kSystemFallback);
   return NS_OK;
 }
 
