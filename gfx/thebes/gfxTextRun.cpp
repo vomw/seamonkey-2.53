@@ -1298,7 +1298,7 @@ gfxTextRun::FindFirstGlyphRunContaining(uint32_t aOffset) const
 }
 
 nsresult
-gfxTextRun::AddGlyphRun(gfxFont *aFont, uint8_t aMatchType,
+gfxTextRun::AddGlyphRun(gfxFont *aFont, gfxTextRange::MatchType aMatchType,
                         uint32_t aUTF16Offset, bool aForceNewRun,
                         gfx::ShapedTextFlags aOrientation)
 {
@@ -1630,8 +1630,8 @@ gfxTextRun::SetSpaceGlyph(gfxFont* aFont, DrawTarget* aDrawTarget,
                                              roundingFlags,
                                              nullptr);
     if (sw) {
-        AddGlyphRun(aFont, gfxTextRange::kFontGroup, aCharIndex, false,
-                    aOrientation);
+        AddGlyphRun(aFont, gfxTextRange::MatchType::kFontGroup, aCharIndex,
+                    false, aOrientation);
         CopyGlyphDataFrom(sw, aCharIndex);
     }
 }
@@ -1656,7 +1656,7 @@ gfxTextRun::SetSpaceGlyphIfSimple(gfxFont* aFont, uint32_t aCharIndex,
         return false;
     }
 
-    AddGlyphRun(aFont, gfxTextRange::kFontGroup, aCharIndex, false,
+    AddGlyphRun(aFont, gfxTextRange::MatchType::kFontGroup, aCharIndex, false,
                 aOrientation);
     CompressedGlyph g =
         CompressedGlyph::MakeSimpleGlyph(spaceWidthAppUnits, spaceGlyph);
@@ -2224,8 +2224,8 @@ gfxFontGroup::MakeSpaceTextRun(const Parameters *aParams,
         // Short-circuit for size-0 fonts, as Windows and ATSUI can't handle
         // them, and always create at least size 1 fonts, i.e. they still
         // render something for size 0 fonts.
-        textRun->AddGlyphRun(font, gfxTextRange::kFontGroup, 0, false,
-                             orientation);
+        textRun->AddGlyphRun(font, gfxTextRange::MatchType::kFontGroup, 0,
+                             false, orientation);
     }
     else {
         if (font->GetSpaceGlyph()) {
@@ -2235,7 +2235,7 @@ gfxFontGroup::MakeSpaceTextRun(const Parameters *aParams,
         } else {
             // In case the primary font doesn't have <space> (bug 970891),
             // find one that does.
-            uint8_t matchType;
+            gfxTextRange::MatchType matchType;
             gfxFont* spaceFont =
                 FindFontForChar(' ', 0, 0, Script::LATIN, nullptr,
                                 &matchType);
@@ -2268,7 +2268,8 @@ gfxFontGroup::MakeBlankTextRun(uint32_t aLength,
     if (orientation == ShapedTextFlags::TEXT_ORIENT_VERTICAL_MIXED) {
         orientation = ShapedTextFlags::TEXT_ORIENT_VERTICAL_UPRIGHT;
     }
-    textRun->AddGlyphRun(GetFirstValidFont(), gfxTextRange::kFontGroup, 0, false,
+    textRun->AddGlyphRun(GetFirstValidFont(),
+                         gfxTextRange::MatchType::kFontGroup, 0, false,
                          orientation);
     return textRun.forget();
 }
@@ -2689,7 +2690,8 @@ gfxFontGroup::InitScriptRun(DrawTarget* aDrawTarget,
                 }
             }
         } else {
-            aTextRun->AddGlyphRun(mainFont, gfxTextRange::kFontGroup,
+            aTextRun->AddGlyphRun(mainFont,
+                                  gfxTextRange::MatchType::kFontGroup,
                                   aOffset + runStart, (matchedLength > 0),
                                   range.orientation);
         }
@@ -2875,7 +2877,7 @@ gfxFontGroup::GetUnderlineOffset()
 gfxFont*
 gfxFontGroup::FindFontForChar(uint32_t aCh, uint32_t aPrevCh, uint32_t aNextCh,
                               Script aRunScript, gfxFont *aPrevMatchedFont,
-                              uint8_t *aMatchType)
+                              gfxTextRange::MatchType* aMatchType)
 {
     // If the char is a cluster extender, we want to use the same font as the
     // preceding character if possible. This is preferable to using the font
@@ -2916,7 +2918,7 @@ gfxFontGroup::FindFontForChar(uint32_t aCh, uint32_t aPrevCh, uint32_t aNextCh,
         gfxFont* firstFont = GetFontAt(0, aCh);
         if (firstFont) {
             if (firstFont->HasCharacter(aCh)) {
-                *aMatchType = gfxTextRange::kFontGroup;
+                *aMatchType = gfxTextRange::MatchType::kFontGroup;
                 return firstFont;
             }
 
@@ -2941,7 +2943,7 @@ gfxFontGroup::FindFontForChar(uint32_t aCh, uint32_t aPrevCh, uint32_t aNextCh,
                 }
             }
             if (font) {
-                *aMatchType = gfxTextRange::kFontGroup;
+                *aMatchType = gfxTextRange::MatchType::kFontGroup;
                 return font;
             }
         }
@@ -3019,7 +3021,7 @@ gfxFontGroup::FindFontForChar(uint32_t aCh, uint32_t aPrevCh, uint32_t aNextCh,
             if (pfe && pfe->HasCharacter(aCh)) {
                 font = GetFontAt(i, aCh);
                 if (font) {
-                    *aMatchType = gfxTextRange::kFontGroup;
+                    *aMatchType = gfxTextRange::MatchType::kFontGroup;
                     return font;
                 }
             }
@@ -3028,7 +3030,7 @@ gfxFontGroup::FindFontForChar(uint32_t aCh, uint32_t aPrevCh, uint32_t aNextCh,
             // build the font via GetFontAt
             font = GetFontAt(i, aCh);
             if (font) {
-                *aMatchType = gfxTextRange::kFontGroup;
+                *aMatchType = gfxTextRange::MatchType::kFontGroup;
                 return font;
             }
         }
@@ -3041,7 +3043,7 @@ gfxFontGroup::FindFontForChar(uint32_t aCh, uint32_t aPrevCh, uint32_t aNextCh,
                          "should only do fallback once per font family");
             font = FindFallbackFaceForChar(ff.Family(), aCh, aRunScript);
             if (font) {
-                *aMatchType = gfxTextRange::kFontGroup;
+                *aMatchType = gfxTextRange::MatchType::kFontGroup;
                 return font;
             }
         } else {
@@ -3055,7 +3057,7 @@ gfxFontGroup::FindFontForChar(uint32_t aCh, uint32_t aPrevCh, uint32_t aNextCh,
                  fe->Stretch() != NS_FONT_STRETCH_NORMAL)) {
                 font = FindFallbackFaceForChar(ff.Family(), aCh, aRunScript);
                 if (font) {
-                    *aMatchType = gfxTextRange::kFontGroup;
+                    *aMatchType = gfxTextRange::MatchType::kFontGroup;
                     return font;
                 }
             }
@@ -3065,7 +3067,7 @@ gfxFontGroup::FindFontForChar(uint32_t aCh, uint32_t aPrevCh, uint32_t aNextCh,
     if (fontListLength == 0) {
         gfxFont* defaultFont = GetDefaultFont();
         if (defaultFont->HasCharacter(aCh)) {
-            *aMatchType = gfxTextRange::kFontGroup;
+            *aMatchType = gfxTextRange::MatchType::kFontGroup;
             return defaultFont;
         }
     }
@@ -3077,14 +3079,14 @@ gfxFontGroup::FindFontForChar(uint32_t aCh, uint32_t aPrevCh, uint32_t aNextCh,
     // 2. search pref fonts
     gfxFont* font = WhichPrefFontSupportsChar(aCh, aNextCh);
     if (font) {
-        *aMatchType = gfxTextRange::kPrefsFallback;
+        *aMatchType = gfxTextRange::MatchType::kPrefsFallback;
         return font;
     }
 
     // 3. use fallback fonts
     // -- before searching for something else check the font used for the previous character
     if (aPrevMatchedFont && aPrevMatchedFont->HasCharacter(aCh)) {
-        *aMatchType = gfxTextRange::kSystemFallback;
+        *aMatchType = gfxTextRange::MatchType::kSystemFallback;
         return aPrevMatchedFont;
     }
 
@@ -3098,7 +3100,7 @@ gfxFontGroup::FindFontForChar(uint32_t aCh, uint32_t aPrevCh, uint32_t aNextCh,
     }
 
     // -- otherwise look for other stuff
-    *aMatchType = gfxTextRange::kSystemFallback;
+    *aMatchType = gfxTextRange::MatchType::kSystemFallback;
     return WhichSystemFontSupportsChar(aCh, aNextCh, aRunScript);
 }
 
@@ -3128,7 +3130,7 @@ void gfxFontGroup::ComputeRanges(nsTArray<gfxTextRange>& aRanges,
 
     // if we use the initial value of prevFont, we treat this as a match from
     // the font group; fixes bug 978313
-    uint8_t matchType = gfxTextRange::kFontGroup;
+    gfxTextRange::MatchType matchType = gfxTextRange::MatchType::kFontGroup;
 
     for (uint32_t i = 0; i < aLength; i++) {
 
@@ -3178,7 +3180,7 @@ void gfxFontGroup::ComputeRanges(nsTArray<gfxTextRange>& aRanges,
                     && !gfxFontUtils::IsJoinControl(ch)
                     && !gfxFontUtils::IsJoinCauser(prevCh)
                     && !gfxFontUtils::IsVarSelector(ch)))) {
-            matchType = gfxTextRange::kFontGroup;
+            matchType = gfxTextRange::MatchType::kFontGroup;
         } else {
             font = FindFontForChar(ch, prevCh, nextCh, aRunScript, prevFont,
                                    &matchType);
@@ -3186,9 +3188,9 @@ void gfxFontGroup::ComputeRanges(nsTArray<gfxTextRange>& aRanges,
 
 #ifndef RELEASE_OR_BETA
         if (MOZ_UNLIKELY(mTextPerf)) {
-            if (matchType == gfxTextRange::kPrefsFallback) {
+            if (matchType == gfxTextRange::MatchType::kPrefsFallback) {
                 mTextPerf->current.fallbackPrefs++;
-            } else if (matchType == gfxTextRange::kSystemFallback) {
+            } else if (matchType == gfxTextRange::MatchType::kSystemFallback) {
                 mTextPerf->current.fallbackSystem++;
             }
         }
@@ -3261,9 +3263,9 @@ void gfxFontGroup::ComputeRanges(nsTArray<gfxTextRange>& aRanges,
             fontMatches.AppendPrintf(" [%u:%u] %.200s (%s)", r.start, r.end,
                 (r.font.get() ?
                  NS_ConvertUTF16toUTF8(r.font->GetName()).get() : "<null>"),
-                (r.matchType == gfxTextRange::kFontGroup ?
+                (r.matchType == gfxTextRange::MatchType::kFontGroup ?
                  "list" :
-                 (r.matchType == gfxTextRange::kPrefsFallback) ?
+                 (r.matchType == gfxTextRange::MatchType::kPrefsFallback) ?
                   "prefs" : "sys"));
         }
         MOZ_LOG(log, LogLevel::Debug,\

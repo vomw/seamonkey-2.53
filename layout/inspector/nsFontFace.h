@@ -6,8 +6,8 @@
 #define __nsFontFace_h__
 
 #include "nsIDOMFontFace.h"
+#include "gfxFont.h"
 
-class gfxFontEntry;
 class gfxFontGroup;
 
 class nsFontFace : public nsIDOMFontFace
@@ -18,20 +18,21 @@ public:
 
   nsFontFace(gfxFontEntry*      aFontEntry,
              gfxFontGroup*      aFontGroup,
-             uint8_t            aMatchInfo);
+             gfxTextRange::MatchType aMatchType);
 
   gfxFontEntry* GetFontEntry() const { return mFontEntry.get(); }
 
-  void AddMatchType(uint8_t aMatchType) {
+  void AddMatchType(gfxTextRange::MatchType aMatchType) {
     mMatchType |= aMatchType;
   }
+
 
 protected:
   virtual ~nsFontFace();
 
   RefPtr<gfxFontEntry> mFontEntry;
   RefPtr<gfxFontGroup> mFontGroup;
-  uint8_t mMatchType;
+  gfxTextRange::MatchType mMatchType;
 };
 
 #endif // __nsFontFace_h__
