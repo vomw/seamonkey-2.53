@@ -575,9 +575,9 @@ checksum = "ff511d5dc435d703f4971bc399647c9bc38e20cb41452e3b9feb4765419ed3f3"
 
 [[package]]
 name = "euclid"
-version = "0.17.2"
+version = "0.17.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "adfe67a9343519c1449d208da5998c6de582de698f7a39c4ac82ffba23d131a5"
+checksum = "c95fd0d455f114291a3109286bd387bd423770058474a2d3f38b712cd661df60"
 dependencies = [
  "num-traits 0.1.43",
  "serde",
@@ -1272,9 +1272,9 @@ checksum = "3a8b4c6b8165cd1a1cd4b9b120978131389f64bdaf456435caa41e630edba903"
 
 [[package]]
 name = "plane-split"
-version = "0.8.0"
+version = "0.9.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "69c557e11e3a1533bc969fa596e5011e1d9f76dd61cd102ef942c9f8654b17a2"
+checksum = "7079b8485b4f9d9560dee7a69ca8f6ca781f9f284ff9d2bf27255d440b03e4af"
 dependencies = [
  "binary-space-partition",
  "euclid",
