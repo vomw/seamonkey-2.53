@@ -51,20 +51,6 @@ class CachedAsyncIterable {
     this.seen = [];
   }
 
-  [Symbol.iterator]() {
-    const { seen, iterator } = this;
-    let cur = 0;
-
-    return {
-      next() {
-        if (seen.length <= cur) {
-          seen.push(iterator.next());
-        }
-        return seen[cur++];
-      }
-    };
-  }
-
   [Symbol.asyncIterator]() {
     const { seen, iterator } = this;
     let cur = 0;
@@ -133,7 +119,18 @@ class Localization {
   constructor(resourceIds, generateMessages = defaultGenerateMessages) {
     this.resourceIds = resourceIds;
     this.generateMessages = generateMessages;
-    this.ctxs = new CachedAsyncIterable(this.generateMessages(this.resourceIds));
+    this.ctxs =
+      new CachedAsyncIterable(this.generateMessages(this.resourceIds));
+  }
+
+  addResourceIds(resourceIds) {
+    this.resourceIds.push(...resourceIds);
+    this.onChange();
+  }
+
+  removeResourceIds(resourceIds) {
+    this.resourceIds = this.resourceIds.filter(r => !resourceIds.includes(r));
+    this.onChange();
   }
 
   /**
@@ -143,7 +140,7 @@ class Localization {
    * DOMLocalization. In case of errors, fetch the next context in the
    * fallback chain.
    *
-   * @param   {Array<Array>}          keys    - Translation keys to format.
+   * @param   {Array<Object>}         keys    - Translation keys to format.
    * @param   {Function}              method  - Formatting function.
    * @returns {Promise<Array<string|Object>>}
    * @private
@@ -151,12 +148,7 @@ class Localization {
   async formatWithFallback(keys, method) {
     const translations = [];
 
-    for await (let ctx of this.ctxs) {
-      // This can operate on synchronous and asynchronous
-      // contexts coming from the iterator.
-      if (typeof ctx.then === "function") {
-        ctx = await ctx;
-      }
+    for await (const ctx of this.ctxs) {
       const missingIds = keysFromContext(method, ctx, keys, translations);
 
       if (missingIds.size === 0) {
@@ -174,26 +166,26 @@ class Localization {
   }
 
   /**
-   * Format translations into {value, attrs} objects.
+   * Format translations into {value, attributes} objects.
    *
    * The fallback logic is the same as in `formatValues` but the argument type
-   * is stricter (an array of arrays) and it returns {value, attrs} objects
-   * which are suitable for the translation of DOM elements.
+   * is stricter (an array of arrays) and it returns {value, attributes}
+   * objects which are suitable for the translation of DOM elements.
    *
    *     docL10n.formatMessages([
-   *       ['hello', { who: 'Mary' }],
-   *       ['welcome', undefined]
+   *       {id: 'hello', args: { who: 'Mary' }},
+   *       {id: 'welcome'}
    *     ]).then(console.log);
    *
    *     // [
-   *     //   { value: 'Hello, Mary!', attrs: null },
-   *     //   { value: 'Welcome!', attrs: { title: 'Hello' } }
+   *     //   { value: 'Hello, Mary!', attributes: null },
+   *     //   { value: 'Welcome!', attributes: { title: 'Hello' } }
    *     // ]
    *
    * Returns a Promise resolving to an array of the translation strings.
    *
-   * @param   {Array<Array>} keys
-   * @returns {Promise<Array<{value: string, attrs: Object}>>}
+   * @param   {Array<Object>} keys
+   * @returns {Promise<Array<{value: string, attributes: Object}>>}
    * @private
    */
   formatMessages(keys) {
@@ -207,16 +199,16 @@ class Localization {
    * either be simple string identifiers or `[id, args]` arrays.
    *
    *     docL10n.formatValues([
-   *       ['hello', { who: 'Mary' }],
-   *       ['hello', { who: 'John' }],
-   *       ['welcome']
+   *       {id: 'hello', args: { who: 'Mary' }},
+   *       {id: 'hello', args: { who: 'John' }},
+   *       {id: 'welcome'}
    *     ]).then(console.log);
    *
    *     // ['Hello, Mary!', 'Hello, John!', 'Welcome!']
    *
    * Returns a Promise resolving to an array of the translation strings.
    *
-   * @param   {Array<Array>} keys
+   * @param   {Array<Object>} keys
    * @returns {Promise<Array<string>>}
    */
   formatValues(keys) {
@@ -246,7 +238,7 @@ class Localization {
    * @returns {Promise<string>}
    */
   async formatValue(id, args) {
-    const [val] = await this.formatValues([[id, args]]);
+    const [val] = await this.formatValues([{id, args}]);
     return val;
   }
 
@@ -277,7 +269,7 @@ class Localization {
     switch (topic) {
       case "l10n:available-locales-changed":
       case "intl:requested-locales-changed":
-        this.onLanguageChange();
+        this.onChange();
         break;
       default:
         break;
@@ -288,8 +280,9 @@ class Localization {
    * This method should be called when there's a reason to believe
    * that language negotiation or available resources changed.
    */
-  onLanguageChange() {
-    this.ctxs = new CachedAsyncIterable(this.generateMessages(this.resourceIds));
+  onChange() {
+    this.ctxs =
+      new CachedAsyncIterable(this.generateMessages(this.resourceIds));
   }
 }
 
@@ -317,12 +310,11 @@ Localization.prototype.QueryInterface = XPCOMUtils.generateQI([
  */
 function valueFromContext(ctx, errors, id, args) {
   const msg = ctx.getMessage(id);
-
   return ctx.format(msg, args, errors);
 }
 
 /**
- * Format all public values of a message into a { value, attrs } object.
+ * Format all public values of a message into a {value, attributes} object.
  *
  * This function is passed as a method to `keysFromContext` and resolve
  * a single L10n Entity using provided `MessageContext`.
@@ -331,7 +323,7 @@ function valueFromContext(ctx, errors, id, args) {
  * entity.
  *
  * If the function fails to retrieve the entity, the value is set to the ID of
- * an entity, and attrs to `null`. If formatting fails, it will return
+ * an entity, and attributes to `null`. If formatting fails, it will return
  * a partially resolved value and attributes.
  *
  * In both cases, an error is being added to the errors array.
@@ -391,7 +383,7 @@ function messageFromContext(ctx, errors, id, args) {
  * @param {Function}       method
  * @param {MessageContext} ctx
  * @param {Array<string>}  keys
- * @param {{Array<{value: string, attrs: Object}>}} translations
+ * @param {{Array<{value: string, attributes: Object}>}} translations
  *
  * @returns {Set<string>}
  * @private
@@ -400,17 +392,17 @@ function keysFromContext(method, ctx, keys, translations) {
   const messageErrors = [];
   const missingIds = new Set();
 
-  keys.forEach((key, i) => {
+  keys.forEach(({id, args}, i) => {
     if (translations[i] !== undefined) {
       return;
     }
 
-    if (ctx.hasMessage(key[0])) {
+    if (ctx.hasMessage(id)) {
       messageErrors.length = 0;
-      translations[i] = method(ctx, messageErrors, key[0], key[1]);
+      translations[i] = method(ctx, messageErrors, id, args);
       // XXX: Report resolver errors
     } else {
-      missingIds.add(key[0]);
+      missingIds.add(id);
     }
   });
 
