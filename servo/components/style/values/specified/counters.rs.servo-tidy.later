@@ -1,0 +1,25 @@
+--- counters.rs
++++ counters.rs
+@@ -12,20 +12,20 @@ use selectors::parser::SelectorParseErro
+ use style_traits::{ParseError, StyleParseErrorKind};
+ use values::CustomIdent;
+ #[cfg(feature = "gecko")]
+ use values::generics::CounterStyleOrNone;
+ use values::generics::counters as generics;
+ use values::generics::counters::CounterIncrement as GenericCounterIncrement;
+ use values::generics::counters::CounterPair;
+ use values::generics::counters::CounterReset as GenericCounterReset;
++#[cfg(feature = "gecko")]
++use values::specified::Attr;
+ use values::specified::Integer;
+ use values::specified::url::SpecifiedImageUrl;
+-#[cfg(feature = "gecko")]
+-use values::specified::Attr;
+ 
+ /// A specified value for the `counter-increment` property.
+ pub type CounterIncrement = GenericCounterIncrement<Integer>;
+ 
+ impl Parse for CounterIncrement {
+     fn parse<'i, 't>(
+         context: &ParserContext,
+         input: &mut Parser<'i, 't>,
