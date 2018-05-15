@@ -1,0 +1,60 @@
+--- url.rs
++++ url.rs
+@@ -10,18 +10,18 @@ use gecko_bindings::structs::{ServoBundl
+ use gecko_bindings::structs::mozilla::css::URLValueData;
+ use gecko_bindings::structs::root::{RustString, nsStyleImageRequest};
+ use gecko_bindings::structs::root::mozilla::css::{ImageValue, URLValue};
+ use gecko_bindings::sugar::refptr::RefPtr;
+ use malloc_size_of::{MallocSizeOf, MallocSizeOfOps};
+ use nsstring::nsCString;
+ use parser::{Parse, ParserContext};
+ use servo_arc::{Arc, RawOffsetArc};
++use std::fmt::{self, Write};
+ use std::mem;
+-use std::fmt::{self, Write};
+ use style_traits::{CssWriter, ParseError, ToCss};
+ use values::computed::{Context, ToComputedValue};
+ 
+ /// A CSS url() value for gecko.
+ #[css(function = "url")]
+ #[derive(Clone, Debug, PartialEq, SpecifiedValueInfo, ToCss)]
+ pub struct CssUrl {
+     /// The URL in unresolved string form.
+@@ -277,17 +277,17 @@ where
+     }
+     dest.write_char(')')
+ }
+ 
+ /// The computed value of a CSS `url()`.
+ ///
+ /// The only difference between specified and computed URLs is the
+ /// serialization.
+-#[derive(Clone, Debug, Eq, PartialEq, MallocSizeOf)]
++#[derive(Clone, Debug, Eq, MallocSizeOf, PartialEq)]
+ pub struct ComputedUrl(pub SpecifiedUrl);
+ 
+ impl ToCss for ComputedUrl {
+     fn to_css<W>(&self, dest: &mut CssWriter<W>) -> fmt::Result
+     where
+         W: Write
+     {
+         serialize_computed_url(&self.0.url_value._base, dest)
+@@ -299,17 +299,17 @@ impl ComputedUrl {
+     pub unsafe fn from_url_value_data(url: &URLValueData) -> Result<Self, ()> {
+         Ok(ComputedUrl(
+             SpecifiedUrl::from_css_url(CssUrl::from_url_value_data(url)?)
+         ))
+     }
+ }
+ 
+ /// The computed value of a CSS `url()` for image.
+-#[derive(Clone, Debug, Eq, PartialEq, MallocSizeOf)]
++#[derive(Clone, Debug, Eq, MallocSizeOf, PartialEq)]
+ pub struct ComputedImageUrl(pub SpecifiedImageUrl);
+ 
+ impl ToCss for ComputedImageUrl {
+     fn to_css<W>(&self, dest: &mut CssWriter<W>) -> fmt::Result
+     where
+         W: Write
+     {
+         serialize_computed_url(&self.0.image_value._base, dest)
