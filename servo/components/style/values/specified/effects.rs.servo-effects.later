@@ -1,0 +1,34 @@
+--- effects.rs
++++ effects.rs
+@@ -14,29 +14,30 @@ use values::computed::effects::BoxShadow
+ use values::computed::effects::SimpleShadow as ComputedSimpleShadow;
+ use values::generics::NonNegative;
+ use values::generics::effects::BoxShadow as GenericBoxShadow;
+ use values::generics::effects::Filter as GenericFilter;
+ use values::generics::effects::SimpleShadow as GenericSimpleShadow;
+ use values::specified::{Angle, NumberOrPercentage};
+ use values::specified::color::RGBAColor;
+ use values::specified::length::{Length, NonNegativeLength};
++#[cfg(feature = "gecko")]
+ use values::specified::url::SpecifiedUrl;
+ 
+ /// A specified value for a single shadow of the `box-shadow` property.
+ pub type BoxShadow =
+     GenericBoxShadow<Option<RGBAColor>, Length, Option<NonNegativeLength>, Option<Length>>;
+ 
+ /// A specified value for a single `filter`.
+ #[cfg(feature = "gecko")]
+ pub type Filter = GenericFilter<Angle, Factor, NonNegativeLength, SimpleShadow, SpecifiedUrl>;
+ 
+ /// A specified value for a single `filter`.
+ #[cfg(not(feature = "gecko"))]
+-pub type Filter = GenericFilter<Angle, Factor, NonNegativeLength, Impossible, SpecifiedUrl>;
++pub type Filter = GenericFilter<Angle, Factor, NonNegativeLength, Impossible, Impossible>;
+ 
+ /// A value for the `<factor>` parts in `Filter`.
+ #[derive(Clone, Debug, MallocSizeOf, PartialEq, SpecifiedValueInfo, ToCss)]
+ pub struct Factor(NumberOrPercentage);
+ 
+ impl Factor {
+     /// Parse this factor but clamp to one if the value is over 100%.
+     #[inline]

@@ -1,0 +1,39 @@
+--- effects.rs
++++ effects.rs
+@@ -9,16 +9,17 @@ use properties::longhands::filter::compu
+ use properties::longhands::text_shadow::computed_value::T as ComputedTextShadowList;
+ use std::cmp;
+ #[cfg(not(feature = "gecko"))]
+ use values::Impossible;
+ use values::animated::{Animate, Procedure, ToAnimatedValue, ToAnimatedZero};
+ use values::animated::color::RGBA;
+ use values::computed::{Angle, Number};
+ use values::computed::length::Length;
++#[cfg(feature = "gecko")]
+ use values::computed::url::ComputedUrl;
+ use values::distance::{ComputeSquaredDistance, SquaredDistance};
+ use values::generics::effects::BoxShadow as GenericBoxShadow;
+ use values::generics::effects::Filter as GenericFilter;
+ use values::generics::effects::SimpleShadow as GenericSimpleShadow;
+ 
+ /// An animated value for the `box-shadow` property.
+ pub type BoxShadowList = ShadowList<BoxShadow>;
+@@ -42,17 +43,17 @@ pub type BoxShadow = GenericBoxShadow<Op
+ pub struct FilterList(pub Vec<Filter>);
+ 
+ /// An animated value for a single `filter`.
+ #[cfg(feature = "gecko")]
+ pub type Filter = GenericFilter<Angle, Number, Length, SimpleShadow, ComputedUrl>;
+ 
+ /// An animated value for a single `filter`.
+ #[cfg(not(feature = "gecko"))]
+-pub type Filter = GenericFilter<Angle, Number, Length, Impossible, ComputedUrl>;
++pub type Filter = GenericFilter<Angle, Number, Length, Impossible, Impossible>;
+ 
+ /// An animated value for the `drop-shadow()` filter.
+ pub type SimpleShadow = GenericSimpleShadow<Option<RGBA>, Length, Length>;
+ 
+ impl ToAnimatedValue for ComputedBoxShadowList {
+     type AnimatedValue = BoxShadowList;
+ 
+     #[inline]
