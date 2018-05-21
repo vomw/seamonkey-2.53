@@ -8,7 +8,7 @@ version = "0.6.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "500909c4f87a9e52355b26626d890833e9e1d53ac566db76c36faa984b889699"
 dependencies = [
- "memchr",
+ "memchr 1.0.2",
 ]
 
 [[package]]
@@ -144,7 +144,7 @@ dependencies = [
  "lazy_static",
  "peeking_take_while",
  "quote 0.3.15",
- "regex",
+ "regex 0.2.2",
  "which",
 ]
 
@@ -563,7 +563,7 @@ dependencies = [
  "atty",
  "humantime",
  "log 0.4.1",
- "regex",
+ "regex 0.2.2",
  "termcolor",
 ]
 
@@ -971,6 +971,15 @@ name = "memchr"
 version = "1.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "148fab2e51b4f1cfc66da2a7c32981d1d3c083a803978268bb11fe4b86925e7a"
+dependencies = [
+ "libc",
+]
+
+[[package]]
+name = "memchr"
+version = "2.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "796fba70e76612589ed2ce7f45282f5af869e0fdd7cc6199fa1aa1f1d591ba9d"
 dependencies = [
  "libc",
 ]
@@ -1419,8 +1428,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1731164734096285ec2a5ec7fea5248ae2f5485b3feeb0115af4fda2183b2d1b"
 dependencies = [
  "aho-corasick",
- "memchr",
- "regex-syntax",
+ "memchr 1.0.2",
+ "regex-syntax 0.4.1",
+ "thread_local",
+ "utf8-ranges",
+]
+
+[[package]]
+name = "regex"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "75ecf88252dce580404a22444fc7d626c01815debba56a7f4f536772a5ff19d3"
+dependencies = [
+ "aho-corasick",
+ "memchr 2.0.1",
+ "regex-syntax 0.6.0",
  "thread_local",
  "utf8-ranges",
 ]
@@ -1430,6 +1452,15 @@ name = "regex-syntax"
 version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ad890a5eef7953f55427c50575c680c42841653abd2b028b68cd223d157f62db"
+
+[[package]]
+name = "regex-syntax"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8f1ac0f60d675cc6cf13a20ec076568254472551051ad5dd050364d70671bf6b"
+dependencies = [
+ "ucd-util",
+]
 
 [[package]]
 name = "ron"
@@ -1652,7 +1683,7 @@ dependencies = [
  "parking_lot",
  "precomputed-hash",
  "rayon",
- "regex",
+ "regex 0.2.2",
  "selectors",
  "servo_arc",
  "smallbitvec",
@@ -1843,6 +1874,12 @@ dependencies = [
  "sha2",
  "winapi 0.2.8",
 ]
+
+[[package]]
+name = "ucd-util"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fd2be2d6639d0f8fe6cdda291ad456e23629558d466e2789d2c3e9892bda285d"
 
 [[package]]
 name = "uluru"
