@@ -1,6 +1,7 @@
 {
   "default": {
     "searchDefault": "Google",
+    "searchOrder": ["Google", "Yahoo", "Bing"],
     "visibleDefaultEngines": [
       "google", "yahoo", "bing", "amazondotcom", "duckduckgo", "twitter", "wikipedia"
     ]
