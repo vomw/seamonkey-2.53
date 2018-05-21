@@ -31,17 +31,18 @@ class MachCommands(MachCommandBase):
     '''
     Run Valgrind tests.
     '''
+
     def __init__(self, context):
         MachCommandBase.__init__(self, context)
 
     @Command('valgrind-test', category='testing',
-        conditions=[conditions.is_firefox, is_valgrind_build],
-        description='Run the Valgrind test job (memory-related errors).')
+             conditions=[conditions.is_firefox, is_valgrind_build],
+             description='Run the Valgrind test job (memory-related errors).')
     @CommandArgument('--suppressions', default=[], action='append',
-        metavar='FILENAME',
-        help='Specify a suppression file for Valgrind to use. Use '
-            '--suppression multiple times to specify multiple suppression '
-            'files.')
+                     metavar='FILENAME',
+                     help='Specify a suppression file for Valgrind to use. Use '
+                     '--suppression multiple times to specify multiple suppression '
+                     'files.')
     def valgrind_test(self, suppressions):
         import json
         import sys
@@ -64,8 +65,9 @@ class MachCommands(MachCommandBase):
         httpd.start(block=False)
 
         with TemporaryDirectory() as profilePath:
-            #TODO: refactor this into mozprofile
-            prefpath = os.path.join(self.topsrcdir, 'testing', 'profiles', 'prefs_general.js')
+            # TODO: refactor this into mozprofile
+            prefpath = os.path.join(
+                self.topsrcdir, 'testing', 'profiles', 'prefs_general.js')
             prefs = {}
             prefs.update(Preferences.read_prefs(prefpath))
             interpolation = { 'server': '%s:%d' % httpd.httpd.server_address,
@@ -74,7 +76,8 @@ class MachCommands(MachCommandBase):
             for pref in prefs:
                 prefs[pref] = Preferences.cast(prefs[pref])
 
-            quitter = os.path.join(self.topsrcdir, 'tools', 'quitter', 'quitter@mozilla.org.xpi')
+            quitter = os.path.join(
+                self.topsrcdir, 'tools', 'quitter', 'quitter@mozilla.org.xpi')
 
             locations = ServerLocations()
             locations.add_host(host='127.0.0.1',
