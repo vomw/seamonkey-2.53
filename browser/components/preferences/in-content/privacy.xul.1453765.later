@@ -1,0 +1,21 @@
+--- privacy.xul
++++ privacy.xul
+@@ -223,17 +223,17 @@
+       </radiogroup>
+     </vbox>
+     <vbox>
+       <!-- Please don't remove the wrapping hbox/vbox/box for these elements. It's used to properly compute the search tooltip position. -->
+       <hbox>
+         <button id="clearSiteDataButton"
+             class="accessory-button"
+             icon="clear"
+-            search-l10n-ids="clear-site-data-cookies, clear-site-data-cache"
++            search-l10n-ids="clear-site-data-cookies-empty.label, clear-site-data-cache-empty.label"
+             data-l10n-id="sitedata-clear"/>
+       </hbox>
+       <hbox>
+         <button id="siteDataSettings"
+                 class="accessory-button"
+                 data-l10n-id="sitedata-settings"
+                 search-l10n-ids="
+                   site-data-settings-window.title,
