@@ -1,0 +1,21 @@
+--- siteDataSettings.js
++++ siteDataSettings.js
+@@ -33,17 +33,17 @@ let gSiteDataSettings = {
+     // Creates a new column item with the specified relative width.
+     function addColumnItem(l10n, flexWidth) {
+       let box = document.createElement("hbox");
+       box.className = "item-box";
+       box.setAttribute("flex", flexWidth);
+       let label = document.createElement("label");
+       label.setAttribute("crop", "end");
+       if (l10n) {
+-        if (l10n.raw) {
++        if (l10n.hasOwnProperty("raw")) {
+           box.setAttribute("tooltiptext", l10n.raw);
+           label.setAttribute("value", l10n.raw);
+         } else {
+           document.l10n.setAttributes(label, l10n.id, l10n.args);
+         }
+       }
+       box.appendChild(label);
+       container.appendChild(box);
