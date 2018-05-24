@@ -243,6 +243,9 @@ add_task(function* () {
   setFreetextFilter("size:34");
   testContents([0, 0, 1, 1, 0, 0, 0, 0, 0, 0]);
 
+  setFreetextFilter("size:0kb");
+  testContents([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+
   // Testing the lower bound
   setFreetextFilter("size:9.659k");
   testContents([0, 0, 0, 0, 0, 0, 0, 0, 1, 0]);
@@ -298,6 +301,9 @@ add_task(function* () {
   testContents([0, 0, 0, 0, 0, 0, 0, 0, 1, 0]);
 
   setFreetextFilter("transferred-larger-than:10.73k");
+  testContents([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+
+  setFreetextFilter("transferred-larger-than:0kb");
   testContents([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
 
   // Test cause
