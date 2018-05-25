@@ -41,7 +41,6 @@ class MarkReleaseAsShipped(BaseScript, VirtualenvMixin, BuildbotMixin):
                     "shipitapi",
                 ],
                 "virtualenv_path": "venv",
-                "credentials_file": "oauth.txt",
                 "buildbot_json_path": "buildprops.json",
                 "timeout": 60,
             },

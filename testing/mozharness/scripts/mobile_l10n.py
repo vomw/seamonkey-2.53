@@ -138,7 +138,6 @@ class MobileSingleLocale(MockMixin, LocalesMixin, ReleaseMixin,
                 "summary",
             ],
             'config': {
-                'taskcluster_credentials_file': 'oauth.txt',
                 'virtualenv_modules': [
                     'requests==2.8.1',
                     'PyHawk-with-a-single-extra-commit==0.1.5',

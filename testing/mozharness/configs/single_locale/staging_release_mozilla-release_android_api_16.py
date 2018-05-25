@@ -17,7 +17,6 @@ config = {
     "locales_dir": "mobile/android/locales",
     "locales_platform": "android",
     "ignore_locales": ["en-US"],
-    "balrog_credentials_file": "oauth.txt",
     "tools_repo": "https://hg.mozilla.org/build/tools",
     "is_release_or_beta": True,
     "tooltool_config": {
