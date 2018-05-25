@@ -1063,3 +1063,12 @@ skip-if(!this.hasOwnProperty("Atomics")) script test262/built-ins/Atomics/store/
 skip-if(!this.hasOwnProperty("Atomics")) script test262/built-ins/Atomics/store/non-views.js
 skip-if(!this.hasOwnProperty("Atomics")) script test262/built-ins/Atomics/store/nonshared-int-views.js
 skip-if(!this.hasOwnProperty("Atomics")) script test262/built-ins/Atomics/store/name.js
+
+####################################################
+# Tests disabled due to invalid test expectations  #
+####################################################
+
+# https://github.com/tc39/test262/issues/1566
+random script test262/built-ins/Atomics/wake/wake-all-on-loc.js
+random script test262/built-ins/Atomics/wake/wake-all.js
+random script test262/built-ins/Atomics/wake/wake-in-order.js
