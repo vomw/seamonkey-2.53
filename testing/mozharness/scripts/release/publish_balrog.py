@@ -39,7 +39,6 @@ class PublishBalrog(MercurialScript, BuildbotMixin):
             ],
             config={
                 'buildbot_json_path': 'buildprops.json',
-                'credentials_file': 'oauth.txt',
             },
             require_config_file=require_config_file
         )

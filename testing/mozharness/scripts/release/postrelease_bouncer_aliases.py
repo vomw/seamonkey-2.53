@@ -35,7 +35,6 @@ class PostReleaseBouncerAliases(BaseScript, VirtualenvMixin, BuildbotMixin):
                     "requests",
                 ],
                 "virtualenv_path": "venv",
-                'credentials_file': 'oauth.txt',
                 'buildbot_json_path': 'buildprops.json',
             },
             all_actions=[

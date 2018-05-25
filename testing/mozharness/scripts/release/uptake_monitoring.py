@@ -41,9 +41,7 @@ class UptakeMonitoring(BaseScript, VirtualenvMixin, BuildbotMixin):
                     "redo",
                     "requests",
                 ],
-
                 "virtualenv_path": "venv",
-                "credentials_file": "oauth.txt",
                 "buildbot_json_path": "buildprops.json",
                 "poll_interval": 60,
                 "poll_timeout": 20*60,
