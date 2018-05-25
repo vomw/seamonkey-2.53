@@ -20,9 +20,6 @@ config = {
     "js_src_dir": "js/src",
     "vcs_share_base": "/builds/hg-shared",
 
-    # balrog credential file:
-    'balrog_credentials_file': 'oauth.txt',
-
     # l10n
     "ignore_locales": ["en-US", "ja-JP-mac"],
     "l10n_dir": "l10n",
