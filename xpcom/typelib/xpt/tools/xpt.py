@@ -527,7 +527,8 @@ class StringWithSizeType(Type):
         if not flags['pointer']:
             return None, offset
         start = data_pool + offset - 1
-        (size_is_arg_num, length_is_arg_num) = StringWithSizeType._descriptor.unpack_from(map, start)
+        (size_is_arg_num, length_is_arg_num) = StringWithSizeType._descriptor.unpack_from(map,
+                                                                                          start)
         offset += StringWithSizeType._descriptor.size
         return StringWithSizeType(size_is_arg_num, length_is_arg_num, **flags), offset
 
@@ -583,7 +584,9 @@ class WideStringWithSizeType(Type):
         if not flags['pointer']:
             return None, offset
         start = data_pool + offset - 1
-        (size_is_arg_num, length_is_arg_num) = WideStringWithSizeType._descriptor.unpack_from(map, start)
+        (size_is_arg_num, length_is_arg_num) = (
+            WideStringWithSizeType._descriptor.unpack_from(map,
+                                                           start))
         offset += WideStringWithSizeType._descriptor.size
         return WideStringWithSizeType(size_is_arg_num, length_is_arg_num, **flags), offset
 
@@ -1014,7 +1017,9 @@ class Interface(object):
         if self.methods or self.constants:
             # make sure it has a valid IID
             if self.iid == Interface.UNRESOLVED_IID:
-                raise DataError("Cannot instantiate Interface %s containing methods or constants with an unresolved IID" % self.name)
+                raise DataError(
+                    "Cannot instantiate Interface %s containing methods or constants with an "
+                    "unresolved IID" % self.name)
             self.resolved = True
         # These are only used for writing out the interface
         self._descriptor_offset = 0
@@ -1023,7 +1028,8 @@ class Interface(object):
         self.xpt_filename = None
 
     def __repr__(self):
-        return "Interface('%s', '%s', '%s', methods=%s)" % (self.name, self.iid, self.namespace, self.methods)
+        return ("Interface('%s', '%s', '%s', methods=%s)" %
+                (self.name, self.iid, self.namespace, self.methods))
 
     def __str__(self):
         return "Interface(name='%s', iid='%s')" % (self.name, self.iid)
@@ -1257,7 +1263,9 @@ class Typelib(object):
         xpt = Typelib((major_ver, minor_ver))
         xpt.filename = filename
         if expected_size and file_length != expected_size:
-            raise FileFormatError("File is of wrong length, got %d bytes, expected %d" % (expected_size, file_length))
+            raise FileFormatError(
+                "File is of wrong length, got %d bytes, expected %d" %
+                (expected_size, file_length))
         # XXX: by spec this is a zero-based file offset. however,
         # the xpt_xdr code always subtracts 1 from data offsets
         # (because that's what you do in the data pool) so it
@@ -1306,9 +1314,13 @@ class Typelib(object):
                 for n, p in enumerate(m.params):
                     if isinstance(p, InterfaceType) and \
                        p.iface not in self.interfaces:
-                        raise DataError("Interface method %s::%s, parameter %d references interface %s not present in typelib!" % (i.name, m.name, n, p.iface.name))
+                        raise DataError("Interface method %s::%s, parameter %d references"
+                                        "interface %s not present in typelib!" % (
+                                            i.name, m.name, n, p.iface.name))
                 if isinstance(m.result, InterfaceType) and m.result.iface not in self.interfaces:
-                    raise DataError("Interface method %s::%s, result references interface %s not present in typelib!" % (i.name, m.name, m.result.iface.name))
+                    raise DataError("Interface method %s::%s, result references interface %s not "
+                                    "present in typelib!" % (
+                                        i.name, m.name, m.result.iface.name))
 
     def writefd(self, fd):
         # write out space for a header + one empty annotation,
@@ -1568,7 +1580,8 @@ def xpt_link(inputs):
             for p in m.params:
                 if isinstance(p.type, InterfaceType):
                     maybe_add_to_worklist(p.type.iface)
-                elif isinstance(p.type, ArrayType) and isinstance(p.type.element_type, InterfaceType):
+                elif (isinstance(p.type, ArrayType) and
+                      isinstance(p.type.element_type, InterfaceType)):
                     maybe_add_to_worklist(p.type.element_type.iface)
 
     interfaces = list(required_interfaces)
