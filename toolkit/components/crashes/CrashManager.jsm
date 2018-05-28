@@ -223,6 +223,7 @@ this.CrashManager.prototype = Object.freeze({
   ANNOTATION_WHITELIST: [
     "AsyncShutdownTimeout",
     "BuildID",
+    "LowCommitSpaceEvents",
     "ProductID",
     "ProductName",
     "ReleaseChannel",
