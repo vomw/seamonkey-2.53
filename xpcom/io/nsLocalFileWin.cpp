@@ -1873,7 +1873,10 @@ nsLocalFile::CopySingleFile(nsIFile* aSourceFile, nsIFile* aDestParent,
   // resolve shortcuts, we must work with the
   // target.
   nsAutoString destPath;
-  aDestParent->GetTarget(destPath);
+  rv = aDestParent->GetTarget(destPath);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
 
   destPath.Append('\\');
 
@@ -1999,27 +2002,41 @@ nsLocalFile::CopyMove(nsIFile* aParentDir, const nsAString& aNewName,
   }
 
   // make sure it exists and is a directory.  Create it if not there.
-  bool exists;
-  newParentDir->Exists(&exists);
+  bool exists = false;
+  rv = newParentDir->Exists(&exists);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+
   if (!exists) {
     rv = newParentDir->Create(DIRECTORY_TYPE, 0644);  // TODO, what permissions should we use
     if (NS_FAILED(rv)) {
       return rv;
     }
   } else {
-    bool isDir;
-    newParentDir->IsDirectory(&isDir);
+    bool isDir = false;
+    rv = newParentDir->IsDirectory(&isDir);
+    if (NS_FAILED(rv)) {
+      return rv;
+    }
+
     if (!isDir) {
       if (followSymlinks) {
-        bool isLink;
-        newParentDir->IsSymlink(&isLink);
+        bool isLink = false;
+        rv = newParentDir->IsSymlink(&isLink);
+        if (NS_FAILED(rv)) {
+          return rv;
+        }
+
         if (isLink) {
           nsAutoString target;
-          newParentDir->GetTarget(target);
+          rv = newParentDir->GetTarget(target);
+          if (NS_FAILED(rv)) {
+            return rv;
+          }
 
           nsCOMPtr<nsIFile> realDest = new nsLocalFile();
           rv = realDest->InitWithPath(target);
-
           if (NS_FAILED(rv)) {
             return rv;
           }
@@ -2034,10 +2051,18 @@ nsLocalFile::CopyMove(nsIFile* aParentDir, const nsAString& aNewName,
 
   // Try different ways to move/copy files/directories
   bool done = false;
-  bool isDir;
-  IsDirectory(&isDir);
-  bool isSymlink;
-  IsSymlink(&isSymlink);
+
+  bool isDir = false;
+  rv = IsDirectory(&isDir);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+
+  bool isSymlink = false;
+  rv = IsSymlink(&isSymlink);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
 
   // Try to move the file or directory, or try to copy a single file (or non-followed symlink)
   if (move || !isDir || (isSymlink && !followSymlinks)) {
@@ -2059,18 +2084,25 @@ nsLocalFile::CopyMove(nsIFile* aParentDir, const nsAString& aNewName,
     // create a new target destination in the new parentDir;
     nsCOMPtr<nsIFile> target;
     rv = newParentDir->Clone(getter_AddRefs(target));
-
     if (NS_FAILED(rv)) {
       return rv;
     }
 
     nsAutoString allocatedNewName;
     if (aNewName.IsEmpty()) {
-      bool isLink;
-      IsSymlink(&isLink);
+      bool isLink = false;
+      rv = IsSymlink(&isLink);
+      if (NS_FAILED(rv)) {
+        return rv;
+      }
+
       if (isLink) {
         nsAutoString temp;
-        GetTarget(temp);
+        rv = GetTarget(temp);
+        if (NS_FAILED(rv)) {
+          return rv;
+        }
+
         int32_t offset = temp.RFindChar(L'\\');
         if (offset == kNotFound) {
           allocatedNewName = temp;
@@ -2092,7 +2124,11 @@ nsLocalFile::CopyMove(nsIFile* aParentDir, const nsAString& aNewName,
     allocatedNewName.Truncate();
 
     // check if the destination directory already exists
-    target->Exists(&exists);
+    rv = target->Exists(&exists);
+    if (NS_FAILED(rv)) {
+      return rv;
+    }
+
     if (!exists) {
       // if the destination directory cannot be created, return an error
       rv = target->Create(DIRECTORY_TYPE, 0644);  // TODO, what permissions should we use
@@ -2101,9 +2137,13 @@ nsLocalFile::CopyMove(nsIFile* aParentDir, const nsAString& aNewName,
       }
     } else {
       // check if the destination directory is writable and empty
-      bool isWritable;
+      bool isWritable = false;
+      rv = target->IsWritable(&isWritable);
+      if (NS_FAILED(rv)) {
+        return rv;
+      }
 
-      target->IsWritable(&isWritable);
+
       if (!isWritable) {
         return NS_ERROR_FILE_ACCESS_DENIED;
       }
@@ -2137,10 +2177,17 @@ nsLocalFile::CopyMove(nsIFile* aParentDir, const nsAString& aNewName,
       dirEnum->GetNext(getter_AddRefs(item));
       file = do_QueryInterface(item);
       if (file) {
-        bool isDir, isLink;
-
-        file->IsDirectory(&isDir);
-        file->IsSymlink(&isLink);
+        bool isDir = false;
+        rv = file->IsDirectory(&isDir);
+        if (NS_FAILED(rv)) {
+          return rv;
+        }
+     
+        bool isLink = false;
+        rv = file->IsSymlink(&isLink);
+        if (NS_FAILED(rv)) {
+          return rv;
+        }
 
         if (move) {
           if (followSymlinks) {
@@ -2252,16 +2299,23 @@ nsLocalFile::RenameTo(nsIFile* aNewParentDir, const nsAString& aNewName)
   }
 
   // make sure it exists and is a directory.  Create it if not there.
-  bool exists;
-  targetParentDir->Exists(&exists);
+  bool exists = false;
+  rv = targetParentDir->Exists(&exists);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+
   if (!exists) {
     rv = targetParentDir->Create(DIRECTORY_TYPE, 0644);
     if (NS_FAILED(rv)) {
       return rv;
     }
   } else {
-    bool isDir;
-    targetParentDir->IsDirectory(&isDir);
+    bool isDir = false;
+    rv = targetParentDir->IsDirectory(&isDir);
+    if (NS_FAILED(rv)) {
+      return rv;
+    }
     if (!isDir) {
       return NS_ERROR_FILE_DESTINATION_NOT_DIR;
     }
@@ -2347,16 +2401,16 @@ nsLocalFile::Remove(bool aRecursive)
   // Check we are correctly initialized.
   CHECK_mWorkingPath();
 
-  bool isDir, isLink;
-  nsresult rv;
+  nsresult rv = NS_OK;
 
-  isDir = false;
+  bool isLink = false;
   rv = IsSymlink(&isLink);
   if (NS_FAILED(rv)) {
     return rv;
   }
 
   // only check to see if we have a directory if it isn't a link
+  bool isDir = false;
   if (!isLink) {
     rv = IsDirectory(&isDir);
     if (NS_FAILED(rv)) {
@@ -2545,9 +2599,17 @@ nsLocalFile::GetPermissions(uint32_t* aPermissions)
     return rv;
   }
 
-  bool isWritable, isExecutable;
-  IsWritable(&isWritable);
-  IsExecutable(&isExecutable);
+  bool isWritable = false;
+  rv = IsWritable(&isWritable);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+
+  bool isExecutable = false;
+  rv = IsExecutable(&isExecutable);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
 
   *aPermissions = PR_IRUSR | PR_IRGRP | PR_IROTH;     // all read
   if (isWritable) {
@@ -2916,7 +2978,7 @@ nsLocalFile::IsExecutable(bool* aResult)
   }
 
   //TODO: shouldn't we be checking mFollowSymlinks here?
-  bool symLink;
+  bool symLink = false;
   rv = IsSymlink(&symLink);
   if (NS_FAILED(rv)) {
     return rv;
@@ -3182,8 +3244,7 @@ nsLocalFile::GetTarget(nsAString& aResult)
 {
   aResult.Truncate();
 #if STRICT_FAKE_SYMLINKS
-  bool symLink;
-
+  bool symLink = false;
   nsresult rv = IsSymlink(&symLink);
   if (NS_FAILED(rv)) {
     return rv;
