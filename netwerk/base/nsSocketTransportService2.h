@@ -261,6 +261,8 @@ private:
     int32_t     mKeepaliveProbeCount;
     // True if TCP keepalive is enabled globally.
     bool        mKeepaliveEnabledPref;
+    // Timeout of pollable event signalling.
+    TimeDuration mPollableEventTimeout;
 
     Atomic<bool>                    mServingPendingQueue;
     Atomic<int32_t, Relaxed>        mMaxTimePerPollIter;
@@ -298,6 +300,8 @@ private:
     void StartPolling();
     void EndPolling();
 #endif
+
+    void TryRepairPollableEvent();
 
 #if defined(_WIN64) && defined(WIN95)       
     // If TCP Fast Open is used on Windows an overlapped io is used. We need to
