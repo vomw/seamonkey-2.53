@@ -73,7 +73,7 @@ public:
   void Put(IUnknown* aKey, already_AddRefed<IWeakReference> aValue)
   {
     mMutex.AssertCurrentThreadOwns();
-    mLiveSet.Put(aKey, Move(aValue));
+    mLiveSet.Put(aKey, std::move(aValue));
   }
 
   RefPtr<IWeakReference> Get(IUnknown* aKey)
@@ -278,7 +278,7 @@ Interceptor::Create(STAUniquePtr<IUnknown> aTarget, IInterceptorSink* aSink,
   }
 
   RefPtr<Interceptor> intcpt(new Interceptor(aSink));
-  return intcpt->GetInitialInterceptorForIID(lock, aInitialIid, Move(aTarget),
+  return intcpt->GetInitialInterceptorForIID(lock, aInitialIid, std::move(aTarget),
                                              aOutInterface);
 }
 
@@ -576,7 +576,7 @@ Interceptor::GetInitialInterceptorForIID(detail::LiveSetAutoLock& aLiveSetLock,
     // we have been published to the live set.
     MutexAutoLock lock(mInterceptorMapMutex);
 
-    hr = PublishTarget(aLiveSetLock, nullptr, aTargetIid, Move(aTarget));
+    hr = PublishTarget(aLiveSetLock, nullptr, aTargetIid, std::move(aTarget));
     ENSURE_HR_SUCCEEDED(hr);
 
     hr = QueryInterface(aTargetIid, aOutInterceptor);
@@ -605,7 +605,7 @@ Interceptor::GetInitialInterceptorForIID(detail::LiveSetAutoLock& aLiveSetLock,
   // been published to the live set.
   MutexAutoLock lock(mInterceptorMapMutex);
 
-  hr = PublishTarget(aLiveSetLock, unkInterceptor, aTargetIid, Move(aTarget));
+  hr = PublishTarget(aLiveSetLock, unkInterceptor, aTargetIid, std::move(aTarget));
   ENSURE_HR_SUCCEEDED(hr);
 
   if (MarshalAs(aTargetIid) == aTargetIid) {

@@ -415,11 +415,11 @@ public:
             { }
 
             Entry(Entry&& aOther)
-                : mAllowedFontSets(mozilla::Move(aOther.mAllowedFontSets)),
-                  mURI(mozilla::Move(aOther.mURI)),
-                  mPrincipal(mozilla::Move(aOther.mPrincipal)),
-                  mFontEntry(mozilla::Move(aOther.mFontEntry)),
-                  mPrivate(mozilla::Move(aOther.mPrivate))
+                : mAllowedFontSets(std::move(aOther.mAllowedFontSets)),
+                  mURI(std::move(aOther.mURI)),
+                  mPrincipal(std::move(aOther.mPrincipal)),
+                  mFontEntry(std::move(aOther.mFontEntry)),
+                  mPrivate(std::move(aOther.mPrivate))
             { }
 
             ~Entry() { }
@@ -490,7 +490,7 @@ public:
                 LoadResultEntry(LoadResultEntry&& aOther)
                   : nsPtrHashKey(aOther.mKey)
                   , mAllowed(aOther.mAllowed)
-                  , mViolations(mozilla::Move(aOther.mViolations))
+                  , mViolations(std::move(aOther.mViolations))
                 {
                 }
 

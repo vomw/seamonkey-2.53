@@ -1347,7 +1347,7 @@ nsContentSubtreeIterator::Init(const RawRangeBoundary& aStart,
     return NS_ERROR_UNEXPECTED;
   }
 
-  mRange = Move(range);
+  mRange = std::move(range);
 
   return InitWithRange();
 }

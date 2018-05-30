@@ -72,7 +72,7 @@ public:
                       already_AddRefed<nsIInputStream> aCreatedStream)
     : CancelableRunnable("dom::StreamReadyRunnable")
     , mDestinationStream(aDestinationStream)
-    , mCreatedStream(Move(aCreatedStream))
+    , mCreatedStream(std::move(aCreatedStream))
   {
     MOZ_ASSERT(mDestinationStream);
     // mCreatedStream can be null.
@@ -109,7 +109,7 @@ class ReleaseWorkerHolderRunnable final : public CancelableRunnable
 public:
   explicit ReleaseWorkerHolderRunnable(UniquePtr<WorkerHolder>&& aWorkerHolder)
     : CancelableRunnable("dom::ReleaseWorkerHolderRunnable")
-    , mWorkerHolder(Move(aWorkerHolder))
+    , mWorkerHolder(std::move(aWorkerHolder))
   {}
 
   NS_IMETHOD
@@ -341,7 +341,7 @@ IPCBlobInputStreamChild::Migrated()
 
   if (mWorkerHolder) {
     RefPtr<ReleaseWorkerHolderRunnable> runnable =
-      new ReleaseWorkerHolderRunnable(Move(mWorkerHolder));
+      new ReleaseWorkerHolderRunnable(std::move(mWorkerHolder));
     mOwningEventTarget->Dispatch(runnable, NS_DISPATCH_NORMAL);
   }
 

@@ -297,7 +297,7 @@ public:
 
     explicit Destroyer(UniquePtr<WorkerStreamOwner>&& aDoomed)
       : CancelableRunnable("WorkerStreamOwner::Destroyer")
-      , mDoomed(Move(aDoomed))
+      , mDoomed(std::move(aDoomed))
     {}
 
     NS_IMETHOD
@@ -356,7 +356,7 @@ class JSStreamConsumer final : public nsIInputStreamCallback
                    nsIGlobalObject* aGlobal,
                    JS::StreamConsumer* aConsumer)
    : mOwningEventTarget(aGlobal->EventTargetFor(TaskCategory::Other))
-   , mWorkerStreamOwner(Move(aWorkerStreamOwner))
+   , mWorkerStreamOwner(std::move(aWorkerStreamOwner))
    , mConsumer(aConsumer)
    , mConsumerAborted(false)
   {
@@ -375,7 +375,7 @@ class JSStreamConsumer final : public nsIInputStreamCallback
       destroyer = new WindowStreamOwner::Destroyer(mWindowStreamOwner.forget());
     } else {
       MOZ_DIAGNOSTIC_ASSERT(mWorkerStreamOwner);
-      destroyer = new WorkerStreamOwner::Destroyer(Move(mWorkerStreamOwner));
+      destroyer = new WorkerStreamOwner::Destroyer(std::move(mWorkerStreamOwner));
     }
 
     MOZ_ALWAYS_SUCCEEDS(mOwningEventTarget->Dispatch(destroyer.forget()));
@@ -446,7 +446,7 @@ public:
         return false;
       }
 
-      consumer = new JSStreamConsumer(Move(owner), aGlobal, aConsumer);
+      consumer = new JSStreamConsumer(std::move(owner), aGlobal, aConsumer);
     } else {
       RefPtr<WindowStreamOwner> owner =
         WindowStreamOwner::Create(asyncStream, aGlobal);

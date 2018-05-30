@@ -332,7 +332,7 @@ MessagePort::Initialize(const nsID& aUUID,
       return;
     }
 
-    mWorkerHolder = Move(workerHolder);
+    mWorkerHolder = std::move(workerHolder);
   } else if (GetOwner()) {
     MOZ_ASSERT(NS_IsMainThread());
     MOZ_ASSERT(GetOwner()->IsInnerWindow());
@@ -553,7 +553,7 @@ MessagePort::CloseInternal(bool aSoftly)
     MOZ_ASSERT(mUnshippedEntangledPort);
 
     // This avoids loops.
-    RefPtr<MessagePort> port = Move(mUnshippedEntangledPort);
+    RefPtr<MessagePort> port = std::move(mUnshippedEntangledPort);
     MOZ_ASSERT(mUnshippedEntangledPort == nullptr);
 
     mState = eStateDisentangledForClose;

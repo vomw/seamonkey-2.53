@@ -54,7 +54,7 @@ ServiceWorkerDescriptor::operator=(const ServiceWorkerDescriptor& aRight)
 }
 
 ServiceWorkerDescriptor::ServiceWorkerDescriptor(ServiceWorkerDescriptor&& aRight)
-  : mData(Move(aRight.mData))
+  : mData(std::move(aRight.mData))
 {
 }
 
@@ -62,7 +62,7 @@ ServiceWorkerDescriptor&
 ServiceWorkerDescriptor::operator=(ServiceWorkerDescriptor&& aRight)
 {
   mData.reset();
-  mData = Move(aRight.mData);
+  mData = std::move(aRight.mData);
   return *this;
 }
 

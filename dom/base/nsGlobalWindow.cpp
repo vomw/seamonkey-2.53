@@ -3504,7 +3504,7 @@ nsGlobalWindow::EnsureClientSource()
     UniquePtr<ClientSource> reservedClient = loadInfo->TakeReservedClientSource();
     if (reservedClient) {
       mClientSource.reset();
-      mClientSource = Move(reservedClient);
+      mClientSource = std::move(reservedClient);
       newClientSource = true;
     }
   }
@@ -3516,7 +3516,7 @@ nsGlobalWindow::EnsureClientSource()
   // and it created an initial Client as a placeholder for the document.
   // In this case we want to inherit this placeholder Client here.
   if (!mClientSource) {
-    mClientSource = Move(initialClientSource);
+    mClientSource = std::move(initialClientSource);
     if (mClientSource) {
       newClientSource = true;
     }
@@ -4493,19 +4493,19 @@ nsPIDOMWindowInner::SyncStateFromParentWindow()
 Maybe<ClientInfo>
 nsPIDOMWindowInner::GetClientInfo() const
 {
-  return Move(nsGlobalWindow::Cast(this)->GetClientInfo());
+  return std::move(nsGlobalWindow::Cast(this)->GetClientInfo());
 }
 
 Maybe<ClientState>
 nsPIDOMWindowInner::GetClientState() const
 {
-  return Move(nsGlobalWindow::Cast(this)->GetClientState());
+  return std::move(nsGlobalWindow::Cast(this)->GetClientState());
 }
 
 Maybe<ServiceWorkerDescriptor>
 nsPIDOMWindowInner::GetController() const
 {
-  return Move(nsGlobalWindow::Cast(this)->GetController());
+  return std::move(nsGlobalWindow::Cast(this)->GetController());
 }
 
 void
@@ -11963,7 +11963,7 @@ nsGlobalWindow::ShowSlowScriptDialog(const nsString& aAddonId)
 
     // GetStringFromName can return NS_OK and still give nullptr string
     failed = failed || NS_FAILED(rv) || result.IsEmpty();
-    return Move(result);
+    return std::move(result);
   };
 
   bool isAddonScript = !aAddonId.IsEmpty();
@@ -12817,7 +12817,7 @@ nsGlobalWindow::GetClientInfo() const
   if (mClientSource) {
     clientInfo.emplace(mClientSource->Info());
   }
-  return Move(clientInfo);
+  return std::move(clientInfo);
 }
 
 Maybe<ClientState>
@@ -12832,7 +12832,7 @@ nsGlobalWindow::GetClientState() const
       clientState.emplace(state);
     }
   }
-  return Move(clientState);
+  return std::move(clientState);
 }
 
 Maybe<ServiceWorkerDescriptor>
@@ -12843,7 +12843,7 @@ nsGlobalWindow::GetController() const
   if (mClientSource) {
     controller = mClientSource->GetController();
   }
-  return Move(controller);
+  return std::move(controller);
 }
 
 nsresult
@@ -15190,9 +15190,9 @@ nsGlobalWindow::Dispatch(TaskCategory aCategory,
 {
   MOZ_RELEASE_ASSERT(NS_IsMainThread());
   if (GetDocGroup()) {
-    return GetDocGroup()->Dispatch(aCategory, Move(aRunnable));
+    return GetDocGroup()->Dispatch(aCategory, std::move(aRunnable));
   }
-  return DispatcherTrait::Dispatch(aCategory, Move(aRunnable));
+  return DispatcherTrait::Dispatch(aCategory, std::move(aRunnable));
 }
 
 nsISerialEventTarget*

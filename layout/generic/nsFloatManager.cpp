@@ -277,7 +277,7 @@ nsFloatManager::AddFloat(nsIFrame* aFloatFrame, const LogicalRect& aMarginRect,
   if (thisBEnd > sideBEnd)
     sideBEnd = thisBEnd;
 
-  mFloats.AppendElement(Move(info));
+  mFloats.AppendElement(std::move(info));
 }
 
 // static
@@ -799,11 +799,11 @@ nsFloatManager::FloatInfo::FloatInfo(nsIFrame* aFrame,
 
 #ifdef NS_BUILD_REFCNT_LOGGING
 nsFloatManager::FloatInfo::FloatInfo(FloatInfo&& aOther)
-  : mFrame(Move(aOther.mFrame))
-  , mLeftBEnd(Move(aOther.mLeftBEnd))
-  , mRightBEnd(Move(aOther.mRightBEnd))
-  , mRect(Move(aOther.mRect))
-  , mShapeInfo(Move(aOther.mShapeInfo))
+  : mFrame(std::move(aOther.mFrame))
+  , mLeftBEnd(std::move(aOther.mLeftBEnd))
+  , mRightBEnd(std::move(aOther.mRightBEnd))
+  , mRect(std::move(aOther.mRect))
+  , mShapeInfo(std::move(aOther.mShapeInfo))
 {
   MOZ_COUNT_CTOR(nsFloatManager::FloatInfo);
 }
@@ -1062,7 +1062,7 @@ nsFloatManager::ShapeInfo::CreatePolygon(
     vertex = ConvertToFloatLogical(vertex, aWM, aContainerSize);
   }
 
-  return MakeUnique<PolygonShapeInfo>(Move(vertices));
+  return MakeUnique<PolygonShapeInfo>(std::move(vertices));
 }
 
 /* static */ nscoord

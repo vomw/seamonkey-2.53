@@ -131,7 +131,7 @@ PerformanceMainThread::AddEntry(nsIHttpChannel* channel,
   // The PerformanceResourceTiming object will use the PerformanceTimingData
   // object to get all the required timings.
   RefPtr<PerformanceResourceTiming> performanceEntry =
-    new PerformanceResourceTiming(Move(performanceTimingData), this,
+    new PerformanceResourceTiming(std::move(performanceTimingData), this,
                                   entryName);
 
   performanceEntry->SetInitiatorType(initiatorType);
@@ -293,7 +293,7 @@ PerformanceMainThread::EnsureDocEntry()
       timing->SetPropertiesFromHttpChannel(httpChannel);
     }
 
-    mDocEntry = new PerformanceNavigationTiming(Move(timing), this);
+    mDocEntry = new PerformanceNavigationTiming(std::move(timing), this);
   }
 }
 

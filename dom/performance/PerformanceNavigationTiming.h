@@ -31,7 +31,7 @@ public:
   // zeroTime initialized to navigationStart
   PerformanceNavigationTiming(UniquePtr<PerformanceTimingData>&& aPerformanceTiming,
                               Performance* aPerformance)
-    : PerformanceResourceTiming(Move(aPerformanceTiming), aPerformance,
+    : PerformanceResourceTiming(std::move(aPerformanceTiming), aPerformance,
                                 NS_LITERAL_STRING("document")) {
       SetEntryType(NS_LITERAL_STRING("navigation"));
       SetInitiatorType(NS_LITERAL_STRING("navigation"));

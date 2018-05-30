@@ -121,15 +121,15 @@ class ExclusiveData
     }
 
     ExclusiveData(ExclusiveData&& rhs)
-      : lock_(mozilla::Move(rhs.lock))
+      : lock_(std::move(rhs.lock))
     {
         MOZ_ASSERT(&rhs != this, "self-move disallowed!");
-        new (mozilla::KnownNotNull, value_.addr()) T(mozilla::Move(*rhs.value_.addr()));
+        new (mozilla::KnownNotNull, value_.addr()) T(std::move(*rhs.value_.addr()));
     }
 
     ExclusiveData& operator=(ExclusiveData&& rhs) {
         this->~ExclusiveData();
-        new (mozilla::KnownNotNull, this) ExclusiveData(mozilla::Move(rhs));
+        new (mozilla::KnownNotNull, this) ExclusiveData(std::move(rhs));
         return *this;
     }
 
@@ -164,7 +164,7 @@ class ExclusiveData
 
         Guard& operator=(Guard&& rhs) {
             this->~Guard();
-            new (this) Guard(mozilla::Move(rhs));
+            new (this) Guard(std::move(rhs));
             return *this;
         }
 
@@ -223,11 +223,11 @@ class ExclusiveWaitableData : public ExclusiveData<T>
         {}
 
         Guard(Guard&& guard)
-          : Base(mozilla::Move(guard))
+          : Base(std::move(guard))
         {}
 
         Guard& operator=(Guard&& rhs) {
-            return Base::operator=(mozilla::Move(rhs));
+            return Base::operator=(std::move(rhs));
         }
 
         void wait() {

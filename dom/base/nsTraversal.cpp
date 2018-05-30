@@ -21,7 +21,7 @@ nsTraversal::nsTraversal(nsINode *aRoot,
                          NodeFilterHolder aFilter) :
     mRoot(aRoot),
     mWhatToShow(aWhatToShow),
-    mFilter(Move(aFilter)),
+    mFilter(std::move(aFilter)),
     mInAcceptNode(false)
 {
     NS_ASSERTION(aRoot, "invalid root in call to nsTraversal constructor");

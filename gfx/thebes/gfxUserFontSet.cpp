@@ -1364,7 +1364,7 @@ gfxUserFontSet::UserFontCache::UpdateAllowedFontSets(
                 aUserFontSet->IsFontLoadAllowed(entry->GetURI()->get(),
                                                 principal->get(),
                                                 &violations);
-            entry->SetIsFontSetAllowed(aUserFontSet, allowed, Move(violations));
+            entry->SetIsFontSetAllowed(aUserFontSet, allowed, std::move(violations));
         }
     }
 }

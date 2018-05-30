@@ -179,7 +179,7 @@ RemoveAll(nsStyleContext* aContext)
   if (perPropertyImageTable) {
     for (auto it = perPropertyImageTable->Iter(); !it.Done(); it.Next()) {
       auto* imageList = it.UserData();
-      removedImages.AppendElements(Move(*imageList));
+      removedImages.AppendElements(std::move(*imageList));
     }
   }
   imageTable.Remove(aContext);

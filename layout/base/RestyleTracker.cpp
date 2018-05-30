@@ -262,7 +262,7 @@ RestyleTracker::DoProcessRestyles()
 #ifdef MOZ_GECKO_PROFILER
           Maybe<AutoProfilerTracing> tracing;
           if (profiler_feature_active(ProfilerFeature::Restyle)) {
-            tracing.emplace("Paint", "Styles", Move(data->mBacktrace));
+            tracing.emplace("Paint", "Styles", std::move(data->mBacktrace));
           }
 #endif
           ProcessOneRestyle(element, data->mRestyleHint, data->mChangeHint,
@@ -333,9 +333,9 @@ RestyleTracker::DoProcessRestyles()
           restyle->mChangeHint = data->mChangeHint;
           // We can move data since we'll be clearing mPendingRestyles after
           // we finish enumerating it.
-          restyle->mRestyleHintData = Move(data->mRestyleHintData);
+          restyle->mRestyleHintData = std::move(data->mRestyleHintData);
 #ifdef MOZ_GECKO_PROFILER
-          restyle->mBacktrace = Move(data->mBacktrace);
+          restyle->mBacktrace = std::move(data->mBacktrace);
 #endif
 
 #ifdef RESTYLE_LOGGING
@@ -366,7 +366,7 @@ RestyleTracker::DoProcessRestyles()
           Maybe<AutoProfilerTracing> tracing;
           if (profiler_feature_active(ProfilerFeature::Restyle)) {
             tracing.emplace("Paint", "Styles",
-                            Move(currentRestyle->mBacktrace));
+                            std::move(currentRestyle->mBacktrace));
           }
 #endif
 

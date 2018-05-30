@@ -112,8 +112,8 @@ GeckoGroupRuleRules::GeckoGroupRuleRules()
 }
 
 GeckoGroupRuleRules::GeckoGroupRuleRules(GeckoGroupRuleRules&& aOther)
-  : mRules(Move(aOther.mRules))
-  , mRuleCollection(Move(aOther.mRuleCollection))
+  : mRules(std::move(aOther.mRules))
+  , mRuleCollection(std::move(aOther.mRuleCollection))
 {
 }
 
@@ -246,7 +246,7 @@ GroupRule::GroupRule(uint32_t aLineNumber, uint32_t aColumnNumber)
 GroupRule::GroupRule(already_AddRefed<ServoCssRules> aRules,
                      uint32_t aLineNumber, uint32_t aColumnNumber)
   : Rule(aLineNumber, aColumnNumber)
-  , mInner(ServoGroupRuleRules(Move(aRules)))
+  , mInner(ServoGroupRuleRules(std::move(aRules)))
 {
   mInner.as<ServoGroupRuleRules>().SetParentRule(this);
 }

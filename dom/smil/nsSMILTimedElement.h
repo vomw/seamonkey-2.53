@@ -557,7 +557,7 @@ protected:
   {
     if (mCurrentInterval) {
       // Transfer ownership to temp var. (This sets mCurrentInterval to null.)
-      nsAutoPtr<nsSMILInterval> interval(mozilla::Move(mCurrentInterval));
+      nsAutoPtr<nsSMILInterval> interval(std::move(mCurrentInterval));
       interval->Unlink();
     }
   }

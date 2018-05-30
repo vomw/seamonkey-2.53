@@ -383,7 +383,7 @@ IPCBlobInputStream::AsyncWait(nsIInputStreamCallback* aCallback,
 void
 IPCBlobInputStream::StreamReady(already_AddRefed<nsIInputStream> aInputStream)
 {
-  nsCOMPtr<nsIInputStream> inputStream = Move(aInputStream);
+  nsCOMPtr<nsIInputStream> inputStream = std::move(aInputStream);
 
   // We have been closed in the meantime.
   if (mState == eClosed) {

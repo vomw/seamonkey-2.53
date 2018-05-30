@@ -118,7 +118,7 @@ RuleProcessorCache::PutRuleProcessor(
   if (!EnsureGlobal()) {
     return;
   }
-  gRuleProcessorCache->DoPutRuleProcessor(aSheets, Move(aDocumentRulesInSheets),
+  gRuleProcessorCache->DoPutRuleProcessor(aSheets, std::move(aDocumentRulesInSheets),
                                           aCacheKey, aRuleProcessor);
 }
 

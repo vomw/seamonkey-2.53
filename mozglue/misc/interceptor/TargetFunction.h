@@ -56,7 +56,7 @@ public:
     , mOffset(aOther.mOffset)
     , mStartWriteOffset(aOther.mStartWriteOffset)
     , mPrevProt(aOther.mPrevProt)
-    , mLocalBytes(Move(aOther.mLocalBytes))
+    , mLocalBytes(std::move(aOther.mLocalBytes))
     , mAccumulatedStatus(aOther.mAccumulatedStatus)
   {
     aOther.mPrevProt = 0;
@@ -340,7 +340,7 @@ public:
 
   ReadOnlyTargetBytes(ReadOnlyTargetBytes&& aOther)
     : mMMPolicy(aOther.mMMPolicy)
-    , mLocalBytes(Move(aOther.mLocalBytes))
+    , mLocalBytes(std::move(aOther.mLocalBytes))
     , mBase(aOther.mBase)
   {
   }
@@ -559,7 +559,7 @@ public:
   }
 
   ReadOnlyTargetFunction(ReadOnlyTargetFunction&& aOther)
-    : mTargetBytes(Move(aOther.mTargetBytes))
+    : mTargetBytes(std::move(aOther.mTargetBytes))
     , mOffset(aOther.mOffset)
   {
   }
@@ -667,7 +667,7 @@ public:
       mTargetBytes->GetBase() + aOffset,
       effectiveLength);
 
-    return Move(result);
+    return std::move(result);
   }
 
 private:

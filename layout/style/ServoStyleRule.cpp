@@ -24,7 +24,7 @@ namespace mozilla {
 
 ServoStyleRuleDeclaration::ServoStyleRuleDeclaration(
   already_AddRefed<RawServoDeclarationBlock> aDecls)
-  : mDecls(new ServoDeclarationBlock(Move(aDecls)))
+  : mDecls(new ServoDeclarationBlock(std::move(aDecls)))
 {
 }
 

@@ -537,7 +537,7 @@ IDBOpenDBRequest::CreateForJS(JSContext* aCx,
       return nullptr;
     }
 
-    request->mWorkerHolder = Move(workerHolder);
+    request->mWorkerHolder = std::move(workerHolder);
   }
 
   request->IncreaseActiveDatabaseCount();

@@ -1862,7 +1862,7 @@ ElementRestyler::Restyle(nsRestyleHint aRestyleHint)
       mSelectorsForDescendants.AppendElements(
           restyleData->mRestyleHintData.mSelectorsForDescendants);
       hintToRestore = restyleData->mRestyleHint;
-      hintDataToRestore = Move(restyleData->mRestyleHintData);
+      hintDataToRestore = std::move(restyleData->mRestyleHintData);
       aRestyleHint = nsRestyleHint(aRestyleHint | restyleData->mRestyleHint);
       descendants.SwapElements(restyleData->mDescendants);
     }
@@ -2072,7 +2072,7 @@ ElementRestyler::Restyle(nsRestyleHint aRestyleHint)
     oldContext->SetIneligibleForSharing();
 
     ContextToClear* toClear = mContextsToClear.AppendElement();
-    toClear->mStyleContext = Move(oldContext);
+    toClear->mStyleContext = std::move(oldContext);
     toClear->mStructs = swappedStructs;
   }
 
