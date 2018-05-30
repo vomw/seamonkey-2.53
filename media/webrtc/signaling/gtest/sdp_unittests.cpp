@@ -1505,7 +1505,7 @@ class NewSdpTest : public ::testing::Test,
     NewSdpTest() {}
 
     void ParseSdp(const std::string &sdp, bool expectSuccess = true) {
-      mSdp = mozilla::Move(mParser.Parse(sdp));
+      mSdp = std::move(mParser.Parse(sdp));
 
       // Are we configured to do a parse and serialize before actually
       // running the test?
@@ -1520,7 +1520,7 @@ class NewSdpTest : public ::testing::Test,
         if (mSdp) {
           // Serialize and re-parse
           mSdp->Serialize(os);
-          mSdp = mozilla::Move(mParser.Parse(os.str()));
+          mSdp = std::move(mParser.Parse(os.str()));
 
           // Whether we expected the parse to work or not, it should
           // succeed the second time if it succeeded the first.

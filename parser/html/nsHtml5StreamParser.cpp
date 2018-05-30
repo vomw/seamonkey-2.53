@@ -1220,7 +1220,7 @@ class nsHtml5DataAvailable : public Runnable
                          uint32_t             aLength)
       : Runnable("nsHtml5DataAvailable")
       , mStreamParser(aStreamParser)
-      , mData(Move(aData))
+      , mData(std::move(aData))
       , mLength(aLength)
     {}
     NS_IMETHOD Run() override
@@ -1256,9 +1256,8 @@ nsHtml5StreamParser::OnDataAvailable(nsIRequest* aRequest,
     NS_ENSURE_SUCCESS(rv, rv);
     NS_ASSERTION(totalRead <= aLength, "Read more bytes than were available?");
 
-    nsCOMPtr<nsIRunnable> dataAvailable = new nsHtml5DataAvailable(this,
-                                                                   Move(data),
-                                                                   totalRead);
+    nsCOMPtr<nsIRunnable> dataAvailable =
+      new nsHtml5DataAvailable(this, std::move(data), totalRead);
     if (NS_FAILED(mEventTarget->Dispatch(dataAvailable, nsIThread::DISPATCH_NORMAL))) {
       NS_WARNING("Dispatching DataAvailable event failed.");
     }
@@ -1825,7 +1824,8 @@ nsresult
 nsHtml5StreamParser::DispatchToMain(already_AddRefed<nsIRunnable>&& aRunnable)
 {
   if (mDocGroup) {
-    return mDocGroup->Dispatch(TaskCategory::Network, Move(aRunnable));
+    return mDocGroup->Dispatch(TaskCategory::Network, std::move(aRunnable));
   }
-  return SchedulerGroup::UnlabeledDispatch(TaskCategory::Network, Move(aRunnable));
+  return SchedulerGroup::UnlabeledDispatch(TaskCategory::Network,
+                                           std::move(aRunnable));
 }

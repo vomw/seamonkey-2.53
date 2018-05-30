@@ -27,7 +27,7 @@ namespace dom {
 TreeWalker::TreeWalker(nsINode *aRoot,
                        uint32_t aWhatToShow,
                        NodeFilterHolder aFilter) :
-    nsTraversal(aRoot, aWhatToShow, Move(aFilter)),
+    nsTraversal(aRoot, aWhatToShow, std::move(aFilter)),
     mCurrentNode(aRoot)
 {
 }

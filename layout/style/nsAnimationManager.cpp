@@ -305,7 +305,7 @@ CSSAnimation::QueueEvents(const StickyTimeDuration& aActiveTime)
   mPreviousIteration = currentIteration;
 
   if (!events.IsEmpty()) {
-    presContext->AnimationEventDispatcher()->QueueEvents(Move(events));
+    presContext->AnimationEventDispatcher()->QueueEvents(std::move(events));
   }
 }
 
@@ -419,7 +419,7 @@ public:
   void SetKeyframes(KeyframeEffectReadOnly& aEffect,
                     nsTArray<Keyframe>&& aKeyframes)
   {
-    aEffect.SetKeyframes(Move(aKeyframes), mStyleContext);
+    aEffect.SetKeyframes(std::move(aKeyframes), mStyleContext);
   }
 
   // Currently all the animation building code in this file is based on
@@ -484,7 +484,7 @@ public:
   void SetKeyframes(KeyframeEffectReadOnly& aEffect,
                     nsTArray<Keyframe>&& aKeyframes)
   {
-    aEffect.SetKeyframes(Move(aKeyframes), mStyleContext);
+    aEffect.SetKeyframes(std::move(aKeyframes), mStyleContext);
   }
 
   void NotifyNewOrRemovedAnimation(const Animation&) {}
@@ -538,7 +538,7 @@ UpdateOldAnimationPropertiesWithNew(
 
     KeyframeEffectReadOnly* oldKeyframeEffect = oldEffect->AsKeyframeEffect();
     if (oldKeyframeEffect) {
-      aBuilder.SetKeyframes(*oldKeyframeEffect, Move(aNewKeyframes));
+      aBuilder.SetKeyframes(*oldKeyframeEffect, std::move(aNewKeyframes));
     }
   }
 
@@ -619,7 +619,7 @@ BuildAnimation(nsPresContext* aPresContext,
     // In order to honor what the spec said, we'd copy more data over.
     UpdateOldAnimationPropertiesWithNew(*oldAnim,
                                         timing,
-                                        Move(keyframes),
+                                        std::move(keyframes),
                                         isStylePaused,
                                         aBuilder);
     return oldAnim.forget();
@@ -633,7 +633,7 @@ BuildAnimation(nsPresContext* aPresContext,
     new KeyframeEffectReadOnly(aPresContext->Document(), target, timing,
                                effectOptions);
 
-  aBuilder.SetKeyframes(*effect, Move(keyframes));
+  aBuilder.SetKeyframes(*effect, std::move(keyframes));
 
   RefPtr<CSSAnimation> animation =
     new CSSAnimation(aPresContext->Document()->GetScopeObject(), animationName);
@@ -758,7 +758,7 @@ GeckoCSSAnimationBuilder::BuildAnimationFrames(
         GetKeyframePropertyValues(aPresContext, keyframeRule,
                                   animatedProperties);
 
-      keyframes.AppendElement(Move(keyframe));
+      keyframes.AppendElement(std::move(keyframe));
     }
   }
 
@@ -826,7 +826,7 @@ GeckoCSSAnimationBuilder::BuildAnimationFrames(
 
     if (existingKeyframe) {
       existingKeyframe->
-        mPropertyValues.AppendElements(Move(uniquePropertyValues));
+        mPropertyValues.AppendElements(std::move(uniquePropertyValues));
       keyframe.mPropertyValues.Clear();
     } else {
       keyframe.mPropertyValues.SwapElements(uniquePropertyValues);
@@ -913,14 +913,14 @@ GeckoCSSAnimationBuilder::GetKeyframePropertyValues(
 
     nsCSSValue propertyValue;
     DebugOnly<bool> uncomputeResult =
-      StyleAnimationValue::UncomputeValue(prop, Move(computedValue),
+      StyleAnimationValue::UncomputeValue(prop, std::move(computedValue),
                                           propertyValue);
     MOZ_ASSERT(uncomputeResult,
                "Unable to get specified value from computed value");
     MOZ_ASSERT(propertyValue.GetUnit() != eCSSUnit_Null,
                "Not expecting to read invalid properties");
 
-    result.AppendElement(Move(PropertyValuePair(prop, Move(propertyValue))));
+    result.AppendElement(std::move(PropertyValuePair(prop, std::move(propertyValue))));
     aAnimatedProperties.AddProperty(prop);
   }
 
@@ -947,7 +947,7 @@ GeckoCSSAnimationBuilder::FillInMissingKeyframeValues(
     Keyframe newKeyframe;
     newKeyframe.mOffset.emplace(0.0);
     newKeyframe.mTimingFunction = aInheritedTimingFunction;
-    aKeyframes.InsertElementAt(startKeyframeIndex, Move(newKeyframe));
+    aKeyframes.InsertElementAt(startKeyframeIndex, std::move(newKeyframe));
   }
 
   // Find/create the keyframe to add end values to
@@ -960,7 +960,7 @@ GeckoCSSAnimationBuilder::FillInMissingKeyframeValues(
       Keyframe newKeyframe;
       newKeyframe.mOffset.emplace(1.0);
       newKeyframe.mTimingFunction = aInheritedTimingFunction;
-      aKeyframes.AppendElement(Move(newKeyframe));
+      aKeyframes.AppendElement(std::move(newKeyframe));
       endKeyframeIndex = aKeyframes.Length() - 1;
     } else {
       // endKeyframeIndex is currently a count from the end of the array
@@ -990,13 +990,13 @@ GeckoCSSAnimationBuilder::FillInMissingKeyframeValues(
 
     if (startKeyframe && !aPropertiesSetAtStart.HasProperty(prop)) {
       // An uninitialized nsCSSValue represents the underlying value.
-      PropertyValuePair propertyValue(prop, Move(nsCSSValue()));
-      startKeyframe->mPropertyValues.AppendElement(Move(propertyValue));
+      PropertyValuePair propertyValue(prop, std::move(nsCSSValue()));
+      startKeyframe->mPropertyValues.AppendElement(std::move(propertyValue));
     }
     if (endKeyframe && !aPropertiesSetAtEnd.HasProperty(prop)) {
       // An uninitialized nsCSSValue represents the underlying value.
-      PropertyValuePair propertyValue(prop, Move(nsCSSValue()));
-      endKeyframe->mPropertyValues.AppendElement(Move(propertyValue));
+      PropertyValuePair propertyValue(prop, std::move(nsCSSValue()));
+      endKeyframe->mPropertyValues.AppendElement(std::move(propertyValue));
     }
   }
 }

@@ -376,7 +376,7 @@ nsXULPrototypeCache::GetInputStream(nsIURI* uri, nsIObjectInputStream** stream)
     if (NS_FAILED(rv))
         return NS_ERROR_NOT_AVAILABLE;
 
-    rv = NewObjectInputStreamFromBuffer(Move(buf), len, getter_AddRefs(ois));
+    rv = NewObjectInputStreamFromBuffer(std::move(buf), len, getter_AddRefs(ois));
     NS_ENSURE_SUCCESS(rv, rv);
 
     mInputStreamTable.Put(uri, ois);
@@ -528,7 +528,7 @@ nsXULPrototypeCache::BeginCaching(nsIURI* aURI)
 
     rv = startupCache->GetBuffer(kXULCacheInfoKey, &buf, &len);
     if (NS_SUCCEEDED(rv))
-        rv = NewObjectInputStreamFromBuffer(Move(buf), len,
+        rv = NewObjectInputStreamFromBuffer(std::move(buf), len,
                                             getter_AddRefs(objectInput));
 
     if (NS_SUCCEEDED(rv)) {

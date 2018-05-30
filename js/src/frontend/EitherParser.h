@@ -209,49 +209,49 @@ class EitherParser
 
     const JS::ReadOnlyCompileOptions& options() {
         InvokeMemberFunction<detail::GetParser, detail::ParserOptions> optionsMatcher;
-        return parser.match(mozilla::Move(optionsMatcher));
+        return parser.match(std::move(optionsMatcher));
     }
 
     MOZ_MUST_USE bool computeErrorMetadata(ErrorMetadata* metadata, uint32_t offset) {
         InvokeMemberFunction<detail::GetTokenStream, detail::TokenStreamComputeErrorMetadata,
                              ErrorMetadata*, uint32_t>
             matcher { metadata, offset };
-        return parser.match(mozilla::Move(matcher));
+        return parser.match(std::move(matcher));
     }
 
     ObjectBox* newObjectBox(JSObject* obj) {
         InvokeMemberFunction<detail::GetParser, detail::ParserNewObjectBox,
                              JSObject*>
             matcher { obj };
-        return parser.match(mozilla::Move(matcher));
+        return parser.match(std::move(matcher));
     }
 
     Node singleBindingFromDeclaration(Node decl) {
         InvokeMemberFunction<detail::GetParseHandler, detail::HandlerSingleBindingFromDeclaration,
                              Node>
             matcher { decl };
-        return parser.match(mozilla::Move(matcher));
+        return parser.match(std::move(matcher));
     }
 
     bool isDeclarationList(Node node) {
         InvokeMemberFunction<detail::GetParseHandler, detail::HandlerIsDeclarationList,
                              Node>
             matcher { node };
-        return parser.match(mozilla::Move(matcher));
+        return parser.match(std::move(matcher));
     }
 
     bool isSuperBase(Node node) {
         InvokeMemberFunction<detail::GetParseHandler, detail::HandlerIsSuperBase,
                              Node>
             matcher { node };
-        return parser.match(mozilla::Move(matcher));
+        return parser.match(std::move(matcher));
     }
 
     template<typename... Args>
     void reportError(Args&&... args) {
         InvokeMemberFunction<detail::GetTokenStream, detail::TokenStreamReportError, Args...>
             matcher { mozilla::Forward<Args>(args)... };
-        return parser.match(mozilla::Move(matcher));
+        return parser.match(std::move(matcher));
     }
 
     template<typename... Args>
@@ -263,7 +263,7 @@ class EitherParser
     MOZ_MUST_USE bool reportExtraWarningErrorNumberVA(Args&&... args) {
         InvokeMemberFunction<detail::GetTokenStream, detail::TokenStreamReportExtraWarning, Args...>
             matcher { mozilla::Forward<Args>(args)... };
-        return parser.match(mozilla::Move(matcher));
+        return parser.match(std::move(matcher));
     }
 };
 

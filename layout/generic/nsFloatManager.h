@@ -443,7 +443,7 @@ private:
     RoundedBoxShapeInfo(const nsRect& aRect,
                         mozilla::UniquePtr<nscoord[]> aRadii)
       : mRect(aRect)
-      , mRadii(Move(aRadii))
+      , mRadii(std::move(aRadii))
     {}
 
     nscoord LineLeft(const nscoord aBStart,

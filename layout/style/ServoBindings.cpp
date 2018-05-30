@@ -1438,7 +1438,7 @@ Gecko_SetCounterStyleToSymbols(CounterStylePtr* aPtr, uint8_t aSymbolsType,
   for (uint32_t i = 0; i < aSymbolsCount; i++) {
     symbols.AppendElement(NS_ConvertUTF8toUTF16(*aSymbols[i]));
   }
-  *aPtr = new AnonymousCounterStyle(aSymbolsType, Move(symbols));
+  *aPtr = new AnonymousCounterStyle(aSymbolsType, std::move(symbols));
 }
 
 void

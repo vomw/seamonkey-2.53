@@ -6474,7 +6474,7 @@ nsRuleNode::ComputeDisplayData(void* aStartStruct,
           CORSMode::CORS_ANONYMOUS);
       }
       display->mShapeOutside = StyleShapeSource();
-      display->mShapeOutside.SetShapeImage(Move(shapeImage));
+      display->mShapeOutside.SetShapeImage(std::move(shapeImage));
       break;
     }
     case eCSSUnit_Array: {
@@ -7790,7 +7790,7 @@ nsRuleNode::ComputeListData(void* aStartStruct,
       ++index;
       ourQuotes = ourQuotes->mNext;
     }
-    list->SetQuotes(Move(quotePairs));
+    list->SetQuotes(std::move(quotePairs));
     break;
   }
   default:
@@ -9656,7 +9656,7 @@ SetStyleShapeSourceToCSSValue(
   }
 
   if (basicShape) {
-    aShapeSource->SetBasicShape(Move(basicShape), referenceBox);
+    aShapeSource->SetBasicShape(std::move(basicShape), referenceBox);
   } else {
     aShapeSource->SetReferenceBox(referenceBox);
   }
