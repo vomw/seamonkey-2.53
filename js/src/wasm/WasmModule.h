@@ -96,7 +96,7 @@ class LinkData
     UniquePtr<LinkDataTier> takeLinkData(Tier tier) {
         MOZ_ASSERT(!hasTier2());
         MOZ_ASSERT(linkData1_->tier == tier);
-        return Move(linkData1_);
+        return std::move(linkData1_);
     }
 
     WASM_DECLARE_SERIALIZABLE(LinkData)
@@ -176,14 +176,14 @@ class Module : public JS::WasmModule
            DataSegmentVector&& dataSegments,
            ElemSegmentVector&& elemSegments,
            const ShareableBytes& bytecode)
-      : assumptions_(Move(assumptions)),
+      : assumptions_(std::move(assumptions)),
         code_(&code),
-        unlinkedCodeForDebugging_(Move(unlinkedCodeForDebugging)),
-        linkData_(Move(linkData)),
-        imports_(Move(imports)),
-        exports_(Move(exports)),
-        dataSegments_(Move(dataSegments)),
-        elemSegments_(Move(elemSegments)),
+        unlinkedCodeForDebugging_(std::move(unlinkedCodeForDebugging)),
+        linkData_(std::move(linkData)),
+        imports_(std::move(imports)),
+        exports_(std::move(exports)),
+        dataSegments_(std::move(dataSegments)),
+        elemSegments_(std::move(elemSegments)),
         bytecode_(&bytecode),
         tiering_(mutexid::WasmModuleTieringLock),
         codeIsBusy_(false)

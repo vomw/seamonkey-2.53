@@ -306,7 +306,7 @@ public:
                                              nsTArray<RefPtr<Promise>>&& aPromises,
                                              nsresult aError = NS_OK)
   : nsMediaEvent("HTMLMediaElement::nsResolveOrRejectPendingPlayPromisesRunner", aElement)
-  , mPromises(Move(aPromises))
+  , mPromises(std::move(aPromises))
   , mError(aError)
   {
     mElement->mPendingPlayPromisesRunners.AppendElement(this);
@@ -338,7 +338,7 @@ public:
   nsNotifyAboutPlayingRunner(HTMLMediaElement* aElement,
                              nsTArray<RefPtr<Promise>>&& aPendingPlayPromises)
   : nsResolveOrRejectPendingPlayPromisesRunner(aElement,
-                                               Move(aPendingPlayPromises))
+                                               std::move(aPendingPlayPromises))
   {
   }
 
@@ -3545,7 +3545,7 @@ HTMLMediaElement::AddCaptureMediaTrackToOutputStream(MediaTrack* aTrack,
                                        destinationTrackID);
 
   Pair<nsString, RefPtr<MediaInputPort>> p(aTrack->GetId(), port);
-  aOutputStream.mTrackPorts.AppendElement(Move(p));
+  aOutputStream.mTrackPorts.AppendElement(std::move(p));
 
   if (mSrcStreamIsPlaying) {
     processedOutputSource->SetTrackEnabled(destinationTrackID,
@@ -5431,7 +5431,7 @@ HTMLMediaElement::MetadataLoaded(const MediaInfo* aInfo,
   SetMediaInfo(*aInfo);
 
   mIsEncrypted = aInfo->IsEncrypted() || mPendingEncryptedInitData.IsEncrypted();
-  mTags = Move(aTags);
+  mTags = std::move(aTags);
   mLoadedDataFired = false;
   ChangeReadyState(nsIDOMHTMLMediaElement::HAVE_METADATA);
 
@@ -7687,7 +7687,7 @@ HTMLMediaElement::AbstractMainThread() const
 nsTArray<RefPtr<Promise>>
 HTMLMediaElement::TakePendingPlayPromises()
 {
-  return Move(mPendingPlayPromises);
+  return std::move(mPendingPlayPromises);
 }
 
 void

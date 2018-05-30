@@ -1145,7 +1145,7 @@ public:
 
         SelectorList(SelectorList&& aOther)
         {
-          *this = mozilla::Move(aOther);
+          *this = std::move(aOther);
         }
 
         SelectorList& operator=(SelectorList&& aOther)

@@ -4354,7 +4354,7 @@ CSSParserImpl::ParseKeyframeRule()
 
   // Takes ownership of declaration
   RefPtr<nsCSSKeyframeRule> rule =
-    new nsCSSKeyframeRule(Move(selectorList), declaration.forget(),
+    new nsCSSKeyframeRule(std::move(selectorList), declaration.forget(),
                           linenum, colnum);
   return rule.forget();
 }
@@ -8002,7 +8002,7 @@ CSSParserImpl::ParseContextProperties()
       return false;
     }
 
-    currentListValue->mValue = Move(value);
+    currentListValue->mValue = std::move(value);
 
     if (!ExpectSymbol(',', true)) {
       break;
@@ -14922,7 +14922,7 @@ CSSParserImpl::ParseFamily(nsCSSValue& aValue)
   }
 
   RefPtr<SharedFontList> familyList =
-    new SharedFontList(Move(families));
+    new SharedFontList(std::move(families));
   aValue.SetFontFamilyListValue(familyList.forget());
   return true;
 }
@@ -15166,7 +15166,7 @@ CSSParserImpl::ParseFontFeatureSettings(nsCSSValue& aValue)
     cur = cur->mNext;
   }
 
-  aValue.AdoptPairListValue(Move(resultHead));
+  aValue.AdoptPairListValue(std::move(resultHead));
 
   return true;
 }
@@ -15215,7 +15215,7 @@ CSSParserImpl::ParseFontVariationSettings(nsCSSValue& aValue)
     cur = cur->mNext;
   }
 
-  aValue.AdoptPairListValue(Move(resultHead));
+  aValue.AdoptPairListValue(std::move(resultHead));
 
   return true;
 }
@@ -16152,7 +16152,7 @@ bool CSSParserImpl::ParseWillChange()
       return false;
     }
 
-    currentListValue->mValue = Move(value);
+    currentListValue->mValue = std::move(value);
 
     if (!ExpectSymbol(',', true)) {
       break;

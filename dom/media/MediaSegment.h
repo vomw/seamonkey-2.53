@@ -213,9 +213,9 @@ protected:
   }
 
   MediaSegment(MediaSegment&& aSegment)
-    : mDuration(Move(aSegment.mDuration))
-    , mType(Move(aSegment.mType))
-    , mLastPrincipalHandle(Move(aSegment.mLastPrincipalHandle))
+    : mDuration(std::move(aSegment.mDuration))
+    , mType(std::move(aSegment.mType))
+    , mLastPrincipalHandle(std::move(aSegment.mLastPrincipalHandle))
   {
     MOZ_COUNT_CTOR(MediaSegment);
   }
@@ -439,10 +439,10 @@ protected:
   explicit MediaSegmentBase(Type aType) : MediaSegment(aType) {}
 
   MediaSegmentBase(MediaSegmentBase&& aSegment)
-    : MediaSegment(Move(aSegment))
-    , mChunks(Move(aSegment.mChunks))
+    : MediaSegment(std::move(aSegment))
+    , mChunks(std::move(aSegment.mChunks))
 #ifdef MOZILLA_INTERNAL_API
-    , mTimeStamp(Move(aSegment.mTimeStamp))
+    , mTimeStamp(std::move(aSegment.mTimeStamp))
 #endif
   {}
 
@@ -459,7 +459,7 @@ protected:
       mChunks[mChunks.Length() - 1].mDuration += aSource->mChunks[0].mDuration;
       aSource->mChunks.RemoveElementAt(0);
     }
-    mChunks.AppendElements(Move(aSource->mChunks));
+    mChunks.AppendElements(std::move(aSource->mChunks));
   }
 
   void AppendSliceInternal(const MediaSegmentBase<C, Chunk>& aSource,

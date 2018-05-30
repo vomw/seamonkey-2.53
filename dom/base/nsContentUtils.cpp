@@ -552,7 +552,7 @@ StableStateEventTarget::Dispatch(already_AddRefed<nsIRunnable> aEvent, uint32_t 
   if (NS_WARN_IF(!CycleCollectedJSContext::Get())) {
     return NS_ERROR_UNEXPECTED;
   }
-  nsContentUtils::RunInStableState(Move(aEvent));
+  nsContentUtils::RunInStableState(std::move(aEvent));
   return NS_OK;
 }
 
@@ -5892,7 +5892,7 @@ void
 nsContentUtils::RunInStableState(already_AddRefed<nsIRunnable> aRunnable)
 {
   MOZ_ASSERT(CycleCollectedJSContext::Get(), "Must be on a script thread!");
-  CycleCollectedJSContext::Get()->RunInStableState(Move(aRunnable));
+  CycleCollectedJSContext::Get()->RunInStableState(std::move(aRunnable));
 }
 
 /* static */
@@ -5900,7 +5900,7 @@ void
 nsContentUtils::AddPendingIDBTransaction(already_AddRefed<nsIRunnable> aTransaction)
 {
   MOZ_ASSERT(CycleCollectedJSContext::Get(), "Must be on a script thread!");
-  CycleCollectedJSContext::Get()->AddPendingIDBTransaction(Move(aTransaction));
+  CycleCollectedJSContext::Get()->AddPendingIDBTransaction(std::move(aTransaction));
 }
 
 /* static */

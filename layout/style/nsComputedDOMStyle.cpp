@@ -1113,7 +1113,7 @@ nsComputedDOMStyle::UpdateCurrentStyleSources(bool aNeedsLayoutFlush)
                      mPresShell->GetPresContext()->GetUndisplayedRestyleGeneration(),
                    "why should we have flushed style again?");
 
-    SetResolvedStyleContext(Move(resolvedStyleContext), currentGeneration);
+    SetResolvedStyleContext(std::move(resolvedStyleContext), currentGeneration);
     NS_ASSERTION(mPseudo || !mStyleContext->HasPseudoElementData(),
                  "should not have pseudo-element data");
   }
@@ -1128,7 +1128,7 @@ nsComputedDOMStyle::UpdateCurrentStyleSources(bool aNeedsLayoutFlush)
       styleSet->ResolveStyleByRemovingAnimation(
         mContent->AsElement(), mStyleContext->AsGecko(),
         eRestyle_AllHintsWithAnimations);
-    SetResolvedStyleContext(Move(unanimatedStyleContext), currentGeneration);
+    SetResolvedStyleContext(std::move(unanimatedStyleContext), currentGeneration);
 #else
     MOZ_CRASH("old style system disabled");
 #endif

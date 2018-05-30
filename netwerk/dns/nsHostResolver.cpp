@@ -1171,7 +1171,7 @@ nsHostResolver::CompleteLookup(nsHostRecord* rec, nsresult status, AddrInfo* new
         }
 
         // grab list of callbacks to notify
-        cbs = mozilla::Move(rec->mCallbacks);
+        cbs = std::move(rec->mCallbacks);
 
         // update record fields.  We might have a rec->addr_info already if a
         // previous lookup result expired and we're reresolving it..

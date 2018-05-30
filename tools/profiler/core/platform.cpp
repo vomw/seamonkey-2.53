@@ -285,7 +285,7 @@ public:
   static lul::LUL* Lul(PSLockRef) { return sInstance->mLul.get(); }
   static void SetLul(PSLockRef, UniquePtr<lul::LUL> aLul)
   {
-    sInstance->mLul = Move(aLul);
+    sInstance->mLul = std::move(aLul);
   }
 #endif
 
@@ -3165,7 +3165,7 @@ profiler_get_backtrace()
   DoSyncSample(lock, *info, now, regs, *buffer.get());
 
   return UniqueProfilerBacktrace(
-    new ProfilerBacktrace("SyncProfile", tid, Move(buffer)));
+    new ProfilerBacktrace("SyncProfile", tid, std::move(buffer)));
 }
 
 void
@@ -3196,7 +3196,7 @@ racy_profiler_add_marker(const char* aMarkerName,
                    ? aPayload->GetStartTime()
                    : TimeStamp::Now();
   TimeDuration delta = origin - CorePS::ProcessStartTime();
-  racyInfo->AddPendingMarker(aMarkerName, Move(aPayload),
+  racyInfo->AddPendingMarker(aMarkerName, std::move(aPayload),
                              delta.ToMilliseconds());
 }
 
@@ -3211,7 +3211,7 @@ profiler_add_marker(const char* aMarkerName,
     return;
   }
 
-  racy_profiler_add_marker(aMarkerName, Move(aPayload));
+  racy_profiler_add_marker(aMarkerName, std::move(aPayload));
 }
 
 void
@@ -3235,7 +3235,7 @@ profiler_add_marker_for_thread(int aThreadId,
                    : TimeStamp::Now();
   TimeDuration delta = origin - CorePS::ProcessStartTime();
   ProfilerMarker* marker =
-    new ProfilerMarker(aMarkerName, aThreadId, Move(aPayload),
+    new ProfilerMarker(aMarkerName, aThreadId, std::move(aPayload),
                        delta.ToMilliseconds());
 
   PSAutoLock lock(gPSMutex);
@@ -3272,7 +3272,7 @@ profiler_tracing(const char* aCategory, const char* aMarkerName,
   }
 
   auto payload = MakeUnique<TracingMarkerPayload>(aCategory, aKind);
-  racy_profiler_add_marker(aMarkerName, Move(payload));
+  racy_profiler_add_marker(aMarkerName, std::move(payload));
 }
 
 void
@@ -3287,8 +3287,8 @@ profiler_tracing(const char* aCategory, const char* aMarkerName,
   }
 
   auto payload =
-    MakeUnique<TracingMarkerPayload>(aCategory, aKind, Move(aCause));
-  racy_profiler_add_marker(aMarkerName, Move(payload));
+    MakeUnique<TracingMarkerPayload>(aCategory, aKind, std::move(aCause));
+  racy_profiler_add_marker(aMarkerName, std::move(payload));
 }
 
 PseudoStack*

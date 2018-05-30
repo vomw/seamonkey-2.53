@@ -396,7 +396,7 @@ MediaResult FFmpegVideoDecoder<LIBAV_VER>::CreateImage(
     return MediaResult(NS_ERROR_OUT_OF_MEMORY,
                        RESULT_DETAIL("image allocation error"));
   }
-  aResults.AppendElement(Move(v));
+  aResults.AppendElement(std::move(v));
   return NS_OK;
 }
 

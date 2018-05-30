@@ -60,9 +60,9 @@ public:
                                   nsCOMPtr<nsIGlobalObject>&& aGlobal,
                                   RefPtr<FetchStreamHolder>&& aStreamHolder)
     : WorkerControlRunnable(aWorkerPrivate, WorkerThreadUnchangedBusyCount)
-    , mHolder(Move(aHolder))
-    , mGlobal(Move(aGlobal))
-    , mStreamHolder(Move(aStreamHolder))
+    , mHolder(std::move(aHolder))
+    , mGlobal(std::move(aGlobal))
+    , mStreamHolder(std::move(aStreamHolder))
   {}
 
   bool
@@ -139,7 +139,7 @@ FetchStream::Create(JSContext* aCx, FetchStreamHolder* aStreamHolder,
     // Note, this will create a ref-cycle between the holder and the stream.
     // The cycle is broken when the stream is closed or the worker begins
     // shutting down.
-    stream->mWorkerHolder = Move(holder);
+    stream->mWorkerHolder = std::move(holder);
   }
 
   if (!JS::HasReadableStreamCallbacks(aCx)) {
@@ -529,7 +529,7 @@ FetchStream::ReleaseObjects()
     RefPtr<FetchStreamWorkerHolderShutdown> r =
       new FetchStreamWorkerHolderShutdown(
         static_cast<FetchStreamWorkerHolder*>(mWorkerHolder.get())->GetWorkerPrivate(),
-        Move(mWorkerHolder), Move(mGlobal), Move(mStreamHolder));
+        std::move(mWorkerHolder), std::move(mGlobal), std::move(mStreamHolder));
     r->Dispatch();
   } else {
     RefPtr<FetchStream> self = this;

@@ -47,7 +47,7 @@ PaintedLayerMLGPU::OnPrepareToRender(FrameBuilder* aBuilder)
 void
 PaintedLayerMLGPU::SetRenderRegion(LayerIntRegion&& aRegion)
 {
-  mRenderRegion = Move(aRegion);
+  mRenderRegion = std::move(aRegion);
 
   LayerIntRect bounds(mRenderRegion.GetBounds().TopLeft(),
                       ViewAs<LayerPixel>(mTexture->GetSize()));

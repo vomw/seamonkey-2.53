@@ -458,8 +458,8 @@ GMPChild::MakeCDMHostVerificationPaths()
                             NS_LITERAL_CSTRING(".sig"));
 #endif
     paths.AppendElement(
-      MakePair(Move(filePath),
-               Move(sigFilePath)));
+      MakePair(std::move(filePath),
+               std::move(sigFilePath)));
   } else {
     // Without successfully determining plugin-container's path, we can't
     // determine libxul's or Firefox's. So give up.
@@ -488,8 +488,8 @@ GMPChild::MakeCDMHostVerificationPaths()
                               NS_LITERAL_CSTRING(".sig"));
     }
     paths.AppendElement(
-      MakePair(Move(filePath),
-               Move(sigFilePath)));
+      MakePair(std::move(filePath),
+               std::move(sigFilePath)));
   }
 #else
   // Note: re-using 'path' var here, as on Windows/Linux we assume Firefox
@@ -527,8 +527,8 @@ GMPChild::MakeCDMHostVerificationPaths()
                             NS_LITERAL_CSTRING(".sig"));
 #endif
     paths.AppendElement(
-      MakePair(Move(filePath),
-               Move(sigFilePath)));
+      MakePair(std::move(filePath),
+               std::move(sigFilePath)));
   }
 
   return paths;
@@ -600,7 +600,7 @@ GMPChild::AnswerStartPlugin(const nsString& aAdapter)
   if (isChromium) {
     auto&& paths = MakeCDMHostVerificationPaths();
     GMP_LOG("%s CDM host paths=%s", __func__, ToCString(paths).get());
-    adapter = new ChromiumCDMAdapter(Move(paths));
+    adapter = new ChromiumCDMAdapter(std::move(paths));
   }
 
   if (!mGMPLoader->Load(libPath.get(),

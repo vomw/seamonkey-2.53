@@ -590,9 +590,9 @@ struct AnimationValue
 #endif
   AnimationValue(AnimationValue&& aOther)
 #ifdef MOZ_OLD_STYLE
-    : mGecko(Move(aOther.mGecko)), mServo(Move(aOther.mServo)) { }
+    : mGecko(std::move(aOther.mGecko)), mServo(std::move(aOther.mServo)) { }
 #else
-    : mServo(Move(aOther.mServo)) { }
+    : mServo(std::move(aOther.mServo)) { }
 #endif
 
   AnimationValue& operator=(const AnimationValue& aOther)
@@ -610,9 +610,9 @@ struct AnimationValue
     MOZ_ASSERT(this != &aOther, "Do not move itself");
     if (this != &aOther) {
 #ifdef MOZ_OLD_STYLE
-      mGecko = Move(aOther.mGecko);
+      mGecko = std::move(aOther.mGecko);
 #endif
-      mServo = Move(aOther.mServo);
+      mServo = std::move(aOther.mServo);
     }
     return *this;
   }

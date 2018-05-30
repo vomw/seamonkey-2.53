@@ -303,7 +303,7 @@ OSFileConstantsService::InitOSFileConstants()
   GetPathToSpecialDir(NS_MAC_TRASH_DIR, paths->macTrashDir);
 #endif // defined(XP_MACOSX)
 
-  mPaths = Move(paths);
+  mPaths = std::move(paths);
 
   // Get the umask from the system-info service.
   // The property will always be present, but it will be zero on

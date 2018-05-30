@@ -1061,7 +1061,7 @@ nsJARChannel::OnDownloadComplete(MemoryDownloader* aDownloader,
     }
 
     if (NS_SUCCEEDED(status)) {
-        mTempMem = Move(aData);
+        mTempMem = std::move(aData);
 
         RefPtr<nsJARInputThunk> input;
         rv = CreateJarInput(nullptr, getter_AddRefs(input));

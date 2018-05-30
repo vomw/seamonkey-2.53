@@ -1082,7 +1082,7 @@ Loader::CreateSheet(nsIURI* aURI,
 
       RefPtr<StyleSheet> clonedSheet =
         sheet->Clone(nullptr, nullptr, nullptr, nullptr);
-      *aSheet = Move(clonedSheet);
+      *aSheet = std::move(clonedSheet);
       if (*aSheet && fromCompleteSheets &&
           !sheet->GetOwnerNode() &&
           !sheet->GetParentSheet()) {

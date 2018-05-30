@@ -44,7 +44,7 @@ GeckoStyleContext::GeckoStyleContext(GeckoStyleContext* aParent,
   , mRefCnt(0)
   , mChild(nullptr)
   , mEmptyChild(nullptr)
-  , mRuleNode(Move(aRuleNode))
+  , mRuleNode(std::move(aRuleNode))
   , mParent(aParent)
 #ifdef DEBUG
   , mComputingStruct(nsStyleStructID_None)

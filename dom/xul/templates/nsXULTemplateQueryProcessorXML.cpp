@@ -252,7 +252,7 @@ nsXULTemplateQueryProcessorXML::CompileQuery(nsIXULTemplateBuilder* aBuilder,
     }
 
     RefPtr<nsXMLQuery> query =
-        new nsXMLQuery(this, aMemberVariable, Move(compiledexpr));
+        new nsXMLQuery(this, aMemberVariable, std::move(compiledexpr));
 
     for (nsIContent* condition = content->GetFirstChild();
          condition;
@@ -276,7 +276,7 @@ nsXULTemplateQueryProcessorXML::CompileQuery(nsIXULTemplateBuilder* aBuilder,
 
                 nsCOMPtr<nsIAtom> varatom = NS_Atomize(var);
 
-                query->AddBinding(varatom, Move(compiledexpr));
+                query->AddBinding(varatom, std::move(compiledexpr));
             }
         }
     }
@@ -358,7 +358,7 @@ nsXULTemplateQueryProcessorXML::AddBinding(nsIDOMNode* aRuleNode,
     }
 
     // aRef isn't currently used for XML query processors
-    bindings->AddBinding(aVar, Move(compiledexpr));
+    bindings->AddBinding(aVar, std::move(compiledexpr));
     return NS_OK;
 }
 

@@ -2797,7 +2797,7 @@ nsCSSRuleProcessor::MediumFeaturesChanged(nsPresContext* aPresContext)
     // and an mPreviousCacheKey.  But we need to hold it a little
     // longer.
     UniquePtr<nsMediaQueryResultCacheKey> previousCacheKey(
-      Move(mPreviousCacheKey));
+      std::move(mPreviousCacheKey));
     RefreshRuleCascade(aPresContext);
 
     // This test is a bit pessimistic since the cache key's operator==
