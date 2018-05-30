@@ -170,7 +170,7 @@ ServoKeyframesRule::ServoKeyframesRule(RefPtr<RawServoKeyframesRule> aRawRule,
   // make CSSKeyframesRule inherit from Rule directly once we can get
   // rid of nsCSSKeyframeRule.
   : dom::CSSKeyframesRule(aLine, aColumn)
-  , mRawRule(Move(aRawRule))
+  , mRawRule(std::move(aRawRule))
 {
 }
 

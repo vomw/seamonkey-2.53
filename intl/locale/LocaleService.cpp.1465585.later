@@ -1,0 +1,21 @@
+--- LocaleService.cpp
++++ LocaleService.cpp
+@@ -956,17 +956,17 @@ LocaleService::SetAvailableLocales(const
+     if (!SanitizeForBCP47(locale, true)) {
+       NS_ERROR("Invalid language tag provided to SetAvailableLocales!");
+       return NS_ERROR_INVALID_ARG;
+     }
+     newLocales.AppendElement(locale);
+   }
+ 
+   if (newLocales != mAvailableLocales) {
+-    mAvailableLocales = Move(newLocales);
++    mAvailableLocales = std::move(newLocales);
+     LocalesChanged();
+   }
+ 
+   return NS_OK;
+ }
+ 
+ NS_IMETHODIMP
+ LocaleService::GetPackagedLocales(uint32_t* aCount, char*** aOutArray)

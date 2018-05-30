@@ -92,7 +92,7 @@ public:
   public:
     typedef PLDHashTable::Iterator Base;
     explicit NameIterator(PLDHashTable* aTable) : Base(aTable) {}
-    NameIterator(NameIterator&& aOther) : Base(mozilla::Move(aOther.mTable)) {}
+    NameIterator(NameIterator&& aOther) : Base(std::move(aOther.mTable)) {}
 
     const GlobalNameMapEntry* Get() const
     {

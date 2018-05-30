@@ -139,7 +139,7 @@ void NodeIterator::NodePointer::MoveBackward(nsINode *aParent, nsINode *aNode)
 NodeIterator::NodeIterator(nsINode *aRoot,
                            uint32_t aWhatToShow,
                            NodeFilterHolder aFilter) :
-    nsTraversal(aRoot, aWhatToShow, Move(aFilter)),
+    nsTraversal(aRoot, aWhatToShow, std::move(aFilter)),
     mPointer(mRoot, true)
 {
     aRoot->AddMutationObserver(this);

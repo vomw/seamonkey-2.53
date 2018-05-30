@@ -58,7 +58,7 @@ class nsXMLQuery final : public nsISupports
             mRequiredBindings = new nsXMLBindingSet();
         }
 
-        mRequiredBindings->AddBinding(aVar, mozilla::Move(aExpr));
+        mRequiredBindings->AddBinding(aVar, std::move(aExpr));
     }
 
     nsXMLQuery(nsXULTemplateQueryProcessorXML* aProcessor,

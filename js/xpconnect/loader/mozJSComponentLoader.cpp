@@ -285,7 +285,7 @@ ReportOnCallerUTF8(JSCLContextHelper& helper,
         return NS_ERROR_OUT_OF_MEMORY;
     }
 
-    helper.reportErrorAfterPop(Move(buf));
+    helper.reportErrorAfterPop(std::move(buf));
     return NS_ERROR_FAILURE;
 }
 
@@ -1433,5 +1433,5 @@ void
 JSCLContextHelper::reportErrorAfterPop(UniqueChars&& buf)
 {
     MOZ_ASSERT(!mBuf, "Already called reportErrorAfterPop");
-    mBuf = Move(buf);
+    mBuf = std::move(buf);
 }

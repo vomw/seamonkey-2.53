@@ -239,7 +239,7 @@ CodeSegment::create(Tier tier,
     // Zero the padding.
     memset(codeBytes.get() + bytesNeeded, 0, padding);
 
-    return create(tier, Move(codeBytes), codeLength, bytecode, linkData, metadata);
+    return create(tier, std::move(codeBytes), codeLength, bytecode, linkData, metadata);
 }
 
 /* static */ UniqueCodeSegment
@@ -261,7 +261,7 @@ CodeSegment::create(Tier tier,
     memcpy(codeBytes.get(), unlinkedBytes.begin(), unlinkedBytes.length());
     memset(codeBytes.get() + unlinkedBytes.length(), 0, padding);
 
-    return create(tier, Move(codeBytes), codeLength, bytecode, linkData, metadata);
+    return create(tier, std::move(codeBytes), codeLength, bytecode, linkData, metadata);
 }
 
 /* static */ UniqueCodeSegment
@@ -278,7 +278,7 @@ CodeSegment::create(Tier tier,
     if (!cs)
         return nullptr;
 
-    if (!cs->initialize(tier, Move(codeBytes), codeLength, bytecode, linkData, metadata))
+    if (!cs->initialize(tier, std::move(codeBytes), codeLength, bytecode, linkData, metadata))
         return nullptr;
 
     return UniqueCodeSegment(cs.release());
@@ -299,7 +299,7 @@ CodeSegment::initialize(Tier tier,
     MOZ_ASSERT(linkData.trapOffset);
 
     tier_ = tier;
-    bytes_ = Move(codeBytes);
+    bytes_ = std::move(codeBytes);
     length_ = codeLength;
     interruptCode_ = bytes_.get() + linkData.interruptOffset;
     outOfBoundsCode_ = bytes_.get() + linkData.outOfBoundsOffset;
@@ -373,7 +373,7 @@ CodeSegment::deserialize(const uint8_t* cursor, const ShareableBytes& bytecode,
     if (!cursor)
         return nullptr;
 
-    if (!initialize(Tier::Serialized, Move(bytes), length, bytecode, linkData, metadata))
+    if (!initialize(Tier::Serialized, std::move(bytes), length, bytecode, linkData, metadata))
         return nullptr;
 
     return cursor;
@@ -545,7 +545,7 @@ Metadata::setTier2(UniqueMetadataTier metadata) const
 {
     MOZ_RELEASE_ASSERT(metadata->tier == Tier::Ion && metadata1_->tier != Tier::Ion);
     MOZ_RELEASE_ASSERT(!metadata2_.get());
-    metadata2_ = Move(metadata);
+    metadata2_ = std::move(metadata);
 }
 
 Tiers
@@ -772,9 +772,9 @@ JumpTables::init(CompileMode mode, const CodeSegment& cs, const CodeRangeVector&
 Code::Code(UniqueCodeSegment tier, const Metadata& metadata, JumpTables&& maybeJumpTables)
   : metadata_(&metadata),
     profilingLabels_(mutexid::WasmCodeProfilingLabels, CacheableCharsVector()),
-    jumpTables_(Move(maybeJumpTables))
+    jumpTables_(std::move(maybeJumpTables))
 {
-    segment1_ = takeOwnership(Move(tier));
+    segment1_ = takeOwnership(std::move(tier));
 }
 
 Code::Code()
@@ -787,7 +787,7 @@ Code::setTier2(UniqueCodeSegment segment) const
 {
     MOZ_RELEASE_ASSERT(segment->tier() == Tier::Ion && segment1_->tier() != Tier::Ion);
     MOZ_RELEASE_ASSERT(!segment2_.get());
-    segment2_ = takeOwnership(Move(segment));
+    segment2_ = takeOwnership(std::move(segment));
 }
 
 uint32_t
@@ -1019,7 +1019,7 @@ Code::ensureProfilingLabels(const Bytes* maybeBytecode, bool profilingEnabled) c
                 return;
         }
 
-        ((CacheableCharsVector&)labels)[codeRange.funcIndex()] = Move(label);
+        ((CacheableCharsVector&)labels)[codeRange.funcIndex()] = std::move(label);
     }
 }
 
@@ -1089,7 +1089,7 @@ Code::deserialize(const uint8_t* cursor, const SharedBytes& bytecode, const Link
     if (!cursor)
         return nullptr;
 
-    segment1_ = takeOwnership(Move(codeSegment));
+    segment1_ = takeOwnership(std::move(codeSegment));
     metadata_ = &metadata;
 
     if (!jumpTables_.init(CompileMode::Once, *segment1_,

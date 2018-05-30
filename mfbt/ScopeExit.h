@@ -101,7 +101,7 @@ public:
   }
 
   ScopeExit(ScopeExit&& rhs)
-   : mExitFunction(mozilla::Move(rhs.mExitFunction))
+   : mExitFunction(std::move(rhs.mExitFunction))
    , mExecuteOnDestruction(rhs.mExecuteOnDestruction)
   {
     rhs.release();
@@ -127,7 +127,7 @@ template <typename ExitFunction>
 ScopeExit<ExitFunction>
 MakeScopeExit(ExitFunction&& exitFunction)
 {
-  return ScopeExit<ExitFunction>(mozilla::Move(exitFunction));
+  return ScopeExit<ExitFunction>(std::move(exitFunction));
 }
 
 } /* namespace mozilla */

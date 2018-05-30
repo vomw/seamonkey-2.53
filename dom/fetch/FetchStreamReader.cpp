@@ -105,7 +105,7 @@ FetchStreamReader::Create(JSContext* aCx, nsIGlobalObject* aGlobal,
 
     // These 2 objects create a ref-cycle here that is broken when the stream is
     // closed or the worker shutsdown.
-    streamReader->mWorkerHolder = Move(holder);
+    streamReader->mWorkerHolder = std::move(holder);
   }
 
   pipeIn.forget(aInputStream);
@@ -292,7 +292,7 @@ FetchStreamReader::ResolvedCallback(JSContext* aCx,
   }
 
   MOZ_DIAGNOSTIC_ASSERT(!mBuffer);
-  mBuffer = Move(value);
+  mBuffer = std::move(value);
 
   mBufferOffset = 0;
   mBufferRemaining = len;

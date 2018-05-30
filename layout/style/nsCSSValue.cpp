@@ -742,7 +742,7 @@ nsCSSValue::AdoptListValue(UniquePtr<nsCSSValueList> aValue)
   // We have to copy the first element since for owned lists the first
   // element should be an nsCSSValueList_heap object.
   SetListValue();
-  mValue.mList->mValue = Move(aValue->mValue);
+  mValue.mList->mValue = std::move(aValue->mValue);
   mValue.mList->mNext  = aValue->mNext;
   aValue->mNext = nullptr;
   aValue.reset();
@@ -772,8 +772,8 @@ nsCSSValue::AdoptPairListValue(UniquePtr<nsCSSValuePairList> aValue)
   // We have to copy the first element, since for owned pair lists, the first
   // element should be an nsCSSValuePairList_heap object.
   SetPairListValue();
-  mValue.mPairList->mXValue = Move(aValue->mXValue);
-  mValue.mPairList->mYValue = Move(aValue->mYValue);
+  mValue.mPairList->mXValue = std::move(aValue->mXValue);
+  mValue.mPairList->mYValue = std::move(aValue->mYValue);
   mValue.mPairList->mNext   = aValue->mNext;
   aValue->mNext = nullptr;
   aValue.reset();
@@ -2786,8 +2786,8 @@ nsCSSValue::Array::SizeOfIncludingThis(mozilla::MallocSizeOf aMallocSizeOf) cons
 css::URLValueData::URLValueData(already_AddRefed<nsIURI> aURI,
                                 const nsAString& aString,
                                 already_AddRefed<URLExtraData> aExtraData)
-  : mURI(Move(aURI))
-  , mExtraData(Move(aExtraData))
+  : mURI(std::move(aURI))
+  , mExtraData(std::move(aExtraData))
   , mURIResolved(true)
   , mStrings(aString)
   , mUsingRustString(false)
@@ -2799,8 +2799,8 @@ css::URLValueData::URLValueData(already_AddRefed<nsIURI> aURI,
 css::URLValueData::URLValueData(already_AddRefed<nsIURI> aURI,
                                 ServoRawOffsetArc<RustString> aString,
                                 already_AddRefed<URLExtraData> aExtraData)
-  : mURI(Move(aURI))
-  , mExtraData(Move(aExtraData))
+  : mURI(std::move(aURI))
+  , mExtraData(std::move(aExtraData))
   , mURIResolved(true)
   , mStrings(aString)
   , mUsingRustString(true)
@@ -2811,7 +2811,7 @@ css::URLValueData::URLValueData(already_AddRefed<nsIURI> aURI,
 
 css::URLValueData::URLValueData(const nsAString& aString,
                                 already_AddRefed<URLExtraData> aExtraData)
-  : mExtraData(Move(aExtraData))
+  : mExtraData(std::move(aExtraData))
   , mURIResolved(false)
   , mStrings(aString)
   , mUsingRustString(false)
@@ -2822,7 +2822,7 @@ css::URLValueData::URLValueData(const nsAString& aString,
 
 css::URLValueData::URLValueData(ServoRawOffsetArc<RustString> aString,
                                 already_AddRefed<URLExtraData> aExtraData)
-  : mExtraData(Move(aExtraData))
+  : mExtraData(std::move(aExtraData))
   , mURIResolved(false)
   , mStrings(aString)
   , mUsingRustString(true)
@@ -3120,7 +3120,7 @@ css::ImageValue::ImageValue(nsIURI* aURI, const nsAString& aString,
                             already_AddRefed<URLExtraData> aExtraData,
                             nsIDocument* aDocument,
                             CORSMode aCORSMode)
-  : URLValueData(do_AddRef(aURI), aString, Move(aExtraData))
+  : URLValueData(do_AddRef(aURI), aString, std::move(aExtraData))
 {
   mCORSMode = aCORSMode;
   Initialize(aDocument);
@@ -3130,7 +3130,7 @@ css::ImageValue::ImageValue(nsIURI* aURI, ServoRawOffsetArc<RustString> aString,
                             already_AddRefed<URLExtraData> aExtraData,
                             nsIDocument* aDocument,
                             CORSMode aCORSMode)
-  : URLValueData(do_AddRef(aURI), aString, Move(aExtraData))
+  : URLValueData(do_AddRef(aURI), aString, std::move(aExtraData))
 {
   mCORSMode = aCORSMode;
   Initialize(aDocument);
@@ -3139,7 +3139,7 @@ css::ImageValue::ImageValue(nsIURI* aURI, ServoRawOffsetArc<RustString> aString,
 css::ImageValue::ImageValue(const nsAString& aString,
                             already_AddRefed<URLExtraData> aExtraData,
                             CORSMode aCORSMode)
-  : URLValueData(aString, Move(aExtraData))
+  : URLValueData(aString, std::move(aExtraData))
 {
   mCORSMode = aCORSMode;
 }
@@ -3147,7 +3147,7 @@ css::ImageValue::ImageValue(const nsAString& aString,
 css::ImageValue::ImageValue(ServoRawOffsetArc<RustString> aString,
                             already_AddRefed<URLExtraData> aExtraData,
                             CORSMode aCORSMode)
-  : URLValueData(aString, Move(aExtraData))
+  : URLValueData(aString, std::move(aExtraData))
 {
   mCORSMode = aCORSMode;
 }
