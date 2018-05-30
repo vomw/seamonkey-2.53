@@ -422,6 +422,8 @@ private:
     nsIWidgetListener* GetListener();
     bool               IsComposited() const;
 
+    nsWindow*          GetTransientForWindowIfPopup();
+    bool               IsHandlingTouchSequence(GdkEventSequence* aSequence);
 
     GtkWidget          *mShell;
     MozContainer       *mContainer;
