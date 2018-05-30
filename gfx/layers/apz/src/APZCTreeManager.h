@@ -50,6 +50,7 @@ class LayerMetricsWrapper;
 class InputQueue;
 class GeckoContentController;
 class HitTestingTreeNode;
+class HitTestingTreeNodeAutoLock;
 class WebRenderScrollData;
 
 /**
@@ -486,7 +487,7 @@ public:
   RefPtr<HitTestingTreeNode> GetRootNode() const;
   already_AddRefed<AsyncPanZoomController> GetTargetAPZC(const ScreenPoint& aPoint,
                                                          gfx::CompositorHitTestInfo* aOutHitResult,
-                                                         RefPtr<HitTestingTreeNode>* aOutScrollbarNode = nullptr);
+                                                         HitTestingTreeNodeAutoLock* aOutScrollbarNode = nullptr);
   already_AddRefed<AsyncPanZoomController> GetTargetAPZC(const uint64_t& aLayersId,
                                                          const FrameMetrics::ViewID& aScrollId);
   ScreenToParentLayerMatrix4x4 GetScreenToApzcTransform(const AsyncPanZoomController *aApzc) const;
@@ -554,7 +555,7 @@ private:
   already_AddRefed<AsyncPanZoomController> GetTouchInputBlockAPZC(const MultiTouchInput& aEvent,
                                                                   nsTArray<TouchBehaviorFlags>* aOutTouchBehaviors,
                                                                   gfx::CompositorHitTestInfo* aOutHitResult,
-                                                                  RefPtr<HitTestingTreeNode>* aOutHitScrollbarNode);
+                                                                  HitTestingTreeNodeAutoLock* aOutHitScrollbarNode);
   nsEventStatus ProcessTouchInput(MultiTouchInput& aInput,
                                   ScrollableLayerGuid* aOutTargetGuid,
                                   uint64_t* aOutInputBlockId);
@@ -572,7 +573,7 @@ private:
    *     target scroll frame being layerized.) Otherwise, an enclosing APZC.
    */
   void SetupScrollbarDrag(MouseInput& aMouseInput,
-                          const HitTestingTreeNode* aScrollThumbNode,
+                          const HitTestingTreeNodeAutoLock& aScrollThumbNode,
                           AsyncPanZoomController* aApzc);
   /**
    * Process a touch event that's part of a scrollbar touch-drag gesture.
@@ -589,7 +590,7 @@ private:
    * @return See ReceiveInputEvent() for what the return value means.
    */
   nsEventStatus ProcessTouchInputForScrollbarDrag(MultiTouchInput& aInput,
-                                                  const HitTestingTreeNode* aScrollThumbNode,
+                                                  const HitTestingTreeNodeAutoLock& aScrollThumbNode,
                                                   ScrollableLayerGuid* aOutTargetGuid,
                                                   uint64_t* aOutInputBlockId);
   void FlushRepaintsToClearScreenToGeckoTransform();
