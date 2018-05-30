@@ -782,7 +782,7 @@ StyleAnimationValue::Add(nsCSSPropertyID aProperty,
                          const StyleAnimationValue& aA,
                          StyleAnimationValue&& aB)
 {
-  StyleAnimationValue result(Move(aB));
+  StyleAnimationValue result(std::move(aB));
 
   Unit commonUnit =
     GetCommonUnit(aProperty, result.GetUnit(), aA.GetUnit());
@@ -2040,7 +2040,7 @@ AppendToCSSValueList(UniquePtr<nsCSSValueList>& aHead,
              "Can't have head w/o tail, & vice versa");
 
   if (!aHead) {
-    aHead = Move(aValueToAppend);
+    aHead = std::move(aValueToAppend);
     *aTail = aHead.get();
   } else {
     (*aTail) = (*aTail)->mNext = aValueToAppend.release();
@@ -2056,7 +2056,7 @@ AppendToCSSValuePairList(UniquePtr<nsCSSValuePairList>& aHead,
              "Can't have head w/o tail, & vice versa");
 
   if (!aHead) {
-    aHead = Move(aValueToAppend);
+    aHead = std::move(aValueToAppend);
     *aTail = aHead.get();
   } else {
     (*aTail) = (*aTail)->mNext = aValueToAppend.release();
@@ -2261,7 +2261,7 @@ AddWeightedFilterFunctionImpl(double aCoeff1, const nsCSSValueList* aList1,
       if (!shadowValue) {
         return nullptr;
       }
-      resultArg.AdoptListValue(Move(shadowValue));
+      resultArg.AdoptListValue(std::move(shadowValue));
       break;
     }
     default:
@@ -2522,7 +2522,7 @@ AddShapeFunction(nsCSSPropertyID aProperty,
       if (!resultPoints) {
         return nullptr;
       }
-      resultFuncArgs->Item(2).AdoptPairListValue(Move(resultPoints));
+      resultFuncArgs->Item(2).AdoptPairListValue(std::move(resultPoints));
       break;
     }
     case eCSSKeyword_inset: {
@@ -2817,7 +2817,7 @@ AddWeightedShadowList(double aCoeff1,
     }
     aShadow1 = aShadow1->mNext;
     aShadow2 = aShadow2->mNext;
-    AppendToCSSValueList(result, Move(shadowValue), &tail);
+    AppendToCSSValueList(result, std::move(shadowValue), &tail);
   }
   if (aShadow1 || aShadow2) {
     const nsCSSValueList *longShadow;
@@ -2843,7 +2843,7 @@ AddWeightedShadowList(double aCoeff1,
       }
 
       longShadow = longShadow->mNext;
-      AppendToCSSValueList(result, Move(shadowValue), &tail);
+      AppendToCSSValueList(result, std::move(shadowValue), &tail);
     }
   }
   return result;
@@ -2872,7 +2872,7 @@ AddWeightedFilterList(double aCoeff1, const nsCSSValueList* aList1,
       return nullptr;
     }
 
-    AppendToCSSValueList(result, Move(resultFunction), &tail);
+    AppendToCSSValueList(result, std::move(resultFunction), &tail);
 
     // move to next aList items
     if (aList1) {
@@ -3338,7 +3338,7 @@ StyleAnimationValue::Accumulate(nsCSSPropertyID aProperty,
                                 StyleAnimationValue&& aB,
                                 uint64_t aCount)
 {
-  StyleAnimationValue result(Move(aB));
+  StyleAnimationValue result(std::move(aB));
 
   if (aCount == 0) {
     return result;
@@ -3828,7 +3828,7 @@ StyleAnimationValue::UncomputeValue(nsCSSPropertyID aProperty,
         UniquePtr<nsCSSValueList> computedList =
           aComputedValue.TakeCSSValueListValue();
         if (computedList) {
-          aSpecifiedValue.AdoptListValue(Move(computedList));
+          aSpecifiedValue.AdoptListValue(std::move(computedList));
         } else {
           aSpecifiedValue.SetNoneValue();
         }
@@ -3839,7 +3839,7 @@ StyleAnimationValue::UncomputeValue(nsCSSPropertyID aProperty,
         UniquePtr<nsCSSValuePairList> computedList =
           aComputedValue.TakeCSSValuePairListValue();
         MOZ_ASSERT(computedList, "Pair list should never be null");
-        aSpecifiedValue.AdoptPairListValue(Move(computedList));
+        aSpecifiedValue.AdoptPairListValue(std::move(computedList));
       }
       break;
     default:
@@ -4711,7 +4711,7 @@ StyleAnimationValue::ExtractComputedValue(nsCSSPropertyID aProperty,
               tagString.Append(char(v.mTag));
               clone->mXValue.SetStringValue(tagString, eCSSUnit_String);
               clone->mYValue.SetFloatValue(v.mValue, eCSSUnit_Number);
-              AppendToCSSValuePairList(result, Move(clone), &tail);
+              AppendToCSSValuePairList(result, std::move(clone), &tail);
             }
             aComputedValue.SetAndAdoptCSSValuePairListValue(result.release());
           } else {

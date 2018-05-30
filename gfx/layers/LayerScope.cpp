@@ -482,7 +482,7 @@ public:
           mContextAddress(reinterpret_cast<intptr_t>(cx)),
           mDatasize(0),
           mIsMask(aIsMask),
-          mPacket(Move(aPacket))
+          mPacket(std::move(aPacket))
     {
         // pre-packing
         // DataSourceSurface may have locked buffer,
@@ -586,7 +586,7 @@ class DebugGLLayersData final: public DebugGLData {
 public:
     explicit DebugGLLayersData(UniquePtr<Packet> aPacket)
         : DebugGLData(Packet::LAYERS),
-          mPacket(Move(aPacket))
+          mPacket(std::move(aPacket))
     { }
 
     virtual bool Write() override {
@@ -1008,7 +1008,7 @@ SenderHelper::SendTextureSource(GLContext* aGLContext,
                                                          shaderConfig, aFlipY);
     gLayerScopeManager.GetSocketManager()->AppendDebugData(
         new DebugGLTextureData(aGLContext, aLayerRef, textureTarget,
-                               texID, img, aIsMask, Move(aPacket)));
+                               texID, img, aIsMask, std::move(aPacket)));
 
     sSentTextureIds.push_back(texID);
     gLayerScopeManager.CurrentSession().mTexIDs.push_back(texID);
@@ -1027,7 +1027,7 @@ SenderHelper::SetAndSendTexture(GLContext* aGLContext,
     texturePacket->set_mpremultiplied(aEffect->mPremultiplied);
     DumpFilter(texturePacket, aEffect->mSamplingFilter);
     DumpRect(texturePacket->mutable_mtexturecoords(), aEffect->mTextureCoords);
-    SendTextureSource(aGLContext, aLayerRef, aSource, false, false, Move(packet));
+    SendTextureSource(aGLContext, aLayerRef, aSource, false, false, std::move(packet));
 }
 
 void
@@ -1064,7 +1064,7 @@ SenderHelper::SendMaskEffect(GLContext* aGLContext,
         mask->mutable_mmasktransform()->add_m(*element++);
     }
 
-    SendTextureSource(aGLContext, aLayerRef, source, false, true, Move(packet));
+    SendTextureSource(aGLContext, aLayerRef, source, false, true, std::move(packet));
 }
 
 void
@@ -1748,7 +1748,7 @@ LayerScope::SendLayerDump(UniquePtr<Packet> aPacket)
         return;
     }
     gLayerScopeManager.GetSocketManager()->AppendDebugData(
-        new DebugGLLayersData(Move(aPacket)));
+        new DebugGLLayersData(std::move(aPacket)));
 }
 
 /*static*/

@@ -128,7 +128,7 @@ ElementPropertyTransition::UpdateStartValueFromReplacedTransition()
       if (startValue.mServo) {
         mKeyframes[0].mPropertyValues[0].mServoDeclarationBlock =
           Servo_AnimationValue_Uncompute(startValue.mServo).Consume();
-        mProperties[0].mSegments[0].mFromValue = Move(startValue);
+        mProperties[0].mSegments[0].mFromValue = std::move(startValue);
       }
     } else {
 #ifdef MOZ_OLD_STYLE
@@ -145,7 +145,7 @@ ElementPropertyTransition::UpdateStartValueFromReplacedTransition()
         MOZ_ASSERT(uncomputeResult, "UncomputeValue should not fail");
         mKeyframes[0].mPropertyValues[0].mValue = cssValue;
 
-        mProperties[0].mSegments[0].mFromValue = Move(startValue);
+      mProperties[0].mSegments[0].mFromValue = std::move(startValue);
       }
 #else
       MOZ_CRASH("old style system disabled");
@@ -347,7 +347,7 @@ CSSTransition::QueueEvents(const StickyTimeDuration& aActiveTime)
   mPreviousTransitionPhase = currentPhase;
 
   if (!events.IsEmpty()) {
-    presContext->AnimationEventDispatcher()->QueueEvents(Move(events));
+    presContext->AnimationEventDispatcher()->QueueEvents(std::move(events));
   }
 }
 
@@ -799,17 +799,17 @@ AppendKeyframe(double aOffset,
     RefPtr<RawServoDeclarationBlock> decl =
       Servo_AnimationValue_Uncompute(aValue.mServo).Consume();
     frame.mPropertyValues.AppendElement(
-      Move(PropertyValuePair(aProperty, Move(decl))));
+      std::move(PropertyValuePair(aProperty, std::move(decl))));
   } else {
 #ifdef MOZ_OLD_STYLE
     nsCSSValue propertyValue;
     DebugOnly<bool> uncomputeResult =
-      StyleAnimationValue::UncomputeValue(aProperty, Move(aValue.mGecko),
+      StyleAnimationValue::UncomputeValue(aProperty, std::move(aValue.mGecko),
                                           propertyValue);
     MOZ_ASSERT(uncomputeResult,
                "Unable to get specified value from computed value");
     frame.mPropertyValues.AppendElement(
-      Move(PropertyValuePair(aProperty, Move(propertyValue))));
+      std::move(PropertyValuePair(aProperty, std::move(propertyValue))));
 #else
     MOZ_CRASH("old style system disabled");
 #endif
@@ -825,14 +825,14 @@ GetTransitionKeyframes(nsCSSPropertyID aProperty,
 {
   nsTArray<Keyframe> keyframes(2);
 
-  Keyframe& fromFrame = AppendKeyframe(0.0, aProperty, Move(aStartValue),
+  Keyframe& fromFrame = AppendKeyframe(0.0, aProperty, std::move(aStartValue),
                                        keyframes);
   if (aTimingFunction.mType != nsTimingFunction::Type::Linear) {
     fromFrame.mTimingFunction.emplace();
     fromFrame.mTimingFunction->Init(aTimingFunction);
   }
 
-  AppendKeyframe(1.0, aProperty, Move(aEndValue), keyframes);
+  AppendKeyframe(1.0, aProperty, std::move(aEndValue), keyframes);
 
   return keyframes;
 }
@@ -1037,7 +1037,7 @@ nsTransitionManager::ConsiderInitiatingTransition(
                                   effectOptions);
 
   pt->SetKeyframes(GetTransitionKeyframes(aProperty,
-                                          Move(startValue), Move(endValue), tf),
+                                          std::move(startValue), std::move(endValue), tf),
                    aNewStyle);
 
   RefPtr<CSSTransition> animation =

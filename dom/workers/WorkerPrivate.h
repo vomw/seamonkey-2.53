@@ -248,7 +248,7 @@ public:
     MOZ_ASSERT(mDefaultLocale,
                "the default locale must have been successfully set for anyone "
                "to be trying to adopt it");
-    return Move(mDefaultLocale);
+    return std::move(mDefaultLocale);
   }
 
   void
@@ -1159,7 +1159,7 @@ public:
   nsresult
   Dispatch(already_AddRefed<WorkerRunnable> aRunnable)
   {
-    return DispatchPrivate(Move(aRunnable), nullptr);
+    return DispatchPrivate(std::move(aRunnable), nullptr);
   }
 
   nsresult

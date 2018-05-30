@@ -113,7 +113,7 @@ AnimationEffectTiming::SetDuration(const UnrestrictedDoubleOrString& aDuration,
     return;
   }
 
-  mTiming.SetDuration(Move(newDuration));
+  mTiming.SetDuration(std::move(newDuration));
 
   PostSpecifiedTimingUpdated(mEffect);
 }
@@ -143,7 +143,7 @@ AnimationEffectTiming::SetEasing(const nsAString& aEasing, ErrorResult& aRv)
     return;
   }
 
-  mTiming.SetTimingFunction(Move(newFunction));
+  mTiming.SetTimingFunction(std::move(newFunction));
 
   PostSpecifiedTimingUpdated(mEffect);
 }

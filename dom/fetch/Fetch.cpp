@@ -317,7 +317,7 @@ private:
       return false;
     }
 
-    mWorkerHolder = Move(wn);
+    mWorkerHolder = std::move(wn);
     return true;
   }
 };

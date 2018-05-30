@@ -274,7 +274,7 @@ ServoStyleSheet::ParseSheet(css::Loader* aLoader,
                                         aCompatMode);
   }
 
-  return Move(p);
+  return std::move(p);
 }
 
 void

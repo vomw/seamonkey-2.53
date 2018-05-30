@@ -117,7 +117,7 @@ LinkData::setTier2(UniqueLinkDataTier linkData) const
 {
     MOZ_RELEASE_ASSERT(linkData->tier == Tier::Ion && linkData1_->tier != Tier::Ion);
     MOZ_RELEASE_ASSERT(!linkData2_.get());
-    linkData2_ = Move(linkData);
+    linkData2_ = std::move(linkData);
 }
 
 Tiers
@@ -251,7 +251,7 @@ Module::startTier2(const CompileArgs& args)
 
     tiering_.lock()->active = true;
 
-    StartOffThreadWasmTier2Generator(Move(task));
+    StartOffThreadWasmTier2Generator(std::move(task));
 }
 
 void
@@ -282,11 +282,11 @@ Module::finishTier2(UniqueLinkDataTier linkData2, UniqueMetadataTier metadata2,
 {
     // Install the data in the data structures. They will not be visible yet.
 
-    metadata().setTier2(Move(metadata2));
-    linkData().setTier2(Move(linkData2));
-    code().setTier2(Move(code2));
+    metadata().setTier2(std::move(metadata2));
+    linkData().setTier2(std::move(linkData2));
+    code().setTier2(std::move(code2));
     for (uint32_t i = 0; i < elemSegments_.length(); i++)
-        elemSegments_[i].setTier2(Move(env2->elemSegments[i].elemCodeRangeIndices(Tier::Ion)));
+        elemSegments_[i].setTier2(std::move(env2->elemSegments[i].elemCodeRangeIndices(Tier::Ion)));
 
     // Now that all the code and metadata is valid, make tier 2 code visible and
     // unblock anyone waiting on it.
@@ -447,7 +447,7 @@ Module::deserialize(const uint8_t* bytecodeBegin, size_t bytecodeSize,
         if (!tierMetadata)
             return nullptr;
 
-        metadata = js_new<Metadata>(Move(tierMetadata));
+        metadata = js_new<Metadata>(std::move(tierMetadata));
         if (!metadata)
             return nullptr;
     }
@@ -488,14 +488,14 @@ Module::deserialize(const uint8_t* bytecodeBegin, size_t bytecodeSize,
     MOZ_RELEASE_ASSERT(cursor == compiledBegin + compiledSize);
     MOZ_RELEASE_ASSERT(!!maybeMetadata == code->metadata().isAsmJS());
 
-    return js_new<Module>(Move(assumptions),
+    return js_new<Module>(std::move(assumptions),
                           *code,
                           nullptr,            // Serialized code is never debuggable
-                          Move(linkData),
-                          Move(imports),
-                          Move(exports),
-                          Move(dataSegments),
-                          Move(elemSegments),
+                          std::move(linkData),
+                          std::move(imports),
+                          std::move(exports),
+                          std::move(dataSegments),
+                          std::move(elemSegments),
                           *bytecode);
 }
 
@@ -545,7 +545,7 @@ wasm::CompiledModuleAssumptionsMatch(PRFileDesc* compiled, JS::BuildIdCharVector
     if (!mapping)
         return false;
 
-    Assumptions assumptions(Move(buildId));
+    Assumptions assumptions(std::move(buildId));
     return Module::assumptionsMatch(assumptions, mapping.get(), info.size);
 }
 
@@ -580,11 +580,11 @@ wasm::DeserializeModule(PRFileDesc* bytecodeFile, PRFileDesc* maybeCompiledFile,
     memcpy(bytecode->bytes.begin(), bytecodeMapping.get(), bytecodeInfo.size);
 
     ScriptedCaller scriptedCaller;
-    scriptedCaller.filename = Move(filename);
+    scriptedCaller.filename = std::move(filename);
     scriptedCaller.line = line;
     scriptedCaller.column = column;
 
-    MutableCompileArgs args = js_new<CompileArgs>(Assumptions(Move(buildId)), Move(scriptedCaller));
+    MutableCompileArgs args = js_new<CompileArgs>(Assumptions(std::move(buildId)), std::move(scriptedCaller));
     if (!args)
         return nullptr;
 
@@ -1180,7 +1180,7 @@ Module::instantiate(JSContext* cx,
             if (!jumpTables.init(CompileMode::Once, *codeSegment, metadata(Tier::Baseline).codeRanges))
                 return false;
 
-            code = js_new<Code>(Move(codeSegment), metadata(), Move(jumpTables));
+            code = js_new<Code>(std::move(codeSegment), metadata(), std::move(jumpTables));
             if (!code) {
                 ReportOutOfMemory(cx);
                 return false;
@@ -1214,10 +1214,10 @@ Module::instantiate(JSContext* cx,
 
     instance.set(WasmInstanceObject::create(cx,
                                             code,
-                                            Move(debug),
-                                            Move(tlsData),
+                                            std::move(debug),
+                                            std::move(tlsData),
                                             memory,
-                                            Move(tables),
+                                            std::move(tables),
                                             funcImports,
                                             globalImports,
                                             instanceProto));

@@ -92,13 +92,13 @@ CompositorAnimationStorage::SetAnimatedValue(uint64_t aId,
   MOZ_ASSERT(CompositorThreadHolder::IsInCompositorThread());
   auto count = mAnimatedValues.Count();
   AnimatedValue* value = mAnimatedValues.LookupOrAdd(aId,
-                                                     Move(aTransformInDevSpace),
-                                                     Move(aFrameTransform),
+                                                     std::move(aTransformInDevSpace),
+                                                     std::move(aFrameTransform),
                                                      aData);
   if (count == mAnimatedValues.Count()) {
     MOZ_ASSERT(value->mType == AnimatedValue::TRANSFORM);
-    value->mTransform.mTransformInDevSpace = Move(aTransformInDevSpace);
-    value->mTransform.mFrameTransform = Move(aFrameTransform);
+    value->mTransform.mTransformInDevSpace = std::move(aTransformInDevSpace);
+    value->mTransform.mFrameTransform = std::move(aFrameTransform);
     value->mTransform.mData = aData;
   }
 }
@@ -110,8 +110,8 @@ CompositorAnimationStorage::SetAnimatedValue(uint64_t aId,
   MOZ_ASSERT(CompositorThreadHolder::IsInCompositorThread());
   const TransformData dontCare = {};
   SetAnimatedValue(aId,
-                   Move(aTransformInDevSpace),
-                   Move(gfx::Matrix4x4()),
+                   std::move(aTransformInDevSpace),
+                   std::move(gfx::Matrix4x4()),
                    dontCare);
 }
 
@@ -180,14 +180,14 @@ SampleValue(double aPortion, const layers::Animation& aAnimation,
                                       aLastValue.IsNull()
                                         ? aUnderlyingValue
                                         : aLastValue,
-                                      Move(startValue),
+                                      std::move(startValue),
                                       aCurrentIteration);
     endValue =
       StyleAnimationValue::Accumulate(aAnimation.property(),
                                       aLastValue.IsNull()
                                         ? aUnderlyingValue
                                         : aLastValue,
-                                      Move(endValue),
+                                      std::move(endValue),
                                       aCurrentIteration);
   }
 
@@ -364,7 +364,7 @@ AnimationHelper::SampleAnimationForEachNode(
     aAnimationValue.mGecko =
       SampleValue(portion,
                   animation,
-                  Move(animSegment),
+                  std::move(animSegment),
                   animData.mEndValues.LastElement().mGecko,
                   computedTiming.mCurrentIteration,
                   aAnimationValue.mGecko);
@@ -714,7 +714,7 @@ AnimationHelper::SampleAnimations(CompositorAnimationStorage* aStorage,
         nsPoint origin = transformData.origin();
         // we expect all our transform data to arrive in device pixels
         gfx::Point3D transformOrigin = transformData.transformOrigin();
-        nsDisplayTransform::FrameTransformProperties props(Move(list),
+        nsDisplayTransform::FrameTransformProperties props(std::move(list),
                                                            transformOrigin);
 
         gfx::Matrix4x4 transform =
@@ -736,7 +736,7 @@ AnimationHelper::SampleAnimations(CompositorAnimationStorage* aStorage,
                             1);
 
         aStorage->SetAnimatedValue(iter.Key(),
-                                   Move(transform), Move(frameTransform),
+                                   std::move(transform), std::move(frameTransform),
                                    transformData);
         break;
       }

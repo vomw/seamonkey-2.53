@@ -414,7 +414,7 @@ nsStyleSet::GatherRuleProcessors(SheetType aType)
           rp->TakeDocumentRulesAndCacheKey(PresContext(),
                                            documentRules, cacheKey);
           RuleProcessorCache::PutRuleProcessor(sheets,
-                                               Move(documentRules),
+                                               std::move(documentRules),
                                                cacheKey, rp);
         }
         mRuleProcessors[aType] = rp;
@@ -2426,7 +2426,7 @@ nsStyleSet::HasAttributeDependentStyle(Element*       aElement,
   if (!(data.mHint & eRestyle_Subtree)) {
     // No point keeping the list of selectors around if we are going to
     // restyle the whole subtree unconditionally.
-    aRestyleHintDataResult = Move(data.mHintData);
+    aRestyleHintDataResult = std::move(data.mHintData);
   }
   return data.mHint;
 }

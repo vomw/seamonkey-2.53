@@ -1128,7 +1128,7 @@ JSScript::initScriptCounts(JSContext* cx)
     }
 
     // Allocate the ScriptCounts.
-    ScriptCounts* sc = cx->new_<ScriptCounts>(Move(base));
+    ScriptCounts* sc = cx->new_<ScriptCounts>(std::move(base));
     if (!sc) {
         ReportOutOfMemory(cx);
         return false;
@@ -1355,7 +1355,7 @@ void
 JSScript::releaseScriptCounts(ScriptCounts* counts)
 {
     ScriptCountsMap::Ptr p = GetScriptCountsMapEntry(this);
-    *counts = Move(*p->value());
+    *counts = std::move(*p->value());
     js_delete(p->value());
     compartment()->scriptCountsMap->remove(p);
     hasScriptCounts_ = false;
@@ -1558,7 +1558,7 @@ void
 UncompressedSourceCache::AutoHoldEntry::holdChars(UniqueTwoByteChars chars)
 {
     MOZ_ASSERT(!cache_ && !sourceChunk_.valid() && !charsToFree_);
-    charsToFree_ = Move(chars);
+    charsToFree_ = std::move(chars);
 }
 
 void
@@ -1569,7 +1569,7 @@ UncompressedSourceCache::AutoHoldEntry::deferDelete(UniqueTwoByteChars chars)
     MOZ_ASSERT(cache_ && sourceChunk_.valid() && !charsToFree_);
     cache_ = nullptr;
     sourceChunk_ = ScriptSourceChunk();
-    charsToFree_ = Move(chars);
+    charsToFree_ = std::move(chars);
 }
 
 UncompressedSourceCache::AutoHoldEntry::~AutoHoldEntry()
@@ -1619,10 +1619,10 @@ UncompressedSourceCache::put(const ScriptSourceChunk& ssc, UniqueTwoByteChars st
         if (!map || !map->init())
             return false;
 
-        map_ = Move(map);
+        map_ = std::move(map);
     }
 
-    if (!map_->put(ssc, Move(str)))
+    if (!map_->put(ssc, std::move(str)))
         return false;
 
     holdEntry(holder, ssc);
@@ -1637,7 +1637,7 @@ UncompressedSourceCache::purge()
 
     for (Map::Range r = map_->all(); !r.empty(); r.popFront()) {
         if (holder_ && r.front().key() == holder_->sourceChunk()) {
-            holder_->deferDelete(Move(r.front().value()));
+            holder_->deferDelete(std::move(r.front().value()));
             holder_ = nullptr;
         }
     }
@@ -1690,7 +1690,7 @@ ScriptSource::chunkChars(JSContext* cx, UncompressedSourceCache::AutoHoldEntry& 
     decompressed[lengthWithNull - 1] = '\0';
 
     const char16_t* ret = decompressed.get();
-    if (!cx->caches().uncompressedSourceCache.put(ssc, Move(decompressed), holder)) {
+    if (!cx->caches().uncompressedSourceCache.put(ssc, std::move(decompressed), holder)) {
         JS_ReportOutOfMemory(cx);
         return nullptr;
     }
@@ -1731,7 +1731,7 @@ ScriptSource::movePendingCompressedSource()
                   data.as<Uncompressed>().string.length() ==
                   pendingCompressed_->uncompressedLength);
 
-    data = SourceType(Compressed(mozilla::Move(pendingCompressed_->raw),
+    data = SourceType(Compressed(std::move(pendingCompressed_->raw),
                                  pendingCompressed_->uncompressedLength));
     pendingCompressed_ = mozilla::Nothing();
 }
@@ -1813,7 +1813,7 @@ ScriptSource::chars(JSContext* cx, UncompressedSourceCache::AutoHoldEntry& holde
 
     // Transfer ownership to |holder|.
     const char16_t* ret = decompressed.get();
-    holder.holdChars(Move(decompressed));
+    holder.holdChars(std::move(decompressed));
     return ret;
 }
 
@@ -1871,12 +1871,12 @@ ScriptSource::setSource(JSContext* cx,
                         size_t length)
 {
     auto& cache = cx->zone()->runtimeFromAnyThread()->sharedImmutableStrings();
-    auto deduped = cache.getOrCreate(mozilla::Move(source), length);
+    auto deduped = cache.getOrCreate(std::move(source), length);
     if (!deduped) {
         ReportOutOfMemory(cx);
         return false;
     }
-    setSource(mozilla::Move(*deduped));
+    setSource(std::move(*deduped));
     return true;
 }
 
@@ -1884,7 +1884,7 @@ void
 ScriptSource::setSource(SharedImmutableTwoByteString&& string)
 {
     MOZ_ASSERT(data.is<Missing>());
-    data = SourceType(Uncompressed(mozilla::Move(string)));
+    data = SourceType(Uncompressed(std::move(string)));
 }
 
 bool
@@ -1928,7 +1928,7 @@ ScriptSource::tryCompressOffThread(JSContext* cx)
         ReportOutOfMemory(cx);
         return false;
     }
-    return EnqueueOffThreadCompression(cx, Move(task));
+    return EnqueueOffThreadCompression(cx, std::move(task));
 }
 
 MOZ_MUST_USE bool
@@ -1939,12 +1939,12 @@ ScriptSource::setCompressedSource(JSContext* cx,
 {
     MOZ_ASSERT(raw);
     auto& cache = cx->zone()->runtimeFromAnyThread()->sharedImmutableStrings();
-    auto deduped = cache.getOrCreate(mozilla::Move(raw), rawLength);
+    auto deduped = cache.getOrCreate(std::move(raw), rawLength);
     if (!deduped) {
         ReportOutOfMemory(cx);
         return false;
     }
-    setCompressedSource(mozilla::Move(*deduped), sourceLength);
+    setCompressedSource(std::move(*deduped), sourceLength);
     return true;
 }
 
@@ -1955,9 +1955,9 @@ ScriptSource::setCompressedSource(SharedImmutableString&& raw, size_t uncompress
     MOZ_ASSERT_IF(data.is<Uncompressed>(),
                   data.as<Uncompressed>().string.length() == uncompressedLength);
     if (pinnedCharsStack_)
-        pendingCompressed_ = mozilla::Some(Compressed(mozilla::Move(raw), uncompressedLength));
+        pendingCompressed_ = mozilla::Some(Compressed(std::move(raw), uncompressedLength));
     else
-        data = SourceType(Compressed(mozilla::Move(raw), uncompressedLength));
+        data = SourceType(Compressed(std::move(raw), uncompressedLength));
 }
 
 bool
@@ -1976,7 +1976,7 @@ ScriptSource::setSourceCopy(JSContext* cx, SourceBufferHolder& srcBuf)
         ReportOutOfMemory(cx);
         return false;
     }
-    setSource(mozilla::Move(*deduped));
+    setSource(std::move(*deduped));
 
     return true;
 }
@@ -2062,7 +2062,7 @@ SourceCompressionTask::work()
         return;
 
     auto& strings = runtime_->sharedImmutableStrings();
-    resultString_ = strings.getOrCreate(mozilla::Move(compressed), totalBytes);
+    resultString_ = strings.getOrCreate(std::move(compressed), totalBytes);
 }
 
 void
@@ -2070,7 +2070,7 @@ SourceCompressionTask::complete()
 {
     if (!shouldCancel() && resultString_) {
         ScriptSource* source = sourceHolder_.get();
-        source->setCompressedSource(mozilla::Move(*resultString_), source->length());
+        source->setCompressedSource(std::move(*resultString_), source->length());
     }
 }
 
@@ -2230,12 +2230,12 @@ ScriptSource::performXDR(XDRState<mode>* xdr)
             if (compressedLength) {
                 mozilla::UniquePtr<char[], JS::FreePolicy> compressedSource(
                     reinterpret_cast<char*>(p));
-                if (!setCompressedSource(xdr->cx(), mozilla::Move(compressedSource), byteLen, len))
+                if (!setCompressedSource(xdr->cx(), std::move(compressedSource), byteLen, len))
                     return false;
             } else {
                 mozilla::UniquePtr<char16_t[], JS::FreePolicy> source(
                     reinterpret_cast<char16_t*>(p));
-                if (!setSource(xdr->cx(), mozilla::Move(source), len))
+                if (!setSource(xdr->cx(), std::move(source), len))
                     return false;
             }
         } else {

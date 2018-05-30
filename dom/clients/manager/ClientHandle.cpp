@@ -205,7 +205,7 @@ ClientHandle::OnDetach()
   }
 
   RefPtr<GenericPromise> ref(mDetachPromise);
-  return Move(ref);
+  return std::move(ref);
 }
 
 } // namespace dom

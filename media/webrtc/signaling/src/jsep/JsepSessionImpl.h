@@ -41,7 +41,7 @@ public:
         mBundlePolicy(kBundleBalanced),
         mSessionId(0),
         mSessionVersion(0),
-        mUuidGen(Move(uuidgen)),
+        mUuidGen(std::move(uuidgen)),
         mSdpHelper(&mLastError)
   {
   }

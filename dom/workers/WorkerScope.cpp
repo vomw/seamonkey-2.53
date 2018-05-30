@@ -499,7 +499,7 @@ nsresult
 WorkerGlobalScope::Dispatch(TaskCategory aCategory,
                             already_AddRefed<nsIRunnable>&& aRunnable)
 {
-  return EventTargetFor(aCategory)->Dispatch(Move(aRunnable),
+  return EventTargetFor(aCategory)->Dispatch(std::move(aRunnable),
                                              NS_DISPATCH_NORMAL);
 }
 
@@ -520,7 +520,7 @@ WorkerGlobalScope::GetClientInfo() const
 {
   Maybe<ClientInfo> info;
   info.emplace(mWorkerPrivate->GetClientInfo());
-  return Move(info);
+  return std::move(info);
 }
 
 Maybe<ClientState>
@@ -528,7 +528,7 @@ WorkerGlobalScope::GetClientState() const
 {
   Maybe<ClientState> state;
   state.emplace(mWorkerPrivate->GetClientState());
-  return Move(state);
+  return std::move(state);
 }
 
 Maybe<ServiceWorkerDescriptor>
@@ -1100,7 +1100,7 @@ nsresult
 WorkerDebuggerGlobalScope::Dispatch(TaskCategory aCategory,
                                     already_AddRefed<nsIRunnable>&& aRunnable)
 {
-  return EventTargetFor(aCategory)->Dispatch(Move(aRunnable),
+  return EventTargetFor(aCategory)->Dispatch(std::move(aRunnable),
                                              NS_DISPATCH_NORMAL);
 }
 

@@ -182,7 +182,7 @@ nsXBLPrototypeResources::GatherRuleProcessor()
                "backends");
     sheets.AppendElement(sheet->AsGecko());
   }
-  mRuleProcessor = new nsCSSRuleProcessor(Move(sheets),
+  mRuleProcessor = new nsCSSRuleProcessor(std::move(sheets),
                                           SheetType::Doc,
                                           nullptr,
                                           mRuleProcessor);

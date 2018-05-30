@@ -132,7 +132,7 @@ ModuleGenerator::~ModuleGenerator()
 
     // Propagate error state.
     if (error_ && !*error_)
-        *error_ = Move(taskState_.lock()->errorMessage);
+        *error_ = std::move(taskState_.lock()->errorMessage);
 }
 
 bool
@@ -169,7 +169,7 @@ ModuleGenerator::init(Metadata* maybeAsmJSMetadata)
         if (!metadataTier)
             return false;
         metadataTier_ = metadataTier.get();
-        metadata_ = js_new<Metadata>(Move(metadataTier));
+        metadata_ = js_new<Metadata>(std::move(metadataTier));
         if (!metadata_)
             return false;
     }
@@ -241,7 +241,7 @@ ModuleGenerator::init(Metadata* maybeAsmJSMetadata)
         Sig copy;
         if (!copy.clone(*env_->funcSigs[i]))
             return false;
-        if (!metadataTier_->funcImports.emplaceBack(Move(copy), globalDataOffset))
+        if (!metadataTier_->funcImports.emplaceBack(std::move(copy), globalDataOffset))
             return false;
     }
 
@@ -263,7 +263,7 @@ ModuleGenerator::init(Metadata* maybeAsmJSMetadata)
                 if (!copy.clone(sig))
                     return false;
 
-                if (!metadata_->sigIds.emplaceBack(Move(copy), sig.id))
+                if (!metadata_->sigIds.emplaceBack(std::move(copy), sig.id))
                     return false;
             } else {
                 sig.id = SigIdDesc::immediate(sig);
@@ -320,7 +320,7 @@ ModuleGenerator::init(Metadata* maybeAsmJSMetadata)
         Sig sig;
         if (!sig.clone(*env_->funcSigs[funcIndex]))
             return false;
-        metadataTier_->funcExports.infallibleEmplaceBack(Move(sig), funcIndex);
+        metadataTier_->funcExports.infallibleEmplaceBack(std::move(sig), funcIndex);
     }
 
     // Determine whether parallel or sequential compilation is to be used and
@@ -674,7 +674,7 @@ wasm::ExecuteCompileTaskFromHelperThread(CompileTask* task)
     if (!ok || !taskState->finished.append(task)) {
         taskState->numFailed++;
         if (!taskState->errorMessage)
-            taskState->errorMessage = Move(error);
+            taskState->errorMessage = std::move(error);
     }
 
     taskState.notify_one(/* failed or finished */);
@@ -774,7 +774,7 @@ ModuleGenerator::compileFuncDef(uint32_t funcIndex, uint32_t lineOrBytecode,
     uint32_t funcBytecodeLength = end - begin;
 
     FuncCompileInputVector& inputs = currentTask_->inputs;
-    if (!inputs.emplaceBack(funcIndex, lineOrBytecode, begin, end, Move(lineNums)))
+    if (!inputs.emplaceBack(funcIndex, lineOrBytecode, begin, end, std::move(lineNums)))
         return false;
 
     uint32_t threshold;
@@ -874,10 +874,10 @@ ModuleGenerator::finishMetadata(const ShareableBytes& bytecode)
     metadata_->minMemoryLength = env_->minMemoryLength;
     metadata_->maxMemoryLength = env_->maxMemoryLength;
     metadata_->startFuncIndex = env_->startFuncIndex;
-    metadata_->tables = Move(env_->tables);
-    metadata_->globals = Move(env_->globals);
-    metadata_->funcNames = Move(env_->funcNames);
-    metadata_->customSections = Move(env_->customSections);
+    metadata_->tables = std::move(env_->tables);
+    metadata_->globals = std::move(env_->globals);
+    metadata_->funcNames = std::move(env_->funcNames);
+    metadata_->customSections = std::move(env_->customSections);
 
     // Inflate the global bytes up to page size so that the total bytes are a
     // page size (as required by the allocator functions).
@@ -923,7 +923,7 @@ ModuleGenerator::finishMetadata(const ShareableBytes& bytecode)
                 return false;
             metadata_->debugFuncReturnTypes[i] = env_->funcSigs[i]->ret();
         }
-        metadataTier_->debugFuncToCodeRange = Move(funcToCodeRange_);
+        metadataTier_->debugFuncToCodeRange = std::move(funcToCodeRange_);
 
         static_assert(sizeof(ModuleHash) <= sizeof(mozilla::SHA1Sum::Hash),
                       "The ModuleHash size shall not exceed the SHA1 hash size.");
@@ -995,23 +995,23 @@ ModuleGenerator::finishModule(const ShareableBytes& bytecode)
         if (!bytes.resize(masm_.bytesNeeded()))
             return nullptr;
         masm_.executableCopy(bytes.begin(), /* flushICache = */ false);
-        maybeDebuggingBytes = js::MakeUnique<Bytes>(Move(bytes));
+        maybeDebuggingBytes = js::MakeUnique<Bytes>(std::move(bytes));
         if (!maybeDebuggingBytes)
             return nullptr;
     }
 
-    SharedCode code = js_new<Code>(Move(codeSegment), *metadata_, Move(jumpTables));
+    SharedCode code = js_new<Code>(std::move(codeSegment), *metadata_, std::move(jumpTables));
     if (!code)
         return nullptr;
 
-    SharedModule module(js_new<Module>(Move(assumptions_),
+    SharedModule module(js_new<Module>(std::move(assumptions_),
                                        *code,
-                                       Move(maybeDebuggingBytes),
-                                       Move(linkData_),
-                                       Move(env_->imports),
-                                       Move(env_->exports),
-                                       Move(env_->dataSegments),
-                                       Move(env_->elemSegments),
+                                       std::move(maybeDebuggingBytes),
+                                       std::move(linkData_),
+                                       std::move(env_->imports),
+                                       std::move(env_->exports),
+                                       std::move(env_->dataSegments),
+                                       std::move(env_->elemSegments),
                                        bytecode));
     if (!module)
         return nullptr;
@@ -1038,7 +1038,7 @@ ModuleGenerator::finishTier2(Module& module)
 
     module.finishTier2(linkData_.takeLinkData(tier()),
                        metadata_->takeMetadata(tier()),
-                       Move(codeSegment),
+                       std::move(codeSegment),
                        env_);
     return true;
 }

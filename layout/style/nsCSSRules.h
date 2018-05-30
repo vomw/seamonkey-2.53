@@ -248,8 +248,8 @@ public:
                     already_AddRefed<mozilla::css::Declaration>&& aDeclaration,
                     uint32_t aLineNumber, uint32_t aColumnNumber)
     : mozilla::dom::CSSKeyframeRule(aLineNumber, aColumnNumber)
-    , mKeys(mozilla::Move(aKeys))
-    , mDeclaration(mozilla::Move(aDeclaration))
+    , mKeys(std::move(aKeys))
+    , mDeclaration(std::move(aDeclaration))
   {
     mDeclaration->SetOwningRule(this);
   }
