@@ -1949,6 +1949,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "662fab6525a98beff2921d7f61a39e7d59e0b425ebc7d0d9e66d316e55124122"
 
 [[package]]
+name = "uuid"
+version = "0.1.18"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "78c590b5bd79ed10aad8fb75f078a59d8db445af6c743e55c4a53227fc01c13f"
+dependencies = [
+ "rand 0.3.22",
+ "rustc-serialize",
+]
+
+[[package]]
 name = "vcpkg"
 version = "0.2.13"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2029,15 +2039,19 @@ name = "webrender_bindings"
 version = "0.1.0"
 dependencies = [
  "app_units",
+ "bincode",
  "core-foundation 0.5.1",
  "core-graphics",
  "dwrote",
  "euclid",
  "foreign-types",
+ "fxhash",
  "gleam",
  "log 0.4.1",
+ "nsstring",
  "rayon",
  "thread_profiler",
+ "uuid",
  "webrender",
 ]
 
