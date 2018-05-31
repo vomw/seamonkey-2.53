@@ -589,6 +589,18 @@ class RTCPeerConnection {
     }
   }
 
+  // This implements the fairly common "Queue a task" logic
+  async _queueTaskWithClosedCheck(func) {
+    return new this._win.Promise(resolve => {
+      Services.tm.dispatchToMainThread({ run() {
+        if (!this._closed) {
+          func();
+          resolve();
+        }
+      }});
+    });
+  }
+
   /**
    * An RTCConfiguration may look like this:
    *
@@ -1513,7 +1525,10 @@ class PeerConnectionObserver {
         break;
 
       case "IceConnectionState":
-        this.handleIceConnectionStateChange(this._dompc._pc.iceConnectionState);
+        let connState = this._dompc._pc.iceConnectionState;
+        this._dompc._queueTaskWithClosedCheck(() => {
+          this.handleIceConnectionStateChange(connState);
+        });
         break;
 
       case "IceGatheringState":
