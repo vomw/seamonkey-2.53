@@ -22,7 +22,6 @@ OS_LIBS += [
     "rt"
 ]
 
-COMPILE_FLAGS["STL"] = []
 COMPILE_FLAGS["OS_INCLUDES"] = []
 AllowCompilerWarnings()
 
