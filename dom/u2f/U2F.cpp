@@ -350,7 +350,7 @@ U2F::Register(const nsAString& aAppId,
                                   authSelection);
 
   MOZ_ASSERT(mTransaction.isNothing());
-  mTransaction = Some(U2FTransaction(clientData, std::move(AsVariant(callback))));
+  mTransaction = Some(U2FTransaction(clientData, AsVariant(callback)));
   mChild->SendRequestRegister(mTransaction.ref().mId, info);
 }
 
@@ -491,7 +491,7 @@ U2F::Sign(const nsAString& aAppId,
                                 extensions);
 
   MOZ_ASSERT(mTransaction.isNothing());
-  mTransaction = Some(U2FTransaction(clientData, std::move(AsVariant(callback))));
+  mTransaction = Some(U2FTransaction(clientData, AsVariant(callback)));
   mChild->SendRequestSign(mTransaction.ref().mId, info);
 }
 
