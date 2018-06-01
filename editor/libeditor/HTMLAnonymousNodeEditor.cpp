@@ -255,7 +255,7 @@ HTMLEditor::CreateAnonymousElement(nsIAtom* aTag,
   // display the element
   ps->PostRecreateFramesFor(newContent);
 
-  return std::move(newContent);
+  return newContent;
 }
 
 // Removes event listener and calls DeleteRefToAnonymousNode.

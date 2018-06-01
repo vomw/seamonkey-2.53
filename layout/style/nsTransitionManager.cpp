@@ -799,7 +799,7 @@ AppendKeyframe(double aOffset,
     RefPtr<RawServoDeclarationBlock> decl =
       Servo_AnimationValue_Uncompute(aValue.mServo).Consume();
     frame.mPropertyValues.AppendElement(
-      std::move(PropertyValuePair(aProperty, std::move(decl))));
+      PropertyValuePair(aProperty, std::move(decl)));
   } else {
 #ifdef MOZ_OLD_STYLE
     nsCSSValue propertyValue;
@@ -809,7 +809,7 @@ AppendKeyframe(double aOffset,
     MOZ_ASSERT(uncomputeResult,
                "Unable to get specified value from computed value");
     frame.mPropertyValues.AppendElement(
-      std::move(PropertyValuePair(aProperty, std::move(propertyValue))));
+      PropertyValuePair(aProperty, std::move(propertyValue)));
 #else
     MOZ_CRASH("old style system disabled");
 #endif
