@@ -78,7 +78,7 @@ class SphinxManager(object):
     def _generate_python_api_docs(self):
         """Generate Python API doc files."""
         out_dir = os.path.join(self._docs_dir, 'python')
-        base_args = ['sphinx', '--no-toc', '-o', out_dir]
+        base_args = ['--no-toc', '-o', out_dir]
 
         for p in sorted(self._python_package_dirs):
             full = os.path.join(self._topsrcdir, p)
@@ -92,7 +92,7 @@ class SphinxManager(object):
             args.append(full)
             args.extend(excludes)
 
-            sphinx.apidoc.main(args)
+            sphinx.ext.apidoc.main(argv=args)
 
     def _synchronize_docs(self):
         m = InstallManifest()
