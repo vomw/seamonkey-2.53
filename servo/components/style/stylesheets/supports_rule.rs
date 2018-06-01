@@ -311,7 +311,7 @@ impl Declaration {
             let prop = input.expect_ident_cloned().unwrap();
             input.expect_colon().unwrap();
 
-            let id = PropertyId::parse(&prop)
+            let id = PropertyId::parse(&prop, context)
                 .map_err(|_| input.new_custom_error(()))?;
 
             let mut declarations = SourcePropertyDeclaration::new();
