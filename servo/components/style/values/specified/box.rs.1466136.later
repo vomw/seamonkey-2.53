@@ -1,0 +1,21 @@
+--- box.rs
++++ box.rs
+@@ -772,17 +772,17 @@ impl ToCss for TransitionProperty {
+ impl Parse for TransitionProperty {
+     fn parse<'i, 't>(
+         context: &ParserContext,
+         input: &mut Parser<'i, 't>,
+     ) -> Result<Self, ParseError<'i>> {
+         let location = input.current_source_location();
+         let ident = input.expect_ident()?;
+ 
+-        let id = match PropertyId::parse(&ident, context) {
++        let id = match PropertyId::parse_ignoring_rule_type(&ident, context) {
+             Ok(id) => id,
+             Err(..) => return Ok(TransitionProperty::Unsupported(
+                 CustomIdent::from_ident(location, ident, &["none"])?,
+             )),
+         };
+ 
+         Ok(match id.as_shorthand() {
+             Ok(s) => TransitionProperty::Shorthand(s),
