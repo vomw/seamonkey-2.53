@@ -251,6 +251,7 @@ class Localization {
   registerObservers() {
     Services.obs.addObserver(this, "l10n:available-locales-changed", true);
     Services.obs.addObserver(this, "intl:requested-locales-changed", true);
+    Services.prefs.addObserver("intl.l10n.pseudo", this, true);
   }
 
   /**
@@ -273,6 +274,13 @@ class Localization {
       case "l10n:available-locales-changed":
       case "intl:requested-locales-changed":
         this.onChange();
+        break;
+      case "nsPref:changed":
+        switch (data) {
+          case "intl.l10n.pseudo":
+            L10nRegistry.ctxCache.clear();
+            this.onChange();
+        }
         break;
       default:
         break;
