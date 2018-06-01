@@ -4493,19 +4493,19 @@ nsPIDOMWindowInner::SyncStateFromParentWindow()
 Maybe<ClientInfo>
 nsPIDOMWindowInner::GetClientInfo() const
 {
-  return std::move(nsGlobalWindow::Cast(this)->GetClientInfo());
+  return nsGlobalWindow::Cast(this)->GetClientInfo();
 }
 
 Maybe<ClientState>
 nsPIDOMWindowInner::GetClientState() const
 {
-  return std::move(nsGlobalWindow::Cast(this)->GetClientState());
+  return nsGlobalWindow::Cast(this)->GetClientState();
 }
 
 Maybe<ServiceWorkerDescriptor>
 nsPIDOMWindowInner::GetController() const
 {
-  return std::move(nsGlobalWindow::Cast(this)->GetController());
+  return nsGlobalWindow::Cast(this)->GetController();
 }
 
 void
@@ -11963,7 +11963,7 @@ nsGlobalWindow::ShowSlowScriptDialog(const nsString& aAddonId)
 
     // GetStringFromName can return NS_OK and still give nullptr string
     failed = failed || NS_FAILED(rv) || result.IsEmpty();
-    return std::move(result);
+    return result;
   };
 
   bool isAddonScript = !aAddonId.IsEmpty();
@@ -12817,7 +12817,7 @@ nsGlobalWindow::GetClientInfo() const
   if (mClientSource) {
     clientInfo.emplace(mClientSource->Info());
   }
-  return std::move(clientInfo);
+  return clientInfo;
 }
 
 Maybe<ClientState>
@@ -12832,7 +12832,7 @@ nsGlobalWindow::GetClientState() const
       clientState.emplace(state);
     }
   }
-  return std::move(clientState);
+  return clientState;
 }
 
 Maybe<ServiceWorkerDescriptor>
@@ -12843,7 +12843,7 @@ nsGlobalWindow::GetController() const
   if (mClientSource) {
     controller = mClientSource->GetController();
   }
-  return std::move(controller);
+  return controller;
 }
 
 nsresult

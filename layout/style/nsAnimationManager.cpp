@@ -920,7 +920,7 @@ GeckoCSSAnimationBuilder::GetKeyframePropertyValues(
     MOZ_ASSERT(propertyValue.GetUnit() != eCSSUnit_Null,
                "Not expecting to read invalid properties");
 
-    result.AppendElement(std::move(PropertyValuePair(prop, std::move(propertyValue))));
+    result.AppendElement(PropertyValuePair(prop, std::move(propertyValue)));
     aAnimatedProperties.AddProperty(prop);
   }
 
@@ -990,12 +990,12 @@ GeckoCSSAnimationBuilder::FillInMissingKeyframeValues(
 
     if (startKeyframe && !aPropertiesSetAtStart.HasProperty(prop)) {
       // An uninitialized nsCSSValue represents the underlying value.
-      PropertyValuePair propertyValue(prop, std::move(nsCSSValue()));
+      PropertyValuePair propertyValue(prop, nsCSSValue());
       startKeyframe->mPropertyValues.AppendElement(std::move(propertyValue));
     }
     if (endKeyframe && !aPropertiesSetAtEnd.HasProperty(prop)) {
       // An uninitialized nsCSSValue represents the underlying value.
-      PropertyValuePair propertyValue(prop, std::move(nsCSSValue()));
+      PropertyValuePair propertyValue(prop, nsCSSValue());
       endKeyframe->mPropertyValues.AppendElement(std::move(propertyValue));
     }
   }

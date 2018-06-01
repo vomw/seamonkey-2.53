@@ -1,0 +1,46 @@
+--- sdp_unittests.cpp
++++ sdp_unittests.cpp
+@@ -1506,39 +1506,39 @@ class NewSdpTest : public ::testing::Tes
+                    public ::testing::WithParamInterface<
+                      ::testing::tuple<bool, bool> > {
+   public:
+     NewSdpTest() {}
+ 
+     void ParseSdp(const std::string &sdp, bool expectSuccess = true) {
+       if (::testing::get<1>(GetParam())) {
+         mSdpErrorHolder = &mSipccParser;
+-        mSdp = std::move(mSipccParser.Parse(sdp));
++        mSdp = mSipccParser.Parse(sdp);
+       } else {
+         mSdpErrorHolder = &mRustParser;
+-        mSdp = std::move(mRustParser.Parse(sdp));
++        mSdp = mRustParser.Parse(sdp);
+       }
+ 
+       // Are we configured to do a parse and serialize before actually
+       // running the test?
+       if (::testing::get<0>(GetParam())) {
+         std::stringstream os;
+ 
+         if (expectSuccess) {
+           ASSERT_TRUE(!!mSdp) << "Parse failed on first pass: "
+                               << GetParseErrors();
+         }
+ 
+         if (mSdp) {
+           // Serialize and re-parse
+           mSdp->Serialize(os);
+           if (::testing::get<1>(GetParam())) {
+-            mSdp = std::move(mSipccParser.Parse(os.str()));
++            mSdp = mSipccParser.Parse(os.str());
+           } else {
+-            mSdp = std::move(mRustParser.Parse(os.str()));
++            mSdp = mRustParser.Parse(os.str());
+           }
+ 
+           // Whether we expected the parse to work or not, it should
+           // succeed the second time if it succeeded the first.
+           ASSERT_TRUE(!!mSdp) << "Parse failed on second pass, SDP was: "
+             << std::endl << os.str() <<  std::endl
+             << "Errors were: " << GetParseErrors();
+ 

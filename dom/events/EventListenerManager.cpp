@@ -1233,9 +1233,9 @@ EventListenerManager::HandleEventInternal(nsPresContext* aPresContext,
                   (*aDOMEvent)->GetType(typeStr);
                   uint16_t phase;
                   (*aDOMEvent)->GetEventPhase(&phase);
-                  timelines->AddMarkerForDocShell(docShell, std::move(
+                  timelines->AddMarkerForDocShell(docShell,
                     MakeUnique<EventTimelineMarker>(
-                      typeStr, phase, MarkerTracingType::START)));
+                      typeStr, phase, MarkerTracingType::START));
                 }
               }
             }

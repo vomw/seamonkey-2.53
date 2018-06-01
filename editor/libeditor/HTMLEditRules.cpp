@@ -4909,8 +4909,7 @@ HTMLEditRules::CreateStyleForInsertText(Selection& aSelection,
   NS_ENSURE_STATE(rootElement);
 
   // process clearing any styles first
-  UniquePtr<PropItem> item =
-    std::move(mHTMLEditor->mTypeInState->TakeClearProperty());
+  UniquePtr<PropItem> item = mHTMLEditor->mTypeInState->TakeClearProperty();
   while (item && node != rootElement) {
     NS_ENSURE_STATE(mHTMLEditor);
     // XXX If we redesign ClearStyle(), we can use EditorDOMPoint in this
@@ -4919,13 +4918,13 @@ HTMLEditRules::CreateStyleForInsertText(Selection& aSelection,
       mHTMLEditor->ClearStyle(address_of(node), &offset,
                               item->tag, item->attr);
     NS_ENSURE_SUCCESS(rv, rv);
-    item = std::move(mHTMLEditor->mTypeInState->TakeClearProperty());
+    item = mHTMLEditor->mTypeInState->TakeClearProperty();
     weDidSomething = true;
   }
 
   // then process setting any styles
   int32_t relFontSize = mHTMLEditor->mTypeInState->TakeRelativeFontSize();
-  item = std::move(mHTMLEditor->mTypeInState->TakeSetProperty());
+  item = mHTMLEditor->mTypeInState->TakeSetProperty();
 
   if (item || relFontSize) {
     // we have at least one style to add; make a new text node to insert style

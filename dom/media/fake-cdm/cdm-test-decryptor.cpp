@@ -111,7 +111,7 @@ class WriteRecordSuccessTask {
 public:
   WriteRecordSuccessTask(string aId, Continuation aThen)
     : mId(aId)
-    , mThen(move(aThen))
+    , mThen(std::move(aThen))
   {}
 
   void operator()()

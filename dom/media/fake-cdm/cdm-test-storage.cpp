@@ -19,8 +19,8 @@ public:
                     function<void()>&& aOnFailure,
                     const uint8_t* aData,
                     uint32_t aDataSize)
-    : mOnSuccess(move(aOnSuccess))
-    , mOnFailure(move(aOnFailure))
+    : mOnSuccess(std::move(aOnSuccess))
+    , mOnFailure(std::move(aOnFailure))
   {
     mData.insert(mData.end(), aData, aData + aDataSize);
   }
@@ -90,8 +90,8 @@ WriteRecord(Host_9* aHost,
             function<void()>&& aOnFailure)
 {
   // client will be delete in WriteRecordClient::Done
-  WriteRecordClient* client = new WriteRecordClient(move(aOnSuccess),
-                                                    move(aOnFailure),
+  WriteRecordClient* client = new WriteRecordClient(std::move(aOnSuccess),
+                                                    std::move(aOnFailure),
                                                     aData,
                                                     aNumBytes);
   client->Do(aRecordName, aHost);
@@ -108,15 +108,15 @@ WriteRecord(Host_9* aHost,
                      aRecordName,
                      (const uint8_t*)aData.c_str(),
                      aData.size(),
-                     move(aOnSuccess),
-                     move(aOnFailure));
+                     std::move(aOnSuccess),
+                     std::move(aOnFailure));
 }
 
 class ReadRecordClient : public FileIOClient
 {
 public:
   explicit ReadRecordClient(function<void(bool, const uint8_t*, uint32_t)>&& aOnReadComplete)
-    : mOnReadComplete(move(aOnReadComplete))
+    : mOnReadComplete(std::move(aOnReadComplete))
   {
   }
 
@@ -181,7 +181,7 @@ ReadRecord(Host_9* aHost,
            function<void(bool, const uint8_t*, uint32_t)>&& aOnReadComplete)
 {
   // client will be delete in ReadRecordClient::Done
-  ReadRecordClient* client = new ReadRecordClient(move(aOnReadComplete));
+  ReadRecordClient* client = new ReadRecordClient(std::move(aOnReadComplete));
   client->Do(aRecordName, aHost);
 }
 
@@ -189,7 +189,7 @@ class OpenRecordClient : public FileIOClient
 {
 public:
   explicit OpenRecordClient(function<void(bool)>&& aOpenComplete)
-    : mOpenComplete(move(aOpenComplete))
+    : mOpenComplete(std::move(aOpenComplete))
   {
   }
 
@@ -247,6 +247,6 @@ OpenRecord(Host_9* aHost,
            function<void(bool)>&& aOpenComplete)
 {
   // client will be delete in OpenRecordClient::Done
-  OpenRecordClient* client = new OpenRecordClient(move(aOpenComplete));
+  OpenRecordClient* client = new OpenRecordClient(std::move(aOpenComplete));
   client->Do(aRecordName, aHost);
 }
