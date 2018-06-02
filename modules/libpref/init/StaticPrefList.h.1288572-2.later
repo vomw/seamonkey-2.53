@@ -1,0 +1,25 @@
+--- StaticPrefList.h
++++ StaticPrefList.h
+@@ -249,16 +249,22 @@ VARCACHE_PREF(
+ #endif
+ VARCACHE_PREF(
+   "layout.css.moz-document.url-prefix-hack.enabled",
+    layout_css_moz_document_url_prefix_hack_enabled,
+   bool, PREF_VALUE
+ )
+ #undef PREF_VALUE
+ 
++VARCACHE_PREF(
++  "layout.css.xul-display-values.content.enabled",
++   layout_css_xul_display_values_content_enabled,
++  bool, false
++)
++
+ // Is support for CSS "grid-template-{columns,rows}: subgrid X" enabled?
+ VARCACHE_PREF(
+   "layout.css.grid-template-subgrid-value.enabled",
+    layout_css_grid_template_subgrid_value_enabled,
+   bool, false
+ )
+ 
+ // Is support for variation fonts enabled?
