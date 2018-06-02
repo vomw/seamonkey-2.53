@@ -1,0 +1,12 @@
+--- nsDeprecatedOperationList.h
++++ nsDeprecatedOperationList.h
+@@ -42,8 +42,9 @@ DEPRECATED_OPERATION(WindowContentUntrus
+ DEPRECATED_OPERATION(RegisterProtocolHandlerInsecure)
+ DEPRECATED_OPERATION(MixedDisplayObjectSubrequest)
+ DEPRECATED_OPERATION(MotionEvent)
+ DEPRECATED_OPERATION(OrientationEvent)
+ DEPRECATED_OPERATION(ProximityEvent)
+ DEPRECATED_OPERATION(AmbientLightEvent)
+ DEPRECATED_OPERATION(IDBOpenDBOptions_StorageType)
+ DEPRECATED_OPERATION(DOMAttrModifiedEvent)
++DEPRECATED_OPERATION(MozBoxOrInlineBoxDisplay)
