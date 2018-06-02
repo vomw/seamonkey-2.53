@@ -26,6 +26,7 @@ struct StylePrefs
   static bool sGridTemplateSubgridValueEnabled;
   static bool sFontVariationsEnabled;
   static bool sParsingParallel;
+  static bool sDisplayValuesContentEnabled;
   static bool sEmulateMozBoxWithFlex;
 
   static void Init();

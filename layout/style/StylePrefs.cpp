@@ -23,6 +23,7 @@ bool StylePrefs::sMozDocumentEnabledInContent;
 bool StylePrefs::sGridTemplateSubgridValueEnabled;
 bool StylePrefs::sFontVariationsEnabled;
 bool StylePrefs::sParsingParallel;
+bool StylePrefs::sDisplayValuesContentEnabled;
 bool StylePrefs::sEmulateMozBoxWithFlex;
 
 /* static */ void
@@ -54,6 +55,8 @@ StylePrefs::Init()
                                "layout.css.font-variations.enabled");
   Preferences::AddBoolVarCache(&sParsingParallel,
                                "layout.css.parsing.parallel");
+  Preferences::AddBoolVarCache(&sDisplayValuesContentEnabled,
+                               "layout.css.xul-display-values.content.enabled");
 
   // Only honor layout.css.emulate-moz-box-with-flex in prerelease builds.
   // (In release builds, sEmulateMozBoxWithFlex will be implicitly false.)

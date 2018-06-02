@@ -3201,6 +3201,7 @@ pref("layout.css.ruby.intercharacter.enabled", false);
 pref("layout.css.overscroll-behavior.enabled", true);
 
 pref("layout.css.parsing.parallel", false);
+pref("layout.css.xul-display-values.content.enabled", false);
 
 // pref for which side vertical scrollbars should be on
 // 0 = end-side in UI direction
