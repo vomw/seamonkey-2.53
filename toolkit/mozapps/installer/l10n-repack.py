@@ -15,7 +15,6 @@ import buildconfig
 # localized.
 NON_CHROME = set([
     '**/crashreporter*.ini',
-    'searchplugins',
     'dictionaries',
     'hyphenation',
     'defaults/profile',
@@ -24,7 +23,6 @@ NON_CHROME = set([
     'updater.ini',
     'extensions/langpack-*@*',
     'distribution/extensions/langpack-*@*',
-    'chrome/**/searchplugins/*.xml',
 ])
 
 
