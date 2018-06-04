@@ -1,0 +1,26 @@
+--- StaticPrefList.h
++++ StaticPrefList.h
+@@ -165,16 +165,23 @@ VARCACHE_PREF(
+ 
+ // Is parallel CSS parsing enabled?
+ VARCACHE_PREF(
+   "layout.css.parsing.parallel",
+    layout_css_parsing_parallel,
+   bool, true
+ )
+ 
++// Is CSS error reporting enabled?
++VARCACHE_PREF(
++  "layout.css.report_errors",
++  layout_css_report_errors,
++  bool, true
++)
++
+ // Is support for the font-display @font-face descriptor enabled?
+ VARCACHE_PREF(
+   "layout.css.font-display.enabled",
+    layout_css_font_display_enabled,
+   bool, true
+ )
+ 
+ // Are webkit-prefixed properties & property-values supported?

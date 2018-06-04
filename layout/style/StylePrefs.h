@@ -27,6 +27,7 @@ struct StylePrefs
   static bool sFontVariationsEnabled;
   static bool sParsingParallel;
   static bool sDisplayValuesContentEnabled;
+  static bool sReportErrors;
   static bool sEmulateMozBoxWithFlex;
 
   static void Init();
