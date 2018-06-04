@@ -159,7 +159,7 @@ private:
 
   RefPtr<AsyncPanZoomController> mApzc;
   bool mIsPrimaryApzcHolder;
-  bool mLocked;
+  int mLockCount;
 
   uint64_t mLayersId;
 
