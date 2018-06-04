@@ -1617,9 +1617,9 @@ checksum = "17b4fcaed89ab08ef143da37bc52adbcc04d4a69014f4c1208d6b51f0c47bc23"
 
 [[package]]
 name = "smallbitvec"
-version = "2.1.0"
+version = "2.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "665fbc8384f961eb55c548daa2a4b1efff1f9d03b7a10f162ac6ad6a781ca966"
+checksum = "5c63726029f0069f88467873e47f392575f28f9f16b72ac65465263db4b3a13c"
 
 [[package]]
 name = "smallvec"
