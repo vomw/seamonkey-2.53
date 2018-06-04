@@ -24,6 +24,7 @@ bool StylePrefs::sGridTemplateSubgridValueEnabled;
 bool StylePrefs::sFontVariationsEnabled;
 bool StylePrefs::sParsingParallel;
 bool StylePrefs::sDisplayValuesContentEnabled;
+bool StylePrefs::sReportErrors;
 
 /* static */ void
 StylePrefs::Init()
@@ -56,6 +57,8 @@ StylePrefs::Init()
                                "layout.css.parsing.parallel");
   Preferences::AddBoolVarCache(&sDisplayValuesContentEnabled,
                                "layout.css.xul-display-values.content.enabled");
+  Preferences::AddBoolVarCache(&sReportErrors,
+                               "layout.css.report_errors");
 }
 
 } // namespace mozilla
