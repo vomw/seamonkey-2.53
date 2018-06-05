@@ -3458,6 +3458,7 @@ WorkerMain(void* arg)
     if (input->parentRuntime)
         sc->isWorker = true;
     JS_SetContextPrivate(cx, sc.get());
+    JS_SetGrayGCRootsTracer(cx, TraceGrayRoots, nullptr);
     SetWorkerContextOptions(cx);
 
     Maybe<EnvironmentPreparer> environmentPreparer;
