@@ -930,7 +930,7 @@ option('--disable-rust-simd', env='MOZ_RUST_SIMD',
 def rust_simd(value, target):
     # As of 2019-03-04, the simd-accel feature of encoding_rs has not
     # been properly set up outside aarch64, armv7, x86 and x86_64.
-    if target.cpu in ('aarch64', 'x86', 'x86_64') and value:
+    if target.cpu in ('aarch64', 'arm', 'x86', 'x86_64') and value:
         return True
 
 set_config('MOZ_RUST_SIMD', rust_simd)
