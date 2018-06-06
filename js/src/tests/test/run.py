@@ -1,7 +1,12 @@
 #!/usr/bin/env python
 # Adapted from https://github.com/tc39/test262/blob/master/tools/generation/test/run.py
 
-import shutil, subprocess, contextlib, tempfile, sys, os, unittest
+import contextlib
+import os
+import shutil
+import subprocess
+import tempfile
+import unittest
 
 testDir = os.path.dirname(os.path.relpath(__file__))
 OUT_DIR = os.path.join(testDir, 'out')

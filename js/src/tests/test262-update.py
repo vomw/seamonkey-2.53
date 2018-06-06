@@ -342,7 +342,8 @@ def process_test262(test262Dir, test262OutDir, strictTests):
             continue
 
         # Skip creating a "prs" directory if it already exists
-        if relPath not in ("prs", "local") and not os.path.exists(os.path.join(test262OutDir, relPath)):
+        if relPath not in ("prs", "local") and not os.path.exists(os.path.join(test262OutDir,
+                                                                               relPath)):
             os.makedirs(os.path.join(test262OutDir, relPath))
 
         includeSet = set()
@@ -366,7 +367,8 @@ def process_test262(test262Dir, test262OutDir, strictTests):
             with io.open(filePath, "rb") as testFile:
                 testSource = testFile.read()
 
-            for (newFileName, newSource) in convertTestFile(test262parser, testSource, testName, includeSet, strictTests):
+            for (newFileName, newSource) in convertTestFile(test262parser, testSource, testName,
+                                                            includeSet, strictTests):
                 writeTestFile(test262OutDir, newFileName, newSource)
 
         # Add shell.js and browers.js files for the current directory.
@@ -393,7 +395,8 @@ def fetch_local_changes(inDir, outDir, srcDir, strictTests):
 
     if status.strip():
         raise RuntimeError(
-            "Please commit files and cleanup the local test262 folder before importing files.\nCurrent status: \n%s"
+            "Please commit files and cleanup the local test262 folder before importing files.\n"
+            "Current status: \n%s"
             % status)
 
     # Captures the branch name to be used on the output
@@ -605,9 +608,13 @@ if __name__ == "__main__":
     parser.add_argument("--revision", default="HEAD",
                         help="Git revision (default: %(default)s)")
     parser.add_argument("--out", default="test262",
-                        help="Output directory. Any existing directory will be removed! (default: %(default)s)")
-    parser.add_argument("--pull", help="Import contents from a Pull Request specified by its number")
-    parser.add_argument("--local", help="Import new and modified contents from a local folder, a new folder will be created on local/branch_name")
+                        help="Output directory. Any existing directory will be removed!"
+                        "(default: %(default)s)")
+    parser.add_argument("--pull",
+                        help="Import contents from a Pull Request specified by its number")
+    parser.add_argument("--local",
+                        help="Import new and modified contents from a local folder, a new folder "
+                        "will be created on local/branch_name")
     parser.add_argument("--strict", default=False, action="store_true",
                         help="Generate additional strict mode tests. Not enabled by default.")
     parser.set_defaults(func=update_test262)
