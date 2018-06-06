@@ -1,0 +1,29 @@
+--- test_flake8.py
++++ test_flake8.py
+@@ -62,24 +62,23 @@ foo = ['A list of strings', 'that go ove
+     lint([path], fix=True)
+ 
+     # Make sure autopep8 reads the global config under lintargs['root']. If it
+     # didn't, then the line-length over 80 would get fixed.
+     with open(path, 'r') as fh:
+         assert fh.read() == contents
+ 
+ 
+-@pytest.mark.xfail(
+-    strict=True, reason="Bug 1277851 - custom configs are ignored if specifying a parent path")
++@pytest.mark.xfail(reason="Bug 1277851 - custom configs are ignored if specifying a parent path")
+ def test_lint_custom_config_from_parent_path(lint, paths):
+     results = lint(paths(), collapse_results=True)
+     assert paths('custom/good.py')[0] not in results
+ 
+ 
+-@pytest.mark.xfail(strict=True, reason="Bug 1277851 - 'exclude' argument is ignored")
++@pytest.mark.xfail(reason="Bug 1277851 - 'exclude' argument is ignored")
+ def test_lint_excluded_file(lint, paths):
+     paths = paths('bad.py')
+     results = lint(paths, exclude=paths)
+     assert len(results) == 0
+ 
+ 
+ if __name__ == '__main__':
+     mozunit.main()
