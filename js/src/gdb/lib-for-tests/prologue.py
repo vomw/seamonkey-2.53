@@ -1,5 +1,6 @@
+# flake8: noqa: F821
+
 import gdb
-import os
 import re
 import sys
 import traceback
@@ -29,7 +30,7 @@ actual:   %r""" % (expected, actual))
 
 # Assert that |expected| regex matches |actual| result; if not, complain in a helpful way.
 def assert_match(actual, expected):
-    if re.match(expected, actual, re.MULTILINE) == None:
+    if re.match(expected, actual, re.MULTILINE) is None:
         raise AssertionError("""Unexpected result:
 expected pattern: %r
 actual:           %r""" % (expected, actual))
