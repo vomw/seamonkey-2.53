@@ -1,0 +1,66 @@
+--- make_unicode.py
++++ make_unicode.py
+@@ -1488,17 +1491,18 @@ def make_irregexp_tables(version,
+         assert all(ch <= MAX_ASCII for ch in digit_chars)
+ 
+         # Characters in \w, 21.2.2.12 CharacterClassEscape.
+         word_chars = [ord(ch) for ch in string.digits + string.ascii_letters + '_']
+         assert all(ch <= MAX_ASCII for ch in word_chars)
+ 
+         # Characters which case-fold to characters in \w.
+         ignorecase_word_chars = (word_chars +
+-                                 [ch for ch in range(MAX_ASCII + 1, MAX_BMP + 1) if casefolds_to_ascii(ch)])
++                                 [ch for ch in range(MAX_ASCII + 1, MAX_BMP + 1)
++                                  if casefolds_to_ascii(ch)])
+ 
+         # Surrogate characters.
+         surrogate_chars = [ch for ch in range(LEAD_SURROGATE_MIN, TRAIL_SURROGATE_MAX + 1)]
+ 
+         write(warning_message)
+         write(unicode_version_message.format(version))
+         println('#include "irregexp/RegExpCharacters.h"')
+         println('')
+@@ -1546,31 +1550,38 @@ def update_unicode(args):
+         print('\tVersion: %s' % version)
+         print('\tDownload url: %s' % url)
+ 
+         request_url = '{}/UCD.zip'.format(url)
+         with closing(urlopen(request_url)) as downloaded_file:
+             downloaded_data = io.BytesIO(downloaded_file.read())
+ 
+         with ZipFile(downloaded_data) as zip_file:
+-            for fname in ['UnicodeData.txt', 'CaseFolding.txt', 'DerivedCoreProperties.txt', 'SpecialCasing.txt']:
++            for fname in ['UnicodeData.txt',
++                          'CaseFolding.txt',
++                          'DerivedCoreProperties.txt',
++                          'SpecialCasing.txt']:
+                 zip_file.extract(fname, path=base_path)
+     else:
+         print('\tUsing local files.')
+         print('\tAlways make sure you have the newest Unicode files!')
+     print('')
+ 
+     def version_from_file(f, fname):
+         pat_version = re.compile(r"# %s-(?P<version>\d+\.\d+\.\d+).txt" % fname)
+         return pat_version.match(f.readline()).group("version")
+ 
+-    with io.open(os.path.join(base_path, 'UnicodeData.txt'), 'r', encoding='utf-8') as unicode_data, \
+-            io.open(os.path.join(base_path, 'CaseFolding.txt'), 'r', encoding='utf-8') as case_folding, \
+-            io.open(os.path.join(base_path, 'DerivedCoreProperties.txt'), 'r', encoding='utf-8') as derived_core_properties, \
+-            io.open(os.path.join(base_path, 'SpecialCasing.txt'), 'r', encoding='utf-8') as special_casing:
++    with io.open(os.path.join(base_path, 'UnicodeData.txt'),
++                 'r', encoding='utf-8') as unicode_data, \
++            io.open(os.path.join(base_path, 'CaseFolding.txt'),
++                    'r', encoding='utf-8') as case_folding, \
++            io.open(os.path.join(base_path, 'DerivedCoreProperties.txt'),
++                    'r', encoding='utf-8') as derived_core_properties, \
++            io.open(os.path.join(base_path, 'SpecialCasing.txt'),
++                    'r', encoding='utf-8') as special_casing:
+         unicode_version = version_from_file(derived_core_properties, 'DerivedCoreProperties')
+ 
+         print('Processing...')
+         (
+             table, index,
+             same_upper_table, same_upper_index,
+             non_bmp_lower_map, non_bmp_upper_map,
+             non_bmp_space_set,
