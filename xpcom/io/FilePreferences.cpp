@@ -7,10 +7,10 @@
 #include "FilePreferences.h"
 
 #include "mozilla/Preferences.h"
+#include "mozilla/Tokenizer.h"
 #include "nsAppDirectoryServiceDefs.h"
 #include "nsDirectoryServiceDefs.h"
 #include "nsDirectoryServiceUtils.h"
-#include "nsString.h"
 
 namespace mozilla {
 namespace FilePreferences {
@@ -66,90 +66,41 @@ void InitDirectoriesWhitelist()
 
 namespace { // anon
 
-class Normalizer
+class Normalizer : public Tokenizer16
 {
 public:
-  Normalizer(const nsAString& aFilePath, const char16_t aSeparator);
+  Normalizer(const nsAString& aFilePath, const Token& aSeparator);
   bool Get(nsAString& aNormalizedFilePath);
 
 private:
-  bool ConsumeItem();
-  bool ConsumeSeparator();
-  bool IsEOF() { return mFilePathCursor == mFilePathEnd; }
-
   bool ConsumeName();
   bool CheckParentDir();
   bool CheckCurrentDir();
+  bool CheckSeparator();
 
-  nsString::const_char_iterator mFilePathCursor;
-  nsString::const_char_iterator mFilePathEnd;
-
-  nsDependentSubstring mItem;
-  char16_t const mSeparator;
+  Token const mSeparator;
   nsTArray<nsDependentSubstring> mStack;
 };
 
-Normalizer::Normalizer(const nsAString& aFilePath, const char16_t aSeparator)
-  : mFilePathCursor(aFilePath.BeginReading())
-  , mFilePathEnd(aFilePath.EndReading())
+Normalizer::Normalizer(const nsAString& aFilePath, const Token& aSeparator)
+  : Tokenizer16(aFilePath)
   , mSeparator(aSeparator)
 {
-}
-
-bool Normalizer::ConsumeItem()
-{
-  if (IsEOF()) {
-    return false;
-  }
-
-  nsString::const_char_iterator nameBegin = mFilePathCursor;
-  while (mFilePathCursor != mFilePathEnd) {
-    if (*mFilePathCursor == mSeparator) {
-      break; // don't include the separator
-    }
-    ++mFilePathCursor;
-  }
-
-  mItem.Rebind(nameBegin, mFilePathCursor);
-  return true;
-}
-
-bool Normalizer::ConsumeSeparator()
-{
-  if (IsEOF()) {
-    return false;
-  }
-
-  if (*mFilePathCursor != mSeparator) {
-    return false;
-  }
-
-  ++mFilePathCursor;
-  return true;
 }
 
 bool Normalizer::Get(nsAString& aNormalizedFilePath)
 {
   aNormalizedFilePath.Truncate();
 
-  if (IsEOF()) {
-    return true;
+  if (Check(mSeparator)) {
+    aNormalizedFilePath.Append(mSeparator.AsChar());
   }
-  if (ConsumeSeparator()) {
-    aNormalizedFilePath.Append(mSeparator);
-  }
-
-  if (IsEOF()) {
-    return true;
-  }
-  if (ConsumeSeparator()) {
-    aNormalizedFilePath.Append(mSeparator);
+  if (Check(mSeparator)) {
+    aNormalizedFilePath.Append(mSeparator.AsChar());
   }
 
-  while (!IsEOF()) {
-    if (!ConsumeName()) {
-      return false;
-    }
+  if (!ConsumeName()) {
+    return false;
   }
 
   for (auto const& name : mStack) {
@@ -161,12 +112,12 @@ bool Normalizer::Get(nsAString& aNormalizedFilePath)
 
 bool Normalizer::ConsumeName()
 {
-  if (!ConsumeItem()) {
+  if (!HasInput() || CheckEOF()) {
     return true;
   }
 
   if (CheckCurrentDir()) {
-    return true;
+    return ConsumeName();
   }
 
   if (CheckParentDir()) {
@@ -175,43 +126,45 @@ bool Normalizer::ConsumeName()
       return false;
     }
 
-    mStack.RemoveElementAt(mStack.Length() - 1);
-    return true;
+    mStack.RemoveLastElement();
+    return ConsumeName();
   }
 
-  if (mItem.IsEmpty()) {
-    // this means an empty name (a lone slash), which is illegal
+  nsDependentSubstring name;
+  if (ReadUntil(mSeparator, name, INCLUDE_LAST) && name.Length() == 1) {
+    // this means and empty name (a lone slash), which is illegal
     return false;
   }
+  mStack.AppendElement(name);
 
-  if (ConsumeSeparator()) {
-    mItem.Rebind(mItem.BeginReading(), mFilePathCursor);
-  }
-  mStack.AppendElement(mItem);
-
-  return true;
+  return ConsumeName();
 }
 
 bool Normalizer::CheckCurrentDir()
 {
-  if (mItem == NS_LITERAL_STRING(".")) {
-    ConsumeSeparator();
-    // EOF is acceptable
+  nsString::const_char_iterator cursor = mCursor;
+  if (CheckChar('.') && CheckSeparator()) {
     return true;
   }
 
+  mCursor = cursor;
   return false;
 }
 
 bool Normalizer::CheckParentDir()
 {
-  if (mItem == NS_LITERAL_STRING("..")) {
-    ConsumeSeparator();
-    // EOF is acceptable
+  nsString::const_char_iterator cursor = mCursor;
+  if (CheckChar('.') && CheckChar('.') && CheckSeparator()) {
     return true;
   }
 
+  mCursor = cursor;
   return false;
+}
+
+bool Normalizer::CheckSeparator()
+{
+  return Check(mSeparator) || CheckEOF();
 }
 
 } // anon
@@ -227,7 +180,7 @@ bool IsBlockedUNCPath(const nsAString& aFilePath)
   }
 
   nsAutoString normalized;
-  if (!Normalizer(aFilePath, L'\\').Get(normalized)) {
+  if (!Normalizer(aFilePath, Normalizer::Token::Char('\\')).Get(normalized)) {
     // Broken paths are considered invalid and thus inaccessible
     return true;
   }
@@ -264,7 +217,7 @@ void testing::AddDirectoryToWhitelist(nsAString const & aPath)
 
 bool testing::NormalizePath(nsAString const & aPath, nsAString & aNormalized)
 {
-  Normalizer normalizer(aPath, L'\\');
+  Normalizer normalizer(aPath, Normalizer::Token::Char('\\'));
   return normalizer.Get(aNormalized);
 }
 
