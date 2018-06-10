@@ -2,7 +2,9 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-import os, re, sys
+import os
+import re
+import sys
 from copy import deepcopy
 from collections import OrderedDict
 
@@ -11,9 +13,11 @@ import ipdl.builtin
 from ipdl.cxx.ast import *
 from ipdl.type import ActorType, UnionType, TypeVisitor, builtinHeaderIncludes
 
-##-----------------------------------------------------------------------------
-## "Public" interface to lowering
+# -----------------------------------------------------------------------------
+# "Public" interface to lowering
 ##
+
+
 class LowerToCxx:
     def lower(self, tu, segmentcapacitydict):
         '''returns |[ header: File ], [ cpp : File ]| representing the
@@ -24,37 +28,39 @@ lowered form of |tu|'''
         # Any modifications to the filename scheme here need corresponding
         # modifications in the ipdl.py driver script.
         name = tu.name
-        pheader, pcpp = File(name +'.h'), File(name +'.cpp')
+        pheader, pcpp = File(name + '.h'), File(name + '.cpp')
 
         _GenerateProtocolCode().lower(tu, pheader, pcpp, segmentcapacitydict)
-        headers = [ pheader ]
-        cpps = [ pcpp ]
+        headers = [pheader]
+        cpps = [pcpp]
 
         if tu.protocol:
             pname = tu.protocol.name
 
-            parentheader, parentcpp = File(pname +'Parent.h'), File(pname +'Parent.cpp')
+            parentheader, parentcpp = File(pname + 'Parent.h'), File(pname + 'Parent.cpp')
             _GenerateProtocolParentCode().lower(
                 tu, pname+'Parent', parentheader, parentcpp)
 
-            childheader, childcpp = File(pname +'Child.h'), File(pname +'Child.cpp')
+            childheader, childcpp = File(pname + 'Child.h'), File(pname + 'Child.cpp')
             _GenerateProtocolChildCode().lower(
                 tu, pname+'Child', childheader, childcpp)
 
-            headers += [ parentheader, childheader ]
-            cpps += [ parentcpp, childcpp ]
+            headers += [parentheader, childheader]
+            cpps += [parentcpp, childcpp]
 
         return headers, cpps
 
 
-##-----------------------------------------------------------------------------
-## Helper code
+# -----------------------------------------------------------------------------
+#  Helper code
 ##
 
 def hashfunc(value):
     h = hash(value) % 2**32
-    if h < 0: h += 2**32
+    if h < 0:
+        h += 2**32
     return h
+
 
 _NULL_ACTOR_ID = ExprLiteral.ZERO
 _FREED_ACTOR_ID = ExprLiteral.ONE
@@ -67,172 +73,220 @@ _DISCLAIMER = Whitespace('''//
 ''')
 
 
-class _struct: pass
+class _struct:
+    pass
+
 
 def _namespacedHeaderName(name, namespaces):
-    pfx = '/'.join([ ns.name for ns in namespaces ])
+    pfx = '/'.join([ns.name for ns in namespaces])
     if pfx:
-        return pfx +'/'+ name
+        return pfx + '/' + name
     else:
         return name
+
 
 def _ipdlhHeaderName(tu):
     assert tu.filetype == 'header'
     return _namespacedHeaderName(tu.name, tu.namespaces)
 
+
 def _protocolHeaderName(p, side=''):
-    if side: side = side.title()
+    if side:
+        side = side.title()
     base = p.name + side
     return _namespacedHeaderName(base, p.namespaces)
+
 
 def _includeGuardMacroName(headerfile):
     return re.sub(r'[./]', '_', headerfile.name)
 
+
 def _includeGuardStart(headerfile):
     guard = _includeGuardMacroName(headerfile)
-    return [ CppDirective('ifndef', guard),
-             CppDirective('define', guard)  ]
+    return [CppDirective('ifndef', guard),
+            CppDirective('define', guard)]
+
 
 def _includeGuardEnd(headerfile):
     guard = _includeGuardMacroName(headerfile)
-    return [ CppDirective('endif', '// ifndef '+ guard) ]
+    return [CppDirective('endif', '// ifndef ' + guard)]
+
 
 def _messageStartName(ptype):
-    return ptype.name() +'MsgStart'
+    return ptype.name() + 'MsgStart'
+
 
 def _protocolId(ptype):
     return ExprVar(_messageStartName(ptype))
 
+
 def _protocolIdType():
     return Type.INT32
+
 
 def _actorName(pname, side):
     """|pname| is the protocol name. |side| is 'Parent' or 'Child'."""
     tag = side
-    if not tag[0].isupper():  tag = side.title()
+    if not tag[0].isupper():
+        tag = side.title()
     return pname + tag
+
 
 def _actorIdType():
     return Type.INT32
 
+
 def _actorTypeTagType():
     return Type.INT32
+
 
 def _actorId(actor=None):
     if actor is not None:
         return ExprCall(ExprSelect(actor, '->', 'Id'))
     return ExprCall(ExprVar('Id'))
 
+
 def _actorHId(actorhandle):
     return ExprSelect(actorhandle, '.', 'mId')
+
 
 def _actorManager(actor):
     return ExprCall(ExprSelect(actor, '->', 'Manager'), args=[])
 
+
 def _actorState(actor):
     return ExprSelect(actor, '->', 'mState')
+
 
 def _backstagePass():
     return ExprCall(ExprVar('mozilla::ipc::PrivateIPDLInterface'))
 
+
 def _iterType(ptr):
     return Type('PickleIterator', ptr=ptr)
 
+
 def _nullState(proto=None):
     pfx = ''
-    if proto is not None:  pfx = proto.name() +'::'
-    return ExprVar(pfx +'__Null')
+    if proto is not None:
+        pfx = proto.name() + '::'
+    return ExprVar(pfx + '__Null')
+
 
 def _deadState(proto=None):
     pfx = ''
-    if proto is not None:  pfx = proto.name() +'::'
-    return ExprVar(pfx +'__Dead')
+    if proto is not None:
+        pfx = proto.name() + '::'
+    return ExprVar(pfx + '__Dead')
+
 
 def _dyingState(proto=None):
     pfx = ''
-    if proto is not None:  pfx = proto.name() +'::'
-    return ExprVar(pfx +'__Dying')
+    if proto is not None:
+        pfx = proto.name() + '::'
+    return ExprVar(pfx + '__Dying')
+
 
 def _startState(proto=None, fq=False):
     pfx = ''
     if proto:
-        if fq:  pfx = proto.fullname() +'::'
-        else:   pfx = proto.name() +'::'
-    return ExprVar(pfx +'__Start')
+        if fq:
+            pfx = proto.fullname() + '::'
+        else:
+            pfx = proto.name() + '::'
+    return ExprVar(pfx + '__Start')
+
 
 def _deleteId():
     return ExprVar('Msg___delete____ID')
 
+
 def _deleteReplyId():
     return ExprVar('Reply___delete____ID')
 
+
 def _lookupListener(idexpr):
-    return ExprCall(ExprVar('Lookup'), args=[ idexpr ])
+    return ExprCall(ExprVar('Lookup'), args=[idexpr])
+
 
 def _shmemType(ptr=0, const=1, ref=0):
     return Type('Shmem', ptr=ptr, ref=ref)
 
+
 def _rawShmemType(ptr=0):
     return Type('Shmem::SharedMemory', ptr=ptr)
+
 
 def _shmemIdType(ptr=0):
     return Type('Shmem::id_t', ptr=ptr)
 
+
 def _shmemTypeType():
     return Type('Shmem::SharedMemory::SharedMemoryType')
+
 
 def _shmemBackstagePass():
     return ExprCall(ExprVar(
         'Shmem::IHadBetterBeIPDLCodeCallingThis_OtherwiseIAmADoodyhead'))
 
+
 def _shmemCtor(rawmem, idexpr):
     return ExprCall(ExprVar('Shmem'),
-                    args=[ _shmemBackstagePass(), rawmem, idexpr ])
+                    args=[_shmemBackstagePass(), rawmem, idexpr])
+
 
 def _shmemId(shmemexpr):
     return ExprCall(ExprSelect(shmemexpr, '.', 'Id'),
-                    args=[ _shmemBackstagePass() ])
+                    args=[_shmemBackstagePass()])
+
 
 def _shmemSegment(shmemexpr):
     return ExprCall(ExprSelect(shmemexpr, '.', 'Segment'),
-                    args=[ _shmemBackstagePass() ])
+                    args=[_shmemBackstagePass()])
+
 
 def _shmemAlloc(size, type, unsafe):
     # starts out UNprotected
     return ExprCall(ExprVar('Shmem::Alloc'),
-                    args=[ _shmemBackstagePass(), size, type, unsafe ])
+                    args=[_shmemBackstagePass(), size, type, unsafe])
+
 
 def _shmemDealloc(rawmemvar):
     return ExprCall(ExprVar('Shmem::Dealloc'),
-                    args=[ _shmemBackstagePass(), rawmemvar ])
+                    args=[_shmemBackstagePass(), rawmemvar])
+
 
 def _shmemShareTo(shmemvar, processvar, route):
     return ExprCall(ExprSelect(shmemvar, '.', 'ShareTo'),
-                    args=[ _shmemBackstagePass(),
-                           processvar, route ])
+                    args=[_shmemBackstagePass(),
+                           processvar, route])
+
 
 def _shmemOpenExisting(descriptor, outid):
     # starts out protected
     return ExprCall(ExprVar('Shmem::OpenExisting'),
-                    args=[ _shmemBackstagePass(),
+                    args=[_shmemBackstagePass(),
                            # true => protect
-                           descriptor, outid, ExprLiteral.TRUE ])
+                           descriptor, outid, ExprLiteral.TRUE])
+
 
 def _shmemUnshareFrom(shmemvar, processvar, route):
     return ExprCall(ExprSelect(shmemvar, '.', 'UnshareFrom'),
-                    args=[ _shmemBackstagePass(),
-                           processvar, route ])
+                    args=[_shmemBackstagePass(),
+                           processvar, route])
+
 
 def _shmemForget(shmemexpr):
     return ExprCall(ExprSelect(shmemexpr, '.', 'forget'),
-                    args=[ _shmemBackstagePass() ])
+                    args=[_shmemBackstagePass()])
 
 def _shmemRevokeRights(shmemexpr):
     return ExprCall(ExprSelect(shmemexpr, '.', 'RevokeRights'),
-                    args=[ _shmemBackstagePass() ])
+                    args=[_shmemBackstagePass()])
 
 def _lookupShmem(idexpr):
-    return ExprCall(ExprVar('LookupSharedMemory'), args=[ idexpr ])
+    return ExprCall(ExprVar('LookupSharedMemory'), args=[idexpr])
+
 
 def _makeForwardDeclForQClass(clsname, quals, cls=1, struct=0):
     fd = ForwardDecl(clsname, cls=cls, struct=struct)
@@ -249,9 +303,11 @@ def _makeForwardDeclForQClass(clsname, quals, cls=1, struct=0):
     innerns.addstmt(fd)
     return outerns
 
+
 def _makeForwardDeclForActor(ptype, side):
     return _makeForwardDeclForQClass(_actorName(ptype.qname.baseid, side),
                                      ptype.qname.quals)
+
 
 def _makeForwardDecl(type):
     return _makeForwardDeclForQClass(type.name(), type.qname.quals)
@@ -259,7 +315,8 @@ def _makeForwardDecl(type):
 
 def _putInNamespaces(cxxthing, namespaces):
     """|namespaces| is in order [ outer, ..., inner ]"""
-    if 0 == len(namespaces):  return cxxthing
+    if 0 == len(namespaces):
+        return cxxthing
 
     outerns = Namespace(namespaces[0].name)
     innerns = outerns
@@ -270,17 +327,20 @@ def _putInNamespaces(cxxthing, namespaces):
     innerns.addstmt(cxxthing)
     return outerns
 
+
 def _sendPrefix(msgtype):
     """Prefix of the name of the C++ method that sends |msgtype|."""
     if msgtype.isInterrupt():
         return 'Call'
     return 'Send'
 
+
 def _recvPrefix(msgtype):
     """Prefix of the name of the C++ method that handles |msgtype|."""
     if msgtype.isInterrupt():
         return 'Answer'
     return 'Recv'
+
 
 def _flatTypeName(ipdltype):
     """Return a 'flattened' IPDL type name that can be used as an
@@ -290,7 +350,7 @@ E.g., |Foo[]| --> |ArrayOfFoo|."""
     # be constructed; e.g., Foo[][] is disallowed.  needs to be kept in
     # sync with grammar.
     if ipdltype.isIPDL() and ipdltype.isArray():
-        return 'ArrayOf'+ ipdltype.basetype.name()
+        return 'ArrayOf' + ipdltype.basetype.name()
     return ipdltype.name()
 
 
@@ -303,35 +363,45 @@ function would return true for |Actor[]|."""
                  or (ipdltype.isArray()
                      and _hasVisibleActor(ipdltype.basetype))))
 
+
 def _abortIfFalse(cond, msg):
     return StmtExpr(ExprCall(
         ExprVar('MOZ_RELEASE_ASSERT'),
-        [ cond, ExprLiteral.String(msg) ]))
+        [cond, ExprLiteral.String(msg)]))
+
 
 def _refptr(T, ptr=0, ref=0):
     return Type('RefPtr', T=T, ptr=ptr, ref=ref)
 
+
 def _refptrGet(expr):
     return ExprCall(ExprSelect(expr, '.', 'get'))
+
 
 def _refptrForget(expr):
     return ExprCall(ExprSelect(expr, '.', 'forget'))
 
+
 def _refptrTake(expr):
     return ExprCall(ExprSelect(expr, '.', 'take'))
+
 
 def _uniqueptr(T):
     return Type('UniquePtr', T=T)
 
+
 def _uniqueptrGet(expr):
     return ExprCall(ExprSelect(expr, '.', 'get'))
+
 
 def _tuple(types, const=0, ref=0):
     return Type('Tuple', T=types, const=const, ref=ref)
 
+
 def _promise(resolvetype, rejecttype, tail, resolver=False):
     inner = Type('Private') if resolver else None
     return Type('MozPromise', T=[resolvetype, rejecttype, tail], inner=inner)
+
 
 def _makePromise(returns, side, resolver=False):
     if len(returns) > 1:
@@ -346,6 +416,7 @@ def _makePromise(returns, side, resolver=False):
                     ExprLiteral.TRUE if needmove else ExprLiteral.FALSE,
                     resolver=resolver)
 
+
 def _makeResolver(returns, side):
     if len(returns) > 1:
         resolvetype = _tuple([d.moveType(side) for d in returns])
@@ -353,101 +424,126 @@ def _makeResolver(returns, side):
         resolvetype = returns[0].moveType(side)
     return TypeFunction([Decl(resolvetype, '')])
 
+
 def _cxxArrayType(basetype, const=0, ref=0):
     return Type('nsTArray', T=basetype, const=const, ref=ref, hasimplicitcopyctor=False)
+
 
 def _cxxManagedContainerType(basetype, const=0, ref=0):
     return Type('ManagedContainer', T=basetype,
                 const=const, ref=ref, hasimplicitcopyctor=False)
 
+
 def _callCxxArrayLength(arr):
     return ExprCall(ExprSelect(arr, '.', 'Length'))
 
+
 def _callCxxArraySetLength(arr, lenexpr, sel='.'):
     return ExprCall(ExprSelect(arr, sel, 'SetLength'),
-                    args=[ lenexpr ])
+                    args=[lenexpr])
+
 
 def _callCxxSwapArrayElements(arr1, arr2, sel='.'):
     return ExprCall(ExprSelect(arr1, sel, 'SwapElements'),
-                    args=[ arr2 ])
+                    args=[arr2])
+
 
 def _callInsertManagedActor(managees, actor):
     return ExprCall(ExprSelect(managees, '.', 'PutEntry'),
-                    args=[ actor ])
+                    args=[actor])
+
 
 def _callRemoveManagedActor(managees, actor):
     return ExprCall(ExprSelect(managees, '.', 'RemoveEntry'),
-                    args=[ actor ])
+                    args=[actor])
+
 
 def _callClearManagedActors(managees):
     return ExprCall(ExprSelect(managees, '.', 'Clear'))
 
+
 def _callHasManagedActor(managees, actor):
-    return ExprCall(ExprSelect(managees, '.', 'Contains'), args=[ actor ])
+    return ExprCall(ExprSelect(managees, '.', 'Contains'), args=[actor])
+
 
 def _otherSide(side):
-    if side == 'child':  return 'parent'
-    if side == 'parent':  return 'child'
+    if side == 'child':
+        return 'parent'
+    if side == 'parent':
+        return 'child'
     assert 0
+
 
 def _ifLogging(topLevelProtocol, stmts):
     iflogging = StmtIf(ExprCall(ExprVar('mozilla::ipc::LoggingEnabledFor'),
-                                args=[ topLevelProtocol ]))
+                                args=[topLevelProtocol]))
     iflogging.addifstmts(stmts)
     return iflogging
 
 # XXX we need to remove these and install proper error handling
+
+
 def _printErrorMessage(msg):
     if isinstance(msg, str):
         msg = ExprLiteral.String(msg)
     return StmtExpr(
-        ExprCall(ExprVar('NS_ERROR'), args=[ msg ]))
+        ExprCall(ExprVar('NS_ERROR'), args=[msg]))
+
 
 def _protocolErrorBreakpoint(msg):
     if isinstance(msg, str):
         msg = ExprLiteral.String(msg)
     return StmtExpr(ExprCall(ExprVar('mozilla::ipc::ProtocolErrorBreakpoint'),
-                             args=[ msg ]))
+                             args=[msg]))
+
 
 def _printWarningMessage(msg):
     if isinstance(msg, str):
         msg = ExprLiteral.String(msg)
     return StmtExpr(
-        ExprCall(ExprVar('NS_WARNING'), args=[ msg ]))
+        ExprCall(ExprVar('NS_WARNING'), args=[msg]))
+
 
 def _fatalError(msg):
     return StmtExpr(
-        ExprCall(ExprVar('FatalError'), args=[ ExprLiteral.String(msg) ]))
+        ExprCall(ExprVar('FatalError'), args=[ExprLiteral.String(msg)]))
+
 
 def _logicError(msg):
     return StmtExpr(
-        ExprCall(ExprVar('mozilla::ipc::LogicError'), args=[ ExprLiteral.String(msg) ]))
+        ExprCall(ExprVar('mozilla::ipc::LogicError'), args=[ExprLiteral.String(msg)]))
+
 
 def _arrayLengthReadError(elementname):
     return StmtExpr(
         ExprCall(ExprVar('mozilla::ipc::ArrayLengthReadError'),
-                 args=[ ExprLiteral.String(elementname) ]))
+                 args=[ExprLiteral.String(elementname)]))
+
 
 def _unionTypeReadError(unionname):
     return StmtExpr(
         ExprCall(ExprVar('mozilla::ipc::UnionTypeReadError'),
-                 args=[ ExprLiteral.String(unionname) ]))
+                 args=[ExprLiteral.String(unionname)]))
+
 
 def _sentinelReadError(classname):
     return StmtExpr(
         ExprCall(ExprVar('mozilla::ipc::SentinelReadError'),
-                 args=[ ExprLiteral.String(classname) ]))
+                 args=[ExprLiteral.String(classname)]))
+
 
 def _killProcess(pid):
     return ExprCall(
         ExprVar('base::KillProcess'),
-        args=[ pid,
-               # XXX this is meaningless on POSIX
-               ExprVar('base::PROCESS_END_KILLED_BY_USER'),
-               ExprLiteral.FALSE ])
+        args=[pid,
+              # XXX this is meaningless on POSIX
+              ExprVar('base::PROCESS_END_KILLED_BY_USER'),
+              ExprLiteral.FALSE])
 
 # Results that IPDL-generated code returns back to *Channel code.
 # Users never see these
+
+
 class _Result:
     @staticmethod
     def Type():
@@ -459,22 +555,27 @@ class _Result:
     PayloadError = ExprVar('MsgPayloadError')
     ProcessingError = ExprVar('MsgProcessingError')
     RouteError = ExprVar('MsgRouteError')
-    ValuError = ExprVar('MsgValueError') # [sic]
+    ValuError = ExprVar('MsgValueError')  # [sic]
 
 # these |errfn*| are functions that generate code to be executed on an
 # error, such as "bad actor ID".  each is given a Python string
 # containing a description of the error
 
 # used in user-facing Send*() methods
+
+
 def errfnSend(msg, errcode=ExprLiteral.FALSE):
     return [
         _fatalError(msg),
         StmtReturn(errcode)
     ]
 
-def errfnSendCtor(msg):  return errfnSend(msg, errcode=ExprLiteral.NULL)
+
+def errfnSendCtor(msg): return errfnSend(msg, errcode=ExprLiteral.NULL)
 
 # TODO should this error handling be strengthened for dtors?
+
+
 def errfnSendDtor(msg):
     return [
         _printErrorMessage(msg),
@@ -483,39 +584,48 @@ def errfnSendDtor(msg):
 
 # used in |OnMessage*()| handlers that hand in-messages off to Recv*()
 # interface methods
+
+
 def errfnRecv(msg, errcode=_Result.ValuError):
     return [
         _fatalError(msg),
         StmtReturn(errcode)
     ]
 
+
 # used in Read() methods
 def errfnRead(msg):
-    return [ _fatalError(msg), StmtReturn.FALSE ]
+    return [_fatalError(msg), StmtReturn.FALSE]
+
 
 def errfnArrayLength(elementname):
-    return [ _arrayLengthReadError(elementname), StmtReturn.FALSE ]
+    return [_arrayLengthReadError(elementname), StmtReturn.FALSE]
+
 
 def errfnUnionType(unionname):
-    return [ _unionTypeReadError(unionname), StmtReturn.FALSE ]
+    return [_unionTypeReadError(unionname), StmtReturn.FALSE]
+
 
 def errfnSentinel(rvalue=ExprLiteral.FALSE):
     def inner(msg):
-        return [ _sentinelReadError(msg), StmtReturn(rvalue) ]
+        return [_sentinelReadError(msg), StmtReturn(rvalue)]
     return inner
+
 
 def _destroyMethod():
     return ExprVar('ActorDestroy')
 
+
 class _DestroyReason:
     @staticmethod
-    def Type():  return Type('ActorDestroyReason')
+    def Type(): return Type('ActorDestroyReason')
 
     Deletion = ExprVar('Deletion')
     AncestorDeletion = ExprVar('AncestorDeletion')
     NormalShutdown = ExprVar('NormalShutdown')
     AbnormalShutdown = ExprVar('AbnormalShutdown')
     FailedConstructor = ExprVar('FailedConstructor')
+
 
 class _ResponseRejectReason:
     @staticmethod
@@ -528,8 +638,8 @@ class _ResponseRejectReason:
     ActorDestroyed = ExprVar('ResponseRejectReason::ActorDestroyed')
 
 
-##-----------------------------------------------------------------------------
-## Intermediate representation (IR) nodes used during lowering
+# -----------------------------------------------------------------------------
+# Intermediate representation (IR) nodes used during lowering
 
 class _ConvertToCxxType(TypeVisitor):
     def __init__(self, side, fq):
@@ -570,17 +680,23 @@ class _ConvertToCxxType(TypeVisitor):
         return Type(self.typename(s))
 
     def visitProtocolType(self, p): assert 0
+
     def visitMessageType(self, m): assert 0
+
     def visitVoidType(self, v): assert 0
+
     def visitStateType(self, st): assert 0
+
 
 def _cxxBareType(ipdltype, side, fq=0):
     return ipdltype.accept(_ConvertToCxxType(side, fq))
+
 
 def _cxxRefType(ipdltype, side):
     t = _cxxBareType(ipdltype, side)
     t.ref = 1
     return t
+
 
 def _cxxConstRefType(ipdltype, side):
     t = _cxxBareType(ipdltype, side)
@@ -596,14 +712,17 @@ def _cxxConstRefType(ipdltype, side):
     t.ref = 1
     return t
 
+
 def _cxxTypeNeedsMove(ipdltype):
     return ipdltype.isIPDL() and (ipdltype.isArray() or
                                   ipdltype.isShmem() or
                                   ipdltype.isByteBuf() or
                                   ipdltype.isEndpoint())
 
+
 def _cxxTypeCanMove(ipdltype):
     return not (ipdltype.isIPDL() and ipdltype.isActor())
+
 
 def _cxxMoveRefType(ipdltype, side):
     t = _cxxBareType(ipdltype, side)
@@ -612,11 +731,13 @@ def _cxxMoveRefType(ipdltype, side):
         return t
     return _cxxConstRefType(ipdltype, side)
 
+
 def _cxxForceMoveRefType(ipdltype, side):
     assert _cxxTypeCanMove(ipdltype)
     t = _cxxBareType(ipdltype, side)
     t.ref = 2
     return t
+
 
 def _cxxPtrToType(ipdltype, side):
     t = _cxxBareType(ipdltype, side)
@@ -626,6 +747,7 @@ def _cxxPtrToType(ipdltype, side):
         return t
     t.ptr = 1
     return t
+
 
 def _cxxConstPtrToType(ipdltype, side):
     t = _cxxBareType(ipdltype, side)
@@ -637,20 +759,25 @@ def _cxxConstPtrToType(ipdltype, side):
     t.ptr = 1
     return t
 
+
 def _allocMethod(ptype, side):
     return ExprVar('Alloc' + ptype.name() + side.title())
+
 
 def _deallocMethod(ptype, side):
     return ExprVar('Dealloc' + ptype.name() + side.title())
 
 ##
-## A _HybridDecl straddles IPDL and C++ decls.  It knows which C++
-## types correspond to which IPDL types, and it also knows how
-## serialize and deserialize "special" IPDL C++ types.
+# A _HybridDecl straddles IPDL and C++ decls.  It knows which C++
+# types correspond to which IPDL types, and it also knows how
+# serialize and deserialize "special" IPDL C++ types.
 ##
+
+
 class _HybridDecl:
     """A hybrid decl stores both an IPDL type and all the C++ type
 info needed by later passes, along with a basic name for the decl."""
+
     def __init__(self, ipdltype, name):
         self.ipdltype = ipdltype
         self.name = name
@@ -695,13 +822,14 @@ necessarily a C++ reference."""
         """Return this decl's C++ Type with move semantics."""
         if self.ipdltype.isIPDL() and self.ipdltype.isActor():
             return self.bareType(side)
-        return self.rvalueRefType(side);
+        return self.rvalueRefType(side)
 
     def outType(self, side):
         """Return this decl's C++ Type with outparam semantics."""
         t = self.bareType(side)
         if self.ipdltype.isIPDL() and self.ipdltype.isActor():
-            t.ptr = 0;  t.ptrptr = 1
+            t.ptr = 0
+            t.ptrptr = 1
             return t
         t.ptr = 1
         return t
@@ -711,11 +839,13 @@ necessarily a C++ reference."""
         assert _cxxTypeCanMove(self.ipdltype)
         return _cxxForceMoveRefType(self.ipdltype, side)
 
-##--------------------------------------------------
+# --------------------------------------------------
+
 
 class HasFQName:
     def fqClassName(self):
         return self.decl.type.fullname()
+
 
 class _CompoundTypeComponent(_HybridDecl):
     def __init__(self, ipdltype, name, side, ct):
@@ -728,16 +858,22 @@ class _CompoundTypeComponent(_HybridDecl):
     # represent.
     def bareType(self, side=None):
         return _HybridDecl.bareType(self, self.side)
+
     def refType(self, side=None):
         return _HybridDecl.refType(self, self.side)
+
     def constRefType(self, side=None):
         return _HybridDecl.constRefType(self, self.side)
+
     def ptrToType(self, side=None):
         return _HybridDecl.ptrToType(self, self.side)
+
     def constPtrToType(self, side=None):
         return _HybridDecl.constPtrToType(self, self.side)
+
     def inType(self, side=None):
         return _HybridDecl.inType(self, self.side)
+
     def forceMoveType(self, side=None):
         return _HybridDecl.forceMoveType(self, self.side)
 
@@ -747,6 +883,7 @@ class StructDecl(ipdl.ast.StructDecl, HasFQName):
     def upgrade(structDecl):
         assert isinstance(structDecl, ipdl.ast.StructDecl)
         structDecl.__class__ = StructDecl
+
 
 class _StructField(_CompoundTypeComponent):
     def __init__(self, ipdltype, name, sd, side=None):
@@ -788,7 +925,7 @@ class _StructField(_CompoundTypeComponent):
         return refexpr
 
     def argVar(self):
-        return ExprVar('_'+ self.name)
+        return ExprVar('_' + self.name)
 
     def memberVar(self):
         return ExprVar(self.name + '_')
@@ -810,13 +947,14 @@ class UnionDecl(ipdl.ast.UnionDecl, HasFQName):
 class _UnionMember(_CompoundTypeComponent):
     """Not in the AFL sense, but rather a member (e.g. |int;|) of an
 IPDL union type."""
+
     def __init__(self, ipdltype, ud, side=None, other=None):
         flatname = _flatTypeName(ipdltype)
         special = _hasVisibleActor(ipdltype)
         if special:
             flatname += side.title()
 
-        _CompoundTypeComponent.__init__(self, ipdltype, 'V'+ flatname, side, ud)
+        _CompoundTypeComponent.__init__(self, ipdltype, 'V' + flatname, side, ud)
         self.flattypename = flatname
         if special:
             if other is not None:
@@ -833,7 +971,7 @@ IPDL union type."""
         return 'T' + self.flattypename
 
     def pqEnum(self):
-        return self.ud.name +'::'+ self.enum()
+        return self.ud.name + '::' + self.enum()
 
     def enumvar(self):
         return ExprVar(self.enum())
@@ -856,7 +994,7 @@ IPDL union type."""
         return ExprSelect(ExprVar('mValue'), '.', self.name)
 
     def typedef(self):
-        return self.flattypename +'__tdef'
+        return self.flattypename + '__tdef'
 
     def callGetConstPtr(self):
         """Return an expression of type self.constptrToSelfType()"""
@@ -877,9 +1015,9 @@ IPDL union type."""
         if expr is None:
             args = None
         elif self.ipdltype.isIPDL() and self.ipdltype.isActor():
-            args = [ ExprCast(expr, self.bareType(), const=1) ]
+            args = [ExprCast(expr, self.bareType(), const=1)]
         else:
-            args = [ expr ]
+            args = [expr]
 
         if self.recursive:
             return ExprAssn(self.callGetPtr(),
@@ -888,22 +1026,24 @@ IPDL union type."""
         else:
             return ExprNew(self.bareType(self.side),
                            args=args,
-                           newargs=[ ExprVar('mozilla::KnownNotNull'), self.callGetPtr() ])
+                           newargs=[ExprVar('mozilla::KnownNotNull'), self.callGetPtr()])
 
     def callDtor(self):
         if self.recursive:
             return ExprDelete(self.callGetPtr())
         else:
             return ExprCall(
-                ExprSelect(self.callGetPtr(), '->', '~'+ self.typedef()))
+                ExprSelect(self.callGetPtr(), '->', '~' + self.typedef()))
 
-    def getTypeName(self): return 'get_'+ self.flattypename
-    def getConstTypeName(self): return 'get_'+ self.flattypename
+    def getTypeName(self): return 'get_' + self.flattypename
 
-    def getOtherTypeName(self): return 'get_'+ self.otherflattypename
+    def getConstTypeName(self): return 'get_' + self.flattypename
 
-    def getPtrName(self): return 'ptr_'+ self.flattypename
-    def getConstPtrName(self): return 'constptr_'+ self.flattypename
+    def getOtherTypeName(self): return 'get_' + self.otherflattypename
+
+    def getPtrName(self): return 'ptr_' + self.flattypename
+
+    def getConstPtrName(self): return 'constptr_' + self.flattypename
 
     def ptrToSelfExpr(self):
         """|*ptrToSelfExpr()| has type |self.bareType()|"""
@@ -948,7 +1088,8 @@ IPDL union type."""
             v = ExprCast(v, Type('FileDescriptor', ref=1), const=1)
         return v
 
-##--------------------------------------------------
+# --------------------------------------------------
+
 
 class MessageDecl(ipdl.ast.MessageDecl):
     def baseName(self):
@@ -976,27 +1117,29 @@ class MessageDecl(ipdl.ast.MessageDecl):
                 self.returns)
 
     def msgCtorFunc(self):
-        return 'Msg_%s'% (self.decl.progname)
+        return 'Msg_%s' % (self.decl.progname)
 
     def prettyMsgName(self, pfx=''):
         return pfx + self.msgCtorFunc()
 
     def pqMsgCtorFunc(self):
-        return '%s::%s'% (self.namespace, self.msgCtorFunc())
+        return '%s::%s' % (self.namespace, self.msgCtorFunc())
 
-    def msgId(self):  return self.msgCtorFunc()+ '__ID'
+    def msgId(self): return self.msgCtorFunc() + '__ID'
+
     def pqMsgId(self):
-        return '%s::%s'% (self.namespace, self.msgId())
+        return '%s::%s' % (self.namespace, self.msgId())
 
     def replyCtorFunc(self):
-        return 'Reply_%s'% (self.decl.progname)
+        return 'Reply_%s' % (self.decl.progname)
 
     def pqReplyCtorFunc(self):
-        return '%s::%s'% (self.namespace, self.replyCtorFunc())
+        return '%s::%s' % (self.namespace, self.replyCtorFunc())
 
-    def replyId(self):  return self.replyCtorFunc()+ '__ID'
+    def replyId(self): return self.replyCtorFunc() + '__ID'
+
     def pqReplyId(self):
-        return '%s::%s'% (self.namespace, self.replyId())
+        return '%s::%s' % (self.namespace, self.replyId())
 
     def prettyReplyName(self, pfx=''):
         return pfx + self.replyCtorFunc()
@@ -1026,7 +1169,8 @@ class MessageDecl(ipdl.ast.MessageDecl):
                 return Decl(d.moveType(side), d.name)
             elif sems is 'out':
                 return Decl(d.outType(side), d.name)
-            else: assert 0
+            else:
+                assert 0
 
         def makeResolverDecl(returns):
             return Decl(Type(self.resolverName(), ref=2), 'aResolve')
@@ -1043,19 +1187,19 @@ class MessageDecl(ipdl.ast.MessageDecl):
         def makeCallbackRejectDecl(returns):
             return Decl(Type("mozilla::ipc::RejectCallback", ref=2), 'aReject')
 
-        cxxparams = [ ]
+        cxxparams = []
         if paramsems is not None:
-            cxxparams.extend([ makeDecl(d, paramsems) for d in self.params ])
+            cxxparams.extend([makeDecl(d, paramsems) for d in self.params])
 
         if returnsems is 'promise' and self.returns:
             pass
         elif returnsems is 'callback' and self.returns:
-            cxxparams.extend([ makeCallbackResolveDecl(self.returns),
-                               makeCallbackRejectDecl(self.returns) ])
+            cxxparams.extend([makeCallbackResolveDecl(self.returns),
+                               makeCallbackRejectDecl(self.returns)])
         elif returnsems is 'resolver' and self.returns:
-            cxxparams.extend([ makeResolverDecl(self.returns) ])
+            cxxparams.extend([makeResolverDecl(self.returns)])
         elif returnsems is not None:
-            cxxparams.extend([ makeDecl(r, returnsems) for r in self.returns ])
+            cxxparams.extend([makeDecl(r, returnsems) for r in self.returns])
 
         if not implicit and self.decl.type.hasImplicitActorParam():
             cxxparams = cxxparams[1:]
@@ -1064,13 +1208,13 @@ class MessageDecl(ipdl.ast.MessageDecl):
 
     def makeCxxArgs(self, paramsems='in', retsems='out', retcallsems='out',
                     implicit=1):
-        assert not retcallsems or retsems # retcallsems => returnsems
-        cxxargs = [ ]
+        assert not retcallsems or retsems  # retcallsems => returnsems
+        cxxargs = []
 
         if paramsems is 'move':
-            cxxargs.extend([ ExprMove(p.var()) for p in self.params ])
+            cxxargs.extend([ExprMove(p.var()) for p in self.params])
         elif paramsems is 'in':
-            cxxargs.extend([ p.var() for p in self.params ])
+            cxxargs.extend([p.var() for p in self.params])
         else:
             assert False
 
@@ -1080,13 +1224,15 @@ class MessageDecl(ipdl.ast.MessageDecl):
                     cxxargs.append(ret.var())
                 elif retcallsems is 'out':
                     cxxargs.append(ExprAddrOf(ret.var()))
-                else: assert 0
+                else:
+                    assert 0
             elif retsems is 'out':
                 if retcallsems is 'in':
                     cxxargs.append(ExprDeref(ret.var()))
                 elif retcallsems is 'out':
                     cxxargs.append(ret.var())
-                else: assert 0
+                else:
+                    assert 0
             elif retsems is 'resolver':
                 pass
         if retsems is 'resolver':
@@ -1097,7 +1243,6 @@ class MessageDecl(ipdl.ast.MessageDecl):
             cxxargs = cxxargs[1:]
 
         return cxxargs
-
 
     @staticmethod
     def upgrade(messageDecl):
@@ -1112,7 +1257,7 @@ class MessageDecl(ipdl.ast.MessageDecl):
         messageDecl.__class__ = MessageDecl
 
 
-##--------------------------------------------------
+#--------------------------------------------------
 def _usesShmem(p):
     for md in p.messageDecls:
         for param in md.inParams:
@@ -1122,6 +1267,7 @@ def _usesShmem(p):
             if ipdl.type.hasshmem(ret.type):
                 return True
     return False
+
 
 def _subtreeUsesShmem(p):
     if _usesShmem(p):
@@ -1134,12 +1280,14 @@ def _subtreeUsesShmem(p):
                 return True
     return False
 
+
 class Protocol(ipdl.ast.Protocol):
     def cxxTypedefs(self):
         return self.decl.cxxtypedefs
 
     def channelSel(self):
-        if self.decl.type.isToplevel():  return '.'
+        if self.decl.type.isToplevel():
+            return '.'
         return '->'
 
     def channelType(self):
@@ -1154,7 +1302,8 @@ class Protocol(ipdl.ast.Protocol):
 
     def _ipdlmgrtype(self):
         assert 1 == len(self.decl.type.managers)
-        for mgr in self.decl.type.managers:  return mgr
+        for mgr in self.decl.type.managers:
+            return mgr
 
     def managerActorType(self, side, ptr=0):
         return Type(_actorName(self._ipdlmgrtype().name(), side),
@@ -1254,7 +1403,7 @@ class Protocol(ipdl.ast.Protocol):
         return ExprVar('mState')
 
     def fqStateType(self):
-        return Type(self.decl.type.name() +'::State')
+        return Type(self.decl.type.name() + '::State')
 
     def startState(self):
         return _startState(self.decl.type)
@@ -1278,11 +1427,11 @@ class Protocol(ipdl.ast.Protocol):
 
     def managedMethod(self, actortype, side):
         assert self.decl.type.isManagerOf(actortype)
-        return ExprVar('Managed'+  _actorName(actortype.name(), side))
+        return ExprVar('Managed' + _actorName(actortype.name(), side))
 
     def managedVar(self, actortype, side):
         assert self.decl.type.isManagerOf(actortype)
-        return ExprVar('mManaged'+ _actorName(actortype.name(), side))
+        return ExprVar('mManaged' + _actorName(actortype.name(), side))
 
     def managedVarType(self, actortype, side, const=0, ref=0):
         assert self.decl.type.isManagerOf(actortype)
@@ -1309,7 +1458,7 @@ class TranslationUnit(ipdl.ast.TranslationUnit):
         tu.__class__ = TranslationUnit
 
 
-##-----------------------------------------------------------------------------
+# -----------------------------------------------------------------------------
 
 class _DecorateWithCxxStuff(ipdl.ast.Visitor):
     """Phase 1 of lowering: decorate the IPDL AST with information
@@ -1324,21 +1473,21 @@ with some new IPDL/C++ nodes that are tuned for C++ codegen."""
         # the set of typedefs that allow generated classes to
         # reference known C++ types by their "short name" rather than
         # fully-qualified name. e.g. |Foo| rather than |a::b::Foo|.
-        self.typedefs = [ ]
-        self.typedefSet = set([ Typedef(Type('mozilla::ipc::ActorHandle'),
-                                        'ActorHandle'),
-                                Typedef(Type('base::ProcessId'),
-                                        'ProcessId'),
-                                Typedef(Type('mozilla::ipc::ProtocolId'),
-                                        'ProtocolId'),
-                                Typedef(Type('mozilla::ipc::Transport'),
-                                        'Transport'),
-                                Typedef(Type('mozilla::ipc::Endpoint'),
-                                        'Endpoint', ['FooSide']),
-                                Typedef(Type('mozilla::ipc::TransportDescriptor'),
-                                        'TransportDescriptor'),
-                                Typedef(Type('mozilla::ipc::ResponseRejectReason'),
-                                        'ResponseRejectReason') ])
+        self.typedefs = []
+        self.typedefSet = set([Typedef(Type('mozilla::ipc::ActorHandle'),
+                                       'ActorHandle'),
+                               Typedef(Type('base::ProcessId'),
+                                       'ProcessId'),
+                               Typedef(Type('mozilla::ipc::ProtocolId'),
+                                       'ProtocolId'),
+                               Typedef(Type('mozilla::ipc::Transport'),
+                                       'Transport'),
+                               Typedef(Type('mozilla::ipc::Endpoint'),
+                                       'Endpoint', ['FooSide']),
+                               Typedef(Type('mozilla::ipc::TransportDescriptor'),
+                                       'TransportDescriptor'),
+                               Typedef(Type('mozilla::ipc::ResponseRejectReason'),
+                                       'ResponseRejectReason')])
         self.protocolName = None
 
     def visitTranslationUnit(self, tu):
@@ -1359,7 +1508,6 @@ with some new IPDL/C++ nodes that are tuned for C++ codegen."""
         Protocol.upgrade(pro)
         return ipdl.ast.Visitor.visitProtocol(self, pro)
 
-
     def visitUsingStmt(self, using):
         if using.decl.fullname is not None:
             self.typedefSet.add(Typedef(Type(using.decl.fullname),
@@ -1368,7 +1516,7 @@ with some new IPDL/C++ nodes that are tuned for C++ codegen."""
     def visitStructDecl(self, sd):
         if not isinstance(sd, StructDecl):
             sd.decl.special = 0
-            newfields = [ ]
+            newfields = []
             for f in sd.fields:
                 ftype = f.decl.type
                 if _hasVisibleActor(ftype):
@@ -1387,10 +1535,9 @@ with some new IPDL/C++ nodes that are tuned for C++ codegen."""
         if sd.decl.fullname is not None:
             self.typedefSet.add(Typedef(Type(sd.fqClassName()), sd.name))
 
-
     def visitUnionDecl(self, ud):
         ud.decl.special = 0
-        newcomponents = [ ]
+        newcomponents = []
         for ctype in ud.decl.type.components:
             if _hasVisibleActor(ctype):
                 ud.decl.special = 1
@@ -1406,34 +1553,35 @@ with some new IPDL/C++ nodes that are tuned for C++ codegen."""
         if ud.decl.fullname is not None:
             self.typedefSet.add(Typedef(Type(ud.fqClassName()), ud.name))
 
-
     def visitDecl(self, decl):
         return _HybridDecl(decl.type, decl.progname)
 
     def visitMessageDecl(self, md):
         md.namespace = self.protocolName
-        md.params = [ param.accept(self) for param in md.inParams ]
-        md.returns = [ ret.accept(self) for ret in md.outParams ]
+        md.params = [param.accept(self) for param in md.inParams]
+        md.returns = [ret.accept(self) for ret in md.outParams]
         MessageDecl.upgrade(md)
 
 
-##-----------------------------------------------------------------------------
+# -----------------------------------------------------------------------------
 
 def msgenums(protocol, pretty=False):
     msgenum = TypeEnum('MessageType')
-    msgstart = _messageStartName(protocol.decl.type) +' << 16'
+    msgstart = _messageStartName(protocol.decl.type) + ' << 16'
     msgenum.addId(protocol.name + 'Start', msgstart)
 
     for md in protocol.messageDecls:
-        msgenum.addId(md.prettyMsgName() if pretty else  md.msgId())
+        msgenum.addId(md.prettyMsgName() if pretty else md.msgId())
         if md.hasReply():
             msgenum.addId(md.prettyReplyName() if pretty else md.replyId())
 
-    msgenum.addId(protocol.name +'End')
+    msgenum.addId(protocol.name + 'End')
     return msgenum
+
 
 class _GenerateProtocolCode(ipdl.ast.Visitor):
     '''Creates code common to both the parent and child actors.'''
+
     def __init__(self):
         self.protocol = None     # protocol we're generating a class for
         self.hdrfile = None      # what will become Protocol.h
@@ -1485,7 +1633,7 @@ class _GenerateProtocolCode(ipdl.ast.Visitor):
 
         if len(aggregateTypeIncludes) != 0:
             hf.addthing(Whitespace.NL)
-            hf.addthings([ Whitespace("// Headers for typedefs"), Whitespace.NL ])
+            hf.addthings([Whitespace("// Headers for typedefs"), Whitespace.NL])
 
             for headername in sorted(iter(aggregateTypeIncludes)):
                 hf.addthing(CppDirective('include', '"' + headername + '"'))
@@ -1512,30 +1660,29 @@ class _GenerateProtocolCode(ipdl.ast.Visitor):
 
         cf = self.cppfile
         cf.addthings((
-            [ _DISCLAIMER, Whitespace.NL ]
-            + [ CppDirective('include','"'+h+'.h"')
-                for h in self.cppIncludeHeaders ]
-            + [ Whitespace.NL ]
+            [_DISCLAIMER, Whitespace.NL]
+            + [CppDirective('include', '"'+h+'.h"')
+                for h in self.cppIncludeHeaders]
+            + [Whitespace.NL]
         ))
 
         if self.protocol:
             # construct the namespace into which we'll stick all our defns
             ns = Namespace(self.protocol.name)
             cf.addthing(_putInNamespaces(ns, self.protocol.namespaces))
-            ns.addstmts(([ Whitespace.NL]
+            ns.addstmts(([Whitespace.NL]
                          + self.funcDefns
-                         +[ Whitespace.NL ]))
+                         + [Whitespace.NL]))
 
         cf.addthings(self.structUnionDefns)
 
-
     def visitBuiltinCxxInclude(self, inc):
-        self.hdrfile.addthing(CppDirective('include', '"'+ inc.file +'"'))
+        self.hdrfile.addthing(CppDirective('include', '"' + inc.file + '"'))
 
     def visitInclude(self, inc):
         if inc.tu.filetype == 'header':
             self.hdrfile.addthing(CppDirective(
-                    'include', '"'+ _ipdlhHeaderName(inc.tu) +'.h"'))
+                    'include', '"' + _ipdlhHeaderName(inc.tu) + '.h"'))
 
     def generateStructsAndUnions(self, tu):
         '''Generate the definitions for all structs and unions. This will
@@ -1557,13 +1704,13 @@ class _GenerateProtocolCode(ipdl.ast.Visitor):
             # dependency order.
             decls[su.decl.type] = (
                 fulldecltypes,
-                [  Whitespace.NL ]
+                [ Whitespace.NL]
                 + forwarddecls
-                + [ Whitespace("""
+                + [Whitespace("""
 //-----------------------------------------------------------------------------
 // Declaration of the IPDL type |%s %s|
 //
-"""% (which, su.name)),
+""" % (which, su.name)),
                     _putInNamespaces(clsdecl, su.namespaces),
                 ])
 
@@ -1572,7 +1719,7 @@ class _GenerateProtocolCode(ipdl.ast.Visitor):
 //-----------------------------------------------------------------------------
 // Method definitions for the IPDL type |%s %s|
 //
-"""% (which, su.name)),
+""" % (which, su.name)),
                 _putInNamespaces(methoddefns, su.namespaces),
             ])
 
@@ -1602,7 +1749,7 @@ class _GenerateProtocolCode(ipdl.ast.Visitor):
 //-----------------------------------------------------------------------------
 // Code common to %sChild and %sParent
 //
-"""% (p.name, p.name)))
+""" % (p.name, p.name)))
 
         # construct the namespace into which we'll stick all our decls
         ns = Namespace(self.protocol.name)
@@ -1610,7 +1757,7 @@ class _GenerateProtocolCode(ipdl.ast.Visitor):
         ns.addstmt(Whitespace.NL)
 
         edecl, edefn = _splitFuncDeclDefn(self.genEndpointFunc())
-        ns.addstmts([ edecl, Whitespace.NL ])
+        ns.addstmts([edecl, Whitespace.NL])
         self.funcDefns.append(edefn)
 
         # state information
@@ -1623,14 +1770,14 @@ class _GenerateProtocolCode(ipdl.ast.Visitor):
             stateenum.addId(_dyingState().name)
         stateenum.addId(_startState().name, _nullState().name)
 
-        ns.addstmts([ StmtDecl(Decl(stateenum,'')), Whitespace.NL ])
+        ns.addstmts([StmtDecl(Decl(stateenum,'')), Whitespace.NL])
 
         # spit out message type enum and classes
         msgenum = msgenums(self.protocol)
-        ns.addstmts([ StmtDecl(Decl(msgenum, '')), Whitespace.NL ])
+        ns.addstmts([StmtDecl(Decl(msgenum, '')), Whitespace.NL])
 
         tfDecl, tfDefn = _splitFuncDeclDefn(self.genTransitionFunc())
-        ns.addstmts([ tfDecl, Whitespace.NL ])
+        ns.addstmts([tfDecl, Whitespace.NL])
         self.funcDefns.append(tfDefn)
 
         for md in p.messageDecls:
@@ -1657,8 +1804,7 @@ class _GenerateProtocolCode(ipdl.ast.Visitor):
             decls.append(Whitespace.NL)
             ns.addstmts(decls)
 
-        ns.addstmts([ Whitespace.NL, Whitespace.NL ])
-
+        ns.addstmts([Whitespace.NL, Whitespace.NL])
 
     # Generate code for PFoo::CreateEndpoints.
     def genEndpointFunc(self):
@@ -1674,17 +1820,17 @@ class _GenerateProtocolCode(ipdl.ast.Visitor):
 
         openfunc = MethodDefn(MethodDecl(
             methodvar.name,
-            params=[ Decl(Type('base::ProcessId'), parentpidvar.name),
-                     Decl(Type('base::ProcessId'), childpidvar.name),
-                     Decl(Type('mozilla::ipc::Endpoint<' + tparent.name + '>', ptr=1), parentvar.name),
-                     Decl(Type('mozilla::ipc::Endpoint<' + tchild.name + '>', ptr=1), childvar.name) ],
+            params=[Decl(Type('base::ProcessId'), parentpidvar.name),
+                    Decl(Type('base::ProcessId'), childpidvar.name),
+                    Decl(Type('mozilla::ipc::Endpoint<' + tparent.name + '>', ptr=1), parentvar.name),
+                    Decl(Type('mozilla::ipc::Endpoint<' + tchild.name + '>', ptr=1), childvar.name)],
             ret=rettype))
         openfunc.addstmt(StmtReturn(ExprCall(
             ExprVar('mozilla::ipc::CreateEndpoints'),
-            args=[ _backstagePass(),
-                   parentpidvar, childpidvar,
-                   parentvar, childvar
-                   ])))
+            args=[_backstagePass(),
+                  parentpidvar, childpidvar,
+                  parentvar, childvar
+                  ])))
         return openfunc
 
 
@@ -1698,8 +1844,8 @@ class _GenerateProtocolCode(ipdl.ast.Visitor):
 
         transitionfunc = FunctionDefn(FunctionDecl(
             'Transition',
-            params=[ Decl(Type('MessageType'), msgtypevar.name),
-                     Decl(Type('State', ptr=1), nextvar.name) ],
+            params=[Decl(Type('MessageType'), msgtypevar.name),
+                    Decl(Type('State', ptr=1), nextvar.name)],
             ret=Type.VOID))
 
         fromswitch = StmtSwitch(ExprDeref(nextvar))
@@ -1722,7 +1868,7 @@ class _GenerateProtocolCode(ipdl.ast.Visitor):
         deadblock = Block()
         deadblock.addstmts([
             _logicError('__delete__()d actor'),
-            StmtBreak() ])
+            StmtBreak()])
         fromswitch.addcase(CaseLabel(_deadState().name), deadblock)
 
         # special case for Dying
@@ -1738,14 +1884,14 @@ class _GenerateProtocolCode(ipdl.ast.Visitor):
         unreachedblock = Block()
         unreachedblock.addstmts([
             _logicError('corrupted actor state'),
-            StmtBreak() ])
+            StmtBreak()])
         fromswitch.addcase(DefaultLabel(), unreachedblock)
 
         transitionfunc.addstmt(fromswitch)
 
         return transitionfunc
 
-##--------------------------------------------------
+# --------------------------------------------------
 
 def _generateMessageConstructor(md, segmentSize, protocol, forReply=False):
     if forReply:
@@ -1765,7 +1911,7 @@ def _generateMessageConstructor(md, segmentSize, protocol, forReply=False):
 
     func = FunctionDefn(FunctionDecl(
         clsname,
-        params=[ Decl(Type('int32_t'), routingId.name) ],
+        params=[Decl(Type('int32_t'), routingId.name)],
         ret=Type('IPC::Message', ptr=1)))
 
     if compress == 'compress':
@@ -1810,34 +1956,35 @@ def _generateMessageConstructor(md, segmentSize, protocol, forReply=False):
         return ExprVar('IPC::Message::' + valname)
 
     flags = ExprCall(ExprVar('IPC::Message::HeaderFlags'),
-                     args=[ messageEnum(nestedEnum),
-                            messageEnum(prioEnum),
-                            messageEnum(compression),
-                            messageEnum(ctorEnum),
-                            messageEnum(syncEnum),
-                            messageEnum(interruptEnum),
-                            messageEnum(replyEnum) ])
+                     args=[messageEnum(nestedEnum),
+                           messageEnum(prioEnum),
+                           messageEnum(compression),
+                           messageEnum(ctorEnum),
+                           messageEnum(syncEnum),
+                           messageEnum(interruptEnum),
+                           messageEnum(replyEnum)])
 
     segmentSize = int(segmentSize)
     if segmentSize:
         func.addstmt(
             StmtReturn(ExprNew(Type('IPC::Message'),
-                               args=[ routingId,
-                                      ExprVar(msgid),
-                                      ExprLiteral.Int(int(segmentSize)),
-                                      flags,
-                                      # Pass `true` to recordWriteLatency to collect telemetry
-                                      ExprLiteral.TRUE ])))
+                               args=[routingId,
+                                     ExprVar(msgid),
+                                     ExprLiteral.Int(int(segmentSize)),
+                                     flags,
+                                     # Pass `true` to recordWriteLatency to collect telemetry
+                                     ExprLiteral.TRUE])))
     else:
         func.addstmt(
             StmtReturn(ExprCall(ExprVar('IPC::Message::IPDLMessage'),
-                               args=[ routingId,
-                                      ExprVar(msgid),
-                                      flags ])))
+                               args=[routingId,
+                                     ExprVar(msgid),
+                                     flags])))
 
     return func
 
-##--------------------------------------------------
+# --------------------------------------------------
+
 
 class _ComputeTypeDeps(TypeVisitor):
     '''Pass that gathers the C++ types that a particular IPDL type
@@ -1848,9 +1995,9 @@ before this struct.  Some types generate multiple kinds.'''
 
     def __init__(self, fortype, unqualifiedTypedefs=False):
         ipdl.type.TypeVisitor.__init__(self)
-        self.usingTypedefs = [ ]
-        self.forwardDeclStmts = [ ]
-        self.fullDeclTypes = [ ]
+        self.usingTypedefs = []
+        self.forwardDeclStmts = []
+        self.fullDeclTypes = []
         self.fortype = fortype
         self.unqualifiedTypedefs = unqualifiedTypedefs
 
@@ -1859,12 +2006,14 @@ before this struct.  Some types generate multiple kinds.'''
             self.usingTypedefs.append(Typedef(Type(fqname), name))
 
     def visitImportedCxxType(self, t):
-        if t in self.visited: return
+        if t in self.visited:
+            return
         self.visited.add(t)
         self.maybeTypedef(t.fullname(), t.name())
 
     def visitActorType(self, t):
-        if t in self.visited: return
+        if t in self.visited:
+            return
         self.visited.add(t)
 
         fqname, name = t.fullname(), t.name()
@@ -1880,7 +2029,8 @@ before this struct.  Some types generate multiple kinds.'''
         ])
 
     def visitStructOrUnionType(self, su, defaultVisit):
-        if su in self.visited or su == self.fortype: return
+        if su in self.visited or su == self.fortype:
+            return
         self.visited.add(su)
         self.maybeTypedef(su.fullname(), su.name())
 
@@ -1903,23 +2053,29 @@ before this struct.  Some types generate multiple kinds.'''
         return TypeVisitor.visitArrayType(self, t)
 
     def visitShmemType(self, s):
-        if s in self.visited: return
+        if s in self.visited:
+            return
         self.visited.add(s)
         self.maybeTypedef('mozilla::ipc::Shmem', 'Shmem')
 
     def visitByteBufType(self, s):
-        if s in self.visited: return
+        if s in self.visited:
+            return
         self.visited.add(s)
         self.maybeTypedef('mozilla::ipc::ByteBuf', 'ByteBuf')
 
     def visitFDType(self, s):
-        if s in self.visited: return
+        if s in self.visited:
+            return
         self.visited.add(s)
         self.maybeTypedef('mozilla::ipc::FileDescriptor', 'FileDescriptor')
 
     def visitVoidType(self, v): assert 0
+
     def visitMessageType(self, v): assert 0
+
     def visitProtocolType(self, v): assert 0
+
     def visitStateType(self, v): assert 0
 
 
@@ -1935,18 +2091,18 @@ def _generateCxxStruct(sd):
     fulldecltypes = gettypedeps.fullDeclTypes
 
     struct = Class(sd.name, final=1)
-    struct.addstmts([ Label.PRIVATE ]
+    struct.addstmts([Label.PRIVATE]
                     + usingTypedefs
-                    + [ Whitespace.NL, Label.PUBLIC ])
+                    + [Whitespace.NL, Label.PUBLIC])
 
     constreftype = Type(sd.name, const=1, ref=1)
 
     def fieldsAsParamList():
-        return [ Decl(f.inType(), f.argVar().name) for f in sd.fields ]
+        return [Decl(f.inType(), f.argVar().name) for f in sd.fields]
 
     def assignFromOther(oexpr):
         return ExprCall(assignvar,
-                        args=[ f.initExpr(oexpr) for f in sd.fields ])
+                        args=[f.initExpr(oexpr) for f in sd.fields])
 
     # If this is an empty struct (no fields), then the default ctor
     # and "create-with-fields" ctors are equivalent.  So don't bother
@@ -1960,17 +2116,17 @@ def _generateCxxStruct(sd):
         # normally to their default values, and will initialize any actor member
         # pointers to the correct default value of `nullptr`. Other C++ types
         # with custom constructors must also provide a default constructor.
-        defctor.memberinits = [ ExprMemberInit(f.memberVar()) for f in sd.fields ]
-        struct.addstmts([ defctor, Whitespace.NL ])
+        defctor.memberinits = [ExprMemberInit(f.memberVar()) for f in sd.fields]
+        struct.addstmts([defctor, Whitespace.NL])
 
     # Struct(const field1& _f1, ...)
     valctor = ConstructorDefn(ConstructorDecl(sd.name,
                                               params=fieldsAsParamList(),
                                               force_inline=1))
-    valctor.memberinits = [ ExprMemberInit(f.memberVar(),
-                                           args=[ f.argVar() ])
-                            for f in sd.fields ]
-    struct.addstmts([ valctor, Whitespace.NL ])
+    valctor.memberinits = [ExprMemberInit(f.memberVar(),
+                                          args=[f.argVar()])
+                           for f in sd.fields]
+    struct.addstmts([valctor, Whitespace.NL])
 
     # The default copy, move, and assignment constructors, and the default
     # destructor, will do the right thing.
@@ -1979,7 +2135,7 @@ def _generateCxxStruct(sd):
     ovar = ExprVar('_o')
     opeqeq = MethodDefn(MethodDecl(
         'operator==',
-        params=[ Decl(constreftype, ovar.name) ],
+        params=[Decl(constreftype, ovar.name)],
         ret=Type.BOOL,
         const=1))
     for f in sd.fields:
@@ -1989,23 +2145,23 @@ def _generateCxxStruct(sd):
         ifneq.addifstmt(StmtReturn.FALSE)
         opeqeq.addstmt(ifneq)
     opeqeq.addstmt(StmtReturn.TRUE)
-    struct.addstmts([ opeqeq, Whitespace.NL ])
+    struct.addstmts([opeqeq, Whitespace.NL])
 
     # bool operator!=(const Struct& _o)
     opneq = MethodDefn(MethodDecl(
         'operator!=',
-        params=[ Decl(constreftype, ovar.name) ],
+        params=[Decl(constreftype, ovar.name)],
         ret=Type.BOOL,
         const=1))
     opneq.addstmt(StmtReturn(ExprNot(ExprCall(ExprVar('operator=='),
-                                              args=[ ovar ]))))
-    struct.addstmts([ opneq, Whitespace.NL ])
+                                              args=[ovar]))))
+    struct.addstmts([opneq, Whitespace.NL])
 
     # field1& f1()
     # const field1& f1() const
     for f in sd.fields:
         get = MethodDefn(MethodDecl(f.getMethod().name,
-                                    params=[ ],
+                                    params=[],
                                     ret=f.refType(),
                                     force_inline=1))
         get.addstmt(StmtReturn(f.refExpr()))
@@ -2016,18 +2172,19 @@ def _generateCxxStruct(sd):
         getconst = MethodDefn(getconstdecl)
         getconst.addstmt(StmtReturn(f.constRefExpr()))
 
-        struct.addstmts([ get, getconst, Whitespace.NL ])
+        struct.addstmts([get, getconst, Whitespace.NL])
 
     # private:
     struct.addstmt(Label.PRIVATE)
 
     # members
-    struct.addstmts([ StmtDecl(Decl(f.bareType(), f.memberVar().name))
-                      for f in sd.fields ])
+    struct.addstmts([StmtDecl(Decl(f.bareType(), f.memberVar().name))
+                     for f in sd.fields])
 
     return forwarddeclstmts, fulldecltypes, struct
 
-##--------------------------------------------------
+# --------------------------------------------------
+
 
 def _generateCxxUnion(ud):
     # This Union class basically consists of a type (enum) and a
@@ -2083,7 +2240,7 @@ def _generateCxxUnion(ud):
 
     def callAssertSanity(uvar=None, expectTypeVar=None):
         func = assertsanityvar
-        args = [ ]
+        args = []
         if uvar is not None:
             func = ExprSelect(uvar, '.', assertsanityvar.name)
         if expectTypeVar is not None:
@@ -2091,7 +2248,7 @@ def _generateCxxUnion(ud):
         return ExprCall(func, args=args)
 
     def callMaybeDestroy(newTypeVar):
-        return ExprCall(maybedtorvar, args=[ newTypeVar ])
+        return ExprCall(maybedtorvar, args=[newTypeVar])
 
     def maybeReconstruct(memb, newTypeVar):
         ifdied = StmtIf(callMaybeDestroy(newTypeVar))
@@ -2119,38 +2276,38 @@ def _generateCxxUnion(ud):
     for c in ud.components[1:]:
         typeenum.addId(c.enum())
     typeenum.addId(tlastvar.name, ud.components[-1].enum())
-    cls.addstmts([ StmtDecl(Decl(typeenum,'')),
-                   Whitespace.NL ])
+    cls.addstmts([StmtDecl(Decl(typeenum, '')),
+                  Whitespace.NL])
 
     cls.addstmt(Label.PRIVATE)
     cls.addstmts(
         usingTypedefs
         # hacky typedef's that allow placement dtors of builtins
-        + [ Typedef(c.internalType(), c.typedef()) for c in ud.components ])
+        + [Typedef(c.internalType(), c.typedef()) for c in ud.components])
     cls.addstmt(Whitespace.NL)
 
     # the C++ union the discunion use for storage
     valueunion = TypeUnion(valuetype.name)
     for c in ud.components:
         valueunion.addComponent(c.unionType(), c.name)
-    cls.addstmts([ StmtDecl(Decl(valueunion,'')),
-                       Whitespace.NL ])
+    cls.addstmts([StmtDecl(Decl(valueunion, '')),
+                  Whitespace.NL])
 
     # for each constituent type T, add private accessors that
     # return a pointer to the Value union storage casted to |T*|
     # and |const T*|
     for c in ud.components:
         getptr = MethodDefn(MethodDecl(
-            c.getPtrName(), params=[ ], ret=c.ptrToInternalType(),
+            c.getPtrName(), params=[], ret=c.ptrToInternalType(),
             force_inline=1))
         getptr.addstmt(StmtReturn(c.ptrToSelfExpr()))
 
         getptrconst = MethodDefn(MethodDecl(
-            c.getConstPtrName(), params=[ ], ret=c.constPtrToType(),
+            c.getConstPtrName(), params=[], ret=c.constPtrToType(),
             const=1, force_inline=1))
         getptrconst.addstmt(StmtReturn(c.constptrToSelfExpr()))
 
-        cls.addstmts([ getptr, getptrconst ])
+        cls.addstmts([getptr, getptrconst])
     cls.addstmt(Whitespace.NL)
 
     # add a helper method that invokes the placement dtor on the
@@ -2160,7 +2317,7 @@ def _generateCxxUnion(ud):
     newtypevar = ExprVar('aNewType')
     maybedtor = MethodDefn(MethodDecl(
         maybedtorvar.name,
-        params=[ Decl(typetype, newtypevar.name) ],
+        params=[Decl(typetype, newtypevar.name)],
         ret=Type.BOOL))
     # wasn't /actually/ dtor'd, but it needs to be re-constructed
     ifnone = StmtIf(ExprBinary(mtypevar, '==', tnonevar))
@@ -2173,18 +2330,18 @@ def _generateCxxUnion(ud):
     for c in ud.components:
         dtorswitch.addcase(
             CaseLabel(c.enum()),
-            StmtBlock([ StmtExpr(c.callDtor()),
-                        StmtBreak() ]))
+            StmtBlock([StmtExpr(c.callDtor()),
+                       StmtBreak()]))
     dtorswitch.addcase(
         DefaultLabel(),
-        StmtBlock([ _logicError("not reached"), StmtBreak() ]))
+        StmtBlock([_logicError("not reached"), StmtBreak()]))
     maybedtor.addstmts([
         ifnone,
         ifnochange,
         dtorswitch,
         StmtReturn.TRUE
     ])
-    cls.addstmts([ maybedtor, Whitespace.NL ])
+    cls.addstmts([maybedtor, Whitespace.NL])
 
     # add helper methods that ensure the discunion has a
     # valid type
@@ -2194,29 +2351,29 @@ def _generateCxxUnion(ud):
         _abortIfFalse(ExprBinary(tnonevar, '<=', mtypevar),
                       'invalid type tag'),
         _abortIfFalse(ExprBinary(mtypevar, '<=', tlastvar),
-                      'invalid type tag') ])
+                      'invalid type tag')])
     cls.addstmt(sanity)
 
     atypevar = ExprVar('aType')
     sanity2 = MethodDefn(
         MethodDecl(assertsanityvar.name,
-                       params=[ Decl(typetype, atypevar.name) ],
-                       ret=Type.VOID,
-                       const=1, force_inline=1))
+                   params=[Decl(typetype, atypevar.name)],
+                   ret=Type.VOID,
+                   const=1, force_inline=1))
     sanity2.addstmts([
         StmtExpr(ExprCall(assertsanityvar)),
         _abortIfFalse(ExprBinary(mtypevar, '==', atypevar),
-                      'unexpected type tag') ])
-    cls.addstmts([ sanity2, Whitespace.NL ])
+                      'unexpected type tag')])
+    cls.addstmts([sanity2, Whitespace.NL])
 
-    ## ---- begin public methods -----
+    # ---- begin public methods -----
 
     # Union() default ctor
     cls.addstmts([
         Label.PUBLIC,
         ConstructorDefn(
             ConstructorDecl(ud.name, force_inline=1),
-            memberinits=[ ExprMemberInit(mtypevar, [ tnonevar ]) ]),
+            memberinits=[ExprMemberInit(mtypevar, [tnonevar])]),
         Whitespace.NL
     ])
 
@@ -2224,24 +2381,24 @@ def _generateCxxUnion(ud):
     othervar = ExprVar('aOther')
     for c in ud.components:
         copyctor = ConstructorDefn(ConstructorDecl(
-            ud.name, params=[ Decl(c.inType(), othervar.name) ]))
+            ud.name, params=[Decl(c.inType(), othervar.name)]))
         copyctor.addstmts([
             StmtExpr(c.callCtor(othervar)),
-            StmtExpr(ExprAssn(mtypevar, c.enumvar())) ])
-        cls.addstmts([ copyctor, Whitespace.NL ])
+            StmtExpr(ExprAssn(mtypevar, c.enumvar()))])
+        cls.addstmts([copyctor, Whitespace.NL])
 
         if not _cxxTypeCanMove(c.ipdltype):
             continue
         movector = ConstructorDefn(ConstructorDecl(
-            ud.name, params=[ Decl(c.forceMoveType(), othervar.name) ]))
+            ud.name, params=[Decl(c.forceMoveType(), othervar.name)]))
         movector.addstmts([
             StmtExpr(c.callCtor(ExprMove(othervar))),
-            StmtExpr(ExprAssn(mtypevar, c.enumvar())) ])
-        cls.addstmts([ movector, Whitespace.NL ])
+            StmtExpr(ExprAssn(mtypevar, c.enumvar()))])
+        cls.addstmts([movector, Whitespace.NL])
 
     # Union(const Union&) copy ctor
     copyctor = ConstructorDefn(ConstructorDecl(
-        ud.name, params=[ Decl(inClsType, othervar.name) ]))
+        ud.name, params=[Decl(inClsType, othervar.name)]))
     othertype = ud.callType(othervar)
     copyswitch = StmtSwitch(othertype)
     for c in ud.components:
@@ -2254,20 +2411,20 @@ def _generateCxxUnion(ud):
                 StmtBreak()
             ]))
     copyswitch.addcase(CaseLabel(tnonevar.name),
-                       StmtBlock([ StmtBreak() ]))
+                       StmtBlock([StmtBreak()]))
     copyswitch.addcase(
         DefaultLabel(),
-        StmtBlock([ _logicError('unreached'), StmtReturn() ]))
+        StmtBlock([_logicError('unreached'), StmtReturn()]))
     copyctor.addstmts([
         StmtExpr(callAssertSanity(uvar=othervar)),
         copyswitch,
         StmtExpr(ExprAssn(mtypevar, othertype))
     ])
-    cls.addstmts([ copyctor, Whitespace.NL ])
+    cls.addstmts([copyctor, Whitespace.NL])
 
     # Union(Union&&) move ctor
     movector = ConstructorDefn(ConstructorDecl(
-        ud.name, params=[ Decl(rvalueRefClsType, othervar.name) ]))
+        ud.name, params=[Decl(rvalueRefClsType, othervar.name)]))
     othertypevar = ExprVar("t")
     moveswitch = StmtSwitch(othertypevar)
     for c in ud.components:
@@ -2285,15 +2442,16 @@ def _generateCxxUnion(ud):
                 # new ... (Move(other.get_C()))
                 StmtExpr(c.callCtor(ExprMove(ExprCall(ExprSelect(othervar, '.', c.getTypeName()))))),
                 # other.MaybeDestroy(T__None)
-                StmtExpr(voidCast(ExprCall(ExprSelect(othervar, '.', maybedtorvar), args=[ tnonevar ]))),
+                StmtExpr(
+                    voidCast(ExprCall(ExprSelect(othervar, '.', maybedtorvar), args=[tnonevar]))),
             ])
-        case.addstmts([ StmtBreak() ])
+        case.addstmts([StmtBreak()])
         moveswitch.addcase(CaseLabel(c.enum()), case)
     moveswitch.addcase(CaseLabel(tnonevar.name),
-                       StmtBlock([ StmtBreak() ]))
+                       StmtBlock([StmtBreak()]))
     moveswitch.addcase(
         DefaultLabel(),
-        StmtBlock([ _logicError('unreached'), StmtReturn() ]))
+        StmtBlock([_logicError('unreached'), StmtReturn()]))
     movector.addstmts([
         StmtExpr(callAssertSanity(uvar=othervar)),
         StmtDecl(Decl(typetype, othertypevar.name), init=ud.callType(othervar)),
@@ -2301,20 +2459,20 @@ def _generateCxxUnion(ud):
         StmtExpr(ExprAssn(ExprSelect(othervar, '.', mtypevar), tnonevar)),
         StmtExpr(ExprAssn(mtypevar, othertypevar))
     ])
-    cls.addstmts([ movector, Whitespace.NL ])
+    cls.addstmts([movector, Whitespace.NL])
 
     # ~Union()
     dtor = DestructorDefn(DestructorDecl(ud.name))
     # The void cast prevents Coverity from complaining about missing return
     # value checks.
     dtor.addstmt(StmtExpr(voidCast(callMaybeDestroy(tnonevar))))
-    cls.addstmts([ dtor, Whitespace.NL ])
+    cls.addstmts([dtor, Whitespace.NL])
 
     # type()
     typemeth = MethodDefn(MethodDecl('type', ret=typetype,
                                      const=1, force_inline=1))
     typemeth.addstmt(StmtReturn(mtypevar))
-    cls.addstmts([ typemeth, Whitespace.NL ])
+    cls.addstmts([typemeth, Whitespace.NL])
 
     # Union& operator= methods
     rhsvar = ExprVar('aRhs')
@@ -2322,7 +2480,7 @@ def _generateCxxUnion(ud):
         # Union& operator=(const T&)
         opeq = MethodDefn(MethodDecl(
             'operator=',
-            params=[ Decl(c.inType(), rhsvar.name) ],
+            params=[Decl(c.inType(), rhsvar.name)],
             ret=refClsType))
         opeq.addstmts([
             # might need to placement-delete old value first
@@ -2331,7 +2489,7 @@ def _generateCxxUnion(ud):
             StmtExpr(ExprAssn(mtypevar, c.enumvar())),
             StmtReturn(ExprDeref(ExprVar.THIS))
         ])
-        cls.addstmts([ opeq, Whitespace.NL ])
+        cls.addstmts([opeq, Whitespace.NL])
 
         # Union& operator=(T&&)
         if not _cxxTypeCanMove(c.ipdltype):
@@ -2339,7 +2497,7 @@ def _generateCxxUnion(ud):
 
         opeq = MethodDefn(MethodDecl(
             'operator=',
-            params=[ Decl(c.forceMoveType(), rhsvar.name) ],
+            params=[Decl(c.forceMoveType(), rhsvar.name)],
             ret=refClsType))
         opeq.addstmts([
             # might need to placement-delete old value first
@@ -2348,12 +2506,12 @@ def _generateCxxUnion(ud):
             StmtExpr(ExprAssn(mtypevar, c.enumvar())),
             StmtReturn(ExprDeref(ExprVar.THIS))
         ])
-        cls.addstmts([ opeq, Whitespace.NL ])
+        cls.addstmts([opeq, Whitespace.NL])
 
     # Union& operator=(const Union&)
     opeq = MethodDefn(MethodDecl(
         'operator=',
-        params=[ Decl(inClsType, rhsvar.name) ],
+        params=[Decl(inClsType, rhsvar.name)],
         ret=refClsType))
     rhstypevar = ExprVar('t')
     opeqswitch = StmtSwitch(rhstypevar)
@@ -2370,13 +2528,13 @@ def _generateCxxUnion(ud):
         CaseLabel(tnonevar.name),
         # The void cast prevents Coverity from complaining about missing return
         # value checks.
-        StmtBlock([ StmtExpr(ExprCast(callMaybeDestroy(rhstypevar), Type.VOID,
-                                      static=1)),
-                    StmtBreak() ])
+        StmtBlock([StmtExpr(ExprCast(callMaybeDestroy(rhstypevar), Type.VOID,
+                                     static=1)),
+                   StmtBreak()])
     )
     opeqswitch.addcase(
         DefaultLabel(),
-        StmtBlock([ _logicError('unreached'), StmtBreak() ]))
+        StmtBlock([_logicError('unreached'), StmtBreak()]))
     opeq.addstmts([
         StmtExpr(callAssertSanity(uvar=rhsvar)),
         StmtDecl(Decl(typetype, rhstypevar.name), init=ud.callType(rhsvar)),
@@ -2384,12 +2542,12 @@ def _generateCxxUnion(ud):
         StmtExpr(ExprAssn(mtypevar, rhstypevar)),
         StmtReturn(ExprDeref(ExprVar.THIS))
     ])
-    cls.addstmts([ opeq, Whitespace.NL ])
+    cls.addstmts([opeq, Whitespace.NL])
 
     # Union& operator=(Union&&)
     opeq = MethodDefn(MethodDecl(
         'operator=',
-        params=[ Decl(rvalueRefClsType, rhsvar.name) ],
+        params=[Decl(rvalueRefClsType, rhsvar.name)],
         ret=refClsType))
     rhstypevar = ExprVar('t')
     opeqswitch = StmtSwitch(rhstypevar)
@@ -2407,20 +2565,21 @@ def _generateCxxUnion(ud):
                 StmtExpr(c.callOperatorEq(
                     ExprMove(ExprCall(ExprSelect(rhsvar, '.', c.getTypeName()))))),
                 # other.MaybeDestroy(T__None)
-                StmtExpr(voidCast(ExprCall(ExprSelect(rhsvar, '.', maybedtorvar), args=[ tnonevar ]))),
+                StmtExpr(
+                    voidCast(ExprCall(ExprSelect(rhsvar, '.', maybedtorvar), args=[tnonevar]))),
             ])
-        case.addstmts([ StmtBreak() ])
+        case.addstmts([StmtBreak()])
         opeqswitch.addcase(CaseLabel(c.enum()), case)
     opeqswitch.addcase(
         CaseLabel(tnonevar.name),
         # The void cast prevents Coverity from complaining about missing return
         # value checks.
-        StmtBlock([ StmtExpr(voidCast(callMaybeDestroy(rhstypevar))),
-                    StmtBreak() ])
+        StmtBlock([StmtExpr(voidCast(callMaybeDestroy(rhstypevar))),
+                   StmtBreak()])
     )
     opeqswitch.addcase(
         DefaultLabel(),
-        StmtBlock([ _logicError('unreached'), StmtBreak() ]))
+        StmtBlock([_logicError('unreached'), StmtBreak()]))
     opeq.addstmts([
         StmtExpr(callAssertSanity(uvar=rhsvar)),
         StmtDecl(Decl(typetype, rhstypevar.name), init=ud.callType(rhsvar)),
@@ -2429,29 +2588,29 @@ def _generateCxxUnion(ud):
         StmtExpr(ExprAssn(mtypevar, rhstypevar)),
         StmtReturn(ExprDeref(ExprVar.THIS))
     ])
-    cls.addstmts([ opeq, Whitespace.NL ])
+    cls.addstmts([opeq, Whitespace.NL])
 
     # bool operator==(const T&)
     for c in ud.components:
         opeqeq = MethodDefn(MethodDecl(
             'operator==',
-            params=[ Decl(c.inType(), rhsvar.name) ],
+            params=[Decl(c.inType(), rhsvar.name)],
             ret=Type.BOOL,
             const=1))
         opeqeq.addstmt(StmtReturn(ExprBinary(
             ExprCall(ExprVar(c.getTypeName())), '==', rhsvar)))
-        cls.addstmts([ opeqeq, Whitespace.NL ])
+        cls.addstmts([opeqeq, Whitespace.NL])
 
     # bool operator==(const Union&)
     opeqeq = MethodDefn(MethodDecl(
         'operator==',
-        params=[ Decl(inClsType, rhsvar.name) ],
+        params=[Decl(inClsType, rhsvar.name)],
         ret=Type.BOOL,
         const=1))
     iftypesmismatch = StmtIf(ExprBinary(ud.callType(), '!=',
                                         ud.callType(rhsvar)))
     iftypesmismatch.addifstmt(StmtReturn.FALSE)
-    opeqeq.addstmts([ iftypesmismatch, Whitespace.NL ])
+    opeqeq.addstmts([iftypesmismatch, Whitespace.NL])
 
     opeqeqswitch = StmtSwitch(ud.callType())
     for c in ud.components:
@@ -2462,11 +2621,11 @@ def _generateCxxUnion(ud):
         opeqeqswitch.addcase(CaseLabel(c.enum()), case)
     opeqeqswitch.addcase(
         DefaultLabel(),
-        StmtBlock([ _logicError('unreached'),
-                    StmtReturn.FALSE ]))
+        StmtBlock([_logicError('unreached'),
+                   StmtReturn.FALSE]))
     opeqeq.addstmt(opeqeqswitch)
 
-    cls.addstmts([ opeqeq, Whitespace.NL ])
+    cls.addstmts([opeqeq, Whitespace.NL])
 
     # accessors for each type: operator T&, operator const T&,
     # T& get(), const T& get()
@@ -2504,9 +2663,9 @@ def _generateCxxUnion(ud):
             '', const=1, typeop=c.constRefType(), force_inline=1))
         opconsttype.addstmt(StmtReturn(ExprCall(getConstValueVar)))
 
-        cls.addstmts([ getvalue, getconstvalue, readvalue,
-                       optype, opconsttype,
-                       Whitespace.NL ])
+        cls.addstmts([getvalue, getconstvalue, readvalue,
+                      optype, opconsttype,
+                      Whitespace.NL])
 
     # private vars
     cls.addstmts([
@@ -2517,7 +2676,8 @@ def _generateCxxUnion(ud):
 
     return forwarddeclstmts, fulldecltypes, cls
 
-##-----------------------------------------------------------------------------
+# -----------------------------------------------------------------------------
+
 
 class _FindFriends(ipdl.ast.Visitor):
     def __init__(self):
@@ -2528,7 +2688,7 @@ class _FindFriends(ipdl.ast.Visitor):
     def findFriends(self, ptype):
         self.mytype = ptype
         for toplvl in ptype.toplevels():
-            self.walkDownTheProtocolTree(toplvl);
+            self.walkDownTheProtocolTree(toplvl)
         return self.friends
 
     # TODO could make this into a _iterProtocolTreeHelper ...
@@ -2571,10 +2731,10 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         self.cppfile = None
         self.ns = None
         self.cls = None
-        self.includedActorTypedefs = [ ]
-        self.protocolCxxIncludes = [ ]
-        self.actorForwardDecls = [ ]
-        self.usingDecls = [ ]
+        self.includedActorTypedefs = []
+        self.protocolCxxIncludes = []
+        self.actorForwardDecls = []
+        self.usingDecls = []
         self.externalIncludes = set()
         self.nonForwardDeclaredHeaders = set()
 
@@ -2593,7 +2753,6 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
             Typedef(Type('mozilla::ipc::SharedMemory'), 'SharedMemory'),
         ]
 
-
     def visitTranslationUnit(self, tu):
         self.protocol = tu.protocol
 
@@ -2602,13 +2761,13 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
 
         # make the C++ header
         hf.addthings(
-            [ _DISCLAIMER ]
+            [_DISCLAIMER]
             + _includeGuardStart(hf)
-            +[
+            + [
                 Whitespace.NL,
                 CppDirective(
                     'include',
-                    '"'+ _protocolHeaderName(tu.protocol) +'.h"')
+                    '"' + _protocolHeaderName(tu.protocol) + '.h"')
             ])
 
         for inc in tu.includes:
@@ -2629,11 +2788,11 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         for stmt in clsdefn.stmts:
             if isinstance(stmt, MethodDefn):
                 if stmt.decl.ret and stmt.decl.ret.name == 'Result':
-                    stmt.decl.ret.name = clsdecl.name +'::'+ stmt.decl.ret.name
+                    stmt.decl.ret.name = clsdecl.name + '::' + stmt.decl.ret.name
 
         def setToIncludes(s):
-            return [ CppDirective('include', '"%s"' % i)
-                     for i in sorted(iter(s)) ]
+            return [CppDirective('include', '"%s"' % i)
+                    for i in sorted(iter(s))]
 
         def makeNamespace(p, file):
             if 0 == len(p.namespaces):
@@ -2645,10 +2804,10 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
 
         if len(self.nonForwardDeclaredHeaders) != 0:
             self.hdrfile.addthings(
-                [ Whitespace('// Headers for things that cannot be forward declared'),
-                  Whitespace.NL ]
+                [Whitespace('// Headers for things that cannot be forward declared'),
+                 Whitespace.NL]
                 + setToIncludes(self.nonForwardDeclaredHeaders)
-                + [ Whitespace.NL ]
+                + [Whitespace.NL]
             )
         self.hdrfile.addthings(self.actorForwardDecls)
         self.hdrfile.addthings(self.usingDecls)
@@ -2665,13 +2824,13 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         self.hdrfile.addthings(
             ([
                 Whitespace.NL,
-                CppDirective('if', '0') ])
+                CppDirective('if', '0')])
             + _GenerateSkeletonImpl(
                 _actorName(self.protocol.name, self.side)[1:],
                 self.protocol.namespaces).fromclass(self.cls)
-            +([
+            + ([
                 CppDirective('endif', '// if 0'),
-                Whitespace.NL ])
+                Whitespace.NL])
             + _includeGuardEnd(hf))
 
         # make the .cpp file
@@ -2680,20 +2839,20 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
             Whitespace.NL,
             CppDirective(
                 'include',
-                '"'+ _protocolHeaderName(self.protocol, self.side) +'.h"') ]
+                '"' + _protocolHeaderName(self.protocol, self.side) + '.h"')]
             + setToIncludes(self.externalIncludes))
 
         cppheaders = [CppDirective('include', '"%s"' % filename)
                       for filename in ipdl.builtin.CppIncludes]
 
         cf.addthings((
-            [ Whitespace.NL ]
-            + [ CppDirective(
+            [Whitespace.NL]
+            + [CppDirective(
                 'include',
-                '"%s.h"' % (inc)) for inc in self.protocolCxxIncludes ]
-            + [ Whitespace.NL ]
+                '"%s.h"' % (inc)) for inc in self.protocolCxxIncludes]
+            + [Whitespace.NL]
             + cppheaders
-            + [ Whitespace.NL ]))
+            + [Whitespace.NL]))
 
         cppns = makeNamespace(self.protocol, cf)
         cppns.addstmts([
@@ -2745,7 +2904,6 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
                 Type(_actorName(ip.decl.fullname, _otherSide(self.side).title())),
                 _actorName(ip.decl.shortname, _otherSide(self.side).title())))
 
-
     def visitProtocol(self, p):
         self.hdrfile.addthings([
             CppDirective('ifdef', 'DEBUG'),
@@ -2763,7 +2921,7 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
 
         self.hdrfile.addthings([
             CppDirective('include', '"mozilla/ipc/MessageChannel.h"'),
-            Whitespace.NL ])
+            Whitespace.NL])
 
         hasAsyncReturns = False
         for md in p.messageDecls:
@@ -2785,9 +2943,9 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
 
         if ptype.isToplevel() and self.side is 'parent':
             self.hdrfile.addthings([
-                    _makeForwardDeclForQClass('nsIFile', []),
-                    Whitespace.NL
-                    ])
+                _makeForwardDeclForQClass('nsIFile', []),
+                Whitespace.NL
+            ])
 
         self.cls = Class(
             self.clsname,
@@ -2799,7 +2957,7 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
                 Label.PUBLIC,
                 Whitespace('', indent=1),
                 ExprCall(ExprVar('MOZ_DECLARE_WEAKREFERENCE_TYPENAME'),
-                         [ ExprVar(self.clsname) ]),
+                         [ExprVar(self.clsname)]),
                 Whitespace.NL
             ])
 
@@ -2830,7 +2988,7 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
 
         self.cls.addstmt(Whitespace.NL)
 
-        self.cls.addstmts([ Typedef(p.fqStateType(), 'State'), Whitespace.NL ])
+        self.cls.addstmts([Typedef(p.fqStateType(), 'State'), Whitespace.NL])
 
         if hasAsyncReturns:
             self.cls.addstmt(Label.PUBLIC)
@@ -2884,7 +3042,7 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
 
             self.cls.addstmt(StmtDecl(MethodDecl(
                 _deallocMethod(managed, self.side).name,
-                params=[ Decl(actortype, 'aActor') ],
+                params=[Decl(actortype, 'aActor')],
                 ret=Type.BOOL, methodspec=MethodSpec.PURE)))
 
         # ActorDestroy() method; default is no-op
@@ -2897,7 +3055,7 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
             Whitespace.NL,
             MethodDefn(MethodDecl(
                 _destroyMethod().name,
-                params=[ Decl(_DestroyReason.Type(), 'aWhy') ],
+                params=[Decl(_DestroyReason.Type(), 'aWhy')],
                 ret=Type.VOID, methodspec=methodspec)),
             Whitespace.NL
         ])
@@ -2906,8 +3064,8 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
             # void ProcessingError(code); default to no-op
             processingerror = MethodDefn(
                 MethodDecl(p.processingErrorVar().name,
-                           params=[ Param(_Result.Type(), 'aCode'),
-                                    Param(Type('char', const=1, ptr=1), 'aReason') ],
+                           params=[Param(_Result.Type(), 'aCode'),
+                                   Param(Type('char', const=1, ptr=1), 'aReason')],
                            methodspec=MethodSpec.OVERRIDE))
 
             # bool ShouldContinueFromReplyTimeout(); default to |true|
@@ -2926,16 +3084,16 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
             exitedcall = MethodDefn(
                 MethodDecl(p.exitedCallVar().name, methodspec=MethodSpec.OVERRIDE))
 
-            self.cls.addstmts([ processingerror,
-                                shouldcontinue,
-                                entered, exited,
-                                enteredcall, exitedcall,
-                                Whitespace.NL ])
+            self.cls.addstmts([processingerror,
+                               shouldcontinue,
+                               entered, exited,
+                               enteredcall, exitedcall,
+                               Whitespace.NL])
 
         self.cls.addstmts((
-            [ Label.PUBLIC ]
+            [Label.PUBLIC]
             + self.standardTypedefs()
-            + [ Whitespace.NL ]
+            + [Whitespace.NL]
         ))
 
         self.cls.addstmt(Label.PUBLIC)
@@ -2949,32 +3107,32 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
                 ExprMemberInit(p.channelVar(), [
                     ExprLiteral.String(_actorName(p.name, self.side)),
                     ExprCall(ExprVar('ALLOW_THIS_IN_INITIALIZER_LIST'),
-                             [ ExprVar.THIS ]) ]),
+                             [ExprVar.THIS])]),
                 ExprMemberInit(p.stateVar(),
-                               [ p.startState() ])
+                               [p.startState()])
             ]
         else:
             ctor.memberinits = [
                 ExprMemberInit(ExprVar('mozilla::ipc::IProtocol'), [side]),
                 ExprMemberInit(p.stateVar(),
-                               [ p.deadState() ])
+                               [p.deadState()])
             ]
 
         ctor.addstmt(StmtExpr(ExprCall(ExprVar('MOZ_COUNT_CTOR'),
-                                       [ ExprVar(self.clsname) ])))
-        self.cls.addstmts([ ctor, Whitespace.NL ])
+                                       [ExprVar(self.clsname)])))
+        self.cls.addstmts([ctor, Whitespace.NL])
 
         # ~Actor()
         dtor = DestructorDefn(
             DestructorDecl(self.clsname, methodspec=MethodSpec.VIRTUAL))
         dtor.addstmt(StmtExpr(ExprCall(ExprVar('MOZ_COUNT_DTOR'),
-                                               [ ExprVar(self.clsname) ])))
+                                       [ExprVar(self.clsname)])))
 
-        self.cls.addstmts([ dtor, Whitespace.NL ])
+        self.cls.addstmts([dtor, Whitespace.NL])
 
         if not ptype.isToplevel():
             if 1 == len(p.managers):
-                ## manager() const
+                # manager() const
                 managertype = p.managerActorType(self.side, ptr=1)
                 managermeth = MethodDefn(MethodDecl(
                     'Manager', ret=managertype, const=1))
@@ -2982,11 +3140,12 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
                 managermeth.addstmt(StmtReturn(
                     ExprCast(managerexp, managertype, static=1)))
 
-                self.cls.addstmts([ managermeth, Whitespace.NL ])
+                self.cls.addstmts([managermeth, Whitespace.NL])
 
         def actorFromIter(itervar):
             return ExprCall(ExprSelect(ExprCall(ExprSelect(itervar, '.', 'Get')),
                                        '->', 'GetKey'))
+
         def forLoopOverHashtable(hashtable, itervar, const=False):
             return StmtFor(
                 init=Param(Type.AUTO, itervar.name,
@@ -2994,30 +3153,30 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
                 cond=ExprNot(ExprCall(ExprSelect(itervar, '.', 'Done'))),
                 update=ExprCall(ExprSelect(itervar, '.', 'Next')))
 
-        ## Managed[T](Array& inout) const
-        ## const Array<T>& Managed() const
+        # Managed[T](Array& inout) const
+        # const Array<T>& Managed() const
         for managed in ptype.manages:
             arrvar = ExprVar('aArr')
             meth = MethodDefn(MethodDecl(
                 p.managedMethod(managed, self.side).name,
-                params=[ Decl(_cxxArrayType(p.managedCxxType(managed, self.side), ref=1),
-                              arrvar.name) ],
+                params=[Decl(_cxxArrayType(p.managedCxxType(managed, self.side), ref=1),
+                              arrvar.name)],
                 const=1))
             meth.addstmt(StmtExpr(
                 ExprCall(ExprSelect(p.managedVar(managed, self.side),
                                     '.', 'ToArray'),
-                         args=[ arrvar ])))
+                         args=[arrvar])))
 
             refmeth = MethodDefn(MethodDecl(
                 p.managedMethod(managed, self.side).name,
-                params=[ ],
+                params=[],
                 ret=p.managedVarType(managed, self.side, const=1, ref=1),
                 const=1))
             refmeth.addstmt(StmtReturn(p.managedVar(managed, self.side)))
 
-            self.cls.addstmts([ meth, refmeth, Whitespace.NL ])
+            self.cls.addstmts([meth, refmeth, Whitespace.NL])
 
-        ## OnMessageReceived()/OnCallReceived()
+        # OnMessageReceived()/OnCallReceived()
 
         # save these away for use in message handler case stmts
         msgvar = ExprVar('msg__')
@@ -3034,7 +3193,7 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         handlevar = ExprVar('handle__')
         self.handlevar = handlevar
 
-        msgtype = ExprCall(ExprSelect(msgvar, '.', 'type'), [ ])
+        msgtype = ExprCall(ExprSelect(msgvar, '.', 'type'), [])
         self.asyncSwitch = StmtSwitch(msgtype)
         self.syncSwitch = None
         self.interruptSwitch = None
@@ -3064,7 +3223,7 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
             self.cls.addstmts(self.implementManagerIface())
 
         def makeHandlerMethod(name, switch, hasReply, dispatches=0):
-            params = [ Decl(Type('Message', const=1, ref=1), msgvar.name) ]
+            params = [Decl(Type('Message', const=1, ref=1), msgvar.name)]
             if hasReply:
                 params.append(Decl(Type('Message', ref=1, ptr=1),
                                    replyvar.name))
@@ -3073,10 +3232,10 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
                                            params=params, ret=_Result.Type()))
 
             if not switch:
-              crash = StmtExpr(ExprCall(ExprVar('MOZ_ASSERT_UNREACHABLE'),
-                               args=[ExprLiteral.String('message protocol not supported')]))
-              method.addstmts([crash, StmtReturn(_Result.NotKnown)])
-              return method
+                crash = StmtExpr(ExprCall(ExprVar('MOZ_ASSERT_UNREACHABLE'),
+                                          args=[ExprLiteral.String('message protocol not supported')]))
+                method.addstmts([crash, StmtReturn(_Result.NotKnown)])
+                return method
 
             if dispatches:
                 routevar = ExprVar('route__')
@@ -3097,9 +3256,9 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
 
                 routeif.ifb.addstmt(StmtReturn(ExprCall(
                     ExprSelect(routedvar, '->', name),
-                    args=[ ExprVar(p.name) for p in params ])))
+                    args=[ExprVar(p.name) for p in params])))
 
-                method.addstmts([ routedecl, routeif, Whitespace.NL ])
+                method.addstmts([routedecl, routeif, Whitespace.NL])
 
             # in the event of an Interrupt delete message, we want to loudly complain about
             # messages that are received that are not a reply to the original message
@@ -3109,7 +3268,8 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
                     ExprBinary(ExprVar('mState'), '==', _dyingState(ptype)),
                     '&&',
                     ExprBinary(
-                        ExprBinary(ExprCall(ExprSelect(msgVar, '.', 'is_reply')), '!=', ExprLiteral.TRUE),
+                        ExprBinary(ExprCall(ExprSelect(msgVar, '.', 'is_reply')),
+                                   '!=', ExprLiteral.TRUE),
                         '||',
                         ExprBinary(ExprCall(ExprSelect(msgVar, '.', 'is_interrupt')), '!=', ExprLiteral.TRUE))))
                 ifdying.addifstmts([_fatalError('incoming message racing with actor deletion'),
@@ -3152,7 +3312,7 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
             MethodDecl('GetProtocolTypeId', ret=_actorTypeTagType(),
                        methodspec=MethodSpec.OVERRIDE))
         gettypetag.addstmt(StmtReturn(_protocolId(ptype)))
-        self.cls.addstmts([ gettypetag, Whitespace.NL ])
+        self.cls.addstmts([gettypetag, Whitespace.NL])
 
         if ptype.isToplevel():
             # OnChannelClose()
@@ -3160,24 +3320,24 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
                                             methodspec=MethodSpec.OVERRIDE))
             onclose.addstmts([
                 StmtExpr(ExprCall(destroysubtreevar,
-                                  args=[ _DestroyReason.NormalShutdown ])),
+                                  args=[_DestroyReason.NormalShutdown])),
                 StmtExpr(ExprCall(deallocsubtreevar)),
                 StmtExpr(ExprCall(deallocshmemvar)),
                 StmtExpr(ExprCall(deallocselfvar))
             ])
-            self.cls.addstmts([ onclose, Whitespace.NL ])
+            self.cls.addstmts([onclose, Whitespace.NL])
 
             # OnChannelError()
             onerror = MethodDefn(MethodDecl('OnChannelError',
                                             methodspec=MethodSpec.OVERRIDE))
             onerror.addstmts([
                 StmtExpr(ExprCall(destroysubtreevar,
-                                  args=[ _DestroyReason.AbnormalShutdown ])),
+                                  args=[_DestroyReason.AbnormalShutdown])),
                 StmtExpr(ExprCall(deallocsubtreevar)),
                 StmtExpr(ExprCall(deallocshmemvar)),
                 StmtExpr(ExprCall(deallocselfvar))
             ])
-            self.cls.addstmts([ onerror, Whitespace.NL ])
+            self.cls.addstmts([onerror, Whitespace.NL])
 
         if (ptype.isToplevel() and ptype.isInterrupt()):
 
@@ -3185,21 +3345,21 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
                 MethodDecl('ProcessNativeEventsInInterruptCall', ret=Type.VOID))
 
             processnative.addstmts([
-                    CppDirective('ifdef', 'OS_WIN'),
-                    StmtExpr(ExprCall(
-                            ExprSelect(p.channelVar(), '.',
-                                       'ProcessNativeEventsInInterruptCall'))),
-                    CppDirective('else'),
-                    _fatalError('This method is Windows-only'),
-                    CppDirective('endif'),
-                    ])
+                CppDirective('ifdef', 'OS_WIN'),
+                StmtExpr(ExprCall(
+                         ExprSelect(p.channelVar(), '.',
+                                    'ProcessNativeEventsInInterruptCall'))),
+                CppDirective('else'),
+                _fatalError('This method is Windows-only'),
+                CppDirective('endif'),
+            ])
 
-            self.cls.addstmts([ processnative, Whitespace.NL ])
+            self.cls.addstmts([processnative, Whitespace.NL])
 
-        ## private methods
+        # private methods
         self.cls.addstmt(Label.PRIVATE)
 
-        ## ProtocolName()
+        # ProtocolName()
         actorname = _actorName(p.name, self.side)
         protocolname = MethodDefn(MethodDecl(
             'ProtocolName', params=[],
@@ -3207,9 +3367,9 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         protocolname.addstmts([
             StmtReturn(ExprLiteral.String(actorname))
         ])
-        self.cls.addstmts([ protocolname, Whitespace.NL ])
+        self.cls.addstmts([protocolname, Whitespace.NL])
 
-        ## DestroySubtree(bool normal)
+        # DestroySubtree(bool normal)
         whyvar = ExprVar('why')
         subtreewhyvar = ExprVar('subtreewhy')
         kidsvar = ExprVar('kids')
@@ -3219,7 +3379,7 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
 
         destroysubtree = MethodDefn(MethodDecl(
             destroysubtreevar.name,
-            params=[ Decl(_DestroyReason.Type(), whyvar.name) ]))
+            params=[Decl(_DestroyReason.Type(), whyvar.name)]))
 
         if ptype.isManaged():
             destroysubtree.addstmt(
@@ -3255,13 +3415,13 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
             ifhas = StmtIf(_callHasManagedActor(managedVar, kidvar))
             ifhas.addifstmt(StmtExpr(ExprCall(
                 ExprSelect(kidvar, '->', destroysubtreevar.name),
-                args=[ subtreewhyvar ])))
+                args=[subtreewhyvar])))
             foreachdestroy.addstmt(ifhas)
 
             block = StmtBlock()
             block.addstmts([
                 Whitespace(
-                    '// Recursively shutting down %s kids\n'% (managed.name()),
+                    '// Recursively shutting down %s kids\n' % (managed.name()),
                     indent=1),
                 StmtDecl(
                     Decl(_cxxArrayType(p.managedCxxType(managed, self.side)), kidsvar.name)),
@@ -3269,7 +3429,7 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
                     '// Accumulate kids into a stable structure to iterate over\n',
                     indent=1),
                 StmtExpr(ExprCall(p.managedMethod(managed, self.side),
-                                  args=[ kidsvar ])),
+                                  args=[kidsvar])),
                 foreachdestroy,
             ])
             destroysubtree.addstmt(block)
@@ -3281,22 +3441,22 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         rejectPendingResponsesMethod = ExprSelect(self.protocol.callGetChannel(),
                                                   '->',
                                                   'RejectPendingResponsesForActor')
-        destroysubtree.addstmts([ Whitespace('// Reject owning pending responses.\n',
-                                             indent=1),
-                                  StmtExpr(ExprCall(rejectPendingResponsesMethod,
-                                                    args=[ ExprVar('this') ])),
-                                  Whitespace.NL
+        destroysubtree.addstmts([Whitespace('// Reject owning pending responses.\n',
+                                            indent=1),
+                                 StmtExpr(ExprCall(rejectPendingResponsesMethod,
+                                                   args=[ExprVar('this')])),
+                                 Whitespace.NL
                                  ])
 
-        destroysubtree.addstmts([ Whitespace('// Finally, destroy "us".\n',
-                                             indent=1),
-                                  StmtExpr(ExprCall(_destroyMethod(),
-                                                    args=[ whyvar ]))
-                                ])
+        destroysubtree.addstmts([Whitespace('// Finally, destroy "us".\n',
+                                            indent=1),
+                                 StmtExpr(ExprCall(_destroyMethod(),
+                                                   args=[whyvar]))
+                                 ])
 
-        self.cls.addstmts([ destroysubtree, Whitespace.NL ])
+        self.cls.addstmts([destroysubtree, Whitespace.NL])
 
-        ## DeallocSubtree()
+        # DeallocSubtree()
         deallocsubtree = MethodDefn(MethodDecl(deallocsubtreevar.name))
         for managed in ptype.manages:
             managedVar = p.managedVar(managed, self.side)
@@ -3308,13 +3468,13 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
             foreachdealloc = forLoopOverHashtable(managedVar, itervar)
             foreachdealloc.addstmts([
                 StmtExpr(ExprCall(_deallocMethod(managed, self.side),
-                                  args=[ actorFromIter(itervar) ]))
+                                  args=[actorFromIter(itervar)]))
             ])
 
             block = StmtBlock()
             block.addstmts([
                 Whitespace(
-                    '// Recursively deleting %s kids\n'% (managed.name()),
+                    '// Recursively deleting %s kids\n' % (managed.name()),
                     indent=1),
                 foreachrecurse,
                 Whitespace.NL,
@@ -3325,15 +3485,16 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
             deallocsubtree.addstmt(block)
         # don't delete outselves: either the manager will do it, or
         # we're toplevel
-        self.cls.addstmts([ deallocsubtree, Whitespace.NL ])
+        self.cls.addstmts([deallocsubtree, Whitespace.NL])
 
         if ptype.isToplevel():
-            deallocself = MethodDefn(MethodDecl(deallocselfvar.name, methodspec=MethodSpec.VIRTUAL))
-            self.cls.addstmts([ deallocself, Whitespace.NL ])
+            deallocself = MethodDefn(MethodDecl(
+                deallocselfvar.name, methodspec=MethodSpec.VIRTUAL))
+            self.cls.addstmts([deallocself, Whitespace.NL])
 
         self.implementPickling()
 
-        ## private members
+        # private members
         if ptype.isToplevel():
             self.cls.addstmt(StmtDecl(Decl(p.channelType(), 'mChannel')))
 
@@ -3343,7 +3504,7 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
             self.cls.addstmts([
                 StmtDecl(Decl(
                     p.managedVarType(managed, self.side),
-                    p.managedVar(managed, self.side).name)) ])
+                    p.managedVar(managed, self.side).name))])
 
     def implementManagerIface(self):
         p = self.protocol
@@ -3375,8 +3536,8 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
                 methodspec=MethodSpec.OVERRIDE, const=1))
             getchannelconst.addstmt(StmtReturn(ExprAddrOf(p.channelVar())))
 
-            methods += [ getchannel,
-                         getchannelconst ]
+            methods += [getchannel,
+                         getchannelconst]
 
         if p.decl.type.isToplevel():
             tmpvar = ExprVar('tmp')
@@ -3418,12 +3579,12 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         listenervar = ExprVar('aListener')
         removemanagee = MethodDefn(MethodDecl(
             p.removeManageeMethod().name,
-            params=[ Decl(_protocolIdType(), pvar.name),
-                     Decl(protocolbase, listenervar.name) ],
+            params=[Decl(_protocolIdType(), pvar.name),
+                    Decl(protocolbase, listenervar.name)],
             methodspec=MethodSpec.OVERRIDE))
 
         if not len(p.managesStmts):
-            removemanagee.addstmts([ _fatalError('unreached'), StmtReturn() ])
+            removemanagee.addstmts([_fatalError('unreached'), StmtReturn()])
         else:
             switchontype = StmtSwitch(pvar)
             for managee in p.managesStmts:
@@ -3449,13 +3610,13 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
                     Whitespace.NL,
                     StmtExpr(_callRemoveManagedActor(containervar, actorvar)),
                     StmtExpr(ExprCall(_deallocMethod(manageeipdltype, self.side),
-                                      args=[ actorvar ])),
+                                      args=[actorvar])),
                     StmtReturn()
                 ])
                 switchontype.addcase(CaseLabel(_protocolId(manageeipdltype).name),
                                      case)
             default = StmtBlock()
-            default.addstmts([ _fatalError('unreached'), StmtReturn() ])
+            default.addstmts([_fatalError('unreached'), StmtReturn()])
             switchontype.addcase(DefaultLabel(), default)
             removemanagee.addstmt(switchontype)
 
@@ -3491,12 +3652,11 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
 
         return case
 
-
-    ##-------------------------------------------------------------------------
-    ## The next few functions are the crux of the IPDL code generator.
-    ## They generate code for all the nasty work of message
-    ## serialization/deserialization and dispatching handlers for
-    ## received messages.
+    # -------------------------------------------------------------------------
+    # The next few functions are the crux of the IPDL code generator.
+    # They generate code for all the nasty work of message
+    # serialization/deserialization and dispatching handlers for
+    # received messages.
     ##
     def implementPickling(self):
         # pickling of "normal", non-IPDL types
@@ -3532,13 +3692,20 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
                 ret.ipdltype.accept(findSpecialTypes())
 
         for t in specialtypes:
-            if t.isActor():     self.implementActorPickling(t)
-            elif t.isArray():   self.implementSpecialArrayPickling(t)
-            elif t.isShmem():   self.implementShmemPickling(t)
-            elif t.isByteBuf(): self.implementByteBufPickling(t)
-            elif t.isFD():      self.implementFDPickling(t)
-            elif t.isStruct():  self.implementStructPickling(t)
-            elif t.isUnion():   self.implementUnionPickling(t)
+            if t.isActor():
+                self.implementActorPickling(t)
+            elif t.isArray():
+                self.implementSpecialArrayPickling(t)
+            elif t.isShmem():
+                self.implementShmemPickling(t)
+            elif t.isByteBuf():
+                self.implementByteBufPickling(t)
+            elif t.isFD():
+                self.implementFDPickling(t)
+            elif t.isStruct():
+                self.implementStructPickling(t)
+            elif t.isUnion():
+                self.implementUnionPickling(t)
             else:
                 assert 0 and 'unknown special type'
 
@@ -3550,14 +3717,14 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         write = MethodDefn(self.writeMethodDecl(
             Type('T', const=1, ref=1), var, template=Type('T')))
         write.addstmt(StmtExpr(ExprCall(ExprVar('IPC::WriteParam'),
-                                        args=[ msgvar, var ])))
+                                        args=[msgvar, var])))
 
         read = MethodDefn(self.readMethodDecl(
             Type('T', ptr=1), var, template=Type('T')))
         read.addstmt(StmtReturn(ExprCall(ExprVar('IPC::ReadParam'),
-                                         args=[ msgvar, itervar, var ])))
+                                         args=[msgvar, itervar, var])))
 
-        self.cls.addstmts([ write, Whitespace.NL, read, Whitespace.NL ])
+        self.cls.addstmts([write, Whitespace.NL, read, Whitespace.NL])
 
     def implementByteBufPickling(self, bytebuftype):
         var = self.var
@@ -3567,9 +3734,9 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
 
         write = MethodDefn(self.writeMethodDecl(intype, var))
         write.addstmt(StmtExpr(ExprCall(ExprVar('IPC::WriteParam'),
-                                        args=[ msgvar, var ])))
+                                        args=[msgvar, var])))
 
-        self.cls.addstmts([ write, Whitespace.NL ])
+        self.cls.addstmts([write, Whitespace.NL])
         # the rest of generic pickling will work fine for us
 
     def implementActorPickling(self, actortype):
@@ -3632,9 +3799,9 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         read.addstmts([
             StmtDecl(Decl(Type('Maybe', T=Type('mozilla::ipc::IProtocol', ptr=1)), actorvar.name),
                      init=ExprCall(ExprVar('ReadActor'),
-                                   args=[ self.msgvar, self.itervar, nullablevar,
+                                   args=[self.msgvar, self.itervar, nullablevar,
                                           ExprLiteral.String(actortype.name()),
-                                          _protocolId(actortype) ])),
+                                          _protocolId(actortype)])),
         ])
 
         # if (actor.isNothing())
@@ -3646,7 +3813,7 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
             StmtReturn.FALSE,
         ])
 
-        read.addstmts([ ifnothing, Whitespace.NL ])
+        read.addstmts([ifnothing, Whitespace.NL])
 
         read.addstmts([
                 StmtExpr(ExprAssn(ExprDeref(var),
@@ -3654,7 +3821,7 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
                 StmtReturn.TRUE
         ])
 
-        self.cls.addstmts([ write, Whitespace.NL, read, Whitespace.NL ])
+        self.cls.addstmts([write, Whitespace.NL, read, Whitespace.NL])
 
 
     def implementSpecialArrayPickling(self, arraytype):
@@ -3705,13 +3872,13 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
                              errfnSentinel=errfnSentinel()))
         appendstmt = StmtDecl(Decl(directtype, elemsvar.name),
                               init=ExprCall(ExprSelect(favar, '.', 'AppendElements'),
-                                            args=[ lenvar ]))
+                                            args=[lenvar]))
         read.addstmts([
             StmtDecl(Decl(_cxxArrayType(_cxxBareType(arraytype.basetype, self.side)), favar.name)),
             StmtDecl(Decl(Type.UINT32, lenvar.name)),
             self.checkedRead(None, ExprAddrOf(lenvar),
                              msgvar, itervar, errfnArrayLength,
-                             [ arraytype.name() ],
+                             [arraytype.name()],
                              sentinelKey=('length', arraytype.name()),
                              errfnSentinel=errfnSentinel()),
             Whitespace.NL,
@@ -3721,7 +3888,7 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
             StmtReturn.TRUE
         ])
 
-        self.cls.addstmts([ write, Whitespace.NL, read, Whitespace.NL ])
+        self.cls.addstmts([write, Whitespace.NL, read, Whitespace.NL])
 
 
     def implementShmemPickling(self, shmemtype):
@@ -3738,15 +3905,15 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         write = MethodDefn(self.writeMethodDecl(intype, var))
         write.addstmts([
             StmtExpr(ExprCall(ExprVar('IPC::WriteParam'),
-                              args=[ msgvar, var ])),
+                              args=[msgvar, var])),
             StmtExpr(_shmemRevokeRights(var)),
             StmtExpr(_shmemForget(var))
         ])
 
         read = MethodDefn(self.readMethodDecl(outtype, var))
         ifread = StmtIf(ExprNot(ExprCall(ExprVar('IPC::ReadParam'),
-                                         args=[ msgvar, itervar,
-                                                ExprAddrOf(tmpvar) ])))
+                                         args=[msgvar, itervar,
+                                                ExprAddrOf(tmpvar)])))
         ifread.addifstmt(StmtReturn.FALSE)
 
         iffound = StmtIf(rawvar)
@@ -3771,7 +3938,7 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
             StmtReturn.TRUE
         ])
 
-        self.cls.addstmts([ write, Whitespace.NL, read, Whitespace.NL ])
+        self.cls.addstmts([write, Whitespace.NL, read, Whitespace.NL])
 
     def implementFDPickling(self, fdtype):
         msgvar = self.msgvar
@@ -3795,16 +3962,16 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         write.addstmts([
             StmtDecl(Decl(_fdPickleType(), picklevar.name),
                      init=ExprCall(ExprSelect(var, '.', 'ShareTo'),
-                                   args=[ _fdBackstagePass(),
-                                          self.protocol.callOtherPid() ])),
+                                   args=[_fdBackstagePass(),
+                                          self.protocol.callOtherPid()])),
             StmtExpr(ExprCall(ExprVar('IPC::WriteParam'),
-                              args=[ msgvar, picklevar ])),
+                              args=[msgvar, picklevar])),
         ])
 
         read = MethodDefn(self.readMethodDecl(outtype, var))
         ifread = StmtIf(ExprNot(ExprCall(ExprVar('IPC::ReadParam'),
-                                         args=[ msgvar, itervar,
-                                                ExprAddrOf(picklevar) ])))
+                                         args=[msgvar, itervar,
+                                                ExprAddrOf(picklevar)])))
         ifread.addifstmt(StmtReturn.FALSE)
 
         ifnvalid = StmtIf(ExprNot(ExprCall(ExprSelect(tmpvar, '.', 'IsValid'))))
@@ -3819,14 +3986,14 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
             Whitespace.NL,
             StmtDecl(Decl(_fdType(), tmpvar.name),
                      init=ExprCall(ExprVar('FileDescriptor'),
-                                   args=[ _fdBackstagePass(), picklevar ])),
+                                   args=[_fdBackstagePass(), picklevar])),
             ifnvalid,
             Whitespace.NL,
             StmtExpr(ExprAssn(ExprDeref(var), tmpvar)),
             StmtReturn.TRUE
         ])
 
-        self.cls.addstmts([ write, Whitespace.NL, read, Whitespace.NL ])
+        self.cls.addstmts([write, Whitespace.NL, read, Whitespace.NL])
 
     def implementStructPickling(self, structtype):
         msgvar = self.msgvar
@@ -3860,7 +4027,7 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
 
         read.addstmt(StmtReturn.TRUE)
 
-        self.cls.addstmts([ write, Whitespace.NL, read, Whitespace.NL ])
+        self.cls.addstmts([write, Whitespace.NL, read, Whitespace.NL])
 
 
     def implementUnionPickling(self, uniontype):
@@ -3881,7 +4048,7 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         for c in ud.components:
             ct = c.ipdltype
             isactor = (ct.isIPDL() and ct.isActor())
-            caselabel = CaseLabel(typename +'::'+ c.enum())
+            caselabel = CaseLabel(typename + '::' + c.enum())
             origenum = c.enum()
 
             writecase = StmtBlock()
@@ -3922,15 +4089,15 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
 
         unknowntype = 'unknown union type'
         writeswitch.addcase(DefaultLabel(),
-                            StmtBlock([ _fatalError(unknowntype),
-                                        StmtReturn() ]))
+                            StmtBlock([_fatalError(unknowntype),
+                                        StmtReturn()]))
         readswitch.addcase(DefaultLabel(), StmtBlock(errfnRead(unknowntype)))
 
         write = MethodDefn(self.writeMethodDecl(intype, var))
         write.addstmts([
             uniontdef,
             self.checkedWrite(
-                None, ExprCall(Type.INT, args=[ ud.callType(var) ]), msgvar,
+                None, ExprCall(Type.INT, args=[ud.callType(var)]), msgvar,
                 sentinelKey=uniontype.name()),
             Whitespace.NL,
             writeswitch
@@ -3942,26 +4109,26 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
             StmtDecl(Decl(Type.INT, typevar.name)),
             self.checkedRead(
                 None, ExprAddrOf(typevar), msgvar, itervar, errfnUnionType,
-                [ uniontype.name() ],
+                [uniontype.name()],
                 sentinelKey=uniontype.name(), errfnSentinel=errfnSentinel()),
             Whitespace.NL,
             readswitch,
         ])
 
-        self.cls.addstmts([ write, Whitespace.NL, read, Whitespace.NL ])
+        self.cls.addstmts([write, Whitespace.NL, read, Whitespace.NL])
 
 
     def writeMethodDecl(self, intype, var, template=None):
         return MethodDecl(
             'Write',
-            params=[ Decl(intype, var.name),
-                     Decl(Type('Message', ptr=1), self.msgvar.name) ],
+            params=[Decl(intype, var.name),
+                     Decl(Type('Message', ptr=1), self.msgvar.name)],
             T=template)
 
     def readMethodDecl(self, outtype, var, template=None):
         return MethodDecl(
             'Read',
-            params=[ Decl(outtype, var.name),
+            params=[Decl(outtype, var.name),
                      Decl(Type('Message', ptr=1, const=1),
                           self.msgvar.name),
                      Decl(_iterType(ptr=1), self.itervar.name)],
@@ -3979,15 +4146,15 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
 
     def write(self, ipdltype, expr, to, this=None):
         write = ExprVar('Write')
-        if this:  write = ExprSelect(this, '->', write.name)
+        if this: write = ExprSelect(this, '->', write.name)
         return self.maybeAddNullabilityArg(ipdltype,
-                                           ExprCall(write, args=[ expr, to ]))
+                                           ExprCall(write, args=[expr, to]))
 
     def read(self, ipdltype, expr, from_, iterexpr, this=None):
         read = ExprVar('Read')
-        if this:  read = ExprSelect(this, '->', read.name)
+        if this: read = ExprSelect(this, '->', read.name)
         return self.maybeAddNullabilityArg(
-            ipdltype, ExprCall(read, args=[ expr, from_, iterexpr ]))
+            ipdltype, ExprCall(read, args=[expr, from_, iterexpr]))
 
     def checkedWrite(self, ipdltype, expr, msgvar, sentinelKey, this=None):
         assert sentinelKey
@@ -3995,12 +4162,12 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         write = StmtExpr(self.write(ipdltype, expr, msgvar, this))
 
         sentinel = StmtExpr(ExprCall(ExprSelect(msgvar, '->', 'WriteSentinel'),
-                                     args=[ ExprLiteral.Int(hashfunc(sentinelKey)) ]))
+                                     args=[ExprLiteral.Int(hashfunc(sentinelKey))]))
         block = Block()
         block.addstmts([
             write,
             Whitespace('// Sentinel = ' + repr(sentinelKey) + '\n', indent=1),
-            sentinel ])
+            sentinel])
         return block
 
 
@@ -4020,13 +4187,14 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
                 self.syncSwitch.addcase(lbl, case)
             elif decltype.isInterrupt():
                 self.interruptSwitch.addcase(lbl, case)
-            else: assert 0
+            else:
+                assert 0
 
         if self.sendsMessage(md):
             isasync = decltype.isAsync()
 
             if isctor:
-                self.cls.addstmts([ self.genHelperCtor(md), Whitespace.NL ])
+                self.cls.addstmts([self.genHelperCtor(md), Whitespace.NL])
 
             if isctor and isasync:
                 sendmethod, (recvlbl, recvcase) = self.genAsyncCtor(md)
@@ -4047,9 +4215,9 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
             sendmethod = None
 
         if sendmethod is not None:
-            self.cls.addstmts([ sendmethod, Whitespace.NL ])
+            self.cls.addstmts([sendmethod, Whitespace.NL])
         if promisesendmethod is not None:
-            self.cls.addstmts([ promisesendmethod, Whitespace.NL ])
+            self.cls.addstmts([promisesendmethod, Whitespace.NL])
         if recvcase is not None:
             addRecvCase(recvlbl, recvcase)
             recvlbl, recvcase = None, None
@@ -4068,11 +4236,10 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
 
             addRecvCase(recvlbl, recvcase)
 
-
     def genAsyncCtor(self, md):
         actor = md.actorDecl()
         method = MethodDefn(self.makeSendMethodDecl(md))
-        method.addstmts(self.ctorPrologue(md) + [ Whitespace.NL ])
+        method.addstmts(self.ctorPrologue(md) + [Whitespace.NL])
 
         msgvar, stmts = self.makeMessage(md, errfnSendCtor)
         sendok, sendstmts = self.sendAsync(md, msgvar)
@@ -4082,7 +4249,7 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
                                     errfnSendCtor, ExprVar('msg__'))
             + sendstmts
             + self.failCtorIf(md, ExprNot(sendok))
-            + [ StmtReturn(actor.var()) ])
+            + [StmtReturn(actor.var())])
 
         lbl = CaseLabel(md.pqReplyId())
         case = StmtBlock()
@@ -4092,11 +4259,10 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
 
         return method, (lbl, case)
 
-
     def genBlockingCtorMethod(self, md):
         actor = md.actorDecl()
         method = MethodDefn(self.makeSendMethodDecl(md))
-        method.addstmts(self.ctorPrologue(md) + [ Whitespace.NL ])
+        method.addstmts(self.ctorPrologue(md) + [Whitespace.NL])
 
         msgvar, stmts = self.makeMessage(md, errfnSendCtor)
 
@@ -4104,8 +4270,8 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         sendok, sendstmts = self.sendBlocking(md, msgvar, replyvar)
         method.addstmts(
             stmts
-            + [ Whitespace.NL,
-                StmtDecl(Decl(Type('Message'), replyvar.name)) ]
+            + [Whitespace.NL,
+                StmtDecl(Decl(Type('Message'), replyvar.name))]
             + self.genVerifyMessage(md.decl.type.verify, md.params,
                                     errfnSendCtor, ExprVar('msg__'))
             + sendstmts
@@ -4116,10 +4282,9 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         stmts = self.deserializeReply(
             md, ExprAddrOf(replyvar), self.side,
             errfnCleanupCtor, errfnSentinel(ExprLiteral.NULL))
-        method.addstmts(stmts + [ StmtReturn(actor.var()) ])
+        method.addstmts(stmts + [StmtReturn(actor.var())])
 
         return method
-
 
     def ctorPrologue(self, md, errfn=ExprLiteral.NULL, idexpr=None):
         actordecl = md.actorDecl()
@@ -4129,13 +4294,14 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
 
         if idexpr is None:
             registerexpr = ExprCall(self.protocol.registerMethod(),
-                                    args=[ actorvar ])
+                                    args=[actorvar])
         else:
             registerexpr = ExprCall(self.protocol.registerIDMethod(),
-                                    args=[ actorvar, idexpr ])
+                                    args=[actorvar, idexpr])
 
         return [
-            self.failIfNullActor(actorvar, errfn, msg="Error constructing actor %s" % actortype.name() + self.side.capitalize()),
+            self.failIfNullActor(actorvar, errfn, msg="Error constructing actor %s" %
+                                 actortype.name() + self.side.capitalize()),
             # set manager in prior to register to inherit EventTarget from manager.
             StmtExpr(ExprCall(ExprSelect(actorvar, '->', 'SetManager'), args=[ExprVar.THIS])),
             StmtExpr(registerexpr),
@@ -4154,15 +4320,15 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         type = md.decl.type.constructedType()
         failif = StmtIf(cond)
 
-        if self.side=='child':
+        if self.side == 'child':
             # in the child process this should not fail
             failif.addifstmt(_fatalError('constructor for actor failed'))
         else:
             failif.addifstmts(self.destroyActor(md, actorvar,
-                              why=_DestroyReason.FailedConstructor))
+                                                why=_DestroyReason.FailedConstructor))
 
         failif.addifstmt(StmtReturn(ExprLiteral.NULL))
-        return [ failif ]
+        return [failif]
 
     def genHelperCtor(self, md):
         helperdecl = self.makeSendMethodDecl(md)
@@ -4171,9 +4337,8 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
 
         callctor = self.callAllocActor(md, retsems='out', side=self.side)
         helper.addstmt(StmtReturn(ExprCall(
-            ExprVar(helperdecl.name), args=[ callctor ] + callctor.args)))
+            ExprVar(helperdecl.name), args=[callctor] + callctor.args)))
         return helper
-
 
     def genAsyncDtor(self, md):
         actor = md.actorDecl()
@@ -4189,9 +4354,9 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
             + self.genVerifyMessage(md.decl.type.verify, md.params,
                                     errfnSendDtor, ExprVar('msg__'))
             + sendstmts
-            + [ Whitespace.NL ]
+            + [Whitespace.NL]
             + self.dtorEpilogue(md, actor.var())
-            + [ StmtReturn(sendok) ])
+            + [StmtReturn(sendok)])
 
         lbl = CaseLabel(md.pqReplyId())
         case = StmtBlock()
@@ -4200,7 +4365,6 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         # until the other side acks
 
         return method, (lbl, case)
-
 
     def genBlockingDtorMethod(self, md):
         actor = md.actorDecl()
@@ -4217,8 +4381,8 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
             stmts
             + self.genVerifyMessage(md.decl.type.verify, md.params,
                                     errfnSendDtor, ExprVar('msg__'))
-            + [ Whitespace.NL,
-                StmtDecl(Decl(Type('Message'), replyvar.name)) ]
+            + [Whitespace.NL,
+                StmtDecl(Decl(Type('Message'), replyvar.name))]
             + sendstmts)
 
         destmts = self.deserializeReply(
@@ -4226,8 +4390,8 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
             errfnSentinel(), actorvar)
         ifsendok = StmtIf(ExprLiteral.FALSE)
         ifsendok.addifstmts(destmts)
-        ifsendok.addifstmts([ Whitespace.NL,
-                              StmtExpr(ExprAssn(sendok, ExprLiteral.FALSE, '&=')) ])
+        ifsendok.addifstmts([Whitespace.NL,
+                             StmtExpr(ExprAssn(sendok, ExprLiteral.FALSE, '&='))])
 
         method.addstmt(ifsendok)
 
@@ -4236,7 +4400,7 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
 
         method.addstmts(
             self.dtorEpilogue(md, actor.var())
-            + [ Whitespace.NL, StmtReturn(sendok) ])
+            + [Whitespace.NL, StmtReturn(sendok)])
 
         return method
 
@@ -4246,18 +4410,18 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         else:
             destroyedType = self.protocol.decl.type
         managervar = ExprVar('mgr')
-        return ([ StmtDecl(Decl(Type('IProtocol', ptr=1), managervar.name),
-                           init=self.protocol.managerVar(actorexpr)),
-                  StmtExpr(self.callActorDestroy(actorexpr, why)),
-                  StmtExpr(self.callDeallocSubtree(md, actorexpr)),
-                  StmtExpr(self.callRemoveActor(
-                      actorexpr,
-                      manager=managervar,
-                      ipdltype=destroyedType))
-                ])
+        return ([StmtDecl(Decl(Type('IProtocol', ptr=1), managervar.name),
+                          init=self.protocol.managerVar(actorexpr)),
+                 StmtExpr(self.callActorDestroy(actorexpr, why)),
+                 StmtExpr(self.callDeallocSubtree(md, actorexpr)),
+                 StmtExpr(self.callRemoveActor(
+                     actorexpr,
+                     manager=managervar,
+                     ipdltype=destroyedType))
+                 ])
 
     def dtorPrologue(self, actorexpr):
-        return [ self.failIfNullActor(actorexpr), Whitespace.NL ]
+        return [self.failIfNullActor(actorexpr), Whitespace.NL]
 
     def dtorEpilogue(self, md, actorexpr):
         return self.destroyActor(md, actorexpr)
@@ -4284,24 +4448,24 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         callbackptr.ptr = 1
         callback = ExprVar('callback')
 
-        getcallback = [ Whitespace.NL,
-                        # Get the untyped callback object by calling PopCallback()
-                        StmtDecl(Decl(_uniqueptr(untypedcallback), 'untypedCallback'),
-                                 init=ExprCall(ExprSelect(self.protocol.callGetChannel(),
-                                                          '->', 'PopCallback'),
-                                               args=[ self.msgvar ])),
-                        # Cast the untyped callback pointer to the correct poiner type
-                        StmtDecl(Decl(callbackptr, callback.name),
-                                 init=ExprCast(ExprCall(ExprSelect(ExprVar('untypedCallback'),
-                                                                   '.', 'get')),
-                                               callbackptr,
-                                               static=1)),
-                        ifnocallback ]
+        getcallback = [Whitespace.NL,
+                       # Get the untyped callback object by calling PopCallback()
+                       StmtDecl(Decl(_uniqueptr(untypedcallback), 'untypedCallback'),
+                                init=ExprCall(ExprSelect(self.protocol.callGetChannel(),
+                                                         '->', 'PopCallback'),
+                                              args=[self.msgvar])),
+                       # Cast the untyped callback pointer to the correct poiner type
+                       StmtDecl(Decl(callbackptr, callback.name),
+                                init=ExprCast(ExprCall(ExprSelect(ExprVar('untypedCallback'),
+                                                                  '.', 'get')),
+                                              callbackptr,
+                                              static=1)),
+                       ifnocallback]
 
-        resolvecallback = [ StmtExpr(ExprCall(ExprSelect(callback, '->', 'Resolve'),
-                                              args=[ resolvearg ])) ]
-        rejectcallback = [ StmtExpr(ExprCall(ExprSelect(callback, '->', 'Reject'),
-                                             args=[ reason ])) ]
+        resolvecallback = [StmtExpr(ExprCall(ExprSelect(callback, '->', 'Resolve'),
+                                             args=[resolvearg]))]
+        rejectcallback = [StmtExpr(ExprCall(ExprSelect(callback, '->', 'Reject'),
+                                            args=[reason]))]
         ifresolve = StmtIf(resolve)
         ifresolve.addifstmts(desstmts)
         ifresolve.addifstmts(resolvecallback)
@@ -4319,11 +4483,11 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         retvar, sendstmts = self.sendAsync(md, msgvar)
 
         method.addstmts(stmts
-                        +[ Whitespace.NL ]
+                        + [Whitespace.NL]
                         + self.genVerifyMessage(md.decl.type.verify, md.params,
                                                 errfnSend, ExprVar('msg__'))
                         + sendstmts
-                        +[ StmtReturn(retvar) ])
+                        + [StmtReturn(retvar)])
 
         # Add the promise overload if we need one.
         if md.returns:
@@ -4354,16 +4518,15 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
             serstmts
             + self.genVerifyMessage(md.decl.type.verify, md.params, errfnSend,
                                     ExprVar('msg__'))
-            + [ Whitespace.NL,
-                StmtDecl(Decl(Type('Message'), replyvar.name)) ]
+            + [Whitespace.NL,
+                StmtDecl(Decl(Type('Message'), replyvar.name))]
             + sendstmts
-            + [ failif ]
+            + [failif]
             + desstmts
-            + [ Whitespace.NL,
-                StmtReturn.TRUE ])
+            + [Whitespace.NL,
+                StmtReturn.TRUE])
 
         return method
-
 
     def genCtorRecvCase(self, md):
         lbl = CaseLabel(md.pqMsgId())
@@ -4378,25 +4541,24 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         case.addstmts(
             stmts
             + self.transition(md)
-            + [ StmtDecl(Decl(r.bareType(self.side), r.var().name))
-                for r in md.returns ]
+            + [StmtDecl(Decl(r.bareType(self.side), r.var().name))
+                for r in md.returns]
             # alloc the actor, register it under the foreign ID
-            + [ StmtExpr(ExprAssn(
+            + [StmtExpr(ExprAssn(
                 actorvar,
-                self.callAllocActor(md, retsems='in', side=self.side))) ]
+                self.callAllocActor(md, retsems='in', side=self.side)))]
             + self.ctorPrologue(md, errfn=_Result.ValuError,
                                 idexpr=_actorHId(actorhandle))
-            + [ Whitespace.NL ]
+            + [Whitespace.NL]
             + saveIdStmts
             + self.invokeRecvHandler(md)
             + self.makeReply(md, errfnRecv, idvar)
             + self.genVerifyMessage(md.decl.type.verify, md.returns, errfnRecv,
                                     self.replyvar)
-            + [ Whitespace.NL,
-                StmtReturn(_Result.Processed) ])
+            + [Whitespace.NL,
+                StmtReturn(_Result.Processed)])
 
         return lbl, case
-
 
     def genDtorRecvCase(self, md):
         lbl = CaseLabel(md.pqMsgId())
@@ -4409,21 +4571,20 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         case.addstmts(
             stmts
             + self.transition(md)
-            + [ StmtDecl(Decl(r.bareType(self.side), r.var().name))
-                for r in md.returns ]
+            + [StmtDecl(Decl(r.bareType(self.side), r.var().name))
+                for r in md.returns]
             + self.invokeRecvHandler(md, implicit=0)
-            + [ Whitespace.NL ]
+            + [Whitespace.NL]
             + saveIdStmts
             + self.makeReply(md, errfnRecv, routingId=idvar)
-            + [ Whitespace.NL ]
+            + [Whitespace.NL]
             + self.genVerifyMessage(md.decl.type.verify, md.returns, errfnRecv,
                                     self.replyvar)
             + self.dtorEpilogue(md, md.actorDecl().var())
-            + [ Whitespace.NL,
-                StmtReturn(_Result.Processed) ])
+            + [Whitespace.NL,
+                StmtReturn(_Result.Processed)])
 
         return lbl, case
-
 
     def genRecvCase(self, md):
         lbl = CaseLabel(md.pqMsgId())
@@ -4433,8 +4594,8 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
                                         errfnSent=errfnSentinel(_Result.ValuError))
 
         idvar, saveIdStmts = self.saveActorId(md)
-        declstmts = [ StmtDecl(Decl(r.bareType(self.side), r.var().name))
-                      for r in md.returns ]
+        declstmts = [StmtDecl(Decl(r.bareType(self.side), r.var().name))
+                     for r in md.returns]
         if md.decl.type.isAsync() and md.returns:
             declstmts = self.makeResolver(md, errfnRecv, routingId=idvar)
         case.addstmts(
@@ -4443,14 +4604,13 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
             + saveIdStmts
             + declstmts
             + self.invokeRecvHandler(md)
-            + [ Whitespace.NL ]
+            + [Whitespace.NL]
             + self.makeReply(md, errfnRecv, routingId=idvar)
             + self.genVerifyMessage(md.decl.type.verify, md.returns, errfnRecv,
                                     self.replyvar)
-            + [ StmtReturn(_Result.Processed) ])
+            + [StmtReturn(_Result.Processed)])
 
         return lbl, case
-
 
     # helper methods
 
@@ -4462,31 +4622,32 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         return failif
 
     def unregisterActor(self):
-        return [ StmtExpr(ExprCall(self.protocol.unregisterMethod(),
-                                   args=[ _actorId() ])) ]
+        return [StmtExpr(ExprCall(self.protocol.unregisterMethod(),
+                                  args=[_actorId()]))]
 
     def makeMessage(self, md, errfn, fromActor=None):
         msgvar = self.msgvar
         routingId = self.protocol.routingId(fromActor)
         this = None
-        if md.decl.type.isDtor():  this = md.actorDecl().var()
+        if md.decl.type.isDtor():
+            this = md.actorDecl().var()
 
-        stmts = ([ StmtDecl(Decl(Type('IPC::Message', ptr=1), msgvar.name),
-                            init=ExprCall(ExprVar(md.pqMsgCtorFunc()),
-                                          args=[ routingId ])) ]
-                 + [ Whitespace.NL ]
-                 + [ self.checkedWrite(p.ipdltype, p.var(), msgvar, sentinelKey=p.name, this=this)
-                     for p in md.params ]
-                 + [ Whitespace.NL ]
+        stmts = ([StmtDecl(Decl(Type('IPC::Message', ptr=1), msgvar.name),
+                           init=ExprCall(ExprVar(md.pqMsgCtorFunc()),
+                                         args=[routingId]))]
+                 + [Whitespace.NL]
+                 + [self.checkedWrite(p.ipdltype, p.var(), msgvar,
+                                      sentinelKey=p.name, this=this)
+                     for p in md.params]
+                 + [Whitespace.NL]
                  + self.setMessageFlags(md, msgvar))
         return msgvar, stmts
-
 
     def makeResolver(self, md, errfn, routingId):
         if routingId is None:
             routingId = self.protocol.routingId()
         if not md.decl.type.isAsync() or not md.hasReply():
-            return [ ]
+            return []
 
         sendok = ExprVar('sendok__')
         seqno = ExprVar('seqno__')
@@ -4496,19 +4657,19 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         failifsendok = StmtIf(ExprNot(sendok))
         failifsendok.addifstmt(_printWarningMessage('Error sending reply'))
         sendmsg = (self.setMessageFlags(md, self.replyvar, seqno=seqno)
-                   + [ self.logMessage(md, self.replyvar, 'Sending reply '),
+                   + [self.logMessage(md, self.replyvar, 'Sending reply '),
                        StmtDecl(Decl(Type.BOOL, sendok.name),
                                 init=ExprCall(
                                     ExprSelect(self.protocol.callGetChannel(),
                                                '->', 'Send'),
-                                    args=[ self.replyvar ])),
-                       failifsendok ])
+                                    args=[self.replyvar])),
+                       failifsendok])
         if len(md.returns) > 1:
             resolvedecl = Decl(_tuple([p.moveType(self.side) for p in md.returns],
                                       const=1, ref=1),
                                'aParam')
             destructexpr = ExprCall(ExprVar('Tie'),
-                                    args=[ p.var() for p in md.returns ])
+                                    args=[p.var() for p in md.returns])
         else:
             resolvedecl = Decl(md.returns[0].moveType(self.side), 'aParam')
             destructexpr = md.returns[0].var()
@@ -4519,35 +4680,35 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         ifactorisdestroyed = StmtIf(ExprBinary(self.protocol.stateVar(), '==',
                                                self.protocol.deadState()))
         ifactorisdestroyed.addifstmts([_printWarningMessage("Not resolving response because actor is destroyed."),
-                                  StmtReturn()])
-        returnifactorisdead = [ ifactorisdead,
-                                ifactorisdestroyed ]
+                                       StmtReturn()])
+        returnifactorisdead = [ifactorisdead,
+                               ifactorisdestroyed]
         resolverfn = ExprLambda([ExprVar.THIS, selfvar, routingId, seqno],
-                                 [resolvedecl])
+                                [resolvedecl])
         resolverfn.addstmts(returnifactorisdead
-                            + [ StmtDecl(Decl(Type.BOOL, resolve.name),
-                                         init=ExprLiteral.TRUE) ]
-                            + [ StmtDecl(Decl(p.bareType(self.side), p.var().name))
-                               for p in md.returns ]
-                            + [ StmtExpr(ExprAssn(destructexpr, ExprMove(ExprVar('aParam')))),
+                            + [StmtDecl(Decl(Type.BOOL, resolve.name),
+                                        init=ExprLiteral.TRUE)]
+                            + [StmtDecl(Decl(p.bareType(self.side), p.var().name))
+                                for p in md.returns]
+                            + [StmtExpr(ExprAssn(destructexpr, ExprMove(ExprVar('aParam')))),
                                 StmtDecl(Decl(Type('IPC::Message', ptr=1), self.replyvar.name),
                                          init=ExprCall(ExprVar(md.pqReplyCtorFunc()),
-                                                       args=[ routingId ])) ]
-                            + [ self.checkedWrite(None, resolve, self.replyvar,
-                                                  sentinelKey=resolve.name) ]
-                            + [ self.checkedWrite(r.ipdltype, r.var(), self.replyvar,
-                                                  sentinelKey=r.name)
-                                 for r in md.returns ])
+                                                       args=[routingId]))]
+                            + [self.checkedWrite(None, resolve, self.replyvar,
+                                                 sentinelKey=resolve.name)]
+                            + [self.checkedWrite(r.ipdltype, r.var(), self.replyvar,
+                                                 sentinelKey=r.name)
+                                 for r in md.returns])
         resolverfn.addstmts(sendmsg)
 
-        makeresolver = [ Whitespace.NL,
-                         StmtDecl(Decl(Type.INT32, seqno.name),
-                                  init=ExprCall(ExprSelect(self.msgvar, '.', 'seqno'))),
-                         StmtDecl(Decl(Type('WeakPtr', T=ExprVar(self.clsname)),
-                                       selfvar.name),
-                                  init=ExprVar.THIS),
-                         StmtDecl(Decl(resolvertype, 'resolver'),
-                                  init=resolverfn) ]
+        makeresolver = [Whitespace.NL,
+                        StmtDecl(Decl(Type.INT32, seqno.name),
+                                 init=ExprCall(ExprSelect(self.msgvar, '.', 'seqno'))),
+                        StmtDecl(Decl(Type('WeakPtr', T=ExprVar(self.clsname)),
+                                      selfvar.name),
+                                 init=ExprVar.THIS),
+                        StmtDecl(Decl(resolvertype, 'resolver'),
+                                 init=resolverfn)]
         return makeresolver
 
     def makeReply(self, md, errfn, routingId):
@@ -4555,22 +4716,22 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
             routingId = self.protocol.routingId()
         # TODO special cases for async ctor/dtor replies
         if not md.decl.type.hasReply():
-            return [ ]
+            return []
         if md.decl.type.isAsync() and md.decl.type.hasReply():
-            return [ ]
+            return []
 
         replyvar = self.replyvar
         return (
-            [ StmtExpr(ExprAssn(
-                replyvar, ExprCall(ExprVar(md.pqReplyCtorFunc()), args=[ routingId ]))),
-              Whitespace.NL ]
-            + [ self.checkedWrite(r.ipdltype, r.var(), replyvar, sentinelKey=r.name)
-                for r in md.returns ]
+            [StmtExpr(ExprAssn(
+                replyvar, ExprCall(ExprVar(md.pqReplyCtorFunc()), args=[routingId]))),
+              Whitespace.NL]
+            + [self.checkedWrite(r.ipdltype, r.var(), replyvar, sentinelKey=r.name)
+                for r in md.returns]
             + self.setMessageFlags(md, replyvar)
-            + [ self.logMessage(md, replyvar, 'Sending reply ') ])
+            + [self.logMessage(md, replyvar, 'Sending reply ')])
 
     def genVerifyMessage(self, verify, params, errfn, msgsrcVar):
-        stmts = [ ]
+        stmts = []
         if not verify:
             return stmts
         if len(params) == 0:
@@ -4584,41 +4745,40 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         # IPC::Message msgverify__ = Move(*(reply__)); or
         # IPC::Message msgverify__ = Move(*(msg__));
         stmts.append(StmtDecl(Decl(Type('IPC::Message', ptr=0), 'msgverify__'),
-                                   init=ExprMove(ExprDeref(msgsrcVar))))
+                              init=ExprMove(ExprDeref(msgsrcVar))))
 
         stmts.extend((
             # PickleIterator msgverifyIter__(msgverify__);
-            [ StmtDecl(Decl(_iterType(ptr=0), itervar.name),
-                       initargs=[ msgvar ]) ]
+            [StmtDecl(Decl(_iterType(ptr=0), itervar.name),
+                      initargs=[msgvar])]
             # declare varCopy for each variable to deserialize.
-            + [ StmtDecl(Decl(p.bareType(side), p.var().name + 'Copy'))
-                      for p in params ]
-            + [ Whitespace.NL ]
+            + [StmtDecl(Decl(p.bareType(side), p.var().name + 'Copy'))
+                for p in params]
+            + [Whitespace.NL]
             #  checked Read(&(varCopy), &(msgverify__), &(msgverifyIter__))
-            + [ self.checkedRead(p.ipdltype,
-                                 ExprAddrOf(ExprVar(p.var().name + 'Copy')),
-                                 msgexpr, ExprAddrOf(itervar),
-                                 errfn, p.bareType(side).name,
-                                 sentinelKey=p.name,
-                                 errfnSentinel=errfnSentinel())
-                for p in params ]
-            + [ self.endRead(msgvar, itervar) ]
+            + [self.checkedRead(p.ipdltype,
+                                ExprAddrOf(ExprVar(p.var().name + 'Copy')),
+                                msgexpr, ExprAddrOf(itervar),
+                                errfn, p.bareType(side).name,
+                                sentinelKey=p.name,
+                                errfnSentinel=errfnSentinel())
+                for p in params]
+            + [self.endRead(msgvar, itervar)]
             # Move the message back to its source before sending.
-            + [ StmtExpr(ExprAssn(ExprDeref(msgsrcVar), ExprMove(msgvar))) ]
-            ))
+            + [StmtExpr(ExprAssn(ExprDeref(msgsrcVar), ExprMove(msgvar)))]
+        ))
 
         return stmts
 
     def setMessageFlags(self, md, var, seqno=None):
-        stmts = [ ]
+        stmts = []
 
         if seqno:
             stmts.append(StmtExpr(ExprCall(
                 ExprSelect(var, '->', 'set_seqno'),
-                args=[ seqno ])))
+                args=[seqno])))
 
-        return stmts + [ Whitespace.NL ]
-
+        return stmts + [Whitespace.NL]
 
     def deserializeMessage(self, md, side, errfn, errfnSent):
         msgvar = self.msgvar
@@ -4641,25 +4801,25 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
             # to construct the "real" actor
             handlevar = self.handlevar
             handletype = Type('ActorHandle')
-            decls = [ StmtDecl(Decl(handletype, handlevar.name)) ]
-            reads = [ self.checkedRead(None, ExprAddrOf(handlevar), msgexpr,
-                                       ExprAddrOf(self.itervar),
-                                       errfn, "'%s'" % handletype.name,
-                                       sentinelKey='actor', errfnSentinel=errfnSent) ]
+            decls = [StmtDecl(Decl(handletype, handlevar.name))]
+            reads = [self.checkedRead(None, ExprAddrOf(handlevar), msgexpr,
+                                      ExprAddrOf(self.itervar),
+                                      errfn, "'%s'" % handletype.name,
+                                      sentinelKey='actor', errfnSentinel=errfnSent)]
             start = 1
 
         stmts.extend((
-            [ StmtDecl(Decl(_iterType(ptr=0), self.itervar.name),
-                       initargs=[ msgvar ]) ]
-            + decls + [ StmtDecl(Decl(p.bareType(side), p.var().name))
-                      for p in md.params ]
-            + [ Whitespace.NL ]
-            + reads + [ self.checkedRead(p.ipdltype, ExprAddrOf(p.var()),
-                                         msgexpr, ExprAddrOf(itervar),
-                                         errfn, "'%s'" % p.bareType(side).name,
-                                         sentinelKey=p.name, errfnSentinel=errfnSent)
-                        for p in md.params[start:] ]
-            + [ self.endRead(msgvar, itervar) ]))
+            [StmtDecl(Decl(_iterType(ptr=0), self.itervar.name),
+                      initargs=[msgvar])]
+            + decls + [StmtDecl(Decl(p.bareType(side), p.var().name))
+                      for p in md.params]
+            + [Whitespace.NL]
+            + reads + [self.checkedRead(p.ipdltype, ExprAddrOf(p.var()),
+                                        msgexpr, ExprAddrOf(itervar),
+                                        errfn, "'%s'" % p.bareType(side).name,
+                                        sentinelKey=p.name, errfnSentinel=errfnSent)
+                       for p in md.params[start:]]
+            + [self.endRead(msgvar, itervar)]))
 
         return stmts
 
@@ -4670,17 +4830,17 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         isctor = md.decl.type.isCtor()
         resolve = ExprVar('resolve__')
         reason = ExprVar('reason__')
-        desresolve = [ StmtDecl(Decl(Type.BOOL, resolve.name)),
-                       self.checkedRead(None, ExprAddrOf(resolve), msgexpr,
-                                        ExprAddrOf(itervar),
-                                        errfn, "'%s'" % resolve.name,
-                                        sentinelKey=resolve.name, errfnSentinel=errfnSent) ]
-        desrej = [ StmtDecl(Decl(_ResponseRejectReason.Type(), reason.name)),
-                   self.checkedRead(None, ExprAddrOf(reason), msgexpr,
-                                    ExprAddrOf(itervar),
-                                    errfn, "'%s'" % reason.name,
-                                    sentinelKey=reason.name, errfnSentinel=errfnSent),
-                   self.endRead(msgvar, itervar) ]
+        desresolve = [StmtDecl(Decl(Type.BOOL, resolve.name)),
+                      self.checkedRead(None, ExprAddrOf(resolve), msgexpr,
+                                       ExprAddrOf(itervar),
+                                       errfn, "'%s'" % resolve.name,
+                                       sentinelKey=resolve.name, errfnSentinel=errfnSent)]
+        desrej = [StmtDecl(Decl(_ResponseRejectReason.Type(), reason.name)),
+                  self.checkedRead(None, ExprAddrOf(reason), msgexpr,
+                                   ExprAddrOf(itervar),
+                                   errfn, "'%s'" % reason.name,
+                                   sentinelKey=reason.name, errfnSentinel=errfnSent),
+                  self.endRead(msgvar, itervar)]
         prologue = ([
             self.logMessage(md, msgexpr, 'Received ',
                             receiving=True),
@@ -4691,8 +4851,8 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         if not md.returns:
             return prologue
 
-        prologue.extend([ StmtDecl(Decl(_iterType(ptr=0), itervar.name),
-                                   initargs=[ msgvar ]) ]
+        prologue.extend([StmtDecl(Decl(_iterType(ptr=0), itervar.name),
+                                  initargs=[msgvar])]
                         + desresolve)
 
         start, decls, reads = 0, [], []
@@ -4701,51 +4861,51 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
             # to construct the "real" actor
             handlevar = self.handlevar
             handletype = Type('ActorHandle')
-            decls = [ StmtDecl(Decl(handletype, handlevar.name)) ]
-            reads = [ self.checkedRead(None, ExprAddrOf(handlevar), msgexpr,
-                                       ExprAddrOf(itervar),
-                                       errfn, "'%s'" % handletype.name,
-                                       sentinelKey='actor', errfnSentinel=errfnSent) ]
+            decls = [StmtDecl(Decl(handletype, handlevar.name))]
+            reads = [self.checkedRead(None, ExprAddrOf(handlevar), msgexpr,
+                                      ExprAddrOf(itervar),
+                                      errfn, "'%s'" % handletype.name,
+                                      sentinelKey='actor', errfnSentinel=errfnSent)]
             start = 1
 
         stmts = (
-            decls + [ StmtDecl(Decl(p.bareType(side), p.var().name))
-                      for p in md.returns ]
-            + [ Whitespace.NL ]
-            + reads + [ self.checkedRead(p.ipdltype, ExprAddrOf(p.var()),
-                                         msgexpr, ExprAddrOf(itervar),
-                                         errfn, "'%s'" % p.bareType(side).name,
-                                         sentinelKey=p.name, errfnSentinel=errfnSent)
-                        for p in md.returns[start:] ]
-            + [ self.endRead(msgvar, itervar) ])
+            decls + [StmtDecl(Decl(p.bareType(side), p.var().name))
+                     for p in md.returns]
+            + [Whitespace.NL]
+            + reads + [self.checkedRead(p.ipdltype, ExprAddrOf(p.var()),
+                                        msgexpr, ExprAddrOf(itervar),
+                                        errfn, "'%s'" % p.bareType(side).name,
+                                        sentinelKey=p.name, errfnSentinel=errfnSent)
+                       for p in md.returns[start:]]
+            + [self.endRead(msgvar, itervar)])
 
         return resolve, reason, prologue, desrej, stmts
 
     def deserializeReply(self, md, replyexpr, side, errfn, errfnSentinel, actor=None, decls=False):
-        stmts = [ Whitespace.NL,
-                   self.logMessage(md, replyexpr,
-                                   'Received reply ', actor, receiving=True) ]
+        stmts = [Whitespace.NL,
+                 self.logMessage(md, replyexpr,
+                                 'Received reply ', actor, receiving=True)]
         if 0 == len(md.returns):
             return stmts
 
         itervar = self.itervar
         declstmts = []
         if decls:
-             declstmts = [ StmtDecl(Decl(p.bareType(side), p.var().name))
-                           for p in md.returns ]
+            declstmts = [StmtDecl(Decl(p.bareType(side), p.var().name))
+                         for p in md.returns]
         stmts.extend(
-            [ Whitespace.NL,
-              StmtDecl(Decl(_iterType(ptr=0), itervar.name),
-                       initargs= [ self.replyvar ]) ]
+            [Whitespace.NL,
+             StmtDecl(Decl(_iterType(ptr=0), itervar.name),
+                      initargs=[self.replyvar])]
             + declstmts
-            + [ Whitespace.NL ]
-            + [ self.checkedRead(r.ipdltype, r.var(),
-                                 ExprAddrOf(self.replyvar),
-                                 ExprAddrOf(self.itervar),
-                                 errfn, "'%s'" % r.bareType(side).name,
-                                 sentinelKey=r.name, errfnSentinel=errfnSentinel)
-                for r in md.returns ]
-            + [ self.endRead(self.replyvar, itervar) ])
+            + [Whitespace.NL]
+            + [self.checkedRead(r.ipdltype, r.var(),
+                                ExprAddrOf(self.replyvar),
+                                ExprAddrOf(self.itervar),
+                                errfn, "'%s'" % r.bareType(side).name,
+                                sentinelKey=r.name, errfnSentinel=errfnSentinel)
+                for r in md.returns]
+            + [self.endRead(self.replyvar, itervar)])
 
         return stmts
 
@@ -4754,23 +4914,23 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         resolvefn = ExprVar('aResolve')
         rejectfn = ExprVar('aReject')
 
-        sendargs = [ msgexpr ]
-        stmts = [ Whitespace.NL,
-                  self.logMessage(md, msgexpr, 'Sending ', actor),
-                  self.profilerLabel(md) ] + self.transition(md, actor)
+        sendargs = [msgexpr]
+        stmts = [Whitespace.NL,
+                 self.logMessage(md, msgexpr, 'Sending ', actor),
+                 self.profilerLabel(md)] + self.transition(md, actor)
         stmts.append(Whitespace.NL)
 
         # Generate the actual call expression.
         send = ExprSelect(self.protocol.callGetChannel(actor), '->', 'Send')
         if md.returns:
-            stmts.append(StmtExpr(ExprCall(send, args=[ msgexpr,
-                                                        ExprVar('this'),
-                                                        ExprMove(resolvefn),
-                                                        ExprMove(rejectfn) ])))
+            stmts.append(StmtExpr(ExprCall(send, args=[msgexpr,
+                                                       ExprVar('this'),
+                                                       ExprMove(resolvefn),
+                                                       ExprMove(rejectfn)])))
             retvar = None
         else:
             stmts.append(StmtDecl(Decl(Type.BOOL, sendok.name),
-                                  init=ExprCall(send, args=[ msgexpr ])))
+                                  init=ExprCall(send, args=[msgexpr])))
             retvar = sendok
 
         return (retvar, stmts)
@@ -4779,32 +4939,32 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         sendok = ExprVar('sendok__')
         return (
             sendok,
-            ([ Whitespace.NL,
-               self.logMessage(md, msgexpr, 'Sending ', actor),
-               self.profilerLabel(md) ]
-            + self.transition(md, actor)
-            + [ Whitespace.NL,
+            ([Whitespace.NL,
+              self.logMessage(md, msgexpr, 'Sending ', actor),
+              self.profilerLabel(md)]
+             + self.transition(md, actor)
+             + [Whitespace.NL,
                 StmtDecl(Decl(Type.BOOL, sendok.name)),
                 StmtBlock([
                     StmtExpr(ExprCall(ExprVar('AUTO_PROFILER_TRACING'),
-                             [ ExprLiteral.String("IPC"),
-                               ExprLiteral.String(self.protocol.name + "::" + md.prettyMsgName()) ])),
+                                      [ExprLiteral.String("IPC"),
+                                       ExprLiteral.String(self.protocol.name + "::" + md.prettyMsgName())])),
                     StmtExpr(ExprAssn(sendok,
                                       ExprCall(ExprSelect(self.protocol.callGetChannel(actor),
                                                           '->',
                                                           _sendPrefix(md.decl.type)),
-                                               args=[ msgexpr, ExprAddrOf(replyexpr) ]))),
+                                               args=[msgexpr, ExprAddrOf(replyexpr)]))),
                 ])
-            ])
+                ])
         )
 
     def sendAsyncWithPromise(self, md):
         # Create a new promise, and forward to the callback send overload.
         retpromise = ExprVar('promise__')
         promise = _makePromise(md.returns, self.side, resolver=True)
-        stmts = [ Whitespace.NL,
-                  StmtDecl(Decl(_refptr(promise), retpromise.name),
-                           init=ExprNew(promise, args=[ExprVar('__func__')])) ]
+        stmts = [Whitespace.NL,
+                 StmtDecl(Decl(_refptr(promise), retpromise.name),
+                          init=ExprNew(promise, args=[ExprVar('__func__')]))]
 
         if len(md.returns) > 1:
             resolvetype = _tuple([d.bareType(self.side) for d in md.returns])
@@ -4812,26 +4972,26 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
             resolvetype = md.returns[0].bareType(self.side)
         resolvetype.ref = 2
 
-        resolvefn = ExprLambda([ retpromise ],
-                               [ Decl(resolvetype, "aValue") ])
+        resolvefn = ExprLambda([retpromise],
+                               [Decl(resolvetype, "aValue")])
         resolvefn.addstmts([
             StmtExpr(ExprCall(ExprSelect(retpromise, '->', 'Resolve'),
-                              args=[ ExprMove(ExprVar('aValue')),
-                                     ExprVar('__func__') ])),
+                              args=[ExprMove(ExprVar('aValue')),
+                                    ExprVar('__func__')])),
         ])
 
-        rejectfn = ExprLambda([ retpromise ],
-                              [ Decl(_ResponseRejectReason.Type(), "aReason") ])
+        rejectfn = ExprLambda([retpromise],
+                              [Decl(_ResponseRejectReason.Type(), "aReason")])
         rejectfn.addstmts([
             StmtExpr(ExprCall(ExprSelect(retpromise, '->', 'Reject'),
-                              args=[ ExprVar('aReason'),
-                                     ExprVar('__func__') ])),
+                              args=[ExprVar('aReason'),
+                                    ExprVar('__func__')])),
         ])
 
-        args = [ p.var() for p in md.params ] + [ resolvefn, rejectfn ]
-        stmts += [ Whitespace.NL,
-                   StmtExpr(ExprCall(ExprVar(md.sendMethod().name), args=args)),
-                   StmtReturn(retpromise) ]
+        args = [p.var() for p in md.params] + [resolvefn, rejectfn]
+        stmts += [Whitespace.NL,
+                  StmtExpr(ExprCall(ExprVar(md.sendMethod().name), args=args)),
+                  StmtReturn(retpromise)]
         return stmts
 
     def callAllocActor(self, md, retsems, side):
@@ -4842,10 +5002,11 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
 
     def callActorDestroy(self, actorexpr, why=_DestroyReason.Deletion):
         return ExprCall(ExprSelect(actorexpr, '->', 'DestroySubtree'),
-                        args=[ why ])
+                        args=[why])
 
     def callRemoveActor(self, actorexpr, manager=None, ipdltype=None):
-        if ipdltype is None: ipdltype = self.protocol.decl.type
+        if ipdltype is None:
+            ipdltype = self.protocol.decl.type
 
         if not ipdltype.isManaged():
             return Whitespace('// unmanaged protocol')
@@ -4855,8 +5016,8 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
             removefunc = ExprSelect(manager, '->', removefunc.name)
 
         return ExprCall(removefunc,
-                        args=[ _protocolId(ipdltype),
-                               actorexpr ])
+                        args=[_protocolId(ipdltype),
+                              actorexpr])
 
     def callDeallocSubtree(self, md, actorexpr):
         return ExprCall(ExprSelect(actorexpr, '->', 'DeallocSubtree'))
@@ -4875,7 +5036,7 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
             Whitespace('// Error handled in mozilla::ipc::IPCResult\n', indent=1),
             StmtReturn(_Result.ProcessingError)
         ])
-        return [ failif ]
+        return [failif]
 
     def makeDtorMethodDecl(self, md):
         decl = self.makeSendMethodDecl(md)
@@ -4909,41 +5070,43 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         actorname = _actorName(self.protocol.name, self.side)
 
         return _ifLogging(ExprLiteral.String(actorname),
-                          [ StmtExpr(ExprCall(
+                          [StmtExpr(ExprCall(
                               ExprVar('mozilla::ipc::LogMessageForProtocol'),
-                              args=[ ExprLiteral.String(actorname),
-                                     self.protocol.callOtherPid(actor),
-                                     ExprLiteral.String(pfx),
-                                     ExprCall(ExprSelect(msgptr, '->', 'type')),
-                                     ExprVar('mozilla::ipc::MessageDirection::eReceiving'
-                                             if receiving
-                                             else 'mozilla::ipc::MessageDirection::eSending') ])) ])
+                              args=[ExprLiteral.String(actorname),
+                                    self.protocol.callOtherPid(actor),
+                                    ExprLiteral.String(pfx),
+                                    ExprCall(ExprSelect(msgptr, '->', 'type')),
+                                    ExprVar('mozilla::ipc::MessageDirection::eReceiving'
+                                            if receiving
+                                            else 'mozilla::ipc::MessageDirection::eSending')]))])
 
     def profilerLabel(self, md):
         labelStr = self.protocol.name + '::' + md.prettyMsgName()
         return StmtExpr(ExprCall(ExprVar('AUTO_PROFILER_LABEL'),
-                                 [ ExprLiteral.String(labelStr),
-                                   ExprVar('OTHER') ]))
+                                 [ExprLiteral.String(labelStr),
+                                  ExprVar('OTHER')]))
 
     def saveActorId(self, md):
         idvar = ExprVar('id__')
         if md.decl.type.hasReply():
             # only save the ID if we're actually going to use it, to
             # avoid unused-variable warnings
-            saveIdStmts = [ StmtDecl(Decl(_actorIdType(), idvar.name),
-                                     self.protocol.routingId()) ]
+            saveIdStmts = [StmtDecl(Decl(_actorIdType(), idvar.name),
+                                    self.protocol.routingId())]
         else:
-            saveIdStmts = [ ]
+            saveIdStmts = []
         return idvar, saveIdStmts
 
     def transition(self, md, actor=None, reply=False):
-        if actor is not None:  stateexpr = _actorState(actor)
-        else:                  stateexpr = self.protocol.stateVar()
+        if actor is not None:
+            stateexpr = _actorState(actor)
+        else:
+            stateexpr = self.protocol.stateVar()
 
         msgid = md.pqMsgId() if not reply else md.pqReplyId()
-        return [ StmtExpr(ExprCall(ExprVar(self.protocol.name +'::Transition'),
-                                   args=[ ExprVar(msgid),
-                                   ExprAddrOf(stateexpr) ])) ]
+        return [StmtExpr(ExprCall(ExprVar(self.protocol.name + '::Transition'),
+                                  args=[ExprVar(msgid),
+                                  ExprAddrOf(stateexpr)]))]
 
     def checkedRead(self, ipdltype, expr, msgexpr, iterexpr, errfn, paramtype, sentinelKey, errfnSentinel, sentinel=True):
         ifbad = StmtIf(ExprNot(self.read(ipdltype, expr, msgexpr, iterexpr)))
@@ -4962,7 +5125,7 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
             assert sentinelKey
             block.addstmt(Whitespace('// Sentinel = ' + repr(sentinelKey) + '\n', indent=1))
             read = ExprCall(ExprSelect(msgexpr, '->', 'ReadSentinel'),
-                                  args=[ iterexpr, ExprLiteral.Int(hashfunc(sentinelKey)) ])
+                            args=[iterexpr, ExprLiteral.Int(hashfunc(sentinelKey))])
             ifsentinel = StmtIf(ExprNot(read))
             ifsentinel.addifstmts(senterrorcall)
             block.addstmt(ifsentinel)
@@ -4970,9 +5133,10 @@ class _GenerateProtocolActorCode(ipdl.ast.Visitor):
         return block
 
     def endRead(self, msgexpr, iterexpr):
-        msgtype = ExprCall(ExprSelect(msgexpr, '.', 'type'), [ ])
+        msgtype = ExprCall(ExprSelect(msgexpr, '.', 'type'), [])
         return StmtExpr(ExprCall(ExprSelect(msgexpr, '.', 'EndRead'),
-                                 args=[ iterexpr, msgtype ]))
+                                 args=[iterexpr, msgtype]))
+
 
 class _GenerateProtocolParentCode(_GenerateProtocolActorCode):
     def __init__(self):
@@ -4983,6 +5147,7 @@ class _GenerateProtocolParentCode(_GenerateProtocolActorCode):
 
     def receivesMessage(self, md):
         return md.decl.type.isInout() or md.decl.type.isIn()
+
 
 class _GenerateProtocolChildCode(_GenerateProtocolActorCode):
     def __init__(self):
@@ -4995,8 +5160,8 @@ class _GenerateProtocolChildCode(_GenerateProtocolActorCode):
         return md.decl.type.isInout() or md.decl.type.isOut()
 
 
-##-----------------------------------------------------------------------------
-## Utility passes
+# -----------------------------------------------------------------------------
+# Utility passes
 ##
 
 def _splitClassDeclDefn(cls):
@@ -5009,13 +5174,14 @@ methodDefns."""
         if isinstance(stmt, MethodDefn) and not stmt.decl.force_inline:
             decl, defn = _splitMethodDefn(stmt, cls.name)
             cls.stmts[i] = StmtDecl(decl)
-            defns.addstmts([ defn, Whitespace.NL ])
+            defns.addstmts([defn, Whitespace.NL])
 
     return cls, defns
 
+
 def _splitMethodDefn(md, clsname):
     saveddecl = deepcopy(md.decl)
-    md.decl.name = (clsname +'::'+ md.decl.name)
+    md.decl.name = (clsname + '::' + md.decl.name)
     md.decl.methodspec = MethodSpec.NONE
     md.decl.warn_unused = 0
     md.decl.only_for_definition = True
@@ -5059,9 +5225,8 @@ class _GenerateSkeletonImpl(Visitor):
             nsmethodimpls
         ]
 
-
     def visitClass(self, cls):
-        self.cls = Class(self.name, inherits=[ Inherit(Type(cls.name)) ])
+        self.cls = Class(self.name, inherits=[Inherit(Type(cls.name))])
         Visitor.visitClass(self, cls)
 
     def visitMethodDecl(self, md):
@@ -5070,34 +5235,34 @@ class _GenerateSkeletonImpl(Visitor):
         decl = deepcopy(md)
         decl.methodspec = MethodSpec.OVERRIDE
         impl = MethodDefn(MethodDecl(self.implname(md.name),
-                                             params=md.params,
-                                             ret=md.ret))
+                                     params=md.params,
+                                     ret=md.ret))
         if md.ret.ptr:
             impl.addstmt(StmtReturn(ExprLiteral.ZERO))
         elif md.ret == Type.BOOL:
             impl.addstmt(StmtReturn(ExprVar('false')))
 
-        self.cls.addstmts([ StmtDecl(decl), Whitespace.NL ])
+        self.cls.addstmts([StmtDecl(decl), Whitespace.NL])
         self.addmethodimpl(impl)
 
     def visitConstructorDecl(self, cd):
         self.cls.addstmt(StmtDecl(ConstructorDecl(self.name)))
         ctor = ConstructorDefn(ConstructorDecl(self.implname(self.name)))
-        ctor.addstmt(StmtExpr(ExprCall(ExprVar( 'MOZ_COUNT_CTOR'),
-                                               [ ExprVar(self.name) ])))
+        ctor.addstmt(StmtExpr(ExprCall(ExprVar('MOZ_COUNT_CTOR'),
+                                       [ExprVar(self.name)])))
         self.addmethodimpl(ctor)
 
     def visitDestructorDecl(self, dd):
         self.cls.addstmt(
             StmtDecl(DestructorDecl(self.name, methodspec=MethodSpec.VIRTUAL)))
         # FIXME/cjones: hack!
-        dtor = DestructorDefn(ConstructorDecl(self.implname('~' +self.name)))
-        dtor.addstmt(StmtExpr(ExprCall(ExprVar( 'MOZ_COUNT_DTOR'),
-                                               [ ExprVar(self.name) ])))
+        dtor = DestructorDefn(ConstructorDecl(self.implname('~' + self.name)))
+        dtor.addstmt(StmtExpr(ExprCall(ExprVar('MOZ_COUNT_DTOR'),
+                                       [ExprVar(self.name)])))
         self.addmethodimpl(dtor)
 
     def addmethodimpl(self, impl):
-        self.methodimpls.addstmts([ impl, Whitespace.NL ])
+        self.methodimpls.addstmts([impl, Whitespace.NL])
 
     def implname(self, method):
-        return self.name +'::'+ method
+        return self.name + '::' + method
