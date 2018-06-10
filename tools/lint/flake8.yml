@@ -16,6 +16,7 @@ flake8:
         - python/mozversioncontrol
         - python/safety
         - security/manager
+        - servo/
         - testing/firefox-ui
         - testing/mach_commands.py
         - testing/marionette/client
