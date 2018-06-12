@@ -10,6 +10,7 @@ exclude =
     gfx/angle/,
     gfx/harfbuzz,
     glx/skia/,
+    ipc/chromium/,
     js/*.configure,
     memory/moz.configure,
     security/nss/,
