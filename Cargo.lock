@@ -556,7 +556,7 @@ checksum = "0561146661ae44c579e993456bc76d11ce1e0c7d745e57b2fa7146b6e49fa2ad"
 dependencies = [
  "atty",
  "humantime",
- "log 0.4.1",
+ "log 0.4.2",
  "regex 0.2.2",
  "termcolor",
 ]
@@ -682,7 +682,7 @@ dependencies = [
  "cssparser",
  "cstr",
  "libc",
- "log 0.4.1",
+ "log 0.4.2",
  "malloc_size_of",
  "nsstring",
  "parking_lot",
@@ -722,7 +722,7 @@ dependencies = [
  "encoding_glue",
  "env_logger",
  "geckoservo",
- "log 0.4.1",
+ "log 0.4.2",
  "mp4parse_capi",
  "netwerk_helper",
  "nserror",
@@ -740,7 +740,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7a795170cbd85b5a7baa58d6d7525cae6a03e486859860c220f7ebbbdd379d0a"
 dependencies = [
  "khronos_api",
- "log 0.4.1",
+ "log 0.4.2",
  "xml-rs",
 ]
 
@@ -833,7 +833,7 @@ dependencies = [
  "glob",
  "lazy_static",
  "libc",
- "log 0.4.1",
+ "log 0.4.2",
  "mozjs_sys",
  "num-traits 0.1.43",
 ]
@@ -918,14 +918,14 @@ version = "0.3.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e19e8d5c34a3e0e2223db8e060f9e8264aeeb5c5fc64a4ee9965c062211c024b"
 dependencies = [
- "log 0.4.1",
+ "log 0.4.2",
 ]
 
 [[package]]
 name = "log"
-version = "0.4.1"
+version = "0.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "89f010e843f2b1a31dbd316b3b8d443758bc634bed37aabade59c686d644e0a2"
+checksum = "6fddaa003a65722a7fb9e26b0ce95921fe4ba590542ced664d8ce2fa26f9f3ac"
 dependencies = [
  "cfg-if",
 ]
@@ -1056,7 +1056,7 @@ version = "0.10.1"
 dependencies = [
  "bitreader",
  "byteorder",
- "log 0.4.1",
+ "log 0.4.2",
  "mp4parse_fallible",
  "num-traits 0.2.0",
 ]
@@ -1070,7 +1070,7 @@ name = "mp4parse_capi"
 version = "0.10.1"
 dependencies = [
  "byteorder",
- "log 0.4.1",
+ "log 0.4.2",
  "mp4parse",
  "num-traits 0.2.0",
 ]
@@ -1290,7 +1290,7 @@ checksum = "7079b8485b4f9d9560dee7a69ca8f6ca781f9f284ff9d2bf27255d440b03e4af"
 dependencies = [
  "binary-space-partition",
  "euclid",
- "log 0.4.1",
+ "log 0.4.2",
  "num-traits 0.1.43",
 ]
 
@@ -1546,7 +1546,7 @@ dependencies = [
  "bitflags",
  "cssparser",
  "fnv",
- "log 0.4.1",
+ "log 0.4.2",
  "matches",
  "phf",
  "phf_codegen",
@@ -1662,7 +1662,7 @@ dependencies = [
  "itoa 0.3.1",
  "kernel32-sys",
  "lazy_static",
- "log 0.4.1",
+ "log 0.4.2",
  "malloc_size_of",
  "malloc_size_of_derive",
  "matches",
@@ -1820,7 +1820,7 @@ checksum = "b9532748772222bf70297ec0e2ad0f17213b4a7dd0e6afb68e0a0768f69f4e4f"
 dependencies = [
  "bytes",
  "futures",
- "log 0.4.1",
+ "log 0.4.2",
 ]
 
 [[package]]
@@ -1861,7 +1861,7 @@ dependencies = [
  "env_logger",
  "libc",
  "libudev",
- "log 0.4.1",
+ "log 0.4.2",
  "rand 0.3.22",
  "runloop",
  "sha2",
@@ -1998,7 +1998,7 @@ dependencies = [
  "fxhash",
  "gleam",
  "lazy_static",
- "log 0.4.1",
+ "log 0.4.2",
  "num-traits 0.1.43",
  "plane-split",
  "rayon",
@@ -2041,7 +2041,7 @@ dependencies = [
  "foreign-types",
  "fxhash",
  "gleam",
- "log 0.4.1",
+ "log 0.4.2",
  "nsstring",
  "rayon",
  "thread_profiler",
