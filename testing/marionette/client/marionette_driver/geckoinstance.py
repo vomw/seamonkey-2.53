@@ -63,6 +63,8 @@ class GeckoInstance(object):
         "extensions.installDistroAddons": False,
         # Make sure Shield doesn't hit the network.
         "extensions.shield-recipe-client.api_url": "",
+        # Disable extensions compatibility dialogue.
+        # Removed in Firefox 61.
         "extensions.showMismatchUI": False,
         # Turn off extension updates so they don't bother tests
         "extensions.update.enabled": False,
