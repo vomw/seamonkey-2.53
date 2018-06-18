@@ -185,6 +185,7 @@ const char* mozilla::dom::ContentPrefs::gInitPrefs[] = {
   "network.cookie.lifetimePolicy",
   "network.dns.disablePrefetch",
   "network.dns.disablePrefetchFromHTTPS",
+  "network.file.disable_unc_paths",
   "network.jar.block-remote-files",
   "network.loadinfo.skip_type_assertion",
   "network.notify.changed",
