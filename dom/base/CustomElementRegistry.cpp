@@ -837,7 +837,7 @@ CustomElementRegistry::Define(const nsAString& aName,
 
 }
 
-void
+static void
 TryUpgrade(nsINode& aNode)
 {
   Element* element = aNode.IsElement() ? aNode.AsElement() : nullptr;
