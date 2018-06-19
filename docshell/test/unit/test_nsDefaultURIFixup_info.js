@@ -482,7 +482,17 @@ var testcases = [ {
     input: "plonk:8080",
     fixedURI: "http://plonk:8080/",
     protocolChange: true,
-  }
+  },
+  {
+    input: " \t mozilla.org/\t \t ",
+    fixedURI: "http://mozilla.org/",
+    alternateURI: "http://www.mozilla.org/",
+    protocolChange: true,
+  },
+  {
+    input: " moz\ti\tlla.org ",
+    keywordLookup: true,
+  },
 ];
 
 if (Services.appinfo.OS.toLowerCase().startsWith("win")) {
@@ -579,24 +589,26 @@ function do_single_test_run() {
 
       // Both APIs should then also be using the same spec.
       do_check_eq(!!fixupURIOnly, !!info.preferredURI);
-      if (fixupURIOnly)
-        do_check_eq(fixupURIOnly.spec, info.preferredURI.spec);
+      if (fixupURIOnly) {
+        do_check_eq(fixupURIOnly.spec, info.preferredURI.spec, "Fixed and preferred URI should match");
+      }
+
 
       let isFileURL = expectedFixedURI && expectedFixedURI.startsWith("file");
 
       // Check the fixedURI:
       let makeAlternativeURI = flags & urifixup.FIXUP_FLAGS_MAKE_ALTERNATE_URI;
       if (makeAlternativeURI && alternativeURI != null) {
-        do_check_eq(info.fixedURI.spec, alternativeURI);
+        do_check_eq(info.fixedURI.spec, alternativeURI, "should have gotten alternate URI");
       } else {
-        do_check_eq(info.fixedURI && info.fixedURI.spec, expectedFixedURI);
+        do_check_eq(info.fixedURI && info.fixedURI.spec, expectedFixedURI, "should get correct fixed URI");
       }
 
       // Check booleans on input:
       let couldDoKeywordLookup = flags & urifixup.FIXUP_FLAG_ALLOW_KEYWORD_LOOKUP;
-      do_check_eq(!!info.keywordProviderName, couldDoKeywordLookup && expectKeywordLookup);
-      do_check_eq(info.fixupChangedProtocol, expectProtocolChange);
-      do_check_eq(info.fixupCreatedAlternateURI, makeAlternativeURI && alternativeURI != null);
+      do_check_eq(!!info.keywordProviderName, couldDoKeywordLookup && expectKeywordLookup, "keyword lookup as expected");
+      do_check_eq(info.fixupChangedProtocol, expectProtocolChange, "protocol change as expected");
+      do_check_eq(info.fixupCreatedAlternateURI, makeAlternativeURI && alternativeURI != null, "alternative URI as expected");
 
       // Check the preferred URI
       if (couldDoKeywordLookup) {
@@ -610,19 +622,21 @@ function do_single_test_run() {
             }
             let searchURL = kSearchEngineURL.replace("{searchTerms}", urlparamInput);
             let spec = info.preferredURI.spec.replace(/%27/g, "'");
-            do_check_eq(spec, searchURL);
+            do_check_eq(spec, searchURL, "should get correct search URI");
           } else {
-            do_check_eq(info.preferredURI, null);
+            do_check_eq(info.preferredURI, null, "not expecting a preferred URI");
           }
         } else {
-          do_check_eq(info.preferredURI.spec, info.fixedURI.spec);
+          do_check_eq(info.preferredURI.spec, info.fixedURI.spec, "fixed URI should match");
         }
       } else {
         // In these cases, we should never be doing a keyword lookup and
         // the fixed URI should be preferred:
-        do_check_eq(info.preferredURI.spec, info.fixedURI.spec);
+        let prefURI = info.preferredURI && info.preferredURI.spec;
+        let fixedURI = info.fixedURI && info.fixedURI.spec;
+        do_check_eq(prefURI, fixedURI, "fixed URI should be same as expected");
       }
-      do_check_eq(sanitize(testInput), info.originalInput);
+      do_check_eq(sanitize(testInput), info.originalInput, "should mirror original input");
     }
   }
 }
