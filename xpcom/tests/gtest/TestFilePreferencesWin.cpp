@@ -3,6 +3,7 @@
 #include "mozilla/FilePreferences.h"
 #include "nsIFile.h"
 #include "nsXPCOMCID.h"
+#include "nsString.h"
 
 TEST(FilePreferencesWin, Normalization)
 {
