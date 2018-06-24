@@ -1,0 +1,64 @@
+--- nsStringBundle.h
++++ nsStringBundle.h
+@@ -8,22 +8,21 @@
+ 
+ #include "mozilla/ReentrantMonitor.h"
+ #include "nsIStringBundle.h"
+ #include "nsCOMPtr.h"
+ #include "nsString.h"
+ #include "nsCOMArray.h"
+ 
+ class nsIPersistentProperties;
+-class nsIStringBundleOverride;
+ 
+ class nsStringBundleBase : public nsIStringBundle
+ {
+ public:
+-    nsStringBundleBase(const char* aURLSpec, nsIStringBundleOverride*);
++    nsStringBundleBase(const char* aURLSpec);
+ 
+     nsresult ParseProperties(nsIPersistentProperties**);
+ 
+     NS_DECL_THREADSAFE_ISUPPORTS
+     NS_DECL_NSISTRINGBUNDLE
+ 
+     virtual nsresult LoadProperties() = 0;
+ 
+@@ -32,36 +31,32 @@ public:
+ protected:
+     virtual ~nsStringBundleBase();
+ 
+     virtual nsresult GetStringImpl(const nsACString& aName, nsAString& aResult) = 0;
+ 
+     virtual nsresult GetSimpleEnumerationImpl(nsISimpleEnumerator** elements) = 0;
+ 
+     nsCString              mPropertiesURL;
+-    nsCOMPtr<nsIStringBundleOverride> mOverrideStrings;
+     mozilla::ReentrantMonitor    mReentrantMonitor;
+     bool                         mAttemptedLoad;
+     bool                         mLoaded;
+ 
+-    nsresult GetCombinedEnumeration(nsIStringBundleOverride* aOverrideString,
+-                                    nsISimpleEnumerator** aResult);
+-
+     size_t SizeOfIncludingThisIfUnshared(mozilla::MallocSizeOf aMallocSizeOf) const override;
+ 
+ public:
+     static nsresult FormatString(const char16_t *formatStr,
+                                  const char16_t **aParams, uint32_t aLength,
+                                  nsAString& aResult);
+ };
+ 
+ class nsStringBundle : public nsStringBundleBase
+ {
+ public:
+-    nsStringBundle(const char* aURLSpec, nsIStringBundleOverride*);
++    nsStringBundle(const char* aURLSpec);
+ 
+     NS_DECL_ISUPPORTS_INHERITED
+ 
+     nsCOMPtr<nsIPersistentProperties> mProps;
+ 
+     nsresult LoadProperties() override;
+ 
+     size_t SizeOfIncludingThis(mozilla::MallocSizeOf aMallocSizeOf) const override;
