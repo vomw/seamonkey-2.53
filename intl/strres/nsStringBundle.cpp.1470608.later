@@ -1,0 +1,270 @@
+--- nsStringBundle.cpp
++++ nsStringBundle.cpp
+@@ -179,18 +178,18 @@ NS_IMPL_ISUPPORTS(StringBundleProxy, nsI
+  *
+  * Important: The memory allocated by these string bundles will never be freed
+  * before process shutdown, per the restrictions in SharedStringMap.h, so they
+  * should never be used for short-lived bundles.
+  */
+ class SharedStringBundle final : public nsStringBundleBase
+ {
+ public:
+-  SharedStringBundle(const char* aURLSpec, nsIStringBundleOverride* aOverrides)
+-    : nsStringBundleBase(aURLSpec, aOverrides)
++  SharedStringBundle(const char* aURLSpec)
++    : nsStringBundleBase(aURLSpec)
+   {}
+ 
+   /**
+    * Initialize the string bundle with a file descriptor pointing to a
+    * pre-populated key-value store for this string bundle. This should only be
+    * called in child processes, for bundles initially created in the parent
+    * process.
+    */
+@@ -283,32 +282,29 @@ NS_IMPL_ISUPPORTS(StringMapEnumerator, n
+ 
+ } // anonymous namespace
+ 
+ NS_IMPL_ISUPPORTS(nsStringBundleBase, nsIStringBundle)
+ 
+ NS_IMPL_ISUPPORTS_INHERITED0(nsStringBundle, nsStringBundleBase)
+ NS_IMPL_ISUPPORTS_INHERITED(SharedStringBundle, nsStringBundleBase, SharedStringBundle)
+ 
+-nsStringBundleBase::nsStringBundleBase(const char* aURLSpec,
+-                                       nsIStringBundleOverride* aOverrideStrings) :
++nsStringBundleBase::nsStringBundleBase(const char* aURLSpec) :
+   mPropertiesURL(aURLSpec),
+-  mOverrideStrings(aOverrideStrings),
+   mReentrantMonitor("nsStringBundle.mReentrantMonitor"),
+   mAttemptedLoad(false),
+   mLoaded(false)
+ {
+ }
+ 
+ nsStringBundleBase::~nsStringBundleBase()
+ {}
+ 
+-nsStringBundle::nsStringBundle(const char* aURLSpec,
+-                               nsIStringBundleOverride* aOverrideStrings)
+-  : nsStringBundleBase(aURLSpec, aOverrideStrings)
++nsStringBundle::nsStringBundle(const char* aURLSpec)
++  : nsStringBundleBase(aURLSpec)
+ {}
+ 
+ nsStringBundle::~nsStringBundle()
+ {
+ }
+ 
+ NS_IMETHODIMP
+ nsStringBundleBase::AsyncPreload()
+@@ -321,19 +317,16 @@ nsStringBundleBase::AsyncPreload()
+ 
+ size_t
+ nsStringBundle::SizeOfIncludingThis(MallocSizeOf aMallocSizeOf) const
+ {
+   size_t n = 0;
+   if (mProps) {
+     n += mProps->SizeOfIncludingThis(aMallocSizeOf);
+   }
+-  if (mOverrideStrings) {
+-    n += mOverrideStrings->SizeOfIncludingThis(aMallocSizeOf);
+-  }
+   return aMallocSizeOf(this) + n;
+ }
+ 
+ size_t
+ nsStringBundleBase::SizeOfIncludingThisIfUnshared(MallocSizeOf aMallocSizeOf) const
+ {
+   if (mRefCnt == 1) {
+     return SizeOfIncludingThis(aMallocSizeOf);
+@@ -344,19 +337,16 @@ nsStringBundleBase::SizeOfIncludingThisI
+ 
+ size_t
+ SharedStringBundle::SizeOfIncludingThis(MallocSizeOf aMallocSizeOf) const
+ {
+   size_t n = 0;
+   if (mStringMap) {
+     n += aMallocSizeOf(mStringMap);
+   }
+-  if (mOverrideStrings) {
+-    n += mOverrideStrings->SizeOfIncludingThis(aMallocSizeOf);
+-  }
+   return aMallocSizeOf(this) + n;
+ }
+ 
+ 
+ nsresult
+ nsStringBundleBase::ParseProperties(nsIPersistentProperties** aProps)
+ {
+   // this is different than mLoaded, because we only want to attempt
+@@ -509,25 +499,16 @@ nsStringBundleBase::GetStringFromAUTF8Na
+ 
+ NS_IMETHODIMP
+ nsStringBundleBase::GetStringFromName(const char* aName, nsAString& aResult)
+ {
+   NS_ENSURE_ARG_POINTER(aName);
+ 
+   ReentrantMonitorAutoEnter automon(mReentrantMonitor);
+ 
+-  // try override first
+-  if (mOverrideStrings) {
+-    nsresult rv;
+-    rv = mOverrideStrings->GetStringFromName(mPropertiesURL,
+-                                             nsDependentCString(aName),
+-                                             aResult);
+-    if (NS_SUCCEEDED(rv)) return rv;
+-  }
+-
+   return GetStringImpl(nsDependentCString(aName), aResult);
+ }
+ 
+ nsresult
+ nsStringBundle::GetStringImpl(const nsACString& aName, nsAString& aResult)
+ {
+   MOZ_TRY(LoadProperties());
+ 
+@@ -578,87 +559,21 @@ nsStringBundleBase::FormatStringFromName
+ 
+   nsAutoString formatStr;
+   nsresult rv = GetStringFromName(aName, formatStr);
+   if (NS_FAILED(rv)) return rv;
+ 
+   return FormatString(formatStr.get(), aParams, aLength, aResult);
+ }
+ 
+-
+-nsresult
+-nsStringBundleBase::GetCombinedEnumeration(nsIStringBundleOverride* aOverrideStrings,
+-                                           nsISimpleEnumerator** aResult)
+-{
+-  nsCOMPtr<nsISupports> supports;
+-  nsCOMPtr<nsIPropertyElement> propElement;
+-
+-  nsresult rv;
+-
+-  nsCOMPtr<nsIMutableArray> resultArray =
+-    do_CreateInstance(NS_ARRAY_CONTRACTID, &rv);
+-  NS_ENSURE_SUCCESS(rv, rv);
+-
+-  // first, append the override elements
+-  nsCOMPtr<nsISimpleEnumerator> overrideEnumerator;
+-  rv = aOverrideStrings->EnumerateKeysInBundle(mPropertiesURL,
+-                                               getter_AddRefs(overrideEnumerator));
+-
+-  bool hasMore;
+-  rv = overrideEnumerator->HasMoreElements(&hasMore);
+-  NS_ENSURE_SUCCESS(rv, rv);
+-  while (hasMore) {
+-
+-    rv = overrideEnumerator->GetNext(getter_AddRefs(supports));
+-    if (NS_SUCCEEDED(rv))
+-      resultArray->AppendElement(supports);
+-
+-    rv = overrideEnumerator->HasMoreElements(&hasMore);
+-    NS_ENSURE_SUCCESS(rv, rv);
+-  }
+-
+-  // ok, now we have the override elements in resultArray
+-  nsCOMPtr<nsISimpleEnumerator> propEnumerator;
+-  rv = GetSimpleEnumerationImpl(getter_AddRefs(propEnumerator));
+-  if (NS_FAILED(rv)) {
+-    return NS_NewArrayEnumerator(aResult, resultArray);
+-  }
+-
+-  do {
+-    rv = propEnumerator->GetNext(getter_AddRefs(supports));
+-    if (NS_SUCCEEDED(rv) &&
+-        (propElement = do_QueryInterface(supports, &rv))) {
+-
+-      // now check if its in the override bundle
+-      nsAutoCString key;
+-      propElement->GetKey(key);
+-
+-      nsAutoString value;
+-      rv = aOverrideStrings->GetStringFromName(mPropertiesURL, key, value);
+-
+-      // if it isn't there, then it is safe to append
+-      if (NS_FAILED(rv))
+-        resultArray->AppendElement(propElement);
+-    }
+-
+-    rv = propEnumerator->HasMoreElements(&hasMore);
+-    NS_ENSURE_SUCCESS(rv, rv);
+-  } while (hasMore);
+-
+-  return resultArray->Enumerate(aResult);
+-}
+-
+ NS_IMETHODIMP
+ nsStringBundleBase::GetSimpleEnumeration(nsISimpleEnumerator** aElements)
+ {
+   NS_ENSURE_ARG_POINTER(aElements);
+ 
+-  if (mOverrideStrings)
+-      return GetCombinedEnumeration(mOverrideStrings, aElements);
+-
+   return GetSimpleEnumerationImpl(aElements);
+ }
+ 
+ nsresult
+ nsStringBundle::GetSimpleEnumerationImpl(nsISimpleEnumerator** elements)
+ {
+   MOZ_TRY(LoadProperties());
+ 
+@@ -1045,17 +949,17 @@ nsStringBundleService::RegisterContentBu
+     }
+ 
+     proxy = do_QueryObject(cacheEntry->mBundle);
+     MOZ_ASSERT(proxy);
+     cacheEntry->remove();
+     delete cacheEntry;
+   }
+ 
+-  auto bundle = MakeRefPtr<SharedStringBundle>(aBundleURL.get(), mOverrideStrings);
++  auto bundle = MakeRefPtr<SharedStringBundle>(aBundleURL.get());
+   bundle->SetMapFile(aMapFile, aMapSize);
+ 
+   if (proxy) {
+     proxy->Retarget(bundle);
+   }
+ 
+   cacheEntry = insertIntoCache(bundle.forget(), aBundleURL);
+   mSharedBundles.insertBack(cacheEntry);
+@@ -1077,17 +981,17 @@ nsStringBundleService::getStringBundle(c
+     cacheEntry->remove();
+ 
+     shared = do_QueryObject(cacheEntry->mBundle);
+   } else {
+     // hasn't been cached, so insert it into the hash table
+     nsCOMPtr<nsIStringBundle> bundle;
+     bool isContent = IsContentBundle(key);
+     if (!isContent || !XRE_IsParentProcess()) {
+-      bundle = new nsStringBundle(aURLSpec, mOverrideStrings);
++      bundle = new nsStringBundle(aURLSpec);
+     }
+ 
+     // If this is a bundle which is used by the content processes, we want to
+     // load it into a shared memory region.
+     //
+     // If we're in the parent process, just create a new SharedStringBundle,
+     // and populate it from the properties file.
+     //
+@@ -1095,17 +999,17 @@ nsStringBundleService::getStringBundle(c
+     // the cache means that we haven't received its shared memory descriptor
+     // from the parent yet. There's not much we can do about that besides
+     // wait, but we need to return a bundle now. So instead of a shared memory
+     // bundle, we create a temporary proxy, which points to a non-shared
+     // bundle initially, and is retarged to a shared memory bundle when it
+     // becomes available.
+     if (isContent) {
+       if (XRE_IsParentProcess()) {
+-        shared = new SharedStringBundle(aURLSpec, mOverrideStrings);
++        shared = new SharedStringBundle(aURLSpec);
+         bundle = shared;
+       } else {
+         bundle = new StringBundleProxy(bundle.forget());
+       }
+     }
+ 
+     cacheEntry = insertIntoCache(bundle.forget(), key);
+   }
