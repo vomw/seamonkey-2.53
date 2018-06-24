@@ -13,13 +13,12 @@
 #include "nsCOMArray.h"
 
 class nsIPersistentProperties;
-class nsIStringBundleOverride;
 
 class nsStringBundle : public nsIStringBundle
 {
 public:
     // init version
-    nsStringBundle(const char* aURLSpec, nsIStringBundleOverride*);
+    nsStringBundle(const char* aURLSpec);
     nsresult LoadProperties();
 
     NS_DECL_THREADSAFE_ISUPPORTS
@@ -33,11 +32,8 @@ public:
 protected:
     virtual ~nsStringBundle();
 
-    nsresult GetCombinedEnumeration(nsIStringBundleOverride* aOverrideString,
-                                    nsISimpleEnumerator** aResult);
 private:
     nsCString              mPropertiesURL;
-    nsCOMPtr<nsIStringBundleOverride> mOverrideStrings;
     mozilla::ReentrantMonitor    mReentrantMonitor;
     bool                         mAttemptedLoad;
     bool                         mLoaded;
