@@ -32,7 +32,7 @@
 //     properties are a set of four box properties which are not
 //     already represented by an existing shorthand property.  For
 //     example, the logical property group for
-//     offset-{block,inline}-{start,end} contains the top, right,
+//     inset-{block,inline}-{start,end} contains the top, right,
 //     bottom and left physical properties, but there is no shorthand
 //     that sets those four properties.  A table must be defined in
 //     nsCSSProps.cpp named g<name_>LogicalGroupTable containing the
@@ -52,7 +52,7 @@ CSS_PROP_LOGICAL_GROUP_SHORTHAND(BorderStyle)
 CSS_PROP_LOGICAL_GROUP_SHORTHAND(BorderWidth)
 CSS_PROP_LOGICAL_GROUP_SHORTHAND(Margin)
 CSS_PROP_LOGICAL_GROUP_AXIS(MaxSize)
-CSS_PROP_LOGICAL_GROUP_BOX(Offset)
+CSS_PROP_LOGICAL_GROUP_BOX(Inset)
 CSS_PROP_LOGICAL_GROUP_SHORTHAND(Padding)
 CSS_PROP_LOGICAL_GROUP_AXIS(MinSize)
 CSS_PROP_LOGICAL_GROUP_AXIS(Size)
