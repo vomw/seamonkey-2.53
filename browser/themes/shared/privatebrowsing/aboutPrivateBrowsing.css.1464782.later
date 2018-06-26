@@ -1,0 +1,20 @@
+--- aboutPrivateBrowsing.css
++++ aboutPrivateBrowsing.css
+@@ -144,16 +144,16 @@ a.button {
+ }
+ 
+ .toggle:checked + .toggle-btn {
+   background: #16da00;
+   border-color: #0CA700;
+ }
+ 
+ .toggle:checked + .toggle-btn::after {
+-  offset-inline-start: 21px;
++  inset-inline-start: 21px;
+ }
+ 
+ .toggle:-moz-focusring + .toggle-btn {
+   outline: 2px solid rgba(0, 149, 221, 0.5);
+   outline-offset: 1px;
+   -moz-outline-radius: 2px;
+ }
