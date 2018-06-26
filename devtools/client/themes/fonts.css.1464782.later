@@ -1,0 +1,21 @@
+--- fonts.css
++++ fonts.css
+@@ -97,17 +97,17 @@
+ .font-css-code {
+   direction: ltr;
+   margin: 0;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   color: var(--theme-toolbar-color);
+   grid-column: span 2;
+   position: relative;
+-  offset-inline-start: -4px;
++  inset-inline-start: -4px;
+ }
+ 
+ .font-css-code-expander::before {
+   content: "\2026";
+   display: inline-block;
+   width: 12px;
+   height: 8px;
+   margin: 0 2px;

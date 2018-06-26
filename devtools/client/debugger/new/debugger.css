@@ -2655,8 +2655,8 @@ html .breakpoints-list .breakpoint.paused {
 
 .breakpoint .close-btn {
   position: absolute;
-  offset-inline-end: 13px;
-  offset-inline-start: auto;
+  inset-inline-end: 13px;
+  inset-inline-start: auto;
   top: 9px;
 }
 
@@ -2724,7 +2724,7 @@ html .breakpoints-list .breakpoint.paused {
 
 .expression-container__close-btn {
   position: absolute;
-  offset-inline-end: 0px;
+  inset-inline-end: 0px;
   top: 4px;
 }
 
@@ -3212,8 +3212,8 @@ html .command-bar > button:disabled {
   position: absolute;
   top: auto;
   bottom: 0;
-  offset-inline-end: 0;
-  offset-inline-start: auto;
+  inset-inline-end: 0;
+  inset-inline-start: auto;
 }
 
 .shortcutKeys {
