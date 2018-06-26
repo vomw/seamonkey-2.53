@@ -727,6 +727,7 @@ dependencies = [
  "nsstring",
  "prefs_parser",
  "rust_url_capi",
+ "rustc_version",
  "u2fhid",
  "webrender_bindings",
 ]
