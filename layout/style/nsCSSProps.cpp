@@ -3057,7 +3057,7 @@ nsCSSProps::kSubpropertyTable[eCSSProperty_COUNT - eCSSProperty_COUNT_no_shortha
 };
 
 
-static const nsCSSPropertyID gOffsetLogicalGroupTable[] = {
+static const nsCSSPropertyID gInsetLogicalGroupTable[] = {
   eCSSProperty_top,
   eCSSProperty_right,
   eCSSProperty_bottom,

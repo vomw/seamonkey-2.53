@@ -16,11 +16,12 @@
                               animation_value_type="ComputedValue",
                               allow_quirks=True, servo_restyle_damage = "reflow_out_of_flow")}
 % endfor
-// offset-* logical properties, map to "top" / "left" / "bottom" / "right"
+// inset-* logical properties, map to "top" / "left" / "bottom" / "right"
 % for side in LOGICAL_SIDES:
-    ${helpers.predefined_type("offset-%s" % side, "LengthOrPercentageOrAuto",
+    ${helpers.predefined_type("inset-%s" % side, "LengthOrPercentageOrAuto",
                               "computed::LengthOrPercentageOrAuto::Auto",
-                              spec="https://drafts.csswg.org/css-logical-props/#propdef-offset-%s" % side,
+                              spec="https://drafts.csswg.org/css-logical-props/#propdef-inset-%s" % side,
+                              alias="offset-%s" % side,
                               animation_value_type="ComputedValue", logical=True)}
 % endfor
 
