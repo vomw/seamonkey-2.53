@@ -703,6 +703,7 @@ dependencies = [
  "nserror",
  "nsstring",
  "rust_url_capi",
+ "rustc_version",
  "syn",
  "u2fhid",
  "webrender_bindings",

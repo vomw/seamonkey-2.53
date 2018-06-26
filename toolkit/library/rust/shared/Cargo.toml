@@ -27,6 +27,11 @@ cose-c = { version = "0.1.5" }
 log = {version = "0.3", features = ["release_max_level_info"]}
 syn = { version = "0.11", features = ["full", "visit", "parsing"] }
 
+[build-dependencies]
+# Use exactly version 0.2.1, which uses semver 0.6, which other crates
+# require (0.2.2 requires 0.9)
+rustc_version = "=0.2.1"
+
 [features]
 default = []
 bindgen = ["geckoservo/bindgen"]
