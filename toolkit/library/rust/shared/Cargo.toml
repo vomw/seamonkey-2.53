@@ -21,6 +21,11 @@ encoding_glue = { path = "../../../../intl/encoding_glue" }
 audioipc-client = { path = "../../../../media/audioipc/client", optional = true }
 audioipc-server = { path = "../../../../media/audioipc/server", optional = true }
 
+[build-dependencies]
+# Use exactly version 0.2.1, which uses semver 0.6, which other crates
+# require (0.2.2 requires 0.9)
+rustc_version = "=0.2.1"
+
 [features]
 default = []
 bindgen = ["geckoservo/bindgen"]

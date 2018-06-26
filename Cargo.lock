@@ -648,7 +648,17 @@ dependencies = [
  "nserror",
  "nsstring",
  "rust_url_capi",
+ "rustc_version",
  "webrender_bindings",
+]
+
+[[package]]
+name = "rustc_version"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b9743a7670d88d5d52950408ecdb7c71d8986251ab604d4689dd2ca25c9bca69"
+dependencies = [
+ "semver",
 ]
 
 [[package]]
