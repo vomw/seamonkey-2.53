@@ -66,7 +66,4 @@ FINAL_LIBRARY = 'gkmedias'
 AllowCompilerWarnings()
 
 if CONFIG['CC_TYPE'] in ('clang', 'gcc'):
-    if CONFIG['OS_ARCH'] == 'WINNT':
         CFLAGS += ['-std=gnu89']
-    else:
-        CFLAGS += ['-std=c89']
