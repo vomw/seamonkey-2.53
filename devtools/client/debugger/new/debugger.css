@@ -3000,8 +3000,8 @@ html .breakpoints-list .breakpoint.paused {
 
 .breakpoint .close-btn {
   position: absolute;
-  offset-inline-end: 13px;
-  offset-inline-start: auto;
+  inset-inline-end: 13px;
+  inset-inline-start: auto;
   top: 9px;
 }
 
@@ -3103,7 +3103,7 @@ html .breakpoints-list .breakpoint.paused {
 
 .expression-container__close-btn {
   position: absolute;
-  offset-inline-end: 0px;
+  inset-inline-end: 0px;
   top: 0px;
 }
 
@@ -3890,8 +3890,8 @@ img.ignore-exceptions {
 .welcomebox .command-bar-button {
   position: absolute;
   top: auto;
-  offset-inline-end: 0;
-  offset-inline-start: auto;
+  inset-inline-end: 0;
+  inset-inline-start: auto;
   bottom: 0;
 }
 

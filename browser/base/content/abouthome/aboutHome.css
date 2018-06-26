@@ -363,7 +363,7 @@ body[narrow] #restorePreviousSession::before {
   display: block;
   position: absolute;
   top: 12px;
-  offset-inline-end: 12px;
+  inset-inline-end: 12px;
   width: 67px;
   height: 19px;
 }
