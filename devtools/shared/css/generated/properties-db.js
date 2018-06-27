@@ -3103,10 +3103,10 @@ exports.CSS_PROPERTIES = {
       "mix-blend-mode",
       "object-fit",
       "object-position",
-      "offset-block-end",
-      "offset-block-start",
-      "offset-inline-end",
-      "offset-inline-start",
+      "inset-block-start",
+      "inset-block-end",
+      "inset-inline-start",
+      "inset-inline-end",
       "opacity",
       "order",
       "-moz-orient",
@@ -7141,6 +7141,74 @@ exports.CSS_PROPERTIES = {
       "unset"
     ]
   },
+  "inset-block-end": {
+    "isInherited": false,
+    "subproperties": [
+      "inset-block-end"
+    ],
+    "supports": [
+      6,
+      8
+    ],
+    "values": [
+      "auto",
+      "calc",
+      "inherit",
+      "initial",
+      "unset"
+    ]
+  },
+  "inset-block-start": {
+    "isInherited": false,
+    "subproperties": [
+      "inset-block-start"
+    ],
+    "supports": [
+      6,
+      8
+    ],
+    "values": [
+      "auto",
+      "calc",
+      "inherit",
+      "initial",
+      "unset"
+    ]
+  },
+  "inset-inline-end": {
+    "isInherited": false,
+    "subproperties": [
+      "inset-inline-end"
+    ],
+    "supports": [
+      6,
+      8
+    ],
+    "values": [
+      "auto",
+      "calc",
+      "inherit",
+      "initial",
+      "unset"
+    ]
+  },
+  "inset-inline-start": {
+    "isInherited": false,
+    "subproperties": [
+      "inset-inline-start"
+    ],
+    "supports": [
+      6,
+      8
+    ],
+    "values": [
+      "auto",
+      "calc",
+      "inherit",
+      "initial",
+      "unset"
+    ]
+  },
   "isolation": {
     "isInherited": false,
     "subproperties": [
@@ -8197,74 +8265,6 @@ exports.CSS_PROPERTIES = {
       "left",
       "right",
       "top",
-      "unset"
-    ]
-  },
-  "offset-block-end": {
-    "isInherited": false,
-    "subproperties": [
-      "offset-block-end"
-    ],
-    "supports": [
-      6,
-      8
-    ],
-    "values": [
-      "auto",
-      "calc",
-      "inherit",
-      "initial",
-      "unset"
-    ]
-  },
-  "offset-block-start": {
-    "isInherited": false,
-    "subproperties": [
-      "offset-block-start"
-    ],
-    "supports": [
-      6,
-      8
-    ],
-    "values": [
-      "auto",
-      "calc",
-      "inherit",
-      "initial",
-      "unset"
-    ]
-  },
-  "offset-inline-end": {
-    "isInherited": false,
-    "subproperties": [
-      "offset-inline-end"
-    ],
-    "supports": [
-      6,
-      8
-    ],
-    "values": [
-      "auto",
-      "calc",
-      "inherit",
-      "initial",
-      "unset"
-    ]
-  },
-  "offset-inline-start": {
-    "isInherited": false,
-    "subproperties": [
-      "offset-inline-start"
-    ],
-    "supports": [
-      6,
-      8
-    ],
-    "values": [
-      "auto",
-      "calc",
-      "inherit",
-      "initial",
       "unset"
     ]
   },
