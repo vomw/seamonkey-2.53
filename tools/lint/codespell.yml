@@ -6,6 +6,7 @@ codespell:
         - build/docs
         - python/docs
         - python/mozlint
+        - python/safety/
         - testing/mozbase/docs
         - toolkit/components/extensions/docs
         - toolkit/crashreporter/docs
