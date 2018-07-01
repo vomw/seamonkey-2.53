@@ -136,9 +136,9 @@ dependencies = [
 
 [[package]]
 name = "bindgen"
-version = "0.33.2"
+version = "0.37.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "603ed8d8392ace9581e834e26bd09799bf1e989a79bd1aedbb893e72962bdc6e"
+checksum = "1b25ab82877ea8fe6ce1ce1f8ac54361f0218bad900af9eb11803994bf67c221"
 dependencies = [
  "cexpr",
  "cfg-if",
@@ -146,8 +146,9 @@ dependencies = [
  "clap",
  "lazy_static",
  "peeking_take_while",
- "quote 0.3.15",
- "regex 0.2.2",
+ "proc-macro2 0.3.5",
+ "quote 0.5.2",
+ "regex 1.0.0",
  "which",
 ]
 
@@ -208,9 +209,9 @@ checksum = "4785bdd1c96b2a846b2bd7cc02e86b6b3dbf14e7e53446c4f54c92a361040822"
 
 [[package]]
 name = "clang-sys"
-version = "0.22.0"
+version = "0.23.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "939a1a34310b120d26eba35c29475933128b0ec58e24b43327f8dbe6036fc538"
+checksum = "d7f7c04e52c35222fffcc3a115b5daf5f7e2bfb71c13c4e2321afe1fc71859c2"
 dependencies = [
  "glob",
  "libc",
@@ -377,7 +378,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f3a5383ae18dbfdeb569ed62019f5bddb2a95cd2d3833313c475a0d014777805"
 dependencies = [
  "phf_codegen",
- "proc-macro2 0.3.6",
+ "proc-macro2 0.3.5",
  "procedural-masquerade",
  "quote 0.5.2",
  "syn 0.13.1",
@@ -469,7 +470,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b315f49c7b6db3708bca6e6913c194581a44ec619b7a39e131d4dd63733a3698"
 dependencies = [
  "ident_case",
- "proc-macro2 0.3.6",
+ "proc-macro2 0.3.5",
  "quote 0.5.2",
  "syn 0.13.1",
 ]
@@ -1308,9 +1309,9 @@ version = "0.0.1"
 
 [[package]]
 name = "proc-macro2"
-version = "0.3.6"
+version = "0.3.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "49b6a521dc81b643e9a51e0d1cf05df46d5a2f3c0280ea72bcb68276ba64a118"
+checksum = "77997c53ae6edd6d187fec07ec41b207063b5ee6f33680e9fa86d405cdd313d4"
 dependencies = [
  "unicode-xid",
 ]
@@ -1353,17 +1354,11 @@ checksum = "eda5fe9b71976e62bc81b781206aaa076401769b2143379d3eb2118388babac4"
 
 [[package]]
 name = "quote"
-version = "0.3.15"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7a6e920b65c65f10b2ae65c831a81a073a89edd28c7cce89475bff467ab4167a"
-
-[[package]]
-name = "quote"
 version = "0.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9949cfe66888ffe1d53e6ec9d9f3b70714083854be20fd5e271b232a017401e8"
 dependencies = [
- "proc-macro2 0.3.6",
+ "proc-macro2 0.3.5",
 ]
 
 [[package]]
@@ -1724,7 +1719,7 @@ version = "0.13.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "91b52877572087400e83d24b9178488541e3d535259e04ff17a63df1e5ceff59"
 dependencies = [
- "proc-macro2 0.3.6",
+ "proc-macro2 0.3.5",
  "quote 0.5.2",
  "unicode-xid",
 ]
@@ -1746,7 +1741,7 @@ version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "98cad891cd238c98e1f0aec9f7c0f620aa696e4e5f7daba56ac67b5e86a6b049"
 dependencies = [
- "proc-macro2 0.3.6",
+ "proc-macro2 0.3.5",
  "quote 0.5.2",
  "syn 0.13.1",
  "unicode-xid",
