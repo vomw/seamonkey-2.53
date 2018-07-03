@@ -13,7 +13,7 @@ desc = """Reliable start/stop/configuration of Mozilla Applications (Firefox, Th
 
 deps = ['mozdevice >= 0.37',
         'mozfile >= 1.0',
-        'mozinfo >= 0.7',
+        'mozinfo>=0.7,<2',
         'mozlog >= 3.0',
         'mozprocess >= 0.23',
         'mozprofile >= 0.18',
