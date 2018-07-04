@@ -1,0 +1,21 @@
+--- NewContributors.md
++++ NewContributors.md
+@@ -91,17 +91,17 @@ Getting the code, running tests
+        --binary $FF_NIGHTLY_PATH`.
+ 
+        * These are the same tests that you ran with `./mach
+          marionette test`, but they are testing the Firefox Nightly
+          that you just installed.  (`./mach marionette test`
+          just calls code in runtests.py).
+ 
+      * Configure Mercurial with helpful extensions for Mozilla
+-       development by running `./mach mercurial-setup`.
++       development by running `./mach vcs-setup`.
+ 
+        * It should install extensions like firefox-trees and set
+          you up to be able to use MozReview, our code-review tool.
+ 
+        * If it asks you about activating the mq extension, I suggest
+          you respond with 'No'.
+ 
+ [mach]: https://developer.mozilla.org/en-US/docs/Mozilla/Developer_guide/mach
