@@ -1,0 +1,55 @@
+--- DllBlocklistWin.cpp
++++ DllBlocklistWin.cpp
+@@ -352,31 +352,23 @@ private:
+   DWORD   mPrevProt;
+ };
+ 
+ bool
+ InitializeDllBlocklistOOP(HANDLE aChildProcess)
+ {
+   mozilla::CrossProcessDllInterceptor intcpt(aChildProcess);
+   intcpt.Init(L"ntdll.dll");
+-  bool ok = stub_NtMapViewOfSection.SetDetour(intcpt, "NtMapViewOfSection",
++  bool ok = stub_NtMapViewOfSection.SetDetour(aChildProcess, intcpt,
++                                              "NtMapViewOfSection",
+                                               &patched_NtMapViewOfSection);
+   if (!ok) {
+     return false;
+   }
+ 
+-  // Set the child process's copy of stub_NtMapViewOfSection
+-  SIZE_T bytesWritten;
+-  ok = !!::WriteProcessMemory(aChildProcess, &stub_NtMapViewOfSection,
+-                              &stub_NtMapViewOfSection,
+-                              sizeof(stub_NtMapViewOfSection), &bytesWritten);
+-  if (!ok) {
+-    return false;
+-  }
+-
+   // Because aChildProcess has just been created in a suspended state, its
+   // dynamic linker has not yet been initialized, thus its executable has
+   // not yet been linked with ntdll.dll. If the blocklist hook intercepts a
+   // library load prior to the link, the hook will be unable to invoke any
+   // ntdll.dll functions.
+   //
+   // We know that the executable for our *current* process's binary is already
+   // linked into ntdll, so we obtain the IAT from our own executable and graft
+@@ -402,16 +394,18 @@ InitializeDllBlocklistOOP(HANDLE aChildP
+   // Find the length by iterating through the table until we find a null entry
+   PIMAGE_THUNK_DATA curIatThunk = firstIatThunk;
+   while (mozilla::nt::PEHeaders::IsValid(curIatThunk)) {
+     ++curIatThunk;
+   }
+ 
+   ptrdiff_t iatLength = (curIatThunk - firstIatThunk) * sizeof(IMAGE_THUNK_DATA);
+ 
++  SIZE_T bytesWritten;
++
+   { // Scope for prot
+     AutoVirtualProtect prot(firstIatThunk, iatLength, PAGE_READWRITE,
+                             aChildProcess);
+     if (!prot) {
+       return false;
+     }
+ 
+     ok = !!::WriteProcessMemory(aChildProcess, firstIatThunk, firstIatThunk,
