@@ -755,7 +755,7 @@ SpeechRecognition::Start(const Optional<NonNull<DOMMediaStream>>& aStream,
   if (aStream.WasPassed()) {
     StartRecording(&aStream.Value());
   } else {
-    AutoNoJSAPI();
+    AutoNoJSAPI nojsapi;
     MediaManager* manager = MediaManager::Get();
     manager->GetUserMedia(GetOwner(),
                           constraints,
