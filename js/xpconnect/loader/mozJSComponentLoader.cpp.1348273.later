@@ -1,0 +1,78 @@
+--- mozJSComponentLoader.cpp
++++ mozJSComponentLoader.cpp
+@@ -51,20 +52,16 @@
+ #include "mozilla/ResultExtensions.h"
+ #include "mozilla/ScriptPreloader.h"
+ #include "mozilla/dom/DOMPrefs.h"
+ #include "mozilla/dom/ScriptSettings.h"
+ #include "mozilla/ResultExtensions.h"
+ #include "mozilla/UniquePtrExtensions.h"
+ #include "mozilla/Unused.h"
+ 
+-#ifdef MOZ_CRASHREPORTER
+-#include "mozilla/ipc/CrashReporterClient.h"
+-#endif
+-
+ using namespace mozilla;
+ using namespace mozilla::scache;
+ using namespace mozilla::loader;
+ using namespace xpc;
+ using namespace JS;
+ 
+ static const char kObserverServiceContractID[] = "@mozilla.org/observer-service;1";
+ 
+@@ -358,51 +355,47 @@ ResolveModuleObjectProperty(JSContext* a
+         }
+         if (found) {
+             return lexical;
+         }
+     }
+     return aModObj;
+ }
+ 
+-#ifdef MOZ_CRASHREPORTER
+ static mozilla::Result<nsCString, nsresult> ReadScript(ComponentLoaderInfo& aInfo);
+ 
+ static nsresult
+-AnnotateScriptContents(const nsACString& aName, const nsACString& aURI)
++AnnotateScriptContents(CrashReporter::Annotation aName, const nsACString& aURI)
+ {
+     ComponentLoaderInfo info(aURI);
+ 
+     nsCString str;
+     MOZ_TRY_VAR(str, ReadScript(info));
+ 
+     // The crash reporter won't accept any strings with embedded nuls. We
+     // shouldn't have any here, but if we do because of data corruption, we
+     // still want the annotation. So replace any embedded nuls before
+     // annotating.
+     str.ReplaceSubstring(NS_LITERAL_CSTRING("\0"), NS_LITERAL_CSTRING("\\0"));
+ 
+     CrashReporter::AnnotateCrashReport(aName, str);
+ 
+     return NS_OK;
+ }
+-#endif // defined MOZ_CRASHREPORTER
+ 
+ nsresult
+ mozJSComponentLoader::AnnotateCrashReport()
+ {
+-#ifdef MOZ_CRASHREPORTER
+     Unused << AnnotateScriptContents(
+-        NS_LITERAL_CSTRING("nsAsyncShutdownComponent"),
++        CrashReporter::Annotation::nsAsyncShutdownComponent,
+         NS_LITERAL_CSTRING("resource://gre/components/nsAsyncShutdown.js"));
+ 
+     Unused << AnnotateScriptContents(
+-        NS_LITERAL_CSTRING("AsyncShutdownModule"),
++        CrashReporter::Annotation::AsyncShutdownModule,
+         NS_LITERAL_CSTRING("resource://gre/modules/AsyncShutdown.jsm"));
+-#endif // defined MOZ_CRASHREPORTER
+ 
+     return NS_OK;
+ }
+ 
+ const mozilla::Module*
+ mozJSComponentLoader::LoadModule(FileLocation& aFile)
+ {
+     if (!NS_IsMainThread()) {
