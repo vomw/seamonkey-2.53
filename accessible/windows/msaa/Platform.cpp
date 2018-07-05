@@ -335,7 +335,7 @@ AccumulateInstantiatorStats(const nsAString& aValue)
 
   if (!aValue.IsEmpty()) {
     CrashReporter::
-      AnnotateCrashReport(NS_LITERAL_CSTRING("AccessibilityClient"),
+      AnnotateCrashReport(CrashReporter::Annotation::AccessibilityClient,
                           NS_ConvertUTF16toUTF8(aValue));
   }
 }
