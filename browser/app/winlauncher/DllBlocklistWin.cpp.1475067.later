@@ -1,0 +1,173 @@
+--- DllBlocklistWin.cpp
++++ DllBlocklistWin.cpp
+@@ -6,19 +6,29 @@
+ 
+ #include "NativeNt.h"
+ #include "nsWindowsDllInterceptor.h"
+ #include "mozilla/ArrayUtils.h"
+ #include "mozilla/Attributes.h"
+ #include "mozilla/Types.h"
+ #include "mozilla/WindowsDllBlocklist.h"
+ 
++#define MOZ_LITERAL_UNICODE_STRING(s) \
++  { \
++    /* Length of the string in bytes, less the null terminator */ \
++    sizeof(s) - sizeof(wchar_t), \
++    /* Length of the string in bytes, including the null terminator */ \
++    sizeof(s), \
++    /* Pointer to the buffer */ \
++    const_cast<wchar_t*>(s) \
++  }
++
+ #define DLL_BLOCKLIST_ENTRY(name, ...) \
+-  { L##name, __VA_ARGS__ },
+-#define DLL_BLOCKLIST_CHAR_TYPE wchar_t
++  { MOZ_LITERAL_UNICODE_STRING(L##name), __VA_ARGS__ },
++#define DLL_BLOCKLIST_STRING_TYPE UNICODE_STRING
+ 
+ // Restrict the blocklist definitions to Nightly-only for now
+ #if defined(NIGHTLY_BUILD)
+ #include "mozilla/WindowsDllBlocklistDefs.h"
+ #else
+ #include "mozilla/WindowsDllBlocklistCommon.h"
+ DLL_BLOCKLIST_DEFINITIONS_BEGIN
+ DLL_BLOCKLIST_DEFINITIONS_END
+@@ -29,72 +39,72 @@ extern uint32_t gBlocklistInitFlags;
+ static const HANDLE kCurrentProcess = reinterpret_cast<HANDLE>(-1);
+ 
+ class MOZ_STATIC_CLASS MOZ_TRIVIAL_CTOR_DTOR NativeNtBlockSet final
+ {
+   struct NativeNtBlockSetEntry
+   {
+     NativeNtBlockSetEntry() = default;
+     ~NativeNtBlockSetEntry() = default;
+-    NativeNtBlockSetEntry(const wchar_t* aName, uint64_t aVersion,
++    NativeNtBlockSetEntry(const UNICODE_STRING& aName, uint64_t aVersion,
+                           NativeNtBlockSetEntry* aNext)
+       : mName(aName)
+       , mVersion(aVersion)
+       , mNext(aNext)
+     {}
+-    const wchar_t*          mName;
++    UNICODE_STRING          mName;
+     uint64_t                mVersion;
+     NativeNtBlockSetEntry*  mNext;
+   };
+ 
+ public:
+   // Constructor and destructor MUST be trivial
+   NativeNtBlockSet() = default;
+   ~NativeNtBlockSet() = default;
+ 
+-  void Add(const wchar_t* aName, uint64_t aVersion);
++  void Add(const UNICODE_STRING& aName, uint64_t aVersion);
+   void Write(HANDLE aFile);
+ 
+ private:
+-  static NativeNtBlockSetEntry* NewEntry(const wchar_t* aName, uint64_t aVersion,
++  static NativeNtBlockSetEntry* NewEntry(const UNICODE_STRING& aName,
++                                         uint64_t aVersion,
+                                          NativeNtBlockSetEntry* aNextEntry);
+ 
+ private:
+   NativeNtBlockSetEntry* mFirstEntry;
+   // SRWLOCK_INIT == 0, so this is okay to use without any additional work as
+   // long as NativeNtBlockSet is instantiated statically
+   SRWLOCK                mLock;
+ };
+ 
+ NativeNtBlockSet::NativeNtBlockSetEntry*
+-NativeNtBlockSet::NewEntry(const wchar_t* aName, uint64_t aVersion,
++NativeNtBlockSet::NewEntry(const UNICODE_STRING& aName, uint64_t aVersion,
+                            NativeNtBlockSet::NativeNtBlockSetEntry* aNextEntry)
+ {
+   HANDLE processHeap = mozilla::nt::RtlGetProcessHeap();
+   if (!processHeap) {
+     return nullptr;
+   }
+ 
+   PVOID memory = ::RtlAllocateHeap(processHeap, 0, sizeof(NativeNtBlockSetEntry));
+   if (!memory) {
+     return nullptr;
+   }
+ 
+   return new (memory) NativeNtBlockSetEntry(aName, aVersion, aNextEntry);
+ }
+ 
+ void
+-NativeNtBlockSet::Add(const wchar_t* aName, uint64_t aVersion)
++NativeNtBlockSet::Add(const UNICODE_STRING& aName, uint64_t aVersion)
+ {
+   ::RtlAcquireSRWLockExclusive(&mLock);
+ 
+   for (NativeNtBlockSetEntry* entry = mFirstEntry; entry; entry = entry->mNext) {
+-    // We just need to compare the string pointers, not the strings themselves,
+-    // as we always pass in the strings statically defined in the blocklist.
+-    if (aName == entry->mName && aVersion == entry->mVersion) {
++    if (::RtlEqualUnicodeString(&entry->mName, &aName, TRUE) &&
++        aVersion == entry->mVersion) {
+       ::RtlReleaseSRWLockExclusive(&mLock);
+       return;
+     }
+   }
+ 
+   // Not present, add it
+   NativeNtBlockSetEntry* newEntry = NewEntry(aName, aVersion, mFirstEntry);
+   mFirstEntry = newEntry;
+@@ -113,18 +123,19 @@ NativeNtBlockSet::Write(HANDLE aFile)
+   // It would be nicer to use RAII here. However, its destructor
+   // might not run if an exception occurs, in which case we would never release
+   // the lock (MSVC warns about this possibility). So we acquire and release
+   // manually.
+   ::AcquireSRWLockExclusive(&mLock);
+ 
+   MOZ_SEH_TRY {
+     for (auto entry = mFirstEntry; entry; entry = entry->mNext) {
+-      int convOk = ::WideCharToMultiByte(CP_UTF8, 0, entry->mName, -1, buf,
+-                                         sizeof(buf), nullptr, nullptr);
++      int convOk = ::WideCharToMultiByte(CP_UTF8, 0, entry->mName.Buffer,
++                                         entry->mName.Length / sizeof(wchar_t),
++                                         buf, sizeof(buf), nullptr, nullptr);
+       if (!convOk) {
+         continue;
+       }
+ 
+       // write name[,v.v.v.v];
+       if (!WriteFile(aFile, buf, convOk, &nBytes, nullptr)) {
+         continue;
+       }
+@@ -220,29 +231,29 @@ CheckBlockInfo(const DllBlockInfo* aInfo
+ static bool
+ IsDllAllowed(const UNICODE_STRING& aLeafName, void* aBaseAddress)
+ {
+   if (mozilla::nt::Contains12DigitHexString(aLeafName) ||
+       mozilla::nt::IsFileNameAtLeast16HexDigits(aLeafName)) {
+     return false;
+   }
+ 
+-  UNICODE_STRING testStr;
+   DECLARE_POINTER_TO_FIRST_DLL_BLOCKLIST_ENTRY(info);
+-  while (info->name) {
+-    ::RtlInitUnicodeString(&testStr, info->name);
+-    if (::RtlEqualUnicodeString(&aLeafName, &testStr, TRUE)) {
++  DECLARE_POINTER_TO_LAST_DLL_BLOCKLIST_ENTRY(end);
++
++  while (info < end) {
++    if (::RtlEqualUnicodeString(&aLeafName, &info->name, TRUE)) {
+       break;
+     }
+ 
+     ++info;
+   }
+ 
+   uint64_t version;
+-  if (info->name && !CheckBlockInfo(info, aBaseAddress, version)) {
++  if (info->name.Length && !CheckBlockInfo(info, aBaseAddress, version)) {
+     gBlockSet.Add(info->name, version);
+     return false;
+   }
+ 
+   return true;
+ }
+ 
+ typedef decltype(&NtMapViewOfSection) NtMapViewOfSection_func;

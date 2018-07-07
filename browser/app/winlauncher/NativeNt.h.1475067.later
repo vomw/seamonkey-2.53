@@ -1,0 +1,50 @@
+--- NativeNt.h
++++ NativeNt.h
+@@ -143,16 +143,23 @@ MatchUnicodeString(const UNICODE_STRING&
+   }
+ 
+   return true;
+ }
+ 
+ inline bool
+ Contains12DigitHexString(const UNICODE_STRING& aLeafName)
+ {
++  // Quick check: If the string is too short, don't bother
++  // (We need at least 12 hex digits, one char for '.', and 3 for extension)
++  const USHORT kMinLen = (12 + 1 + 3) * sizeof(wchar_t);
++  if (aLeafName.Length < kMinLen) {
++    return false;
++  }
++
+   uint16_t start, end;
+   if (!FindCharInUnicodeString(aLeafName, L'.', start)) {
+     return false;
+   }
+ 
+   ++start;
+   if (!FindCharInUnicodeString(aLeafName, L'.', end, start)) {
+     return false;
+@@ -168,16 +175,23 @@ Contains12DigitHexString(const UNICODE_S
+   test.MaximumLength = test.Length;
+ 
+   return MatchUnicodeString(test, &IsHexDigit);
+ }
+ 
+ inline bool
+ IsFileNameAtLeast16HexDigits(const UNICODE_STRING& aLeafName)
+ {
++  // Quick check: If the string is too short, don't bother
++  // (We need 16 hex digits, one char for '.', and 3 for extension)
++  const USHORT kMinLen = (16 + 1 + 3) * sizeof(wchar_t);
++  if (aLeafName.Length < kMinLen) {
++    return false;
++  }
++
+   uint16_t dotIndex;
+   if (!FindCharInUnicodeString(aLeafName, L'.', dotIndex)) {
+     return false;
+   }
+ 
+   if (dotIndex < 16) {
+     return false;
+   }
