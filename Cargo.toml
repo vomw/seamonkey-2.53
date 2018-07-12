@@ -7,6 +7,7 @@
 members = [
   "js/src",
   "js/rust",
+  "toolkit/crashreporter/rust",
   "toolkit/library/gtest/rust",
   "toolkit/library/rust/",
 ]
