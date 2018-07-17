@@ -6,6 +6,11 @@ flake8:
         - build/
         - config/
         - configure.py
+        - gfx/gl/
+        - gfx/layers/
+        - intl/
+        - ipc/pull-chromium.py
+        - ipc/ipdl/
         - layout/tools/reftest
         - python/mach
         - python/mach_commands.py
