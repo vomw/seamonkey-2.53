@@ -1,0 +1,22 @@
+--- nsBrowserGlue.js
++++ nsBrowserGlue.js
+@@ -7,17 +7,17 @@ const XULNS = "http://www.mozilla.org/ke
+ ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
+ ChromeUtils.import("resource://gre/modules/Services.jsm");
+ ChromeUtils.import("resource://gre/modules/AppConstants.jsm");
+ 
+ (function earlyBlankFirstPaint() {
+   if (!Services.prefs.getBoolPref("browser.startup.blankWindow", false))
+     return;
+ 
+-  let store = Cc["@mozilla.org/xul/xulstore;1"].getService(Ci.nsIXULStore);
++  let store = Services.xulStore;
+   let getValue = attr =>
+     store.getValue("chrome://browser/content/browser.xul", "main-window", attr);
+   let width = getValue("width");
+   let height = getValue("height");
+ 
+   // The clean profile case isn't handled yet. Return early for now.
+   if (!width || !height)
+     return;
+
