@@ -1,0 +1,22 @@
+--- test_refresh_firefox.py
++++ test_refresh_firefox.py
+@@ -220,18 +220,17 @@ class TestFirefoxRefresh(MarionetteTestC
+             ex => resolve(ex)
+           );
+         """, script_args=(self._bookmarkURL,))
+         self.assertEqual(titleInBookmarks, self._bookmarkText)
+ 
+     def checkBookmarkToolbarVisibility(self):
+         toolbarVisible = self.marionette.execute_script("""
+           const BROWSER_DOCURL = "chrome://browser/content/browser.xul";
+-          let xulStore = Cc["@mozilla.org/xul/xulstore;1"].getService(Ci.nsIXULStore);
+-          return xulStore.getValue(BROWSER_DOCURL, "PersonalToolbar", "collapsed")
++          return Services.xulStore.getValue(BROWSER_DOCURL, "PersonalToolbar", "collapsed");
+         """)
+         self.assertEqual(toolbarVisible, "false")
+ 
+     def checkHistory(self):
+         historyResult = self.runAsyncCode("""
+           let resolve = arguments[arguments.length - 1];
+           PlacesUtils.history.fetch(arguments[0]).then(pageInfo => {
+             if (!pageInfo) {

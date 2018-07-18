@@ -4,6 +4,7 @@
 
 "use strict"
 
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 ChromeUtils.import("resource://gre/modules/osfile.jsm")
 
 var XULStore = null;
@@ -88,7 +89,7 @@ add_task(async function testImport() {
   await OS.File.copy(src, dst);
 
   // Test to make sure that localstore.rdf isn't imported any more.
-  XULStore = Cc["@mozilla.org/xul/xulstore;1"].getService(Ci.nsIXULStore);
+  XULStore = Services.xulStore;
   checkOldStore();
 
   // Set a value that a future test depends on manually

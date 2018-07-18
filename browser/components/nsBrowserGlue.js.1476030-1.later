@@ -1,0 +1,59 @@
+--- nsBrowserGlue.js
++++ nsBrowserGlue.js
+@@ -7,17 +7,17 @@ const XULNS = "http://www.mozilla.org/ke
+ ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
+ ChromeUtils.import("resource://gre/modules/Services.jsm");
+ ChromeUtils.import("resource://gre/modules/AppConstants.jsm");
+ 
+ (function earlyBlankFirstPaint() {
+   if (!Services.prefs.getBoolPref("browser.startup.blankWindow", false))
+     return;
+ 
+-  let store = Cc["@mozilla.org/xul/xulstore;1"].getService(Ci.nsIXULStore);
++  let store = Services.xulStore;
+   let getValue = attr =>
+     store.getValue("chrome://browser/content/browser.xul", "main-window", attr);
+   let width = getValue("width");
+   let height = getValue("height");
+ 
+   // The clean profile case isn't handled yet. Return early for now.
+   if (!width || !height)
+     return;
+@@ -1786,17 +1786,17 @@ BrowserGlue.prototype = {
+    * persisted, and user customized it or changed default bookmarks.
+    *
+    * If the user does not have a persisted value for the toolbar's
+    * "collapsed" attribute, try to determine whether it's customized.
+    */
+   _maybeToggleBookmarkToolbarVisibility() {
+     const BROWSER_DOCURL = "chrome://browser/content/browser.xul";
+     const NUM_TOOLBAR_BOOKMARKS_TO_UNHIDE = 3;
+-    let xulStore = Cc["@mozilla.org/xul/xulstore;1"].getService(Ci.nsIXULStore);
++    let xulStore = Services.xulStore;
+ 
+     if (!xulStore.hasValue(BROWSER_DOCURL, "PersonalToolbar", "collapsed")) {
+       // We consider the toolbar customized if it has more than NUM_TOOLBAR_BOOKMARKS_TO_UNHIDE
+       // children, or if it has a persisted currentset value.
+       let toolbarIsCustomized = xulStore.hasValue(BROWSER_DOCURL, "PersonalToolbar", "currentset");
+       let getToolbarFolderCount = () => {
+         let toolbarFolder = PlacesUtils.getFolderContents(PlacesUtils.bookmarks.toolbarGuid).root;
+         let toolbarChildCount = toolbarFolder.childCount;
+@@ -1833,17 +1833,17 @@ BrowserGlue.prototype = {
+         Cu.reportError(ex);
+       }
+       return;
+     }
+ 
+     if (currentUIVersion >= UI_VERSION)
+       return;
+ 
+-    let xulStore = Cc["@mozilla.org/xul/xulstore;1"].getService(Ci.nsIXULStore);
++    let xulStore = Services.xulStore;
+ 
+     if (currentUIVersion < 36) {
+       xulStore.removeValue("chrome://passwordmgr/content/passwordManager.xul",
+                            "passwordCol",
+                            "hidden");
+     }
+ 
+     if (currentUIVersion < 37) {
