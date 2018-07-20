@@ -559,21 +559,12 @@ checksum = "ff511d5dc435d703f4971bc399647c9bc38e20cb41452e3b9feb4765419ed3f3"
 
 [[package]]
 name = "euclid"
-version = "0.17.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c95fd0d455f114291a3109286bd387bd423770058474a2d3f38b712cd661df60"
-dependencies = [
- "num-traits 0.1.43",
- "serde",
-]
-
-[[package]]
-name = "euclid"
 version = "0.18.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "47d5eb6310c8dd3e79f973952ddcb180bf6a98c01d341add49126a094b5598cc"
 dependencies = [
  "num-traits 0.1.43",
+ "serde",
 ]
 
 [[package]]
@@ -746,9 +737,9 @@ dependencies = [
 
 [[package]]
 name = "gleam"
-version = "0.5.0"
+version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e47b39459e47b76be4d2c82702932cdc66df09dcb8f813424167991adb8b3380"
+checksum = "0d41e7ac812597988fdae31c9baec3c6d35cadb8ad9ab88a9bf9c0f119ed66c2"
 dependencies = [
  "gl_generator",
 ]
@@ -936,7 +927,7 @@ version = "0.0.1"
 dependencies = [
  "app_units",
  "cssparser",
- "euclid 0.18.1",
+ "euclid",
  "hashglobe",
  "selectors",
  "servo_arc",
@@ -1284,12 +1275,12 @@ checksum = "3a8b4c6b8165cd1a1cd4b9b120978131389f64bdaf456435caa41e630edba903"
 
 [[package]]
 name = "plane-split"
-version = "0.9.1"
+version = "0.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7079b8485b4f9d9560dee7a69ca8f6ca781f9f284ff9d2bf27255d440b03e4af"
+checksum = "6e14382aabad89085fbf714f75d527492bb672725facb9b2ced2fada47cf418c"
 dependencies = [
  "binary-space-partition",
- "euclid 0.17.3",
+ "euclid",
  "log 0.4.2",
  "num-traits 0.1.43",
 ]
@@ -1626,9 +1617,12 @@ checksum = "5c63726029f0069f88467873e47f392575f28f9f16b72ac65465263db4b3a13c"
 
 [[package]]
 name = "smallvec"
-version = "0.6.0"
+version = "0.6.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "44db0ecb22921ef790d17ae13a3f6d15784183ff5f2a01aa32098c7498d2b4b9"
+checksum = "26df3bb03ca5eac2e64192b723d51f56c1b1e0860e7c766281f4598f181acdc8"
+dependencies = [
+ "unreachable",
+]
 
 [[package]]
 name = "stable_deref_trait"
@@ -1654,7 +1648,7 @@ dependencies = [
  "byteorder",
  "cfg-if",
  "cssparser",
- "euclid 0.18.1",
+ "euclid",
  "fallible",
  "fnv",
  "hashglobe",
@@ -1709,7 +1703,7 @@ dependencies = [
  "app_units",
  "bitflags",
  "cssparser",
- "euclid 0.18.1",
+ "euclid",
  "malloc_size_of",
  "malloc_size_of_derive",
  "selectors",
@@ -1992,7 +1986,7 @@ dependencies = [
  "core-graphics",
  "core-text",
  "dwrote",
- "euclid 0.17.3",
+ "euclid",
  "freetype",
  "fxhash",
  "gleam",
@@ -2020,7 +2014,7 @@ dependencies = [
  "core-foundation",
  "core-graphics",
  "dwrote",
- "euclid 0.17.3",
+ "euclid",
  "serde",
  "serde_bytes",
  "serde_derive",
@@ -2036,7 +2030,7 @@ dependencies = [
  "core-foundation",
  "core-graphics",
  "dwrote",
- "euclid 0.17.3",
+ "euclid",
  "foreign-types",
  "fxhash",
  "gleam",
