@@ -69,8 +69,8 @@ WebMDecoder::IsSupportedType(const MediaContainerType& aContainerType)
       }
     }
 #ifdef MOZ_AV1
-    if (isVideo && MediaPrefs::AV1Enabled() &&
-       IsAV1CodecString(codec)) { 
+    if (isVideo &&
+        MediaPrefs::AV1Enabled() && IsAV1CodecString(codec)) {
       continue;
     }
 #endif
