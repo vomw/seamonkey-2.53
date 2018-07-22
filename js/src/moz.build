@@ -303,6 +303,8 @@ UNIFIED_SOURCES += [
     'jit/WasmBCE.cpp',
     'jsalloc.cpp',
     'jsapi.cpp',
+    'jsarray.cpp',
+    'jsatom.cpp',
     'jsbool.cpp',
     'jscntxt.cpp',
     'jscompartment.cpp',
@@ -417,8 +419,6 @@ UNIFIED_SOURCES += [
     'wasm/WasmValidate.cpp'
 ]
 
-# jsarray.cpp and jsatom.cpp cannot be built in unified mode because
-# xpcshell is broken during packaging when compiled with gcc-4.8.2
 # builtin/RegExp.cpp cannot be built in unified mode because it is built
 # without PGO
 # builtin/RegExp.cpp cannot be built in unified mode because it causes huge
@@ -440,8 +440,6 @@ SOURCES += [
     'builtin/RegExp.cpp',
     'frontend/Parser.cpp',
     'gc/StoreBuffer.cpp',
-    'jsarray.cpp',
-    'jsatom.cpp',
     'jsdtoa.cpp',
     'jsmath.cpp',
     'jsutil.cpp',
