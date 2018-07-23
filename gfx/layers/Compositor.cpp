@@ -617,11 +617,6 @@ Compositor::IsValid() const
   return !!mParent;
 }
 
-void
-Compositor::SetDispAcquireFence(Layer* aLayer)
-{
-}
-
 bool
 Compositor::NotifyNotUsedAfterComposition(TextureHost* aTextureHost)
 {
