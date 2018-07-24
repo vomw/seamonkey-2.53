@@ -5,10 +5,11 @@
 "use strict"
 
 ChromeUtils.import("resource://gre/modules/Services.jsm");
-ChromeUtils.import("resource://gre/modules/osfile.jsm")
+ChromeUtils.import("resource://gre/modules/osfile.jsm");
+ChromeUtils.import("resource://gre/modules/AppConstants.jsm");
 
 var XULStore = null;
-var browserURI = "chrome://browser/content/browser.xul";
+var browserURI = AppConstants.BROWSER_CHROME_URL;
 var aboutURI = "about:config";
 
 function run_test() {
