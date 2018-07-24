@@ -11,6 +11,7 @@ const { Cc, Ci } = require('chrome');
 lazyRequireModule(this, "../util/array", "array");
 const { defer } = require('sdk/core/promise');
 const { dispatcher } = require("../util/dispatcher");
+const { AppConstants } = require("resource://gre/modules/AppConstants.jsm");
 
 const windowWatcher = Cc['@mozilla.org/embedcomp/window-watcher;1'].
                        getService(Ci.nsIWindowWatcher);
@@ -26,10 +27,10 @@ const FM = Cc["@mozilla.org/focus-manager;1"].
 const XUL_NS = 'http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul';
 
 const prefs = require("../preferences/service");
-const BROWSER = 'navigator:browser',
-      URI_BROWSER = prefs.get('browser.chromeURL', null),
-      NAME = '_blank',
-      FEATURES = 'chrome,all,dialog=no,non-private';
+const BROWSER = 'navigator:browser';
+const URI_BROWSER = AppConstants.BROWSER_CHROME_URL;
+const NAME = '_blank':
+const FEATURES = 'chrome,all,dialog=no,non-private';
 
 function isWindowPrivate(win) {
   if (!win)
