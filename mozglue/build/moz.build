@@ -108,4 +108,8 @@ if CONFIG['OS_TARGET'] == 'Darwin':
     # for TLS.
     LDFLAGS += ['-Wl,-bind_at_load']
 
+# Bug 1477081
+# -if CONFIG['MOZ_LINKER'] and CONFIG['TARGET_CPU'] == 'arm':
+# +if CONFIG['MOZ_LINKER'] and CONFIG['CPU_ARCH'] == 'arm':
+
 DIST_INSTALL = True
