@@ -138,8 +138,10 @@ nsresult
 nsScriptNameSpaceManager::FillHash(nsICategoryManager *aCategoryManager,
                                    const char *aCategory)
 {
+  nsDependentCString category(aCategory);
+
   nsCOMPtr<nsISimpleEnumerator> e;
-  nsresult rv = aCategoryManager->EnumerateCategory(aCategory,
+  nsresult rv = aCategoryManager->EnumerateCategory(category,
                                                     getter_AddRefs(e));
   NS_ENSURE_SUCCESS(rv, rv);
 
@@ -315,9 +317,10 @@ nsScriptNameSpaceManager::OperateCategoryEntryHash(nsICategoryManager* aCategory
     return NS_OK;
   }
 
+  nsDependentCString category(aCategory);
   nsCString contractId;
-  rv = aCategoryManager->GetCategoryEntry(aCategory, categoryEntry.get(),
-                                          getter_Copies(contractId));
+  rv = aCategoryManager->GetCategoryEntry(category, categoryEntry,
+                                          contractId);
   NS_ENSURE_SUCCESS(rv, rv);
 
   nsCOMPtr<nsIComponentRegistrar> registrar;

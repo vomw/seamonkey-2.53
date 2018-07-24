@@ -116,8 +116,7 @@ SVGDocument::EnsureNonSVGUserAgentStyleSheetsLoaded()
           icStr->GetData(name);
 
           nsCString spec;
-          catMan->GetCategoryEntry("agent-style-sheets", name.get(),
-                                   getter_Copies(spec));
+          catMan->GetCategoryEntry("agent-style-sheets", name, spec);
 
           mozilla::css::Loader* cssLoader = CSSLoader();
           if (cssLoader->GetEnabled()) {
