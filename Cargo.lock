@@ -342,7 +342,7 @@ checksum = "495beddc39b1987b8e9f029354eccbd5ef88eb5f1cd24badb764dce338acf2e0"
 dependencies = [
  "cssparser-macros",
  "dtoa-short",
- "itoa 0.4.1",
+ "itoa",
  "matches",
  "phf",
  "proc-macro2 0.4.6",
@@ -804,12 +804,6 @@ dependencies = [
 
 [[package]]
 name = "itoa"
-version = "0.3.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eb2f404fbc66fd9aac13e998248505e7ecb2ad8e44ab6388684c5fb11c6c251c"
-
-[[package]]
-name = "itoa"
 version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c069bbec61e1ca5a596166e55dfe4773ff745c3d16b700013bcaff9a6df2c682"
@@ -901,6 +895,16 @@ dependencies = [
  "libc",
  "pkg-config",
  "vcpkg",
+]
+
+[[package]]
+name = "lock_api"
+version = "0.1.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "949826a5ccf18c1b3a7c3d57692778d21768b79e46eb9dd07bfc4c2160036c54"
+dependencies = [
+ "owning_ref",
+ "scopeguard",
 ]
 
 [[package]]
@@ -1197,11 +1201,11 @@ dependencies = [
 
 [[package]]
 name = "parking_lot"
-version = "0.5.4"
+version = "0.6.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9fd9d732f2de194336fb02fe11f9eed13d9e76f13f4315b4d88a14ca411750cd"
+checksum = "69376b761943787ebd5cc85a5bc95958651a22609c5c1c2b65de21786baec72b"
 dependencies = [
- "owning_ref",
+ "lock_api",
  "parking_lot_core",
 ]
 
@@ -1653,7 +1657,7 @@ dependencies = [
  "fnv",
  "hashglobe",
  "itertools",
- "itoa 0.3.1",
+ "itoa",
  "kernel32-sys",
  "lazy_static",
  "log 0.4.2",
