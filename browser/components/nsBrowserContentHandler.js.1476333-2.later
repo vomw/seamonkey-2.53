@@ -1,0 +1,21 @@
+--- nsBrowserContentHandler.js
++++ nsBrowserContentHandler.js
+@@ -171,17 +171,17 @@ function getPostUpdateOverridePage(defau
+  * @param postData (optional)
+  *        An nsIInputStream object to use as POST data when loading the provided
+  *        url, or null.
+  * @param forcePrivate (optional)
+  *        Boolean. If set to true, the new window will be a private browsing one.
+  */
+ function openBrowserWindow(cmdLine, urlOrUrlList, postData = null,
+                            forcePrivate = false) {
+-  let chromeURL = Services.prefs.getCharPref("browser.chromeURL");
++  let chromeURL = AppConstants.BROWSER_CHROME_URL;
+ 
+   let args;
+   if (!urlOrUrlList) {
+     // Just pass in the defaultArgs directly
+     args = [gBrowserContentHandler.defaultArgs];
+   } else if (Array.isArray(urlOrUrlList)) {
+     // Passing an nsIArray for the url disables the "|"-splitting behavior.
+     let uriArray = Cc["@mozilla.org/array;1"]

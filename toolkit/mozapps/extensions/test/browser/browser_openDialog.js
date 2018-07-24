@@ -4,6 +4,7 @@
 
 // Tests the dialog open by the Options button for addons that provide a
 // custom chrome-like protocol for optionsURL.
+ChromeUtils.import("resource://gre/modules/AppConstants.jsm");
 
 var CustomChromeProtocol = {
   scheme: "khrome",
@@ -126,7 +127,7 @@ function test() {
             // If the openDialog privileges are wrong a new browser window
             // will open, let the test proceed (and fail) rather than timeout.
             if (win.location != currentAddon.optionsURL &&
-                win.location != "chrome://browser/content/browser.xul")
+                win.location != AppConstants.BROWSER_CHROME_URL)
               return;
 
             is(win.location, currentAddon.optionsURL,

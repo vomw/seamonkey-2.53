@@ -2,7 +2,7 @@ function test() {
   waitForExplicitFinish();
 
   // test a normal browser window
-  var newWin = openDialog(getBrowserURL(), "_blank", "chrome,all,dialog=no", "about:blank");
+  var newWin = openDialog(AppConstants.BROWSER_CHROME_URL, "_blank", "chrome,all,dialog=no", "about:blank");
   ok(newWin, "got new normal window");
 
   whenDelayedStartupFinished(newWin, function() {
@@ -15,7 +15,7 @@ function test() {
 
 function testChromeless() {
   // test a chromeless window
-  var newWin = openDialog(getBrowserURL(), "_blank",
+  var newWin = openDialog(AppConstants.BROWSER_CHROME_URL, "_blank",
                           "chrome,dialog=no,location=yes,toolbar=no", "about:blank");
   ok(newWin, "got new window");
 

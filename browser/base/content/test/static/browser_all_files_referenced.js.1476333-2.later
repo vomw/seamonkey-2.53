@@ -1,0 +1,21 @@
+--- browser_all_files_referenced.js
++++ browser_all_files_referenced.js
+@@ -575,17 +575,17 @@ add_task(async function checkAllTheFiles
+     uri = convertToCodeURI(uri.spec);
+     if ((uri.startsWith("chrome://") || uri.startsWith("resource://")) &&
+         isDevtools == hasDevtoolsPrefix(uri))
+       chromeFiles.push(uri);
+   }
+ 
+   if (isDevtools) {
+     // chrome://devtools/skin/devtools-browser.css is included from browser.xul
+-    gReferencesFromCode.set("chrome://browser/content/browser.xul", null);
++    gReferencesFromCode.set(AppConstants.BROWSER_CHROME_URL, null);
+     // devtools' css is currently included from browser.css, see bug 1204810.
+     gReferencesFromCode.set("chrome://browser/skin/browser.css", null);
+   }
+ 
+   let isUnreferenced = file => {
+     if (gExceptionPaths.some(e => file.startsWith(e)))
+       return false;
+     if (gReferencesFromCode.has(file)) {

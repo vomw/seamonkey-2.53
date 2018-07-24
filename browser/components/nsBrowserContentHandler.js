@@ -273,7 +273,7 @@ nsBrowserContentHandler.prototype = {
       return this.mChromeURL;
     }
 
-    this.mChromeURL = Services.prefs.getCharPref("browser.chromeURL");
+    this.mChromeURL = AppConstants.BROWSER_CHROME_URL;
 
     return this.mChromeURL;
   },

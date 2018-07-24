@@ -1,0 +1,21 @@
+--- nsBrowserGlue.js
++++ nsBrowserGlue.js
+@@ -9,17 +9,17 @@ ChromeUtils.import("resource://gre/modul
+ ChromeUtils.import("resource://gre/modules/AppConstants.jsm");
+ 
+ (function earlyBlankFirstPaint() {
+   if (!Services.prefs.getBoolPref("browser.startup.blankWindow", false))
+     return;
+ 
+   let store = Services.xulStore;
+   let getValue = attr =>
+-    store.getValue("chrome://browser/content/browser.xul", "main-window", attr);
++    store.getValue(AppConstants.BROWSER_CHROME_URL, "main-window", attr);
+   let width = getValue("width");
+   let height = getValue("height");
+ 
+   // The clean profile case isn't handled yet. Return early for now.
+   if (!width || !height)
+     return;
+ 
+   let screenX = getValue("screenX");
