@@ -1,0 +1,21 @@
+--- browser_windowopen.js
++++ browser_windowopen.js
+@@ -54,17 +54,17 @@ if (Services.appinfo.OS == "WINNT" || Se
+ add_task(async function() {
+   // Flushing all caches helps to ensure that we get consistent
+   // behaviour when opening a new window, even if windows have been
+   // opened in previous tests.
+   Services.obs.notifyObservers(null, "startupcache-invalidate");
+   Services.obs.notifyObservers(null, "chrome-flush-skin-caches");
+   Services.obs.notifyObservers(null, "chrome-flush-caches");
+ 
+-  let win = window.openDialog("chrome://browser/content/", "_blank",
++  let win = window.openDialog(AppConstants.BROWSER_CHROME_URL, "_blank",
+                               "chrome,all,dialog=no,remote,suppressanimation",
+                               "about:home");
+ 
+   let alreadyFocused = false;
+   let inRange = (val, min, max) => min <= val && val <= max;
+   let expectations = {
+     expectedReflows: EXPECTED_REFLOWS,
+     frames: {

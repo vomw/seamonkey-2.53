@@ -1,0 +1,21 @@
+--- tabbrowser.js
++++ tabbrowser.js
+@@ -3400,17 +3400,17 @@ window._gBrowser = {
+     // waiting for the new window to appear.
+     // content area when the docshells are swapped.
+     if (this.animationsEnabled) {
+       aTab.style.maxWidth = ""; // ensure that fade-out transition happens
+       aTab.removeAttribute("fadein");
+     }
+ 
+     // tell a new window to take the "dropped" tab
+-    return window.openDialog(getBrowserURL(), "_blank", options, aTab);
++    return window.openDialog(AppConstants.BROWSER_CHROME_URL, "_blank", options, aTab);
+   },
+ 
+   /**
+    * Move contextTab (or selected tabs in a mutli-select context)
+    * to a new browser window, unless it is (they are) already the only tab(s)
+    * in the current window, in which case this will do nothing.
+    */
+   replaceTabsWithWindow(contextTab) {
