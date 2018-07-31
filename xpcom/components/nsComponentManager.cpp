@@ -668,15 +668,6 @@ nsComponentManagerImpl::ManifestManifest(ManifestProcessingContext& aCx,
   RegisterManifest(aCx.mType, f, aCx.mChromeOnly);
 }
 
-void
-nsComponentManagerImpl::ManifestBinaryComponent(ManifestProcessingContext& aCx,
-                                                int aLineNo,
-                                                char* const* aArgv)
-{
-  LogMessageWithContext(aCx.mFile, aLineNo,
-                        "Binary XPCOM components are no longer supported.");
-}
-
 static void
 DoRegisterXPT(FileLocation& aFile)
 {
