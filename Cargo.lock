@@ -937,6 +937,7 @@ dependencies = [
  "servo_arc",
  "smallbitvec",
  "smallvec",
+ "thin-slice",
  "void",
 ]
 
@@ -1549,6 +1550,7 @@ dependencies = [
  "precomputed-hash",
  "servo_arc",
  "smallvec",
+ "thin-slice",
 ]
 
 [[package]]
@@ -1682,6 +1684,7 @@ dependencies = [
  "smallvec",
  "style_derive",
  "style_traits",
+ "thin-slice",
  "time",
  "toml",
  "uluru",
@@ -1766,6 +1769,12 @@ checksum = "c0b59b6b4b44d867f1370ef1bd91bfb262bf07bf0ae65c202ea2fbc16153b693"
 dependencies = [
  "unicode-width",
 ]
+
+[[package]]
+name = "thin-slice"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8eaa81235c7058867fa8c0e7314f33dcce9c215f535d1913822a2b3f5e289f3c"
 
 [[package]]
 name = "thread_local"
