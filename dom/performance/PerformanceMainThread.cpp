@@ -314,12 +314,13 @@ void
 PerformanceMainThread::EnsureDocEntry()
 {
   if (!mDocEntry && nsContentUtils::IsPerformanceNavigationTimingEnabled()) {
+
     UniquePtr<PerformanceTimingData> timing(
       new PerformanceTimingData(mChannel, nullptr, 0));
 
     nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(mChannel);
     if (httpChannel) {
-      timing->SetPropertiesFromHttpChannel(httpChannel);
+      timing->SetPropertiesFromHttpChannel(httpChannel, mChannel);
     }
 
     nsAutoString name;
