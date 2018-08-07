@@ -1097,6 +1097,9 @@ function shouldVerifySignedState(aAddon) {
   if (aAddon._installLocation.name == KEY_APP_SYSTEM_DEFAULTS)
     return false;
 
+  if (aAddon._installLocation.scope & AppConstants.MOZ_UNSIGNED_SCOPES)
+    return false;
+
   // Hotfixes should always have their signature checked
   let hotfixID = Preferences.get(PREF_EM_HOTFIX_ID, undefined);
   if (hotfixID && aAddon.id == hotfixID)
