@@ -1,0 +1,41 @@
+--- properties.mako.rs
++++ properties.mako.rs
+@@ -600,18 +600,19 @@ impl NonCustomPropertyId {
+                 &<shorthands::${prop.ident}::Longhands as SpecifiedValueInfo>::
+                     collect_completion_keywords,
+             % endif
+             % endfor
+         ];
+         COLLECT_FUNCTIONS[self.0](f);
+     }
+ 
++    /// Turns this `NonCustomPropertyId` into a `PropertyId`.
+     #[inline]
+-    fn to_property_id(self) -> PropertyId {
++    pub fn to_property_id(self) -> PropertyId {
+         use std::mem::transmute;
+         if self.0 < ${len(data.longhands)} {
+             return unsafe {
+                 PropertyId::Longhand(transmute(self.0 as u16))
+             }
+         }
+         if self.0 < ${len(data.longhands) + len(data.shorthands)} {
+             return unsafe {
+@@ -4260,16 +4261,17 @@ pub enum AliasId {
+     % for i, property in enumerate(data.all_aliases()):
+         /// ${property.name}
+         ${property.camel_case} = ${i},
+     % endfor
+ }
+ 
+ #[derive(Clone, Copy, Eq, PartialEq)]
+ enum AliasedPropertyId {
++    #[allow(dead_code)] // Servo doesn't have aliased shorthands.
+     Shorthand(ShorthandId),
+     Longhand(LonghandId),
+ }
+ 
+ impl fmt::Debug for AliasId {
+     fn fmt(&self, formatter: &mut fmt::Formatter) -> fmt::Result {
+         let name = NonCustomPropertyId::from(*self).name();
+         formatter.write_str(name)
