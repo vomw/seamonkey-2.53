@@ -1,0 +1,41 @@
+--- media_queries.rs
++++ media_queries.rs
+@@ -11,18 +11,18 @@ use cssparser::{Parser, RGBA, Token};
+ use euclid::Size2D;
+ use euclid::TypedScale;
+ use gecko::values::{convert_nscolor_to_rgba, convert_rgba_to_nscolor};
+ use gecko_bindings::bindings;
+ use gecko_bindings::structs;
+ use gecko_bindings::structs::{nsCSSKTableEntry, nsCSSKeyword, nsCSSUnit, nsCSSValue};
+ use gecko_bindings::structs::{nsMediaFeature, nsMediaFeature_RangeType};
+ use gecko_bindings::structs::{nsMediaFeature_ValueType, nsPresContext};
++use gecko_bindings::structs::RawGeckoPresContextOwned;
+ use gecko_bindings::structs::nsCSSKeywordAndBoolTableEntry;
+-use gecko_bindings::structs::RawGeckoPresContextOwned;
+ use media_queries::MediaType;
+ use parser::{Parse, ParserContext};
+ use properties::ComputedValues;
+ use servo_arc::Arc;
+ use std::fmt::{self, Write};
+ use std::sync::atomic::{AtomicBool, AtomicIsize, AtomicUsize, Ordering};
+ use str::{starts_with_ignore_ascii_case, string_as_ascii_lowercase};
+ use string_cache::Atom;
+@@ -904,17 +904,17 @@ impl MediaFeatureExpression {
+                 return match *actual_value {
+                     BoolInteger(v) => v,
+                     Integer(v) => v != 0,
+                     Length(ref l) => computed::Context::for_media_query_evaluation(
+                         device,
+                         quirks_mode,
+                         |context| l.to_computed_value(&context).px() != 0.,
+                     ),
+-                    BoolEnumerated(value) =>  {
++                    BoolEnumerated(value) => {
+                         let value = unsafe {
+                             find_in_table(
+                                 *self.feature.mData.mKeywordAndBoolTable.as_ref(),
+                                 |_kw, val| val == value,
+                                 |e| e.mValueInBooleanContext,
+                             )
+                         };
+                         value.expect("Value not found in the keyword table?")
