@@ -22,16 +22,6 @@ dependencies = [
 
 [[package]]
 name = "app_units"
-version = "0.6.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "29069a9b483f7780aebb55dafb360c6225eefdc1f98c8d336a65148fd10c37b1"
-dependencies = [
- "num-traits 0.1.43",
- "serde",
-]
-
-[[package]]
-name = "app_units"
 version = "0.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9dadc668390b373e73e4abbfc1f07238b09a25858f2f39c06cebc6d8e141d774"
@@ -569,15 +559,6 @@ checksum = "ff511d5dc435d703f4971bc399647c9bc38e20cb41452e3b9feb4765419ed3f3"
 
 [[package]]
 name = "euclid"
-version = "0.18.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "47d5eb6310c8dd3e79f973952ddcb180bf6a98c01d341add49126a094b5598cc"
-dependencies = [
- "num-traits 0.1.43",
-]
-
-[[package]]
-name = "euclid"
 version = "0.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "70a2ebdf55fb9d6329046e026329a55ef8fbaae5ea833f56e170beb3125a8a5f"
@@ -948,9 +929,9 @@ dependencies = [
 name = "malloc_size_of"
 version = "0.0.1"
 dependencies = [
- "app_units 0.6.0",
+ "app_units",
  "cssparser",
- "euclid 0.18.1",
+ "euclid",
  "hashglobe",
  "selectors",
  "servo_arc",
@@ -1304,7 +1285,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ff3a4fc9e31d70eb6828e9a2d7a401a824d9f281686a39a8fc06f08796edb1bb"
 dependencies = [
  "binary-space-partition",
- "euclid 0.19.0",
+ "euclid",
  "log 0.4.2",
  "num-traits 0.2.0",
 ]
@@ -1666,7 +1647,7 @@ checksum = "bb4f380125926a99e52bc279241539c018323fab05ad6368b56f93d9369ff550"
 name = "style"
 version = "0.0.1"
 dependencies = [
- "app_units 0.6.0",
+ "app_units",
  "arrayvec",
  "atomic_refcell",
  "bindgen",
@@ -1674,7 +1655,7 @@ dependencies = [
  "byteorder",
  "cfg-if",
  "cssparser",
- "euclid 0.18.1",
+ "euclid",
  "fallible",
  "fxhash",
  "hashglobe",
@@ -1696,7 +1677,7 @@ dependencies = [
  "parking_lot",
  "precomputed-hash",
  "rayon",
- "regex 0.2.2",
+ "regex 1.0.0",
  "selectors",
  "servo_arc",
  "smallbitvec",
@@ -1727,10 +1708,10 @@ dependencies = [
 name = "style_traits"
 version = "0.0.1"
 dependencies = [
- "app_units 0.6.0",
+ "app_units",
  "bitflags",
  "cssparser",
- "euclid 0.18.1",
+ "euclid",
  "malloc_size_of",
  "malloc_size_of_derive",
  "selectors",
@@ -2010,7 +1991,7 @@ dependencies = [
 name = "webrender"
 version = "0.57.2"
 dependencies = [
- "app_units 0.7.0",
+ "app_units",
  "bincode",
  "bitflags",
  "byteorder",
@@ -2019,7 +2000,7 @@ dependencies = [
  "core-graphics",
  "core-text",
  "dwrote",
- "euclid 0.19.0",
+ "euclid",
  "freetype",
  "fxhash",
  "gleam",
@@ -2040,14 +2021,14 @@ dependencies = [
 name = "webrender_api"
 version = "0.57.2"
 dependencies = [
- "app_units 0.7.0",
+ "app_units",
  "bincode",
  "bitflags",
  "byteorder",
  "core-foundation",
  "core-graphics",
  "dwrote",
- "euclid 0.19.0",
+ "euclid",
  "serde",
  "serde_bytes",
  "serde_derive",
@@ -2058,12 +2039,12 @@ dependencies = [
 name = "webrender_bindings"
 version = "0.1.0"
 dependencies = [
- "app_units 0.7.0",
+ "app_units",
  "bincode",
  "core-foundation",
  "core-graphics",
  "dwrote",
- "euclid 0.19.0",
+ "euclid",
  "foreign-types",
  "fxhash",
  "gleam",
