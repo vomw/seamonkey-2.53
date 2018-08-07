@@ -1,0 +1,20 @@
+--- box.rs
++++ box.rs
+@@ -14,17 +14,16 @@ use std::fmt::{self, Write};
+ use style_traits::{CssWriter, KeywordsCollectFn, ParseError, StyleParseErrorKind, SpecifiedValueInfo, ToCss};
+ use values::{CustomIdent, KeyframesName};
+ use values::generics::box_::AnimationIterationCount as GenericAnimationIterationCount;
+ use values::generics::box_::Perspective as GenericPerspective;
+ use values::generics::box_::VerticalAlign as GenericVerticalAlign;
+ use values::specified::{AllowQuirks, Number};
+ use values::specified::length::{LengthOrPercentage, NonNegativeLength};
+ 
+-#[cfg(feature = "gecko")]
+ fn in_ua_or_chrome_sheet(context: &ParserContext) -> bool {
+     use stylesheets::Origin;
+     context.stylesheet_origin == Origin::UserAgent ||
+     context.chrome_rules_enabled()
+ }
+ 
+ #[cfg(feature = "gecko")]
+ fn moz_display_values_enabled(context: &ParserContext) -> bool {
