@@ -296,7 +296,7 @@ MaxForRange(const void* data, size_t first, size_t count, const uint32_t ignored
     return size_t(ret);
 }
 
-const uint32_t kMaxIndexRanges = 256;
+const uint32_t kMaxIndexRanges = 1000 * 1000;
 
 bool
 WebGLBuffer::ValidateIndexedFetch(GLenum type, uint32_t numFetchable, size_t first,
