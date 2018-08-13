@@ -339,7 +339,7 @@ class RefTest(object):
 
             # Enable tracing output for detailed failures in case of
             # failing connection attempts, and hangs (bug 1397201)
-            prefs["marionette.log.level"] = "TRACE"
+            prefs["marionette.log.level"] = "Trace"
 
         preference_file = os.path.join(here, 'reftest-preferences.js')
         prefs.update(mozprofile.Preferences.read_prefs(preference_file))
