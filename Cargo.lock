@@ -1667,7 +1667,6 @@ dependencies = [
  "hashglobe",
  "itertools",
  "itoa",
- "kernel32-sys",
  "lazy_static",
  "log 0.4.2",
  "malloc_size_of",
