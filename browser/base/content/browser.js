@@ -203,10 +203,14 @@ XPCOMUtils.defineLazyGetter(this, "Win7Features", function() {
     return {
       onOpenWindow() {
         AeroPeek.onOpenWindow(window);
+        this.handledOpening = true;
       },
       onCloseWindow() {
-        AeroPeek.onCloseWindow(window);
-      }
+        if (this.handledOpening) {
+          AeroPeek.onCloseWindow(window);
+        }
+      },
+      handledOpening: false,
     };
   }
   return null;
@@ -1602,6 +1606,11 @@ var gBrowserInit = {
       }
     }, 10000);
 
+    if (Win7Features) {
+      // scheduleIdleTask(() => Win7Features.onOpenWindow()); 
+      Win7Features.onOpenWindow();
+    }
+
     // Load the Login Manager data from disk off the main thread, some time
     // after startup.  If the data is required before the timeout, for example
     // because a restored page contains a password field, it will be loaded on
@@ -1627,9 +1636,6 @@ var gBrowserInit = {
     }
 
     LightWeightThemeWebInstaller.init();
-
-    if (Win7Features)
-      Win7Features.onOpenWindow();
 
     FullScreen.init();
     PointerLock.init();
@@ -1821,9 +1827,6 @@ var gBrowserInit = {
     if (this._boundDelayedStartup) {
       this._cancelDelayedStartup();
     } else {
-      if (Win7Features)
-        Win7Features.onCloseWindow();
-
       gPrefService.removeObserver(ctrlTab.prefName, ctrlTab);
       ctrlTab.uninit();
       gBrowserThumbnails.uninit();
