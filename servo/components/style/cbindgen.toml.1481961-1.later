@@ -1,0 +1,14 @@
+--- cbindgen.toml
++++ cbindgen.toml
+@@ -17,10 +17,10 @@ namespaces = ["mozilla"]
+ [struct]
+ derive_eq = true
+ 
+ [enum]
+ derive_helper_methods = true
+ 
+ [export]
+ prefix = "Style"
+-include = ["StyleDisplay", "StyleAppearance"]
++include = ["StyleDisplay", "StyleAppearance", "StyleDisplayMode"]
+ item_types = ["enums"]
