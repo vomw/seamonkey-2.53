@@ -1,0 +1,39 @@
+--- ServoStyleConsts.h
++++ ServoStyleConsts.h
+@@ -73,17 +73,17 @@ enum class StyleAppearance : uint8_t {
+   Menuseparator,
+   Menuarrow,
+   // An image in the menu gutter, like in bookmarks or history.
+   Menuimage,
+   // A horizontal meter bar.
+   Meterbar,
+   // The meter bar's meter indicator.
+   Meterchunk,
+-  // The dropdown button(s) that open up a dropdown list.
++  // The "arrowed" part of the dropdown button that open up a dropdown list.
+   MozMenulistButton,
+   // For HTML's <input type=number>
+   NumberInput,
+   // A horizontal progress bar.
+   Progressbar,
+   // The progress bar's progress indicator
+   Progresschunk,
+   // A vertical progress bar.
+@@ -300,9 +300,17 @@ enum class StyleDisplay : uint8_t {
+   MozGridLine,
+   MozStack,
+   MozInlineStack,
+   MozDeck,
+   MozGroupbox,
+   MozPopup,
+ };
+ 
++// Values for the display-mode media feature.
++enum class StyleDisplayMode : uint8_t {
++  Browser = 0,
++  MinimalUi,
++  Standalone,
++  Fullscreen,
++};
++
+ } // namespace mozilla

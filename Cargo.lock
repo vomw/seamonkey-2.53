@@ -1157,6 +1157,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "num-derive"
+version = "0.2.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0d2c31b75c36a993d30c7a13d70513cb93f02acafdd5b7ba250f9b0e18615de7"
+dependencies = [
+ "num-traits 0.2.0",
+ "proc-macro2 0.4.9",
+ "quote 0.6.3",
+ "syn 0.14.6",
+]
+
+[[package]]
 name = "num-integer"
 version = "0.1.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1675,6 +1687,7 @@ dependencies = [
  "new-ordered-float",
  "new_debug_unreachable",
  "nsstring",
+ "num-derive",
  "num-integer",
  "num-traits 0.1.43",
  "num_cpus",
