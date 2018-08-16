@@ -45,7 +45,6 @@
 #include "vm/Caches.h"
 #include "vm/CodeCoverage.h"
 #include "vm/CommonPropertyNames.h"
-#include "vm/DateTime.h"
 #include "vm/GeckoProfiler.h"
 #include "vm/Scope.h"
 #include "vm/SharedImmutableStringsCache.h"
