@@ -1559,7 +1559,6 @@ version = "0.19.0"
 dependencies = [
  "bitflags",
  "cssparser",
- "fnv",
  "fxhash",
  "log 0.4.2",
  "matches",
