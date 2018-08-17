@@ -42,13 +42,13 @@
   _(CacheIRSpewer,               500) \
   _(TraceLoggerThreadState,      500) \
   _(DateTimeInfoMutex,           500) \
-  _(IcuTimeZoneStateMutex,       500) \
                                       \
   /* ProcessExecutableRegion > PromiseTaskPtrVector */ \
   /* WasmCodeProfilingLabels > PromiseTaskPtrVector */ \
   _(ProcessExecutableRegion,     550) \
   _(WasmCodeProfilingLabels,     550) \
                                       \
+  _(IcuTimeZoneStateMutex,       600) \
   _(TraceLoggerGraphState,       600) \
   _(VTuneLock,                   600)
 
