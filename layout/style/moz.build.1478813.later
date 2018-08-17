@@ -1,0 +1,57 @@
+--- moz.build
++++ moz.build
+@@ -78,17 +78,16 @@ EXPORTS.mozilla += [
+     'ServoBindings.h',
+     'ServoBindingTypes.h',
+     'ServoComputedData.h',
+     'ServoComputedDataInlines.h',
+     'ServoCSSParser.h',
+     'ServoCSSRuleList.h',
+     'ServoElementSnapshot.h',
+     'ServoElementSnapshotTable.h',
+-    'ServoStyleConsts.h',
+     'ServoStyleSet.h',
+     'ServoStyleSetInlines.h',
+     'ServoTraversalStatistics.h',
+     'ServoTypes.h',
+     'ServoUtils.h',
+     'SheetType.h',
+     'StyleAnimationValue.h',
+     'StyleComplexColor.h',
+@@ -271,25 +270,36 @@ servo_props.script = 'GenerateServoCSSPr
+ servo_props.inputs = [
+     'ServoCSSPropList.mako.py',
+ ]
+ 
+ if CONFIG['COMPILE_ENVIRONMENT']:
+     GENERATED_FILES += [
+         'nsComputedDOMStyleGenerated.cpp',
+         'nsCSSPropsGenerated.inc',
++        'ServoStyleConsts.h',
++    ]
++
++    EXPORTS.mozilla += [
++        '!ServoStyleConsts.h',
+     ]
+ 
+     computed = GENERATED_FILES['nsComputedDOMStyleGenerated.cpp']
+     computed.script = 'GenerateComputedDOMStyleGenerated.py:generate'
+     computed.inputs = [
+         '!ServoCSSPropList.py',
+     ]
+ 
+     css_props = GENERATED_FILES['nsCSSPropsGenerated.inc']
+     css_props.script = 'GenerateCSSPropsGenerated.py:generate'
+     css_props.inputs = [
+         '!ServoCSSPropList.py',
+     ]
+ 
++    consts = GENERATED_FILES['ServoStyleConsts.h']
++    consts.script = 'GenerateServoStyleConsts.py:generate'
++    consts.inputs = [
++        '/servo/components/style/cbindgen.toml',
++    ]
++
+     CONFIGURE_SUBST_FILES += [
+         'bindgen.toml',
+     ]
