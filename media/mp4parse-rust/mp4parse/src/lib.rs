@@ -472,7 +472,6 @@ pub enum CodecType {
     Opus,
     H264,   // 14496-10
     MP4V,   // 14496-2
-    VP10,
     AV1,
     VP9,
     VP8,

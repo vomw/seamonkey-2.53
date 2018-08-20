@@ -221,7 +221,7 @@ fn public_video_cenc() {
     }
 }
 
-[test]
+#[test]
 fn public_video_av1() {
   let mut fd = File::open(VIDEO_AV1_MP4).expect("Unknown file");
   let mut buf = Vec::new();
@@ -235,14 +235,6 @@ fn public_video_av1() {
       match track.data {
           Some(mp4::SampleEntry::Video(v)) => {
               // track part
-              assert_eq!(track.duration, Some(mp4::TrackScaledTime(512, 0)));
-              assert_eq!(track.empty_duration, Some(mp4::MediaScaledTime(0)));
-              assert_eq!(track.media_time, Some(mp4::TrackScaledTime(0,0)));
-              assert_eq!(track.timescale, Some(mp4::TrackTimeScale(12288, 0)));
-              assert_eq!(v.width, 64);
-              assert_eq!(v.height, 64);
-
-              // track.tkhd part
               assert_eq!(track.duration, Some(mp4::TrackScaledTime(512, 0)));
               assert_eq!(track.empty_duration, Some(mp4::MediaScaledTime(0)));
               assert_eq!(track.media_time, Some(mp4::TrackScaledTime(0,0)));
