@@ -689,6 +689,12 @@ IsVP9CodecString(const nsAString& aCodec)
           ExtractVPXCodecDetails(aCodec, profile, level, bitDepth));
 }
 
+bool IsAV1CodecString(const nsAString& aCodec)
+{
+  return aCodec.EqualsLiteral("av1") ||
+    StartsWith(NS_ConvertUTF16toUTF8(aCodec), "av01");
+}
+
 UniquePtr<TrackInfo>
 CreateTrackInfoWithMIMEType(const nsACString& aCodecMIMEType)
 {
