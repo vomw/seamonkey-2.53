@@ -646,7 +646,7 @@ def default_c_compilers(host_or_target):
             gcc = tuple('%sgcc' % p for p in toolchain_prefix) + gcc
 
         if host_or_target.kernel == 'WINNT':
-            return ('cl', 'clang-cl') + gcc + ('clang',)
+            return ('clang-cl', 'cl') + gcc + ('clang',)
         if host_or_target.kernel == 'Darwin':
             return ('clang',)
         return gcc + ('clang',)
