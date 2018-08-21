@@ -46,6 +46,7 @@ user_pref("dom.min_background_timeout_value", 1000);
 user_pref("test.mousescroll", true);
 user_pref("security.default_personal_cert", "Select Automatically"); // Need to client auth test be w/o any dialogs
 user_pref("network.http.prompt-temp-redirect", false);
+user_pref("media.av1.enabled", true);
 user_pref("media.preload.default", 2); // default = metadata
 user_pref("media.preload.auto", 3); // auto = enough
 user_pref("media.cache_size", 1000);
