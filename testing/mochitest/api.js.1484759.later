@@ -1,0 +1,21 @@
+--- api.js
++++ api.js
+@@ -27,17 +27,17 @@ const windowTracker = {
+   async observe(window, topic, data) {
+     if (topic === "chrome-document-global-created") {
+       await new Promise(resolve =>
+         window.addEventListener("DOMContentLoaded", resolve, {once: true}));
+ 
+       let {document} = window;
+       let {documentURI} = document;
+ 
+-      if (documentURI !== "chrome://browser/content/browser.xul") {
++      if (documentURI !== AppConstants.BROWSER_CHROME_URL) {
+         return;
+       }
+       loadChromeScripts(window);
+     }
+   },
+ };
+ 
+ function androidStartup() {

@@ -1,0 +1,21 @@
+--- browser-test.js
++++ browser-test.js
+@@ -360,17 +360,17 @@ function takeInstrumentation() {
+   gSaveInstrumentationData = saveData;
+ 
+   Services.ww.registerNotification((win, topic, data) => {
+     if (topic != "domwindowopened") {
+       return;
+     }
+ 
+     win.addEventListener("load", () => {
+-      if (win.location.href != "chrome://browser/content/browser.xul") {
++      if (win.location.href != AppConstants.BROWSER_CHROME_URL) {
+         return;
+       }
+ 
+       scanWindow(win);
+       observeWindow(win);
+     }, { once: true });
+   });
+ }

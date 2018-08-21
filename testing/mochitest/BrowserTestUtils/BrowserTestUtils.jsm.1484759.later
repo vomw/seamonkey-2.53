@@ -1,0 +1,21 @@
+--- BrowserTestUtils.jsm
++++ BrowserTestUtils.jsm
+@@ -572,17 +572,17 @@ var BrowserTestUtils = {
+ 
+         if (!anyWindow) {
+           Services.ww.unregisterNotification(observe);
+         }
+ 
+         if (url) {
+           await this.waitForEvent(win, "DOMContentLoaded");
+ 
+-          if (win.document.documentURI != "chrome://browser/content/browser.xul") {
++          if (win.document.documentURI != AppConstants.BROWSER_CHROME_URL) {
+             return;
+           }
+         }
+ 
+         let promises = [
+           TestUtils.topicObserved("browser-delayed-startup-finished",
+                                   subject => subject == win),
+         ];
