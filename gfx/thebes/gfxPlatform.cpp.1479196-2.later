@@ -1,0 +1,20 @@
+--- gfxPlatform.cpp
++++ gfxPlatform.cpp
+@@ -465,16 +466,17 @@ FontPrefChanged(const char* aPref, void*
+     gfxPlatform::GetPlatform()->FontsPrefsChanged(aPref);
+ }
+ 
+ void
+ gfxPlatform::OnMemoryPressure(layers::MemoryPressureReason aWhy)
+ {
+     Factory::PurgeAllCaches();
+     gfxGradientCache::PurgeAllCaches();
++    gfxFontMissingGlyphs::Purge();
+     PurgeSkiaFontCache();
+     PurgeSkiaGPUCache();
+     if (XRE_IsParentProcess()) {
+       layers::CompositorManagerChild* manager = CompositorManagerChild::GetInstance();
+       if (manager) {
+         manager->SendNotifyMemoryPressure();
+       }
+     }
