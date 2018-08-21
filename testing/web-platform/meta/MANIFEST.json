@@ -343106,6 +343106,12 @@
      {}
     ]
    ],
+   "html/input/the-disabled-attribute/number-disabled.html": [
+    [
+     "/html/input/the-disabled-attribute/number-disabled.html",
+     {}
+    ]
+   ],
    "html/obsolete/requirements-for-implementations/other-elements-attributes-and-apis/document-all.html": [
     [
      "/html/obsolete/requirements-for-implementations/other-elements-attributes-and-apis/document-all.html",
@@ -588250,6 +588256,10 @@
   "html/infrastructure/utf-8/.gitkeep": [
    "da39a3ee5e6b4b0d3255bfef95601890afd80709",
    "support"
+  ],
+  "html/input/the-disabled-attribute/number-disabled.html": [
+   "0144f1a84bc865982f9fd074424805a162158765",
+   "testharness"
   ],
   "html/introduction/.gitkeep": [
    "da39a3ee5e6b4b0d3255bfef95601890afd80709",
