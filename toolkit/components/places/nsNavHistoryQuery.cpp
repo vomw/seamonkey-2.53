@@ -271,7 +271,6 @@ nsNavHistory::QueryStringToQueries(const nsACString& aQueryString,
     // convert COM array to raw
     *aQueries = static_cast<nsINavHistoryQuery**>
                            (moz_xmalloc(sizeof(nsINavHistoryQuery*) * queries.Count()));
-    NS_ENSURE_TRUE(*aQueries, NS_ERROR_OUT_OF_MEMORY);
     for (int32_t i = 0; i < queries.Count(); i ++) {
       (*aQueries)[i] = queries[i];
       NS_ADDREF((*aQueries)[i]);
@@ -1118,8 +1117,6 @@ NS_IMETHODIMP nsNavHistoryQuery::GetTags(nsIVariant **aTags)
     // Note: The resulting nsIVariant dupes both the array and its elements.
     const char16_t **array = reinterpret_cast<const char16_t **>
                               (moz_xmalloc(arrayLen * sizeof(char16_t *)));
-    NS_ENSURE_TRUE(array, NS_ERROR_OUT_OF_MEMORY);
-
     for (uint32_t i = 0; i < arrayLen; ++i) {
       array[i] = mTags[i].get();
     }
@@ -1243,7 +1240,6 @@ NS_IMETHODIMP nsNavHistoryQuery::GetFolders(uint32_t *aCount,
   if (count > 0) {
     folders = static_cast<int64_t*>
                          (moz_xmalloc(count * sizeof(int64_t)));
-    NS_ENSURE_TRUE(folders, NS_ERROR_OUT_OF_MEMORY);
 
     for (uint32_t i = 0; i < count; ++i) {
       folders[i] = mFolders[i];
@@ -1279,7 +1275,6 @@ NS_IMETHODIMP nsNavHistoryQuery::GetTransitions(uint32_t* aCount,
   if (count > 0) {
     transitions = reinterpret_cast<uint32_t*>
                   (moz_xmalloc(count * sizeof(uint32_t)));
-    NS_ENSURE_TRUE(transitions, NS_ERROR_OUT_OF_MEMORY);
     for (uint32_t i = 0; i < count; ++i) {
       transitions[i] = mTransitions[i];
     }
