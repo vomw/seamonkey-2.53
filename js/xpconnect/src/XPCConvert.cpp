@@ -576,9 +576,6 @@ XPCConvert::JSData2Native(void* d, HandleValue s,
             return false;
         }
         char* buffer = static_cast<char*>(moz_xmalloc(length + 1));
-        if (!buffer) {
-            return false;
-        }
         JS_EncodeStringToBuffer(cx, str, buffer, length);
         buffer[length] = '\0';
         *((void**)d) = buffer;
@@ -599,10 +596,7 @@ XPCConvert::JSData2Native(void* d, HandleValue s,
         }
         int len = JS_GetStringLength(str);
         int byte_len = (len+1)*sizeof(char16_t);
-        if (!(*((void**)d) = moz_xmalloc(byte_len))) {
-            // XXX should report error
-            return false;
-        }
+        *((void**)d) = moz_xmalloc(byte_len);
         mozilla::Range<char16_t> destChars(*((char16_t**)d), len + 1);
         if (!JS_CopyStringChars(cx, destChars, str))
             return false;
@@ -1732,9 +1726,6 @@ XPCConvert::JSStringWithSize2Native(void* d, HandleValue s,
 
             uint32_t alloc_len = (len + 1) * sizeof(char);
             char* buffer = static_cast<char*>(moz_xmalloc(alloc_len));
-            if (!buffer) {
-                return false;
-            }
             JS_EncodeStringToBuffer(cx, str, buffer, len);
             buffer[len] = '\0';
             *((char**)d) = buffer;
@@ -1771,10 +1762,7 @@ XPCConvert::JSStringWithSize2Native(void* d, HandleValue s,
             len = count;
 
             uint32_t alloc_len = (len + 1) * sizeof(char16_t);
-            if (!(*((void**)d) = moz_xmalloc(alloc_len))) {
-                // XXX should report error
-                return false;
-            }
+            *((void**)d) = moz_xmalloc(alloc_len);
             mozilla::Range<char16_t> destChars(*((char16_t**)d), len + 1);
             if (!JS_CopyStringChars(cx, destChars, str))
                 return false;
