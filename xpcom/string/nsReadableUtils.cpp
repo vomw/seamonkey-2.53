@@ -448,9 +448,6 @@ ToNewUTF8String(const nsAString& aSource, uint32_t* aUTF8Count)
 
   char* result = static_cast<char*>
                  (moz_xmalloc(calculator.Size() + 1));
-  if (!result) {
-    return nullptr;
-  }
 
   ConvertUTF16toUTF8 converter(result);
   copy_string(aSource.BeginReading(start), aSource.EndReading(end),
@@ -540,9 +537,6 @@ UTF8ToNewUnicode(const nsACString& aSource, uint32_t* aUTF16Count)
   const uint32_t length = CalcUTF8ToUnicodeLength(aSource);
   const size_t buffer_size = (length + 1) * sizeof(char16_t);
   char16_t* buffer = static_cast<char16_t*>(moz_xmalloc(buffer_size));
-  if (!buffer) {
-    return nullptr;
-  }
 
   uint32_t copied;
   UTF8ToUnicodeBuffer(aSource, buffer, &copied);
