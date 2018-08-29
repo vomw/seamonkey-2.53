@@ -1,0 +1,36 @@
+--- WindowsNetworkFunctionsWrapper.cpp
++++ WindowsNetworkFunctionsWrapper.cpp
+@@ -1,19 +1,20 @@
+ /* -*- Mode: C++; tab-width: 8; indent-tabs-mode: nil; c-basic-offset: 2 -*- */
+ /* vim: set ts=8 sts=2 et sw=2 tw=80: */
+ /* This Source Code Form is subject to the terms of the Mozilla Public
+  * License, v. 2.0. If a copy of the MPL was not distributed with this
+  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+ 
+  #include "WindowsNetworkFunctionsWrapper.h"
+ 
+-
++#ifndef __MINGW32__
+ #pragma comment(lib, "IPHLPAPI.lib")
+ #pragma comment(lib, "dhcpcsvc.lib" )
++#endif
+ 
+ namespace mozilla {
+ namespace toolkit {
+ namespace system {
+ namespace windowsDHCPClient {
+ 
+ NS_IMPL_ISUPPORTS(WindowsNetworkFunctionsWrapper, nsISupports)
+ 
+@@ -38,9 +39,9 @@ DWORD WindowsNetworkFunctionsWrapper::Dh
+     _Inout_ LPDWORD               apSize,
+     _In_    LPWSTR                aRequestIdStr)
+ {
+   return DhcpRequestParams(aFlags, aReserved, aAdapterName, aClassId, aSendParams, aRecdParams, aBuffer, apSize, aRequestIdStr);
+ }
+ } // namespace windowsDHCPClient
+ } // namespace system
+ } // namespace toolkit
+-} // namespace mozilla
+\ No newline at end of file
++} // namespace mozilla
