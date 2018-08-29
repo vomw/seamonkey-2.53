@@ -10847,6 +10847,7 @@ nsGlobalWindow::SetChromeEventHandler(EventTarget* aChromeEventHandler)
   }
 }
 
+#ifndef XP_WIN // This guard should match the guard at the callsite.
 static bool ShouldShowFocusRingIfFocusedByMouse(nsIContent* aNode)
 {
   if (!aNode) {
@@ -10855,6 +10856,7 @@ static bool ShouldShowFocusRingIfFocusedByMouse(nsIContent* aNode)
   return !nsContentUtils::ContentIsLink(aNode) &&
          !aNode->IsAnyOfHTMLElements(nsGkAtoms::video, nsGkAtoms::audio);
 }
+#endif
 
 void
 nsGlobalWindow::SetFocusedNode(nsIContent* aNode,
