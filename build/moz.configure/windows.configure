@@ -460,8 +460,8 @@ def linker_progs_for(host_or_target):
 link = check_prog('LINKER', linker_progs_for(target),
                   paths=toolchain_search_path)
 
-# -host_link = check_prog('HOST_LINKER', ('lld-link.exe', 'link.exe'),
-# +host_link = check_prog('HOST_LINKER', linker_progs_for(host),
+host_link = check_prog('HOST_LINKER', linker_progs_for(host),
+                       paths=toolchain_search_path)
 
 add_old_configure_assignment('LINKER', link)
 
