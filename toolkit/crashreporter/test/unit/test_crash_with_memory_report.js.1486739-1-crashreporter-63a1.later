@@ -1,0 +1,21 @@
+--- test_crash_with_memory_report.js
++++ test_crash_with_memory_report.js
+@@ -24,17 +24,17 @@ function run_test() {
+         getFile(prop, persistent) {
+           persistent.value = true;
+               if (prop == "ProfD" || prop == "ProfLD" || prop == "ProfDS" ||
+               prop == "ProfLDS" || prop == "TmpD") {
+             return file.clone();
+           }
+           throw Cr.NS_ERROR_FAILURE;
+         },
+-        QueryInterface: ChromeUtils.generateQI(["nsIDirectoryServiceProvider"])
++        QueryInterface: ChromeUtils.generateQI(["nsIDirectoryServiceProvider"]),
+       };
+       Services.dirsvc.QueryInterface(Ci.nsIDirectoryService)
+                      .registerProvider(provider);
+ 
+       crashReporter.saveMemoryReport();
+     },
+     function(mdump, extra) {
+       Assert.equal(extra.ContainsMemoryReport, "1");
