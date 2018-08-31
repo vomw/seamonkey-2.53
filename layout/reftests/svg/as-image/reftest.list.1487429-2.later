@@ -1,0 +1,23 @@
+--- reftest.list
++++ reftest.list
+@@ -149,18 +149,18 @@ fuzzy-if(webrender,255-255,12-12) == img
+ # with no explicit viewBox, to trigger "synthesize-viewBox" behavior
+ == img-novb-widthAndHeight-meet-1-em.html  img-novb-widthAndHeight-all-1-ref.html
+ == img-novb-widthAndHeight-meet-1-px.html  img-novb-widthAndHeight-all-1-ref.html
+ == img-novb-widthAndHeight-slice-1-em.html img-novb-widthAndHeight-all-1-ref.html
+ == img-novb-widthAndHeight-slice-1-px.html img-novb-widthAndHeight-all-1-ref.html
+ 
+ # Alternate versions of "only one dimension is non-%-valued" tests, but now
+ # with no explicit viewBox, to trigger "synthesize-viewBox" behavior
+-fuzzy-if(webrender,255-255,20-20) == img-novb-height-meet-1.html    img-novb-height-all-1-ref.html
+-fuzzy-if(webrender,255-255,20-20) == img-novb-height-slice-1.html   img-novb-height-all-1-ref.html
++fuzzy-if(webrender,255-255,20-40) == img-novb-height-meet-1.html    img-novb-height-all-1-ref.html
++fuzzy-if(webrender,255-255,20-40) == img-novb-height-slice-1.html   img-novb-height-all-1-ref.html
+ fuzzy-if(skiaContent,0-255,0-10) fuzzy-if(webrender,255-255,20-20) == img-novb-width-meet-1.html     img-novb-width-all-1-ref.html
+ fuzzy-if(skiaContent,0-255,0-10) fuzzy-if(webrender,255-255,20-20) == img-novb-width-slice-1.html    img-novb-width-all-1-ref.html
+ 
+ # with with a fragmentIdentifier viewBox
+ == img-fragment-1a.html  img-fragment-1-ref.html
+ == img-fragment-1b.html  img-fragment-1-ref.html
+ == img-fragment-1c.html  img-fragment-1-ref.html
+ == img-fragment-2a.html  img-fragment-2-ref.html
