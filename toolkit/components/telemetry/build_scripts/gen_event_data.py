@@ -6,9 +6,10 @@
 # in a file provided as a command-line argument.
 
 from __future__ import print_function
-from shared_telemetry_utils import StringTable, static_assert, ParserError
+from parsers.shared_telemetry_utils import StringTable, static_assert, ParserError
+from parsers import parse_events
 
-import parse_events
+
 import sys
 import itertools
 
@@ -20,7 +21,7 @@ banner = """/* This file is auto-generated, only for internal use in TelemetryEv
 file_header = """\
 #ifndef mozilla_TelemetryEventData_h
 #define mozilla_TelemetryEventData_h
-#include "EventInfo.h"
+#include "core/EventInfo.h"
 namespace {
 """
 
