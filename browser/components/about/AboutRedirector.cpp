@@ -153,7 +153,7 @@ AboutRedirector::NewChannel(nsIURI* aURI,
         rv = aboutNewTabService->GetDefaultURL(url);
         NS_ENSURE_SUCCESS(rv, rv);
       } else if (path.EqualsLiteral("preferences") && !sUseOldPreferences) {
-        url.AssignASCII("chrome://browser/content/preferences/in-content-new/preferences.xul");
+        url.Assign(NS_LITERAL_CSTRING("chrome://browser/content/preferences/in-content-new/preferences.xul"));
       }
       // fall back to the specified url in the map
       if (url.IsEmpty()) {

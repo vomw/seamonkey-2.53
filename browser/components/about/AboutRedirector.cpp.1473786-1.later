@@ -1,0 +1,21 @@
+--- AboutRedirector.cpp
++++ AboutRedirector.cpp
+@@ -178,17 +178,17 @@ AboutRedirector::NewChannel(nsIURI* aURI
+         nsCOMPtr<nsIAboutNewTabService> aboutNewTabService =
+           do_GetService("@mozilla.org/browser/aboutnewtab-service;1", &rv);
+         NS_ENSURE_SUCCESS(rv, rv);
+         rv = aboutNewTabService->GetWelcomeURL(url);
+         NS_ENSURE_SUCCESS(rv, rv);
+       }
+ 
+       if (sNewCertErrorPageEnabled && path.EqualsLiteral("certerror")) {
+-        url.AssignASCII("chrome://browser/content/aboutNetError-new.xhtml");
++        url.Assign(NS_LITERAL_CSTRING("chrome://browser/content/aboutNetError-new.xhtml"));
+       }
+ 
+       // fall back to the specified url in the map
+       if (url.IsEmpty()) {
+         url.AssignASCII(redir.url);
+       }
+ 
+       nsCOMPtr<nsIChannel> tempChannel;
