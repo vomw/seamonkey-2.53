@@ -1337,9 +1337,9 @@ checksum = "3a8b4c6b8165cd1a1cd4b9b120978131389f64bdaf456435caa41e630edba903"
 
 [[package]]
 name = "plane-split"
-version = "0.12.1"
+version = "0.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ff3a4fc9e31d70eb6828e9a2d7a401a824d9f281686a39a8fc06f08796edb1bb"
+checksum = "64d766f38b15fe1337bdddfc869ef5c50437323f857aaaadc6490197db80a1b8"
 dependencies = [
  "binary-space-partition",
  "euclid",
