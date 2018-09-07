@@ -1,0 +1,26 @@
+--- svg_path.rs
++++ svg_path.rs
+@@ -533,23 +533,16 @@ impl ToCss for ArcFlag {
+     fn to_css<W>(&self, dest: &mut CssWriter<W>) -> fmt::Result
+     where
+         W: fmt::Write,
+     {
+         (self.0 as i32).to_css(dest)
+     }
+ }
+ 
+-impl ComputeSquaredDistance for ArcFlag {
+-    #[inline]
+-    fn compute_squared_distance(&self, other: &Self) -> Result<SquaredDistance, ()> {
+-        (self.0 as i32).compute_squared_distance(&(other.0 as i32))
+-    }
+-}
+-
+ /// SVG Path parser.
+ struct PathParser<'a> {
+     chars: Peekable<Cloned<slice::Iter<'a, u8>>>,
+     path: Vec<PathCommand>,
+ }
+ 
+ macro_rules! parse_arguments {
+     (
