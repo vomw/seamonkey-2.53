@@ -200,20 +200,6 @@ UNIFIED_SOURCES += [
     'ds/Bitmap.cpp',
     'ds/LifoAlloc.cpp',
     'ds/MemoryProtectionExceptionHandler.cpp',
-    'gc/Allocator.cpp',
-    'gc/AtomMarking.cpp',
-    'gc/Barrier.cpp',
-    'gc/GCTrace.cpp',
-    'gc/Iteration.cpp',
-    'gc/Marking.cpp',
-    'gc/Memory.cpp',
-    'gc/Nursery.cpp',
-    'gc/RootMarking.cpp',
-    'gc/Statistics.cpp',
-    'gc/Tracer.cpp',
-    'gc/Verifier.cpp',
-    'gc/Zone.cpp',
-    'gc/ZoneGroup.cpp',
     'irregexp/NativeRegExpMacroAssembler.cpp',
     'irregexp/RegExpAST.cpp',
     'irregexp/RegExpCharacters.cpp',
@@ -352,15 +338,11 @@ UNIFIED_SOURCES += [
 # RtlGenRandom declaration's calling convention in <ntsecapi.h> on Windows.
 # jsutil.cpp cannot be built in unified mode because it is needed for
 # check-vanilla-allocations.
-# StoreBuffer.cpp cannot be built in unified because its template
-# instantiations may or may not be needed depending on what it gets bundled
-# with.
 # vm/Interpreter.cpp is gigantic and destroys incremental build times for any
 # files unlucky enough to be unified with it.
 SOURCES += [
     'builtin/RegExp.cpp',
     'frontend/Parser.cpp',
-    'gc/StoreBuffer.cpp',
     'jsdtoa.cpp',
     'jsmath.cpp',
     'jsutil.cpp',
@@ -429,6 +411,7 @@ else:
 DIRS += [
     'build',
     'frontend',
+    'gc',
     'jit',
 ]
 
@@ -485,11 +468,3 @@ if CONFIG['JS_HAS_CTYPES']:
 # Suppress warnings in third-party code.
 if CONFIG['CC_TYPE'] == 'clang':
     SOURCES['jsdtoa.cpp'].flags += ['-Wno-implicit-fallthrough']
-
-# Generate GC statistics phase data.
-GENERATED_FILES += ['gc/StatsPhasesGenerated.h']
-StatsPhasesGeneratedHeader = GENERATED_FILES['gc/StatsPhasesGenerated.h']
-StatsPhasesGeneratedHeader.script = 'gc/GenerateStatsPhases.py:generateHeader'
-GENERATED_FILES += ['gc/StatsPhasesGenerated.cpp']
-StatsPhasesGeneratedCpp = GENERATED_FILES['gc/StatsPhasesGenerated.cpp']
-StatsPhasesGeneratedCpp.script = 'gc/GenerateStatsPhases.py:generateCpp'
