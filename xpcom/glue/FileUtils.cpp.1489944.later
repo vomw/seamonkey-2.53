@@ -1,0 +1,58 @@
+--- FileUtils.cpp
++++ FileUtils.cpp
+@@ -171,25 +171,25 @@ mozilla::GetLibraryName(mozilla::pathstr
+   if (aDirectory) {
+     fullName.Assign(aDirectory);
+     fullName.Append('\\');
+   }
+   AppendUTF8toUTF16(MakeStringSpan(aLib), fullName);
+   if (!strstr(aLib, ".dll")) {
+     fullName.AppendLiteral(".dll");
+   }
+-  return fullName;
++  return std::move(fullName);
+ #else
+   char* temp = PR_GetLibraryName(aDirectory, aLib);
+   if (!temp) {
+     return EmptyCString();
+   }
+   nsAutoCString libname(temp);
+   PR_FreeLibraryName(temp);
+-  return libname;
++  return std::move(libname);
+ #endif
+ }
+ 
+ mozilla::PathString
+ mozilla::GetLibraryFilePathname(mozilla::pathstr_t aName, PRFuncPtr aAddr)
+ {
+ #ifdef XP_WIN
+   HMODULE handle = GetModuleHandleW(char16ptr_t(aName));
+@@ -201,25 +201,25 @@ mozilla::GetLibraryFilePathname(mozilla:
+   path.SetLength(MAX_PATH);
+   DWORD len = GetModuleFileNameW(handle, char16ptr_t(path.BeginWriting()),
+                                  path.Length());
+   if (!len) {
+     return EmptyString();
+   }
+ 
+   path.SetLength(len);
+-  return path;
++  return std::move(path);
+ #else
+   char* temp = PR_GetLibraryFilePathname(aName, aAddr);
+   if (!temp) {
+     return EmptyCString();
+   }
+   nsAutoCString path(temp);
+   PR_Free(temp); // PR_GetLibraryFilePathname() uses PR_Malloc().
+-  return path;
++  return std::move(path);
+ #endif
+ }
+ 
+ #endif // defined(MOZILLA_INTERNAL_API)
+ 
+ #if defined(LINUX) && !defined(ANDROID)
+ 
+ static const unsigned int bufsize = 4096;
