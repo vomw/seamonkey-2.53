@@ -38,6 +38,7 @@
 
 from __future__ import with_statement
 import re, sys, os, subprocess
+import mozpack.path as mozpath
 import shlex
 import which
 import buildconfig
@@ -79,7 +80,11 @@ namespace %(namespace)s {
 """
 
 def embed(cxx, preprocessorOption, cppflags, msgs, sources, c_out, js_out, namespace, env):
-  combinedSources = '\n'.join([msgs] + ['#include "%(s)s"' % { 's': source } for source in sources])
+  objdir = os.getcwd()
+  # Use relative pathnames to avoid path translation issues in WSL.
+  combinedSources = '\n'.join([msgs] + ['#include "%(s)s"' %
+                                        {'s': mozpath.relpath(source, objdir)}
+                                        for source in sources])
   args = cppflags + ['-D%(k)s=%(v)s' % { 'k': k, 'v': env[k] } for k in env]
   preprocessed = preprocess(cxx, preprocessorOption, combinedSources, args)
   processed = '\n'.join([line for line in preprocessed.splitlines() if \
