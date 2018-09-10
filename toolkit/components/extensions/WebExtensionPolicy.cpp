@@ -260,7 +260,7 @@ WebExtensionPolicy::IsExtensionProcess(GlobalObject& aGlobal)
 nsCString
 WebExtensionPolicy::BackgroundPageHTML() const
 {
-  nsAutoCString result;
+  nsCString result;
 
   if (mBackgroundScripts.IsNull()) {
     result.SetIsVoid(true);
