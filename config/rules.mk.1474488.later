@@ -1,0 +1,38 @@
+--- rules.mk
++++ rules.mk
+@@ -908,16 +908,17 @@ rust_unlock_unstable += RUSTC_BOOTSTRAP=
+ endif
+ 
+ ifdef MOZ_USING_SCCACHE
+ sccache_wrap := RUSTC_WRAPPER='$(CCACHE)'
+ endif
+ 
+ ifndef MOZ_ASAN
+ ifndef MOZ_TSAN
++ifndef MOZ_UBSAN
+ ifndef MOZ_CODE_COVERAGE
+ # Pass the compilers and flags in use to cargo for use in build scripts.
+ # * Don't do this for ASAN/TSAN builds because we don't pass our custom linker (see below)
+ #   which will muck things up.
+ # * Don't do this for code coverage builds because the way rustc invokes the linker doesn't
+ #   work with GCC 6: https://bugzilla.mozilla.org/show_bug.cgi?id=1477305
+ #
+ # We don't pass HOST_{CC,CXX} down in any form because our host value might not match
+@@ -941,16 +942,17 @@ cargo_c_compiler_envs := \
+  CC_$(rust_cc_env_name)="$(CC)" \
+  CXX_$(rust_cc_env_name)="$(CXX)" \
+  CFLAGS_$(rust_cc_env_name)="$(COMPUTED_CFLAGS)" \
+  CXXFLAGS_$(rust_cc_env_name)="$(COMPUTED_CXXFLAGS)" \
+  AR_$(rust_cc_env_name)="$(AR)" \
+  $(NULL)
+ endif # WINNT
+ endif # MOZ_CODE_COVERAGE
++endif # MOZ_UBSAN
+ endif # MOZ_TSAN
+ endif # MOZ_ASAN
+ 
+ # We use the + prefix to pass down the jobserver fds to cargo, but we
+ # don't use the prefix when make -n is used, so that cargo doesn't run
+ # in that case)
+ define RUN_CARGO
+ $(if $(findstring n,$(filter-out --%, $(MAKEFLAGS))),,+)env $(environment_cleaner) $(rust_unlock_unstable) $(sccache_wrap) \
