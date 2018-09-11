@@ -73,9 +73,9 @@ Library::Name(JSContext* cx, unsigned argc, Value* vp)
   }
 
   AutoString resultString;
-  AppendString(resultString, DLL_PREFIX);
+  AppendString(resultString, MOZ_DLL_PREFIX);
   AppendString(resultString, str);
-  AppendString(resultString, DLL_SUFFIX);
+  AppendString(resultString, MOZ_DLL_SUFFIX);
 
   JSString* result = JS_NewUCStringCopyN(cx, resultString.begin(),
                                          resultString.length());
