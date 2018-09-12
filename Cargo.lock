@@ -73,7 +73,7 @@ dependencies = [
  "futures",
  "iovec",
  "libc",
- "log 0.4.2",
+ "log 0.4.5",
  "memmap",
  "scoped-tls",
  "serde",
@@ -93,7 +93,7 @@ dependencies = [
  "futures",
  "futures-cpupool",
  "libc",
- "log 0.4.2",
+ "log 0.4.5",
  "tokio-core",
  "tokio-uds",
 ]
@@ -109,7 +109,7 @@ dependencies = [
  "futures",
  "lazycell 0.4.0",
  "libc",
- "log 0.4.2",
+ "log 0.4.5",
  "slab 0.3.0",
  "tokio-core",
  "tokio-uds",
@@ -586,7 +586,7 @@ checksum = "0561146661ae44c579e993456bc76d11ce1e0c7d745e57b2fa7146b6e49fa2ad"
 dependencies = [
  "atty",
  "humantime",
- "log 0.4.2",
+ "log 0.4.5",
  "regex 0.2.2",
  "termcolor",
 ]
@@ -711,7 +711,7 @@ dependencies = [
  "cssparser",
  "cstr",
  "libc",
- "log 0.4.2",
+ "log 0.4.5",
  "malloc_size_of",
  "nsstring",
  "parking_lot",
@@ -751,7 +751,7 @@ dependencies = [
  "encoding_glue",
  "env_logger",
  "geckoservo",
- "log 0.4.2",
+ "log 0.4.5",
  "mp4parse_capi",
  "netwerk_helper",
  "nserror",
@@ -770,7 +770,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7a795170cbd85b5a7baa58d6d7525cae6a03e486859860c220f7ebbbdd379d0a"
 dependencies = [
  "khronos_api",
- "log 0.4.2",
+ "log 0.4.5",
  "xml-rs",
 ]
 
@@ -857,7 +857,7 @@ dependencies = [
  "glob",
  "lazy_static",
  "libc",
- "log 0.4.2",
+ "log 0.4.5",
  "mozjs_sys",
  "num-traits 0.1.43",
 ]
@@ -958,14 +958,14 @@ version = "0.3.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e19e8d5c34a3e0e2223db8e060f9e8264aeeb5c5fc64a4ee9965c062211c024b"
 dependencies = [
- "log 0.4.2",
+ "log 0.4.5",
 ]
 
 [[package]]
 name = "log"
-version = "0.4.2"
+version = "0.4.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6fddaa003a65722a7fb9e26b0ce95921fe4ba590542ced664d8ce2fa26f9f3ac"
+checksum = "d4fcce5fa49cc693c312001daf1d13411c4a5283796bac1084299ea3e567113f"
 dependencies = [
  "cfg-if",
 ]
@@ -1049,7 +1049,7 @@ dependencies = [
  "kernel32-sys",
  "lazycell 0.6.0",
  "libc",
- "log 0.4.2",
+ "log 0.4.5",
  "miow",
  "net2",
  "slab 0.4.1",
@@ -1099,7 +1099,7 @@ version = "0.10.1"
 dependencies = [
  "bitreader",
  "byteorder",
- "log 0.4.2",
+ "log 0.4.5",
  "mp4parse_fallible",
  "num-traits 0.2.0",
 ]
@@ -1113,7 +1113,7 @@ name = "mp4parse_capi"
 version = "0.10.1"
 dependencies = [
  "byteorder",
- "log 0.4.2",
+ "log 0.4.5",
  "mp4parse",
  "num-traits 0.2.0",
 ]
@@ -1343,7 +1343,7 @@ checksum = "64d766f38b15fe1337bdddfc869ef5c50437323f857aaaadc6490197db80a1b8"
 dependencies = [
  "binary-space-partition",
  "euclid",
- "log 0.4.2",
+ "log 0.4.5",
  "num-traits 0.2.0",
 ]
 
@@ -1608,7 +1608,7 @@ dependencies = [
  "bitflags",
  "cssparser",
  "fxhash",
- "log 0.4.2",
+ "log 0.4.5",
  "matches",
  "phf",
  "phf_codegen",
@@ -1733,7 +1733,7 @@ dependencies = [
  "itertools",
  "itoa",
  "lazy_static",
- "log 0.4.2",
+ "log 0.4.5",
  "malloc_size_of",
  "malloc_size_of_derive",
  "matches",
@@ -1935,7 +1935,7 @@ dependencies = [
  "bytes",
  "futures",
  "iovec",
- "log 0.4.2",
+ "log 0.4.5",
  "mio",
  "scoped-tls",
  "tokio",
@@ -1973,7 +1973,7 @@ checksum = "a5c9635ee806f26d302b8baa1e145689a280d8f5aa8d0552e7344808da54cc21"
 dependencies = [
  "bytes",
  "futures",
- "log 0.4.2",
+ "log 0.4.5",
 ]
 
 [[package]]
@@ -1983,7 +1983,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8703a5762ff6913510dc64272c714c4389ffd8c4b3cf602879b8bd14ff06b604"
 dependencies = [
  "futures",
- "log 0.4.2",
+ "log 0.4.5",
  "mio",
  "slab 0.4.1",
  "tokio-executor",
@@ -2012,7 +2012,7 @@ checksum = "24ab84f574027b0e875378f31575cf175360891919e93a3490f07e76e00e4efb"
 dependencies = [
  "crossbeam-deque 0.3.1",
  "futures",
- "log 0.4.2",
+ "log 0.4.5",
  "num_cpus",
  "rand 0.4.3",
  "tokio-executor",
@@ -2036,7 +2036,7 @@ checksum = "43eb534af6e8f37d43ab1b612660df14755c42bd003c5f8d2475ee78cc4600c0"
 dependencies = [
  "bytes",
  "futures",
- "log 0.4.2",
+ "log 0.4.5",
  "mio",
  "tokio-codec",
  "tokio-io",
@@ -2081,7 +2081,7 @@ dependencies = [
  "env_logger",
  "libc",
  "libudev",
- "log 0.4.2",
+ "log 0.4.5",
  "rand 0.3.22",
  "runloop",
  "sha2",
@@ -2217,7 +2217,7 @@ dependencies = [
  "fxhash",
  "gleam",
  "lazy_static",
- "log 0.4.2",
+ "log 0.4.5",
  "num-traits 0.2.0",
  "plane-split",
  "rayon",
@@ -2260,7 +2260,7 @@ dependencies = [
  "foreign-types",
  "fxhash",
  "gleam",
- "log 0.4.2",
+ "log 0.4.5",
  "nsstring",
  "rayon",
  "thread_profiler",
