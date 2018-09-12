@@ -2170,7 +2170,7 @@ this.Experiments.PreviousExperimentProvider.prototype = Object.freeze({
     try {
       Services.obs.removeObserver(this, EXPERIMENTS_CHANGED_TOPIC);
     } catch (e) {
-      // Prevent crash in mochitest-browser3 on Mulet
+      // Prevent crash in mochitest-browser3
     }
   },
 
