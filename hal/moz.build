@@ -97,7 +97,6 @@ else:
 
 # Fallbacks for backends no longer implemented.
 UNIFIED_SOURCES += [
-    'fallback/FallbackDiskSpaceWatcher.cpp',
     'fallback/FallbackProcessPriority.cpp',
 ]
 
