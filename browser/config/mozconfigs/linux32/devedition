@@ -2,6 +2,8 @@ if [ -n "$ENABLE_RELEASE_PROMOTION" ]; then
   MOZ_AUTOMATION_UPDATE_PACKAGING=1
 fi
 
+export MOZ_PGO=1
+
 . "$topsrcdir/browser/config/mozconfigs/linux32/common-opt"
 
 # Add-on signing is not required for DevEdition
@@ -13,7 +15,5 @@ ac_add_options --with-branding=browser/branding/aurora
 
 # Enable MOZ_ALLOW_LEGACY_EXTENSIONS
 ac_add_options "MOZ_ALLOW_LEGACY_EXTENSIONS=1"
-
-ac_add_options MOZ_PGO=1
 
 . "$topsrcdir/build/mozconfig.common.override"
