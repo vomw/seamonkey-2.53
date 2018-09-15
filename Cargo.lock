@@ -1241,6 +1241,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ordered-float"
+version = "1.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2f0015e9e8e28ee20c581cfbfe47c650cedeb9ed0721090e0b7ebb10b9cdbcc2"
+dependencies = [
+ "num-traits 0.2.0",
+]
+
+[[package]]
 name = "owning_ref"
 version = "0.3.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1737,13 +1746,13 @@ dependencies = [
  "malloc_size_of",
  "malloc_size_of_derive",
  "matches",
- "new-ordered-float",
  "new_debug_unreachable",
  "nsstring",
  "num-derive",
  "num-integer",
  "num-traits 0.2.0",
  "num_cpus",
+ "ordered-float",
  "owning_ref",
  "parking_lot",
  "precomputed-hash",
