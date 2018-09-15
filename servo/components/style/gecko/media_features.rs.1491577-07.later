@@ -1,0 +1,40 @@
+--- media_features.rs
++++ media_features.rs
+@@ -317,17 +317,17 @@ fn primary_pointer_capabilities(device: 
+ }
+ 
+ fn all_pointer_capabilities(device: &Device) -> PointerCapabilities {
+     PointerCapabilities::from_bits_truncate(
+         unsafe { bindings::Gecko_MediaFeatures_AllPointerCapabilities(device.document()) }
+     )
+ }
+ 
+-#[derive(Debug, Copy, Clone, FromPrimitive, ToCss, Parse)]
++#[derive(Clone, Copy, Debug, FromPrimitive, Parse, ToCss)]
+ #[repr(u8)]
+ enum Pointer {
+     None,
+     Coarse,
+     Fine,
+ }
+ 
+ fn eval_pointer_capabilities(
+@@ -351,17 +351,17 @@ fn eval_pointer(device: &Device, query_v
+     eval_pointer_capabilities(query_value, primary_pointer_capabilities(device))
+ }
+ 
+ /// https://drafts.csswg.org/mediaqueries-4/#descdef-media-any-pointer
+ fn eval_any_pointer(device: &Device, query_value: Option<Pointer>) -> bool {
+     eval_pointer_capabilities(query_value, all_pointer_capabilities(device))
+ }
+ 
+-#[derive(Debug, Copy, Clone, FromPrimitive, ToCss, Parse)]
++#[derive(Clone, Copy, Debug, FromPrimitive, Parse, ToCss)]
+ #[repr(u8)]
+ enum Hover {
+     None,
+     Hover,
+ }
+ 
+ fn eval_hover_capabilities(
+     query_value: Option<Hover>,
