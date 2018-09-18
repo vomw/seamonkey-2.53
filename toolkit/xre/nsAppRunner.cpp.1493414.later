@@ -1,0 +1,21 @@
+--- nsAppRunner.cpp
++++ nsAppRunner.cpp
+@@ -1801,17 +1759,17 @@ RegisterApplicationRestartChanged(const 
+     wasRegistered = true;
+   }
+ 
+   if (Preferences::GetBool(PREF_WIN_REGISTER_APPLICATION_RESTART, false) && !wasRegistered) {
+     // Make the command line to use when restarting.
+     // Excludes argv[0] because RegisterApplicationRestart adds the
+     // executable name, replace that temporarily with -os-restarted
+     char* exeName = gRestartArgv[0];
+-    gRestartArgv[0] = "-os-restarted";
++    gRestartArgv[0] = const_cast<char*>("-os-restarted");
+     wchar_t** restartArgvConverted =
+       AllocConvertUTF8toUTF16Strings(gRestartArgc, gRestartArgv);
+     gRestartArgv[0] = exeName;
+ 
+     mozilla::UniquePtr<wchar_t[]> restartCommandLine;
+     if (restartArgvConverted) {
+       restartCommandLine = mozilla::MakeCommandLine(gRestartArgc, restartArgvConverted);
+       FreeAllocStrings(gRestartArgc, restartArgvConverted);
