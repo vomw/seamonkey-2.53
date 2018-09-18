@@ -1,0 +1,14 @@
+--- moz.build
++++ moz.build
+@@ -228,11 +228,8 @@ FINAL_TARGET_PP_FILES += [
+     'platform.ini'
+ ]
+ 
+ if CONFIG['CC_TYPE'] in ('clang', 'gcc'):
+     CXXFLAGS += ['-Wno-error=shadow']
+ 
+ if CONFIG['MOZ_IPDL_TESTS']:
+     DEFINES['MOZ_IPDL_TESTS'] = True
+-
+-if CONFIG['CC_TYPE'] == 'clang-cl':
+-    AllowCompilerWarnings()  # workaround for bug 1090497
