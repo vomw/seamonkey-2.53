@@ -43,7 +43,7 @@ if CONFIG['CC_TYPE'] == 'clang-cl':
         if p.endswith('.c'):
             SOURCES['!%s' % p].flags += ['-DUserMarshalRoutines=UserMarshalRoutines__%s' % p[:-2]]
 
-DEFFILE = SRCDIR + '/AccessibleHandler.def'
+DEFFILE = 'AccessibleHandler.def'
 
 USE_LIBS += [
     'mscom_oop',
