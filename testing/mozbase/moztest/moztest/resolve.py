@@ -184,10 +184,12 @@ class TestMetadata(object):
     configuration.
     """
 
-    def __init__(self, all_tests, test_defaults=None):
+    def __init__(self, all_tests, srcdir, test_defaults=None):
         self._tests_by_path = OrderedDefaultDict(list)
         self._tests_by_flavor = defaultdict(set)
         self._test_dirs = set()
+        self._objdir = os.path.abspath(os.path.join(all_tests, os.pardir))
+        self._srcdir = srcdir
 
         with open(all_tests, 'rb') as fh:
             test_data = pickle.load(fh)
@@ -330,6 +332,7 @@ class TestResolver(MozbuildObject):
 
         self._tests = TestMetadata(os.path.join(self.topobjdir,
                                                 'all-tests.pkl'),
+                                   self.topsrcdir,
                                    test_defaults=os.path.join(self.topobjdir,
                                                               'test-defaults.pkl'))
 
