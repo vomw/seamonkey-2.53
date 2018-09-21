@@ -456,7 +456,7 @@ extern JS_FRIEND_API(JS::Zone*)
 GetCompartmentZone(JSCompartment* comp);
 
 typedef bool
-(* PreserveWrapperCallback)(JSContext* cx, JSObject* obj);
+(* PreserveWrapperCallback)(JSContext* cx, JS::HandleObject obj);
 
 typedef enum  {
     CollectNurseryBeforeDump,
