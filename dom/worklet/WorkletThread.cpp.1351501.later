@@ -1,0 +1,21 @@
+--- WorkletThread.cpp
++++ WorkletThread.cpp
+@@ -25,17 +25,17 @@ namespace {
+ 
+ // The C stack size. We use the same stack size on all platforms for
+ // consistency.
+ const uint32_t kWorkletStackSize = 256 * sizeof(size_t) * 1024;
+ 
+ // Helper functions
+ 
+ bool
+-PreserveWrapper(JSContext* aCx, JSObject* aObj)
++PreserveWrapper(JSContext* aCx, JS::HandleObject aObj)
+ {
+   MOZ_ASSERT(aCx);
+   MOZ_ASSERT(aObj);
+   MOZ_ASSERT(mozilla::dom::IsDOMObject(aObj));
+   return mozilla::dom::TryPreserveWrapper(aObj);
+ }
+ 
+ void
