@@ -2718,7 +2718,7 @@ GetRealmName(JSContext* cx, Handle<Realm*> realm, char* buf, size_t bufsize)
 }
 
 static bool
-PreserveWrapper(JSContext* cx, JSObject* obj)
+PreserveWrapper(JSContext* cx, JS::Handle<JSObject*> obj)
 {
     MOZ_ASSERT(cx);
     MOZ_ASSERT(obj);
