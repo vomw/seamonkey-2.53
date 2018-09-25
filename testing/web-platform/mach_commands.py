@@ -63,6 +63,9 @@ class WebPlatformTestsRunnerSetup(MozbuildObject):
             if kwargs["host_cert_path"] is None:
                 kwargs["host_cert_path"] = os.path.join(here, "certs", "web-platform.test.pem")
 
+        if kwargs["log_mach_screenshot"] is None:
+            kwargs["log_mach_screenshot"] = True
+
         kwargs["capture_stdio"] = True
 
         if kwargs["webdriver_binary"] is None:
