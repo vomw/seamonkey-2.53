@@ -1,0 +1,14 @@
+--- moz.build
++++ moz.build
+@@ -94,11 +94,8 @@ DEFINES['BIN_SUFFIX'] = '"%s"' % CONFIG[
+ 
+ RCINCLUDE = 'crashreporter.rc'
+ 
+ # Don't use the STL wrappers in the crashreporter clients; they don't
+ # link with -lmozalloc, and it really doesn't matter here anyway.
+ DisableStlWrapping()
+ 
+ include('/toolkit/crashreporter/crashreporter.mozbuild')
+-
+-if CONFIG['CC_TYPE'] == 'clang-cl':
+-    AllowCompilerWarnings()  # workaround for bug 1090497
