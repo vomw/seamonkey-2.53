@@ -1091,6 +1091,19 @@ def unsigned_addon_scopes(scopes):
 set_config('MOZ_UNSIGNED_APP_SCOPE', unsigned_addon_scopes.app)
 set_config('MOZ_UNSIGNED_SYSTEM_SCOPE', unsigned_addon_scopes.system)
 
+# Maintenance service (Windows only)
+# ==============================================================
+
+option('--enable-maintenance-service', help='Enable building of maintenance service',
+       when=target_is_windows, default=target_is_windows)
+
+set_define('MOZ_MAINTENANCE_SERVICE',
+           depends_if('--enable-maintenance-service',
+                      when=target_is_windows)(lambda _: True))
+set_config('MOZ_MAINTENANCE_SERVICE',
+           depends_if('--enable-maintenance-service',
+                      when=target_is_windows)(lambda _: True))
+
 # Alternative Crashreporter setting
 option("--with-crashreporter-url", env="MOZ_CRASHREPORTER_URL",
        default="https://crash-reports.mozilla.com/", nargs=1,
