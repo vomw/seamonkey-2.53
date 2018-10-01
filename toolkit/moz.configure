@@ -1160,6 +1160,14 @@ set_define('MOZ_VERIFY_MAR_SIGNATURE',
 set_config('MOZ_VERIFY_MAR_SIGNATURE',
            depends_if('--enable-verify-mar')(lambda _: True))
 
+# TaskTracer
+# ==============================================================
+
+option('--enable-tasktracer', help='Enable TaskTracer')
+
+set_define('MOZ_TASK_TRACER', depends_if('--enable-tasktracer')(lambda _: True))
+set_config('MOZ_TASK_TRACER', depends_if('--enable-tasktracer')(lambda _: True))
+
 # Alternative Crashreporter setting
 option("--with-crashreporter-url", env="MOZ_CRASHREPORTER_URL",
        default="https://crash-reports.mozilla.com/", nargs=1,
