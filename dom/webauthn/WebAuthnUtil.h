@@ -12,7 +12,7 @@
  */
 
 #include "mozilla/dom/CryptoBuffer.h"
-#include "pkix/Input.h"
+#include "mozpkix/Input.h"
 
 namespace mozilla {
 namespace dom {
