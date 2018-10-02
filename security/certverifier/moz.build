@@ -45,12 +45,6 @@ for var in ('DLL_PREFIX', 'DLL_SUFFIX'):
 
 LOCAL_INCLUDES += [
     '/security/manager/ssl',
-    '/security/pkix/include',
-    '/security/pkix/lib',
-]
-
-DIRS += [
-    '../pkix',
 ]
 
 TEST_DIRS += [
