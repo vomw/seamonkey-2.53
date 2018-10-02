@@ -1,0 +1,21 @@
+--- nsBidiUtils.h
++++ nsBidiUtils.h
+@@ -260,17 +260,17 @@ typedef enum nsCharType nsCharType;
+  *  BMP (Basic Multilingual Plane) and SMP (Supplementary Multilingual Plane)
+  *  according to
+  *  http://unicode.org/Public/UNIDATA/extracted/DerivedBidiClass.txt and
+  *  http://www.unicode.org/roadmaps/
+  */
+ 
+ #define IS_IN_BMP_RTL_BLOCK(c) ((0x590 <= (c)) && ((c) <= 0x8ff))
+ #define IS_RTL_PRESENTATION_FORM(c) (((0xfb1d <= (c)) && ((c) <= 0xfdff)) || \
+-                                     ((0xfe70 <= (c)) && ((c) <= 0xfefc)))
++                                     ((0xfe70 <= (c)) && ((c) <= 0xfefe)))
+ #define IS_IN_SMP_RTL_BLOCK(c) (((0x10800 <= (c)) && ((c) <= 0x10fff)) || \
+                                 ((0x1e800 <= (c)) && ((c) <= 0x1eFFF)))
+ // Due to the supplementary-plane RTL blocks being identifiable from the
+ // high surrogate without examining the low surrogate, it is correct to
+ // use this by-code-unit check on potentially astral text without doing
+ // the math to decode surrogate pairs into code points. However, unpaired
+ // high surrogates that are RTL high surrogates then count as RTL even
+ // though, if replaced by the REPLACEMENT CHARACTER, it would not be
