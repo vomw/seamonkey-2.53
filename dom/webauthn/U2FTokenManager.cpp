@@ -15,8 +15,8 @@
 #include "mozilla/Unused.h"
 #include "hasht.h"
 #include "nsICryptoHash.h"
-#include "pkix/Input.h"
-#include "pkixutil.h"
+#include "mozpkix/Input.h"
+#include "mozpkix/pkixutil.h"
 
 // Not named "security.webauth.u2f_softtoken_counter" because setting that
 // name causes the window.u2f object to disappear until preferences get

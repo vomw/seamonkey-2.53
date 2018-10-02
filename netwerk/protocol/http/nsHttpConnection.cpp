@@ -33,6 +33,7 @@
 #include "nsProxyRelease.h"
 #include "nsSocketTransport2.h"
 #include "nsStringStream.h"
+#include "mozpkix/pkixnss.h"
 #include "sslt.h"
 #include "TunnelUtils.h"
 #include "TCPFastOpenLayer.h"
