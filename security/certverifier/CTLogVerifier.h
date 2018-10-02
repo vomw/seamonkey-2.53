@@ -8,9 +8,9 @@
 #define CTLogVerifier_h
 
 #include "CTLog.h"
-#include "pkix/Input.h"
-#include "pkix/pkix.h"
-#include "pkix/Result.h"
+#include "mozpkix/Input.h"
+#include "mozpkix/pkix.h"
+#include "mozpkix/Result.h"
 #include "ScopedNSSTypes.h"
 #include "SignedCertificateTimestamp.h"
 #include "SignedTreeHead.h"
