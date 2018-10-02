@@ -10,7 +10,7 @@
 #include "CTLog.h"
 #include "CTVerifyResult.h"
 #include "mozilla/Vector.h"
-#include "pkix/Result.h"
+#include "mozpkix/Result.h"
 #include "ScopedNSSTypes.h"
 
 namespace mozilla { namespace ct {
