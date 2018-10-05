@@ -242,6 +242,7 @@ class RobocopTestRunner(MochitestDesktop):
             'indexedDB-test@mozilla.org.xpi',
         ])
 
+        self.extraPrefs = self.parseExtraPrefs(self.options.extraPrefs)
         manifest = MochitestDesktop.buildProfile(self, self.options)
         self.localProfile = self.options.profilePath
         self.log.debug("Profile created at %s" % self.localProfile)
