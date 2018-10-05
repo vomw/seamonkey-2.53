@@ -14,12 +14,6 @@ from mozharness.base.script import (
 from mozharness.mozilla.tooltool import TooltoolMixin
 
 code_coverage_config_options = [
-    [["--code-coverage"],
-     {"action": "store_true",
-      "dest": "code_coverage",
-      "default": False,
-      "help": "Whether gcov c++ code coverage should be run."
-      }],
     [["--disable-ccov-upload"],
      {"action": "store_true",
       "dest": "disable_ccov_upload",
@@ -107,24 +101,6 @@ class CodeCoverageMixin(object):
 
     @PostScriptAction('run-tests')
     def _package_coverage_data(self, action, success=None):
-        if self.jsd_code_coverage_enabled:
-            # Setup the command for compression
-            dirs = self.query_abs_dirs()
-            jsdcov_dir = dirs['abs_blob_upload_dir']
-            zipFile = os.path.join(jsdcov_dir, "jsdcov_artifacts.zip")
-            command = ["zip", "-r", zipFile, ".", "-i", "jscov*.json"]
-
-            self.info("Beginning compression of JSDCov artifacts...")
-            self.run_command(command, cwd=jsdcov_dir)
-
-            # Delete already compressed JSCov artifacts.
-            for filename in os.listdir(jsdcov_dir):
-                if filename.startswith("jscov") and filename.endswith(".json"):
-                    os.remove(os.path.join(jsdcov_dir, filename))
-
-            self.info("Completed compression of JSDCov artifacts!")
-            self.info("Path to JSDCov compressed artifacts: " + zipFile)
-
         if not self.code_coverage_enabled:
             return
         del os.environ['GCOV_PREFIX']
