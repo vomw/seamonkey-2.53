@@ -237,7 +237,7 @@ def main(argv):
 
     # Exclude tests when code coverage is enabled.
     # This part is equivalent to:
-    # skip-if = coverage
+    # skip-if = ccov
     if os.getenv('GCOV_PREFIX') is not None:
         # GCOV errors.
         options.exclude += [os.path.join('asm.js', 'testSIMD.js')]               # Bug 1347245
