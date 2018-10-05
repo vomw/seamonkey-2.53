@@ -2568,9 +2568,6 @@ toolbar#nav-bar {
         mozinfo.update({"e10s": options.e10s})  # for test manifest parsing.
         mozinfo.update({"headless": options.headless})  # for test manifest parsing.
 
-        if options.jscov_dir_prefix is not None:
-            mozinfo.update({'coverage': True})
-
         self.setTestRoot(options)
 
         # Despite our efforts to clean up servers started by this script, in practice
