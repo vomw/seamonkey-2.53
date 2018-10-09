@@ -25,6 +25,7 @@ def configure_error(message):
 # does not.
 
 
+@imports('os')
 @imports(_from='__builtin__', _import='unicode')
 @imports('subprocess')
 @imports('sys')
@@ -52,7 +53,14 @@ def check_cmd_output(*args, **kwargs):
     with log.queue_debug():
         log.debug('Executing: `%s`', quote(*args))
         proc = subprocess.Popen(args, stdout=subprocess.PIPE,
-                                stderr=subprocess.PIPE, **kwargs)
+                                stderr=subprocess.PIPE,
+                                # On Python 2 on Windows, close_fds prevents the
+                                # process from inheriting stdout/stderr.
+                                # Elsewhere, it simply prevents it from inheriting
+                                # extra file descriptors, which is what we want.
+                                close_fds=os.name != 'nt',
+                                **kwargs)
+
         stdout, stderr = proc.communicate()
         retcode = proc.wait()
         if retcode == 0:
