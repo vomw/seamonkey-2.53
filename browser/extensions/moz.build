@@ -9,7 +9,6 @@ DIRS += [
     'aushelper',
     'e10srollout',
     'formautofill',
-    'onboarding',
     'pdfjs',
     'pocket',
     'screenshots',
