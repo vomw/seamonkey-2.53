@@ -12,7 +12,7 @@ PACKAGE_VERSION = '6.13'
 desc = """Reliable start/stop/configuration of Mozilla Applications (Firefox, Thunderbird, etc.)"""
 
 deps = ['mozdevice >= 0.37',
-        'mozfile >= 1.0',
+        'mozfile>=1.2',
         'mozinfo>=0.7,<2',
         'mozlog >= 3.0',
         'mozprocess >= 0.23',
