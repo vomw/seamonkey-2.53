@@ -13,7 +13,7 @@ PACKAGE_VERSION = '0.29'
 # we only support python 2 right now
 assert sys.version_info[0] == 2
 
-deps = ['mozfile >= 1.0',
+deps = ['mozfile >= 1.2',
         'mozlog >= 3.0',
         'six >= 1.10.0'
         ]
