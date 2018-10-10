@@ -2040,11 +2040,6 @@ BrowserGlue.prototype = {
       xulStore.removeValue(BROWSER_DOCURL, "sidebar-box", "checked");
     }
 
-    if (currentUIVersion < 49) {
-      // Annotate that a user haven't seen any onboarding tour
-      Services.prefs.setIntPref("browser.onboarding.seen-tourset-version", 0);
-    }
-
     if (currentUIVersion < 50) {
       try {
         // Transform prefs related to old DevTools Console.
