@@ -638,7 +638,7 @@ def default_c_compilers(host_or_target):
     `host_or_target` is either `host` or `target` (the @depends functions
     from init.configure.
     '''
-    assert host_or_target in (host, target)
+    assert host_or_target in {host, target}
 
     @depends(host_or_target, target, toolchain_prefix)
     def default_c_compilers(host_or_target, target, toolchain_prefix):
@@ -698,11 +698,11 @@ def compiler(language, host_or_target, c_compiler=None, other_compiler=None,
     `other_c_compiler` is the result of the `compiler` template for the
     language 'C' for `target`.
     '''
-    assert host_or_target in (host, target)
+    assert host_or_target in {host, target}
     assert language in ('C', 'C++')
     assert language == 'C' or c_compiler is not None
-    assert host_or_target == target or other_compiler is not None
-    assert language == 'C' or host_or_target == target or \
+    assert host_or_target is target or other_compiler is not None
+    assert language == 'C' or host_or_target is target or \
         other_c_compiler is not None
 
     host_or_target_str = {
@@ -754,7 +754,7 @@ def compiler(language, host_or_target, c_compiler=None, other_compiler=None,
     # As a special case, since clang supports all kinds of targets in the same
     # executable, when cross compiling with clang, default to the same compiler
     # as the target compiler, resetting flags.
-    if host_or_target == host:
+    if host_or_target is host:
         if other_c_compiler is not None:
             args = (c_compiler, other_c_compiler)
         else:
@@ -956,7 +956,7 @@ def compiler(language, host_or_target, c_compiler=None, other_compiler=None,
     # need to check this works for preprocessing, because we already relied
     # on $CC -E/$CXX -E doing preprocessing work to validate the compiler
     # in the first place.
-    if host_or_target == target:
+    if host_or_target is target:
         pp_var = {
             'C': 'CPP',
             'C++': 'CXXCPP',
@@ -985,7 +985,7 @@ def compiler(language, host_or_target, c_compiler=None, other_compiler=None,
                 log.warning('The value of %s is not used by this build system.'
                             % linker_var)
 
-        if host_or_target == target:
+        if host_or_target is target:
             @depends(valid_compiler)
             def is_msvc(compiler):
                 return compiler.type == 'msvc'
