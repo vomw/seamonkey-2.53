@@ -1,0 +1,34 @@
+--- moz.configure
++++ moz.configure
+@@ -357,30 +357,31 @@ def ion_perf(value):
+ 
+ # When enabled, masm will generate assumeUnreachable calls that act as
+ # assertions in the generated code. This option is worth disabling when you
+ # have to track mutated values through the generated code, to avoid constantly
+ # dumping registers on and off the stack.
+ js_option('--enable-masm-verbose',
+           default=depends(when=moz_debug)(lambda: True),
+-          help='Enable MacroAssembler verbosity of generated code.')
++          help='{Enable|Disable} MacroAssembler verbosity of generated code.')
+ set_define('JS_MASM_VERBOSE',
+            depends_if('--enable-masm-verbose')(lambda _: True))
+ set_config('JS_MASM_VERBOSE',
+            depends_if('--enable-masm-verbose')(lambda _: True))
+ 
+ 
+ js_option('--enable-more-deterministic', env='JS_MORE_DETERMINISTIC',
+           help='Enable changes that make the shell more deterministic')
+@@ -485,12 +487,12 @@ set_define('ENABLE_PIPELINE_OPERATOR', e
+ @depends(milestone.is_nightly)
+ def default_cranelift(is_nightly):
+     # return is_nightly
+     # Lets test it first
+     return False
+ 
+ js_option('--enable-cranelift',
+           default=default_cranelift,
+-          help='Enable Cranelift code generator for wasm')
++          help='{Enable|Disable} Cranelift code generator for wasm')
+ 
+ set_config('ENABLE_WASM_CRANELIFT', depends_if('--enable-cranelift')(lambda x: True))
+ set_define('ENABLE_WASM_CRANELIFT', depends_if('--enable-cranelift')(lambda x: True))
