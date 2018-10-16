@@ -114,7 +114,8 @@ add_old_configure_assignment('MOZ_DEBUG',
                              depends('--enable-debug')(lambda x: bool(x)))
 
 js_option('--enable-rust-debug',
-          help='Build Rust code with debug assertions turned on.')
+          help='{Build|Do not build} Rust code with debug assertions turned '
+               'on.')
 
 @depends('--enable-rust-debug', '--enable-debug')
 def debug_rust(value, debug):

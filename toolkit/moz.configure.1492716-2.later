@@ -1,0 +1,40 @@
+--- moz.configure
++++ moz.configure
+@@ -922,17 +922,17 @@ def geckodriver_default(enable_tests, ta
+     if target.os == 'WINNT' and target.cpu == 'aarch64':
+         return False
+     if hazard or target.os == 'Android' or (asan and cross_compile):
+         return False
+     return True
+ 
+ option('--enable-geckodriver', default=geckodriver_default,
+        when='--enable-compile-environment',
+-       help='Build geckodriver')
++       help='{Build|Do not build} geckodriver')
+ 
+ @depends('--enable-geckodriver', when='--enable-compile-environment')
+ def geckodriver(enabled):
+     if enabled:
+         return True
+ 
+ set_config('ENABLE_GECKODRIVER', geckodriver)
+ 
+@@ -1156,17 +1157,17 @@ set_config('MOZ_UNSIGNED_SYSTEM_SCOPE', 
+ # Launcher process (Windows only)
+ # ==============================================================
+ 
+ @depends(target, milestone)
+ def launcher_process_default(target, milestone):
+     return target.os == 'WINNT' and milestone.is_nightly
+ 
+ option('--enable-launcher-process', default=launcher_process_default,
+-       help='Enable launcher process by default')
++       help='{Enable|Disable} launcher process by default')
+ 
+ @depends('--enable-launcher-process', target)
+ def launcher(value, target):
+     enabled = bool(value)
+     if enabled and target.os != 'WINNT':
+         die('Cannot enable launcher process on %s', target.os)
+     if enabled:
+         return True
