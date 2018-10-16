@@ -986,7 +986,7 @@ DoRiceDeltaDecode(const RiceDeltaEncoding& aEncoding,
     return NS_ERROR_UC_PARSER_MISSING_PARAM;
   } else if (aEncoding.num_entries() == 0 && !aEncoding.has_first_value()) {
     PARSER_LOG(("Missing first_value for an single-integer Rice encoding."));
-    return NS_ERROR_UC_PARSER_MISSING_PARAM;
+    return NS_ERROR_UC_PARSER_MISSING_VALUE;
   }
 
   auto first_value = aEncoding.has_first_value() ? aEncoding.first_value() : 0;
