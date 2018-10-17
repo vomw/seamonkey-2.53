@@ -1259,28 +1259,20 @@ impl PropertyId {
     /// will be used. It is `Origin::Author` for stylesheet_origin and
     /// `CssRuleType::Style` for rule_type.
     pub fn parse(property_name: &str, context: Option< &PropertyParserContext>) -> Result<Self, ()> {
-        // FIXME(https://github.com/rust-lang/rust/issues/33156): remove this enum and use PropertyId
-        // when stable Rust allows destructors in statics.
-        // ShorthandAlias is not used in servo build. That's why we need to allow dead_code.
-        #[allow(dead_code)]
-        pub enum StaticId {
-            Longhand(LonghandId),
-            Shorthand(ShorthandId),
-            LonghandAlias(LonghandId, AliasId),
-            ShorthandAlias(ShorthandId, AliasId),
-        }
         ascii_case_insensitive_phf_map! {
-            static_id -> StaticId = {
+            property_id -> PropertyId = {
                 % for (kind, properties) in [("Longhand", data.longhands), ("Shorthand", data.shorthands)]:
-                    % for property in properties:
-                        "${property.name}" => StaticId::${kind}(${kind}Id::${property.camel_case}),
-                        % for name in property.alias:
-                            "${name}" => {
-                                StaticId::${kind}Alias(${kind}Id::${property.camel_case},
-                                                       AliasId::${to_camel_case(name)})
-                            },
-                        % endfor
-                    % endfor
+                % for property in properties:
+                "${property.name}" => PropertyId::${kind}(${kind}Id::${property.camel_case}),
+                % for alias in property.alias:
+                "${alias.name}" => {
+                    PropertyId::${kind}Alias(
+                        ${kind}Id::${property.camel_case},
+                        AliasId::${alias.camel_case},
+                    )
+                },
+                % endfor
+                % endfor
                 % endfor
             }
         }
@@ -1303,22 +1295,12 @@ impl PropertyId {
                                           CssRuleType::Style),
                       "Declarations are only expected inside a keyframe, page, or style rule.");
 
-        let (id, alias) = match static_id(property_name) {
-            Some(&StaticId::Longhand(id)) => {
-                (PropertyId::Longhand(id), None)
-            },
-            Some(&StaticId::Shorthand(id)) => {
-                (PropertyId::Shorthand(id), None)
-            },
-            Some(&StaticId::LonghandAlias(id, alias)) => {
-                (PropertyId::Longhand(id), Some(alias))
-            },
-            Some(&StaticId::ShorthandAlias(id, alias)) => {
-                (PropertyId::Shorthand(id), Some(alias))
-            },
-            None => return ::custom_properties::parse_name(property_name)
-                .map(|name| PropertyId::Custom(::custom_properties::Name::from(name))),
-        };
+        if let Some(id) = property_id(property_name) {
+            return Ok(id.clone())
+        }
+
+        let name = ::custom_properties::parse_name(property_name)?;
+        Ok(PropertyId::Custom(::custom_properties::Name::from(name)))
         id.check_allowed_in(alias, context)?;
         Ok(id)
     }
