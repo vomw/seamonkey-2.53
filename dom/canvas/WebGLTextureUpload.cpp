@@ -1338,12 +1338,6 @@ WebGLTexture::TexSubImage(const char* funcName, TexImageTarget target, GLint lev
     auto dstUsage = imageInfo->mFormat;
     auto dstFormat = dstUsage->format;
 
-    if (dstFormat->compression) {
-        mContext->ErrorInvalidEnum("%s: Specified TexImage must not be compressed.",
-                                   funcName);
-        return;
-    }
-
     if (!mContext->IsWebGL2() && dstFormat->d) {
         mContext->ErrorInvalidOperation("%s: Function may not be called on a texture of"
                                         " format %s.",
@@ -1461,18 +1455,13 @@ WebGLTexture::CompressedTexImage(const char* funcName, TexImageTarget target, GL
     MOZ_ASSERT(imageInfo);
 
     auto usage = mContext->mFormatUsage->GetSizedTexUsage(internalFormat);
-    if (!usage) {
-        mContext->ErrorInvalidEnum("%s: Invalid internalFormat: 0x%04x", funcName,
-                                   internalFormat);
+    if (!usage || !usage->format->compression) {
+        mContext->ErrorInvalidEnumArg(funcName, "internalFormat",
+                                      internalFormat);
         return;
     }
 
     auto format = usage->format;
-    if (!format->compression) {
-        mContext->ErrorInvalidEnum("%s: Specified internalFormat must be compressed.",
-                                   funcName);
-        return;
-    }
 
     if (!ValidateTargetForFormat(funcName, mContext, target, format))
         return;
@@ -1582,8 +1571,9 @@ WebGLTexture::CompressedTexSubImage(const char* funcName, TexImageTarget target,
     // Get source info
 
     auto srcUsage = mContext->mFormatUsage->GetSizedTexUsage(sizedUnpackFormat);
-    if (!srcUsage->format->compression) {
-        mContext->ErrorInvalidEnum("%s: Specified format must be compressed.", funcName);
+    if (!srcUsage || !srcUsage->format->compression) {
+        mContext->ErrorInvalidEnumArg(funcName, "sizedUnpackFormat",
+                                      sizedUnpackFormat);
         return;
     }
 
