@@ -38,7 +38,6 @@ py3:
         - testing/tps
         - testing/xpcshell
         - testing/web-platform
-        - third_party
         - toolkit
         - tools/jprof
         - tools/profiler
