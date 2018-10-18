@@ -7,7 +7,6 @@ no-comment-disable:
         - "**/l10n.ini"
         - testing/mozbase/manifestparser/tests
         - testing/web-platform
-        - third_party
         - xpcom/tests/unit/data
     extensions: ['ini']
     type: regex
