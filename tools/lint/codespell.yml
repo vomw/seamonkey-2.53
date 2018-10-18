@@ -11,8 +11,6 @@ codespell:
         - toolkit/components/extensions/docs
         - toolkit/crashreporter/docs
         - tools/lint
-    exclude:
-        - third_party
     # List of extensions coming from:
     # tools/lint/{flake8,eslint}.yml
     # tools/mach_commands.py (clang-format)
