@@ -15,7 +15,7 @@ deps = ['httplib2 == 0.9.2',
         'mozinstall == 1.12',
         'mozprocess == 0.23',
         'mozprofile ~= 2.1',
-        'mozrunner == 7.0.2',
+        'mozrunner ~= 7.2',
         'mozversion == 1.4',
        ]
 
