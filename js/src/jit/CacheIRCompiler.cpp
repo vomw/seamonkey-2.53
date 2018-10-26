@@ -8,6 +8,7 @@
 
 #include "jit/IonIC.h"
 #include "jit/SharedICHelpers.h"
+#include "jit/SharedICRegisters.h"
 
 #include "jscompartmentinlines.h"
 
