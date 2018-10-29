@@ -20,6 +20,8 @@ class nsIGlobalObject;
 namespace mozilla {
 namespace dom {
 
+struct PostMessageOptions;
+
 bool
 ServiceWorkerVisible(JSContext* aCx, JSObject* aObj);
 
@@ -82,6 +84,10 @@ public:
   void
   PostMessage(JSContext* aCx, JS::Handle<JS::Value> aMessage,
               const Sequence<JSObject*>& aTransferable, ErrorResult& aRv);
+
+  void
+  PostMessage(JSContext* aCx, JS::Handle<JS::Value> aMessage,
+              const PostMessageOptions& aOptions, ErrorResult& aRv);
 
   bool
   MatchesDescriptor(const ServiceWorkerDescriptor& aDescriptor) const;
