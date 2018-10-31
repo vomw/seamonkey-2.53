@@ -203,7 +203,8 @@ def bootstrap(topsrcdir, mozilla_dir=None):
 
         return False
 
-    def post_dispatch_handler(context, handler, args):
+    def post_dispatch_handler(context, handler, instance, result,
+                              start_time, end_time, args):
         """Perform global operations after command dispatch.
 
         """
