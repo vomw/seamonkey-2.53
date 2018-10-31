@@ -200,12 +200,6 @@ UNIFIED_SOURCES += [
     'ds/Bitmap.cpp',
     'ds/LifoAlloc.cpp',
     'ds/MemoryProtectionExceptionHandler.cpp',
-    'frontend/BytecodeCompiler.cpp',
-    'frontend/BytecodeEmitter.cpp',
-    'frontend/FoldConstants.cpp',
-    'frontend/NameFunctions.cpp',
-    'frontend/ParseNode.cpp',
-    'frontend/TokenStream.cpp',
     'gc/Allocator.cpp',
     'gc/AtomMarking.cpp',
     'gc/Barrier.cpp',
@@ -432,15 +426,9 @@ else:
         'perf/pm_stub.cpp'
     ]
 
-GENERATED_FILES += ['frontend/ReservedWordsGenerated.h']
-ReservedWordsGenerated = GENERATED_FILES['frontend/ReservedWordsGenerated.h']
-ReservedWordsGenerated.script = 'frontend/GenerateReservedWords.py'
-ReservedWordsGenerated.inputs += [
-    'frontend/ReservedWords.h'
-]
-
 DIRS += [
     'build',
+    'frontend',
     'jit',
 ]
 
