@@ -1,0 +1,24 @@
+--- test262-update.py
++++ test262-update.py
+@@ -368,21 +368,16 @@ def process_test262(test262Dir, test262O
+     explicitIncludes[os.path.join("built-ins", "Atomics")] = ["testAtomics.js",
+                                                               "testTypedArray.js"]
+     explicitIncludes[os.path.join("built-ins", "DataView")] = ["byteConversionValues.js"]
+     explicitIncludes[os.path.join("built-ins", "Promise")] = ["promiseHelper.js"]
+     explicitIncludes[os.path.join("built-ins", "TypedArray")] = ["byteConversionValues.js",
+                                                                  "detachArrayBuffer.js", "nans.js"]
+     explicitIncludes[os.path.join("built-ins", "TypedArrays")] = ["detachArrayBuffer.js"]
+ 
+-    # Intl.RelativeTimeFormat isn't yet enabled by default.
+-    localIncludesMap[os.path.join("intl402", "RelativeTimeFormat")] = [
+-        "test262-intl-relativetimeformat.js"
+-    ]
+-
+     # Process all test directories recursively.
+     for (dirPath, dirNames, fileNames) in os.walk(testDir):
+         relPath = os.path.relpath(dirPath, testDir)
+         if relPath == ".":
+             continue
+ 
+         # Skip creating a "prs" directory if it already exists
+         if relPath not in ("prs", "local") and not os.path.exists(os.path.join(test262OutDir,
