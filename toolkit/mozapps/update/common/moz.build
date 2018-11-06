@@ -48,6 +48,13 @@ if CONFIG['MOZ_WIDGET_TOOLKIT'] == 'windows':
         ]
 
 SOURCES += [
+    '/other-licenses/nsis/Contrib/CityHash/cityhash/city.cpp',
     'readstrings.cpp',
     'updatecommon.cpp',
 ]
+
+LOCAL_INCLUDES += [
+    '/other-licenses/nsis/Contrib/CityHash/cityhash',
+]
+
+DisableStlWrapping()
