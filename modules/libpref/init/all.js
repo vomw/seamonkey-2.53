@@ -3366,7 +3366,7 @@ pref("dom.ipc.plugins.hangUIMinDisplaySecs", 10);
 // How long a content process can take before closing its IPC channel
 // after shutdown is initiated.  If the process exceeds the timeout,
 // we fear the worst and kill it.
-pref("dom.ipc.tabs.shutdownTimeoutSecs", 5);
+pref("dom.ipc.tabs.shutdownTimeoutSecs", 10);
 #else
 // No timeout in leak-checking builds
 pref("dom.ipc.plugins.timeoutSecs", 0);
