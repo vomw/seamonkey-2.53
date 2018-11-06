@@ -9,6 +9,16 @@ import platform
 import sys
 import os
 import subprocess
+try:
+    from ConfigParser import (
+        Error as ConfigParserError,
+        RawConfigParser,
+    )
+except ImportError:
+    from configparser import (
+        Error as ConfigParserError,
+        RawConfigParser,
+    )
 
 # Don't forgot to add new mozboot modules to the bootstrap download
 # list in bin/bootstrap.py!
@@ -185,16 +195,18 @@ lines:
 Then restart your shell.
 '''
 
+
 class Bootstrapper(object):
     """Main class that performs system bootstrap."""
 
     def __init__(self, finished=FINISHED, choice=None, no_interactive=False,
-                 hg_configure=False, no_system_changes=False):
+                 hg_configure=False, no_system_changes=False, mach_context=None):
         self.instance = None
         self.finished = finished
         self.choice = choice
         self.hg_configure = hg_configure
         self.no_system_changes = no_system_changes
+        self.mach_context = mach_context
         cls = None
         args = {'no_interactive': no_interactive,
                 'no_system_changes': no_system_changes}
