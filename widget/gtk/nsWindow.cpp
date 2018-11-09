@@ -4291,7 +4291,6 @@ nsWindow::GetTransparencyMode()
     return mIsTransparent ? eTransparencyTransparent : eTransparencyOpaque;
 }
 
-#if (MOZ_WIDGET_GTK >= 3)
 void nsWindow::UpdateOpaqueRegion(const LayoutDeviceIntRegion& aOpaqueRegion)
 {
     // Available as of GTK 3.10+
@@ -4316,7 +4315,6 @@ void nsWindow::UpdateOpaqueRegion(const LayoutDeviceIntRegion& aOpaqueRegion)
         }
     }
 }
-#endif
 
 nsresult
 nsWindow::ConfigureChildren(const nsTArray<Configuration>& aConfigurations)
@@ -6363,13 +6361,11 @@ nsWindow::ClearCachedResources()
 gint
 nsWindow::GdkScaleFactor()
 {
-#if (MOZ_WIDGET_GTK >= 3)
     // Available as of GTK 3.10+
     static auto sGdkWindowGetScaleFactorPtr = (gint (*)(GdkWindow*))
         dlsym(RTLD_DEFAULT, "gdk_window_get_scale_factor");
     if (sGdkWindowGetScaleFactorPtr && mGdkWindow)
         return (*sGdkWindowGetScaleFactorPtr)(mGdkWindow);
-#endif
     return ScreenHelperGTK::GetGTKMonitorScaleFactor();
 }
 
