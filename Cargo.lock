@@ -1868,13 +1868,13 @@ dependencies = [
 
 [[package]]
 name = "synstructure"
-version = "0.9.0"
+version = "0.10.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "85bb9b7550d063ea184027c9b8c20ac167cd36d3e06b3a40bceb9d746dc1a7b7"
+checksum = "73687139bf99285483c96ac0add482c3776528beac1d97d444f6e91f203a2015"
 dependencies = [
  "proc-macro2 0.4.9",
  "quote 0.6.3",
- "syn 0.14.6",
+ "syn 0.15.7",
  "unicode-xid",
 ]
 
