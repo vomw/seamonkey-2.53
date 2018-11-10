@@ -204,7 +204,7 @@ def bootstrap(topsrcdir, mozilla_dir=None):
         return False
 
     def post_dispatch_handler(context, handler, instance, result,
-                              start_time, end_time, args):
+                              start_time, end_time, depth, args):
         """Perform global operations after command dispatch.
 
         """
@@ -254,6 +254,12 @@ def bootstrap(topsrcdir, mozilla_dir=None):
             return resolve_repository()
 
         raise AttributeError(key)
+
+    # Note which process is top-level so that recursive mach invocations can avoid writing
+    # telemetry data. SM: Put this in os.environ as well, in case other things start
+    # checking for this.
+    if 'MACH_MAIN_PID' not in os.environ:
+        os.environ['MACH_MAIN_PID'] = str(os.getpid())
 
     driver = mach.main.Mach(os.getcwd())
     driver.populate_context_handler = populate_context
