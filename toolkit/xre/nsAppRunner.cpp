@@ -5196,3 +5196,14 @@ extern "C" void
 GeckoCrashOOL(const char* aFilename, int aLine, const char* aReason) {
   MOZ_CrashOOL(aFilename, aLine, aReason);
 }
+
+// From toolkit/library/rust/shared/lib.rs
+extern "C" void install_rust_panic_hook();
+
+struct InstallRustPanicHook {
+  InstallRustPanicHook() {
+    install_rust_panic_hook();
+  }
+};
+
+InstallRustPanicHook sInstallRustPanicHook;
