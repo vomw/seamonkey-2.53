@@ -23,9 +23,6 @@ fi
 # Enable building ./signmar and running libmar signature tests
 MOZ_ENABLE_SIGNMAR=1
 
-MOZ_APP_VERSION=$FIREFOX_VERSION
-MOZ_APP_VERSION_DISPLAY=$FIREFOX_VERSION_DISPLAY
-
 BROWSER_CHROME_URL=chrome://browser/content/browser.xul
 
 # MOZ_APP_DISPLAYNAME will be set by branding/configure.sh
