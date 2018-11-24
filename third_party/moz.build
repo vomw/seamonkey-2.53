@@ -1,2 +1,5 @@
+with Files('dav1d/**'):
+    BUG_COMPONENT = ('Core', 'Audio/Video: Playback')
+
 with Files('sqlite3/**'):
     BUG_COMPONENT = ('Toolkit', 'Storage')
