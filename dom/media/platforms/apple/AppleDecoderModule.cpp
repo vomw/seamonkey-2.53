@@ -5,10 +5,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #include "AppleATDecoder.h"
-#include "AppleCMLinker.h"
 #include "AppleDecoderModule.h"
 #include "AppleVTDecoder.h"
-#include "AppleVTLinker.h"
 #include "MacIOSurfaceImage.h"
 #include "MediaPrefs.h"
 #include "mozilla/DebugOnly.h"
@@ -18,9 +16,6 @@
 namespace mozilla {
 
 bool AppleDecoderModule::sInitialized = false;
-bool AppleDecoderModule::sIsCoreMediaAvailable = false;
-bool AppleDecoderModule::sIsVTAvailable = false;
-bool AppleDecoderModule::sIsVTHWAvailable = false;
 bool AppleDecoderModule::sCanUseHardwareVideoDecoder = true;
 
 AppleDecoderModule::AppleDecoderModule() { }
@@ -37,20 +32,9 @@ AppleDecoderModule::Init()
 
   // Ensure IOSurface framework is loaded.
   MacIOSurfaceLib::LoadLibrary();
-  const bool loaded = MacIOSurfaceLib::isInit();
 
-  // dlopen CoreMedia.framework if it's available.
-  sIsCoreMediaAvailable = AppleCMLinker::Link();
-  // dlopen VideoToolbox.framework if it's available.
-  // We must link both CM and VideoToolbox framework to allow for proper
-  // paired Link/Unlink calls
-  bool haveVideoToolbox = loaded && AppleVTLinker::Link();
-  sIsVTAvailable = sIsCoreMediaAvailable && haveVideoToolbox;
-
-  sIsVTHWAvailable = AppleVTLinker::skPropEnableHWAccel != nullptr;
-
-  sCanUseHardwareVideoDecoder = loaded &&
-    gfx::gfxVars::CanUseHardwareVideoDecoding();
+  sCanUseHardwareVideoDecoder =
+      MacIOSurfaceLib::isInit() && gfx::gfxVars::CanUseHardwareVideoDecoding();
 
   sInitialized = true;
 }
@@ -58,7 +42,7 @@ AppleDecoderModule::Init()
 nsresult
 AppleDecoderModule::Startup()
 {
-  if (!sInitialized || !sIsVTAvailable) {
+  if (!sInitialized) {
     return NS_ERROR_FAILURE;
   }
   return NS_OK;
@@ -82,15 +66,12 @@ AppleDecoderModule::CreateAudioDecoder(const CreateDecoderParams& aParams)
   return decoder.forget();
 }
 
-bool
-AppleDecoderModule::SupportsMimeType(const nsACString& aMimeType,
-                                     DecoderDoctorDiagnostics* aDiagnostics) const
-{
-  return (sIsCoreMediaAvailable &&
-          (aMimeType.EqualsLiteral("audio/mpeg") ||
-           aMimeType.EqualsLiteral("audio/mp4a-latm"))) ||
-    (sIsVTAvailable && (aMimeType.EqualsLiteral("video/mp4") ||
-                        aMimeType.EqualsLiteral("video/avc")));
+bool AppleDecoderModule::SupportsMimeType(
+    const nsACString& aMimeType, DecoderDoctorDiagnostics* aDiagnostics) const {
+  return aMimeType.EqualsLiteral("audio/mpeg") ||
+         aMimeType.EqualsLiteral("audio/mp4a-latm") ||
+         aMimeType.EqualsLiteral("video/mp4") ||
+         aMimeType.EqualsLiteral("video/avc");
 }
 
 } // namespace mozilla
