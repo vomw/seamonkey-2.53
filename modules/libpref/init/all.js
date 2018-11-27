@@ -656,6 +656,8 @@ pref("media.cubeb.logging_level", "");
 
 #ifdef MOZ_AV1
 pref("media.av1.enabled", false);
+// Use libdav1d instead of libaom
+pref("media.av1.use-dav1d", false);
 #endif
 
 // Set to true to force demux/decode warnings to be treated as errors.
