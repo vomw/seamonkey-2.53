@@ -1,0 +1,20 @@
+--- Faulty.cpp
++++ Faulty.cpp
+@@ -278,17 +278,16 @@ Faulty::IsValidProcessType(void)
+   if (targetChildren && !targetParent) {
+     // Fuzz every child process type but not the parent process.
+     isValidProcessType = currentProcessType == GeckoProcessType_Default;
+   } else if (!targetChildren && targetParent
+           && (currentProcessType == GeckoProcessType_Plugin
+           || currentProcessType == GeckoProcessType_Content
+           || currentProcessType == GeckoProcessType_GMPlugin
+           || currentProcessType == GeckoProcessType_GPU
+-          || currentProcessType == GeckoProcessType_PDFium
+           || currentProcessType == GeckoProcessType_VR)) {
+     // Fuzz inside any of the above child process only.
+     isValidProcessType = true;
+   } else if (targetChildren && targetParent) {
+     // Fuzz every process type.
+     isValidProcessType = true;
+   } else {
+     // Fuzz no process type at all.

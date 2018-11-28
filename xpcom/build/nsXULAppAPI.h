@@ -367,7 +367,6 @@ enum GeckoProcessType
   GeckoProcessType_GMPlugin = 4, // Gecko Media Plugin
 
   GeckoProcessType_GPU = 5,      // GPU and compositor process
-  GeckoProcessType_PDFium = 6,   // Gecko PDFium process
   GeckoProcessType_End,
   GeckoProcessType_Invalid = GeckoProcessType_End
 };
@@ -378,7 +377,6 @@ static const char* const kGeckoProcessTypeString[] = {
   "ipdlunittest",
   "geckomediaplugin",
   "gpu",
-  "pdfium"
 };
 
 //static_assert(MOZ_ARRAY_LENGTH(kGeckoProcessTypeString) ==
