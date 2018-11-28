@@ -917,17 +917,6 @@ GeckoChildProcessHost::PerformAsyncLaunchInternal(std::vector<std::string>& aExt
       }
 #  endif // defined(MOZ_CONTENT_SANDBOX)
       break;
-#ifdef MOZ_ENABLE_SKIA_PDF
-    case GeckoProcessType_PDFium:
-      if (!PR_GetEnv("MOZ_DISABLE_PDFIUM_SANDBOX")) {
-        bool ok = mSandboxBroker.SetSecurityLevelForPDFiumProcess();
-        if (!ok) {
-          return false;
-        }
-        shouldSandboxCurrentProcess = true;
-      }
-      break;
-#endif
     case GeckoProcessType_IPDLUnitTest:
       // XXX: We don't sandbox this process type yet
       break;
