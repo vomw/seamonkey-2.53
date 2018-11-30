@@ -46,6 +46,15 @@ namespace mozilla {
 
 using namespace dom;
 
+static already_AddRefed<nsIAtom>
+AtomizeAttribute(const nsAString& aAttribute)
+{
+  if (aAttribute.IsEmpty()) {
+    return nullptr; // Don't use nsGkAtoms::_empty for attribute.
+   }
+   return NS_Atomize(aAttribute);
+}
+
 static bool
 IsEmptyTextNode(HTMLEditor* aThis, nsINode* aNode)
 {
@@ -61,7 +70,7 @@ HTMLEditor::SetInlineProperty(const nsAString& aProperty,
                               const nsAString& aValue)
 {
   nsCOMPtr<nsIAtom> property = NS_Atomize(aProperty);
-  nsCOMPtr<nsIAtom> attribute = NS_Atomize(aAttribute);
+  nsCOMPtr<nsIAtom> attribute = AtomizeAttribute(aAttribute);
   return SetInlineProperty(property, attribute, aValue);
 }
 
@@ -1105,7 +1114,7 @@ HTMLEditor::GetInlineProperty(const nsAString& aProperty,
                               bool* aAll)
 {
   nsCOMPtr<nsIAtom> property = NS_Atomize(aProperty);
-  nsCOMPtr<nsIAtom> attribute = NS_Atomize(aAttribute);
+  nsCOMPtr<nsIAtom> attribute = AtomizeAttribute(aAttribute);
   return GetInlineProperty(property, attribute, aValue, aFirst, aAny, aAll);
 }
 
@@ -1135,7 +1144,7 @@ HTMLEditor::GetInlinePropertyWithAttrValue(const nsAString& aProperty,
                                            nsAString& outValue)
 {
   nsCOMPtr<nsIAtom> property = NS_Atomize(aProperty);
-  nsCOMPtr<nsIAtom> attribute = NS_Atomize(aAttribute);
+  nsCOMPtr<nsIAtom> attribute = AtomizeAttribute(aAttribute);
   return GetInlinePropertyWithAttrValue(property, attribute, aValue, aFirst,
                                         aAny, aAll, outValue);
 }
@@ -1173,7 +1182,7 @@ HTMLEditor::RemoveInlineProperty(const nsAString& aProperty,
                                  const nsAString& aAttribute)
 {
   nsCOMPtr<nsIAtom> property = NS_Atomize(aProperty);
-  nsCOMPtr<nsIAtom> attribute = NS_Atomize(aAttribute);
+  nsCOMPtr<nsIAtom> attribute = AtomizeAttribute(aAttribute);
   return RemoveInlineProperty(property, attribute);
 }
 
@@ -1182,6 +1191,7 @@ HTMLEditor::RemoveInlineProperty(nsIAtom* aProperty,
                                  nsIAtom* aAttribute)
 {
   NS_ENSURE_TRUE(mRules, NS_ERROR_NOT_INITIALIZED);
+  MOZ_ASSERT(aAttribute != nsGkAtoms::_empty);
   CommitComposition();
 
   RefPtr<Selection> selection = GetSelection();
