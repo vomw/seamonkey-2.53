@@ -1,0 +1,107 @@
+--- nsExceptionHandler.cpp
++++ nsExceptionHandler.cpp
+@@ -219,18 +219,18 @@ static time_t lastCrashTime = 0;
+ static XP_CHAR lastCrashTimeFilename[XP_PATH_MAX] = {0};
+ 
+ #if defined(MOZ_WIDGET_ANDROID)
+ // on Android 4.2 and above there is a user serial number associated
+ // with the current process that gets lost when we fork so we need to
+ // explicitly pass it to am
+ static char* androidUserSerial = nullptr;
+ 
+-// Before Android 8 we needed to use "startservice" to start the crash reporting service.
+-// After Android 8 we need to use "start-foreground-service"
++// Before Android 8 we needed to use "startservice" to start the crash reporting
++// service. After Android 8 we need to use "start-foreground-service"
+ static const char* androidStartServiceCommand = nullptr;
+ #endif
+ 
+ // this holds additional data sent via the API
+ static Mutex* crashReporterAPILock;
+ static Mutex* notesFieldLock;
+ static AnnotationTable crashReporterAPIData_Table;
+ static nsCString* crashReporterAPIData = nullptr;
+@@ -3263,23 +3002,23 @@ OnChildProcessDumpRequested(void* aConte
+ #endif
+   }
+ }
+ 
+ #ifdef XP_MACOSX
+ 
+ // Middleman processes do not have their own crash generation server.
+ // Any crashes in the middleman's children are forwarded to the UI process.
+-static bool
+-MaybeForwardCrashesIfMiddleman()
+-{
++static bool MaybeForwardCrashesIfMiddleman() {
+   if (recordreplay::IsMiddleman()) {
+     childCrashNotifyPipe =
+-      mozilla::Smprintf("gecko-crash-server-pipe.%i",
+-                        static_cast<int>(recordreplay::parent::ParentProcessId())).release();
++        mozilla::Smprintf(
++            "gecko-crash-server-pipe.%i",
++            static_cast<int>(recordreplay::parent::ParentProcessId()))
++            .release();
+     return true;
+   }
+   return false;
+ }
+ 
+ #endif  // XP_MACOSX
+ 
+ static bool OOPInitialized() { return pidToMinidump != nullptr; }
+@@ -3603,46 +3302,44 @@ SetRemoteExceptionHandler(const nsACStri
+       childBlamedThread < thread_count) {
+     childThread = threads_for_task[childBlamedThread];
+   }
+ 
+   return childThread;
+ }
+ #endif
+ 
+-bool TakeMinidump(nsIFile** aResult, bool aMoveToPending)
+-{
+-  if (!GetEnabled())
+-    return false;
++bool TakeMinidump(nsIFile** aResult, bool aMoveToPending) {
++  if (!GetEnabled()) return false;
+ 
+ #if defined(DEBUG) && defined(HAS_DLL_BLOCKLIST)
+   DllBlocklist_Shutdown();
+ #endif
+ 
+   AutoIOInterposerDisable disableIOInterposition;
+ 
+   xpstring dump_path;
+ #ifndef XP_LINUX
+   dump_path = gExceptionHandler->dump_path();
+ #else
+   dump_path = gExceptionHandler->minidump_descriptor().directory();
+ #endif
+ 
+   // capture the dump
+   if (!google_breakpad::ExceptionHandler::WriteMinidump(
+-         dump_path,
++          dump_path,
+ #ifdef XP_MACOSX
+-         true,
++          true,
+ #endif
+-         PairedDumpCallback,
+-         static_cast<void*>(aResult)
++          PairedDumpCallback, static_cast<void*>(aResult)
+ #ifdef XP_WIN32
+-         , GetMinidumpType()
++                                  ,
++          GetMinidumpType()
+ #endif
+-      )) {
++              )) {
+     return false;
+   }
+ 
+   if (aMoveToPending) {
+     MoveToPending(*aResult, nullptr, nullptr);
+   }
+   return true;
+ }
