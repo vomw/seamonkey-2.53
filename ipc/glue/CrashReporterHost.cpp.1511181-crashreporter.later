@@ -1,0 +1,37 @@
+--- CrashReporterHost.cpp
++++ CrashReporterHost.cpp
+@@ -45,26 +45,28 @@
+   }
+   return crashDump.get();
+ }
+ 
+ bool CrashReporterHost::AdoptMinidump(nsIFile* aFile) {
+   return CrashReporter::GetIDFromMinidump(aFile, mDumpID);
+ }
+ 
+-int32_t
+-CrashReporterHost::GetCrashType(const CrashReporter::AnnotationTable& aAnnotations)
+-{
+-  // RecordReplayHang is set in the middleman content process, so check aAnnotations.
+-  if (aAnnotations[CrashReporter::Annotation::RecordReplayHang].EqualsLiteral("1")) {
++int32_t CrashReporterHost::GetCrashType(
++    const CrashReporter::AnnotationTable& aAnnotations) {
++  // RecordReplayHang is set in the middleman content process, so check
++  // aAnnotations.
++  if (aAnnotations[CrashReporter::Annotation::RecordReplayHang].EqualsLiteral(
++          "1")) {
+     return nsICrashService::CRASH_TYPE_HANG;
+   }
+ 
+   // PluginHang is set in the parent process, so check mExtraAnnotations.
+-  if (mExtraAnnotations[CrashReporter::Annotation::PluginHang].EqualsLiteral("1")) {
++  if (mExtraAnnotations[CrashReporter::Annotation::PluginHang].EqualsLiteral(
++          "1")) {
+     return nsICrashService::CRASH_TYPE_HANG;
+   }
+ 
+   return nsICrashService::CRASH_TYPE_CRASH;
+ }
+ 
+ bool CrashReporterHost::FinalizeCrashReport() {
+   MOZ_ASSERT(!mFinalized);
