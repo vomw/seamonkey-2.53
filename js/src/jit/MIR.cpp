@@ -5477,13 +5477,14 @@ MStoreSlot::printOpcode(GenericPrinter& out) const
     getOperand(1)->printName(out);
 }
 
-MDefinition*
-MFunctionEnvironment::foldsTo(TempAllocator& alloc)
-{
-    if (!input()->isLambda())
-        return this;
-
+MDefinition* MFunctionEnvironment::foldsTo(TempAllocator& alloc) {
+  if (input()->isLambda()) {
     return input()->toLambda()->environmentChain();
+  }
+  if (input()->isLambdaArrow()) {
+    return input()->toLambdaArrow()->environmentChain();
+  }
+  return this;
 }
 
 static bool
