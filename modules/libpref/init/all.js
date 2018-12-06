@@ -647,7 +647,11 @@ pref("media.decoder.skip-to-next-key-frame.enabled", true);
 pref("media.cubeb.logging_level", "");
 
 #ifdef MOZ_AV1
+#if defined(XP_WIN)
+pref("media.av1.enabled", true);
+#else
 pref("media.av1.enabled", false);
+#endif
 // Use libdav1d instead of libaom
 pref("media.av1.use-dav1d", false);
 #endif
