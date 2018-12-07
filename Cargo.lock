@@ -492,9 +492,9 @@ dependencies = [
 
 [[package]]
 name = "darling"
-version = "0.4.0"
+version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2a78af487e4eb8f4421a1770687b328af6bb4494ca93435210678c6eea875c11"
+checksum = "7f000e7b03a0083a30e1f10b1428a530849c21e72b338fa76869b5dbc4b045bf"
 dependencies = [
  "darling_core",
  "darling_macro",
@@ -502,25 +502,26 @@ dependencies = [
 
 [[package]]
 name = "darling_core"
-version = "0.4.0"
+version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b315f49c7b6db3708bca6e6913c194581a44ec619b7a39e131d4dd63733a3698"
+checksum = "86bc5ce438f4b703755d12f59bbf0a16c642766d4534e922db47569dbdd0b998"
 dependencies = [
+ "fnv",
  "ident_case",
- "proc-macro2 0.3.5",
- "quote 0.5.2",
- "syn 0.13.1",
+ "proc-macro2 0.4.9",
+ "quote 0.6.3",
+ "syn 0.15.7",
 ]
 
 [[package]]
 name = "darling_macro"
-version = "0.4.0"
+version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eb69a38fdeaeaf3db712e1df170de67ee9dfc24fb88ca3e9d21e703ec25a4d8e"
+checksum = "9973050ba46be2a2935a7b316147f41a808ac604b8f0fef6eba77fd47a89daeb"
 dependencies = [
  "darling_core",
- "quote 0.5.2",
- "syn 0.13.1",
+ "quote 0.6.3",
+ "syn 0.15.7",
 ]
 
 [[package]]
@@ -648,9 +649,9 @@ dependencies = [
 
 [[package]]
 name = "fnv"
-version = "1.0.5"
+version = "1.0.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6cc484842f1e2884faf56f529f960cc12ad8c71ce96cc7abba0a067c98fee344"
+checksum = "2fad85553e09a6f881f739c29f0b00b0f01357c743266d478b68951ce23285f3"
 
 [[package]]
 name = "foreign-types"
@@ -1031,9 +1032,9 @@ dependencies = [
 name = "malloc_size_of_derive"
 version = "0.0.1"
 dependencies = [
- "quote 0.5.2",
- "syn 0.13.1",
- "synstructure 0.8.1",
+ "proc-macro2 0.4.9",
+ "syn 0.15.7",
+ "synstructure",
 ]
 
 [[package]]
@@ -1803,9 +1804,10 @@ name = "style_derive"
 version = "0.0.1"
 dependencies = [
  "darling",
- "quote 0.5.2",
- "syn 0.13.1",
- "synstructure 0.8.1",
+ "proc-macro2 0.4.9",
+ "quote 0.6.3",
+ "syn 0.15.7",
+ "synstructure",
 ]
 
 [[package]]
@@ -1852,18 +1854,6 @@ checksum = "455a6ec9b368f8c479b0ae5494d13b22dc00990d2f00d68c9dc6a2dc4f17f210"
 dependencies = [
  "proc-macro2 0.4.9",
  "quote 0.6.3",
- "unicode-xid",
-]
-
-[[package]]
-name = "synstructure"
-version = "0.8.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "98cad891cd238c98e1f0aec9f7c0f620aa696e4e5f7daba56ac67b5e86a6b049"
-dependencies = [
- "proc-macro2 0.3.5",
- "quote 0.5.2",
- "syn 0.13.1",
  "unicode-xid",
 ]
 
