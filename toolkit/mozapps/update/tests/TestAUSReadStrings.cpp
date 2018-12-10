@@ -30,7 +30,7 @@
 #include "updater/resource.h"
 #include "updater/progressui.h"
 #include "common/readstrings.h"
-#include "common/errors.h"
+#include "common/updatererrors.h"
 #include "mozilla/ArrayUtils.h"
 
 #ifndef MAXPATHLEN
