@@ -1,0 +1,25 @@
+--- lint.py
++++ lint.py
+@@ -103,16 +102,22 @@ class LintSandbox(ConfigureSandbox):
+                     # dependency.
+                     if arg == 'os' and glob.get('os') is self.OS:
+                         continue
+                     if arg in self.BUILTINS:
+                         continue
+                     return True
+         return False
+ 
++    def _missing_help_dependency(self, obj):
++        if (isinstance(obj, DependsFunction) and
++                self._help_option in obj.dependencies):
++            return False
++        return self._need_help_dependency(obj)
++
+     @memoize
+     def _value_for_depends(self, obj, need_help_dependency=False):
+         with_help = self._help_option in obj.dependencies
+         if with_help:
+             for arg in obj.dependencies:
+                 if self._missing_help_dependency(arg):
+                     raise ConfigureError(
+                         "`%s` depends on '--help' and `%s`. "
