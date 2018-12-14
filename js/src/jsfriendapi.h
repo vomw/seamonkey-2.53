@@ -2935,8 +2935,8 @@ GetJSMEnvironmentOfScriptedCaller(JSContext* cx);
 extern JS_FRIEND_API(bool)
 IsJSMEnvironment(JSObject* obj);
 
-
-#if defined(XP_WIN) && defined(_WIN64)
+// Matches the condition in js/src/jit/ProcessExecutableMemory.cpp
+#if defined(XP_WIN) && defined(HAVE_64BIT_BUILD) && defined(_M_X64)
 // Parameters use void* types to avoid #including windows.h. The return value of
 // this function is returned from the exception handler.
 typedef long
