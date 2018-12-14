@@ -37,7 +37,7 @@
 
 #include "MinidumpAnalyzerUtils.h"
 
-#if XP_WIN && HAVE_64BIT_BUILD
+#if XP_WIN && HAVE_64BIT_BUILD && defined(_M_X64)
 #include "MozStackFrameSymbolizer.h"
 #endif
 
@@ -311,7 +311,7 @@ ConvertProcessStateToJSON(const ProcessState& aProcessState, Json::Value& aRoot,
 
 static bool
 ProcessMinidump(Json::Value& aRoot, const string& aDumpFile, const bool aFullStacks) {
-#if XP_WIN && HAVE_64BIT_BUILD
+#if XP_WIN && HAVE_64BIT_BUILD && defined(_M_X64)
   MozStackFrameSymbolizer symbolizer;
   MinidumpProcessor minidumpProcessor(&symbolizer, false);
 #else

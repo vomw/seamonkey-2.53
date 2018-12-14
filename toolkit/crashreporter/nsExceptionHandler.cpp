@@ -382,7 +382,7 @@ patched_SetUnhandledExceptionFilter (LPTOP_LEVEL_EXCEPTION_FILTER lpTopLevelExce
   return nullptr;
 }
 
-#ifdef _WIN64
+#if defined(HAVE_64BIT_BUILD) && defined(_M_X64)
 static LPTOP_LEVEL_EXCEPTION_FILTER sUnhandledExceptionFilter = nullptr;
 
 static long
@@ -1581,17 +1581,18 @@ nsresult SetExceptionHandler(nsIFile* aXREDirectory,
   if (gExceptionHandler)
     return NS_ERROR_ALREADY_INITIALIZED;
 
-#if !defined(DEBUG)
-  // In non-debug builds, enable the crash reporter by default, and allow
+#if defined(DEBUG) || defined(_M_ARM64)
+  // In debug builds, disable the crash reporter by default, and allow to
+  // enable it with the MOZ_CRASHREPORTER environment variable.
+  // Likewise for Windows arm64 builds, where the crashreporter doesn't
+  // work properly yet.
+  const char* envvar = PR_GetEnv("MOZ_CRASHREPORTER");
+  if ((!envvar || !*envvar) && !force) return NS_OK;
+#else
+  // In other builds, enable the crash reporter by default, and allow
   // disabling it with the MOZ_CRASHREPORTER_DISABLE environment variable.
   const char *envvar = PR_GetEnv("MOZ_CRASHREPORTER_DISABLE");
   if (envvar && *envvar && !force)
-    return NS_OK;
-#else
-  // In debug builds, disable the crash reporter by default, and allow to
-  // enable it with the MOZ_CRASHREPORTER environment variable.
-  const char *envvar = PR_GetEnv("MOZ_CRASHREPORTER");
-  if ((!envvar || !*envvar) && !force)
     return NS_OK;
 #endif
 
@@ -1747,7 +1748,7 @@ nsresult SetExceptionHandler(nsIFile* aXREDirectory,
   // Initially set sIncludeContextHeap to true for debugging startup crashes
   // even if the controlling pref value is false.
   SetIncludeContextHeap(true);
-#ifdef _WIN64
+#if defined(HAVE_64BIT_BUILD) && defined(_M_X64)
   // Tell JS about the new filter before we disable SetUnhandledExceptionFilter
   SetJitExceptionHandler();
 #endif
@@ -3765,7 +3766,7 @@ SetRemoteExceptionHandler(const nsACString& crashPipe)
   gExceptionHandler->set_handle_debug_exceptions(true);
   RunAndCleanUpDelayedNotes();
 
-#ifdef _WIN64
+#if defined(HAVE_64BIT_BUILD) && defined(_M_X64)
   SetJitExceptionHandler();
 #endif
 
