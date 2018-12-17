@@ -1,0 +1,64 @@
+--- msi.py
++++ msi.py
+@@ -6,16 +6,21 @@ import os
+ import tempfile
+ import shutil
+ import mozpack.path as mozpath
+ import sys
+ import subprocess
+ from xml.dom import minidom
+ from mozbuild.util import ensureParentDir
+ 
++_MSI_ARCH = {
++    'x86': 'x86',
++    'x86_64': 'x64',
++}
++
+ def update_wsx(wfile, pvalues):
+ 
+     parsed = minidom.parse(wfile)
+ 
+     # construct a dictinary for the pre-processing options
+     # iterate over that list and add them to the wsx xml doc
+     for k,v in pvalues.items():
+          entry = parsed.createProcessingInstruction('define', k + ' = "' + v + '"')
+@@ -36,18 +41,18 @@ def repackage_msi(topsrcdir, wsx, versio
+     if not os.path.isdir(topsrcdir):
+         raise Exception("%s does not exist." % topsrcdir)
+     if not os.path.isfile(wsx):
+         raise Exception("%s does not exist." % wsx)
+     if version is None:
+         raise Exception("version name must be provided.")
+     if locale is None:
+         raise Exception("locale name must be provided.")
+-    if arch is None or arch not in ['x86','x64']:
+-        raise Exception("arch name must be provided and either x86 or x64.")
++    if arch is None or arch not in _MSI_ARCH.keys():
++        raise Exception("arch name must be provided and one of {}.".format(_MSI_ARCH.keys()))
+     if not os.path.isfile(setupexe):
+         raise Exception("%s does not exist." % setupexe)
+     if candle is not None and not os.path.isfile(candle):
+         raise Exception("%s does not exist." % candle)
+     if light is not None and not os.path.isfile(light):
+         raise Exception("%s does not exist." % light)
+ 
+     wsx = mozpath.realpath(wsx)
+@@ -62,17 +67,17 @@ def repackage_msi(topsrcdir, wsx, versio
+             wsx_file = os.path.split(wsx)[1]
+             shutil.copy(wsx, tmpdir)
+             temp_wsx_file  = os.path.join(tmpdir, wsx_file)
+             temp_wsx_file  = mozpath.realpath(temp_wsx_file)
+             pre_values = {'Vendor': 'Mozilla',
+                           'BrandFullName': 'Mozilla Firefox',
+                           'Version': version,
+                           'AB_CD':  locale,
+-                          'Architecture': arch,
++                          'Architecture': _MSI_ARCH[arch],
+                           'ExeSourcePath': setupexe}
+             # update wsx file with inputs from
+             newfile = update_wsx(temp_wsx_file, pre_values)
+             wix_object_file = os.path.join(tmpdir, 'installer.wixobj')
+             env = os.environ.copy()
+             if candle is None:
+                 candle = 'candle.exe'
+             cmd = [candle, '-out', wix_object_file, newfile]
