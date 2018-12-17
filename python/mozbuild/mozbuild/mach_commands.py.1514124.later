@@ -1,0 +1,22 @@
+--- mach_commands.py
++++ mach_commands.py
+@@ -3069,17 +3069,17 @@ class Repackage(MachCommandBase):
+                 description='Repackage into a MSI')
+     @CommandArgument('--wsx', type=str, required=True,
+         help='The wsx file used to build the installer')
+     @CommandArgument('--version', type=str, required=True,
+         help='The Firefox version used to create the installer')
+     @CommandArgument('--locale', type=str, required=True,
+         help='The locale of the installer')
+     @CommandArgument('--arch', type=str, required=True,
+-        help='The archtecture you are building x64 or x32')
++        help='The archtecture you are building.')
+     @CommandArgument('--setupexe', type=str, required=True,
+         help='setup.exe installer')
+     @CommandArgument('--candle', type=str, required=False,
+         help='location of candle binary')
+     @CommandArgument('--light', type=str, required=False,
+         help='location of light binary')
+     @CommandArgument('--output', '-o', type=str, required=True,
+         help='Output filename')
+
