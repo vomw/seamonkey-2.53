@@ -43,7 +43,7 @@ class Parser:
     parseStack = []
     parsed = {}
 
-    def __init__(self, type, name, debug=0):
+    def __init__(self, type, name, debug=False):
         assert type and name
         self.type = type
         self.debug = debug
