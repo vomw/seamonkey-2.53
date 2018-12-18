@@ -9,6 +9,7 @@
 
 #include <time.h>
 #include "gtest/MozGtestFriend.h"
+#include "nsDataHashtable.h"
 #include "nsIScriptableDateFormat.h"
 #include "nsString.h"
 #include "prtime.h"
@@ -44,6 +45,8 @@ private:
   DateTimeFormat() = delete;
 
   static nsresult Initialize();
+  static void DeleteCache();
+  static const size_t kMaxCachedFormats = 15;
 
   FRIEND_TEST(DateTimeFormat, FormatPRExplodedTime);
   FRIEND_TEST(DateTimeFormat, DateFormatSelectors);
@@ -60,6 +63,7 @@ private:
 #endif
 
   static nsCString* mLocale;
+  static nsDataHashtable<nsCStringHashKey, UDateFormat*>* mFormatCache;
 };
 
 }
