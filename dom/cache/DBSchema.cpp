@@ -1127,13 +1127,13 @@ QueryCache(mozIStorageConnection* aConn, CacheId aCacheId,
   }
 
   nsAutoCString query(
-    "SELECT id, COUNT(response_headers.name) AS vary_count "
-    "FROM entries "
-    "LEFT OUTER JOIN response_headers ON entries.id=response_headers.entry_id "
-                                    "AND response_headers.name='vary' "
-    "WHERE entries.cache_id=:cache_id "
-      "AND entries.request_url_no_query_hash=:url_no_query_hash "
-  );
+      "SELECT id, COUNT(response_headers.name) AS vary_count "
+      "FROM entries "
+      "LEFT OUTER JOIN response_headers ON "
+      "entries.id=response_headers.entry_id "
+      "AND response_headers.name='vary' COLLATE NOCASE "
+      "WHERE entries.cache_id=:cache_id "
+      "AND entries.request_url_no_query_hash=:url_no_query_hash ");
 
   if (!aParams.ignoreSearch()) {
     query.AppendLiteral("AND entries.request_url_query_hash=:url_query_hash ");
@@ -1227,10 +1227,11 @@ MatchByVaryHeader(mozIStorageConnection* aConn,
   *aSuccessOut = false;
 
   nsCOMPtr<mozIStorageStatement> state;
-  nsresult rv = aConn->CreateStatement(NS_LITERAL_CSTRING(
-    "SELECT value FROM response_headers "
-    "WHERE name='vary' AND entry_id=:entry_id;"
-  ), getter_AddRefs(state));
+  nsresult rv = aConn->CreateStatement(
+      NS_LITERAL_CSTRING("SELECT value FROM response_headers "
+                         "WHERE name='vary' COLLATE NOCASE "
+                         "AND entry_id=:entry_id;"),
+      getter_AddRefs(state));
   if (NS_WARN_IF(NS_FAILED(rv))) { return rv; }
 
   rv = state->BindInt32ByName(NS_LITERAL_CSTRING("entry_id"), entryId);
