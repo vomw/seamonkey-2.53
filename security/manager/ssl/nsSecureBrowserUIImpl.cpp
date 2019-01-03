@@ -185,7 +185,7 @@ nsSecureBrowserUIImpl::MapInternalToExternalState(uint32_t* aState, lockIconStat
       break;
 
     case lis_high_security:
-      *aState = STATE_IS_SECURE | STATE_SECURE_HIGH;
+      *aState = STATE_IS_SECURE;
       break;
 
     default:
