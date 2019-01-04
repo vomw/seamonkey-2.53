@@ -3143,11 +3143,6 @@ public:
 
   bool PrerenderHref(nsIURI* aHref);
 
-  // For more information on Flash classification, see
-  // toolkit/components/url-classifier/flash-block-lists.rst
-  virtual mozilla::dom::FlashClassification DocumentFlashClassification() = 0;
-  virtual bool IsThirdParty() = 0;
-
   bool IsScopedStyleEnabled();
 
   nsINode* GetServoRestyleRoot() const
