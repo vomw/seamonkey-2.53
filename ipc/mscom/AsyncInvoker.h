@@ -118,10 +118,8 @@ class WaitableAsyncCall : public ForgettableAsyncCall<AsyncInterface>
 {
 public:
   explicit WaitableAsyncCall(ICallFactory* aCallFactory)
-    : ForgettableAsyncCall(aCallFactory)
-    , mEvent(::CreateEventW(nullptr, FALSE, FALSE, nullptr))
-  {
-  }
+      : ForgettableAsyncCall<AsyncInterface>(aCallFactory),
+        mEvent(::CreateEventW(nullptr, FALSE, FALSE, nullptr)) {}
 
   STDMETHODIMP Wait(DWORD aFlags, DWORD aTimeoutMilliseconds) override
   {
@@ -351,6 +349,6 @@ using WaitableAsyncInvoker = AsyncInvoker<SyncInterface, AsyncInterface, detail:
 #define ASYNC_INVOKE(InvokerObj, SyncMethodName, ...) \
   InvokerObj.Invoke(&decltype(InvokerObj)::SyncInterfaceT::SyncMethodName, \
                     &decltype(InvokerObj)::AsyncInterfaceT::Begin_##SyncMethodName, \
-                    __VA_ARGS__)
+                    ##__VA_ARGS__)
 
 #endif // mozilla_mscom_AsyncInvoker_h
