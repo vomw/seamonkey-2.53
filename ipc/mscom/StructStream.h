@@ -58,12 +58,13 @@ public:
       return;
     }
 
-    MOZ_SEH_TRY {
-      aEncodeFnPtr(mHandle, &aSrcStruct);
-    } MOZ_SEH_EXCEPT(EXCEPTION_EXECUTE_HANDLER) {
+    MOZ_SEH_TRY { aEncodeFnPtr(mHandle, &aSrcStruct); }
+#ifdef HAVE_SEH_EXCEPTIONS
+    MOZ_SEH_EXCEPT(EXCEPTION_EXECUTE_HANDLER) {
       mStatus = ::RpcExceptionCode();
       return;
     }
+#endif
 
     if (!mBuffer || !mEncodedLen) {
       mStatus = RPC_X_NO_MEMORY;
@@ -239,12 +240,13 @@ public:
     //     is zeroed out!
     ZeroMemory(aDestStruct, sizeof(StructT));
 
-    MOZ_SEH_TRY {
-      aDecodeFnPtr(mHandle, aDestStruct);
-    } MOZ_SEH_EXCEPT(EXCEPTION_EXECUTE_HANDLER) {
+    MOZ_SEH_TRY { aDecodeFnPtr(mHandle, aDestStruct); }
+#ifdef HAVE_SEH_EXCEPTIONS
+    MOZ_SEH_EXCEPT(EXCEPTION_EXECUTE_HANDLER) {
       mStatus = ::RpcExceptionCode();
       return false;
     }
+#endif
 
     return true;
   }
