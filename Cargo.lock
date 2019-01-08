@@ -401,9 +401,9 @@ dependencies = [
  "itoa",
  "matches",
  "phf",
- "proc-macro2 0.4.9",
+ "proc-macro2 0.4.24",
  "procedural-masquerade",
- "quote 0.6.3",
+ "quote 0.6.10",
  "smallvec",
  "syn 0.14.6",
 ]
@@ -508,9 +508,9 @@ checksum = "168c246e87e727d58575d9b4595491010627f0cdc910e3e6ea3b36db2b9a9d9a"
 dependencies = [
  "fnv",
  "ident_case",
- "proc-macro2 0.4.9",
- "quote 0.6.3",
- "syn 0.15.7",
+ "proc-macro2 0.4.24",
+ "quote 0.6.10",
+ "syn 0.15.24",
 ]
 
 [[package]]
@@ -520,8 +520,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "99c4eff4bcbeaf6a22578012ff79c95910338668278d1901e528bd34a22f575d"
 dependencies = [
  "darling_core",
- "quote 0.6.3",
- "syn 0.15.7",
+ "quote 0.6.10",
+ "syn 0.15.24",
 ]
 
 [[package]]
@@ -1032,8 +1032,8 @@ dependencies = [
 name = "malloc_size_of_derive"
 version = "0.0.1"
 dependencies = [
- "proc-macro2 0.4.9",
- "syn 0.15.7",
+ "proc-macro2 0.4.24",
+ "syn 0.15.24",
  "synstructure",
 ]
 
@@ -1234,8 +1234,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0d2c31b75c36a993d30c7a13d70513cb93f02acafdd5b7ba250f9b0e18615de7"
 dependencies = [
  "num-traits 0.2.6",
- "proc-macro2 0.4.9",
- "quote 0.6.3",
+ "proc-macro2 0.4.24",
+ "quote 0.6.10",
  "syn 0.14.6",
 ]
 
@@ -1409,9 +1409,9 @@ dependencies = [
 
 [[package]]
 name = "proc-macro2"
-version = "0.4.9"
+version = "0.4.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cccdc7557a98fe98453030f077df7f3a042052fae465bb61d2c2c41435cfd9b6"
+checksum = "77619697826f31a02ae974457af0b29b723e5619e113e9397b8b82c6bd253f09"
 dependencies = [
  "unicode-xid",
 ]
@@ -1454,11 +1454,11 @@ dependencies = [
 
 [[package]]
 name = "quote"
-version = "0.6.3"
+version = "0.6.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e44651a0dc4cdd99f71c83b561e221f714912d11af1a4dff0631f923d53af035"
+checksum = "53fa22a1994bd0f9372d7a816207d8a2677ad0325b073f5c5332760f0fb62b5c"
 dependencies = [
- "proc-macro2 0.4.9",
+ "proc-macro2 0.4.24",
 ]
 
 [[package]]
@@ -1678,8 +1678,8 @@ name = "serde_derive"
 version = "1.0.66"
 source = "git+https://github.com/servo/serde?branch=deserialize_from_enums8#c4457d804b38b14e699b45c01d1909f93f25ab5e"
 dependencies = [
- "proc-macro2 0.4.9",
- "quote 0.6.3",
+ "proc-macro2 0.4.24",
+ "quote 0.6.10",
  "syn 0.14.6",
 ]
 
@@ -1804,9 +1804,9 @@ name = "style_derive"
 version = "0.0.1"
 dependencies = [
  "darling",
- "proc-macro2 0.4.9",
- "quote 0.6.3",
- "syn 0.15.7",
+ "proc-macro2 0.4.24",
+ "quote 0.6.10",
+ "syn 0.15.24",
  "synstructure",
 ]
 
@@ -1841,19 +1841,19 @@ version = "0.14.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4e4b5274d4a0a3d2749d5c158dc64d3403e60554dc61194648787ada5212473d"
 dependencies = [
- "proc-macro2 0.4.9",
- "quote 0.6.3",
+ "proc-macro2 0.4.24",
+ "quote 0.6.10",
  "unicode-xid",
 ]
 
 [[package]]
 name = "syn"
-version = "0.15.7"
+version = "0.15.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "455a6ec9b368f8c479b0ae5494d13b22dc00990d2f00d68c9dc6a2dc4f17f210"
+checksum = "734ecc29cd36e8123850d9bf21dfd62ef8300aaa8f879aabaa899721808be37c"
 dependencies = [
- "proc-macro2 0.4.9",
- "quote 0.6.3",
+ "proc-macro2 0.4.24",
+ "quote 0.6.10",
  "unicode-xid",
 ]
 
@@ -1863,9 +1863,9 @@ version = "0.10.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "73687139bf99285483c96ac0add482c3776528beac1d97d444f6e91f203a2015"
 dependencies = [
- "proc-macro2 0.4.9",
- "quote 0.6.3",
- "syn 0.15.7",
+ "proc-macro2 0.4.24",
+ "quote 0.6.10",
+ "syn 0.15.24",
  "unicode-xid",
 ]
 
