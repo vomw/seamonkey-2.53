@@ -379,9 +379,6 @@ def compiler_wrapper(wrapper, ccache):
         return tuple(wrapper)
 
 
-add_old_configure_assignment('COMPILER_WRAPPER', compiler_wrapper)
-
-
 @depends_if(compiler_wrapper)
 def using_compiler_wrapper(compiler_wrapper):
     return True
@@ -1441,8 +1438,6 @@ set_config('PROFILE_USE_LDFLAGS', pgo_flags.use_ldflags)
 
 llvm_profdata = check_prog('LLVM_PROFDATA', ['llvm-profdata'],
                            allow_missing=True)
-
-add_old_configure_assignment('LLVM_PROFDATA', llvm_profdata)
 
 
 @depends(c_compiler)
