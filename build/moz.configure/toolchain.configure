@@ -26,7 +26,7 @@ set_config('DEVELOPER_OPTIONS', developer_options)
 js_option(env='MOZ_PGO', help='Build with profile guided optimizations')
 
 set_config('MOZ_PGO', depends('MOZ_PGO')(lambda x: bool(x)))
-add_old_configure_assignment('MOZ_PGO', depends('MOZ_PGO')(lambda x: bool(x)))
+
 
 # Code optimization
 # ==============================================================
@@ -378,9 +378,6 @@ def compiler_wrapper(wrapper, ccache):
             return (ccache,)
     elif wrapper:
         return tuple(wrapper)
-
-
-add_old_configure_assignment('COMPILER_WRAPPER', compiler_wrapper)
 
 
 @depends_if(compiler_wrapper)
@@ -1425,9 +1422,6 @@ set_config('PROFILE_USE_LDFLAGS', pgo_flags.use_ldflags)
 
 llvm_profdata = check_prog('LLVM_PROFDATA', ['llvm-profdata'],
                            allow_missing=True)
-
-add_old_configure_assignment('LLVM_PROFDATA', llvm_profdata)
-
 
 @depends(c_compiler)
 def preprocess_option(compiler):
