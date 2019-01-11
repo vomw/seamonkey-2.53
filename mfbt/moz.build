@@ -7,8 +7,6 @@
 with Files("**"):
     BUG_COMPONENT = ("Core", "MFBT")
 
-TEST_DIRS += ['tests']
-
 Library('mfbt')
 
 EXPORTS.mozilla = [
@@ -145,6 +143,11 @@ UNIFIED_SOURCES += [
     'TaggedAnonymousMemory.cpp',
     'Unused.cpp',
 ]
+
+if CONFIG['MOZ_BUILD_APP'] != 'tools/crashreporter':
+    # Building MFBT tests adds a large overhead when building
+    # tools/crashreporter.
+    TEST_DIRS += ['tests']
 
 DEFINES['IMPL_MFBT'] = True
 
