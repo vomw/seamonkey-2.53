@@ -19,3 +19,4 @@ exclude =
     security/nss/,
     testing/mochitest/pywebsocket,
     tools/lint/test/files,
+    tools/crashreporter/*.configure,
