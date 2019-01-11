@@ -385,6 +385,7 @@ impl_to_css_for_predefined_type!(::cssparser::RGBA);
 impl_to_css_for_predefined_type!(::cssparser::Color);
 impl_to_css_for_predefined_type!(::cssparser::UnicodeRange);
 
+/// Define an enum type with unit variants that each corrsepond to a CSS keyword.
 #[macro_export]
 macro_rules! define_css_keyword_enum {
     ($name: ident: values { $( $css: expr => $variant: ident),+, }
