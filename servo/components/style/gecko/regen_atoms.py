@@ -201,6 +201,7 @@ RULE_TEMPLATE = ('("{atom}") =>\n  '
                  ' }};')
 
 MACRO = '''
+/// Returns a static atom by passing the literal string it represents.
 #[macro_export]
 macro_rules! atom {{
 {}
