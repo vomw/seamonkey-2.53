@@ -5,6 +5,7 @@ codespell:
         - browser/base/content/docs/
         - build/docs
         - python/docs
+        - python/mach/docs/
         - python/mozlint
         - python/safety/
         - testing/mozbase/docs
