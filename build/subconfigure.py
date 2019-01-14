@@ -16,42 +16,6 @@ import pickle
 import mozpack.path as mozpath
 
 
-class File(object):
-    def __init__(self, path):
-        self._path = path
-        self._content = open(path, 'rb').read()
-        stat = os.stat(path)
-        self._times = (stat.st_atime, stat.st_mtime)
-
-    @property
-    def path(self):
-        return self._path
-
-    @property
-    def mtime(self):
-        return self._times[1]
-
-    @property
-    def modified(self):
-        '''Returns whether the file was modified since the instance was
-        created. Result is memoized.'''
-        if hasattr(self, '_modified'):
-            return self._modified
-
-        modified = True
-        if os.path.exists(self._path):
-            if open(self._path, 'rb').read() == self._content:
-                modified = False
-        self._modified = modified
-        return modified
-
-    def update_time(self):
-        '''If the file hasn't changed since the instance was created,
-           restore its old modification time.'''
-        if not self.modified:
-            os.utime(self._path, self._times)
-
-
 # As defined in the various sub-configures in the tree
 PRECIOUS_VARS = set([
     'build_alias',
@@ -229,10 +193,8 @@ def run(data):
     skip_configure = True
     if not os.path.exists(config_status_path):
         skip_configure = False
-        config_status = None
     else:
-        config_status = File(config_status_path)
-        if config_status.mtime < os.path.getmtime(configure) or \
+        if os.path.getmtime(config_status_path) < os.path.getmtime(configure) or \
                 data.get('previous-args', data['args']) != data['args'] or \
                 cleared_cache:
             skip_configure = False
@@ -272,8 +234,8 @@ def run(data):
 
         # Leave config.status with a new timestamp if configure is newer than
         # its original mtime.
-        if config_status and os.path.getmtime(configure) <= config_status.mtime:
-            config_status.update_time()
+        if config_status_path and os.path.getmtime(configure) <= os.path.getmtime(config_status_path):
+            os.utime(config_status_path, None)
 
     return 0
 
