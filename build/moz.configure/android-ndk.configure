@@ -214,9 +214,10 @@ def android_toolchain_prefix(prefix_base, toolchain):
 imply_option('--with-toolchain-prefix', android_toolchain_prefix,
              reason='--with-android-ndk')
 
-option(env='STLPORT_CPPFLAGS',
-       nargs=1,
-       help='Options compiler should pass for standard C++ library')
+
+js_option(env='STLPORT_CPPFLAGS',
+          nargs=1,
+          help='Options compiler should pass for standard C++ library')
 
 
 @depends('STLPORT_CPPFLAGS', ndk, '--help')
