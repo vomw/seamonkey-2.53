@@ -258,6 +258,12 @@ def ensure_android_packages(sdkmanager_tool, packages=None, no_interactive=False
 
 def suggest_mozconfig(os_name, artifact_mode=False):
     _mozbuild_path, sdk_path, ndk_path = get_paths(os_name)
+
+    # Nuke all of android build stuff later anyway
+    #         extra_lines += [
+    #-            '# With the following java and javac:',
+    #+            '# With the following java:',
+
     if artifact_mode:
         print(MOBILE_ANDROID_ARTIFACT_MODE_MOZCONFIG_TEMPLATE % (sdk_path))
     else:
