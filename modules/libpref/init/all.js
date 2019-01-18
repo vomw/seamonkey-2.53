@@ -647,7 +647,9 @@ pref("media.decoder.skip-to-next-key-frame.enabled", true);
 pref("media.cubeb.logging_level", "");
 
 #ifdef MOZ_AV1
-#if defined(XP_WIN)
+#if defined(XP_WIN) && !defined(_ARM64_)
+pref("media.av1.enabled", true);
+#elif defined(XP_MACOSX)
 pref("media.av1.enabled", true);
 #else
 pref("media.av1.enabled", false);
