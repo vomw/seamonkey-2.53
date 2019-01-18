@@ -6,9 +6,9 @@
 #define CRASHREPORTER_H__
 
 #ifdef _MSC_VER
-#pragma warning(push)
+#  pragma warning(push)
 // Disable exception handler warnings.
-#pragma warning(disable : 4530)
+#  pragma warning(disable : 4530)
 #endif
 
 #include <string>
@@ -23,17 +23,17 @@
 
 #if defined(XP_WIN32)
 
-#include <windows.h>
+#  include <windows.h>
 
-#define UI_SNPRINTF _snprintf
-#define UI_DIR_SEPARATOR "\\"
+#  define UI_SNPRINTF _snprintf
+#  define UI_DIR_SEPARATOR "\\"
 
 std::string WideToUTF8(const std::wstring& wide, bool* success = 0);
 
 #else
 
-#define UI_SNPRINTF snprintf
-#define UI_DIR_SEPARATOR "/"
+#  define UI_SNPRINTF snprintf
+#  define UI_DIR_SEPARATOR "/"
 
 #endif
 
@@ -150,7 +150,7 @@ bool UIRunProgram(const std::string& exename,
 std::string UIGetEnv(const std::string& name);
 
 #ifdef _MSC_VER
-#pragma warning(pop)
+#  pragma warning(pop)
 #endif
 
 #endif
