@@ -173,14 +173,14 @@ def check_nsmodules(target, binary):
         raise Skip()
     symbols = []
 
-    test_msvc = (buildconfig.substs.get('_MSC_VER') and \
+    test_msvc = (buildconfig.substs.get('CC_TYPE') in ('msvc', 'clang-cl') and \
         buildconfig.substs.get('DEVELOPER_OPTIONS'))
     test_clang_win = (buildconfig.substs.get('CC_TYPE') == 'clang' and \
         buildconfig.substs.get('OS_ARCH') == 'WINNT')
     test_gcc_win = (buildconfig.substs.get('CC_TYPE') == 'gcc' and \
         buildconfig.substs.get('OS_ARCH') == 'WINNT')
 
-    if buildconfig.substs.get('_MSC_VER'):
+    if buildconfig.substs.get('CC_TYPE') in ('msvc', 'clang-cl'):
         for line in get_output('dumpbin.exe', '-exports', binary):
             data = line.split(None, 3)
             if data and len(data) == 4 and data[0].isdigit() and \
