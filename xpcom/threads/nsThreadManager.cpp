@@ -11,13 +11,11 @@
 #include "nsTArray.h"
 #include "nsAutoPtr.h"
 #include "nsXULAppAPI.h"
-#include "LabeledEventQueue.h"
 #include "MainThreadQueue.h"
 #include "mozilla/AbstractThread.h"
 #include "mozilla/ClearOnShutdown.h"
 #include "mozilla/EventQueue.h"
 #include "mozilla/Preferences.h"
-#include "mozilla/Scheduler.h"
 #include "mozilla/SystemGroup.h"
 #include "mozilla/StaticPtr.h"
 #include "mozilla/ThreadEventQueue.h"
@@ -61,8 +59,6 @@ NS_SetMainThread()
 void
 NS_SetMainThread(PRThread* aVirtualThread)
 {
-  MOZ_ASSERT(Scheduler::IsCooperativeThread());
-
   MOZ_ASSERT(!gTlsCurrentVirtualThread.get());
   gTlsCurrentVirtualThread.set(aVirtualThread);
   NS_SetMainThread();
@@ -71,8 +67,6 @@ NS_SetMainThread(PRThread* aVirtualThread)
 void
 NS_UnsetMainThread()
 {
-  MOZ_ASSERT(Scheduler::IsCooperativeThread());
-
   sTLSIsMainThread.set(false);
   MOZ_ASSERT(!NS_IsMainThread());
   gTlsCurrentVirtualThread.set(nullptr);
@@ -234,8 +228,6 @@ nsThreadManager::Init()
     return NS_ERROR_UNEXPECTED;
   }
 
-  Scheduler::EventLoopActivation::Init();
-
   if (PR_NewThreadPrivateIndex(&mCurThreadIndex, ReleaseObject) == PR_FAILURE) {
     return NS_ERROR_FAILURE;
   }
@@ -253,17 +245,9 @@ nsThreadManager::Init()
 
   nsCOMPtr<nsIIdlePeriod> idlePeriod = new MainThreadIdlePeriod();
 
-  bool startScheduler = false;
-  if (XRE_IsContentProcess() && Scheduler::IsSchedulerEnabled()) {
-    mMainThread = Scheduler::Init(idlePeriod);
-    startScheduler = true;
-  } else {
-    if (XRE_IsContentProcess() && Scheduler::UseMultipleQueues()) {
-      mMainThread = CreateMainThread<ThreadEventQueue<PrioritizedEventQueue<LabeledEventQueue>>, LabeledEventQueue>(idlePeriod);
-    } else {
-      mMainThread = CreateMainThread<ThreadEventQueue<PrioritizedEventQueue<EventQueue>>, EventQueue>(idlePeriod);
-    }
-  }
+  mMainThread =
+    CreateMainThread<ThreadEventQueue<PrioritizedEventQueue<EventQueue>>,
+                     EventQueue>(idlePeriod);
 
   nsresult rv = mMainThread->InitCurrentThread();
   if (NS_FAILED(rv)) {
@@ -281,9 +265,6 @@ nsThreadManager::Init()
 
   mInitialized = true;
 
-  if (startScheduler) {
-    Scheduler::Start();
-  }
   return NS_OK;
 }
 
