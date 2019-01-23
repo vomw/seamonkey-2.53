@@ -13,7 +13,6 @@
 #include "mozilla/AbstractThread.h"
 #include "mozilla/EventQueue.h"
 #include "mozilla/Preferences.h"
-#include "mozilla/Scheduler.h"
 #include "mozilla/SystemGroup.h"
 #include "mozilla/ThreadEventQueue.h"
 #include "mozilla/ThreadLocal.h"
@@ -50,8 +49,6 @@ NS_SetMainThread()
 void
 NS_SetMainThread(PRThread* aVirtualThread)
 {
-  MOZ_ASSERT(Scheduler::IsCooperativeThread());
-
   MOZ_ASSERT(!gTlsCurrentVirtualThread.get());
   gTlsCurrentVirtualThread.set(aVirtualThread);
   NS_SetMainThread();
@@ -60,8 +57,6 @@ NS_SetMainThread(PRThread* aVirtualThread)
 void
 NS_UnsetMainThread()
 {
-  MOZ_ASSERT(Scheduler::IsCooperativeThread());
-
   sTLSIsMainThread.set(false);
   MOZ_ASSERT(!NS_IsMainThread());
   gTlsCurrentVirtualThread.set(nullptr);
@@ -110,8 +105,6 @@ nsThreadManager::Init()
     return NS_ERROR_UNEXPECTED;
   }
 
-  Scheduler::EventLoopActivation::Init();
-
   if (PR_NewThreadPrivateIndex(&mCurThreadIndex, ReleaseObject) == PR_FAILURE) {
     return NS_ERROR_FAILURE;
   }
@@ -129,33 +122,27 @@ nsThreadManager::Init()
 
   nsCOMPtr<nsIIdlePeriod> idlePeriod = new MainThreadIdlePeriod();
 
-  bool startScheduler = false;
-  if (XRE_IsContentProcess() && Scheduler::IsSchedulerEnabled()) {
-    mMainThread = Scheduler::Init(idlePeriod);
-    startScheduler = true;
-  } else {
-    using MainThreadQueueT = PrioritizedEventQueue<EventQueue>;
+  using MainThreadQueueT = PrioritizedEventQueue<EventQueue>;
 
-    auto prioritized = MakeUnique<MainThreadQueueT>(MakeUnique<EventQueue>(),
-                                                    MakeUnique<EventQueue>(),
-                                                    MakeUnique<EventQueue>(),
-                                                    MakeUnique<EventQueue>(),
-                                                    idlePeriod.forget());
+  auto prioritized = MakeUnique<MainThreadQueueT>(MakeUnique<EventQueue>(),
+                                                  MakeUnique<EventQueue>(),
+                                                  MakeUnique<EventQueue>(),
+                                                  MakeUnique<EventQueue>(),
+                                                  idlePeriod.forget());
 
-    // Save a copy temporarily so we can set some state on it.
-    MainThreadQueueT* prioritizedRef = prioritized.get();
-    RefPtr<ThreadEventQueue<MainThreadQueueT>> queue =
-      new ThreadEventQueue<MainThreadQueueT>(Move(prioritized));
+  // Save a copy temporarily so we can set some state on it.
+  MainThreadQueueT* prioritizedRef = prioritized.get();
+  RefPtr<ThreadEventQueue<MainThreadQueueT>> queue =
+    new ThreadEventQueue<MainThreadQueueT>(Move(prioritized));
 
-    prioritizedRef->SetMutexRef(queue->MutexRef());
+  prioritizedRef->SetMutexRef(queue->MutexRef());
 
-    // Setup "main" thread
-    mMainThread = new nsThread(WrapNotNull(queue), nsThread::MAIN_THREAD, 0);
+  // Setup "main" thread
+  mMainThread = new nsThread(WrapNotNull(queue), nsThread::MAIN_THREAD, 0);
 
 #ifndef RELEASE_OR_BETA
-    prioritizedRef->SetNextIdleDeadlineRef(mMainThread->NextIdleDeadlineRef());
+  prioritizedRef->SetNextIdleDeadlineRef(mMainThread->NextIdleDeadlineRef());
 #endif
-  }
 
   nsresult rv = mMainThread->InitCurrentThread();
   if (NS_FAILED(rv)) {
@@ -173,9 +160,6 @@ nsThreadManager::Init()
 
   mInitialized = true;
 
-  if (startScheduler) {
-    Scheduler::Start();
-  }
   return NS_OK;
 }
 
