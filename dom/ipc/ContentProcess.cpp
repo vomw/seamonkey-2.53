@@ -8,7 +8,6 @@
 
 #include "ContentProcess.h"
 #include "ContentPrefs.h"
-#include "mozilla/Scheduler.h"
 
 #if defined(XP_MACOSX) && defined(MOZ_CONTENT_SANDBOX)
 #include <stdlib.h>
@@ -91,7 +90,6 @@ ContentProcess::Init(int aArgc, char* aArgv[])
   bool foundIntPrefs = false;
   bool foundBoolPrefs = false;
   bool foundStringPrefs = false;
-  bool foundSchedulerPrefs = false;
 
   uint64_t childID;
   bool isForBrowser;
@@ -102,7 +100,6 @@ ContentProcess::Init(int aArgc, char* aArgv[])
   nsCOMPtr<nsIFile> profileDir;
 #endif
 
-  char* schedulerPrefs = nullptr;
   InfallibleTArray<PrefSetting> prefsArray;
   for (int idx = aArgc; idx > 0; idx--) {
     if (!aArgv[idx]) {
@@ -182,9 +179,6 @@ ContentProcess::Init(int aArgc, char* aArgv[])
       }
       SET_PREF_PHASE(END_INIT_PREFS);
       foundStringPrefs = true;
-    } else if (!strcmp(aArgv[idx], "-schedulerPrefs")) {
-      schedulerPrefs = aArgv[idx + 1];
-      foundSchedulerPrefs = true;
     } else if (!strcmp(aArgv[idx], "-safeMode")) {
       gSafeMode = true;
     }
@@ -211,8 +205,7 @@ ContentProcess::Init(int aArgc, char* aArgv[])
                  && foundIsForBrowser
                  && foundIntPrefs
                  && foundBoolPrefs
-                 && foundStringPrefs
-                 && foundSchedulerPrefs;
+                 && foundStringPrefs;
 
 #if defined(XP_MACOSX) && defined(MOZ_CONTENT_SANDBOX)
     allFound &= foundProfile;
@@ -223,7 +216,6 @@ ContentProcess::Init(int aArgc, char* aArgv[])
     }
   }
   Preferences::SetInitPreferences(&prefsArray);
-  Scheduler::SetPrefs(schedulerPrefs);
   mContent.Init(IOThreadChild::message_loop(),
                 ParentPid(),
                 IOThreadChild::channel(),
