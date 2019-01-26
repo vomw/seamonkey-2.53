@@ -19,12 +19,12 @@ class EventQueue final : public AbstractEventQueue
 {
 public:
   EventQueue() {}
-  explicit EventQueue(EventPriority aPriority);
+  explicit EventQueue(EventQueuePriority aPriority);
 
   void PutEvent(already_AddRefed<nsIRunnable>&& aEvent,
-                EventPriority aPriority,
+                EventQueuePriority aPriority,
                 const MutexAutoLock& aProofOfLock) final override;
-  already_AddRefed<nsIRunnable> GetEvent(EventPriority* aPriority,
+  already_AddRefed<nsIRunnable> GetEvent(EventQueuePriority* aPriority,
                                          const MutexAutoLock& aProofOfLock) final override;
 
   bool IsEmpty(const MutexAutoLock& aProofOfLock) final override;
