@@ -533,7 +533,7 @@ nsThread::Init(const nsACString& aName)
   // mThread.  By delaying insertion of this event into the queue, we ensure
   // that mThread is set properly.
   {
-    mEvents->PutEvent(do_AddRef(startup), EventPriority::Normal); // retain a reference
+    mEvents->PutEvent(do_AddRef(startup), EventQueuePriority::Normal); // retain a reference
   }
 
   // Wait for thread to call ThreadManager::SetupCurrentThread, which completes
@@ -655,7 +655,7 @@ nsThread::ShutdownInternal(bool aSync)
   nsCOMPtr<nsIRunnable> event =
     new nsThreadShutdownEvent(WrapNotNull(this), WrapNotNull(context.get()));
   // XXXroc What if posting the event fails due to OOM?
-  mEvents->PutEvent(event.forget(), EventPriority::Normal);
+  mEvents->PutEvent(event.forget(), EventQueuePriority::Normal);
 
   // We could still end up with other events being added after the shutdown
   // task, but that's okay because we process pending events in ThreadFunc
@@ -753,7 +753,7 @@ nsThread::IdleDispatch(already_AddRefed<nsIRunnable> aEvent)
     return NS_ERROR_INVALID_ARG;
   }
 
-  if (!mEvents->PutEvent(event.forget(), EventPriority::Idle)) {
+  if (!mEvents->PutEvent(event.forget(), EventQueuePriority::Idle)) {
     NS_WARNING("An idle event was posted to a thread that will never run it (rejected)");
     return NS_ERROR_UNEXPECTED;
   }
@@ -817,7 +817,7 @@ void canary_alarm_handler(int signum)
 static bool
 GetLabeledRunnableName(nsIRunnable* aEvent,
                        nsACString& aName,
-                       EventPriority aPriority)
+                       EventQueuePriority aPriority)
 {
   bool labeled = false;
   if (RefPtr<SchedulerGroup::Runnable> groupRunnable = do_QueryObject(aEvent)) {
@@ -832,7 +832,7 @@ GetLabeledRunnableName(nsIRunnable* aEvent,
     aName.AssignLiteral("anonymous runnable");
   }
 
-  if (!labeled && aPriority > EventPriority::Input) {
+  if (!labeled && aPriority > EventQueuePriority::Input) {
     aName.AppendLiteral("(unlabeled)");
   }
 
@@ -892,7 +892,7 @@ nsThread::ProcessNextEvent(bool aMayWait, bool* aResult)
     // Scope for |event| to make sure that its destructor fires while
     // mNestedEventLoopDepth has been incremented, since that destructor can
     // also do work.
-    EventPriority priority;
+    EventQueuePriority priority;
     nsCOMPtr<nsIRunnable> event = mEvents->GetEvent(reallyWait, &priority);
 
     *aResult = (event.get() != nullptr);
@@ -917,8 +917,8 @@ nsThread::ProcessNextEvent(bool aMayWait, bool* aResult)
 
           // High-priority runnables are ignored here since they'll run right away
           // even with the cooperative scheduler.
-          if (!labeled && (priority == EventPriority::Normal ||
-                           priority == EventPriority::Idle)) {
+          if (!labeled && (priority == EventQueuePriority::Normal ||
+                           priority == EventQueuePriority::Idle)) {
             TimeStamp now = TimeStamp::Now();
             double diff = (now - mLastUnlabeledRunnable).ToMilliseconds();
             Telemetry::Accumulate(Telemetry::TIME_BETWEEN_UNLABELED_RUNNABLES_MS, diff);
@@ -959,7 +959,7 @@ nsThread::ProcessNextEvent(bool aMayWait, bool* aResult)
       }
 #endif
       Maybe<AutoTimeDurationHelper> timeDurationHelper;
-      if (priority == EventPriority::Input) {
+      if (priority == EventQueuePriority::Input) {
         timeDurationHelper.emplace();
       }
       event->Run();

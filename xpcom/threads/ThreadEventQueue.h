@@ -38,10 +38,10 @@ public:
   explicit ThreadEventQueue(UniquePtr<InnerQueueT> aQueue);
 
   bool PutEvent(already_AddRefed<nsIRunnable>&& aEvent,
-                EventPriority aPriority) final;
+                EventQueuePriority aPriority) final;
 
   already_AddRefed<nsIRunnable> GetEvent(bool aMayWait,
-                                         EventPriority* aPriority) final;
+                                         EventQueuePriority* aPriority) final;
   bool HasPendingEvent() final;
 
   bool ShutdownIfNoPendingEvents() final;
@@ -87,7 +87,7 @@ private:
   virtual ~ThreadEventQueue();
 
   bool PutEventInternal(already_AddRefed<nsIRunnable>&& aEvent,
-                        EventPriority aPriority,
+                        EventQueuePriority aPriority,
                         NestedSink* aQueue);
 
   UniquePtr<InnerQueueT> mBaseQueue;
