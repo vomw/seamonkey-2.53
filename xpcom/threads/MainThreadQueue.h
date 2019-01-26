@@ -23,10 +23,10 @@ CreateMainThread(nsIIdlePeriod* aIdlePeriod, SynchronizedQueueT** aSynchronizedQ
   using MainThreadQueueT = PrioritizedEventQueue<InnerQueueT>;
 
   auto queue = MakeUnique<MainThreadQueueT>(
-    MakeUnique<InnerQueueT>(EventPriority::High),
-    MakeUnique<InnerQueueT>(EventPriority::Input),
-    MakeUnique<InnerQueueT>(EventPriority::Normal),
-    MakeUnique<InnerQueueT>(EventPriority::Idle),
+    MakeUnique<InnerQueueT>(EventQueuePriority::High),
+    MakeUnique<InnerQueueT>(EventQueuePriority::Input),
+    MakeUnique<InnerQueueT>(EventQueuePriority::Normal),
+    MakeUnique<InnerQueueT>(EventQueuePriority::Idle),
     do_AddRef(aIdlePeriod));
 
   MainThreadQueueT* prioritized = queue.get();

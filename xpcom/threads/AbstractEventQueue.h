@@ -14,7 +14,7 @@ class nsIRunnable;
 
 namespace mozilla {
 
-enum class EventPriority
+enum class EventQueuePriority
 {
   High,
   Input,
@@ -42,14 +42,14 @@ public:
   // aPriority however they wish. They may ignore it if the runnable has its own
   // intrinsic priority (via nsIRunnablePriority).
   virtual void PutEvent(already_AddRefed<nsIRunnable>&& aEvent,
-                        EventPriority aPriority,
+                        EventQueuePriority aPriority,
                         const MutexAutoLock& aProofOfLock) = 0;
 
   // Get an event from the front of the queue. aPriority is an out param. If the
   // implementation supports priorities, then this should be the same priority
   // that the event was pushed with. aPriority may be null. This should return
   // null if the queue is non-empty but the event in front is not ready to run.
-  virtual already_AddRefed<nsIRunnable> GetEvent(EventPriority* aPriority,
+  virtual already_AddRefed<nsIRunnable> GetEvent(EventQueuePriority* aPriority,
                                                  const MutexAutoLock& aProofOfLock) = 0;
 
   // Returns true if the queue is empty. Implies !HasReadyEvent().
