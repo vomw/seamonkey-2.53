@@ -9,13 +9,13 @@
 
 using namespace mozilla;
 
-EventQueue::EventQueue(EventPriority aPriority)
+EventQueue::EventQueue(EventQueuePriority aPriority)
 {
 }
 
 void
 EventQueue::PutEvent(already_AddRefed<nsIRunnable>&& aEvent,
-                     EventPriority aPriority,
+                     EventQueuePriority aPriority,
                      const MutexAutoLock& aProofOfLock)
 {
   nsCOMPtr<nsIRunnable> event(aEvent);
@@ -23,7 +23,7 @@ EventQueue::PutEvent(already_AddRefed<nsIRunnable>&& aEvent,
 }
 
 already_AddRefed<nsIRunnable>
-EventQueue::GetEvent(EventPriority* aPriority,
+EventQueue::GetEvent(EventQueuePriority* aPriority,
                      const MutexAutoLock& aProofOfLock)
 {
   if (mQueue.IsEmpty()) {
@@ -31,7 +31,7 @@ EventQueue::GetEvent(EventPriority* aPriority,
   }
 
   if (aPriority) {
-    *aPriority = EventPriority::Normal;
+    *aPriority = EventQueuePriority::Normal;
   }
 
   nsCOMPtr<nsIRunnable> result = mQueue.Pop();

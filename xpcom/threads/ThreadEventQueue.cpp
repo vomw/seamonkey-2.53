@@ -27,7 +27,7 @@ public:
   }
 
   bool PutEvent(already_AddRefed<nsIRunnable>&& aEvent,
-                EventPriority aPriority) final override
+                EventQueuePriority aPriority) final override
   {
     return mOwner->PutEventInternal(Move(aEvent), aPriority, this);
   }
@@ -65,7 +65,7 @@ ThreadEventQueue<InnerQueueT>::~ThreadEventQueue()
 template<class InnerQueueT>
 bool
 ThreadEventQueue<InnerQueueT>::PutEvent(already_AddRefed<nsIRunnable>&& aEvent,
-                                        EventPriority aPriority)
+                                        EventQueuePriority aPriority)
 {
   return PutEventInternal(Move(aEvent), aPriority, nullptr);
 }
@@ -73,7 +73,7 @@ ThreadEventQueue<InnerQueueT>::PutEvent(already_AddRefed<nsIRunnable>&& aEvent,
 template<class InnerQueueT>
 bool
 ThreadEventQueue<InnerQueueT>::PutEventInternal(already_AddRefed<nsIRunnable>&& aEvent,
-                                                EventPriority aPriority,
+                                                EventQueuePriority aPriority,
                                                 NestedSink* aSink)
 {
   // We want to leak the reference when we fail to dispatch it, so that
@@ -117,7 +117,7 @@ ThreadEventQueue<InnerQueueT>::PutEventInternal(already_AddRefed<nsIRunnable>&& 
 template<class InnerQueueT>
 already_AddRefed<nsIRunnable>
 ThreadEventQueue<InnerQueueT>::GetEvent(bool aMayWait,
-                                        EventPriority* aPriority)
+                                        EventQueuePriority* aPriority)
 {
   MutexAutoLock lock(mLock);
 
@@ -235,7 +235,7 @@ ThreadEventQueue<InnerQueueT>::PopEventQueue(nsIEventTarget* aTarget)
 
   // Move events from the old queue to the new one.
   nsCOMPtr<nsIRunnable> event;
-  EventPriority prio;
+  EventQueuePriority prio;
   while ((event = item.mQueue->GetEvent(&prio, lock))) {
     prevQueue->PutEvent(event.forget(), prio, lock);
   }
