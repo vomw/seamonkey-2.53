@@ -18,9 +18,9 @@ class nsIRunnable;
 
 namespace mozilla {
 
-// This AbstractEventQueue implementation has one queue for each EventPriority.
-// The type of queue used for each priority is determined by the template
-// parameter.
+// This AbstractEventQueue implementation has one queue for each
+// EventQueuePriority. The type of queue used for each priority is determined by
+// the template parameter.
 //
 // When an event is pushed, its priority is determined by QIing the runnable to
 // nsIRunnablePriority, or by falling back to the aPriority parameter if the QI
@@ -46,10 +46,11 @@ public:
                         already_AddRefed<nsIIdlePeriod> aIdlePeriod);
 
   void PutEvent(already_AddRefed<nsIRunnable>&& aEvent,
-                EventPriority aPriority,
+                EventQueuePriority aPriority,
                 const MutexAutoLock& aProofOfLock) final override;
-  already_AddRefed<nsIRunnable> GetEvent(EventPriority* aPriority,
-                                         const MutexAutoLock& aProofOfLock) final override;
+  already_AddRefed<nsIRunnable> GetEvent(
+      EventQueuePriority* aPriority,
+      const MutexAutoLock& aProofOfLock) final override;
 
   bool IsEmpty(const MutexAutoLock& aProofOfLock) final override;
   size_t Count(const MutexAutoLock& aProofOfLock) const final override;
@@ -74,7 +75,8 @@ public:
   void ResumeInputEventPrioritization(const MutexAutoLock& aProofOfLock) final override;
 
 private:
-  EventPriority SelectQueue(bool aUpdateState, const MutexAutoLock& aProofOfLock);
+  EventQueuePriority SelectQueue(bool aUpdateState,
+                                 const MutexAutoLock& aProofOfLock);
 
   // Returns a null TimeStamp if we're not in the idle period.
   mozilla::TimeStamp GetIdleDeadline();
