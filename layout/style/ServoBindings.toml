@@ -26,8 +26,6 @@ args = ["-DOS_LINUX=1"]
 [build."os=windows"."env=msvc"]
 args = [
     "-DOS_WIN=1", "-DWIN32=1",
-    # For compatibility with MSVC 2015
-    "-fms-compatibility-version=19",
     # To enable the builtin __builtin_offsetof so that CRT wouldn't
     # use reinterpret_cast in offsetof() which is not allowed inside
     # static_assert().
