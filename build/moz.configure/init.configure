@@ -583,6 +583,32 @@ def vcs_sparse_checkout(repo):
 
 set_config('VCS_SPARSE_CHECKOUT', vcs_sparse_checkout)
 
+# The application/project to build
+# ==============================================================
+option('--enable-application', nargs=1, env='MOZ_BUILD_APP',
+       help='Application to build. Same as --enable-project.')
+
+
+@depends('--enable-application')
+def application(app):
+    if app:
+        return app
+
+
+imply_option('--enable-project', application)
+
+
+@depends(check_build_environment)
+def default_project(build_env):
+    if build_env.topobjdir.endswith('/js/src'):
+        return 'js'
+    return 'browser'
+
+
+option('--enable-project', nargs=1, default=default_project,
+       help='Project to build')
+
+
 # Host and target systems
 # ==============================================================
 option('--host', nargs=1, help='Define the system type performing the build')
@@ -986,31 +1012,6 @@ def target_is_solaris(target):
 
 
 set_define('XP_SOLARIS', target_is_solaris)
-
-# The application/project to build
-# ==============================================================
-option('--enable-application', nargs=1, env='MOZ_BUILD_APP',
-       help='Application to build. Same as --enable-project.')
-
-
-@depends('--enable-application')
-def application(app):
-    if app:
-        return app
-
-
-imply_option('--enable-project', application)
-
-
-@depends(check_build_environment)
-def default_project(build_env):
-    if build_env.topobjdir.endswith('/js/src'):
-        return 'js'
-    return 'browser'
-
-
-option('--enable-project', nargs=1, default=default_project,
-       help='Project to build')
 
 
 @depends('--enable-project', '--with-external-source-dir',
