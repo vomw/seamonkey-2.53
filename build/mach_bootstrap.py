@@ -8,7 +8,6 @@ import errno
 import json
 import os
 import platform
-import random
 import subprocess
 import sys
 import uuid
@@ -243,6 +242,9 @@ def bootstrap(topsrcdir, mozilla_dir=None):
                     os.makedirs(state_dir, mode=0o770)
 
             return state_dir
+
+        if key == 'local_state_dir':
+            return get_state_dir(srcdir=True)
 
         if key == 'topdir':
             return topsrcdir
