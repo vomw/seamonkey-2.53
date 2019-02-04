@@ -298,14 +298,6 @@ SchedulerGroup::Runnable::Runnable(already_AddRefed<nsIRunnable>&& aRunnable,
 {
 }
 
-bool
-SchedulerGroup::Runnable::GetAffectedSchedulerGroups(SchedulerGroupSet& aGroups)
-{
-  aGroups.Clear();
-  aGroups.Put(Group());
-  return true;
-}
-
 dom::DocGroup*
 SchedulerGroup::Runnable::DocGroup() const
 {
