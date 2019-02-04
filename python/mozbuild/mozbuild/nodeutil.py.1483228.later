@@ -1,0 +1,21 @@
+--- nodeutil.py
++++ nodeutil.py
+@@ -20,17 +20,17 @@ NPM_MIN_VERSION = StrictVersion("5.6.0")
+ 
+ def find_node_paths():
+     """ Determines the possible paths for node executables.
+ 
+     Returns a list of paths, which includes the build state directory.
+     """
+     # Also add in the location to which `mach bootstrap` or
+     # `mach artifact toolchain` installs clang.
+-    mozbuild_state_dir, _ = get_state_dir()
++    mozbuild_state_dir = get_state_dir()
+ 
+     if platform.system() == "Windows":
+         mozbuild_node_path = os.path.join(mozbuild_state_dir, 'node')
+     else:
+         mozbuild_node_path = os.path.join(mozbuild_state_dir, 'node', 'bin')
+ 
+     # We still fallback to the PATH, since on OSes that don't have toolchain
+     # artifacts available to download, Node may be coming from $PATH.
