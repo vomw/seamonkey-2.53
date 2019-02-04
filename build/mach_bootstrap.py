@@ -223,8 +223,8 @@ def bootstrap(topsrcdir, mozilla_dir=None):
         if key is None:
             return
         if key == 'state_dir':
-            state_dir, is_environ = get_state_dir()
-            if is_environ:
+            state_dir = get_state_dir()
+            if state_dir == os.environ.get('MOZBUILD_STATE_PATH'):
                 if not os.path.exists(state_dir):
                     print('Creating global state directory from environment variable: %s'
                           % state_dir)
@@ -259,7 +259,7 @@ def bootstrap(topsrcdir, mozilla_dir=None):
 
     if not driver.settings_paths:
         # default global machrc location
-        driver.settings_paths.append(get_state_dir()[0])
+        driver.settings_paths.append(get_state_dir())
     # always load local repository configuration
     driver.settings_paths.append(mozilla_dir)
 
