@@ -271,8 +271,6 @@ protected:
     ~IToplevelProtocol();
 
 public:
-    using SchedulerGroupSet = nsILabelableRunnable::SchedulerGroupSet;
-
     void SetTransport(UniquePtr<Transport> aTrans)
     {
         mTrans = std::move(aTrans);
@@ -386,16 +384,6 @@ public:
     }
 
     virtual void ProcessRemoteNativeEventsInInterruptCall() {
-    }
-
-    // Override this method in top-level protocols to change the SchedulerGroups
-    // that a message might affect. This should be used only as a last resort
-    // when it's difficult to determine an EventTarget ahead of time. See the
-    // comment in nsILabelableRunnable.h for more information.
-    virtual bool
-    GetMessageSchedulerGroups(const Message& aMsg, SchedulerGroupSet& aGroups)
-    {
-        return false;
     }
 
     virtual already_AddRefed<nsIEventTarget>
