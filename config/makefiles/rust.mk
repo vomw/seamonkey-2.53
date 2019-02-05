@@ -109,6 +109,7 @@ endif # MOZ_TSAN
 endif # MOZ_ASAN
 
 export CARGO_TARGET_DIR
+export RUSTFLAGS
 export RUSTC
 export RUSTDOC
 export RUSTFMT
@@ -119,6 +120,18 @@ export CLANG_PATH=$(MOZ_CLANG_PATH)
 export PKG_CONFIG_ALLOW_CROSS=1
 export RUST_BACKTRACE=full
 export MOZ_TOPOBJDIR=$(topobjdir)
+
+TARGET_RECIPES := \
+  force-cargo-test-run \
+  $(foreach a,library program,$(foreach b,build check,force-cargo-$(a)-$(b)))
+
+$(TARGET_RECIPES): RUSTFLAGS:=$(rustflags_override) $(RUSTFLAGS)
+
+HOST_RECIPES := \
+  $(foreach a,library program,$(foreach b,build check,force-cargo-host-$(a)-$(b)))
+
+$(HOST_RECIPES): RUSTFLAGS:=$(rustflags_override)
+
 # We use the + prefix to pass down the jobserver fds to cargo, but we
 # don't use the prefix when make -n is used, so that cargo doesn't run
 # in that case)
