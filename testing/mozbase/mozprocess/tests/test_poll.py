@@ -7,11 +7,9 @@ import signal
 
 import mozinfo
 import mozunit
-
-from mozprocess import processhandler
-
 import proctest
-
+# +import time
+from mozprocess import processhandler
 
 here = os.path.dirname(os.path.abspath(__file__))
 
