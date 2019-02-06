@@ -1,0 +1,21 @@
+--- test_poll.py
++++ test_poll.py
+@@@ -111,17 +108,17 @@ class ProcTestPoll(proctest.ProcTest):
+         p = processhandler.ProcessHandler([self.python, self.proclaunch,
+                                            "process_normal_finish.ini"],
+                                           cwd=here)
+         p.run()
+ 
+         os.kill(p.pid, signal.SIGTERM)
+ 
+         # Allow the output reader thread to finish processing remaining data
+-        for i in xrange(0, 100):
++        for i in range(0, 100):
+             time.sleep(processhandler.INTERVAL_PROCESS_ALIVE_CHECK)
+             returncode = p.poll()
+             if returncode is not None:
+                 break
+ 
+         # We killed the process, so the returncode should be non-zero
+         if mozinfo.isWin:
+             self.assertEqual(returncode, signal.SIGTERM,
