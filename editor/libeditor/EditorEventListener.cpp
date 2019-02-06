@@ -238,8 +238,9 @@ EditorEventListener::Disconnect()
 }
 
 void
-EditorEventListener::UninstallFromEditor()
-{
+EditorEventListener::UninstallFromEditor() {
+  CleanupDragDropCaret();
+
   nsCOMPtr<EventTarget> piTarget = mEditorBase->GetDOMEventTarget();
   if (!piTarget) {
     return;
