@@ -7,7 +7,7 @@ import proctest
 import mozinfo
 
 import mozunit
-
+# import proctest
 from mozprocess import processhandler
 
 here = os.path.dirname(os.path.abspath(__file__))
