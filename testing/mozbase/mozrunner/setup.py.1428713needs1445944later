@@ -1,0 +1,21 @@
+--- setup.py
++++ setup.py
+@@ -11,17 +11,17 @@ PACKAGE_VERSION = '7.2.0'
+ 
+ desc = """Reliable start/stop/configuration of Mozilla Applications (Firefox, Thunderbird, etc.)"""
+ 
+ deps = [
+     'mozdevice>=1.1.6',
+     'mozfile>=1.2',
+     'mozinfo>=0.7,<2',
+     'mozlog~=4.0',
+-    'mozprocess>=0.23,<1',
++    'mozprocess>=0.23,<2',
+     'mozprofile~=2.1',
+     'six>=1.10.0,<2',
+ ]
+ 
+ EXTRAS_REQUIRE = {'crash': ['mozcrash >= 1.0']}
+ 
+ 
+ setup(name=PACKAGE_NAME,
