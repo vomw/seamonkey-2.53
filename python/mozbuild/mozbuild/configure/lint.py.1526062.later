@@ -1,0 +1,63 @@
+--- lint.py
++++ lint.py
+@@ -161,24 +222,28 @@ class LintSandbox(ConfigureSandbox):
+             },
+             False: {
+                 'disable': 'enable',
+                 'without': 'with',
+             }
+         }
+         for prefix, replacement in table[default].iteritems():
+             if name.startswith('--{}-'.format(prefix)):
+-                raise ConfigureError(('{} should be used instead of '
+-                                      '{} with default={}').format(
+-                                          name.replace('--{}-'.format(prefix),
+-                                                       '--{}-'.format(replacement)),
+-                                          name, default))
++                frame = inspect.currentframe()
++                while frame and frame.f_code.co_name != self.option_impl.__name__:
++                    frame = frame.f_back
++                e = ConfigureError('{} should be used instead of '
++                                   '{} with default={}'.format(
++                                       name.replace('--{}-'.format(prefix),
++                                                    '--{}-'.format(replacement)),
++                                       name, default))
++                self._raise_from(e, frame.f_back if frame else None)
++
+ 
+     def _check_help_for_option_with_func_default(self, option, *args, **kwargs):
+-        name = args[0]
+         default = kwargs['default']
+ 
+         if not isinstance(default, SandboxDependsFunction):
+             return
+ 
+         if not option.prefix:
+             return
+ 
+@@ -191,18 +256,23 @@ class LintSandbox(ConfigureSandbox):
+         if match:
+             return
+ 
+         if option.prefix in ('enable', 'disable'):
+             rule = '{Enable|Disable}'
+         else:
+             rule = '{With|Without}'
+ 
+-        raise ConfigureError(('{} has a non-constant default. '
+-                              'Its help should contain "{}"').format(name, rule))
++        frame = inspect.currentframe()
++        while frame and frame.f_code.co_name != self.option_impl.__name__:
++            frame = frame.f_back
++        e = ConfigureError(
++            '`help` should contain "{}" because of non-constant default'
++            .format(rule))
++        self._raise_from(e, frame.f_back if frame else None)
+ 
+     def unwrap(self, func):
+         glob = func.func_globals
+         while func in self._wrapped:
+             if isinstance(func.func_globals, SandboxedGlobal):
+                 glob = func.func_globals
+             func = self._wrapped[func]
+         return func, glob
