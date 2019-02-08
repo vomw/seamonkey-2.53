@@ -1,0 +1,40 @@
+--- head.js
++++ head.js
+@@ -97,17 +92,17 @@ async function continueFileHandler(leafN
+  * when the user doesn't have write access to update. Since this is only
+  * possible on Windows the function throws when it is called on other platforms.
+  * This uses registerCleanupFunction to remove the lock and the file when the
+  * test completes.
+  *
+  * @throws If the function is called on a platform other than Windows.
+  */
+ function lockWriteTestFile() {
+-  if (!IS_WIN) {
++  if (AppConstants.platform != "win") {
+     throw new Error("Windows only test function called");
+   }
+   let file = getUpdatesRootDir();
+   file.append(FILE_UPDATE_TEST);
+   file.QueryInterface(Ci.nsILocalFileWin);
+   // Remove the file if it exists just in case.
+   if (file.exists()) {
+     file.fileAttributesWin |= file.WFA_READWRITE;
+@@ -120,17 +115,17 @@ function lockWriteTestFile() {
+   registerCleanupFunction(() => {
+     file.fileAttributesWin |= file.WFA_READWRITE;
+     file.fileAttributesWin &= ~file.WFA_READONLY;
+     file.remove(false);
+   });
+ }
+ 
+ function setOtherInstanceHandlingUpdates() {
+-  if (!IS_WIN) {
++  if (AppConstants.platform != "win") {
+     throw new Error("Windows only test function called");
+   }
+   gAUS.observe(null, "test-close-handle-update-mutex", "");
+   let handle = createMutex(getPerInstallationMutexName());
+   registerCleanupFunction(() => {
+     closeHandle(handle);
+   });
+ }
