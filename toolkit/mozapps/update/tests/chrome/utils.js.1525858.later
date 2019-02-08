@@ -1,0 +1,21 @@
+--- utils.js
++++ utils.js
+@@ -815,17 +812,17 @@ function setupPrefs() {
+   Services.prefs.setIntPref(PREF_APP_UPDATE_LASTUPDATETIME, now);
+   Services.prefs.setIntPref(PREF_APP_UPDATE_INTERVAL, 43200);
+ 
+   if (Services.prefs.prefHasUserValue(PREF_APP_UPDATE_DISABLEDFORTESTING)) {
+     gAppUpdateDisabled = Services.prefs.getBoolPref(PREF_APP_UPDATE_DISABLEDFORTESTING);
+   }
+   Services.prefs.setBoolPref(PREF_APP_UPDATE_DISABLEDFORTESTING, false);
+ 
+-  if (IS_WIN) {
++  if (AppConstants.platform == "win") {
+     let configFile = getUpdateConfigFile();
+     if (configFile.exists()) {
+       let configData = JSON.parse(readFileBytes(configFile));
+       gAppUpdateAuto = !!configData[CONFIG_APP_UPDATE_AUTO];
+     }
+   } else if (Services.prefs.prefHasUserValue(PREF_APP_UPDATE_AUTO)) {
+     gAppUpdateAuto = Services.prefs.getBoolPref(PREF_APP_UPDATE_AUTO);
+   }
