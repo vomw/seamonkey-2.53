@@ -1,0 +1,146 @@
+--- shared.js
++++ shared.js
+@@ -1,94 +1,100 @@
+ const PREF_APP_UPDATE_NOTIFIEDUNSUPPORTED        = "app.update.notifiedUnsupported";
+ const PREF_APP_UPDATE_PROMPTWAITTIME             = "app.update.promptWaitTime";
+ const PREF_APP_UPDATE_RETRYTIMEOUT               = "app.update.socket.retryTimeout";
+ const PREF_APP_UPDATE_SERVICE_ENABLED            = "app.update.service.enabled";
+ const PREF_APP_UPDATE_SILENT                     = "app.update.silent";
+ const PREF_APP_UPDATE_SOCKET_MAXERRORS           = "app.update.socket.maxErrors";
+ const PREF_APP_UPDATE_STAGING_ENABLED            = "app.update.staging.enabled";
+ const PREF_APP_UPDATE_URL                        = "app.update.url";
+ const PREF_APP_UPDATE_URL_DETAILS                = "app.update.url.details";
+ const PREF_APP_UPDATE_URL_MANUAL                 = "app.update.url.manual";
+ 
+ const PREFBRANCH_APP_PARTNER         = "app.partner.";
+ const PREF_DISTRIBUTION_ID           = "distribution.id";
+ const PREF_DISTRIBUTION_VERSION      = "distribution.version";
+-const PREF_DISABLE_SECURITY          = "security.turn_off_all_security_so_that_viruses_can_take_over_this_computer";
+ 
+ const CONFIG_APP_UPDATE_AUTO         = "app.update.auto";
+ 
+ const NS_APP_PROFILE_DIR_STARTUP   = "ProfDS";
+ const NS_APP_USER_PROFILE_50_DIR   = "ProfD";
+ const NS_GRE_BIN_DIR               = "GreBinD";
+ const NS_GRE_DIR                   = "GreD";
+ const NS_XPCOM_CURRENT_PROCESS_DIR = "XCurProcD";
+ const XRE_EXECUTABLE_FILE          = "XREExeF";
+ const XRE_OLD_UPDATE_ROOT_DIR      = "OldUpdRootD";
+ const XRE_UPDATE_ROOT_DIR          = "UpdRootD";
+ 
+ const DIR_PATCH        = "0";
+ const DIR_TOBEDELETED  = "tobedeleted";
+ const DIR_UPDATES      = "updates";
+ const DIR_UPDATED      = AppConstants.platform == "macosx" ? "Updated.app"
+                                                            : "updated";
+ 
+ const FILE_ACTIVE_UPDATE_XML         = "active-update.xml";
+ const FILE_APPLICATION_INI           = "application.ini";
+ const FILE_BACKUP_UPDATE_LOG         = "backup-update.log";
+-const FILE_BT_RESULT                 = "update.bt";
++const FILE_BT_RESULT                 = "bt.result";
+ const FILE_LAST_UPDATE_LOG           = "last-update.log";
+ const FILE_PRECOMPLETE               = "precomplete";
+ const FILE_PRECOMPLETE_BAK           = "precomplete.bak";
++const FILE_UPDATE_CONFIG_JSON        = "update-config.json";
+ const FILE_UPDATE_LOG                = "update.log";
+ const FILE_UPDATE_MAR                = "update.mar";
+ const FILE_UPDATE_SETTINGS_INI       = "update-settings.ini";
+ const FILE_UPDATE_SETTINGS_INI_BAK   = "update-settings.ini.bak";
+-const FILE_UPDATE_CONFIG             = "update-config.json";
+ const FILE_UPDATE_STATUS             = "update.status";
+ const FILE_UPDATE_TEST               = "update.test";
+ const FILE_UPDATE_VERSION            = "update.version";
+ const FILE_UPDATER_INI               = "updater.ini";
+ const FILE_UPDATES_XML               = "updates.xml";
+ 
+ const UPDATE_SETTINGS_CONTENTS = "[Settings]\n" +
+                                  "ACCEPTED_MAR_CHANNEL_IDS=xpcshell-test\n";
+@@ -252,17 +258,17 @@ function writeVersionFile(aVersion) {
+  *         Possible values are true, false, null, and undefined. When true or
+  *         false this value will be written for app.update.auto in the update
+  *         configuration file on Windows or to the user preference on other
+  *         platforms. When null or undefined the update configuration file will
+  *         be removed on Windows or the user preference will be removed on other
+  *         platforms.
+  */
+ function setAppUpdateAutoSync(aEnabled) {
+-  if (IS_WIN) {
++  if (AppConstants.platform == "win") {
+     let file = getUpdateConfigFile();
+     if (aEnabled === undefined || aEnabled === null) {
+       if (file.exists()) {
+         file.remove(false);
+       }
+     } else {
+       writeFile(file, "{\"" + CONFIG_APP_UPDATE_AUTO + "\":" +
+                       aEnabled.toString() + "}");
+@@ -640,28 +646,28 @@ function getGREBinDir() {
+   return Services.dirsvc.get(NS_GRE_BIN_DIR, Ci.nsIFile);
+ }
+ 
+ /**
+  * Returns the file containing update configuration
+  */
+ function getUpdateConfigFile() {
+   let configFile = getUpdatesRootDir();
+-  configFile.append(FILE_UPDATE_CONFIG);
++  configFile.append(FILE_UPDATE_CONFIG_JSON);
+   return configFile;
+ }
+ 
+ /**
+  * Gets the unique mutex name for the installation.
+  *
+  * @return Global mutex path.
+  * @throws If the function is called on a platform other than Windows.
+  */
+ function getPerInstallationMutexName() {
+-  if (!IS_WIN) {
++  if (AppConstants.platform != "win") {
+     throw new Error("Windows only function called by a different platform!");
+   }
+ 
+   let hasher = Cc["@mozilla.org/security/hash;1"].
+                createInstance(Ci.nsICryptoHash);
+   hasher.init(hasher.SHA1);
+ 
+   let exeFile = Services.dirsvc.get(XRE_EXECUTABLE_FILE, Ci.nsIFile);
+@@ -677,17 +683,17 @@ function getPerInstallationMutexName() {
+ /**
+  * Closes a Win32 handle.
+  *
+  * @param  aHandle
+  *         The handle to close.
+  * @throws If the function is called on a platform other than Windows.
+  */
+ function closeHandle(aHandle) {
+-  if (!IS_WIN) {
++  if (AppConstants.platform != "win") {
+     throw new Error("Windows only function called by a different platform!");
+   }
+ 
+   let lib = ctypes.open("kernel32.dll");
+   let CloseHandle = lib.declare("CloseHandle",
+                                 ctypes.winapi_abi,
+                                 ctypes.int32_t, /* success */
+                                 ctypes.void_t.ptr); /* handle */
+@@ -699,17 +705,17 @@ function closeHandle(aHandle) {
+  * Creates a mutex.
+  *
+  * @param  aName
+  *         The name for the mutex.
+  * @return The Win32 handle to the mutex.
+  * @throws If the function is called on a platform other than Windows.
+  */
+ function createMutex(aName) {
+-  if (!IS_WIN) {
++  if (AppConstants.platform != "win") {
+     throw new Error("Windows only function called by a different platform!");
+   }
+ 
+   const INITIAL_OWN = 1;
+   const ERROR_ALREADY_EXISTS = 0xB7;
+   let lib = ctypes.open("kernel32.dll");
+   let CreateMutexW = lib.declare("CreateMutexW",
+                                  ctypes.winapi_abi,

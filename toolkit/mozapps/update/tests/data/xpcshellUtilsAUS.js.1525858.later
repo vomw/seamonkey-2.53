@@ -1,0 +1,58 @@
+--- xpcshellUtilsAUS.js
++++ xpcshellUtilsAUS.js
+@@ -1511,35 +1503,35 @@ XPCOMUtils.defineLazyGetter(this, "gInst
+                 ", Exception " + e);
+     do_throw("Unable to write HKLM or HKCU TaskBarIDs registry key, key path: "
+              + REG_PATH);
+   }
+   return null;
+ });
+ 
+ XPCOMUtils.defineLazyGetter(this, "gLocalAppDataDir", function test_gLADD() {
+   if (AppConstants.platform != "win") {
+     do_throw("Windows only function called by a different platform!");
+   }
+ 
+   const CSIDL_LOCAL_APPDATA = 0x1c;
+   return getSpecialFolderDir(CSIDL_LOCAL_APPDATA);
+ });
+ 
+ XPCOMUtils.defineLazyGetter(this, "gCommonAppDataDir", function test_gCDD() {
+-  if (!IS_WIN) {
++  if (AppConstants.platform != "win") {
+     do_throw("Windows only function called by a different platform!");
+   }
+ 
+   const CSIDL_COMMON_APPDATA = 0x0023;
+   return getSpecialFolderDir(CSIDL_COMMON_APPDATA);
+ });
+ 
+ XPCOMUtils.defineLazyGetter(this, "gProgFilesDir", function test_gPFD() {
+   if (AppConstants.platform != "win") {
+     do_throw("Windows only function called by a different platform!");
+   }
+ 
+   const CSIDL_PROGRAM_FILES = 0x26;
+   return getSpecialFolderDir(CSIDL_PROGRAM_FILES);
+ });
+ 
+ /**
+@@ -1593,17 +1587,17 @@ function getMockUpdRootDWin(aGetOldLocat
+   let updatesDir = Cc["@mozilla.org/file/local;1"].
+                    createInstance(Ci.nsIFile);
+   updatesDir.initWithPath(dataDirectory.path + "\\" + relPathUpdates);
+   return updatesDir;
+ }
+ 
+ function createWorldWritableAppUpdateDir() {
+   // This function is only necessary in Windows
+-  if (IS_WIN) {
++  if (AppConstants.platform == "win") {
+     let installDir = Services.dirsvc.get(XRE_EXECUTABLE_FILE, Ci.nsIFile).parent;
+     let exitValue = runTestHelperSync(["create-update-dir", installDir.path]);
+     Assert.equal(exitValue, 0, "The helper process exit value should be 0");
+   }
+ }
+ 
+ XPCOMUtils.defineLazyGetter(this, "gUpdatesRootDir", function test_gURD() {
+   if (AppConstants.platform != "macosx") {

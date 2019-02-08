@@ -1,0 +1,15 @@
+--- head_update.js
++++ head_update.js
+@@ -1,12 +1,8 @@
+ /* Any copyright is dedicated to the Public Domain.
+  * http://creativecommons.org/publicdomain/zero/1.0/
+  */
+ 
+ const IS_SERVICE_TEST = false;
+ 
+ /* import-globals-from ../data/xpcshellUtilsAUS.js */
+ load("xpcshellUtilsAUS.js");
+-
+-XPCOMUtils.defineLazyModuleGetters(this, {
+-  AppConstants: "resource://gre/modules/AppConstants.jsm",
+-});
