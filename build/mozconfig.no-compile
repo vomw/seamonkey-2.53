@@ -21,3 +21,5 @@ unset LLVM_CONFIG
 unset MOZ_STDCXX_COMPAT
 unset WIN64_LINK
 unset WIN64_LIB
+
+unset NASM
