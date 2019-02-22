@@ -1,10 +1,5 @@
 from __future__ import absolute_import, print_function
 
-
-from ConfigParser import (
-    ConfigParser,
-    RawConfigParser
-)
 import datetime
 import os
 import posixpath
@@ -16,6 +11,7 @@ import time
 
 from mozdevice import ADBHost, ADBError
 from mozprocess import ProcessHandler
+from six.moves.configparser import ConfigParser, RawConfigParser
 
 
 class Device(object):
