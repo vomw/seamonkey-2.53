@@ -93,9 +93,10 @@ bool CrashReporterHost::FinalizeCrashReport() {
   return true;
 }
 
-/* static */ void CrashReporterHost::NotifyCrashService(
-    GeckoProcessType aProcessType, const nsString& aChildDumpID,
-    const AnnotationTable& aNotes) {
+/* static */
+void CrashReporterHost::NotifyCrashService(GeckoProcessType aProcessType,
+                                           const nsString& aChildDumpID,
+                                           const AnnotationTable& aNotes) {
   if (!NS_IsMainThread()) {
     RefPtr<Runnable> runnable = NS_NewRunnableFunction(
         "ipc::CrashReporterHost::NotifyCrashService", [&]() -> void {
