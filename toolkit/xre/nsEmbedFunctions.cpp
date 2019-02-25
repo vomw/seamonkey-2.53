@@ -349,6 +349,9 @@ XRE_InitChildProcess(int aArgc,
 #if defined(XP_LINUX) && defined(MOZ_SANDBOX)
     // This has to happen while we're still single-threaded.
     mozilla::SandboxEarlyInit(XRE_GetProcessType());
+    // This just needs to happen before sandboxing, to initialize the
+    // cached value, but libmozsandbox can't see this symbol.
+    mozilla::GetNumberOfProcessors();
 #endif
 
 #ifdef MOZ_JPROF
