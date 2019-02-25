@@ -31,6 +31,8 @@
 #  include <sys/prctl.h>
 #endif
 
+#include "prsystem.h"
+
 using namespace mozilla;
 
 #ifndef XPCOM_GLUE_AVOID_NSPR
@@ -622,6 +624,16 @@ GetMainThreadSerialEventTarget()
   }
 
   return thread->SerialEventTarget();
+}
+
+size_t GetNumberOfProcessors() {
+#if defined(XP_LINUX) && defined(MOZ_SANDBOX)
+  static const PRInt32 procs = PR_GetNumberOfProcessors();
+#else
+  PRInt32 procs = PR_GetNumberOfProcessors();
+#endif
+  MOZ_ASSERT(procs > 0);
+  return static_cast<size_t>(procs);
 }
 
 } // namespace mozilla
