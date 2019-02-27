@@ -1,0 +1,97 @@
+--- artifacts.py
++++ artifacts.py
+@@ -209,17 +209,17 @@ class ArtifactJob(object):
+ 
+     def process_package_artifact(self, filename, processed_filename):
+         raise NotImplementedError("Subclasses must specialize process_package_artifact!")
+ 
+     def process_tests_zip_artifact(self, filename, processed_filename):
+         from mozbuild.action.test_archive import OBJDIR_TEST_FILES
+         added_entry = False
+ 
+-        with JarWriter(file=processed_filename, optimize=False, compress_level=5) as writer:
++        with JarWriter(file=processed_filename, compress_level=5) as writer:
+             reader = JarReader(filename)
+             for filename, entry in reader.entries.iteritems():
+                 for pattern, (src_prefix, dest_prefix) in self.test_artifact_patterns:
+                     if not mozpath.match(filename, pattern):
+                         continue
+                     destpath = mozpath.relpath(filename, src_prefix)
+                     destpath = mozpath.join(dest_prefix, destpath)
+                     self.log(logging.INFO, 'artifact',
+@@ -245,17 +245,17 @@ class ArtifactJob(object):
+             raise ValueError('Archive format changed! No pattern from "{patterns}"'
+                              'matched an archive path.'.format(
+                                  patterns=LinuxArtifactJob.test_artifact_patterns))
+ 
+     def process_tests_tar_artifact(self, filename, processed_filename):
+         from mozbuild.action.test_archive import OBJDIR_TEST_FILES
+         added_entry = False
+ 
+-        with JarWriter(file=processed_filename, optimize=False, compress_level=5) as writer:
++        with JarWriter(file=processed_filename, compress_level=5) as writer:
+             with tarfile.open(filename) as reader:
+                 for filename, entry in TarFinder(filename, reader):
+                     for pattern, (src_prefix, dest_prefix) in self.test_artifact_patterns:
+                         if not mozpath.match(filename, pattern):
+                             continue
+ 
+                         destpath = mozpath.relpath(filename, src_prefix)
+                         destpath = mozpath.join(dest_prefix, destpath)
+@@ -310,17 +310,17 @@ class AndroidArtifactJob(ArtifactJob):
+     package_artifact_patterns = {
+         'application.ini',
+         'platform.ini',
+         '**/*.so',
+     }
+ 
+     def process_package_artifact(self, filename, processed_filename):
+         # Extract all .so files into the root, which will get copied into dist/bin.
+-        with JarWriter(file=processed_filename, optimize=False, compress_level=5) as writer:
++        with JarWriter(file=processed_filename, compress_level=5) as writer:
+             for p, f in UnpackFinder(JarFinder(filename, JarReader(filename))):
+                 if not any(mozpath.match(p, pat) for pat in self.package_artifact_patterns):
+                     continue
+ 
+                 dirname, basename = os.path.split(p)
+                 self.log(logging.INFO, 'artifact',
+                     {'basename': basename},
+                    'Adding {basename} to processed archive')
+@@ -348,17 +348,17 @@ class LinuxArtifactJob(ArtifactJob):
+         'firefox/plugin-container',
+         'firefox/updater',
+         'firefox/**/*.so',
+     }
+ 
+     def process_package_artifact(self, filename, processed_filename):
+         added_entry = False
+ 
+-        with JarWriter(file=processed_filename, optimize=False, compress_level=5) as writer:
++        with JarWriter(file=processed_filename, compress_level=5) as writer:
+             with tarfile.open(filename) as reader:
+                 for p, f in UnpackFinder(TarFinder(filename, reader)):
+                     if not any(mozpath.match(p, pat) for pat in self.package_artifact_patterns):
+                         continue
+ 
+                     # We strip off the relative "firefox/" bit from the path,
+                     # but otherwise preserve it.
+                     destpath = mozpath.join('bin',
+@@ -444,17 +444,17 @@ class MacArtifactJob(ArtifactJob):
+                     'dependentlibs.list',
+                     # 'firefox',
+                     'gmp-clearkey/0.1/libclearkey.dylib',
+                     # 'gmp-fake/1.0/libfake.dylib',
+                     # 'gmp-fakeopenh264/1.0/libfakeopenh264.dylib',
+                 ]),
+             ]
+ 
+-            with JarWriter(file=processed_filename, optimize=False, compress_level=5) as writer:
++            with JarWriter(file=processed_filename, compress_level=5) as writer:
+                 root, paths = paths_no_keep_path
+                 finder = UnpackFinder(mozpath.join(source, root))
+                 for path in paths:
+                     for p, f in finder.find(path):
+                         self.log(logging.INFO, 'artifact',
+                             {'path': p},
+                             'Adding {path} to processed archive')
+                         destpath = mozpath.join('bin', os.path.basename(p))
