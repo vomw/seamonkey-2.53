@@ -17,6 +17,7 @@ class Flag(object):
         "flag=yes|true|1"
         "flag=no|false|0"
     '''
+
     def __init__(self, name):
         '''
         Initialize a Flag with the given name.
@@ -72,6 +73,7 @@ class StringFlag(object):
         "flag=string"
         "flag!=string"
     '''
+
     def __init__(self, name):
         '''
         Initialize a StringFlag with the given name.
@@ -97,6 +99,7 @@ class StringFlag(object):
         Return whether one of the string flag definitions matches the given
         value.
         For example,
+
             flag = StringFlag('foo')
             flag.add_definition('foo!=bar')
             flag.matches('bar') returns False
@@ -141,6 +144,7 @@ class VersionFlag(object):
         "flag>=version"
         "flag>version"
     '''
+
     def __init__(self, name):
         '''
         Initialize a VersionFlag with the given name.
@@ -171,6 +175,7 @@ class VersionFlag(object):
         Return whether one of the version flag definitions matches the given
         value.
         For example,
+
             flag = VersionFlag('foo')
             flag.add_definition('foo>=1.0')
             flag.matches('1.0') returns True
@@ -212,6 +217,7 @@ class Flags(OrderedDict):
     '''
     Class to handle a set of flags definitions given on a single manifest
     entry.
+
     '''
     FLAGS = {
         'application': StringFlag,
@@ -237,10 +243,10 @@ class Flags(OrderedDict):
         for f in flags:
             name = self.RE.split(f)
             name = name[0]
-            if not name in self.FLAGS:
+            if name not in self.FLAGS:
                 errors.fatal('Unknown flag: %s' % name)
                 continue
-            if not name in self:
+            if name not in self:
                 self[name] = self.FLAGS[name](name)
             self[name].add_definition(f)
 
@@ -255,12 +261,14 @@ class Flags(OrderedDict):
         Return whether the set of flags match the set of given filters.
             flags = Flags('contentaccessible=yes', 'appversion>=3.5',
                           'application=foo')
+
             flags.match(application='foo') returns True
             flags.match(application='foo', appversion='3.5') returns True
             flags.match(application='foo', appversion='3.0') returns False
+
         '''
         for name, value in filter.iteritems():
-            if not name in self:
+            if name not in self:
                 continue
             if not self[name].matches(value):
                 return False
