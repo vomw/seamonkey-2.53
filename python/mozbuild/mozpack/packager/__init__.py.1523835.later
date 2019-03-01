@@ -1,0 +1,36 @@
+--- __init__.py
++++ __init__.py
+
+@@ -282,29 +286,29 @@ class SimplePackager(object):
+                     addon = 'unpacked'
+                 self._add_addon(mozpath.dirname(path), addon)
+             elif mozpath.basename(path) == 'manifest.json':
+                 manifest = file.open().read()
+                 try:
+                     parsed = json.loads(manifest)
+                 except ValueError:
+                     pass
+-                if isinstance(parsed, dict) and parsed.has_key('manifest_version'):
++                if isinstance(parsed, dict) and 'manifest_version' in parsed:
+                     self._add_addon(mozpath.dirname(path), True)
+ 
+     def _add_addon(self, path, addon_type):
+         '''
+         Add the given BaseFile to the collection of addons if a parent
+         directory is not already in the collection.
+         '''
+-        if mozpath.basedir(path, self._addons) != None:
++        if mozpath.basedir(path, self._addons) is not None:
+             return
+ 
+         for dir in self._addons:
+-            if mozpath.basedir(dir, [path]) != None:
++            if mozpath.basedir(dir, [path]) is not None:
+                 del self._addons[dir]
+                 break
+ 
+         self._addons[path] = addon_type
+ 
+     def _add_manifest_file(self, path, file):
+         '''
+         Add the given BaseFile with manifest file contents with the given path.
