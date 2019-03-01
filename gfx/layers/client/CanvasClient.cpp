@@ -309,9 +309,10 @@ TexClientFromReadback(SharedSurface* src, CompositableForwarder* allocator,
       MOZ_CRASH("GFX: Bad `read{Format,Type}`.");
     }
 
-    MOZ_ASSERT(texClient);
-    if (!texClient)
+    if (!texClient) {
+      gfxWarning() << "Couldn't create texClient for readback.";
       return nullptr;
+    }
 
     // With a texClient, we can lock for writing.
     TextureClientAutoLock autoLock(texClient, OpenMode::OPEN_WRITE);
@@ -473,10 +474,11 @@ CanvasClientSharedSurface::UpdateRenderer(gfx::IntSize aSize, Renderer& aRendere
     asyncRenderer->CopyFromTextureClient(mReadbackClient);
   }
 
-  MOZ_ASSERT(newFront);
   if (!newFront) {
     // May happen in a release build in case of memory pressure.
-    gfxCriticalError() << "Failed to allocate a TextureClient for SharedSurface Canvas. Size: " << aSize;
+    gfxWarning()
+        << "Failed to allocate a TextureClient for SharedSurface Canvas. Size: "
+        << aSize;
     return;
   }
 
