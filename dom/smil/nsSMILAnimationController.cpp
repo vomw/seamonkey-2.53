@@ -101,7 +101,7 @@ nsSMILAnimationController::Resume(uint32_t aType)
 
   nsSMILTimeContainer::Resume(aType);
 
-  if (wasPaused && !mPauseState && mChildContainerTable.Count()) {
+  if (wasPaused && !mPauseState && !mChildContainerTable.IsEmpty()) {
     MaybeStartSampling(GetRefreshDriver());
     Sample(); // Run the first sample manually
   }
@@ -177,7 +177,7 @@ nsSMILAnimationController::RegisterAnimationElement(
   mAnimationElementTable.PutEntry(aAnimationElement);
   if (mDeferredStartSampling) {
     mDeferredStartSampling = false;
-    if (mChildContainerTable.Count()) {
+    if (!mChildContainerTable.IsEmpty()) {
       // mAnimationElementTable was empty, but now we've added its 1st element
       MOZ_ASSERT(mAnimationElementTable.Count() == 1,
                  "we shouldn't have deferred sampling if we already had "
@@ -239,7 +239,7 @@ void
 nsSMILAnimationController::NotifyRefreshDriverCreated(
     nsRefreshDriver* aRefreshDriver)
 {
-  if (!mPauseState) {
+  if (!mPauseState && !mChildContainerTable.IsEmpty()) {
     MaybeStartSampling(aRefreshDriver);
   }
 }
@@ -804,7 +804,7 @@ nsSMILAnimationController::RemoveChild(nsSMILTimeContainer& aChild)
 {
   mChildContainerTable.RemoveEntry(&aChild);
 
-  if (!mPauseState && mChildContainerTable.Count() == 0) {
+  if (!mPauseState && mChildContainerTable.IsEmpty()) {
     StopSampling(GetRefreshDriver());
   }
 }
