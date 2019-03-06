@@ -33,6 +33,7 @@ from mach.decorators import (
 
 from mach.main import Mach
 
+from mozbuild.artifact_builds import JOB_CHOICES
 from mozbuild.base import (
     BuildEnvironmentNotFoundException,
     MachCommandBase,
