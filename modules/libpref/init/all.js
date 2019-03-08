@@ -657,13 +657,14 @@ pref("media.cubeb.logging_level", "");
 #ifdef MOZ_AV1
 #if defined(XP_WIN) && !defined(_ARM64_)
 pref("media.av1.enabled", true);
+pref("media.av1.use-dav1d", true);
 #elif defined(XP_MACOSX)
 pref("media.av1.enabled", true);
+pref("media.av1.use-dav1d", false);
 #else
 pref("media.av1.enabled", false);
-#endif
-// Use libdav1d instead of libaom
 pref("media.av1.use-dav1d", false);
+#endif
 #endif
 
 // Set to true to force demux/decode warnings to be treated as errors.
