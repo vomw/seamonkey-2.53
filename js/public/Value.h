@@ -560,10 +560,13 @@ class MOZ_NON_PARAM alignas(8) Value
         return toTag() == JSVAL_TAG_MAGIC;
     }
 
-    bool isMagic(JSWhyMagic why) const {
-        MOZ_ASSERT_IF(isMagic(), data.s.payload.why == why);
-        return isMagic();
+  bool isMagic(JSWhyMagic why) const {
+    if (!isMagic()) {
+      return false;
     }
+    MOZ_RELEASE_ASSERT(data.s.payload.why == why);
+    return true;
+  }
 
     JS::TraceKind traceKind() const {
         MOZ_ASSERT(isGCThing());
