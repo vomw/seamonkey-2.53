@@ -153,7 +153,10 @@ const SNAPSHOT_SCHEMA = {
         styloResult: {
           type: "boolean",
         },
-        keyGoogleFound: {
+        keyLocationServiceGoogleFound: {
+          type: "boolean",
+        },
+        keySafebrowsingGoogleFound: {
           type: "boolean",
         },
         keyMozillaFound: {
