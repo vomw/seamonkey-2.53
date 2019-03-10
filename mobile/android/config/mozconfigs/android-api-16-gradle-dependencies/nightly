@@ -51,6 +51,12 @@ export MOZ_TELEMETRY_REPORTING=1
 
 # End ../android-api-16-frontend/nightly.
 
+# Disable Keyfile Loading (and checks) since dependency fetching doesn't need these keys.
+# This overrides the settings in the common android mozconfig
+ac_add_options --without-mozilla-api-keyfile
+ac_add_options --without-google-location-service-api-keyfile
+ac_add_options --without-google-safebrowsing-api-keyfile
+
 # Populated after checking out the sources and before building the
 # tree as part of the dependencies task bin/ scripts.
 ac_add_options --with-android-sdk="/builds/worker/.mozbuild/android-sdk-linux"
