@@ -7,10 +7,11 @@ from __future__ import absolute_import
 import platform
 
 from mozboot.base import BaseBootstrapper
-from mozboot.linux_common import StyloInstall
+from mozboot.linux_common import NasmInstall, StyloInstall
 
 
-class CentOSFedoraBootstrapper(StyloInstall, BaseBootstrapper):
+
+class CentOSFedoraBootstrapper(NasmInstall, StyloInstall, BaseBootstrapper):
     def __init__(self, distro, version, dist_id, **kwargs):
         BaseBootstrapper.__init__(self, **kwargs)
 

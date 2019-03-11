@@ -506,6 +506,10 @@ class OSXBootstrapper(BaseBootstrapper):
         # We installed clang via homebrew earlier.
         self.ensure_rust_package('cbindgen')
 
+    def ensure_nasm_packages(self, state_dir, checkout_root):
+        # installed via ensure_browser_packages
+        pass
+
     def install_homebrew(self):
         print(PACKAGE_MANAGER_INSTALL % ('Homebrew', 'Homebrew', 'Homebrew', 'brew'))
         bootstrap = urlopen(url=HOMEBREW_BOOTSTRAP, timeout=20).read()

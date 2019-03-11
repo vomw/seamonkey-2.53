@@ -272,6 +272,14 @@ class BaseBootstrapper(object):
             cargo = os.path.join(cargo_bin, 'cargo')
         subprocess.check_call([cargo, 'install', crate_name])
 
+    def ensure_nasm_packages(self, state_dir, checkout_root):
+        '''
+        Install nasm.
+        '''
+        raise NotImplementedError(
+            '%s does not yet implement ensure_nasm_packages()'
+            % __name__)
+
     def install_toolchain_artifact(self, state_dir, checkout_root, toolchain_job):
         mach_binary = os.path.join(checkout_root, 'mach')
         mach_binary = os.path.abspath(mach_binary)
