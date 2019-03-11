@@ -5,10 +5,11 @@
 from __future__ import absolute_import
 
 from mozboot.base import BaseBootstrapper
-from mozboot.linux_common import NodeInstall, StyloInstall
+from mozboot.linux_common import NasmInstall, NodeInstall, StyloInstall
 
 
-class GentooBootstrapper(NodeInstall, StyloInstall, BaseBootstrapper):
+class GentooBootstrapper(NasmInstall, NodeInstall, StyloInstall,
+                         BaseBootstrapper):
     def __init__(self, version, dist_id, **kwargs):
         BaseBootstrapper.__init__(self, **kwargs)
 
