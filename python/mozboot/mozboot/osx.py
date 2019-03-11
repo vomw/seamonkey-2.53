@@ -506,6 +506,10 @@ class OSXBootstrapper(BaseBootstrapper):
         # We installed clang via homebrew earlier.
         self.ensure_rust_package('cbindgen')
 
+    def ensure_nasm_packages(self, state_dir, checkout_root):
+        # installed via ensure_browser_packages
+        pass
+
     def ensure_node_packages(self, state_dir, checkout_root):
         # XXX from necessary?
         from mozboot import node

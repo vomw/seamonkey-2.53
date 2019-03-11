@@ -5,7 +5,7 @@
 from __future__ import absolute_import, print_function
 
 from mozboot.base import BaseBootstrapper
-from mozboot.linux_common import NodeInstall, StyloInstall
+from mozboot.linux_common import NasmInstall, NodeInstall, StyloInstall
 
 
 MERCURIAL_INSTALL_PROMPT = '''
@@ -28,7 +28,8 @@ Choice:
 '''.strip()
 
 
-class DebianBootstrapper(NodeInstall, StyloInstall, BaseBootstrapper):
+class DebianBootstrapper(NasmInstall, NodeInstall, StyloInstall,
+                         BaseBootstrapper):
     # These are common packages for all Debian-derived distros (such as
     # Ubuntu).
     COMMON_PACKAGES = [

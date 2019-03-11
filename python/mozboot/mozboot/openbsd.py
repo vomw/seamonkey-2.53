@@ -51,3 +51,7 @@ class OpenBSDBootstrapper(BaseBootstrapper):
     def ensure_stylo_packages(self, state_dir, checkout_root):
         # Clang / llvm already installed as browser package
         self.ensure_rust_package('cbindgen')
+
+    def ensure_nasm_packages(self, state_dir, checkout_root):
+        # installed via ensure_browser_packages
+        pass
