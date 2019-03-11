@@ -348,6 +348,7 @@ class Bootstrapper(object):
         self.instance.ensure_node_packages(state_dir, checkout_root)
         self.instance.ensure_stylo_packages(state_dir, checkout_root)
         self.instance.ensure_clang_static_analysis_package(state_dir, checkout_root)
+        self.instance.ensure_nasm_packages(state_dir, checkout_root)
 
     def bootstrap(self):
         if self.choice is None:
