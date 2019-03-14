@@ -5031,11 +5031,12 @@ MacroAssembler::callWithPatch()
     return CodeOffset(currentOffset());
 }
 
-void
-MacroAssembler::patchCall(uint32_t callerOffset, uint32_t calleeOffset)
-{
-    BufferOffset inst(callerOffset - 4);
-    as_bl(BufferOffset(calleeOffset).diffB<BOffImm>(inst), Always, inst);
+void MacroAssembler::patchCall(uint32_t callerOffset, uint32_t calleeOffset) {
+  BufferOffset inst(callerOffset - 4);
+  BOffImm off = BufferOffset(calleeOffset).diffB<BOffImm>(inst);
+  MOZ_RELEASE_ASSERT(!off.isInvalid(),
+                     "Failed to insert necessary far jump islands");
+  as_bl(off, Always, inst);
 }
 
 CodeOffset
