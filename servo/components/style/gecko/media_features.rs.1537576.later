@@ -1,0 +1,22 @@
+--- media_features.rs
++++ media_features.rs
+@@ -364,18 +364,18 @@ fn eval_prefers_color_scheme(device: &De
+     let prefers_color_scheme =
+         unsafe { bindings::Gecko_MediaFeatures_PrefersColorScheme(device.document()) };
+     match query_value {
+         Some(v) => prefers_color_scheme == v,
+         None => prefers_color_scheme != PrefersColorScheme::NoPreference,
+     }
+ }
+ 
+-/// https://drafts.csswg.org/mediaqueries-4/#mf-interaction
+ bitflags! {
++    /// https://drafts.csswg.org/mediaqueries-4/#mf-interaction
+     struct PointerCapabilities: u8 {
+         const COARSE = structs::PointerCapabilities_Coarse;
+         const FINE = structs::PointerCapabilities_Fine;
+         const HOVER = structs::PointerCapabilities_Hover;
+     }
+ }
+ 
+ fn primary_pointer_capabilities(device: &Device) -> PointerCapabilities {
