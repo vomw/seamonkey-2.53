@@ -18,7 +18,7 @@
 #include "ds/LifoAlloc.h"
 #include "vm/JSContext.h"
 
-#ifdef XP_WIN32
+#ifdef XP_WIN
 #include "jswin.h"
 #endif
 
@@ -454,7 +454,7 @@ Fprinter::put(const char* s, size_t len)
         reportOutOfMemory();
         return false;
     }
-#ifdef XP_WIN32
+#ifdef XP_WIN
     if ((file_ == stderr) && (IsDebuggerPresent())) {
         UniqueChars buf(static_cast<char*>(js_malloc(len + 1)));
         if (!buf) {
