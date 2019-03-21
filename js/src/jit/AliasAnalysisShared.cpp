@@ -96,7 +96,6 @@ GetObject(const MDefinition* ins)
       case MDefinition::Opcode::SetDisjointTypedElements:
       case MDefinition::Opcode::ArrayPopShift:
       case MDefinition::Opcode::ArrayPush:
-      case MDefinition::Opcode::ArraySlice:
       case MDefinition::Opcode::LoadTypedArrayElementHole:
       case MDefinition::Opcode::StoreTypedArrayElementHole:
       case MDefinition::Opcode::LoadFixedSlot:
@@ -122,6 +121,7 @@ GetObject(const MDefinition* ins)
         object = ins->getOperand(0);
         break;
       case MDefinition::Opcode::GetPropertyCache:
+      case MDefinition::Opcode::CallGetProperty:
       case MDefinition::Opcode::LoadTypedArrayElementStatic:
       case MDefinition::Opcode::StoreTypedArrayElementStatic:
       case MDefinition::Opcode::GetDOMProperty:
@@ -146,6 +146,7 @@ GetObject(const MDefinition* ins)
       case MDefinition::Opcode::WasmLoadGlobalVar:
       case MDefinition::Opcode::WasmStoreGlobalVar:
       case MDefinition::Opcode::ArrayJoin:
+      case MDefinition::Opcode::ArraySlice:
       case MDefinition::Opcode::StoreElementHole:
       case MDefinition::Opcode::FallibleStoreElement:
         return nullptr;
