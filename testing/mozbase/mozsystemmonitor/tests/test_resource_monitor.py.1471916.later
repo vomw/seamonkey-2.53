@@ -1,0 +1,21 @@
+--- test_resource_monitor.py
++++ test_resource_monitor.py
+@@ -145,17 +145,17 @@ class TestResourceMonitor(unittest.TestC
+     def test_memory(self):
+         monitor = SystemResourceMonitor(poll_interval=0.25)
+ 
+         monitor.start()
+         time.sleep(1.0)
+         monitor.stop()
+ 
+         v = monitor.min_memory_available()
+-        self.assertIsInstance(v, long)
++        self.assertIsInstance(v, (long, int))
+ 
+         v = monitor.max_memory_percent()
+         self.assertIsInstance(v, float)
+ 
+     def test_as_dict(self):
+         monitor = SystemResourceMonitor(poll_interval=0.25)
+ 
+         monitor.start()
