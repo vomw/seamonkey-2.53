@@ -17,6 +17,7 @@ PYTHON_UNITTEST_MANIFESTS += [
     'mozprocess/tests/manifest.ini',
     'mozprofile/tests/manifest.ini',
     'mozrunner/tests/manifest.ini',
+    'mozsystemmonitor/tests/manifest.ini',
     'moztest/tests/manifest.ini',
     'mozversion/tests/manifest.ini',
 ]
