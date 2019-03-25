@@ -30,7 +30,7 @@ public:
 
   explicit PeerIdentity(const nsAString& aPeerIdentity)
     : mPeerIdentity(aPeerIdentity) {}
-  ~PeerIdentity() {}
+  ~PeerIdentity() = default;
 
   bool Equals(const PeerIdentity& aOther) const;
   bool Equals(const nsAString& aOtherString) const;

@@ -135,7 +135,7 @@ public:
     const nsString& aDeviceId) const override;
 
 protected:
-  virtual ~MediaEngineWebRTCAudioCaptureSource() {}
+  virtual ~MediaEngineWebRTCAudioCaptureSource() = default;
   nsCString mUUID;
 };
 
@@ -161,7 +161,7 @@ public:
 
 protected:
   // Protected destructor, to discourage deletion outside of Release():
-  virtual ~AudioInput() {}
+  virtual ~AudioInput() = default;
 
   webrtc::VoiceEngine* mVoiceEngine;
 };
@@ -439,14 +439,14 @@ public:
 
 protected:
   // Protected destructor, to discourage deletion outside of Release():
-  ~AudioInputWebRTC() {}
+  ~AudioInputWebRTC() = default;
 };
 
 class WebRTCAudioDataListener : public AudioDataListener
 {
 protected:
   // Protected destructor, to discourage deletion outside of Release():
-  virtual ~WebRTCAudioDataListener() {}
+  virtual ~WebRTCAudioDataListener() = default;
 
 public:
   explicit WebRTCAudioDataListener(MediaEngineAudioSource* aAudioSource)
@@ -561,7 +561,7 @@ public:
   NS_DECL_THREADSAFE_ISUPPORTS
 
 protected:
-  ~MediaEngineWebRTCMicrophoneSource() {}
+  ~MediaEngineWebRTCMicrophoneSource() = default;
 
 private:
   nsresult
@@ -667,7 +667,7 @@ public:
   void EnumerateAudioDevices(dom::MediaSourceEnum,
                              nsTArray<RefPtr<MediaEngineAudioSource>>*) override;
 private:
-  ~MediaEngineWebRTC() {}
+  ~MediaEngineWebRTC() = default;
 
   nsCOMPtr<nsIThread> mThread;
 

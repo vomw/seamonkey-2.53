@@ -95,7 +95,7 @@ public:
   bool GetScary() const override { return mScary; }
 
 protected:
-  ~MediaEngineRemoteVideoSource() { }
+  ~MediaEngineRemoteVideoSource() = default;
 
 private:
   // Initialize the needed Video engine interfaces.
