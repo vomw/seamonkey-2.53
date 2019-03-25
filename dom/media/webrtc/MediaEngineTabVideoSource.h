@@ -101,13 +101,13 @@ class MediaEngineTabVideoSource : public MediaEngineVideoSource, nsIDOMEventList
     };
 
 protected:
-    ~MediaEngineTabVideoSource() {}
+    ~MediaEngineTabVideoSource() = default;
 
 private:
     int32_t mBufWidthMax;
     int32_t mBufHeightMax;
     int64_t mWindowId;
-    bool mScrollWithPage;
+    bool mScrollWithPage = false;
     int32_t mViewportOffsetX;
     int32_t mViewportOffsetY;
     int32_t mViewportWidth;
