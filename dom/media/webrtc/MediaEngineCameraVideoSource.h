@@ -80,7 +80,7 @@ protected:
   };
   typedef nsTArray<CapabilityCandidate> CapabilitySet;
 
-  ~MediaEngineCameraVideoSource() {}
+  ~MediaEngineCameraVideoSource() = default;
 
   // guts for appending data to the MSG track
   virtual bool AppendToTrack(SourceMediaStream* aSource,

@@ -51,7 +51,7 @@ protected:
         aList->AppendElement(aMemberPtr);
       }
     }
-    virtual ~BaseRange() {}
+    virtual ~BaseRange() = default;
   public:
     virtual bool Merge(const BaseRange& aOther) = 0;
     virtual void FinalizeMerge() = 0;
@@ -73,7 +73,7 @@ public:
           ValueType aMax, nsTArray<MemberPtrType>* aList)
       : BaseRange(aMemberPtr, aName, aList)
       , mMin(aMin), mMax(aMax), mMergeDenominator(0) {}
-    virtual ~Range() {};
+    virtual ~Range() = default;
 
     template<class ConstrainRange>
     void SetFrom(const ConstrainRange& aOther);
@@ -199,7 +199,7 @@ public:
       mIdeal.insert(aOther);
     }
 
-    ~StringRange() {}
+    ~StringRange() = default;
 
     void SetFrom(const dom::ConstrainDOMStringParameters& aOther);
     ValueType Clamp(const ValueType& n) const;
@@ -297,8 +297,8 @@ class MediaConstraintsHelper
 protected:
   template<class ValueType, class NormalizedRange>
   static uint32_t FitnessDistance(ValueType aN, const NormalizedRange& aRange);
-  static uint32_t FitnessDistance(nsString aN,
-      const NormalizedConstraintSet::StringRange& aConstraint);
+  static uint32_t FitnessDistance(
+      const nsString& aN, const NormalizedConstraintSet::StringRange& aParams);
 
   static uint32_t
   GetMinimumFitnessDistance(const NormalizedConstraintSet &aConstraints,
