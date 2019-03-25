@@ -419,11 +419,9 @@ MediaConstraintsHelper::FitnessDistance(ValueType aN,
 
 // Fitness distance returned as integer math * 1000. Infinity = UINT32_MAX
 
-/* static */ uint32_t
-MediaConstraintsHelper::FitnessDistance(
-    nsString aN,
-    const NormalizedConstraintSet::StringRange& aParams)
-{
+/* static */
+uint32_t MediaConstraintsHelper::FitnessDistance(
+    const nsString& aN, const NormalizedConstraintSet::StringRange& aParams) {
   if (!aParams.mExact.empty() && aParams.mExact.find(aN) == aParams.mExact.end()) {
     return UINT32_MAX;
   }

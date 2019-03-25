@@ -53,8 +53,7 @@ MediaEngineDefaultVideoSource::MediaEngineDefaultVideoSource()
     layers::LayerManager::CreateImageContainer(layers::ImageContainer::ASYNCHRONOUS);
 }
 
-MediaEngineDefaultVideoSource::~MediaEngineDefaultVideoSource()
-{}
+MediaEngineDefaultVideoSource::~MediaEngineDefaultVideoSource() = default;
 
 void
 MediaEngineDefaultVideoSource::GetName(nsAString& aName) const
@@ -336,8 +335,7 @@ MediaEngineDefaultAudioSource::MediaEngineDefaultAudioSource()
   , mLastNotify(0)
 {}
 
-MediaEngineDefaultAudioSource::~MediaEngineDefaultAudioSource()
-{}
+MediaEngineDefaultAudioSource::~MediaEngineDefaultAudioSource() = default;
 
 void
 MediaEngineDefaultAudioSource::GetName(nsAString& aName) const
