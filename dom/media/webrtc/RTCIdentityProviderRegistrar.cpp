@@ -31,9 +31,7 @@ RTCIdentityProviderRegistrar::RTCIdentityProviderRegistrar(
 {
 }
 
-RTCIdentityProviderRegistrar::~RTCIdentityProviderRegistrar()
-{
-}
+RTCIdentityProviderRegistrar::~RTCIdentityProviderRegistrar() = default;
 
 nsIGlobalObject*
 RTCIdentityProviderRegistrar::GetParentObject() const

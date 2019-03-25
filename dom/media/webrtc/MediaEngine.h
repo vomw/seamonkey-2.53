@@ -76,7 +76,7 @@ public:
   virtual void SetFakeDeviceChangeEvents() {}
 
 protected:
-  virtual ~MediaEngine() {}
+  virtual ~MediaEngine() = default;
 };
 
 /**
@@ -173,7 +173,7 @@ public:
   virtual nsresult PhotoError(nsresult aRv) = 0;
 
 protected:
-  virtual ~MediaEnginePhotoCallback() {}
+  virtual ~MediaEnginePhotoCallback() = default;
 };
 
 /**
@@ -221,7 +221,7 @@ public:
   public:
     NS_INLINE_DECL_THREADSAFE_REFCOUNTING(AllocationHandle);
   protected:
-    ~AllocationHandle() {}
+    ~AllocationHandle() = default;
   public:
     AllocationHandle(const dom::MediaTrackConstraints& aConstraints,
                      const mozilla::ipc::PrincipalInfo& aPrincipalInfo,
@@ -453,7 +453,7 @@ protected:
 class MediaEngineVideoSource : public MediaEngineSource
 {
 public:
-  virtual ~MediaEngineVideoSource() {}
+  virtual ~MediaEngineVideoSource() = default;
 
 protected:
   explicit MediaEngineVideoSource(MediaEngineState aState)
@@ -469,7 +469,7 @@ class MediaEngineAudioSource : public MediaEngineSource,
                                public AudioDataListenerInterface
 {
 public:
-  virtual ~MediaEngineAudioSource() {}
+  virtual ~MediaEngineAudioSource() = default;
 
 protected:
   explicit MediaEngineAudioSource(MediaEngineState aState)
