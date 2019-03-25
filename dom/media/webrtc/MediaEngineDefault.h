@@ -220,7 +220,7 @@ public:
   };
 
 private:
-  ~MediaEngineDefault() {}
+  ~MediaEngineDefault() = default;
 
   Mutex mMutex;
   // protected with mMutex:
