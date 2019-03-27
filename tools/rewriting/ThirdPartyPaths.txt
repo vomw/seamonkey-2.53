@@ -24,6 +24,7 @@ media/gmp-clearkey/0.1/openaes/
 media/kiss_fft/
 media/libav/
 media/libcubeb/
+media/libdav1d/version.h
 media/libjpeg/
 media/libmkv/
 media/libnestegg/
