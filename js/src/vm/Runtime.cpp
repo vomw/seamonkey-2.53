@@ -39,6 +39,9 @@
 #include "js/Date.h"
 #include "js/MemoryMetrics.h"
 #include "js/SliceBudget.h"
+#if EXPOSE_INTL_API
+#  include "unicode/uloc.h"
+#endif
 #include "vm/DateTime.h"
 #include "vm/Debugger.h"
 #include "vm/JSAtom.h"
@@ -555,7 +558,13 @@ JSRuntime::getDefaultLocale()
     if (defaultLocale)
         return defaultLocale;
 
+    // Use ICU if available to retrieve the default locale, this ensures ICU's
+    // default locale matches our default locale.
+#if EXPOSE_INTL_API
+    const char* locale = uloc_getDefault();
+#else
     const char* locale = setlocale(LC_ALL, nullptr);
+#endif
 
     // convert to a well-formed BCP 47 language tag
     if (!locale || !strcmp(locale, "C"))
