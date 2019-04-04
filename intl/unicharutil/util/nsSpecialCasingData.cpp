@@ -9,8 +9,8 @@
 #include "mozilla/ArrayUtils.h" // for ArrayLength
 #include <stdlib.h>       // for bsearch
 
-/* SpecialCasing-11.0.0.txt */
-/* Date: 2018-02-22, 06:16:47 GMT */
+/* SpecialCasing-12.0.0.txt */
+/* Date: 2019-01-22, 08:18:50 GMT */
 
 using mozilla::unicode::MultiCharMapping;
 
