@@ -69,7 +69,6 @@ ChromiumCDMParent::Init(ChromiumCDMCallback* aCDMCallback,
       __func__);
   }
   mCDMCallback = aCDMCallback;
-  mMainThread = aMainThread;
 
   RefPtr<ChromiumCDMParent::InitPromise> promise =
     mInitPromise.Ensure(__func__);
