@@ -90,7 +90,7 @@ public:
            const nsAString& aKeySystem,
            bool aDistinctiveIdentifierRequired,
            bool aPersistentStateRequired,
-           nsIEventTarget* aMainThread)
+           nsISerialEventTarget* aMainThread)
     : mKeys(aKeys)
     , mKeySystem(aKeySystem)
     , mCapabilites("CDMProxy::mCDMCaps")
@@ -288,7 +288,7 @@ protected:
   const bool mPersistentStateRequired;
 
   // The main thread associated with the root document.
-  const nsCOMPtr<nsIEventTarget> mMainThread;
+  const nsCOMPtr<nsISerialEventTarget> mMainThread;
 };
 
 
