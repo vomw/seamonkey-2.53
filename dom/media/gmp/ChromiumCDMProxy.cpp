@@ -113,6 +113,18 @@ ChromiumCDMProxy::Init(PromiseId aPromiseId,
                        MutexAutoLock lock(self->mCDMMutex);
                        self->mCDM = cdm;
                      }
+                     if (self->mIsShutdown) {
+                       self->RejectPromise(
+                           aPromiseId, NS_ERROR_DOM_INVALID_STATE_ERR,
+                           NS_LITERAL_CSTRING(
+                               "ChromiumCDMProxy shutdown during "
+                               "ChromiumCDMProxy::Init"));
+                       // If shutdown happened while waiting to init, we
+                       // need to explicitly shutdown the CDM to avoid it
+                       // referencing this proxy which is on its way out.
+                       self->ShutdownCDMIfExists();
+                       return;
+                     }
                      self->OnCDMCreated(aPromiseId);
                    },
                    [self, aPromiseId](MediaResult aResult) {
@@ -152,6 +164,29 @@ ChromiumCDMProxy::OnCDMCreated(uint32_t aPromiseId)
     mKeys->RejectPromise(aPromiseId,
                          NS_ERROR_DOM_INVALID_STATE_ERR,
                          NS_LITERAL_CSTRING("Null CDM in OnCDMCreated()"));
+  }
+}
+
+void ChromiumCDMProxy::ShutdownCDMIfExists() {
+  EME_LOG(
+      "ChromiumCDMProxy::ShutdownCDMIfExists(this=%p) mCDM=%p, mIsShutdown=%s",
+      this, mCDM.get(), mIsShutdown ? "true" : "false");
+  MOZ_ASSERT(NS_IsMainThread());
+  MOZ_ASSERT(mGMPThread);
+  MOZ_ASSERT(mIsShutdown,
+             "Should only shutdown the CDM if the proxy is shutting down");
+  RefPtr<gmp::ChromiumCDMParent> cdm;
+  {
+    MutexAutoLock lock(mCDMMutex);
+    cdm.swap(mCDM);
+  }
+  if (cdm) {
+    // We need to keep this proxy alive until the parent has finished its
+    // Shutdown (as it may still try to use the proxy until then).
+    RefPtr<ChromiumCDMProxy> self(this);
+    nsCOMPtr<nsIRunnable> task = NS_NewRunnableFunction(
+        "ChromiumCDMProxy::Shutdown", [self, cdm]() { cdm->Shutdown(); });
+    mGMPThread->Dispatch(task.forget());
   }
 }
 
@@ -357,25 +392,16 @@ ChromiumCDMProxy::RemoveSession(const nsAString& aSessionId,
     aPromiseId));
 }
 
-void
-ChromiumCDMProxy::Shutdown()
-{
+void ChromiumCDMProxy::Shutdown() {
   MOZ_ASSERT(NS_IsMainThread());
-  EME_LOG("ChromiumCDMProxy::Shutdown(this=%p) mCDM=%p", this, mCDM.get());
+  EME_LOG("ChromiumCDMProxy::Shutdown(this=%p) mCDM=%p, mIsShutdown=%s", this,
+          mCDM.get(), mIsShutdown ? "true" : "false");
+  if (mIsShutdown) {
+    return;
+  }
+  mIsShutdown = true;
   mKeys.Clear();
-  RefPtr<gmp::ChromiumCDMParent> cdm;
-  {
-    MutexAutoLock lock(mCDMMutex);
-    cdm.swap(mCDM);
-  }
-  if (cdm) {
-    // We need to keep this proxy alive until the parent has finished its
-    // Shutdown (as it may still try to use the proxy until then).
-    RefPtr<ChromiumCDMProxy> self(this);
-    nsCOMPtr<nsIRunnable> task = NS_NewRunnableFunction(
-      "ChromiumCDMProxy::Shutdown", [self, cdm]() { cdm->Shutdown(); });
-    mGMPThread->Dispatch(task.forget());
-  }
+  ShutdownCDMIfExists();
 }
 
 void
