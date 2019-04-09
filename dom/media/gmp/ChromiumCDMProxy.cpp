@@ -33,12 +33,10 @@ ChromiumCDMProxy::ChromiumCDMProxy(dom::MediaKeys* aKeys,
   , mGMPThread(GetGMPAbstractThread())
 {
   MOZ_ASSERT(NS_IsMainThread());
-  MOZ_COUNT_CTOR(ChromiumCDMProxy);
 }
 
-ChromiumCDMProxy::~ChromiumCDMProxy()
-{
-  MOZ_COUNT_DTOR(ChromiumCDMProxy);
+ChromiumCDMProxy::~ChromiumCDMProxy() {
+  EME_LOG("ChromiumCDMProxy::~ChromiumCDMProxy(this=%p)", this);
 }
 
 void
@@ -373,7 +371,7 @@ void
 ChromiumCDMProxy::Shutdown()
 {
   MOZ_ASSERT(NS_IsMainThread());
-  EME_LOG("ChromiumCDMProxy::Shutdown()");
+  EME_LOG("ChromiumCDMProxy::Shutdown(this=%p) mCDM=%p", this, mCDM.get());
   mKeys.Clear();
   RefPtr<gmp::ChromiumCDMParent> cdm;
   {
