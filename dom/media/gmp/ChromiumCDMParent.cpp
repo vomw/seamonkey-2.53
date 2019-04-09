@@ -68,7 +68,6 @@ ChromiumCDMParent::Init(ChromiumCDMCallback* aCDMCallback,
                                   !aMainThread ? "true" : "false")),
       __func__);
   }
-  mCDMCallback = aCDMCallback;
 
   RefPtr<ChromiumCDMParent::InitPromise> promise =
     mInitPromise.Ensure(__func__);
@@ -76,7 +75,7 @@ ChromiumCDMParent::Init(ChromiumCDMCallback* aCDMCallback,
   SendInit(aAllowDistinctiveIdentifier, aAllowPersistentState)
     ->Then(AbstractThread::GetCurrent(),
            __func__,
-           [self](bool aSuccess) {
+          [self, aCDMCallback](bool aSuccess) {
              if (!aSuccess) {
                GMP_LOG("ChromiumCDMParent::Init() failed with callback from "
                        "child indicating CDM failed init");
@@ -89,6 +88,7 @@ ChromiumCDMParent::Init(ChromiumCDMCallback* aCDMCallback,
              }
              GMP_LOG(
                "ChromiumCDMParent::Init() succeeded with callback from child");
+             self->mCDMCallback = aCDMCallback;
              self->mInitPromise.ResolveIfExists(true /* unused */, __func__);
            },
            [self](ResponseRejectReason aReason) {
