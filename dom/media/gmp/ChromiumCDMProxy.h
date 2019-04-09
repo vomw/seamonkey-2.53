@@ -26,7 +26,7 @@ public:
                    GMPCrashHelper* aCrashHelper,
                    bool aAllowDistinctiveIdentifier,
                    bool aAllowPersistentState,
-                   nsIEventTarget* aMainThread);
+                   nsISerialEventTarget* aMainThread);
 
   void Init(PromiseId aPromiseId,
             const nsAString& aOrigin,
