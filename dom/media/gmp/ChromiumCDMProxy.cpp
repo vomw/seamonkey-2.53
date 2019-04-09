@@ -105,7 +105,7 @@ ChromiumCDMProxy::Init(PromiseId aPromiseId,
                    self->mDistinctiveIdentifierRequired,
                    self->mPersistentStateRequired,
                    self->mMainThread)
-            ->Then(thread,
+            ->Then(self->mMainThread,
                    __func__,
                    [self, aPromiseId, cdm](bool /* unused */) {
                      // CDM init succeeded
@@ -138,16 +138,6 @@ ChromiumCDMProxy::OnCDMCreated(uint32_t aPromiseId)
           aPromiseId,
           NS_IsMainThread(),
           this);
-
-  if (!NS_IsMainThread()) {
-    mMainThread->Dispatch(
-      NewRunnableMethod<PromiseId>("ChromiumCDMProxy::OnCDMCreated",
-                                   this,
-                                   &ChromiumCDMProxy::OnCDMCreated,
-                                   aPromiseId),
-      NS_DISPATCH_NORMAL);
-    return;
-  }
   MOZ_ASSERT(NS_IsMainThread());
   if (mKeys.IsNull()) {
     return;
