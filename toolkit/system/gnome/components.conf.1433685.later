@@ -1,0 +1,22 @@
+--- components.conf
++++ components.conf
+@@ -27,19 +27,8 @@ Classes = [
+     {
+         'cid': '{84e11f80-ca55-11dd-ad8b-0800200c9a66}',
+         'contract_ids': ['@mozilla.org/system-alerts-service;1'],
+         'type': 'nsSystemAlertsService',
+         'headers': ['/toolkit/system/gnome/nsSystemAlertsService.h'],
+         'init_method': 'Init',
+     },
+ ]
+-
+-if defined('MOZ_ENABLE_GCONF'):
+-    Classes += [
+-        {
+-            'cid': '{d96d5985-a13a-4bdc-9386-ef348d7a97a1}',
+-            'contract_ids': ['@mozilla.org/gnome-gconf-service;1'],
+-            'type': 'nsGConfService',
+-            'headers': ['/toolkit/system/gnome/nsGConfService.h'],
+-            'init_method': 'Init',
+-        },
+-    ]
