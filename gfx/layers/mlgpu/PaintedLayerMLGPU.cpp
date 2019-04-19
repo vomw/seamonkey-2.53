@@ -73,17 +73,21 @@ PaintedLayerMLGPU::GetDrawRects()
   return mRenderRegion;
 }
 
-bool
-PaintedLayerMLGPU::SetCompositableHost(CompositableHost* aHost)
-{
+bool PaintedLayerMLGPU::SetCompositableHost(CompositableHost* aHost) {
   switch (aHost->GetType()) {
     case CompositableType::CONTENT_SINGLE:
-    case CompositableType::CONTENT_DOUBLE:
-      mHost = static_cast<ContentHostBase*>(aHost)->AsContentHostTexture();
+    case CompositableType::CONTENT_DOUBLE: {
+      ContentHostTexture* newHost =
+        static_cast<ContentHostBase*>(aHost)->AsContentHostTexture();
+      if (mHost && mHost != newHost) {
+        mHost->Detach(this);
+      }
+      mHost = newHost;
       if (!mHost) {
         gfxWarning() << "ContentHostBase is not a ContentHostTexture";
       }
       return true;
+    }
     default:
       return false;
   }
