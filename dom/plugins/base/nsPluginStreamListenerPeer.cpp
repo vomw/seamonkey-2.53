@@ -837,15 +837,6 @@ nsresult nsPluginStreamListenerPeer::ServeStreamAsFile(nsIRequest *request,
   if (owner) {
     NPWindow* window = nullptr;
     owner->GetWindow(window);
-#if (MOZ_WIDGET_GTK == 2)
-    // Should call GetPluginPort() here.
-    // This part is copied from nsPluginInstanceOwner::GetPluginPort().
-    nsCOMPtr<nsIWidget> widget;
-    ((nsPluginNativeWindow*)window)->GetPluginWidget(getter_AddRefs(widget));
-    if (widget) {
-      window->window = widget->GetNativeData(NS_NATIVE_PLUGIN_PORT);
-    }
-#endif
     owner->CallSetWindow();
   }
 
