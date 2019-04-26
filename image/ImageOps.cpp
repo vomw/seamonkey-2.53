@@ -115,6 +115,7 @@ ImageOps::CreateImageBuffer(already_AddRefed<nsIInputStream> aInputStream)
     if (NS_WARN_IF(NS_FAILED(rv))) {
       return nullptr;
     }
+    inputStream = std::move(bufStream);
   }
 
   // Figure out how much data we've been passed.
