@@ -154,6 +154,8 @@ class NodeIterator;
 enum class OrientationType : uint8_t;
 class ProcessingInstruction;
 class Promise;
+class ResizeObserver;
+class ResizeObserverController;
 class ScriptLoader;
 class StyleSheetList;
 class SVGDocument;
@@ -3030,6 +3032,11 @@ public:
 
   bool IsScopedStyleEnabled();
 
+  // ResizeObserver usage.
+  virtual void AddResizeObserver(
+    mozilla::dom::ResizeObserver* aResizeObserver) = 0;
+  virtual void ScheduleResizeObserversNotification() const = 0;
+
 protected:
   bool GetUseCounter(mozilla::UseCounter aUseCounter)
   {
@@ -3196,6 +3203,8 @@ protected:
   // Last time this document or a one of its sub-documents was focused.  If
   // focus has never occurred then mLastFocusTime.IsNull() will be true.
   mozilla::TimeStamp mLastFocusTime;
+
+  mozilla::UniquePtr<mozilla::dom::ResizeObserverController> mResizeObserverController;
 
   // True if BIDI is enabled.
   bool mBidiEnabled : 1;
