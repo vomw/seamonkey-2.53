@@ -228,9 +228,8 @@ nsNodeUtils::ContentRemoved(nsINode* aContainer,
                               aPreviousSibling));
 }
 
-Maybe<NonOwningAnimationTarget>
-nsNodeUtils::GetTargetForAnimation(const Animation* aAnimation)
-{
+Maybe<NonOwningAnimationTarget> nsNodeUtils::GetTargetForAnimation(
+    const dom::Animation* aAnimation) {
   AnimationEffectReadOnly* effect = aAnimation->GetEffect();
   if (!effect || !effect->AsKeyframeEffect()) {
     return Nothing();
@@ -238,10 +237,8 @@ nsNodeUtils::GetTargetForAnimation(const Animation* aAnimation)
   return effect->AsKeyframeEffect()->GetTarget();
 }
 
-void
-nsNodeUtils::AnimationMutated(Animation* aAnimation,
-                              AnimationMutationType aMutatedType)
-{
+void nsNodeUtils::AnimationMutated(dom::Animation* aAnimation,
+                                   AnimationMutationType aMutatedType) {
   Maybe<NonOwningAnimationTarget> target = GetTargetForAnimation(aAnimation);
   if (!target) {
     return;
@@ -268,21 +265,15 @@ nsNodeUtils::AnimationMutated(Animation* aAnimation,
   }
 }
 
-void
-nsNodeUtils::AnimationAdded(Animation* aAnimation)
-{
+void nsNodeUtils::AnimationAdded(dom::Animation* aAnimation) {
   AnimationMutated(aAnimation, AnimationMutationType::Added);
 }
 
-void
-nsNodeUtils::AnimationChanged(Animation* aAnimation)
-{
+void nsNodeUtils::AnimationChanged(dom::Animation* aAnimation) {
   AnimationMutated(aAnimation, AnimationMutationType::Changed);
 }
 
-void
-nsNodeUtils::AnimationRemoved(Animation* aAnimation)
-{
+void nsNodeUtils::AnimationRemoved(dom::Animation* aAnimation) {
   AnimationMutated(aAnimation, AnimationMutationType::Removed);
 }
 
