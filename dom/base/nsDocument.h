@@ -668,6 +668,10 @@ public:
   virtual void UnscheduleSVGForPresAttrEvaluation(nsSVGElement* aSVG) override;
   virtual void ResolveScheduledSVGPresAttrs() override;
 
+  virtual void AddResizeObserver(
+    mozilla::dom::ResizeObserver* aResizeObserver) override;
+  virtual void ScheduleResizeObserversNotification() const override;
+
 private:
   void AddOnDemandBuiltInUASheet(mozilla::StyleSheet* aSheet);
   void SendToConsole(nsCOMArray<nsISecurityConsoleMessage>& aMessages);
