@@ -2294,16 +2294,20 @@ BytecodeEmitter::locationOfNameBoundInFunctionScope(JSAtom* name, EmitterScope* 
     return source->locationBoundInScope(this, name, funScope);
 }
 
-bool
-BytecodeEmitter::emitCheck(ptrdiff_t delta, ptrdiff_t* offset)
-{
-    *offset = code().length();
+ bool BytecodeEmitter::emitCheck(ptrdiff_t delta, ptrdiff_t* offset) {
+  size_t oldLength = code().length();
+  *offset = ptrdiff_t(oldLength);
 
-    if (!code().growBy(delta)) {
-        ReportOutOfMemory(cx);
-        return false;
-    }
-    return true;
+  size_t newLength = oldLength + size_t(delta);
+  if (MOZ_UNLIKELY(newLength > MaxBytecodeLength)) {
+    ReportAllocationOverflow(cx);
+    return false;
+  }
+
+  if (!code().growBy(delta)) {
+    return false;
+  }
+  return true;
 }
 
 void
@@ -11327,16 +11331,21 @@ BytecodeEmitter::emitTreeInBranch(ParseNode* pn,
     return emitTree(pn, valueUsage);
 }
 
-static bool
-AllocSrcNote(JSContext* cx, SrcNotesVector& notes, unsigned* index)
-{
-    if (!notes.growBy(1)) {
-        ReportOutOfMemory(cx);
-        return false;
-    }
+static bool AllocSrcNote(JSContext* cx, SrcNotesVector& notes,
+                         unsigned* index) {
+  size_t oldLength = notes.length();
 
-    *index = notes.length() - 1;
-    return true;
+  if (MOZ_UNLIKELY(oldLength + 1 > MaxSrcNotesLength)) {
+    ReportAllocationOverflow(cx);
+    return false;
+  }
+
+  if (!notes.growBy(1)) {
+    return false;
+  }
+
+  *index = oldLength;
+  return true;
 }
 
 bool
@@ -11461,12 +11470,14 @@ BytecodeEmitter::setSrcNoteOffset(unsigned index, unsigned which, ptrdiff_t offs
         /* Maybe this offset was already set to a four-byte value. */
         if (!(*sn & SN_4BYTE_OFFSET_FLAG)) {
             /* Insert three dummy bytes that will be overwritten shortly. */
+            if (MOZ_UNLIKELY(notes.length() + 3 > MaxSrcNotesLength)) {
+              ReportAllocationOverflow(cx);
+              return false;
+            }
             jssrcnote dummy = 0;
             if (!(sn = notes.insert(sn, dummy)) ||
                 !(sn = notes.insert(sn, dummy)) ||
-                !(sn = notes.insert(sn, dummy)))
-            {
-                ReportOutOfMemory(cx);
+                !(sn = notes.insert(sn, dummy))) {
                 return false;
             }
         }
