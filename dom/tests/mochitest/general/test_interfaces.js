@@ -795,7 +795,7 @@ var interfaceNamesInGlobalScope =
 // IMPORTANT: Do not change this list without review from a DOM peer!
     "Request",
 // IMPORTANT: Do not change this list without review from a DOM peer!
-    "ResizeObserver",
+    {name: "ResizeObserver", nightly: true},
 // IMPORTANT: Do not change this list without review from a DOM peer!
     "ResizeObserverEntry",
 // IMPORTANT: Do not change this list without review from a DOM peer!
