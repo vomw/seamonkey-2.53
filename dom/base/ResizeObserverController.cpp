@@ -8,6 +8,7 @@
 
 #include "nsIDocument.h"
 #include "mozilla/dom/ErrorEvent.h"
+#include "mozilla/Unused.h"
 #include "nsIPresShell.h"
 #include "nsPresContext.h"
 #include "nsRefreshDriver.h"
@@ -64,6 +65,7 @@ void ResizeObserverNotificationHelper::Unregister() {
 
   bool rv = refreshDriver->RemoveRefreshObserver(this, FlushType::Display);
   MOZ_DIAGNOSTIC_ASSERT(rv, "Should remove the observer successfully");
+  Unused << rv;
 
   mRegistered = false;
 }
