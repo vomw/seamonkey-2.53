@@ -2115,7 +2115,7 @@ static ThreadInfo*
 FindLiveThreadInfo(PSLockRef aLock, int* aIndexOut = nullptr)
 {
   ThreadInfo* ret = nullptr;
-  int id = Thread::GetCurrentId();
+  int id = profiler_current_thread_id();
   const CorePS::ThreadVector& liveThreads = CorePS::LiveThreads(aLock);
   for (uint32_t i = 0; i < liveThreads.size(); i++) {
     ThreadInfo* info = liveThreads.at(i);
@@ -2142,7 +2142,7 @@ locked_register_thread(PSLockRef aLock, const char* aName, void* aStackTop)
     return;
   }
 
-  ThreadInfo* info = new ThreadInfo(aName, Thread::GetCurrentId(),
+  ThreadInfo* info = new ThreadInfo(aName, profiler_current_thread_id(),
                                     NS_IsMainThread(), aStackTop);
   TLSInfo::SetInfo(aLock, info);
 
@@ -2680,7 +2680,7 @@ locked_profiler_start(PSLockRef aLock, int aEntries, double aInterval,
   ActivePS::Create(aLock, entries, interval, aFeatures, aFilters, aFilterCount);
 
   // Set up profiling for each registered thread, if appropriate.
-  int tid = Thread::GetCurrentId();
+  int tid = profiler_current_thread_id();
   const CorePS::ThreadVector& liveThreads = CorePS::LiveThreads(aLock);
   for (uint32_t i = 0; i < liveThreads.size(); i++) {
     ThreadInfo* info = liveThreads.at(i);
@@ -2824,7 +2824,7 @@ locked_profiler_stop(PSLockRef aLock)
 #endif
 
   // Stop sampling live threads.
-  int tid = Thread::GetCurrentId();
+  int tid = profiler_current_thread_id();
   CorePS::ThreadVector& liveThreads = CorePS::LiveThreads(aLock);
   for (uint32_t i = 0; i < liveThreads.size(); i++) {
     ThreadInfo* info = liveThreads.at(i);
@@ -3119,7 +3119,7 @@ profiler_get_backtrace()
     return nullptr;
   }
 
-  int tid = Thread::GetCurrentId();
+  int tid = profiler_current_thread_id();
 
   TimeStamp now = TimeStamp::Now();
 
@@ -3330,12 +3330,6 @@ profiler_clear_js_context()
   // a JS thread that is in the process of disappearing.
 
   info->mContext = nullptr;
-}
-
-int
-profiler_current_thread_id()
-{
-  return Thread::GetCurrentId();
 }
 
 // NOTE: The callback function passed in will be called while the target thread

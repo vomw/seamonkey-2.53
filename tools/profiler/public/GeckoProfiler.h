@@ -262,6 +262,9 @@ PROFILER_FUNC_VOID(
 // whether the profiler is active or inactive.
 PROFILER_FUNC(double profiler_time(), 0)
 
+// Get the current process's ID.
+PROFILER_FUNC(int profiler_current_process_id(), 0)
+
 // Get the current thread's ID.
 PROFILER_FUNC(int profiler_current_thread_id(), 0)
 
