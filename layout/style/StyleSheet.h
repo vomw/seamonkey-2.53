@@ -229,6 +229,9 @@ public:
   void DeleteRule(uint32_t aIndex,
                   nsIPrincipal& aSubjectPrincipal,
                   ErrorResult& aRv);
+  int32_t AddRule(const nsAString& aSelector, const nsAString& aBlock,
+                  const dom::Optional<uint32_t>& aIndex,
+                  nsIPrincipal& aSubjectPrincipal, ErrorResult& aRv);
 
   // WebIDL miscellaneous bits
   inline dom::ParentObject GetParentObject() const;
@@ -248,8 +251,13 @@ public:
   NS_IMETHOD GetOwnerRule(nsIDOMCSSRule** aOwnerRule) final;
   NS_IMETHOD GetCssRules(nsIDOMCSSRuleList** aCssRules) final;
   NS_IMETHOD InsertRule(const nsAString& aRule, uint32_t aIndex,
-                      uint32_t* aReturn) final;
+                        uint32_t* aReturn) final;
   NS_IMETHOD DeleteRule(uint32_t aIndex) final;
+
+  // Don't mess with dom/interfaces/css/nsIDOMCSSStyleSheet.idl
+  // NS_IMETHOD AddRule(const nsAString& aSelector, const nsAString& aBlock,
+  //                    const dom::Optional<uint32_t>& aIndex,
+  //                    int32_t* aReturn) final;
 
   // Changes to sheets should be inside of a WillDirty-DidDirty pair.
   // However, the calls do not need to be matched; it's ok to call
