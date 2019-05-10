@@ -1,0 +1,46 @@
+--- bindgen.configure
++++ bindgen.configure
+@@ -269,18 +269,19 @@ def bindgen_config_paths(llvm_config, li
+         clang_path=clang_resolved,
+     )
+ 
+ set_config('MOZ_LIBCLANG_PATH', bindgen_config_paths.libclang_path)
+ set_config('MOZ_CLANG_PATH', bindgen_config_paths.clang_path)
+ 
+ 
+ @depends(target, target_is_unix, cxx_compiler, bindgen_cflags_android,
+-         bindgen_config_paths.clang_path)
+-def basic_bindgen_cflags(target, is_unix, compiler_info, android_cflags, clang_path):
++         bindgen_config_paths.clang_path, macos_sdk)
++def basic_bindgen_cflags(target, is_unix, compiler_info, android_cflags,
++                         clang_path, macos_sdk):
+     args = [
+         '-x', 'c++', '-fno-sized-deallocation',
+         '-DTRACING=1', '-DIMPL_LIBXUL', '-DMOZILLA_INTERNAL_API',
+         '-DRUST_BINDGEN'
+     ]
+ 
+     if is_unix:
+         args += ['-DOS_POSIX=1']
+@@ -318,16 +319,21 @@ def basic_bindgen_cflags(target, is_unix
+     # We want to pass the same base flags as we'd pass clang.
+     # check_compiler from toolchain.configure gives us that.
+     # XXX: We should actually use the compiler from toolchain.configure.
+     # See bug 1526857.
+     info = check_compiler([clang_path], 'C++', target)
+ 
+     args += info.flags
+ 
++    # XXX We wouldn't have to do this if we were using the compiler from
++    # toolchain.configure, rather than just `check_compiler`.
++    if macos_sdk and target.os == 'OSX':
++        args += ['-isysroot', macos_sdk]
++
+     return args
+ 
+ 
+ js_option(env='BINDGEN_CFLAGS',
+           nargs=1,
+           help='Options bindgen should pass to the C/C++ parser')
+ 
+ 
