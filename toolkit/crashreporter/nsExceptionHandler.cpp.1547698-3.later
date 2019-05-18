@@ -1,0 +1,46 @@
+--- nsExceptionHandler.cpp
++++ nsExceptionHandler.cpp
+@@ -1239,19 +1259,19 @@ static void ReserveBreakpadVM() {
+  * and should not be handled as crashes.
+  *
+  * Also calls FreeBreakpadVM if appropriate.
+  */
+ static bool FPEFilter(void* context, EXCEPTION_POINTERS* exinfo,
+                       MDRawAssertionInfo* assertion) {
+   if (!exinfo) {
+     mozilla::IOInterposer::Disable();
+-#    if defined(DEBUG) && defined(HAS_DLL_BLOCKLIST)
++#  if defined(DEBUG) && defined(HAS_DLL_BLOCKLIST)
+     DllBlocklist_Shutdown();
+-#    endif
++#  endif
+     FreeBreakpadVM();
+     return true;
+   }
+ 
+   PEXCEPTION_RECORD e = (PEXCEPTION_RECORD)exinfo->ExceptionRecord;
+   switch (e->ExceptionCode) {
+     case STATUS_FLOAT_DENORMAL_OPERAND:
+     case STATUS_FLOAT_DIVIDE_BY_ZERO:
+@@ -1272,19 +1290,19 @@ static bool FPEFilter(void* context, EXC
+     case STATUS_FLOAT_OVERFLOW:
+     case STATUS_FLOAT_STACK_CHECK:
+     case STATUS_FLOAT_UNDERFLOW:
+     case STATUS_FLOAT_MULTIPLE_FAULTS:
+     case STATUS_FLOAT_MULTIPLE_TRAPS:
+       return false;  // Don't write minidump, continue exception search
+   }
+   mozilla::IOInterposer::Disable();
+-#    if defined(DEBUG) && defined(HAS_DLL_BLOCKLIST)
++#  if defined(DEBUG) && defined(HAS_DLL_BLOCKLIST)
+   DllBlocklist_Shutdown();
+-#    endif
++#  endif
+   FreeBreakpadVM();
+   return true;
+ }
+ 
+ static bool ChildFPEFilter(void* context, EXCEPTION_POINTERS* exinfo,
+                            MDRawAssertionInfo* assertion) {
+   bool result = FPEFilter(context, exinfo, assertion);
+   if (result) {
