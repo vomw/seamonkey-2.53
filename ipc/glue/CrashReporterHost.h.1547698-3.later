@@ -1,0 +1,21 @@
+--- CrashReporterHost.h
++++ CrashReporterHost.h
+@@ -90,17 +90,17 @@ class CrashReporterHost {
+     return mDumpID;
+   }
+ 
+  private:
+   static void AsyncAddCrash(int32_t aProcessType, int32_t aCrashType,
+                             const nsString& aChildDumpID);
+ 
+   // Get the nsICrashService crash type to use for an impending crash.
+-  int32_t GetCrashType(const CrashReporter::AnnotationTable& aAnnotations);
++  int32_t GetCrashType();
+ 
+   // This is a static helper function to notify the crash service that a
+   // crash has occurred. This can be called from any thread, and if not
+   // called from the main thread, will post a synchronous message to the
+   // main thread.
+   static void NotifyCrashService(GeckoProcessType aProcessType,
+                                  int32_t aCrashType,
+                                  const nsString& aChildDumpID);
