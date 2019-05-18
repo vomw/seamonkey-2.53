@@ -1,0 +1,57 @@
+--- CrashReporterHost.cpp
++++ CrashReporterHost.cpp
+@@ -69,26 +69,22 @@ bool CrashReporterHost::GenerateCrashRep
+   if (!CrashReporter::GetIDFromMinidump(aFile, mDumpID)) {
+     return false;
+   }
+ 
+   MergeCrashAnnotations(mExtraAnnotations, aAnnotations);
+   return true;
+ }
+ 
+-int32_t CrashReporterHost::GetCrashType(
+-    const CrashReporter::AnnotationTable& aAnnotations) {
+-  // RecordReplayHang is set in the middleman content process, so check
+-  // aAnnotations.
+-  if (aAnnotations[CrashReporter::Annotation::RecordReplayHang].EqualsLiteral(
+-          "1")) {
++int32_t CrashReporterHost::GetCrashType() {
++  if (mExtraAnnotations[CrashReporter::Annotation::RecordReplayHang]
++          .EqualsLiteral("1")) {
+     return nsICrashService::CRASH_TYPE_HANG;
+   }
+ 
+-  // PluginHang is set in the parent process, so check mExtraAnnotations.
+   if (mExtraAnnotations[CrashReporter::Annotation::PluginHang].EqualsLiteral(
+           "1")) {
+     return nsICrashService::CRASH_TYPE_HANG;
+   }
+ 
+   return nsICrashService::CRASH_TYPE_CRASH;
+ }
+ 
+@@ -143,20 +146,21 @@ bool CrashReporterHost::FinalizeCrashRep
+   SprintfLiteral(startTime, "%lld", static_cast<long long>(mStartTime));
+   annotations[CrashReporter::Annotation::StartupTime] =
+       nsDependentCString(startTime);
+ 
+   // We might not have shmem (for example, when running crashreporter tests).
+   if (mShmem.IsReadable()) {
+     CrashReporterMetadataShmem::ReadAppNotes(mShmem, annotations);
+   }
+-  CrashReporter::AppendExtraData(mDumpID, mExtraAnnotations);
+-  CrashReporter::AppendExtraData(mDumpID, annotations);
+ 
+-  int32_t crashType = GetCrashType(annotations);
++  MergeCrashAnnotations(mExtraAnnotations, annotations);
++  CrashReporter::WriteExtraFile(mDumpID, mExtraAnnotations);
++
++  int32_t crashType = GetCrashType();
+   NotifyCrashService(mProcessType, crashType, mDumpID);
+ 
+   mFinalized = true;
+   return true;
+ }
+ 
+ /* static */
+ void CrashReporterHost::NotifyCrashService(GeckoProcessType aProcessType,
