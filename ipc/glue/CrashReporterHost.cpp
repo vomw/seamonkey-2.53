@@ -33,21 +33,28 @@ bool CrashReporterHost::GenerateCrashReport(base::ProcessId aPid) {
 
 RefPtr<nsIFile> CrashReporterHost::TakeCrashedChildMinidump(
     base::ProcessId aPid, uint32_t* aOutSequence) {
+  CrashReporter::AnnotationTable annotations;
   MOZ_ASSERT(!HasMinidump());
 
   RefPtr<nsIFile> crashDump;
   if (!CrashReporter::TakeMinidumpForChild(aPid, getter_AddRefs(crashDump),
-                                           aOutSequence)) {
+                                           annotations, aOutSequence)) {
     return nullptr;
   }
-  if (!AdoptMinidump(crashDump)) {
+  if (!AdoptMinidump(crashDump, annotations)) {
     return nullptr;
   }
-  return crashDump.get();
+  return crashDump;
 }
 
-bool CrashReporterHost::AdoptMinidump(nsIFile* aFile) {
-  return CrashReporter::GetIDFromMinidump(aFile, mDumpID);
+bool CrashReporterHost::AdoptMinidump(nsIFile* aFile,
+                                      const AnnotationTable& aAnnotations) {
+  if (!CrashReporter::GetIDFromMinidump(aFile, mDumpID)) {
+    return false;
+  }
+
+  MergeCrashAnnotations(mExtraAnnotations, aAnnotations);
+  return true;
 }
 
 bool CrashReporterHost::FinalizeCrashReport() {
@@ -82,8 +89,8 @@ bool CrashReporterHost::FinalizeCrashReport() {
   if (mShmem.IsReadable()) {
     CrashReporterMetadataShmem::ReadAppNotes(mShmem, annotations);
   }
-  CrashReporter::AppendExtraData(mDumpID, mExtraAnnotations);
-  CrashReporter::AppendExtraData(mDumpID, annotations);
+  MergeCrashAnnotations(mExtraAnnotations, annotations);
+  CrashReporter::WriteExtraFile(mDumpID, mExtraAnnotations);
 
   // Use mExtraAnnotations, since NotifyCrashService looks for "PluginHang"
   // which is set in the parent process.
