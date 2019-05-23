@@ -8,9 +8,11 @@
 #include <unordered_map>
 
 #include "mozilla/Atomics.h"
+#include "mozilla/StaticMutex.h"
 #include "mozilla/gfx/Logging.h"
 
-static mozilla::Atomic<uint64_t> sNextFontFileKey;
+static mozilla::StaticMutex sFontFileStreamsMutex;
+static uint64_t sNextFontFileKey = 0;
 static std::unordered_map<uint64_t, IDWriteFontFileStream*> sFontFileStreams;
 
 IDWriteFontFileLoader* gfxDWriteFontFileLoader::mInstance = nullptr;
@@ -50,19 +52,23 @@ public:
   IFACEMETHOD_(ULONG, AddRef)()
   {
     NS_PRECONDITION(int32_t(mRefCnt) >= 0, "illegal refcnt");
-    ++mRefCnt;
-    return mRefCnt;
+    return ++mRefCnt;
   }
 
   IFACEMETHOD_(ULONG, Release)()
   {
     NS_PRECONDITION(0 != mRefCnt, "dup release");
-    --mRefCnt;
-    if (mRefCnt == 0) {
+    uint32_t count = --mRefCnt;
+    if (count == 0) {
+      // Avoid locking unless necessary. Verify the refcount hasn't changed
+      // while locked. Delete within the scope of the lock when zero.
+      mozilla::StaticMutexAutoLock lock(sFontFileStreamsMutex);
+      if (0 != mRefCnt) {
+        return mRefCnt;
+      }
       delete this;
-      return 0;
     }
-    return mRefCnt;
+    return count;
   }
 
   // IDWriteFontFileStream methods
@@ -79,7 +85,7 @@ public:
 
 private:
   FallibleTArray<uint8_t> mData;
-  nsAutoRefCnt mRefCnt;
+  mozilla::Atomic<uint32_t> mRefCnt;
   uint64_t mFontFileKey;
 };
 
@@ -143,6 +149,7 @@ gfxDWriteFontFileLoader::CreateStreamFromKey(const void *fontFileReferenceKey,
         return E_POINTER;
     }
 
+    mozilla::StaticMutexAutoLock lock(sFontFileStreamsMutex);
     uint64_t fontFileKey = *static_cast<const uint64_t*>(fontFileReferenceKey);
     auto found = sFontFileStreams.find(fontFileKey);
     if (found == sFontFileStreams.end()) {
@@ -171,10 +178,12 @@ gfxDWriteFontFileLoader::CreateCustomFontFile(const uint8_t* aFontData,
     return E_FAIL;
   }
 
+  sFontFileStreamsMutex.Lock();
   uint64_t fontFileKey = sNextFontFileKey++;
   RefPtr<IDWriteFontFileStream> ffsRef =
       new gfxDWriteFontFileStream(aFontData, aLength, fontFileKey);
   sFontFileStreams[fontFileKey] = ffsRef;
+  sFontFileStreamsMutex.Unlock();
 
   RefPtr<IDWriteFontFile> fontFile;
   HRESULT hr = factory->CreateCustomFontFileReference(&fontFileKey, sizeof(fontFileKey), Instance(), getter_AddRefs(fontFile));
