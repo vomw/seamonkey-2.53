@@ -25,6 +25,7 @@ class nsIPrincipal;
 
 namespace mozilla {
 namespace dom {
+class VoidFunction;
 class ServiceWorker;
 } // namespace dom
 } // namespace mozilla
@@ -105,6 +106,8 @@ public:
   // This method must be called by the ServiceWorker before it is destroyed.
   virtual void
   RemoveServiceWorker(mozilla::dom::ServiceWorker* aServiceWorker);
+
+  void QueueMicrotask(mozilla::dom::VoidFunction& aCallback);
 
 protected:
   virtual ~nsIGlobalObject();
