@@ -23,6 +23,12 @@
 class nsCycleCollectionTraversalCallback;
 class nsIPrincipal;
 
+namespace mozilla {
+namespace dom {
+class VoidFunction;
+}  // namespace dom
+}  // namespace mozilla
+
 class nsIGlobalObject : public nsISupports,
                         public mozilla::dom::DispatcherTrait
 {
@@ -84,6 +90,8 @@ public:
 
   virtual mozilla::Maybe<mozilla::dom::ServiceWorkerDescriptor>
   GetController() const;
+
+  void QueueMicrotask(mozilla::dom::VoidFunction& aCallback);
 
 protected:
   virtual ~nsIGlobalObject();
