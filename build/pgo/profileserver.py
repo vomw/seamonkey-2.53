@@ -67,9 +67,6 @@ if __name__ == '__main__':
         env["MOZ_CRASHREPORTER_NO_REPORT"] = "1"
         env["XPCOM_DEBUG_BREAK"] = "warn"
 
-        # Add MOZ_OBJDIR to the env so that cygprofile.cpp can use it.
-        env["MOZ_OBJDIR"] = build.topobjdir
-
         # Run Firefox a first time to initialize its profile
         runner = FirefoxRunner(profile=profile,
                                binary=binary,
