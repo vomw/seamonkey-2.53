@@ -9,6 +9,7 @@ import logging
 import mozpack.path as mozpath
 import multiprocessing
 import os
+import six
 import subprocess
 import sys
 import types
