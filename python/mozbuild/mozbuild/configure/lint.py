@@ -146,7 +146,7 @@ class LintSandbox(ConfigureSandbox):
             # - don't use @imports
             # - don't have a closure
             # - don't use global variables
-            if func in self._imports or func.func_closure:
+            if func in self._has_imports or func.__closure__:
                 return True
             for op, arg, _ in disassemble_as_iter(func):
                 if op in ('LOAD_GLOBAL', 'STORE_GLOBAL'):
@@ -184,10 +184,10 @@ class LintSandbox(ConfigureSandbox):
         return result
 
     def unwrap(self, func):
-        glob = func.func_globals
+        glob = func.__globals__
         while func in self._wrapped:
-            if isinstance(func.func_globals, SandboxedGlobal):
-                glob = func.func_globals
+            if isinstance(func.__globals__, SandboxedGlobal):
+                glob = func.__globals__
             func = self._wrapped[func]
         return func, glob
 
