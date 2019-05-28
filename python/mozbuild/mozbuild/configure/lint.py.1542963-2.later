@@ -1,0 +1,39 @@
+diff --git a/python/mozbuild/mozbuild/configure/lint.py b/python/mozbuild/mozbuild/configure/lint.py
+--- a/python/mozbuild/mozbuild/configure/lint.py
++++ b/python/mozbuild/mozbuild/configure/lint.py
+@@ -232,17 +232,16 @@ class LintSandbox(ConfigureSandbox):
+                     frame = frame.f_back
+                 e = ConfigureError('{} should be used instead of '
+                                    '{} with default={}'.format(
+                                        name.replace('--{}-'.format(prefix),
+                                                     '--{}-'.format(replacement)),
+                                        name, default))
+                 self._raise_from(e, frame.f_back if frame else None)
+ 
+-
+     def _check_help_for_option_with_func_default(self, option, *args, **kwargs):
+         default = kwargs['default']
+ 
+         if not isinstance(default, SandboxDependsFunction):
+             return
+ 
+         if not option.prefix:
+             return
+@@ -280,16 +279,17 @@ class LintSandbox(ConfigureSandbox):
+     def wraps(self, func):
+         def do_wraps(wrapper):
+             self._wrapped[wrapper] = func
+             return wraps(func)(wrapper)
+         return do_wraps
+ 
+     def imports_impl(self, _import, _from=None, _as=None):
+         wrapper = super(LintSandbox, self).imports_impl(_import, _from=_from, _as=_as)
++
+         def decorator(func):
+             self._has_imports.add(func)
+             return wrapper(func)
+         return decorator
+ 
+     def _prepare_function(self, func, update_globals=None):
+         wrapped = super(LintSandbox, self)._prepare_function(func, update_globals)
+         _, glob = self.unwrap(wrapped)
