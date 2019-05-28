@@ -5,6 +5,7 @@
 from __future__ import absolute_import
 
 import re
+import six
 from distutils.version import LooseVersion
 from mozpack.errors import errors
 from collections import OrderedDict
@@ -267,7 +268,7 @@ class Flags(OrderedDict):
             flags.match(application='foo', appversion='3.0') returns False
 
         '''
-        for name, value in filter.iteritems():
+        for name, value in six.iteritems(filter):
             if name not in self:
                 continue
             if not self[name].matches(value):
