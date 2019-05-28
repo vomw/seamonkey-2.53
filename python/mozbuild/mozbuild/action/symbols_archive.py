@@ -12,6 +12,7 @@ from mozpack.files import FileFinder
 from mozpack.mozjar import JarWriter
 import mozpack.path as mozpath
 
+
 def make_archive(archive_name, base, exclude, include):
     compress = ['**/*.sym']
     finder = FileFinder(base, ignore=exclude)
@@ -26,6 +27,7 @@ def make_archive(archive_name, base, exclude, include):
                     should_compress = any(mozpath.match(p, pat) for pat in compress)
                     writer.add(p.encode('utf-8'), f, mode=f.mode,
                                compress=should_compress, skip_duplicates=True)
+
 
 def main(argv):
     parser = argparse.ArgumentParser(description='Produce a symbols archive')
@@ -46,6 +48,7 @@ def main(argv):
         includes = ['**/*.sym']
 
     make_archive(args.archive, args.base, excludes, includes)
+
 
 if __name__ == '__main__':
     main(sys.argv[1:])
