@@ -103,12 +103,12 @@ class Watch(MachCommandBase):
 
         if not conditions.is_artifact_build(self):
             print('mach watch requires an artifact build. See '
-                  'https://developer.mozilla.org/docs/Mozilla/Developer_guide/Build_Instructions/Simple_Firefox_build')
+                  'https://developer.mozilla.org/docs/Mozilla/Developer_guide/Build_Instructions/Simple_Firefox_build')  # noqa
             return 1
 
         if not self.substs.get('WATCHMAN', None):
             print('mach watch requires watchman to be installed. See '
-                  'https://developer.mozilla.org/docs/Mozilla/Developer_guide/Build_Instructions/Incremental_builds_with_filesystem_watching')
+                  'https://developer.mozilla.org/docs/Mozilla/Developer_guide/Build_Instructions/Incremental_builds_with_filesystem_watching')  # noqa
             return 1
 
         self._activate_virtualenv()
@@ -116,7 +116,7 @@ class Watch(MachCommandBase):
             self.virtualenv_manager.install_pip_package('pywatchman==1.3.0')
         except Exception:
             print('Could not install pywatchman from pip. See '
-                  'https://developer.mozilla.org/docs/Mozilla/Developer_guide/Build_Instructions/Incremental_builds_with_filesystem_watching')
+                  'https://developer.mozilla.org/docs/Mozilla/Developer_guide/Build_Instructions/Incremental_builds_with_filesystem_watching')  # noqa
             return 1
 
         from mozbuild.faster_daemon import Daemon
@@ -304,7 +304,7 @@ class CargoProvider(MachCommandBase):
 
         if all_crates:
             crates = crates_and_roots.keys()
-        elif crates == None or crates == []:
+        elif crates is None or crates == []:
             crates = ['gkrust']
 
         for crate in crates:
@@ -348,6 +348,7 @@ class Doctor(MachCommandBase):
 class Clobber(MachCommandBase):
     NO_AUTO_LOG = True
     CLOBBER_CHOICES = ['objdir', 'python']
+
     @Command('clobber', category='build',
              description='Clobber the tree (delete the object directory).')
     @CommandArgument('what', default=['objdir'], nargs='*',
@@ -565,8 +566,9 @@ class Warnings(MachCommandBase):
                 continue
 
             if warning['column'] is not None:
-                print('%s:%d:%d [%s] %s' % (filename, warning['line'],
-                                            warning['column'], warning['flag'], warning['message']))
+                print('%s:%d:%d [%s] %s' % (
+                    filename, warning['line'], warning['column'],
+                    warning['flag'], warning['message']))
             else:
                 print('%s:%d [%s] %s' % (filename, warning['line'],
                                          warning['flag'], warning['message']))
@@ -586,8 +588,9 @@ class GTestCommands(MachCommandBase):
     @Command('gtest', category='testing',
              description='Run GTest unit tests (C++ tests).')
     @CommandArgument('gtest_filter', default=b"*", nargs='?', metavar='gtest_filter',
-                     help="test_filter is a ':'-separated list of wildcard patterns (called the positive patterns),"
-                     "optionally followed by a '-' and another ':'-separated pattern list (called the negative patterns).")
+                     help="test_filter is a ':'-separated list of wildcard patterns "
+                     "(called the positive patterns), optionally followed by a '-' "
+                     "and another ':'-separated pattern list (called the negative patterns).")
     @CommandArgument('--jobs', '-j', default='1', nargs='?', metavar='jobs', type=int,
                      help='Run the tests in parallel using multiple processes.')
     @CommandArgument('--tbpl-parser', '-t', action='store_true',
@@ -596,12 +599,14 @@ class GTestCommands(MachCommandBase):
                      help='Randomize the execution order of tests.')
     @CommandArgumentGroup('debugging')
     @CommandArgument('--debug', action='store_true', group='debugging',
-                     help='Enable the debugger. Not specifying a --debugger option will result in the default debugger being used.')
+                     help='Enable the debugger. Not specifying a --debugger option will result in '
+                     'the default debugger being used.')
     @CommandArgument('--debugger', default=None, type=str, group='debugging',
                      help='Name of debugger to use.')
     @CommandArgument('--debugger-args', default=None, metavar='params', type=str,
                      group='debugging',
-                     help='Command-line arguments to pass to the debugger itself; split as the Bourne shell would.')
+                     help='Command-line arguments to pass to the debugger itself; '
+                     'split as the Bourne shell would.')
     def gtest(self, shuffle, jobs, gtest_filter, tbpl_parser, debug, debugger,
               debugger_args):
 
@@ -848,7 +853,9 @@ class RunProgram(MachCommandBase):
     @Command('run', category='post-build',
              description='Run the compiled program, possibly under a debugger or DMD.')
     @CommandArgument('params', nargs='...', group=prog_group,
-                     help='Command-line arguments to be passed through to the program. Not specifying a --profile or -P option will result in a temporary profile being used.')
+                     help='Command-line arguments to be passed through to the program. Not '
+                     'specifying a --profile or -P option will result in a temporary profile '
+                     'being used.')
     @CommandArgumentGroup(prog_group)
     @CommandArgument('--remote', '-r', action='store_true', group=prog_group,
                      help='Do not pass the --no-remote argument by default.')
@@ -861,19 +868,26 @@ class RunProgram(MachCommandBase):
     @CommandArgument('--enable-crash-reporter', action='store_true', group=prog_group,
                      help='Run the program with the crash reporter enabled.')
     @CommandArgument('--setpref', action='append', default=[], group=prog_group,
-                     help='Set the specified pref before starting the program. Can be set multiple times. Prefs can also be set in ~/.mozbuild/machrc in the [runprefs] section - see `./mach settings` for more information.')
+                     help='Set the specified pref before starting the program. Can be set '
+                     'multiple times. Prefs can also be set in ~/.mozbuild/machrc in the '
+                     '[runprefs] section - see `./mach settings` for more information.')
     @CommandArgument('--temp-profile', action='store_true', group=prog_group,
-                     help='Run the program using a new temporary profile created inside the objdir.')
+                     help='Run the program using a new temporary profile created inside '
+                     'the objdir.')
     @CommandArgument('--macos-open', action='store_true', group=prog_group,
-                     help="On macOS, run the program using the open(1) command. Per open(1), the browser is launched \"just as if you had double-clicked the file's icon\". The browser can not be launched under a debugger with this option.")
+                     help="On macOS, run the program using the open(1) command. Per open(1), "
+                     "the browser is launched \"just as if you had double-clicked the file's "
+                     "icon\". The browser can not be launched under a debugger with this option.")
     @CommandArgumentGroup('debugging')
     @CommandArgument('--debug', action='store_true', group='debugging',
-                     help='Enable the debugger. Not specifying a --debugger option will result in the default debugger being used.')
+                     help='Enable the debugger. Not specifying a --debugger option will result '
+                     'in the default debugger being used.')
     @CommandArgument('--debugger', default=None, type=str, group='debugging',
                      help='Name of debugger to use.')
     @CommandArgument('--debugger-args', default=None, metavar='params', type=str,
                      group='debugging',
-                     help='Command-line arguments to pass to the debugger itself; split as the Bourne shell would.')
+                     help='Command-line arguments to pass to the debugger itself; '
+                     'split as the Bourne shell would.')
     @CommandArgument('--debugparams', action=StoreDebugParamsAndWarnAction,
                      default=None, type=str, dest='debugger_args', group='debugging',
                      help=argparse.SUPPRESS)
@@ -1637,7 +1651,7 @@ class StaticAnalysisMonitor(object):
 
         try:
             warning = self._warnings_collector.process_line(line)
-        except:
+        except Exception:
             pass
 
         if line.find('clang-tidy') != -1:
@@ -1695,8 +1709,8 @@ class StaticAnalysis(MachCommandBase):
                      help='Write clang-tidy output in a file')
     @CommandArgument('--format', default='text', choices=('text', 'json'),
                      help='Output format to write in a file')
-    def check(self, source=None, jobs=2, strip=1, verbose=False,
-              checks='-*', fix=False, header_filter='', output=None, format='text'):
+    def check(self, source=None, jobs=2, strip=1, verbose=False, checks='-*',
+              fix=False, header_filter='', output=None, format='text'):
         from mozbuild.controller.building import (
             StaticAnalysisFooter,
             StaticAnalysisOutputManager,
@@ -1869,7 +1883,7 @@ class StaticAnalysis(MachCommandBase):
                     if item['publish']:
                         checkers.append(item['name'])
                 tp_path = mozpath.join(self.topsrcdir, config['third_party'])
-            except Exception as e:
+            except Exception:
                 print('Looks like config.yaml is not valid, so we are unable '
                       'to determine default checkers, and which folder to '
                       'exclude, using defaults provided by infer')
@@ -1999,8 +2013,11 @@ class StaticAnalysis(MachCommandBase):
         platform, _ = self.platform
 
         if platform not in self._clang_tidy_config['platforms']:
-            self.log(logging.ERROR, 'static-analysis', {},
-                     "RUNNING: clang-tidy autotest for platform {} not supported.".format(platform))
+            self.log(
+                logging.ERROR, 'static-analysis', {},
+                "RUNNING: clang-tidy autotest for platform {} not supported.".format(
+                    platform)
+                )
             return self.TOOLS_UNSUPORTED_PLATFORM
 
         import concurrent.futures
@@ -2029,7 +2046,8 @@ class StaticAnalysis(MachCommandBase):
                 # 1. Checker attribute 'publish' is False.
                 not_published = not bool(item.get('publish', True))
                 # 2. Checker has restricted-platforms and current platform is not of them.
-                ignored_platform = 'restricted-platforms' in item and platform not in item['restricted-platforms']
+                ignored_platform = ('restricted-platforms' in item and
+                                    platform not in item['restricted-platforms'])
                 # 3. Checker name is mozilla-* or -*.
                 ignored_checker = item['name'] in ['mozilla-*', '-*']
                 # 4. List checker_names is passed and the current checker is not part of the
@@ -2092,8 +2110,11 @@ class StaticAnalysis(MachCommandBase):
             return self.TOOLS_CHECKER_LIST_EMPTY
 
         issues = self._run_analysis(
-            checks='-*,' + ",".join(items), header_filter='',
-            sources=[mozpath.join(self._clang_tidy_base_path, "test", checker) + '.cpp' for checker in items], print_out=True)
+            checks='-*,' + ",".join(items),
+            header_filter='',
+            sources=[mozpath.join(self._clang_tidy_base_path, "test", checker) + '.cpp'
+                     for checker in items],
+            print_out=True)
 
         if issues is None:
             return self.TOOLS_CHECKER_FAILED_FILE
@@ -2146,9 +2167,11 @@ class StaticAnalysis(MachCommandBase):
     @CommandArgument('--force', action='store_true',
                      help='Force re-install even though the tool exists in mozbuild.',
                      default=False)
-    @CommandArgument('--minimal-install', action='store_true', help='Download only clang based tool.',
+    @CommandArgument('--minimal-install', action='store_true',
+                     help='Download only clang based tool.',
                      default=False)
-    def install(self, source=None, skip_cache=False, force=False, minimal_install=False, verbose=False):
+    def install(self, source=None, skip_cache=False, force=False, minimal_install=False,
+                verbose=False):
         self._set_log_level(verbose)
         rc = self._get_clang_tools(force=force, skip_cache=skip_cache,
                                    source=source, verbose=verbose)
@@ -2261,7 +2284,7 @@ class StaticAnalysis(MachCommandBase):
                  "RUNNING: clang-tidy checker {}.".format(check))
 
         # Verify if this checker actually exists
-        if not check in self._clang_tidy_checks:
+        if check not in self._clang_tidy_checks:
             self.log(logging.ERROR, 'static-analysis', {}, "ERROR: clang-tidy checker {} doesn't exist in this clang-tidy version.".format(check))
             return self.TOOLS_CHECKER_NOT_FOUND
 
@@ -2393,7 +2416,7 @@ class StaticAnalysis(MachCommandBase):
             ran_configure = True
             try:
                 config = self.config_environment
-            except Exception as e:
+            except Exception:
                 pass
 
         return (0, config, ran_configure)
@@ -2462,10 +2485,10 @@ class StaticAnalysis(MachCommandBase):
         self._clang_apply_replacements = mozpath.join(
             self._clang_tools_path, "clang-tidy", "bin",
             "clang-apply-replacements" + config.substs.get('BIN_SUFFIX', ''))
-        self._run_clang_tidy_path = mozpath.join(self._clang_tools_path, "clang-tidy", "share", "clang",
-                                                 "run-clang-tidy.py")
-        self._clang_format_diff = mozpath.join(self._clang_tools_path, "clang-tidy", "share", "clang",
-                                               "clang-format-diff.py")
+        self._run_clang_tidy_path = mozpath.join(self._clang_tools_path, "clang-tidy",
+                                                 "share", "clang", "run-clang-tidy.py")
+        self._clang_format_diff = mozpath.join(self._clang_tools_path, "clang-tidy",
+                                               "share", "clang", "clang-format-diff.py")
 
         return 0
 
@@ -2830,11 +2853,13 @@ class Vendor(MachCommandBase):
         vendor_command.vendor(**kwargs)
 
     @SubCommand('vendor', 'aom',
-                description='Vendor av1 video codec reference implementation into the source repository.')
+                description='Vendor av1 video codec reference implementation into the '
+                'source repository.')
     @CommandArgument('-r', '--revision',
                      help='Repository tag or commit to update to.')
     @CommandArgument('--repo',
-                     help='Repository url to pull a snapshot from. Supports github and googlesource.')
+                     help='Repository url to pull a snapshot from. '
+                     'Supports github and googlesource.')
     @CommandArgument('--ignore-modified', action='store_true',
                      help='Ignore modified files in current checkout',
                      default=False)
@@ -2842,6 +2867,7 @@ class Vendor(MachCommandBase):
         from mozbuild.vendor_aom import VendorAOM
         vendor_command = self._spawn(VendorAOM)
         vendor_command.vendor(**kwargs)
+
     @SubCommand('vendor', 'dav1d',
                 description='Vendor dav1d implementation of AV1 into the source repository.')
     @CommandArgument('-r', '--revision',
@@ -2861,7 +2887,11 @@ class Vendor(MachCommandBase):
     @CommandArgument('--with-windows-wheel', action='store_true',
         help='Vendor a wheel for Windows along with the source package',
         default=False)
-    @CommandArgument('packages', default=None, nargs='*', help='Packages to vendor. If omitted, packages and their dependencies defined in Pipfile.lock will be vendored. If Pipfile has been modified, then Pipfile.lock will be regenerated. Note that transient dependencies may be updated when running this command.')
+    @CommandArgument('packages', default=None, nargs='*',
+                     help='Packages to vendor. If omitted, packages and their dependencies '
+                     'defined in Pipfile.lock will be vendored. If Pipfile has been modified, '
+                     'then Pipfile.lock will be regenerated. Note that transient dependencies '
+                     'may be updated when running this command.')
     def vendor_python(self, **kwargs):
         from mozbuild.vendor_python import VendorPython
         vendor_command = self._spawn(VendorPython)
@@ -2885,16 +2915,19 @@ class WebRTCGTestCommands(GTestCommands):
     @Command('webrtc-gtest', category='testing',
              description='Run WebRTC.org GTest unit tests.')
     @CommandArgument('gtest_filter', default=b"*", nargs='?', metavar='gtest_filter',
-                     help="test_filter is a ':'-separated list of wildcard patterns (called the positive patterns),"
-                     "optionally followed by a '-' and another ':'-separated pattern list (called the negative patterns).")
+                     help="test_filter is a ':'-separated list of wildcard patterns "
+                     "(called the positive patterns), optionally followed by a '-' and "
+                     "another ':'-separated pattern list (called the negative patterns).")
     @CommandArgumentGroup('debugging')
     @CommandArgument('--debug', action='store_true', group='debugging',
-                     help='Enable the debugger. Not specifying a --debugger option will result in the default debugger being used.')
+                     help='Enable the debugger. Not specifying a --debugger option will '
+                     'result in the default debugger being used.')
     @CommandArgument('--debugger', default=None, type=str, group='debugging',
                      help='Name of debugger to use.')
     @CommandArgument('--debugger-args', default=None, metavar='params', type=str,
                      group='debugging',
-                     help='Command-line arguments to pass to the debugger itself; split as the Bourne shell would.')
+                     help='Command-line arguments to pass to the debugger itself; '
+                     'split as the Bourne shell would.')
     def gtest(self, gtest_filter, debug, debugger,
               debugger_args):
         app_path = self.get_binary_path('webrtc-gtest')
