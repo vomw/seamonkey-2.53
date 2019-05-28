@@ -66,6 +66,7 @@ exclude =
     memory/moz.configure,
     python/mozbuild/dumbmake,
     python/mozbuild/mozbuild,
+    python/mozbuild/mozbuild/test/configure/data,
     security/nss/,
     testing/marionette/harness/marionette_harness/runner/mixins,
     testing/marionette/harness/marionette_harness/tests,
