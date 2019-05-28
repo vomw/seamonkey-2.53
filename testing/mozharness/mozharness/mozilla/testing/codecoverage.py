@@ -3,6 +3,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at http://mozilla.org/MPL/2.0/.
 
+from __future__ import absolute_import
+
 import os
 import shutil
 import tempfile
@@ -131,12 +133,12 @@ class CodeCoverageMixin(object):
             self.run_command(command, cwd=rel_topsrcdir)
 
             sys.path.append(dirs['abs_test_install_dir'])
-            sys.path.append(os.path.join(dirs['abs_test_install_dir'], 'mozbuild/codecoverage'))
+            sys.path.append(os.path.join(dirs['abs_test_install_dir'], 'mozbuild'))
 
             # Download the chrome-map.json file from the build machine.
             self.download_file(self.url_to_chrome_map)
 
-            from lcov_rewriter import LcovFileRewriter
+            from codecoverage.lcov_rewriter import LcovFileRewriter
             jsvm_files = [os.path.join(self.jsvm_dir, e) for e in os.listdir(self.jsvm_dir)]
             rewriter = LcovFileRewriter('chrome-map.json')
             rewriter.rewrite_files(jsvm_files, 'jsvm_lcov_output.info', '')
