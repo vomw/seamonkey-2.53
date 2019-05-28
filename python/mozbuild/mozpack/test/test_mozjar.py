@@ -16,7 +16,7 @@ from collections import OrderedDict
 from mozpack.test.test_files import MockDest
 import unittest
 import mozunit
-from cStringIO import StringIO
+import six
 from urllib import pathname2url
 import mozpack.path as mozpath
 import os
@@ -298,7 +298,7 @@ class TestPreload(unittest.TestCase):
 class TestJarLog(unittest.TestCase):
     def test_jarlog(self):
         base = 'file:' + pathname2url(os.path.abspath(os.curdir))
-        s = StringIO('\n'.join([
+        s = six.moves.cStringIO('\n'.join([
             base + '/bar/baz.jar first',
             base + '/bar/baz.jar second',
             base + '/bar/baz.jar third',
