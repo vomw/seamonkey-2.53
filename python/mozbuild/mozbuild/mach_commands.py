@@ -124,19 +124,19 @@ class Build(MachCommandBase):
 
     @Command('build', category='build', description='Build the tree.')
     @CommandArgument('--jobs', '-j', default='0', metavar='jobs', type=int,
-        help='Number of concurrent jobs to run. Default is the number of CPUs.')
+                     help='Number of concurrent jobs to run. Default is the number of CPUs.')
     @CommandArgument('-C', '--directory', default=None,
-        help='Change to a subdirectory of the build directory first.')
+                     help='Change to a subdirectory of the build directory first.')
     @CommandArgument('what', default=None, nargs='*', help=BUILD_WHAT_HELP)
     @CommandArgument('-X', '--disable-extra-make-dependencies',
                      default=False, action='store_true',
                      help='Do not add extra make dependencies.')
     @CommandArgument('-v', '--verbose', action='store_true',
-        help='Verbose output for what commands the build is running.')
+                     help='Verbose output for what commands the build is running.')
     @CommandArgument('--keep-going', action='store_true',
                      help='Keep building after an error has occurred')
     def build(self, what=None, disable_extra_make_dependencies=None, jobs=0,
-        directory=None, verbose=False, keep_going=False):
+              directory=None, verbose=False, keep_going=False):
         """Build the source tree.
 
         With no arguments, this will perform a full build.
@@ -174,7 +174,7 @@ class Build(MachCommandBase):
             mach_context=self._mach_context)
 
     @Command('configure', category='build',
-        description='Configure the tree (run configure and config.status).')
+             description='Configure the tree (run configure and config.status).')
     @CommandArgument('options', default=None, nargs=argparse.REMAINDER,
                      help='Configure options')
     def configure(self, options=None, buildstatus_messages=False, line_handler=None):
@@ -191,15 +191,15 @@ class Build(MachCommandBase):
             line_handler=line_handler)
 
     @Command('resource-usage', category='post-build',
-        description='Show information about system resource usage for a build.')
+             description='Show information about system resource usage for a build.')
     @CommandArgument('--address', default='localhost',
-        help='Address the HTTP server should listen on.')
+                     help='Address the HTTP server should listen on.')
     @CommandArgument('--port', type=int, default=0,
-        help='Port number the HTTP server should listen on.')
+                     help='Port number the HTTP server should listen on.')
     @CommandArgument('--browser', default='firefox',
-        help='Web browser to automatically open. See webbrowser Python module.')
+                     help='Web browser to automatically open. See webbrowser Python module.')
     @CommandArgument('--url',
-        help='URL of JSON document to display')
+                     help='URL of JSON document to display')
     def resource_usage(self, address=None, port=None, browser=None, url=None):
         import webbrowser
         from mozbuild.html_build_viewer import BuildViewerServer
@@ -212,8 +212,8 @@ class Build(MachCommandBase):
             last = self._get_state_filename('build_resources.json')
             if not os.path.exists(last):
                 print('Build resources not available. If you have performed a '
-                    'build and receive this message, the psutil Python package '
-                    'likely failed to initialize properly.')
+                      'build and receive this message, the psutil Python package '
+                      'likely failed to initialize properly.')
                 return 1
 
             server.add_resource_json_file('last', last)
@@ -230,17 +230,17 @@ class Build(MachCommandBase):
         server.run()
 
     @Command('build-backend', category='build',
-        description='Generate a backend used to build the tree.')
+             description='Generate a backend used to build the tree.')
     @CommandArgument('-d', '--diff', action='store_true',
-        help='Show a diff of changes.')
+                     help='Show a diff of changes.')
     # It would be nice to filter the choices below based on
     # conditions, but that is for another day.
     @CommandArgument('-b', '--backend', nargs='+', choices=sorted(backends),
-        help='Which backend to build.')
+                     help='Which backend to build.')
     @CommandArgument('-v', '--verbose', action='store_true',
-        help='Verbose output.')
+                     help='Verbose output.')
     @CommandArgument('-n', '--dry-run', action='store_true',
-        help='Do everything except writing files out.')
+                     help='Do everything except writing files out.')
     def build_backend(self, backend, diff=False, verbose=False, dry_run=False):
         python = self.virtualenv_manager.python_path
         config_status = os.path.join(self.topobjdir, 'config.status')
@@ -263,7 +263,7 @@ class Build(MachCommandBase):
             args.append('--dry-run')
 
         return self._run_command_in_objdir(args=args, pass_thru=True,
-            ensure_exit_code=False)
+                                           ensure_exit_code=False)
 
 
 @CommandProvider
@@ -279,7 +279,7 @@ class CargoProvider(MachCommandBase):
     @SubCommand('cargo', 'check',
                 description='Run `cargo check` on a given crate.  Defaults to gkrust.')
     @CommandArgument('--all-crates', default=None, action='store_true',
-        help='Check all of the crates in the tree.')
+                     help='Check all of the crates in the tree.')
     @CommandArgument('crates', default=None, nargs='*', help='The crate name(s) to check.')
     def check(self, all_crates=None, crates=None):
         # XXX duplication with `mach vendor rust`
@@ -318,30 +318,32 @@ class CargoProvider(MachCommandBase):
 
         return 0
 
+
 @CommandProvider
 class Doctor(MachCommandBase):
     """Provide commands for diagnosing common build environment problems"""
     @Command('doctor', category='devenv',
-        description='')
+             description='')
     @CommandArgument('--fix', default=None, action='store_true',
-        help='Attempt to fix found problems.')
+                     help='Attempt to fix found problems.')
     def doctor(self, fix=None):
         self._activate_virtualenv()
         from mozbuild.doctor import Doctor
         doctor = Doctor(self.topsrcdir, self.topobjdir, fix)
         return doctor.check_all()
 
+
 @CommandProvider
 class Clobber(MachCommandBase):
     NO_AUTO_LOG = True
     CLOBBER_CHOICES = ['objdir', 'python']
     @Command('clobber', category='build',
-        description='Clobber the tree (delete the object directory).')
+             description='Clobber the tree (delete the object directory).')
     @CommandArgument('what', default=['objdir'], nargs='*',
-        help='Target to clobber, must be one of {{{}}} (default objdir).'.format(
+                     help='Target to clobber, must be one of {{{}}} (default objdir).'.format(
              ', '.join(CLOBBER_CHOICES)))
     @CommandArgument('--full', action='store_true',
-        help='Perform a full clobber')
+                     help='Perform a full clobber')
     def clobber(self, what, full=False):
         """Clean up the source and object directories.
 
@@ -375,10 +377,10 @@ class Clobber(MachCommandBase):
                 Clobberer(self.topsrcdir, self.topobjdir).remove_objdir(full)
             except OSError as e:
                 if sys.platform.startswith('win'):
-                    if isinstance(e, WindowsError) and e.winerror in (5,32):
+                    if isinstance(e, WindowsError) and e.winerror in (5, 32):
                         self.log(logging.ERROR, 'file_access_error', {'error': e},
-                            "Could not clobber because a file was in use. If the "
-                            "application is running, try closing it. {error}")
+                                 "Could not clobber because a file was in use. If the "
+                                 "application is running, try closing it. {error}")
                         return 1
                 raise
 
@@ -404,16 +406,17 @@ class Clobber(MachCommandBase):
         except BuildEnvironmentNotFoundException:
             return {}
 
+
 @CommandProvider
 class Logs(MachCommandBase):
     """Provide commands to read mach logs."""
     NO_AUTO_LOG = True
 
     @Command('show-log', category='post-build',
-        description='Display mach logs')
+             description='Display mach logs')
     @CommandArgument('log_file', nargs='?', type=argparse.FileType('rb'),
-        help='Filename to read log data from. Defaults to the log of the last '
-             'mach command.')
+                     help='Filename to read log data from. Defaults to the log of the last '
+                     'mach command.')
     def show_log(self, log_file=None):
         if not log_file:
             path = self._get_state_filename('last_log.json')
@@ -485,12 +488,12 @@ class Warnings(MachCommandBase):
         return database
 
     @Command('warnings-summary', category='post-build',
-        description='Show a summary of compiler warnings.')
+             description='Show a summary of compiler warnings.')
     @CommandArgument('-C', '--directory', default=None,
-        help='Change to a subdirectory of the build directory first.')
+                     help='Change to a subdirectory of the build directory first.')
     @CommandArgument('report', default=None, nargs='?',
-        help='Warnings report to display. If not defined, show the most '
-            'recent report.')
+                     help='Warnings report to display. If not defined, show the most '
+                     'recent report.')
     def summary(self, directory=None, report=None):
         database = self.database
 
@@ -503,7 +506,7 @@ class Warnings(MachCommandBase):
 
         type_counts = database.type_counts(dirpath)
         sorted_counts = sorted(type_counts.iteritems(),
-            key=operator.itemgetter(1))
+                               key=operator.itemgetter(1))
 
         total = 0
         for k, v in sorted_counts:
@@ -513,14 +516,14 @@ class Warnings(MachCommandBase):
         print('%d\tTotal' % total)
 
     @Command('warnings-list', category='post-build',
-        description='Show a list of compiler warnings.')
+             description='Show a list of compiler warnings.')
     @CommandArgument('-C', '--directory', default=None,
-        help='Change to a subdirectory of the build directory first.')
+                     help='Change to a subdirectory of the build directory first.')
     @CommandArgument('--flags', default=None, nargs='+',
-        help='Which warnings flags to match.')
+                     help='Which warnings flags to match.')
     @CommandArgument('report', default=None, nargs='?',
-        help='Warnings report to display. If not defined, show the most '
-            'recent report.')
+                     help='Warnings report to display. If not defined, show the most '
+                     'recent report.')
     def list(self, directory=None, flags=None, report=None):
         database = self.database
 
@@ -552,10 +555,10 @@ class Warnings(MachCommandBase):
 
             if warning['column'] is not None:
                 print('%s:%d:%d [%s] %s' % (filename, warning['line'],
-                    warning['column'], warning['flag'], warning['message']))
+                                            warning['column'], warning['flag'], warning['message']))
             else:
                 print('%s:%d [%s] %s' % (filename, warning['line'],
-                    warning['flag'], warning['message']))
+                                         warning['flag'], warning['message']))
 
     def join_ensure_dir(self, dir1, dir2):
         dir1 = mozpath.normpath(dir1)
@@ -567,29 +570,28 @@ class Warnings(MachCommandBase):
             print('Specified directory not found.')
             return None
 
+
 @CommandProvider
 class GTestCommands(MachCommandBase):
     @Command('gtest', category='testing',
-        description='Run GTest unit tests (C++ tests).')
+             description='Run GTest unit tests (C++ tests).')
     @CommandArgument('gtest_filter', default=b"*", nargs='?', metavar='gtest_filter',
-        help="test_filter is a ':'-separated list of wildcard patterns (called the positive patterns),"
-             "optionally followed by a '-' and another ':'-separated pattern list (called the negative patterns).")
+                     help="test_filter is a ':'-separated list of wildcard patterns (called the positive patterns),"
+                     "optionally followed by a '-' and another ':'-separated pattern list (called the negative patterns).")
     @CommandArgument('--jobs', '-j', default='1', nargs='?', metavar='jobs', type=int,
-        help='Run the tests in parallel using multiple processes.')
+                     help='Run the tests in parallel using multiple processes.')
     @CommandArgument('--tbpl-parser', '-t', action='store_true',
-        help='Output test results in a format that can be parsed by TBPL.')
+                     help='Output test results in a format that can be parsed by TBPL.')
     @CommandArgument('--shuffle', '-s', action='store_true',
-        help='Randomize the execution order of tests.')
-
+                     help='Randomize the execution order of tests.')
     @CommandArgumentGroup('debugging')
     @CommandArgument('--debug', action='store_true', group='debugging',
-        help='Enable the debugger. Not specifying a --debugger option will result in the default debugger being used.')
+                     help='Enable the debugger. Not specifying a --debugger option will result in the default debugger being used.')
     @CommandArgument('--debugger', default=None, type=str, group='debugging',
-        help='Name of debugger to use.')
+                     help='Name of debugger to use.')
     @CommandArgument('--debugger-args', default=None, metavar='params', type=str,
-        group='debugging',
-        help='Command-line arguments to pass to the debugger itself; split as the Bourne shell would.')
-
+                     group='debugging',
+                     help='Command-line arguments to pass to the debugger itself; split as the Bourne shell would.')
     def gtest(self, shuffle, jobs, gtest_filter, tbpl_parser, debug, debugger,
               debugger_args):
 
@@ -617,7 +619,7 @@ class GTestCommands(MachCommandBase):
                            ensure_exit_code=True)
 
         app_path = self.get_binary_path('app')
-        args = [app_path, '-unittest', '--gtest_death_test_style=threadsafe'];
+        args = [app_path, '-unittest', '--gtest_death_test_style=threadsafe']
 
         if debug or debugger or debugger_args:
             args = self.prepend_debugger_args(args, debugger, debugger_args)
@@ -659,6 +661,7 @@ class GTestCommands(MachCommandBase):
 
         from mozprocess import ProcessHandlerMixin
         import functools
+
         def handle_line(job_id, line):
             # Prepend the jobId
             line = '[%d] %s' % (job_id + 1, line.strip())
@@ -669,10 +672,11 @@ class GTestCommands(MachCommandBase):
         for i in range(0, jobs):
             gtest_env["GTEST_SHARD_INDEX"] = str(i)
             processes[i] = ProcessHandlerMixin([app_path, "-unittest"],
-                             cwd=cwd,
-                             env=gtest_env,
-                             processOutputLine=[functools.partial(handle_line, i)],
-                             universal_newlines=True)
+                                               cwd=cwd,
+                                               env=gtest_env,
+                                               processOutputLine=[
+                                                   functools.partial(handle_line, i)],
+                                               universal_newlines=True)
             processes[i].run()
 
         exit_code = 0
@@ -726,10 +730,11 @@ class GTestCommands(MachCommandBase):
         args = [debuggerInfo.path] + debuggerInfo.args + args
         return args
 
+
 @CommandProvider
 class ClangCommands(MachCommandBase):
     @Command('clang-complete', category='devenv',
-        description='Generate a .clang_complete file.')
+             description='Generate a .clang_complete file.')
     def clang_complete(self):
         import shlex
 
@@ -784,9 +789,9 @@ class Package(MachCommandBase):
     """Package the built product for distribution."""
 
     @Command('package', category='post-build',
-        description='Package the built product for distribution as an APK, DMG, etc.')
+             description='Package the built product for distribution as an APK, DMG, etc.')
     @CommandArgument('-v', '--verbose', action='store_true',
-        help='Verbose output for what commands the packaging process is running.')
+                     help='Verbose output for what commands the packaging process is running.')
     def package(self, verbose=False):
         ret = self._run_make(directory=".", target='package',
                              silent=not verbose, ensure_exit_code=False)
@@ -794,14 +799,15 @@ class Package(MachCommandBase):
             self.notify('Packaging complete')
         return ret
 
+
 @CommandProvider
 class Install(MachCommandBase):
     """Install a package."""
 
     @Command('install', category='post-build',
-        description='Install the package on the machine, or on a device.')
+             description='Install the package on the machine, or on a device.')
     @CommandArgument('--verbose', '-v', action='store_true',
-        help='Print verbose output when installing to an Android emulator.')
+                     help='Print verbose output when installing to an Android emulator.')
     def install(self, verbose=False):
         if conditions.is_android(self):
             from mozrunner.devices.android_device import verify_android_device
@@ -810,6 +816,7 @@ class Install(MachCommandBase):
         if ret == 0:
             self.notify('Install complete')
         return ret
+
 
 @SettingsProvider
 class RunSettings():
@@ -821,6 +828,7 @@ single quoted to force them to be strings.
 """.strip()),
     ]
 
+
 @CommandProvider
 class RunProgram(MachCommandBase):
     """Run the compiled program."""
@@ -828,48 +836,46 @@ class RunProgram(MachCommandBase):
     prog_group = 'the compiled program'
 
     @Command('run', category='post-build',
-        description='Run the compiled program, possibly under a debugger or DMD.')
+             description='Run the compiled program, possibly under a debugger or DMD.')
     @CommandArgument('params', nargs='...', group=prog_group,
-        help='Command-line arguments to be passed through to the program. Not specifying a --profile or -P option will result in a temporary profile being used.')
+                     help='Command-line arguments to be passed through to the program. Not specifying a --profile or -P option will result in a temporary profile being used.')
     @CommandArgumentGroup(prog_group)
     @CommandArgument('--remote', '-r', action='store_true', group=prog_group,
-        help='Do not pass the --no-remote argument by default.')
+                     help='Do not pass the --no-remote argument by default.')
     @CommandArgument('--background', '-b', action='store_true', group=prog_group,
-        help='Do not pass the --foreground argument by default on Mac.')
+                     help='Do not pass the --foreground argument by default on Mac.')
     @CommandArgument('--noprofile', '-n', action='store_true', group=prog_group,
-        help='Do not pass the --profile argument by default.')
+                     help='Do not pass the --profile argument by default.')
     @CommandArgument('--disable-e10s', action='store_true', group=prog_group,
-        help='Run the program with electrolysis disabled.')
+                     help='Run the program with electrolysis disabled.')
     @CommandArgument('--enable-crash-reporter', action='store_true', group=prog_group,
-        help='Run the program with the crash reporter enabled.')
+                     help='Run the program with the crash reporter enabled.')
     @CommandArgument('--setpref', action='append', default=[], group=prog_group,
-        help='Set the specified pref before starting the program. Can be set multiple times. Prefs can also be set in ~/.mozbuild/machrc in the [runprefs] section - see `./mach settings` for more information.')
+                     help='Set the specified pref before starting the program. Can be set multiple times. Prefs can also be set in ~/.mozbuild/machrc in the [runprefs] section - see `./mach settings` for more information.')
     @CommandArgument('--temp-profile', action='store_true', group=prog_group,
-        help='Run the program using a new temporary profile created inside the objdir.')
+                     help='Run the program using a new temporary profile created inside the objdir.')
     @CommandArgument('--macos-open', action='store_true', group=prog_group,
-        help="On macOS, run the program using the open(1) command. Per open(1), the browser is launched \"just as if you had double-clicked the file's icon\". The browser can not be launched under a debugger with this option.")
-
+                     help="On macOS, run the program using the open(1) command. Per open(1), the browser is launched \"just as if you had double-clicked the file's icon\". The browser can not be launched under a debugger with this option.")
     @CommandArgumentGroup('debugging')
     @CommandArgument('--debug', action='store_true', group='debugging',
-        help='Enable the debugger. Not specifying a --debugger option will result in the default debugger being used.')
+                     help='Enable the debugger. Not specifying a --debugger option will result in the default debugger being used.')
     @CommandArgument('--debugger', default=None, type=str, group='debugging',
-        help='Name of debugger to use.')
+                     help='Name of debugger to use.')
     @CommandArgument('--debugger-args', default=None, metavar='params', type=str,
-        group='debugging',
-        help='Command-line arguments to pass to the debugger itself; split as the Bourne shell would.')
+                     group='debugging',
+                     help='Command-line arguments to pass to the debugger itself; split as the Bourne shell would.')
     @CommandArgument('--debugparams', action=StoreDebugParamsAndWarnAction,
-        default=None, type=str, dest='debugger_args', group='debugging',
-        help=argparse.SUPPRESS)
-
+                     default=None, type=str, dest='debugger_args', group='debugging',
+                     help=argparse.SUPPRESS)
     @CommandArgumentGroup('DMD')
     @CommandArgument('--dmd', action='store_true', group='DMD',
-        help='Enable DMD. The following arguments have no effect without this.')
+                     help='Enable DMD. The following arguments have no effect without this.')
     @CommandArgument('--mode', choices=['live', 'dark-matter', 'cumulative', 'scan'], group='DMD',
-         help='Profiling mode. The default is \'dark-matter\'.')
+                     help='Profiling mode. The default is \'dark-matter\'.')
     @CommandArgument('--stacks', choices=['partial', 'full'], group='DMD',
-        help='Allocation stack trace coverage. The default is \'partial\'.')
+                     help='Allocation stack trace coverage. The default is \'partial\'.')
     @CommandArgument('--show-dump-stats', action='store_true', group='DMD',
-        help='Show stats when doing dumps.')
+                     help='Show stats when doing dumps.')
     def run(self, params, remote, background, noprofile, disable_e10s,
         enable_crash_reporter, setpref, temp_profile, macos_open, debug,
         debugger, debugger_args, dmd, mode, stacks, show_dump_stats):
@@ -893,7 +899,7 @@ class RunProgram(MachCommandBase):
                 binpath = self.get_binary_path('app')
             except Exception as e:
                 print("It looks like your program isn't built.",
-                    "You can run |mach build| to build it.")
+                      "You can run |mach build| to build it.")
                 print(e)
                 return 1
 
@@ -901,7 +907,7 @@ class RunProgram(MachCommandBase):
             if macos_open:
                 if debug:
                     print("The browser can not be launched in the debugger "
-                        "when using the macOS open command.")
+                          "when using the macOS open command.")
                     return 1
                 try:
                     m = re.search(r'^.+\.app', binpath)
@@ -909,7 +915,7 @@ class RunProgram(MachCommandBase):
                     args = ['open', apppath, '--args']
                 except Exception as e:
                     print("Couldn't get the .app path from the binary path. "
-                        "The macOS open option can only be used on macOS")
+                          "The macOS open option can only be used on macOS")
                     print(e)
                     return 1
             else:
@@ -1013,21 +1019,23 @@ class RunProgram(MachCommandBase):
                 extra_env['DMD'] = '1'
 
         return self.run_process(args=args, ensure_exit_code=False,
-            pass_thru=True, append_env=extra_env)
+                                pass_thru=True, append_env=extra_env)
+
 
 @CommandProvider
 class Buildsymbols(MachCommandBase):
     """Produce a package of debug symbols suitable for use with Breakpad."""
 
     @Command('buildsymbols', category='post-build',
-        description='Produce a package of Breakpad-format symbols.')
+             description='Produce a package of Breakpad-format symbols.')
     def buildsymbols(self):
         return self._run_make(directory=".", target='buildsymbols', ensure_exit_code=False)
+
 
 @CommandProvider
 class Makefiles(MachCommandBase):
     @Command('empty-makefiles', category='build-dev',
-        description='Find empty Makefile.in in the tree.')
+             description='Find empty Makefile.in in the tree.')
     def empty(self):
         import pymake.parser
         import pymake.parserdata
@@ -1067,7 +1075,7 @@ class Makefiles(MachCommandBase):
             relpath = os.path.relpath(path, self.topsrcdir)
             try:
                 statements = [s for s in pymake.parser.parsefile(path)
-                    if is_statement_relevant(s)]
+                              if is_statement_relevant(s)]
 
                 if not statements:
                     print(relpath)
@@ -1080,17 +1088,18 @@ class Makefiles(MachCommandBase):
                 if f == 'Makefile.in':
                     yield os.path.join(root, f)
 
+
 @CommandProvider
 class MachDebug(MachCommandBase):
     @Command('environment', category='build-dev',
-        description='Show info about the mach and build environment.')
+             description='Show info about the mach and build environment.')
     @CommandArgument('--format', default='pretty',
-        choices=['pretty', 'configure', 'json'],
-        help='Print data in the given format.')
+                     choices=['pretty', 'configure', 'json'],
+                     help='Print data in the given format.')
     @CommandArgument('--output', '-o', type=str,
-        help='Output to the given file.')
+                     help='Output to the given file.')
     @CommandArgument('--verbose', '-v', action='store_true',
-        help='Print verbose output.')
+                     help='Print verbose output.')
     def environment(self, format, output=None, verbose=False):
         func = getattr(self, '_environment_%s' % format.replace('.', '_'))
 
@@ -1155,6 +1164,7 @@ class MachDebug(MachCommandBase):
 
     def _environment_json(self, out, verbose):
         import json
+
         class EnvironmentEncoder(json.JSONEncoder):
             def default(self, obj):
                 if isinstance(obj, MozbuildObject):
@@ -1186,11 +1196,11 @@ class ArtifactSubCommand(SubCommand):
         }
         args = [
             CommandArgument('--tree', metavar='TREE', type=str,
-                help='Firefox tree.'),
+                            help='Firefox tree.'),
             CommandArgument('--job', metavar='JOB', choices=jobchoices,
-                help='Build job.'),
+                            help='Build job.'),
             CommandArgument('--verbose', '-v', action='store_true',
-                help='Print verbose output.'),
+                            help='Print verbose output.'),
         ]
         for arg in args:
             after = arg(after)
@@ -1202,7 +1212,7 @@ class PackageFrontend(MachCommandBase):
     """Fetch and install binary artifacts from Mozilla automation."""
 
     @Command('artifact', category='post-build',
-        description='Use pre-built artifacts to build Firefox.')
+             description='Use pre-built artifacts to build Firefox.')
     def artifact(self):
         '''Download, cache, and install pre-built binary artifacts to build Firefox.
 
@@ -1237,15 +1247,15 @@ class PackageFrontend(MachCommandBase):
         return artifacts
 
     @ArtifactSubCommand('artifact', 'install',
-        'Install a good pre-built artifact.')
+                        'Install a good pre-built artifact.')
     @CommandArgument('source', metavar='SRC', nargs='?', type=str,
-        help='Where to fetch and install artifacts from.  Can be omitted, in '
-            'which case the current hg repository is inspected; an hg revision; '
-            'a remote URL; or a local file.',
-        default=None)
+                     help='Where to fetch and install artifacts from.  Can be omitted, in '
+                     'which case the current hg repository is inspected; an hg revision; '
+                     'a remote URL; or a local file.',
+                     default=None)
     @CommandArgument('--skip-cache', action='store_true',
-        help='Skip all local caches to force re-fetching remote artifacts.',
-        default=False)
+                     help='Skip all local caches to force re-fetching remote artifacts.',
+                     default=False)
     def artifact_install(self, source=None, skip_cache=False, tree=None, job=None, verbose=False):
         self._set_log_level(verbose)
         artifacts = self._make_artifacts(tree=tree, job=job, skip_cache=skip_cache)
@@ -1253,7 +1263,7 @@ class PackageFrontend(MachCommandBase):
         return artifacts.install_from(source, self.distdir)
 
     @ArtifactSubCommand('artifact', 'clear-cache',
-        'Delete local artifacts and reset local artifact cache.')
+                        'Delete local artifacts and reset local artifact cache.')
     def artifact_clear_cache(self, tree=None, job=None, verbose=False):
         self._set_log_level(verbose)
         artifacts = self._make_artifacts(tree=tree, job=job)
@@ -1262,34 +1272,34 @@ class PackageFrontend(MachCommandBase):
 
     @SubCommand('artifact', 'toolchain')
     @CommandArgument('--verbose', '-v', action='store_true',
-        help='Print verbose output.')
+                     help='Print verbose output.')
     @CommandArgument('--cache-dir', metavar='DIR',
-        help='Directory where to store the artifacts cache')
+                     help='Directory where to store the artifacts cache')
     @CommandArgument('--skip-cache', action='store_true',
-        help='Skip all local caches to force re-fetching remote artifacts.',
-        default=False)
+                     help='Skip all local caches to force re-fetching remote artifacts.',
+                     default=False)
     @CommandArgument('--from-build', metavar='BUILD', nargs='+',
-        help='Get toolchains resulting from the given build(s)')
+                     help='Get toolchains resulting from the given build(s)')
     @CommandArgument('--tooltool-manifest', metavar='MANIFEST',
-        help='Explicit tooltool manifest to process')
+                     help='Explicit tooltool manifest to process')
     @CommandArgument('--authentication-file', metavar='FILE',
-        help='Use the RelengAPI token found in the given file to authenticate')
+                     help='Use the RelengAPI token found in the given file to authenticate')
     @CommandArgument('--tooltool-url', metavar='URL',
-        help='Use the given url as tooltool server')
+                     help='Use the given url as tooltool server')
     @CommandArgument('--no-unpack', action='store_true',
-        help='Do not unpack any downloaded file')
+                     help='Do not unpack any downloaded file')
     @CommandArgument('--retry', type=int, default=4,
-        help='Number of times to retry failed downloads')
+                     help='Number of times to retry failed downloads')
     @CommandArgument('--artifact-manifest', metavar='FILE',
-        help='Store a manifest about the downloaded taskcluster artifacts')
+                     help='Store a manifest about the downloaded taskcluster artifacts')
     @CommandArgument('files', nargs='*',
-        help='A list of files to download, in the form path@task-id, in '
-             'addition to the files listed in the tooltool manifest.')
+                     help='A list of files to download, in the form path@task-id, in '
+                     'addition to the files listed in the tooltool manifest.')
     def artifact_toolchain(self, verbose=False, cache_dir=None,
-                          skip_cache=False, from_build=(),
-                          tooltool_manifest=None, authentication_file=None,
-                          tooltool_url=None, no_unpack=False, retry=None,
-                          artifact_manifest=None, files=()):
+                           skip_cache=False, from_build=(),
+                           tooltool_manifest=None, authentication_file=None,
+                           tooltool_url=None, no_unpack=False, retry=None,
+                           artifact_manifest=None, files=()):
         '''Download, cache and install pre-built toolchains.
         '''
         from mozbuild.artifacts import ArtifactCache
@@ -1384,7 +1394,7 @@ class PackageFrontend(MachCommandBase):
 
                 name = os.path.basename(artifact_name)
                 artifact_url = get_artifact_url(task_id, artifact_name,
-                    use_proxy=not artifact_name.startswith('public/'))
+                                                use_proxy=not artifact_name.startswith('public/'))
                 super(ArtifactRecord, self).__init__(
                     get_artifact_url(task_id, artifact_name),
                     artifact_url, name,
@@ -1564,6 +1574,7 @@ class PackageFrontend(MachCommandBase):
 
         return 0
 
+
 class StaticAnalysisSubCommand(SubCommand):
     def __call__(self, func):
         after = SubCommand.__call__(self, func)
@@ -1714,7 +1725,8 @@ class StaticAnalysis(MachCommandBase):
 
         footer = StaticAnalysisFooter(self.log_manager.terminal, monitor)
         with StaticAnalysisOutputManager(self.log_manager, monitor, footer) as output:
-            rc = self.run_process(args=args, ensure_exit_code=False, line_handler=output.on_line, cwd=cwd)
+            rc = self.run_process(args=args, ensure_exit_code=False,
+                                  line_handler=output.on_line, cwd=cwd)
 
             self.log(logging.WARNING, 'warning_summary',
                      {'count': len(monitor.warnings_db)},
@@ -1879,7 +1891,7 @@ class StaticAnalysis(MachCommandBase):
         # is considered to be the source in order to limit the diagnostic message to
         # the source files or folders.
         common_args += ['-header-filter=%s' % (header_filter
-                                              if len(header_filter) else '|'.join(sources))]
+                                               if len(header_filter) else '|'.join(sources))]
 
         # From our configuration file, config.yaml, we build the configuration list, for
         # the checkers that are used. These configuration options are used to better fit
@@ -2001,7 +2013,8 @@ class StaticAnalysis(MachCommandBase):
                 ignored_checker = item['name'] in ['mozilla-*', '-*']
                 # 4. List checker_names is passed and the current checker is not part of the
                 #    list or 'publish' is False
-                checker_not_in_list = checker_names and (item['name'] not in checker_names or not_published)
+                checker_not_in_list = checker_names and (
+                    item['name'] not in checker_names or not_published)
                 if not_published or \
                    ignored_platform or \
                    ignored_checker or \
@@ -2272,7 +2285,7 @@ class StaticAnalysis(MachCommandBase):
                     checks += ',' + item['name']
         except Exception:
             print('Looks like config.yaml is not valid, so we are unable to '
-                    'determine default checkers, using \'-checks=-*,mozilla-*\'')
+                  'determine default checkers, using \'-checks=-*,mozilla-*\'')
             checks += ',mozilla-*'
         finally:
             return checks
@@ -2296,7 +2309,7 @@ class StaticAnalysis(MachCommandBase):
             checker_config['CheckOptions'] = config_list
         except Exception:
             print('Looks like config.yaml is not valid, so we are unable to '
-                    'determine configuration for checkers, so using default')
+                  'determine configuration for checkers, so using default')
             checker_config = None
         finally:
             return checker_config
@@ -2654,11 +2667,11 @@ class Vendor(MachCommandBase):
     @SubCommand('vendor', 'rust',
                 description='Vendor rust crates from crates.io into third_party/rust')
     @CommandArgument('--ignore-modified', action='store_true',
-        help='Ignore modified files in current checkout',
-        default=False)
+                     help='Ignore modified files in current checkout',
+                     default=False)
     @CommandArgument('--build-peers-said-large-imports-were-ok', action='store_true',
-        help='Permit overly-large files to be added to the repository',
-        default=False)
+                     help='Permit overly-large files to be added to the repository',
+                     default=False)
     def vendor_rust(self, **kwargs):
         from mozbuild.vendor_rust import VendorRust
         vendor_command = self._spawn(VendorRust)
@@ -2667,12 +2680,12 @@ class Vendor(MachCommandBase):
     @SubCommand('vendor', 'aom',
                 description='Vendor av1 video codec reference implementation into the source repository.')
     @CommandArgument('-r', '--revision',
-        help='Repository tag or commit to update to.')
+                     help='Repository tag or commit to update to.')
     @CommandArgument('--repo',
-        help='Repository url to pull a snapshot from. Supports github and googlesource.')
+                     help='Repository url to pull a snapshot from. Supports github and googlesource.')
     @CommandArgument('--ignore-modified', action='store_true',
-        help='Ignore modified files in current checkout',
-        default=False)
+                     help='Ignore modified files in current checkout',
+                     default=False)
     def vendor_aom(self, **kwargs):
         from mozbuild.vendor_aom import VendorAOM
         vendor_command = self._spawn(VendorAOM)
@@ -2680,12 +2693,12 @@ class Vendor(MachCommandBase):
     @SubCommand('vendor', 'dav1d',
                 description='Vendor dav1d implementation of AV1 into the source repository.')
     @CommandArgument('-r', '--revision',
-        help='Repository tag or commit to update to.')
+                     help='Repository tag or commit to update to.')
     @CommandArgument('--repo',
-        help='Repository url to pull a snapshot from. Supports gitlab.')
+                     help='Repository url to pull a snapshot from. Supports gitlab.')
     @CommandArgument('--ignore-modified', action='store_true',
-        help='Ignore modified files in current checkout',
-        default=False)
+                     help='Ignore modified files in current checkout',
+                     default=False)
     def vendor_dav1d(self, **kwargs):
         from mozbuild.vendor_dav1d import VendorDav1d
         vendor_command = self._spawn(VendorDav1d)
@@ -2714,21 +2727,22 @@ class Vendor(MachCommandBase):
         from mozbuild.vendor_manifest import verify_manifests
         verify_manifests(files)
 
+
 @CommandProvider
 class WebRTCGTestCommands(GTestCommands):
     @Command('webrtc-gtest', category='testing',
-        description='Run WebRTC.org GTest unit tests.')
+             description='Run WebRTC.org GTest unit tests.')
     @CommandArgument('gtest_filter', default=b"*", nargs='?', metavar='gtest_filter',
-        help="test_filter is a ':'-separated list of wildcard patterns (called the positive patterns),"
-             "optionally followed by a '-' and another ':'-separated pattern list (called the negative patterns).")
+                     help="test_filter is a ':'-separated list of wildcard patterns (called the positive patterns),"
+                     "optionally followed by a '-' and another ':'-separated pattern list (called the negative patterns).")
     @CommandArgumentGroup('debugging')
     @CommandArgument('--debug', action='store_true', group='debugging',
-        help='Enable the debugger. Not specifying a --debugger option will result in the default debugger being used.')
+                     help='Enable the debugger. Not specifying a --debugger option will result in the default debugger being used.')
     @CommandArgument('--debugger', default=None, type=str, group='debugging',
-        help='Name of debugger to use.')
+                     help='Name of debugger to use.')
     @CommandArgument('--debugger-args', default=None, metavar='params', type=str,
-        group='debugging',
-        help='Command-line arguments to pass to the debugger itself; split as the Bourne shell would.')
+                     group='debugging',
+                     help='Command-line arguments to pass to the debugger itself; split as the Bourne shell would.')
     def gtest(self, gtest_filter, debug, debugger,
               debugger_args):
         app_path = self.get_binary_path('webrtc-gtest')
@@ -2776,9 +2790,9 @@ class Repackage(MachCommandBase):
     @SubCommand('repackage', 'dmg',
                 description='Repackage a tar file into a .dmg for OSX')
     @CommandArgument('--input', '-i', type=str, required=True,
-        help='Input filename')
+                     help='Input filename')
     @CommandArgument('--output', '-o', type=str, required=True,
-        help='Output filename')
+                     help='Output filename')
     def repackage_dmg(self, input, output):
         if not os.path.exists(input):
             print('Input file does not exist: %s' % input)
@@ -2795,19 +2809,19 @@ class Repackage(MachCommandBase):
     @SubCommand('repackage', 'installer',
                 description='Repackage into a Windows installer exe')
     @CommandArgument('--tag', type=str, required=True,
-        help='The .tag file used to build the installer')
+                     help='The .tag file used to build the installer')
     @CommandArgument('--setupexe', type=str, required=True,
-        help='setup.exe file inside the installer')
+                     help='setup.exe file inside the installer')
     @CommandArgument('--package', type=str, required=False,
-        help='Optional package .zip for building a full installer')
+                     help='Optional package .zip for building a full installer')
     @CommandArgument('--output', '-o', type=str, required=True,
-        help='Output filename')
+                     help='Output filename')
     @CommandArgument('--package-name', type=str, required=False,
-        help='Name of the package being rebuilt')
+                     help='Name of the package being rebuilt')
     @CommandArgument('--sfx-stub', type=str, required=True,
-        help='Path to the self-extraction stub.')
+                     help='Path to the self-extraction stub.')
     @CommandArgument('--use-upx', required=False, action='store_true',
-        help='Run UPX on the self-extraction stub.')
+                     help='Run UPX on the self-extraction stub.')
     def repackage_installer(self, tag, setupexe, package, output, package_name, sfx_stub, use_upx):
         from mozbuild.repackaging.installer import repackage_installer
         repackage_installer(
@@ -2824,14 +2838,14 @@ class Repackage(MachCommandBase):
     @SubCommand('repackage', 'mar',
                 description='Repackage into complete MAR file')
     @CommandArgument('--input', '-i', type=str, required=True,
-        help='Input filename')
+                     help='Input filename')
     @CommandArgument('--mar', type=str, required=True,
-        help='Mar binary path')
+                     help='Mar binary path')
     @CommandArgument('--output', '-o', type=str, required=True,
-        help='Output filename')
+                     help='Output filename')
     @CommandArgument('--format', type=str, default='lzma',
-        choices=('lzma', 'bz2'),
-        help='Mar format')
+                     choices=('lzma', 'bz2'),
+                     help='Mar format')
     def repackage_mar(self, input, mar, output, format):
         from mozbuild.repackaging.mar import repackage_mar
         repackage_mar(self.topsrcdir, input, mar, output, format)
