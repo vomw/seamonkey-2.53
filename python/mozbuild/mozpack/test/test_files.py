@@ -57,7 +57,6 @@ import mozunit
 import os
 import random
 import six
-import string
 import sys
 import tarfile
 import mozpack.path as mozpath
@@ -161,7 +160,10 @@ class TestDest(TestWithTmpDir):
         self.assertEqual(dest.read(), 'qux')
 
 
-rand = ''.join(random.choice(string.letters) for i in xrange(131597))
+rand = b''.join(random.choice(
+     b'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ')
+                for i in six.moves.xrange(131597))
+
 samples = [
     '',
     'test',
@@ -673,8 +675,9 @@ class TestDeflatedFile(TestWithTmpDir):
         contents = {}
         with JarWriter(src) as jar:
             for content in samples:
-                name = ''.join(random.choice(string.letters)
-                               for i in xrange(8))
+                name = b''.join(random.choice(
+                    b'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ')
+                    for i in range(8))
                 jar.add(name, content, compress=True)
                 contents[name] = content
 
