@@ -11,7 +11,6 @@ from mozbuild.base import (
     BuildEnvironmentNotFoundException,
     MozbuildObject,
 )
-import mozfile
 import mozpack.path as mozpath
 import os
 import re
@@ -341,14 +340,16 @@ license file's hash.
         vendor_dir = mozpath.join(self.topsrcdir, relative_vendor_dir)
 
         # We use check_call instead of mozprocess to ensure errors are displayed.
-        # We do an |update -p| here to regenerate the Cargo.lock file with minimal changes. See bug 1324462
+        # We do an |update -p| here to regenerate the Cargo.lock file with minimal
+        # changes. See bug 1324462
         subprocess.check_call([cargo, 'update', '-p', 'gkrust'], cwd=self.topsrcdir)
 
         subprocess.check_call([cargo, 'vendor', '--quiet', '--sync', 'Cargo.lock'] + [vendor_dir], cwd=self.topsrcdir)
 
         if not self._check_licenses(vendor_dir):
-            self.log(logging.ERROR, 'license_check_failed', {},
-                     '''The changes from `mach vendor rust` will NOT be added to version control.''')
+            self.log(
+                logging.ERROR, 'license_check_failed', {},
+                '''The changes from `mach vendor rust` will NOT be added to version control.''')
             sys.exit(1)
 
         self.repository.add_remove_files(vendor_dir)
@@ -390,4 +391,6 @@ The changes from `mach vendor rust` will NOT be added to version control.
 Please consider finding ways to reduce the size of the vendored packages.
 For instance, check the vendored packages for unusually large test or
 benchmark files that don't need to be published to crates.io and submit
-a pull request upstream to ignore those files when publishing.'''.format(size=cumulative_added_size))
+a pull request upstream to ignore those files when publishing.'''.format(
+                size=cumulative_added_size)
+            )

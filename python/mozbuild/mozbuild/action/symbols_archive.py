@@ -12,6 +12,7 @@ from mozpack.files import FileFinder
 from mozpack.mozjar import JarWriter
 import mozpack.path as mozpath
 
+
 def make_archive(archive_name, base, exclude, include, compress):
     finder = FileFinder(base, ignore=exclude)
     if not include:
@@ -28,6 +29,7 @@ def make_archive(archive_name, base, exclude, include, compress):
                     writer.add(p.encode('utf-8'), f, mode=f.mode,
                                compress=should_compress, skip_duplicates=True)
 
+
 def main(argv):
     parser = argparse.ArgumentParser(description='Produce a symbols archive')
     parser.add_argument('archive', help='Which archive to generate')
@@ -39,6 +41,7 @@ def main(argv):
     args = parser.parse_args(argv)
 
     make_archive(args.archive, args.base, args.exclude, args.include, args.compress)
+
 
 if __name__ == '__main__':
     main(sys.argv[1:])

@@ -135,10 +135,10 @@ class TestMozConfigure(BaseConfigureTest):
                 {'PATH': '/usr/bin', 'MAKENSISU': '/usr/bin/makensis'})
             return sandbox._value_for(sandbox['nsis_version'])
 
-        with self.assertRaises(SystemExit) as e:
+        with self.assertRaises(SystemExit):
             check_nsis_version('v2.5')
 
-        with self.assertRaises(SystemExit) as e:
+        with self.assertRaises(SystemExit):
             check_nsis_version('v3.0a2')
 
         self.assertEquals(check_nsis_version('v3.0b1'), '3.0b1')
