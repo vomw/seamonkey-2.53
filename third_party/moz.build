@@ -1,0 +1,2 @@
+with Files('sqlite3/**'):
+    BUG_COMPONENT = ('Toolkit', 'Storage')
