@@ -1,5 +1,4 @@
 browser/components/translation/cld2/
-db/sqlite3/src/
 dom/media/platforms/ffmpeg/libav
 extensions/spellcheck/hunspell/src/
 gfx/angle/
