@@ -1,0 +1,22 @@
+--- nsExceptionHandler.cpp
++++ nsExceptionHandler.cpp
+@@ -1336,19 +1326,16 @@ static bool ShouldReport() {
+ 
+   return true;
+ }
+ 
+ #if !defined(XP_WIN)
+ 
+ static bool Filter(void* context) {
+   mozilla::IOInterposer::Disable();
+-#  if defined(DEBUG) && defined(HAS_DLL_BLOCKLIST)
+-  DllBlocklist_Shutdown();
+-#  endif
+   return true;
+ }
+ 
+ static bool ChildFilter(void* context) {
+   mozilla::IOInterposer::Disable();
+   PrepareChildExceptionTimeAnnotations(context);
+   return true;
+ }
