@@ -745,6 +745,6 @@ if CONFIG['CC_TYPE'] == 'clang':
 GENERATED_FILES += ['gc/StatsPhasesGenerated.h']
 StatsPhasesGeneratedHeader = GENERATED_FILES['gc/StatsPhasesGenerated.h']
 StatsPhasesGeneratedHeader.script = 'gc/GenerateStatsPhases.py:generateHeader'
-GENERATED_FILES += ['gc/StatsPhasesGenerated.cpp']
-StatsPhasesGeneratedCpp = GENERATED_FILES['gc/StatsPhasesGenerated.cpp']
+GENERATED_FILES += ['gc/StatsPhasesGenerated.inc']
+StatsPhasesGeneratedCpp = GENERATED_FILES['gc/StatsPhasesGenerated.inc']
 StatsPhasesGeneratedCpp.script = 'gc/GenerateStatsPhases.py:generateCpp'
