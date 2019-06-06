@@ -1,2 +1,3 @@
-1408481-58a1.patch       Fix gfx/2d/ScaledFontMac.cpp. Uncomment font_smoothing. Needs later webrender from 2017/10/27.
-1472894-1-63a1.patch     /dom/canvas/test/webgl-conf\mochitest-errata.ini
+1408481-58a1.patch       /gfx/2d/ScaledFontMac.cpp.                                      Uncomment font_smoothing. Needs later webrender from 2017/10/27.
+1472894-1-63a1.patch     /dom/canvas/test/webgl-conf/mochitest-errata.ini
+1551639-1-69a1.patch     /layout/style/moz.build                                         Dependent on Bug 1471114.
