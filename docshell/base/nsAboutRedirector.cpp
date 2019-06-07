@@ -58,8 +58,7 @@ static const RedirEntry kRedirMap[] = {
   },
   {
     "license", "chrome://global/content/license.html",
-    nsIAboutModule::URI_SAFE_FOR_UNTRUSTED_CONTENT |
-      nsIAboutModule::MAKE_LINKABLE
+    nsIAboutModule::URI_SAFE_FOR_UNTRUSTED_CONTENT
   },
   {
     "logo", "chrome://branding/content/about.png",
