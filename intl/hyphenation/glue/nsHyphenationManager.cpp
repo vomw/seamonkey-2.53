@@ -79,9 +79,6 @@ already_AddRefed<nsHyphenator> nsHyphenationManager::GetHyphenator(
   if (hyph) {
     return hyph.forget();
   }
-  nsAutoCString hyphCapPref("intl.hyphenate-capitalized.");
-  hyphCapPref.Append(nsAtomCString(aLocale));
-  bool hyphenateCapitalized = Preferences::GetBool(hyphCapPref.get());
   nsCOMPtr<nsIURI> uri = mPatternFiles.Get(aLocale);
   if (!uri) {
     nsCOMPtr<nsIAtom> alias = mHyphAliases.Get(aLocale);
@@ -113,7 +110,9 @@ already_AddRefed<nsHyphenator> nsHyphenationManager::GetHyphenator(
       }
     }
   }
-  hyph = new nsHyphenator(uri, hyphenateCapitalized);
+  nsAutoCString hyphCapPref("intl.hyphenate-capitalized.");
+  hyphCapPref.Append(nsAtomCString(aLocale));
+  hyph = new nsHyphenator(uri, Preferences::GetBool(hyphCapPref.get()));
   if (hyph->IsValid()) {
     mHyphenators.Put(aLocale, hyph);
     return hyph.forget();
