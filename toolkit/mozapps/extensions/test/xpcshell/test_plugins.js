@@ -120,7 +120,7 @@ function run_test_1() {
       Assert.ok(p.isCompatible);
       Assert.ok(p.providesUpdatesSecurely);
       Assert.equal(p.blocklistState, 0);
-      Assert.equal(p.permissions, AddonManager.PERM_CAN_DISABLE | AddonManager.PERM_CAN_ENABLE);
+      Assert.equal(p.permissions, AddonManager.PERM_CAN_DISABLE);
       Assert.equal(p.pendingOperations, 0);
       Assert.ok(p.size > 0);
       Assert.equal(p.size, getFileSize(testPlugin));
@@ -152,6 +152,7 @@ function run_test_2(p) {
   ensure_test_completed();
 
   Assert.ok(p.userDisabled);
+  Assert.equal(p.permissions, AddonManager.PERM_CAN_ASK_TO_ACTIVATE);
   Assert.ok(!p.appDisabled);
   Assert.ok(!p.isActive);
 
@@ -179,13 +180,13 @@ function run_test_3(p) {
 
   ensure_test_completed();
 
-  Assert.ok(!p.userDisabled);
+  Assert.equal(p.userDisabled, "askToActivate");
   Assert.ok(!p.appDisabled);
   Assert.ok(p.isActive);
 
   AddonManager.getAddonByID(gID, function(p2) {
     Assert.notEqual(p2, null);
-    Assert.ok(!p2.userDisabled);
+    Assert.equal(p2.userDisabled, "askToActivate");
     Assert.ok(!p2.appDisabled);
     Assert.ok(p2.isActive);
     Assert.equal(p2.name, "Shockwave Flash");
