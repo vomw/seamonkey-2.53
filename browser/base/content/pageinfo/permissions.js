@@ -64,11 +64,6 @@ function initRow(aPartId) {
   var command  = document.getElementById("cmd_" + aPartId + "Toggle");
   var {state} = SitePermissions.get(gPermURI, aPartId);
 
-  // When flash permission state is "Hide", we show it as "Always Ask" in page info.
-  if (aPartId.startsWith("plugin") && state == SitePermissions.PROMPT_HIDE) {
-    defaultState == SitePermissions.UNKNOWN ? state = defaultState : state = SitePermissions.PROMPT;
-  }
-
   if (state != SitePermissions.UNKNOWN) {
     checkbox.checked = false;
     command.removeAttribute("disabled");
