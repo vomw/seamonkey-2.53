@@ -51,6 +51,8 @@ interface nsIPluginTag : nsISupports
 
   readonly attribute PRTime lastModifiedTime;
 
+  readonly attribute boolean isFlashPlugin;
+
   void getMimeTypes([optional] out unsigned long aCount,
                     [retval, array, size_is(aCount)] out wstring aResults);
   void getMimeDescriptions([optional] out unsigned long aCount,
