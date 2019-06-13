@@ -770,8 +770,6 @@
                          tooltiptext="&urlbar.screenBlocked.tooltip;"/>
                   <image data-permission-id="persistent-storage" class="blocked-permission-icon persistent-storage-icon" role="button"
                          tooltiptext="&urlbar.persistentStorageBlocked.tooltip;"/>
-                  <image data-permission-id="plugin:flash" class="blocked-permission-icon plugin-icon" role="button"
-                         tooltiptext="&urlbar.flashPluginBlocked.tooltip;"/>
                 </box>
                 <box id="notification-popup-box"
                      hidden="true"

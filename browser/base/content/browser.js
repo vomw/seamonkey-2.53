@@ -7797,12 +7797,7 @@ var gIdentityHandler = {
     container.setAttribute("align", "center");
 
     let img = document.createElement("image");
-    img.classList.add("identity-popup-permission-icon");
-    if (aPermission.id == "plugin:flash") {
-      img.classList.add("plugin-icon");
-    } else {
-      img.classList.add(aPermission.id + "-icon");
-    }
+    img.classList.add("identity-popup-permission-icon", aPermission.id + "-icon");
     if (aPermission.state == SitePermissions.BLOCK)
       img.classList.add("blocked-permission-icon");
     if (aPermission.inUse)
