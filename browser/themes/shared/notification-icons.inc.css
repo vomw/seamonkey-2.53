@@ -240,10 +240,6 @@ html|*#webRTC-previewVideo {
   transition: fill 1.5s;
 }
 
-.plugin-icon.blocked-permission-icon {
-  list-style-image: url(chrome://mozapps/skin/plugins/pluginBlocked-64.png);
-}
-
 #plugin-icon-badge {
   list-style-image: url(chrome://browser/skin/notification-icons.svg#plugin-badge);
   opacity: 0;
