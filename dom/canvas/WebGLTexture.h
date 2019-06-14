@@ -109,6 +109,7 @@ protected:
     void SetImageInfosAtLevel(const char* funcName, uint32_t level,
                               const ImageInfo& newInfo);
 
+
 public:
     // We store information about the various images that are part of this
     // texture. (cubemap faces, mipmap levels)
@@ -387,6 +388,7 @@ public:
                     bool* const out_initFailed);
 
     bool IsMipmapCubeComplete() const;
+    void Truncate();
 
     bool IsCubeMap() const { return (mTarget == LOCAL_GL_TEXTURE_CUBE_MAP); }
 
