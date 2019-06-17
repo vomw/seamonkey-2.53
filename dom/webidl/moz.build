@@ -482,7 +482,6 @@ WEBIDL_FILES = [
     'DocumentTimeline.webidl',
     'DocumentType.webidl',
     'DOMCursor.webidl',
-    'DOMError.webidl',
     'DOMException.webidl',
     'DOMImplementation.webidl',
     'DominatorTree.webidl',
