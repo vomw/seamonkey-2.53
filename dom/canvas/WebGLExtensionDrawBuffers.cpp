@@ -36,8 +36,10 @@ void
 WebGLExtensionDrawBuffers::DrawBuffersWEBGL(const dom::Sequence<GLenum>& buffers)
 {
     if (mIsLost) {
+      if (mContext) {
         mContext->ErrorInvalidOperation("drawBuffersWEBGL: Extension is lost.");
-        return;
+      }
+      return;
     }
 
     mContext->DrawBuffers(buffers);
