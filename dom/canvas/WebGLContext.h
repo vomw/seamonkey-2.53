@@ -20,6 +20,7 @@
 #include "mozilla/gfx/2D.h"
 #include "mozilla/LinkedList.h"
 #include "mozilla/UniquePtr.h"
+#include "mozilla/WeakPtr.h"
 #include "nsCycleCollectionNoteChild.h"
 #include "nsICanvasRenderingContextInternal.h"
 #include "nsLayoutUtils.h"
@@ -267,13 +268,12 @@ struct TexImageSourceAdapter final : public TexImageSource
 
 ////////////////////////////////////////////////////////////////////////////////
 
-class WebGLContext
-    : public nsICanvasRenderingContextInternal
-    , public nsSupportsWeakReference
-    , public WebGLContextUnchecked
-    , public WebGLRectangleObject
-    , public nsWrapperCache
-{
+class WebGLContext : public nsICanvasRenderingContextInternal,
+                     public nsSupportsWeakReference,
+                     public WebGLContextUnchecked,
+                     public WebGLRectangleObject,
+                     public nsWrapperCache,
+                     public SupportsWeakPtr<WebGLContext> {
     friend class ScopedDrawHelper;
     friend class ScopedDrawWithTransformFeedback;
     friend class ScopedFBRebinder;
@@ -320,11 +320,12 @@ protected:
 
 public:
     NS_DECL_CYCLE_COLLECTING_ISUPPORTS
+    NS_DECL_CYCLE_COLLECTION_SCRIPT_HOLDER_CLASS_AMBIGUOUS(
+        WebGLContext, nsICanvasRenderingContextInternal)
+    MOZ_DECLARE_WEAKREFERENCE_TYPENAME(WebGLContext)
 
-    NS_DECL_CYCLE_COLLECTION_SCRIPT_HOLDER_CLASS_AMBIGUOUS(WebGLContext,
-                                                           nsICanvasRenderingContextInternal)
-
-    virtual JSObject* WrapObject(JSContext* cx, JS::Handle<JSObject*> givenProto) override = 0;
+    virtual JSObject* WrapObject(JSContext* cx, 
+                                 JS::Handle<JSObject*> givenProto) override = 0;
 
     virtual void OnVisibilityChange() override;
     virtual void OnMemoryPressure() override;
