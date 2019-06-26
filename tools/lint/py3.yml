@@ -43,7 +43,6 @@ py3:
         - tools/jprof
         - tools/profiler
         - tools/rb
-        - tools/update-packaging
         - xpcom/idl-parser
         - xpcom/typelib
     extensions: ['py']
