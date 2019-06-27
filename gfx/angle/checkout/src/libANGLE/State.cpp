@@ -1563,7 +1563,10 @@ void State::detachBuffer(const Context *context, const Buffer *buffer)
         curTransformFeedback->detachBuffer(context, bufferName);
     }
 
-    getVertexArray()->detachBuffer(context, bufferName);
+    if (getVertexArray()->detachBuffer(context, bufferName))
+    {
+        mDirtyObjects.set(DIRTY_OBJECT_VERTEX_ARRAY);
+    }
 
     for (auto &buf : mUniformBuffers)
     {
