@@ -158,7 +158,7 @@ var gPluginHandler = {
 
       case "block":
         permission = Ci.nsIPermissionManager.PROMPT_ACTION;
-        expireType = Ci.nsIPermissionManager.EXPIRE_NEVER;
+        expireType = Ci.nsIPermissionManager.EXPIRE_SESSION;
         expireTime = 0;
         histogram.add(2);
         switch (aPluginInfo.blocklistState) {
@@ -289,7 +289,6 @@ var gPluginHandler = {
       pluginInfo.detailsLink = url;
 
       let chromeWin = window.QueryInterface(Ci.nsIDOMChromeWindow);
-      let isWindowPrivate = PrivateBrowsingUtils.isWindowPrivate(chromeWin);
 
       let active = pluginInfo.fallbackType == Ci.nsIObjectLoadingContent.PLUGIN_ACTIVE;
 
@@ -339,24 +338,21 @@ var gPluginHandler = {
         dismiss: true,
       };
 
-      let secondaryActions = null;
-      if (!isWindowPrivate) {
-        secondaryActions = [{
-          callback: () => {
-            let browserRef = weakBrowser.get();
-            if (browserRef) {
-              if (pluginInfo.fallbackType == Ci.nsIObjectLoadingContent.PLUGIN_ACTIVE) {
-                this._updatePluginPermission(browserRef, pluginInfo, "block");
-              } else {
-                this._updatePluginPermission(browserRef, pluginInfo, "continueblocking");
-              }
+      let secondaryActions = [{
+        callback: () => {
+          let browserRef = weakBrowser.get();
+          if (browserRef) {
+            if (pluginInfo.fallbackType == Ci.nsIObjectLoadingContent.PLUGIN_ACTIVE) {
+              this._updatePluginPermission(browserRef, pluginInfo, "block");
+            } else {
+              this._updatePluginPermission(browserRef, pluginInfo, "continueblocking");
             }
-          },
-          label: gNavigatorBundle.getString("flashActivate.noAllow"),
-          accessKey: gNavigatorBundle.getString("flashActivate.noAllow.accesskey"),
-          dismiss: true,
-        }];
-      }
+          }
+        },
+        label: gNavigatorBundle.getString("flashActivate.noAllow"),
+        accessKey: gNavigatorBundle.getString("flashActivate.noAllow.accesskey"),
+        dismiss: true,
+      }];
 
       PopupNotifications.show(browser, "click-to-play-plugins",
                                              description, "plugins-notification-icon",
