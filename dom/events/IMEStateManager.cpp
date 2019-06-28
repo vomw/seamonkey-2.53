@@ -79,6 +79,8 @@ GetActionCauseName(InputContextAction::Cause aCause)
       return "CAUSE_MOUSE";
     case InputContextAction::CAUSE_TOUCH:
       return "CAUSE_TOUCH";
+    case InputContextAction::CAUSE_LONGPRESS:
+      return "CAUSE_LONGPRESS";
     default:
       return "illegal value";
   }
