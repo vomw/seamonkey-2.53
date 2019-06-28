@@ -39,8 +39,6 @@ py2:
         - testing/instrumentation/runinstrumentation.py
         - testing/mochitest
         - testing/mozharness
-        - testing/remotecppunittests.py
-        - testing/runcppunittests.py
         - testing/runtimes
         - testing/tools
         - testing/tps
