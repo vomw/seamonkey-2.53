@@ -263,10 +263,10 @@ public:
 
     MOZ_MUST_USE nsresult SpeculativeConnect(nsHttpConnectionInfo *ci,
                                              nsIInterfaceRequestor *callbacks,
-                                             uint32_t caps = 0)
-    {
-        TickleWifi(callbacks);
-        return mConnMgr->SpeculativeConnect(ci, callbacks, caps);
+                                             uint32_t caps = 0) {
+      TickleWifi(callbacks);
+      RefPtr<nsHttpConnectionInfo> clone = ci->Clone();
+      return mConnMgr->SpeculativeConnect(clone, callbacks, caps);
     }
 
     // Alternate Services Maps are main thread only
