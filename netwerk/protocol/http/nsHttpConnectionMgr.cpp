@@ -445,11 +445,14 @@ nsHttpConnectionMgr::VerifyTraffic()
     return PostEvent(&nsHttpConnectionMgr::OnMsgVerifyTraffic);
 }
 
-nsresult
-nsHttpConnectionMgr::DoShiftReloadConnectionCleanup(nsHttpConnectionInfo *aCI)
-{
-    return PostEvent(&nsHttpConnectionMgr::OnMsgDoShiftReloadConnectionCleanup,
-                     0, aCI);
+nsresult nsHttpConnectionMgr::DoShiftReloadConnectionCleanup(
+    nsHttpConnectionInfo *aCI) {
+  RefPtr<nsHttpConnectionInfo> ci;
+  if (aCI) {
+    ci = aCI->Clone();
+  }
+  return PostEvent(&nsHttpConnectionMgr::OnMsgDoShiftReloadConnectionCleanup, 0,
+                   ci);
 }
 
 class SpeculativeConnectArgs : public ARefBase
