@@ -29,7 +29,6 @@ py3:
         - security/manager/ssl
         - security/nss
         - servo
-        - testing/awsy
         - testing/gtest
         - testing/mochitest
         - testing/mozharness
