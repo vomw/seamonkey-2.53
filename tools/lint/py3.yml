@@ -22,7 +22,6 @@ py3:
         - layout/tools/reftest
         - media
         - memory/replace
-        - modules/freetype2
         - nsprpub
         - python/safety
         - security/manager/ssl
