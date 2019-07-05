@@ -27,7 +27,6 @@ py2:
         - other-licenses
         - python/devtools
         - python/mach
-        - python/mozbuild
         - python/mozversioncontrol
         - security
         - servo
