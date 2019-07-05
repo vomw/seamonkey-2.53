@@ -32,8 +32,6 @@ py2:
         - security
         - servo
         - testing/awsy
-        - testing/firefox-ui
-        - testing/geckodriver
         - testing/gtest
         - testing/mochitest
         - testing/mozharness
