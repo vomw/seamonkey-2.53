@@ -14,8 +14,9 @@ function setup_crash() {
   // Initialize the terminator
   // (normally, this is done through the manifest file, but xpcshell
   // doesn't take them into account).
-  let terminator = Cc["@mozilla.org/toolkit/shutdown-terminator;1"].
-    createInstance(Ci.nsIObserver);
+  let terminator = Cc[
+    "@mozilla.org/toolkit/shutdown-terminator;1"
+  ].createInstance(Ci.nsIObserver);
   terminator.observe(null, "profile-after-change", null);
 
   // Inform the terminator that shutdown has started
@@ -26,7 +27,6 @@ function setup_crash() {
   dump("Waiting (actively) for the crash\n");
   Services.tm.spinEventLoopUntil(() => false);
 }
-
 
 function after_crash(mdump, extra) {
   info("Crash signature: " + JSON.stringify(extra, null, "\t"));
