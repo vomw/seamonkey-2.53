@@ -26,7 +26,6 @@ py2:
         - nsprpub
         - other-licenses
         - python/devtools
-        - python/mach
         - security
         - servo
         - testing/awsy
