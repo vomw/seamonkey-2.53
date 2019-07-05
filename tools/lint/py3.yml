@@ -17,7 +17,6 @@ py3:
         - intl/icu
         - ipc/chromium
         - ipc/ipdl
-        - js/src
         - layout/reftests
         - layout/style
         - layout/tools/reftest
