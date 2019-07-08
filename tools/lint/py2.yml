@@ -9,7 +9,6 @@ py2:
         - build
         - client.py
         - config
-        - configure.py
         - devtools/shared/css/generated/mach_commands.py
         - dom
         - editor
