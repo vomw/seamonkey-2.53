@@ -420,6 +420,8 @@ def get_compiler_info(compiler, language):
     # We then only include the version information when the compiler matches
     # the feature check, so that an unsupported version of clang would have
     # no version number.
+    # Bug 1562389: We don't check _MT here because it is either clang-cl or
+    # msvc. Building Android is not supported or used anyway.
     check = dedent('''\
         #if defined(_MSC_VER)
         #if defined(__clang__)
@@ -586,8 +588,7 @@ def check_compiler(compiler, language, target):
         elif (info.cpu, target.cpu) in same_arch:
             flags.append('-m64')
         elif info.type == 'clang-cl' and target.cpu == 'aarch64':
-            # clang-cl uses a different name for this target
-            flags.append('--target=aarch64-windows-msvc')
+            flags.append('--target=%s' % target.toolchain)
         elif info.type == 'clang':
             flags.append('--target=%s' % target.toolchain)
 
