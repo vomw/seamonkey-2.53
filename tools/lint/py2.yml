@@ -8,7 +8,6 @@ py2:
         - browser
         - build
         - client.py
-        - config
         - devtools/shared/css/generated/mach_commands.py
         - dom
         - editor
