@@ -35,7 +35,6 @@ py3:
         - testing/xpcshell
         - testing/web-platform
         - toolkit
-        - tools/jprof
         - tools/profiler
         - tools/rb
         - xpcom/idl-parser
