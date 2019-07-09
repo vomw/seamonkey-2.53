@@ -69,11 +69,11 @@ add_task(async function test_sanitize() {
     testSanitize("Website | Page!", "Website | Page!");
     testSanitize("Directory Listing: /a/b/", "Directory Listing  _a_b_");
   } else {
-    testSanitize(kSpecialChars, kSpecialChars);
-    testSanitize(" :: Website :: ", ":: Website ::");
+    testSanitize(kSpecialChars, kSpecialChars.replace(/[:]/g, " "));
+    testSanitize(" :: Website :: ", "Website");
     testSanitize("* Website!", "* Website!");
     testSanitize("Website | Page!", "Website | Page!");
-    testSanitize("Directory Listing: /a/b/", "Directory Listing: _a_b_");
+    testSanitize("Directory Listing: /a/b/", "Directory Listing  _a_b_");
   }
 
   // Conversion of consecutive runs of slashes and backslashes to underscores.
@@ -92,6 +92,9 @@ add_task(async function test_sanitize() {
   testSanitize("..", "");
   testSanitize(" ", "");
   testSanitize(" . ", "");
+
+  // Stripping of colons:
+  testSanitize("foo:bar", "foo bar");
 });
 
 add_task(async function test_splitBaseNameAndExtension() {
