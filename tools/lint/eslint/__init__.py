@@ -8,6 +8,7 @@ from __future__ import absolute_import, print_function
 
 import json
 import os
+import re
 import signal
 import sys
 
@@ -101,7 +102,12 @@ def lint(paths, config, binary=None, fix=None, setup=None, **lintargs):
     try:
         jsonresult = json.loads(proc.output[0])
     except ValueError:
-        print(ESLINT_ERROR_MESSAGE.format("\n".join(proc.output)))
+        output = "\n".join(proc.output)
+        if re.search(r'No files matching the pattern "(.*)" were found.', output):
+            print("warning: no files to lint (eslint)")
+            return []
+
+        print(ESLINT_ERROR_MESSAGE.format(output))
         return 1
 
     results = []
