@@ -11,7 +11,6 @@ py3:
         - client.py
         - dom/bindings
         - dom/canvas/test
-        - dom/media/test
         - gfx
         - intl/icu
         - ipc/chromium
