@@ -9,7 +9,8 @@ import errno
 import os
 import re
 import subprocess
-import which
+
+from mozfile import which
 
 from distutils.version import LooseVersion
 
@@ -44,17 +45,18 @@ def get_tool_path(tool):
     # "hg.bat," and "hg" (a Python script). "which" will happily return the
     # Python script, which will cause subprocess to choke. Explicitly favor
     # the Windows version over the plain script.
-    try:
-        return which.which(tool + '.exe')
-    except which.WhichError:
-        try:
-            return which.which(tool)
-        except which.WhichError:
-            pass
+    which_tool = which(tool + '.exe')
+    if which_tool:
+        return which_tool
+    else:
+        which_tool = which(tool)
 
-    raise MissingVCSTool('Unable to obtain %s path. Try running '
-                         '|mach bootstrap| to ensure your environment is up to '
-                         'date.' % tool)
+    if which_tool:
+        return which_tool
+    else:
+        raise MissingVCSTool('Unable to obtain %s path. Try running '
+                             '|mach bootstrap| to ensure your environment is '
+                             'up to date.' % tool)
 
 
 class Repository(object):
