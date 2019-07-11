@@ -34,17 +34,7 @@ BROWSER_CHROME_URL=chrome://browser/content/browser.xul
 MOZ_BRANDING_DIRECTORY=browser/branding/unofficial
 MOZ_OFFICIAL_BRANDING_DIRECTORY=browser/branding/official
 MOZ_APP_ID={ec8030f7-c20a-464f-9b0e-13a3a9e97384}
-# ACCEPTED_MAR_CHANNEL_IDS should usually be the same as the value MAR_CHANNEL_ID.
-# If more than one ID is needed, then you should use a comma separated list
-# of values.
-# The MAR_CHANNEL_ID must not contain the following 3 characters: ",\t "
-if test "$MOZ_UPDATE_CHANNEL" = "aurora"; then
-  ACCEPTED_MAR_CHANNEL_IDS=firefox-mozilla-aurora
-  MAR_CHANNEL_ID=firefox-mozilla-aurora
-else
-  ACCEPTED_MAR_CHANNEL_IDS=firefox-mozilla-release
-  MAR_CHANNEL_ID=firefox-mozilla-release
-fi
+
 MOZ_PROFILE_MIGRATOR=1
 
 # Enable checking that add-ons are signed by the trusted root
