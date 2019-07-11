@@ -37,11 +37,15 @@
 # It uses the C preprocessor to process its inputs.
 
 from __future__ import with_statement
+
+import errno
 import re, sys, os, subprocess
 import mozpack.path as mozpath
 import shlex
-import which
+
 import buildconfig
+import mozpack.path as mozpath
+from mozfile import which
 
 def ToCAsciiArray(lines):
   result = []
@@ -105,7 +109,11 @@ def embed(cxx, preprocessorOption, cppflags, msgs, sources, c_out, js_out, names
 
 def preprocess(cxx, preprocessorOption, source, args = []):
   if (not os.path.exists(cxx[0])):
-    cxx[0] = which.which(cxx[0])
+      binary = cxx[0]
+      cxx[0] = which(binary)
+      if not cxx[0]:
+          raise OSError(errno.ENOENT, "%s not found on PATH" % binary)
+
   # Clang seems to complain and not output anything if the extension of the
   # input is not something it recognizes, so just fake a .cpp here.
   tmpIn = 'self-hosting-cpp-input.cpp';
