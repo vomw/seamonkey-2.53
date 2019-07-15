@@ -15,7 +15,7 @@ mozilla.pth:third_party/python/cram
 mozilla.pth:third_party/python/dlmanager
 mozilla.pth:third_party/python/fluent
 mozilla.pth:third_party/python/funcsigs
-mozilla.pth:third_party/python/futures
+python2:mozilla.pth:third_party/python/futures
 mozilla.pth:third_party/python/more-itertools
 mozilla.pth:third_party/python/pathlib2
 mozilla.pth:third_party/python/gyp/pylib
