@@ -31,7 +31,6 @@ py2:
         - testing/mochitest
         - testing/mozharness
         - testing/tools
-        - testing/tps
         - testing/web-platform
         - third_party
         - toolkit
