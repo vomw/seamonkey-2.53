@@ -31,7 +31,6 @@ py2:
         - testing/instrumentation/runinstrumentation.py
         - testing/mochitest
         - testing/mozharness
-        - testing/runtimes
         - testing/tools
         - testing/tps
         - testing/web-platform
