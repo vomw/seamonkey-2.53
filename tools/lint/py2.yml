@@ -23,7 +23,6 @@ py2:
         - netwerk
         - nsprpub
         - other-licenses
-        - python/devtools
         - python/mozversioncontrol
         - security
         - servo
