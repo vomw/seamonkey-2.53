@@ -29,7 +29,6 @@ py2:
         - testing/gtest
         - testing/mochitest
         - testing/mozharness
-        - testing/runtimes
         - testing/tools
         - testing/tps
         - testing/web-platform
