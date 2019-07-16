@@ -16,8 +16,8 @@ pref("devtools.devedition.promo.url", "https://www.mozilla.org/firefox/developer
 // Developer toolbar preferences
 pref("devtools.toolbar.enabled", true);
 
-// Enable DevTools WebIDE by default
-pref("devtools.webide.enabled", true);
+// Disable WebIDE by default (Bug 1539451)
+pref("devtools.webide.enabled", false);
 
 // Toolbox preferences
 pref("devtools.toolbox.footer.height", 250);
