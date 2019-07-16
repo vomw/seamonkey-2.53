@@ -9,6 +9,7 @@
 
 // needed for HeadersGuardEnum.
 #include "mozilla/dom/HeadersBinding.h"
+#include "mozilla/dom/RequestBinding.h"
 #include "mozilla/dom/UnionTypes.h"
 
 #include "nsClassHashtable.h"
@@ -123,14 +124,14 @@ public:
   static already_AddRefed<InternalHeaders>
   BasicHeaders(InternalHeaders* aHeaders);
 
-  static already_AddRefed<InternalHeaders>
-  CORSHeaders(InternalHeaders* aHeaders);
+  static already_AddRefed<InternalHeaders> CORSHeaders(
+      InternalHeaders* aHeaders,
+      RequestCredentials mCredentialsMode = RequestCredentials::Omit);
 
-  void
-  GetEntries(nsTArray<InternalHeaders::Entry>& aEntries) const;
+  void GetEntries(nsTArray<InternalHeaders::Entry>& aEntries) const;
 
-  void
-  GetUnsafeHeaders(nsTArray<nsCString>& aNames) const;
+  void GetUnsafeHeaders(nsTArray<nsCString>& aNames) const;
+
 private:
   virtual ~InternalHeaders();
 
