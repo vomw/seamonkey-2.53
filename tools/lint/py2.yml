@@ -36,7 +36,6 @@ py2:
         - third_party
         - toolkit
         - tools/docs
-        - tools/jprof/split-profile.py
         - tools/lint
         - tools/power/mach_commands.py
         - tools/profiler
