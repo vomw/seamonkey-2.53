@@ -1,0 +1,20 @@
+--- mach_commands.py
++++ mach_commands.py
+@@ -134,16 +134,17 @@ def create_parser_addtest():
+ @CommandProvider
+ class AddTest(MachCommandBase):
+     @Command('addtest', category='testing',
+              description='Generate tests based on templates',
+              parser=create_parser_addtest)
+     def addtest(self, suite=None, test=None, doc=None, overwrite=False,
+                 editor=MISSING_ARG, **kwargs):
+         import addtest
++        from moztest.resolve import TEST_SUITES
+ 
+         if not suite and not test:
+             return create_parser_addtest().parse_args(["--help"])
+ 
+         if suite in SUITE_SYNONYMS:
+             suite = SUITE_SYNONYMS[suite]
+ 
+         if test:
