@@ -4,16 +4,20 @@
 
 from __future__ import absolute_import, print_function, unicode_literals
 
-import cPickle as pickle
 import os
 import sys
 
+try:
+    import cPickle as pickle
+except ImportError:
+    import pickle
+
+
+import manifestparser
 import mozpack.path as mozpath
 
 from mozpack.copier import FileCopier
 from mozpack.manifests import InstallManifest
-
-import manifestparser
 
 
 # These definitions provide a single source of truth for modules attempting
