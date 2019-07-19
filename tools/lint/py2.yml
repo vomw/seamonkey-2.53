@@ -26,7 +26,6 @@ py2:
         - python/devtools
         - security
         - servo
-        - testing/awsy
         - testing/gtest
         - testing/instrumentation/runinstrumentation.py
         - testing/mochitest
