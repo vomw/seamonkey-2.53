@@ -35,7 +35,6 @@ py2:
         - testing/web-platform
         - third_party
         - toolkit
-        - tools/lint
         - tools/power/mach_commands.py
         - tools/profiler
         - tools/rb
