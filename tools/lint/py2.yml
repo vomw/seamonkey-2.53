@@ -27,7 +27,6 @@ py2:
         - python/mozversioncontrol
         - security
         - servo
-        - testing/awsy
         - testing/gtest
         - testing/instrumentation/runinstrumentation.py
         - testing/mochitest
