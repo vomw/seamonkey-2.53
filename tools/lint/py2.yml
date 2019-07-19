@@ -32,7 +32,6 @@ py2:
         - testing/tps
         - testing/web-platform
         - toolkit
-        - tools/docs
         - tools/lint
         - tools/power/mach_commands.py
         - tools/profiler
