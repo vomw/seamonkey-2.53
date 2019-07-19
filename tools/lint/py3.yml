@@ -18,7 +18,6 @@ py3:
         - layout/reftests
         - layout/style
         - layout/tools/reftest
-        - media
         - memory/replace
         - nsprpub
         - python/safety
