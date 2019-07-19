@@ -16,7 +16,6 @@ py2:
         - js/src
         - js/xpconnect
         - layout
-        - media
         - memory
         - modules
         - mozglue
