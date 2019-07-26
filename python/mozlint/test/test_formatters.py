@@ -100,7 +100,7 @@ def result(scope='module'):
             source="if baz:",
         ),
     )
-    result = ResultSummary()
+    result = ResultSummary('/fake/root')
     for c in containers:
         result.issues[c.path].append(c)
     return result
