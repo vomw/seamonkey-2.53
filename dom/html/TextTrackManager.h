@@ -151,13 +151,8 @@ private:
   bool TrackIsDefault(TextTrack* aTextTrack);
 
   void ReportTelemetryForTrack(TextTrack* aTextTrack) const;
-  void ReportTelemetryForCue();
 
   bool IsShutdown() const;
-
-  // If there is at least one cue has been added to the cue list once, we would
-  // report the usage of cue to Telemetry.
-  bool mCueTelemetryReported;
 
   class ShutdownObserverProxy final : public nsIObserver
   {
