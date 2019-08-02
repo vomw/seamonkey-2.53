@@ -9,7 +9,6 @@ py3:
         - browser/extensions
         - build
         - client.py
-        - dom/bindings
         - dom/canvas/test
         - gfx
         - intl/icu
