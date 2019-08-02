@@ -1,5 +1,4 @@
 #! /usr/bin/env python3
-from __future__ import print_function
 assert __name__ == '__main__'
 
 '''
@@ -85,7 +84,7 @@ GN_ENV['DEPOT_TOOLS_WIN_TOOLCHAIN'] = '0'
 # ------------------------------------------------------------------------------
 
 def run_checked(*args, **kwargs):
-    print((' ', args))
+    print(' ', args)
     sys.stdout.flush()
     return subprocess.run(args, check=True, **kwargs)
 
@@ -571,7 +570,7 @@ def export_target(target_name) -> Set[str]:
     # Write it out
 
     mozbuild = target_dir / 'moz.build'
-    print((' ', ' ', f'Writing {mozbuild}'))
+    print(' ', ' ', f'Writing {mozbuild}')
     data = b'\n'.join((x.encode() for x in lines))
     mozbuild.write_bytes(data)
 
