@@ -313,9 +313,6 @@ js/src/jit-test/**
 js/src/tests/**
 js/src/Y.js
 
-# security/ exclusions (pref files).
-security/manager/ssl/security-prefs.js
-
 # Third-party
 media/webrtc/trunk/**
 
