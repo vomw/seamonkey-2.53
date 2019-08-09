@@ -2251,7 +2251,7 @@ static const JSFunctionSpec intrinsic_functions[] = {
     JS_FN("std_String_trim",                     str_trim,                     0,0),
     JS_FN("std_String_trimStart",                str_trimStart,                0,0),
     JS_FN("std_String_trimEnd",                  str_trimEnd,                  0,0),
-#if !EXPOSE_INTL_API
+#if !ENABLE_INTL_API
     JS_FN("std_String_toLocaleLowerCase",        str_toLocaleLowerCase,        0,0),
     JS_FN("std_String_toLocaleUpperCase",        str_toLocaleUpperCase,        0,0),
     JS_FN("std_String_localeCompare",            str_localeCompare,            1,0),
