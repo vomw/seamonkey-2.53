@@ -1078,7 +1078,7 @@ js::intl_toLocaleLowerCase(JSContext* cx, unsigned argc, Value* vp)
     return true;
 }
 
-#if EXPOSE_INTL_API
+#if ENABLE_INTL_API
 
 // String.prototype.toLocaleLowerCase is self-hosted when Intl is exposed,
 // with core functionality performed by the intrinsic above.
@@ -1119,7 +1119,7 @@ js::str_toLocaleLowerCase(JSContext* cx, unsigned argc, Value* vp)
     return true;
 }
 
-#endif // EXPOSE_INTL_API
+#endif // ENABLE_INTL_API
 
 static inline bool
 ToUpperCaseHasSpecialCasing(Latin1Char charCode)
@@ -1466,7 +1466,7 @@ js::intl_toLocaleUpperCase(JSContext* cx, unsigned argc, Value* vp)
     return true;
 }
 
-#if EXPOSE_INTL_API
+#if ENABLE_INTL_API
 
 // String.prototype.toLocaleLowerCase is self-hosted when Intl is exposed,
 // with core functionality performed by the intrinsic above.
@@ -1507,9 +1507,9 @@ js::str_toLocaleUpperCase(JSContext* cx, unsigned argc, Value* vp)
     return true;
 }
 
-#endif // EXPOSE_INTL_API
+#endif // ENABLE_INTL_API
 
-#if EXPOSE_INTL_API
+#if ENABLE_INTL_API
 
 // String.prototype.localeCompare is self-hosted when Intl is exposed.
 
@@ -1544,9 +1544,9 @@ js::str_localeCompare(JSContext* cx, unsigned argc, Value* vp)
     return true;
 }
 
-#endif // EXPOSE_INTL_API
+#endif // ENABLE_INTL_API
 
-#if EXPOSE_INTL_API
+#if ENABLE_INTL_API
 
 // ES2017 draft rev 45e890512fd77add72cc0ee742785f9f6f6482de
 // 21.1.3.12 String.prototype.normalize ( [ form ] )
@@ -1682,7 +1682,7 @@ js::str_normalize(JSContext* cx, unsigned argc, Value* vp)
     return true;
 }
 
-#endif // EXPOSE_INTL_API
+#endif // ENABLE_INTL_API
 
 bool
 js::str_charAt(JSContext* cx, unsigned argc, Value* vp)
@@ -3569,7 +3569,7 @@ static const JSFunctionSpec string_methods[] = {
     JS_FN("trim",              str_trim,              0,0),
     JS_FN("trimStart",         str_trimStart,         0,0),
     JS_FN("trimEnd",           str_trimEnd,           0,0),
-#if EXPOSE_INTL_API
+#if ENABLE_INTL_API
     JS_SELF_HOSTED_FN("toLocaleLowerCase", "String_toLocaleLowerCase", 0,0),
     JS_SELF_HOSTED_FN("toLocaleUpperCase", "String_toLocaleUpperCase", 0,0),
     JS_SELF_HOSTED_FN("localeCompare", "String_localeCompare", 1,0),
@@ -3579,7 +3579,7 @@ static const JSFunctionSpec string_methods[] = {
     JS_FN("localeCompare",     str_localeCompare,     1,0),
 #endif
     JS_SELF_HOSTED_FN("repeat", "String_repeat",      1,0),
-#if EXPOSE_INTL_API
+#if ENABLE_INTL_API
     JS_FN("normalize",         str_normalize,         0,0),
 #endif
 
@@ -3880,7 +3880,7 @@ static const JSFunctionSpec string_static_methods[] = {
     JS_SELF_HOSTED_FN("trimRight",       "String_static_trimRight",     1,0),
     JS_SELF_HOSTED_FN("toLocaleLowerCase","String_static_toLocaleLowerCase",1,0),
     JS_SELF_HOSTED_FN("toLocaleUpperCase","String_static_toLocaleUpperCase",1,0),
-#if EXPOSE_INTL_API
+#if ENABLE_INTL_API
     JS_SELF_HOSTED_FN("normalize",       "String_static_normalize",     1,0),
 #endif
     JS_SELF_HOSTED_FN("concat",          "String_static_concat",        2,0),
