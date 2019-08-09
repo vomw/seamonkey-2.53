@@ -858,7 +858,7 @@ function String_static_localeCompare(str1, str2) {
     var locales = arguments.length > 2 ? arguments[2] : undefined;
     var options = arguments.length > 3 ? arguments[3] : undefined;
 /* eslint-disable no-unreachable */
-#if EXPOSE_INTL_API
+#if ENABLE_INTL_API
     return callFunction(String_localeCompare, str1, str2, locales, options);
 #else
     return callFunction(std_String_localeCompare, str1, str2, locales, options);
@@ -1060,7 +1060,7 @@ function String_static_toLocaleLowerCase(string) {
     if (arguments.length < 1)
         ThrowTypeError(JSMSG_MISSING_FUN_ARG, 0, "String.toLocaleLowerCase");
 /* eslint-disable no-unreachable */
-#if EXPOSE_INTL_API
+#if ENABLE_INTL_API
     var locales = arguments.length > 1 ? arguments[1] : undefined;
     return callFunction(String_toLocaleLowerCase, string, locales);
 #else
@@ -1074,7 +1074,7 @@ function String_static_toLocaleUpperCase(string) {
     if (arguments.length < 1)
         ThrowTypeError(JSMSG_MISSING_FUN_ARG, 0, "String.toLocaleUpperCase");
 /* eslint-disable no-unreachable */
-#if EXPOSE_INTL_API
+#if ENABLE_INTL_API
     var locales = arguments.length > 1 ? arguments[1] : undefined;
     return callFunction(String_toLocaleUpperCase, string, locales);
 #else
@@ -1083,7 +1083,7 @@ function String_static_toLocaleUpperCase(string) {
 /* eslint-enable no-unreachable */
 }
 
-#if EXPOSE_INTL_API
+#if ENABLE_INTL_API
 function String_static_normalize(string) {
     WarnDeprecatedStringMethod(STRING_GENERICS_NORMALIZE, "normalize");
     if (arguments.length < 1)
