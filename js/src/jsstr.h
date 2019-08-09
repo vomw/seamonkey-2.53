@@ -350,7 +350,7 @@ str_trimEnd(JSContext* cx, unsigned argc, Value* vp);
  * Returns the input string converted to lower case based on the language
  * specific case mappings for the input locale.
  *
- * This function only works #if EXPOSE_INTL_API; if not, it will *crash*.
+ * This function only works #if ENABLE_INTL_API; if not, it will *crash*.
  * Govern yourself accordingly.
  *
  * Usage: lowerCase = intl_toLocaleLowerCase(string, locale)
@@ -362,7 +362,7 @@ intl_toLocaleLowerCase(JSContext* cx, unsigned argc, Value* vp);
  * Returns the input string converted to upper case based on the language
  * specific case mappings for the input locale.
  *
- * This function only works #if EXPOSE_INTL_API; if not, it will *crash*.
+ * This function only works #if ENABLE_INTL_API; if not, it will *crash*.
  * Govern yourself accordingly.
  *
  * Usage: upperCase = intl_toLocaleUpperCase(string, locale)
@@ -370,7 +370,7 @@ intl_toLocaleLowerCase(JSContext* cx, unsigned argc, Value* vp);
 extern MOZ_MUST_USE bool
 intl_toLocaleUpperCase(JSContext* cx, unsigned argc, Value* vp);
 
-#if EXPOSE_INTL_API
+#if ENABLE_INTL_API
 
 // When the Intl API is exposed, String.prototype.to{Lower,Upper}Case is
 // self-hosted.  The core functionality is provided by the intrinsics above.
@@ -386,18 +386,18 @@ str_toLocaleLowerCase(JSContext* cx, unsigned argc, Value* vp);
 extern bool
 str_toLocaleUpperCase(JSContext* cx, unsigned argc, Value* vp);
 
-#endif // EXPOSE_INTL_API
+#endif // ENABLE_INTL_API
 
-#if EXPOSE_INTL_API
+#if ENABLE_INTL_API
 
 // String.prototype.normalize is only implementable if ICU's normalization
 // functionality is available.
 extern bool
 str_normalize(JSContext* cx, unsigned argc, Value* vp);
 
-#endif // EXPOSE_INTL_API
+#endif // ENABLE_INTL_API
 
-#if EXPOSE_INTL_API
+#if ENABLE_INTL_API
 
 // String.prototype.localeCompare is self-hosted when Intl functionality is
 // exposed, and the only intrinsics it requires are provided in the
@@ -411,7 +411,7 @@ str_normalize(JSContext* cx, unsigned argc, Value* vp);
 extern bool
 str_localeCompare(JSContext* cx, unsigned argc, Value* vp);
 
-#endif // EXPOSE_INTL_API
+#endif // ENABLE_INTL_API
 
 extern bool
 str_concat(JSContext* cx, unsigned argc, Value* vp);
