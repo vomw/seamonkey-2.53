@@ -1,0 +1,25 @@
+--- SandboxPolicyUtility.h
++++ SandboxPolicyUtility.h
+@@ -48,15 +48,22 @@ static const char SandboxPolicyUtility[]
+ 
+   (allow signal (target self))
+   (allow sysctl-read)
+   (allow file-read*
+     (literal "/dev/random")
+     (literal "/dev/urandom")
+     (subpath "/usr/share/icu"))
+ 
++  ; Timezone
++  (allow file-read*
++    (subpath "/private/var/db/timezone")
++    (subpath "/usr/share/zoneinfo")
++    (subpath "/usr/share/zoneinfo.default")
++    (literal "/private/etc/localtime"))
++
+   (allow mach-lookup
+     (global-name "com.apple.coreservices.launchservicesd"))
+ )SANDBOX_LITERAL";
+ 
+ }  // namespace mozilla
+ 
+ #endif  // mozilla_SandboxPolicyUtility_h
