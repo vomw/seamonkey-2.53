@@ -5,6 +5,7 @@
 ChromeUtils.import("resource://gre/modules/Services.jsm");
 ChromeUtils.import("resource://gre/modules/FileUtils.jsm");
 ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
+ChromeUtils.import("resource://gre/modules/AppConstants.jsm");
 ChromeUtils.import("resource://gre/modules/KeyValueParser.jsm");
 Cu.importGlobalProperties(["File", "XMLHttpRequest"]);
 
@@ -114,6 +115,37 @@ function getPendingMinidump(id) {
   return [".dmp", ".extra", ".memory.json.gz"].map(suffix => {
     return OS.Path.join(pendingDir, `${id}${suffix}`);
   });
+}
+
+async function synthesizeExtraFile(extra) {
+  let data =
+    "ServerURL=https://crash-reports.mozilla.com/submit?id=" +
+    Services.appinfo.ID +
+    "&version=" +
+    Services.appinfo.version +
+    "&buildid=" +
+    Services.appinfo.appBuildID +
+    "\n" +
+    "Vendor=" +
+    Services.appinfo.vendor +
+    "\n" +
+    "ProductName=" +
+    Services.appinfo.name +
+    "\n" +
+    "ProductID=" +
+    Services.appinfo.ID +
+    "\n" +
+    "Version=" +
+    Services.appinfo.version +
+    "\n" +
+    "BuildID=" +
+    Services.appinfo.appBuildID +
+    "\n" +
+    "ReleaseChannel=" +
+    AppConstants.MOZ_UPDATE_CHANNEL +
+    "\n";
+
+  await OS.File.writeAtomic(extra, data, { encoding: "utf-8" });
 }
 
 async function writeSubmittedReportAsync(crashID, viewURL) {
@@ -334,10 +366,14 @@ Submitter.prototype = {
       OS.File.exists(memory),
     ]);
 
-    if (!dumpExists || !extraExists) {
+    if (!dumpExists) {
       this.notifyStatus(FAILED);
       this.cleanup();
       return this.submitStatusPromise;
+    }
+
+    if (!extraExists) {
+      await synthesizeExtraFile(extra);
     }
 
     this.dump = dump;
