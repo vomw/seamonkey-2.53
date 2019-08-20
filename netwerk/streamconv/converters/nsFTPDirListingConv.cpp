@@ -300,7 +300,7 @@ nsFTPDirListingConv::DigestBufferLines(char *aBuffer, nsCString &aString) {
         // viewers of such a format can then reformat this into the
         // current locale (or anything else they choose)
         PR_FormatTimeUSEnglish(buffer, sizeof(buffer),
-                               "%a, %d %b %Y %H:%M:%S", &result.fe_time );
+                               "%a, %d %b %Y %H:%M:%S GMT", &result.fe_time);
 
         nsAutoCString escaped;
         Unused << NS_WARN_IF(!NS_Escape(nsDependentCString(buffer), escaped, url_Path));
