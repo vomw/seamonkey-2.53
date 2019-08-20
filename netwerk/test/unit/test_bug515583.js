@@ -8,17 +8,16 @@ const tests = [
    "[RWCEM1];1 4 5-MAR-1993 18:09:01.12\r\n" +
    "[RWCEM1]; 4 6-MAR-1993 18:09:01.12\r\n" +
    "[RWCEM1]C;1D 4 7-MAR-1993 18:09:01.12\r\n" +
-   "[RWCEM1]E;1 4 8-MAR-1993 18:09:01.12\r\n"
-  ,
+   "[RWCEM1]E;1 4 8-MAR-1993 18:09:01.12\r\n",
    "300: " + URL + "\n" +
    "200: filename content-length last-modified file-type\n" +
-   "201: \"A\" 2048 Wed%2C%2003%20Mar%201993%2018%3A09%3A01 FILE \n" +
-   "201: \"E\" 2048 Mon%2C%2008%20Mar%201993%2018%3A09%3A01 FILE \n"]
-   ,
-   ["\r\r\r\n"
-   ,
+   '201: "A" 2048 Wed%2C%2003%20Mar%201993%2018%3A09%3A01%20GMT FILE \n' +
+   '201: "E" 2048 Mon%2C%2008%20Mar%201993%2018%3A09%3A01%20GMT FILE \n',
+  ],
+  ["\r\r\r\n",
    "300: " + URL + "\n" +
-   "200: filename content-length last-modified file-type\n"]
+   "200: filename content-length last-modified file-type\n"
+  ],
 ]
 
 function checkData(request, data, ctx) {
