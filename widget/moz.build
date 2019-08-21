@@ -78,7 +78,7 @@ DIRS += ['headless']
 # multiple implementations of widget can be built on the same
 # source tree.
 #
-if CONFIG['MOZ_WIDGET_TOOLKIT'] == 'gtk3':
+if CONFIG['MOZ_WIDGET_TOOLKIT'] == 'gtk':
     DIRS += ['gtk']
 
     XPIDL_SOURCES += [
@@ -251,17 +251,17 @@ if toolkit in ('cocoa', 'windows'):
         'nsBaseClipboard.cpp',
     ]
 
-if toolkit in {'gtk3', 'cocoa', 'windows',
+if toolkit in {'gtk', 'cocoa', 'windows',
                'android'}:
     UNIFIED_SOURCES += [
         'nsBaseFilePicker.cpp',
     ]
 
-if toolkit in ('gtk3', 'windows', 'cocoa'):
+if toolkit in ('gtk', 'windows', 'cocoa'):
     UNIFIED_SOURCES += [
         'nsNativeTheme.cpp',
     ]
-if toolkit == 'gtk3':
+if toolkit == 'gtk':
     XPIDL_SOURCES += [
         'nsIApplicationChooser.idl',
     ]
@@ -289,7 +289,7 @@ if toolkit == 'windows':
         'windows/PCompositorWidget.ipdl',
         'windows/PlatformWidgetTypes.ipdlh',
     ]
-elif 'gtk' in CONFIG['MOZ_WIDGET_TOOLKIT'] and CONFIG['MOZ_X11']:
+elif CONFIG['MOZ_WIDGET_TOOLKIT'] == 'gtk' and CONFIG['MOZ_X11']:
     IPDL_SOURCES = [
         'gtk/PCompositorWidget.ipdl',
         'gtk/PlatformWidgetTypes.ipdlh',
@@ -302,12 +302,8 @@ else:
         'PlatformWidgetTypes.ipdlh',
     ]
 
-widget_dir = toolkit
-if widget_dir == 'gtk3':
-    widget_dir = 'gtk'
-
 LOCAL_INCLUDES += [
-    '/widget/%s' % widget_dir,
+    '/widget/%s' % toolkit,
 ]
 FINAL_LIBRARY = 'xul'
 
