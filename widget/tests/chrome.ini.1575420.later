@@ -1,0 +1,21 @@
+--- chrome.ini
++++ chrome.ini
+@@ -87,17 +87,17 @@ support-files = file_secure_input.html
+ skip-if = toolkit != "cocoa"
+ [test_native_key_bindings_mac.html]
+ skip-if = toolkit != "cocoa" || verify
+ [test_system_status_bar.xul]
+ skip-if = toolkit != "cocoa"
+ 
+ [test_system_font_changes.xul]
+ support-files = system_font_changes.xul
+-run-if = toolkit == 'gtk3' # Currently the test works on only gtk3
++run-if = toolkit == 'gtk' # Currently the test works on only gtk3
+ 
+ # Windows
+ # taskbar_previews.xul
+ # window_state_windows.xul
+ [test_chrome_context_menus_win.xul]
+ skip-if = toolkit != "windows"
+ support-files = chrome_context_menus_win.xul
+ [test_plugin_input_event.html]
