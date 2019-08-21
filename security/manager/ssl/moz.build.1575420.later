@@ -1,0 +1,21 @@
+--- moz.build
++++ moz.build
+@@ -133,17 +133,17 @@ UNIFIED_SOURCES += [
+     'PublicKeyPinningService.cpp',
+     'RootCertificateTelemetryUtils.cpp',
+     'SecretDecoderRing.cpp',
+     'SharedSSLState.cpp',
+     'SSLServerCertVerification.cpp',
+     'TransportSecurityInfo.cpp',
+ ]
+ 
+-if 'gtk' in CONFIG['MOZ_WIDGET_TOOLKIT']:
++if CONFIG['MOZ_WIDGET_TOOLKIT'] == 'gtk':
+     UNIFIED_SOURCES += [
+         'LibSecret.cpp',
+     ]
+     CFLAGS += CONFIG['GLIB_CFLAGS']
+     CXXFLAGS += CONFIG['GLIB_CFLAGS']
+ 
+ if CONFIG['OS_ARCH'] == 'Darwin':
+     UNIFIED_SOURCES += [

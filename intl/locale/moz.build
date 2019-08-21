@@ -12,7 +12,7 @@ if toolkit == 'windows':
     DIRS += ['windows']
 elif toolkit == 'cocoa':
     DIRS += ['mac']
-elif 'gtk' in CONFIG['MOZ_WIDGET_TOOLKIT']:
+elif toolkit == 'gtk':
     DIRS += ['gtk']
 
 XPIDL_SOURCES += [
