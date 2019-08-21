@@ -17,7 +17,7 @@ SOURCES += [
     'nsXRemoteService.cpp',
 ]
 
-if 'gtk' in CONFIG['MOZ_WIDGET_TOOLKIT']:
+if CONFIG['MOZ_WIDGET_TOOLKIT'] == 'gtk':
     SOURCES += [
         'nsGTKRemoteService.cpp',
         'nsRemoteService.cpp',
