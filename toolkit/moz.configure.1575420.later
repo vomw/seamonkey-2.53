@@ -1,0 +1,21 @@
+--- moz.configure
++++ moz.configure
+@@ -1746,17 +1744,17 @@ with only_when(compile_environment & tar
+                when=d3d_compiler_dll.path)
+     set_config('MOZ_D3DCOMPILER_VISTA_DLL_PATH', d3d_compiler_dll.path)
+ 
+ # Remoting protocol support
+ # ==============================================================
+ 
+ @depends(toolkit)
+ def has_remote(toolkit):
+-    if 'gtk' in toolkit or toolkit == 'windows':
++    if toolkit in ('gtk', 'windows'):
+         return True
+ 
+ set_config('MOZ_HAS_REMOTE', has_remote)
+ set_define('MOZ_HAS_REMOTE', has_remote)
+ 
+ 
+ # new XULStore implementation
+ # ==============================================================
