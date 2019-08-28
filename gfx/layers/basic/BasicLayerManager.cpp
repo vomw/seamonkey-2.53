@@ -673,9 +673,9 @@ void
 BasicLayerManager::FlashWidgetUpdateArea(gfxContext *aContext)
 {
   if (gfxPrefs::WidgetUpdateFlashing()) {
-    float r = float(rand()) / RAND_MAX;
-    float g = float(rand()) / RAND_MAX;
-    float b = float(rand()) / RAND_MAX;
+    float r = float(rand()) / float(RAND_MAX);
+    float g = float(rand()) / float(RAND_MAX);
+    float b = float(rand()) / float(RAND_MAX);
     aContext->SetColor(Color(r, g, b, 0.2f));
     aContext->Paint();
   }
