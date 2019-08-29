@@ -527,8 +527,8 @@ nsSMILTimeValueSpec::ApplyOffset(nsSMILTimeValue& aTime) const
 
   double resultAsDouble =
     (double)aTime.GetMillis() + mParams.mOffset.GetMillis();
-  if (resultAsDouble > std::numeric_limits<nsSMILTime>::max() ||
-      resultAsDouble < std::numeric_limits<nsSMILTime>::min()) {
+  if (resultAsDouble > double(std::numeric_limits<nsSMILTime>::max()) ||
+      resultAsDouble < double(std::numeric_limits<nsSMILTime>::min())) {
     return false;
   }
   aTime.SetMillis(aTime.GetMillis() + mParams.mOffset.GetMillis());
