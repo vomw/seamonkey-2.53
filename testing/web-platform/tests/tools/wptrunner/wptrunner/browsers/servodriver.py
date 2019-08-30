@@ -66,7 +66,7 @@ def env_options():
 
 
 def update_properties():
-    return ["debug", "os", "version", "processor", "bits"], None
+    return (["debug", "os", "version", "processor", "bits"], None)
 
 
 def make_hosts_file():
