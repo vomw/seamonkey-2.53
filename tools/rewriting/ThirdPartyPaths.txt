@@ -1,4 +1,5 @@
 browser/components/translation/cld2/
+devtools/client/debugger/flow-typed/
 extensions/spellcheck/hunspell/src/
 gfx/angle/
 gfx/cairo/
