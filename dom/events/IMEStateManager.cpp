@@ -17,6 +17,7 @@
 #include "mozilla/Services.h"
 #include "mozilla/TextComposition.h"
 #include "mozilla/TextEvents.h"
+#include "mozilla/ToString.h"
 #include "mozilla/Unused.h"
 #include "mozilla/dom/HTMLFormElement.h"
 #include "mozilla/dom/TabParent.h"
@@ -63,76 +64,6 @@ static const char*
 GetBoolName(bool aBool)
 {
   return aBool ? "true" : "false";
-}
-
-static const char*
-GetActionCauseName(InputContextAction::Cause aCause)
-{
-  switch (aCause) {
-    case InputContextAction::CAUSE_UNKNOWN:
-      return "CAUSE_UNKNOWN";
-    case InputContextAction::CAUSE_UNKNOWN_CHROME:
-      return "CAUSE_UNKNOWN_CHROME";
-    case InputContextAction::CAUSE_KEY:
-      return "CAUSE_KEY";
-    case InputContextAction::CAUSE_MOUSE:
-      return "CAUSE_MOUSE";
-    case InputContextAction::CAUSE_TOUCH:
-      return "CAUSE_TOUCH";
-    case InputContextAction::CAUSE_LONGPRESS:
-      return "CAUSE_LONGPRESS";
-    default:
-      return "illegal value";
-  }
-}
-
-static const char*
-GetActionFocusChangeName(InputContextAction::FocusChange aFocusChange)
-{
-  switch (aFocusChange) {
-    case InputContextAction::FOCUS_NOT_CHANGED:
-      return "FOCUS_NOT_CHANGED";
-    case InputContextAction::GOT_FOCUS:
-      return "GOT_FOCUS";
-    case InputContextAction::LOST_FOCUS:
-      return "LOST_FOCUS";
-    case InputContextAction::MENU_GOT_PSEUDO_FOCUS:
-      return "MENU_GOT_PSEUDO_FOCUS";
-    case InputContextAction::MENU_LOST_PSEUDO_FOCUS:
-      return "MENU_LOST_PSEUDO_FOCUS";
-    default:
-      return "illegal value";
-  }
-}
-
-static const char*
-GetIMEStateEnabledName(IMEState::Enabled aEnabled)
-{
-  switch (aEnabled) {
-    case IMEState::DISABLED:
-      return "DISABLED";
-    case IMEState::ENABLED:
-      return "ENABLED";
-    case IMEState::PASSWORD:
-      return "PASSWORD";
-    default:
-      return "illegal value";
-  }
-}
-
-static const char*
-GetIMEStateSetOpenName(IMEState::Open aOpen)
-{
-  switch (aOpen) {
-    case IMEState::DONT_CHANGE_OPEN_STATE:
-      return "DONT_CHANGE_OPEN_STATE";
-    case IMEState::OPEN:
-      return "OPEN";
-    case IMEState::CLOSED:
-      return "CLOSED";
-    default:
-      return "illegal value";
-  }
 }
 
 static bool
@@ -448,7 +379,7 @@ IMEStateManager::OnChangeFocus(nsPresContext* aPresContext,
 {
   MOZ_LOG(sISMLog, LogLevel::Info,
     ("OnChangeFocus(aPresContext=0x%p, aContent=0x%p, aCause=%s)",
-     aPresContext, aContent, GetActionCauseName(aCause)));
+     aPresContext, aContent, ToString(aCause).c_str()));
 
   InputContextAction action(aCause);
   return OnChangeFocusInternal(aPresContext, aContent, action);
@@ -469,8 +400,8 @@ IMEStateManager::OnChangeFocusInternal(nsPresContext* aPresContext,
      "sWidget=0x%p (available: %s), sActiveTabParent=0x%p, "
      "sActiveIMEContentObserver=0x%p, sInstalledMenuKeyboardListener=%s",
      aPresContext, GetBoolName(CanHandleWith(aPresContext)), aContent,
-     newTabParent.get(), GetActionCauseName(aAction.mCause),
-     GetActionFocusChangeName(aAction.mFocusChange),
+     newTabParent.get(), ToString(aAction.mCause).c_str(),
+     ToString(aAction.mFocusChange).c_str(),
      sPresContext.get(), GetBoolName(CanHandleWith(sPresContext)),
      sContent.get(), sWidget, GetBoolName(sWidget && !sWidget->Destroyed()),
      sActiveTabParent.get(), sActiveIMEContentObserver.get(),
@@ -714,8 +645,8 @@ IMEStateManager::OnInstalledMenuKeyboardListener(bool aInstalling)
      GetBoolName(aInstalling),
      GetBoolName(sInstalledMenuKeyboardListener),
      sActiveTabParent.get(),
-     GetIMEStateEnabledName(sActiveChildInputContext.mIMEState.mEnabled),
-     GetIMEStateSetOpenName(sActiveChildInputContext.mIMEState.mOpen),
+     ToString(sActiveChildInputContext.mIMEState.mEnabled).c_str(),
+     ToString(sActiveChildInputContext.mIMEState.mOpen).c_str(),
      NS_ConvertUTF16toUTF8(sActiveChildInputContext.mHTMLInputType).get(),
      NS_ConvertUTF16toUTF8(sActiveChildInputContext.mHTMLInputInputmode).get(),
      NS_ConvertUTF16toUTF8(sActiveChildInputContext.mActionHint).get(),
@@ -929,8 +860,8 @@ IMEStateManager::UpdateIMEState(const IMEState& aNewIMEState,
      "mOpen=%s }, aContent=0x%p, aEditorBase=0x%p), "
      "sPresContext=0x%p, sContent=0x%p, sWidget=0x%p (available: %s), "
      "sActiveIMEContentObserver=0x%p, sIsGettingNewIMEState=%s",
-     GetIMEStateEnabledName(aNewIMEState.mEnabled),
-     GetIMEStateSetOpenName(aNewIMEState.mOpen), aContent, &aEditorBase,
+     ToString(aNewIMEState.mEnabled).c_str(),
+     ToString(aNewIMEState.mOpen).c_str(), aContent, &aEditorBase,
      sPresContext.get(), sContent.get(),
      sWidget, GetBoolName(sWidget && !sWidget->Destroyed()),
      sActiveIMEContentObserver.get(),
@@ -1126,8 +1057,8 @@ IMEStateManager::GetNewIMEState(nsPresContext* aPresContext,
   MOZ_LOG(sISMLog, LogLevel::Debug,
     ("  GetNewIMEState() returns { mEnabled=%s, "
      "mOpen=%s }",
-     GetIMEStateEnabledName(newIMEState.mEnabled),
-     GetIMEStateSetOpenName(newIMEState.mOpen)));
+     ToString(newIMEState.mEnabled).c_str(),
+     ToString(newIMEState.mOpen).c_str()));
   return newIMEState;
 }
 
@@ -1178,14 +1109,13 @@ IMEStateManager::SetInputContextForChildProcess(
      "mInPrivateBrowsing=%s }, aAction={ mCause=%s, mAction=%s }), "
      "sPresContext=0x%p (available: %s), sWidget=0x%p (available: %s), "
      "sActiveTabParent=0x%p, sInstalledMenuKeyboardListener=%s",
-     aTabParent, GetIMEStateEnabledName(aInputContext.mIMEState.mEnabled),
-     GetIMEStateSetOpenName(aInputContext.mIMEState.mOpen),
+     aTabParent, ToString(aInputContext.mIMEState.mEnabled).c_str(),
+     ToString(aInputContext.mIMEState.mOpen).c_str(),
      NS_ConvertUTF16toUTF8(aInputContext.mHTMLInputType).get(),
      NS_ConvertUTF16toUTF8(aInputContext.mHTMLInputInputmode).get(),
      NS_ConvertUTF16toUTF8(aInputContext.mActionHint).get(),
      GetBoolName(aInputContext.mInPrivateBrowsing),
-     GetActionCauseName(aAction.mCause),
-     GetActionFocusChangeName(aAction.mFocusChange),
+     ToString(aAction.mCause).c_str(), ToString(aAction.mFocusChange).c_str(),
      sPresContext.get(), GetBoolName(CanHandleWith(sPresContext)),
      sWidget, GetBoolName(sWidget && !sWidget->Destroyed()),
      sActiveTabParent.get(), GetBoolName(sInstalledMenuKeyboardListener)));
@@ -1247,11 +1177,9 @@ IMEStateManager::SetIMEState(const IMEState& aState,
     ("SetIMEState(aState={ mEnabled=%s, mOpen=%s }, "
      "aContent=0x%p (TabParent=0x%p), aWidget=0x%p, aAction={ mCause=%s, "
      "mFocusChange=%s }, aOrigin=%s)",
-     GetIMEStateEnabledName(aState.mEnabled),
-     GetIMEStateSetOpenName(aState.mOpen), aContent,
-     TabParent::GetFrom(aContent), aWidget,
-     GetActionCauseName(aAction.mCause),
-     GetActionFocusChangeName(aAction.mFocusChange),
+     ToString(aState.mEnabled).c_str(), ToString(aState.mOpen).c_str(),
+     aContent, TabParent::GetFrom(aContent), aWidget,
+     ToString(aAction.mCause).c_str(), ToString(aAction.mFocusChange).c_str(),
      ToChar(aOrigin)));
 
   NS_ENSURE_TRUE_VOID(aWidget);
@@ -1371,14 +1299,14 @@ IMEStateManager::SetInputContext(nsIWidget* aWidget,
      "mInPrivateBrowsing=%s }, "
      "aAction={ mCause=%s, mAction=%s }), sActiveTabParent=0x%p",
      aWidget,
-     GetIMEStateEnabledName(aInputContext.mIMEState.mEnabled),
-     GetIMEStateSetOpenName(aInputContext.mIMEState.mOpen),
+     ToString(aInputContext.mIMEState.mEnabled).c_str(),
+     ToString(aInputContext.mIMEState.mOpen).c_str(),
      NS_ConvertUTF16toUTF8(aInputContext.mHTMLInputType).get(),
      NS_ConvertUTF16toUTF8(aInputContext.mHTMLInputInputmode).get(),
      NS_ConvertUTF16toUTF8(aInputContext.mActionHint).get(),
      GetBoolName(aInputContext.mInPrivateBrowsing),
-     GetActionCauseName(aAction.mCause),
-     GetActionFocusChangeName(aAction.mFocusChange),
+     ToString(aAction.mCause).c_str(),
+     ToString(aAction.mFocusChange).c_str(),
      sActiveTabParent.get()));
 
   MOZ_RELEASE_ASSERT(aWidget);
