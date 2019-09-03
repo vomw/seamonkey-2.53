@@ -32,7 +32,6 @@
 #include "js/Date.h"
 
 using namespace mozilla;
-using namespace std;
 
 #define RESIST_FINGERPRINTING_PREF "privacy.resistFingerprinting"
 #define RFP_SPOOFED_FRAMES_PER_SEC_PREF "privacy.resistFingerprinting.video_frames_per_sec"
@@ -141,7 +140,7 @@ nsRFPService::GetSpoofedDroppedFrames(double aTime, uint32_t aWidth, uint32_t aH
 
   double time = ReduceTimePrecisionAsSecs(aTime);
   // Bound the dropped ratio from 0 to 100.
-  uint32_t boundedDroppedRatio = min(sVideoDroppedRatio, 100u);
+  uint32_t boundedDroppedRatio = std::min(sVideoDroppedRatio, 100u);
 
   return NSToIntFloor(time * sVideoFramesPerSec * (boundedDroppedRatio / 100.0));
 }
@@ -160,7 +159,7 @@ nsRFPService::GetSpoofedPresentedFrames(double aTime, uint32_t aWidth, uint32_t 
 
   double time = ReduceTimePrecisionAsSecs(aTime);
   // Bound the dropped ratio from 0 to 100.
-  uint32_t boundedDroppedRatio = min(sVideoDroppedRatio, 100u);
+  uint32_t boundedDroppedRatio = std::min(sVideoDroppedRatio, 100u);
 
   return NSToIntFloor(time * sVideoFramesPerSec * ((100 - boundedDroppedRatio) / 100.0));
 }
