@@ -34,7 +34,6 @@
 #include "js/Date.h"
 
 using namespace mozilla;
-using namespace std;
 
 #ifdef DEBUG
 static mozilla::LazyLogModule gResistFingerprintingLog("nsResistFingerprinting");
@@ -103,7 +102,7 @@ inline double
 TimerResolution()
 {
   if(nsRFPService::IsResistFingerprintingEnabled()) {
-    return max(100000.0, (double)sResolutionUSec);
+    return std::max(100000.0, (double)sResolutionUSec);
   }
   return sResolutionUSec;
 }
@@ -245,7 +244,7 @@ nsRFPService::GetSpoofedDroppedFrames(double aTime, uint32_t aWidth, uint32_t aH
 
   double time = ReduceTimePrecisionAsSecs(aTime);
   // Bound the dropped ratio from 0 to 100.
-  uint32_t boundedDroppedRatio = min(sVideoDroppedRatio, 100u);
+  uint32_t boundedDroppedRatio = std::min(sVideoDroppedRatio, 100u);
 
   return NSToIntFloor(time * sVideoFramesPerSec * (boundedDroppedRatio / 100.0));
 }
@@ -264,7 +263,7 @@ nsRFPService::GetSpoofedPresentedFrames(double aTime, uint32_t aWidth, uint32_t 
 
   double time = ReduceTimePrecisionAsSecs(aTime);
   // Bound the dropped ratio from 0 to 100.
-  uint32_t boundedDroppedRatio = min(sVideoDroppedRatio, 100u);
+  uint32_t boundedDroppedRatio = std::min(sVideoDroppedRatio, 100u);
 
   return NSToIntFloor(time * sVideoFramesPerSec * ((100 - boundedDroppedRatio) / 100.0));
 }
