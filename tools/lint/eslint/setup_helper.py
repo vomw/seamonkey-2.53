@@ -17,6 +17,7 @@ import sys
 import shutil
 import tempfile
 from distutils.version import LooseVersion, StrictVersion
+from mozbuild.util import ensure_subprocess_env
 from mozbuild.nodeutil import (find_node_executable, find_npm_executable,
                                NPM_MIN_VERSION, NODE_MIN_VERSION)
 sys.path.append(os.path.join(
@@ -136,10 +137,13 @@ def eslint_setup(should_clobber=False):
     os.chdir(orig_cwd)
 
 
-def call_process(name, cmd, cwd=None):
+def call_process(name, cmd, cwd=None, append_env={}):
+    env = dict(os.environ)
+    env.update(ensure_subprocess_env(append_env))
+
     try:
         with open(os.devnull, "w") as fnull:
-            subprocess.check_call(cmd, cwd=cwd, stdout=fnull)
+            subprocess.check_call(cmd, cwd=cwd, stdout=fnull, env=env)
     except subprocess.CalledProcessError:
         if cwd:
             print("\nError installing %s in the %s folder, aborting." % (name, cwd))
