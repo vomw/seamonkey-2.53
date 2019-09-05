@@ -168,6 +168,3 @@ clang_checkers:
     publish: !!bool no
   - name: google-runtime-references
     publish: !!bool no
-
-# Third party files from mozilla-central
-third_party: tools/rewriting/ThirdPartyPaths.txt
