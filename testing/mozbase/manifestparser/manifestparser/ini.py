@@ -12,7 +12,7 @@ __all__ = ['read_ini', 'combine_fields']
 
 class IniParseError(Exception):
     def __init__(self, fp, linenum, msg):
-        if isinstance(fp, basestring):
+        if isinstance(fp, string_types):
             path = fp
         elif hasattr(fp, 'name'):
             path = fp.name

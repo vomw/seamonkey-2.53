@@ -15,6 +15,7 @@ import tempfile
 import urllib2
 import zipfile
 from collections import namedtuple
+from six import string_types, text_type
 
 import mozfile
 import mozinfo
@@ -425,7 +426,7 @@ if mozinfo.isWin:
                 log.error("minidumpwriter not found in %s" % utility_path)
                 return
 
-            if isinstance(file_name, unicode):
+            if isinstance(file_name, string_types):
                 # Convert to a byte string before sending to the shell.
                 file_name = file_name.encode(sys.getfilesystemencoding())
 
@@ -439,10 +440,10 @@ if mozinfo.isWin:
         if not proc_handle:
             return
 
-        if not isinstance(file_name, unicode):
+        if not isinstance(file_name, string_types):
             # Convert to unicode explicitly so our path will be valid as input
             # to CreateFileW
-            file_name = unicode(file_name, sys.getfilesystemencoding())
+            file_name = text_type(file_name, sys.getfilesystemencoding())
 
         file_handle = kernel32.CreateFileW(file_name,
                                            GENERIC_READ | GENERIC_WRITE,
