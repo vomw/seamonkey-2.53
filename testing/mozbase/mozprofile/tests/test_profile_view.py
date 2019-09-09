@@ -12,6 +12,7 @@ import sys
 import pytest
 
 import mozunit
+from six import text_type
 
 here = os.path.dirname(os.path.abspath(__file__))
 
@@ -50,7 +51,7 @@ def test_str_cast():
 def test_unicode_cast():
     """Test casting to a unicode string."""
     profile = mozprofile.Profile()
-    assert unicode(profile) == profile.summary()
+    assert text_type(profile) == profile.summary()
 
 
 def test_profile_diff():
