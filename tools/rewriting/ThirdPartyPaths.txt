@@ -1,5 +1,7 @@
 browser/components/translation/cld2/
+build/pymake
 devtools/client/debugger/flow-typed/
+devtools/shared/jsbeautify/
 extensions/spellcheck/hunspell/src/
 gfx/angle/
 gfx/cairo/
@@ -20,6 +22,7 @@ ipc/chromium/
 js/src/ctypes/libffi/
 js/src/dtoa.c
 js/src/jit/arm64/vixl/
+js/src/vtune/ittnotify_config.h
 media/ffvpx/
 media/gmp-clearkey/0.1/openaes/
 media/kiss_fft/
