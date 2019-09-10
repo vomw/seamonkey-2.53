@@ -1,0 +1,21 @@
+--- runreftest.py
++++ runreftest.py
+@@ -882,17 +886,17 @@ class RefTest(object):
+         debuggerInfo = None
+         if options.debugger:
+             debuggerInfo = mozdebug.get_debugger_info(options.debugger, options.debuggerArgs,
+                                                       options.debuggerInteractive)
+ 
+         def run(**kwargs):
+             if kwargs.get('tests'):
+                 self.lastTest = kwargs['tests'][-1]['identifier']
+-                if not isinstance(self.lastTest, basestring):
++                if not isinstance(self.lastTest, string_types):
+                     self.lastTest = ' '.join(self.lastTest)
+ 
+             status = self.runApp(
+                 options,
+                 manifests=manifests,
+                 cmdargs=cmdargs,
+                 # We generally want the JS harness or marionette
+                 # to handle timeouts if they can.
