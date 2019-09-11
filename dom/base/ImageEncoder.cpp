@@ -107,7 +107,10 @@ public:
       MOZ_ASSERT(blob);
 
       rv = mEncodeCompleteCallback->ReceiveBlob(blob.forget());
+    } else {
+      rv = mEncodeCompleteCallback->ReceiveBlob(nullptr);
     }
+
 
     mEncodeCompleteCallback = nullptr;
 
