@@ -8,7 +8,6 @@ py3:
         - browser/components
         - browser/extensions
         - build
-        - client.py
         - dom/canvas/test
         - gfx
         - intl/icu
