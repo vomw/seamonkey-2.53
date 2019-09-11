@@ -51,7 +51,11 @@ CanvasRenderingContextHelper::ToBlob(JSContext* aCx,
         }
       }
 
-      RefPtr<Blob> newBlob = Blob::Create(mGlobal, blob->Impl());
+      RefPtr<Blob> newBlob;
+
+      if (blob) {
+        newBlob = Blob::Create(mGlobal, blob->Impl());
+      }
 
       mBlobCallback->Call(newBlob, rv);
 
