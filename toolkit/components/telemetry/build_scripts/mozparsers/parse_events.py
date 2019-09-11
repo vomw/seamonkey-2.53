@@ -312,9 +312,9 @@ def load_events(filename):
     try:
         with open(filename, 'r') as f:
             events = yaml.safe_load(f)
-    except IOError, e:
+    except IOError as e:
         raise ParserError('Error opening ' + filename + ': ' + e.message + ".")
-    except ParserError, e:
+    except ParserError as e:
         raise ParserError('Error parsing events in ' + filename + ': ' + e.message + ".")
 
     event_list = []
