@@ -7,7 +7,6 @@ py2:
         - addon-sdk
         - browser
         - build
-        - client.py
         - devtools/shared/css/generated/mach_commands.py
         - dom
         - editor
