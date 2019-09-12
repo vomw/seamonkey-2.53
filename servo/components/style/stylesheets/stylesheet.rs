@@ -69,8 +69,8 @@ impl StylesheetContents {
         url_data: UrlExtraData,
         origin: Origin,
         shared_lock: &SharedRwLock,
-        stylesheet_loader: Option<&StylesheetLoader>,
-        error_reporter: &ParseErrorReporter,
+        stylesheet_loader: Option<&dyn StylesheetLoader>,
+        error_reporter: &dyn ParseErrorReporter,
         quirks_mode: QuirksMode,
         line_number_offset: u64
     ) -> Self {
@@ -276,8 +276,8 @@ impl Stylesheet {
     pub fn update_from_str(existing: &Stylesheet,
                            css: &str,
                            url_data: UrlExtraData,
-                           stylesheet_loader: Option<&StylesheetLoader>,
-                           error_reporter: &ParseErrorReporter,
+                           stylesheet_loader: Option<&dyn StylesheetLoader>,
+                           error_reporter: &dyn ParseErrorReporter,
                            line_number_offset: u64) {
         let namespaces = RwLock::new(Namespaces::default());
         let (rules, dirty_on_viewport_size_change) =
@@ -312,8 +312,8 @@ impl Stylesheet {
         origin: Origin,
         namespaces: &mut Namespaces,
         shared_lock: &SharedRwLock,
-        stylesheet_loader: Option<&StylesheetLoader>,
-        error_reporter: &ParseErrorReporter,
+        stylesheet_loader: Option<&dyn StylesheetLoader>,
+        error_reporter: &dyn ParseErrorReporter,
         quirks_mode: QuirksMode,
         line_number_offset: u64
     ) -> (Vec<CssRule>, bool) {
@@ -373,8 +373,8 @@ impl Stylesheet {
                     origin: Origin,
                     media: Arc<Locked<MediaList>>,
                     shared_lock: SharedRwLock,
-                    stylesheet_loader: Option<&StylesheetLoader>,
-                    error_reporter: &ParseErrorReporter,
+                    stylesheet_loader: Option<&dyn StylesheetLoader>,
+                    error_reporter: &dyn ParseErrorReporter,
                     quirks_mode: QuirksMode,
                     line_number_offset: u64)
                     -> Stylesheet {

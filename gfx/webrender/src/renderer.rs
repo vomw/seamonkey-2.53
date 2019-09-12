@@ -494,7 +494,7 @@ struct PrimitiveShader {
 }
 
 struct FileWatcher {
-    notifier: Arc<Mutex<Option<Box<RenderNotifier>>>>,
+    notifier: Arc<Mutex<Option<Box<dyn RenderNotifier>>>>,
     result_tx: Sender<ResultMsg>,
 }
 
@@ -665,7 +665,7 @@ pub struct Renderer {
     ps_split_composite: LazilyCompiledShader,
     ps_composite: LazilyCompiledShader,
 
-    notifier: Arc<Mutex<Option<Box<RenderNotifier>>>>,
+    notifier: Arc<Mutex<Option<Box<dyn RenderNotifier>>>>,
 
     enable_profiler: bool,
     max_recorded_profiles: usize,
@@ -696,7 +696,7 @@ pub struct Renderer {
     pipeline_epoch_map: HashMap<PipelineId, Epoch, BuildHasherDefault<FnvHasher>>,
     /// Used to dispatch functions to the main thread's event loop.
     /// Required to allow GLContext sharing in some implementations like WGL.
-    main_thread_dispatcher: Arc<Mutex<Option<Box<RenderDispatcher>>>>,
+    main_thread_dispatcher: Arc<Mutex<Option<Box<dyn RenderDispatcher>>>>,
 
     /// A vector for fast resolves of texture cache IDs to
     /// native texture IDs. This maps to a free-list managed
@@ -717,14 +717,14 @@ pub struct Renderer {
 
     /// Optional trait object that allows the client
     /// application to provide external buffers for image data.
-    external_image_handler: Option<Box<ExternalImageHandler>>,
+    external_image_handler: Option<Box<dyn ExternalImageHandler>>,
 
     /// Map of external image IDs to native textures.
     external_images: HashMap<(ExternalImageId, u8), TextureId, BuildHasherDefault<FnvHasher>>,
 
     // Optional trait object that handles WebVR commands.
     // Some WebVR commands such as SubmitFrame must be synced with the WebGL render thread.
-    vr_compositor_handler: Arc<Mutex<Option<Box<VRCompositorHandler>>>>,
+    vr_compositor_handler: Arc<Mutex<Option<Box<dyn VRCompositorHandler>>>>,
 
     /// List of profile results from previous frames. Can be retrieved
     /// via get_frame_profiles().
@@ -765,7 +765,7 @@ impl Renderer {
     /// let (renderer, sender) = Renderer::new(opts);
     /// ```
     /// [rendereroptions]: struct.RendererOptions.html
-    pub fn new(gl: Rc<gl::Gl>,
+    pub fn new(gl: Rc<dyn gl::Gl>,
                mut options: RendererOptions,
                initial_window_size: DeviceUintSize) -> Result<(Renderer, RenderApiSender), InitError> {
         let (api_tx, api_rx) = try!{ channel::msg_channel() };
@@ -1273,7 +1273,7 @@ impl Renderer {
     ///
     /// The RenderNotifier will be called when processing e.g. of a (scrolling) frame is done,
     /// and therefore the screen should be updated.
-    pub fn set_render_notifier(&self, notifier: Box<RenderNotifier>) {
+    pub fn set_render_notifier(&self, notifier: Box<dyn RenderNotifier>) {
         let mut notifier_arc = self.notifier.lock().unwrap();
         *notifier_arc = Some(notifier);
     }
@@ -1281,7 +1281,7 @@ impl Renderer {
     /// Sets the new main thread dispatcher.
     ///
     /// Allows to dispatch functions to the main thread's event loop.
-    pub fn set_main_thread_dispatcher(&self, dispatcher: Box<RenderDispatcher>) {
+    pub fn set_main_thread_dispatcher(&self, dispatcher: Box<dyn RenderDispatcher>) {
         let mut dispatcher_arc = self.main_thread_dispatcher.lock().unwrap();
         *dispatcher_arc = Some(dispatcher);
     }
@@ -1290,7 +1290,7 @@ impl Renderer {
     ///
     /// It's used to handle WebVR render commands.
     /// Some WebVR commands such as Vsync and SubmitFrame must be called in the WebGL render thread.
-    pub fn set_vr_compositor_handler(&self, creator: Box<VRCompositorHandler>) {
+    pub fn set_vr_compositor_handler(&self, creator: Box<dyn VRCompositorHandler>) {
         let mut handler_arc = self.vr_compositor_handler.lock().unwrap();
         *handler_arc = Some(creator);
     }
@@ -1363,7 +1363,7 @@ impl Renderer {
     }
 
     /// Set a callback for handling external images.
-    pub fn set_external_image_handler(&mut self, handler: Box<ExternalImageHandler>) {
+    pub fn set_external_image_handler(&mut self, handler: Box<dyn ExternalImageHandler>) {
         self.external_image_handler = Some(handler);
     }
 
@@ -2438,8 +2438,8 @@ pub struct RendererOptions {
     pub max_texture_size: Option<u32>,
     pub cache_expiry_frames: u32,
     pub workers: Option<Arc<ThreadPool>>,
-    pub blob_image_renderer: Option<Box<BlobImageRenderer>>,
-    pub recorder: Option<Box<ApiRecordingReceiver>>,
+    pub blob_image_renderer: Option<Box<dyn BlobImageRenderer>>,
+    pub recorder: Option<Box<dyn ApiRecordingReceiver>>,
     pub enable_render_on_scroll: bool,
 }
 
