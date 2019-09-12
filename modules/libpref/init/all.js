@@ -3315,8 +3315,6 @@ pref("idle_queue.min_period", 3);
 // resolved.
 pref("hangmonitor.timeout", 0);
 
-pref("plugins.load_appdir_plugins", false);
-
 // This only supports one hidden ctp plugin, edit nsPluginArray.cpp if adding a second
 pref("plugins.navigator.hidden_ctp_plugin", "");
 
