@@ -17,7 +17,7 @@ impl GLContextHandleWrapper {
     pub fn new_context(&self,
                        _: DeviceIntSize,
                        _: GLContextAttributes,
-                       _: Option<Box<GLContextDispatcher>>) -> Result<GLContextWrapper, &'static str> {
+                       _: Option<Box<dyn GLContextDispatcher>>) -> Result<GLContextWrapper, &'static str> {
         unreachable!()
     }
 
@@ -55,5 +55,5 @@ impl GLContextWrapper {
 }
 
 pub trait GLContextDispatcher {
-    fn dispatch(&self, Box<Fn() + Send>);
+    fn dispatch(&self, Box<dyn Fn() + Send>);
 }

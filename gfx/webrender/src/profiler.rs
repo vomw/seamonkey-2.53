@@ -650,7 +650,7 @@ impl Profiler {
     }
 
     fn draw_counters(&mut self,
-                     counters: &[&ProfileCounter],
+                     counters: &[&dyn ProfileCounter],
                      debug_renderer: &mut DebugRenderer,
                      left: bool) {
         let mut label_rect = Rect::zero();

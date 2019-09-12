@@ -620,5 +620,5 @@ pub trait RenderNotifier: Send {
 
 /// Trait to allow dispatching functions to a specific thread or event loop.
 pub trait RenderDispatcher: Send {
-    fn dispatch(&self, Box<Fn() + Send>);
+    fn dispatch(&self, Box<dyn Fn() + Send>);
 }
