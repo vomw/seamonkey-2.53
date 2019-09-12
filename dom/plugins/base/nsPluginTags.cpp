@@ -222,8 +222,7 @@ nsIInternalPluginTag::HasMimeType(const nsACString& aMimeType) const
 uint32_t nsPluginTag::sNextId;
 
 nsPluginTag::nsPluginTag(nsPluginInfo* aPluginInfo,
-                         int64_t aLastModifiedTime,
-                         bool fromExtension)
+                         int64_t aLastModifiedTime)
   : nsIInternalPluginTag(aPluginInfo->fName, aPluginInfo->fDescription,
                          aPluginInfo->fFileName, aPluginInfo->fVersion),
     mId(sNextId++),
@@ -236,8 +235,7 @@ nsPluginTag::nsPluginTag(nsPluginInfo* aPluginInfo,
     mLastModifiedTime(aLastModifiedTime),
     mSandboxLevel(0),
     mCachedBlocklistState(nsIBlocklistService::STATE_NOT_BLOCKED),
-    mCachedBlocklistStateValid(false),
-    mIsFromExtension(fromExtension)
+    mCachedBlocklistStateValid(false)
 {
   InitMime(aPluginInfo->fMimeTypeArray,
            aPluginInfo->fMimeDescriptionArray,
@@ -258,7 +256,6 @@ nsPluginTag::nsPluginTag(const char* aName,
                          const char* const* aExtensions,
                          int32_t aVariants,
                          int64_t aLastModifiedTime,
-                         bool fromExtension,
                          bool aArgsAreUTF8)
   : nsIInternalPluginTag(aName, aDescription, aFileName, aVersion),
     mId(sNextId++),
@@ -271,8 +268,7 @@ nsPluginTag::nsPluginTag(const char* aName,
     mLastModifiedTime(aLastModifiedTime),
     mSandboxLevel(0),
     mCachedBlocklistState(nsIBlocklistService::STATE_NOT_BLOCKED),
-    mCachedBlocklistStateValid(false),
-    mIsFromExtension(fromExtension)
+    mCachedBlocklistStateValid(false)
 {
   InitMime(aMimeTypes, aMimeDescriptions, aExtensions,
            static_cast<uint32_t>(aVariants));
@@ -294,7 +290,6 @@ nsPluginTag::nsPluginTag(uint32_t aId,
                          bool aIsFlashPlugin,
                          bool aSupportsAsyncRender,
                          int64_t aLastModifiedTime,
-                         bool aFromExtension,
                          int32_t aSandboxLevel,
                          uint16_t aBlocklistState)
   : nsIInternalPluginTag(aName, aDescription, aFileName, aVersion, aMimeTypes,
@@ -308,8 +303,7 @@ nsPluginTag::nsPluginTag(uint32_t aId,
     mSandboxLevel(aSandboxLevel),
     mNiceFileName(),
     mCachedBlocklistState(aBlocklistState),
-    mCachedBlocklistStateValid(true),
-    mIsFromExtension(aFromExtension)
+    mCachedBlocklistStateValid(true)
 {
 }
 
@@ -575,10 +569,8 @@ nsPluginTag::GetEnabledState(uint32_t *aEnabledState)
     return rv;
   }
 
-  const char* const pref = mIsFromExtension ? kPrefDefaultEnabledStateXpi
-                                            : kPrefDefaultEnabledState;
-
-  enabledState = Preferences::GetInt(pref, nsIPluginTag::STATE_ENABLED);
+  enabledState = Preferences::GetInt(kPrefDefaultEnabledState,
+                                     nsIPluginTag::STATE_ENABLED);
   if (enabledState == nsIPluginTag::STATE_ENABLED && mIsFlashPlugin) {
     enabledState = nsIPluginTag::STATE_CLICKTOPLAY;
   }
@@ -760,11 +752,6 @@ nsPluginTag::GetLastModifiedTime(PRTime* aLastModifiedTime)
   MOZ_ASSERT(aLastModifiedTime);
   *aLastModifiedTime = mLastModifiedTime;
   return NS_OK;
-}
-
-bool nsPluginTag::IsFromExtension() const
-{
-  return mIsFromExtension;
 }
 
 /* nsFakePluginTag */
