@@ -431,7 +431,7 @@ impl SelectorImpl {
 
 fn utf16_to_ascii_lowercase(unit: u16) -> u16 {
     match unit {
-        65...90 => unit + 32, // A-Z => a-z
+        65..=90 => unit + 32, // A-Z => a-z
         _ => unit
     }
 }

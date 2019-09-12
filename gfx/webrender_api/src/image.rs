@@ -155,7 +155,7 @@ pub trait BlobImageRenderer: Send {
     fn delete(&mut self, key: ImageKey);
 
     fn request(&mut self,
-               services: &BlobImageResources,
+               services: &dyn BlobImageResources,
                key: BlobImageRequest,
                descriptor: &BlobImageDescriptor,
                dirty_rect: Option<DeviceUintRect>);

@@ -236,7 +236,7 @@ impl CssRule {
         parent_stylesheet_contents: &StylesheetContents,
         shared_lock: &SharedRwLock,
         state: Option<State>,
-        loader: Option<&StylesheetLoader>
+        loader: Option<&dyn StylesheetLoader>
     ) -> Result<(Self, State), SingleRuleParseError> {
         let url_data = parent_stylesheet_contents.url_data.read();
         let error_reporter = NullReporter;

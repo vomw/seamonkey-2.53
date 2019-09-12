@@ -588,7 +588,7 @@ impl Stylist {
                                          pseudo: &PseudoElement,
                                          parent: Option<&ComputedValues>,
                                          cascade_flags: CascadeFlags,
-                                         font_metrics: &FontMetricsProvider)
+                                         font_metrics: &dyn FontMetricsProvider)
                                          -> Arc<ComputedValues> {
         debug_assert!(pseudo.is_precomputed());
 
@@ -681,7 +681,7 @@ impl Stylist {
                                                   rule_inclusion: RuleInclusion,
                                                   parent_style: &ComputedValues,
                                                   is_probe: bool,
-                                                  font_metrics: &FontMetricsProvider)
+                                                  font_metrics: &dyn FontMetricsProvider)
                                                   -> Option<Arc<ComputedValues>>
         where E: TElement,
     {
@@ -703,7 +703,7 @@ impl Stylist {
                                                     pseudo: &PseudoElement,
                                                     guards: &StylesheetGuards,
                                                     parent_style: &ComputedValues,
-                                                    font_metrics: &FontMetricsProvider)
+                                                    font_metrics: &dyn FontMetricsProvider)
                                                     -> Option<Arc<ComputedValues>>
     {
         // We may have only visited rules in cases when we are actually
@@ -749,7 +749,7 @@ impl Stylist {
                                      parent_style: &ComputedValues,
                                      parent_style_ignoring_first_line: &ComputedValues,
                                      layout_parent_style: &ComputedValues,
-                                     font_metrics: &FontMetricsProvider,
+                                     font_metrics: &dyn FontMetricsProvider,
                                      cascade_flags: CascadeFlags)
                                      -> Arc<ComputedValues>
     {

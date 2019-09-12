@@ -486,7 +486,7 @@ impl<'le> GeckoElement<'le> {
     pub fn parse_style_attribute(value: &str,
                                  url_data: &UrlExtraData,
                                  quirks_mode: QuirksMode,
-                                 reporter: &ParseErrorReporter) -> PropertyDeclarationBlock {
+                                 reporter: &dyn ParseErrorReporter) -> PropertyDeclarationBlock {
         parse_style_attribute(value, url_data, reporter, quirks_mode)
     }
 

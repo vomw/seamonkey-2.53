@@ -32,7 +32,7 @@ impl BlobImageRenderer for Moz2dImageRenderer {
     }
 
     fn request(&mut self,
-               _resources: &BlobImageResources,
+               _resources: &dyn BlobImageResources,
                request: BlobImageRequest,
                descriptor: &BlobImageDescriptor,
                _dirty_rect: Option<DeviceUintRect>) {

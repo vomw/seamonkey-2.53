@@ -474,7 +474,7 @@ fn compute_style_for_animation_step(context: &SharedStyleContext,
                                     step: &KeyframesStep,
                                     previous_style: &ComputedValues,
                                     style_from_cascade: &Arc<ComputedValues>,
-                                    font_metrics_provider: &FontMetricsProvider)
+                                    font_metrics_provider: &dyn FontMetricsProvider)
                                     -> Arc<ComputedValues> {
     match step.value {
         KeyframesStepValue::ComputedValues => style_from_cascade.clone(),
@@ -611,7 +611,7 @@ pub fn update_style_for_animation_frame(mut new_style: &mut Arc<ComputedValues>,
 pub fn update_style_for_animation(context: &SharedStyleContext,
                                   animation: &Animation,
                                   style: &mut Arc<ComputedValues>,
-                                  font_metrics_provider: &FontMetricsProvider) {
+                                  font_metrics_provider: &dyn FontMetricsProvider) {
     debug!("update_style_for_animation: entering");
     debug_assert!(!animation.is_expired());
 
