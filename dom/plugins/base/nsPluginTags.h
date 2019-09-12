@@ -107,8 +107,7 @@ public:
   };
 
   nsPluginTag(nsPluginInfo* aPluginInfo,
-              int64_t aLastModifiedTime,
-              bool fromExtension);
+              int64_t aLastModifiedTime);
   nsPluginTag(const char* aName,
               const char* aDescription,
               const char* aFileName,
@@ -119,7 +118,6 @@ public:
               const char* const* aExtensions,
               int32_t aVariants,
               int64_t aLastModifiedTime,
-              bool fromExtension,
               bool aArgsAreUTF8 = false);
   nsPluginTag(uint32_t aId,
               const char* aName,
@@ -133,7 +131,6 @@ public:
               bool aIsFlashPlugin,
               bool aSupportsAsyncRender,
               int64_t aLastModifiedTime,
-              bool aFromExtension,
               int32_t aSandboxLevel,
               uint16_t aBlocklistState);
 
@@ -153,8 +150,6 @@ public:
 
   bool HasSameNameAndMimes(const nsPluginTag *aPluginTag) const;
   const nsCString& GetNiceFileName() override;
-
-  bool IsFromExtension() const;
 
   RefPtr<nsPluginTag> mNext;
   uint32_t      mId;
@@ -182,7 +177,6 @@ private:
   nsCString     mNiceFileName; // UTF-8
   uint16_t      mCachedBlocklistState;
   bool          mCachedBlocklistStateValid;
-  bool          mIsFromExtension;
 
   void InitMime(const char* const* aMimeTypes,
                 const char* const* aMimeDescriptions,
