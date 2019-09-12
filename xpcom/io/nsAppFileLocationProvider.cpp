@@ -43,7 +43,6 @@
 #define DEFAULT_PRODUCT_DIR NS_LITERAL_CSTRING(MOZ_USER_DIR)
 
 // Locally defined keys used by nsAppDirectoryEnumerator
-#define NS_ENV_PLUGINS_DIR          "EnvPlugins"    // env var MOZ_PLUGIN_PATH
 #define NS_USER_PLUGINS_DIR         "UserPlugins"
 
 #ifdef MOZ_WIDGET_COCOA
@@ -133,11 +132,6 @@ nsAppFileLocationProvider::GetFile(const char* aProp, bool* aPersistent,
     if (NS_SUCCEEDED(rv)) {
       rv = localFile->AppendRelativeNativePath(CHROME_DIR_NAME);
     }
-  } else if (nsCRT::strcmp(aProp, NS_APP_PLUGINS_DIR) == 0) {
-    rv = CloneMozBinDirectory(getter_AddRefs(localFile));
-    if (NS_SUCCEEDED(rv)) {
-      rv = localFile->AppendRelativeNativePath(PLUGINS_DIR_NAME);
-    }
   }
 #ifdef MOZ_WIDGET_COCOA
   else if (nsCRT::strcmp(aProp, NS_MACOSX_USER_PLUGIN_DIR) == 0) {
@@ -158,14 +152,7 @@ nsAppFileLocationProvider::GetFile(const char* aProp, bool* aPersistent,
     }
   }
 #else
-  else if (nsCRT::strcmp(aProp, NS_ENV_PLUGINS_DIR) == 0) {
-    NS_ERROR("Don't use nsAppFileLocationProvider::GetFile(NS_ENV_PLUGINS_DIR, ...). "
-             "Use nsAppFileLocationProvider::GetFiles(...).");
-    const char* pathVar = PR_GetEnv("MOZ_PLUGIN_PATH");
-    if (pathVar && *pathVar)
-      rv = NS_NewNativeLocalFile(nsDependentCString(pathVar), true,
-                                 getter_AddRefs(localFile));
-  } else if (nsCRT::strcmp(aProp, NS_USER_PLUGINS_DIR) == 0) {
+  else if (nsCRT::strcmp(aProp, NS_USER_PLUGINS_DIR) == 0) {
 #ifdef ENABLE_SYSTEM_EXTENSION_DIRS
     rv = GetProductDirectory(getter_AddRefs(localFile));
     if (NS_SUCCEEDED(rv)) {
@@ -536,24 +523,18 @@ nsAppFileLocationProvider::GetFiles(const char* aProp,
   if (!nsCRT::strcmp(aProp, NS_APP_PLUGINS_DIR_LIST)) {
 #ifdef MOZ_WIDGET_COCOA
     static const char* keys[] = {
-      NS_APP_PLUGINS_DIR,
       NS_MACOSX_USER_PLUGIN_DIR,
       NS_MACOSX_LOCAL_PLUGIN_DIR,
       nullptr
     };
-    *aResult = new nsAppDirectoryEnumerator(this, keys);
 #else
 #ifdef XP_UNIX
-    static const char* keys[] = { nullptr, NS_USER_PLUGINS_DIR, NS_APP_PLUGINS_DIR, NS_SYSTEM_PLUGINS_DIR, nullptr };
+    static const char* keys[] = { nullptr, NS_USER_PLUGINS_DIR, NS_SYSTEM_PLUGINS_DIR, nullptr };
 #else
-    static const char* keys[] = { nullptr, NS_USER_PLUGINS_DIR, NS_APP_PLUGINS_DIR, nullptr };
+    static const char* keys[] = { nullptr, NS_USER_PLUGINS_DIR, nullptr };
 #endif
-    if (!keys[0] && !(keys[0] = PR_GetEnv("MOZ_PLUGIN_PATH"))) {
-      static const char nullstr = 0;
-      keys[0] = &nullstr;
-    }
-    *aResult = new nsPathsDirectoryEnumerator(this, keys);
 #endif
+    *aResult = new nsAppDirectoryEnumerator(this, keys);
     NS_ADDREF(*aResult);
     rv = NS_OK;
   }
