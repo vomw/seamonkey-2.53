@@ -103,7 +103,7 @@ enum FBOTarget {
     Draw,
 }
 
-pub fn get_gl_format_bgra(gl: &gl::Gl) -> gl::GLuint {
+pub fn get_gl_format_bgra(gl: &dyn gl::Gl) -> gl::GLuint {
     match gl.get_type() {
         gl::GlType::Gl => {
             GL_FORMAT_BGRA_GL
@@ -114,7 +114,7 @@ pub fn get_gl_format_bgra(gl: &gl::Gl) -> gl::GLuint {
     }
 }
 
-fn get_shader_version(gl: &gl::Gl) -> &'static str {
+fn get_shader_version(gl: &dyn gl::Gl) -> &'static str {
     match gl.get_type() {
         gl::GlType::Gl => {
             SHADER_VERSION_GL
@@ -148,7 +148,7 @@ pub trait FileWatcherHandler : Send {
 }
 
 impl VertexFormat {
-    fn bind(&self, gl: &gl::Gl, main: VBOId, instance: VBOId, offset: gl::GLuint, instance_stride: gl::GLint) {
+    fn bind(&self, gl: &dyn gl::Gl, main: VBOId, instance: VBOId, offset: gl::GLuint, instance_stride: gl::GLint) {
         main.bind(gl);
 
         match *self {
@@ -293,7 +293,7 @@ impl VertexFormat {
 }
 
 impl TextureId {
-    pub fn bind(&self, gl: &gl::Gl) {
+    pub fn bind(&self, gl: &dyn gl::Gl) {
         gl.bind_texture(self.target, self.name);
     }
 
@@ -315,31 +315,31 @@ impl TextureId {
 }
 
 impl ProgramId {
-    fn bind(&self, gl: &gl::Gl) {
+    fn bind(&self, gl: &dyn gl::Gl) {
         gl.use_program(self.0);
     }
 }
 
 impl VBOId {
-    fn bind(&self, gl: &gl::Gl) {
+    fn bind(&self, gl: &dyn gl::Gl) {
         gl.bind_buffer(gl::ARRAY_BUFFER, self.0);
     }
 }
 
 impl IBOId {
-    fn bind(&self, gl: &gl::Gl) {
+    fn bind(&self, gl: &dyn gl::Gl) {
         gl.bind_buffer(gl::ELEMENT_ARRAY_BUFFER, self.0);
     }
 }
 
 impl UBOId {
-    fn _bind(&self, gl: &gl::Gl) {
+    fn _bind(&self, gl: &dyn gl::Gl) {
         gl.bind_buffer(gl::UNIFORM_BUFFER, self.0);
     }
 }
 
 impl FBOId {
-    fn bind(&self, gl: &gl::Gl, target: FBOTarget) {
+    fn bind(&self, gl: &dyn gl::Gl, target: FBOTarget) {
         let target = match target {
             FBOTarget::Read => gl::READ_FRAMEBUFFER,
             FBOTarget::Draw => gl::DRAW_FRAMEBUFFER,
@@ -349,7 +349,7 @@ impl FBOId {
 }
 
 struct Texture {
-    gl: Rc<gl::Gl>,
+    gl: Rc<dyn gl::Gl>,
     id: gl::GLuint,
     format: ImageFormat,
     width: u32,
@@ -372,7 +372,7 @@ impl Drop for Texture {
 }
 
 struct Program {
-    gl: Rc<gl::Gl>,
+    gl: Rc<dyn gl::Gl>,
     id: gl::GLuint,
     u_transform: gl::GLint,
     u_device_pixel_ratio: gl::GLint,
@@ -439,7 +439,7 @@ impl Drop for Program {
 }
 
 struct VAO {
-    gl: Rc<gl::Gl>,
+    gl: Rc<dyn gl::Gl>,
     id: gl::GLuint,
     ibo_id: IBOId,
     main_vbo_id: VBOId,
@@ -511,7 +511,7 @@ pub struct GpuSample<T> {
 }
 
 pub struct GpuFrameProfile<T> {
-    gl: Rc<gl::Gl>,
+    gl: Rc<dyn gl::Gl>,
     queries: Vec<gl::GLuint>,
     samples: Vec<GpuSample<T>>,
     next_query: usize,
@@ -521,7 +521,7 @@ pub struct GpuFrameProfile<T> {
 }
 
 impl<T> GpuFrameProfile<T> {
-    fn new(gl: Rc<gl::Gl>) -> Self {
+    fn new(gl: Rc<dyn gl::Gl>) -> Self {
         match gl.get_type() {
             gl::GlType::Gl => {
                 let queries = gl.gen_queries(MAX_EVENTS_PER_FRAME as gl::GLint);
@@ -661,7 +661,7 @@ pub struct GpuProfiler<T> {
 }
 
 impl<T> GpuProfiler<T> {
-    pub fn new(gl: &Rc<gl::Gl>) -> GpuProfiler<T> {
+    pub fn new(gl: &Rc<dyn gl::Gl>) -> GpuProfiler<T> {
         GpuProfiler {
             next_frame: 0,
             frames: [
@@ -701,11 +701,11 @@ impl<T> GpuProfiler<T> {
 
 #[must_use]
 pub struct GpuMarker{
-    gl: Rc<gl::Gl>,
+    gl: Rc<dyn gl::Gl>,
 }
 
 impl GpuMarker {
-    pub fn new(gl: &Rc<gl::Gl>, message: &str) -> GpuMarker {
+    pub fn new(gl: &Rc<dyn gl::Gl>, message: &str) -> GpuMarker {
         match gl.get_type() {
             gl::GlType::Gl =>  {
                 gl.push_group_marker_ext(message);
@@ -721,7 +721,7 @@ impl GpuMarker {
         }
     }
 
-    pub fn fire(gl: &gl::Gl, message: &str) {
+    pub fn fire(gl: &dyn gl::Gl, message: &str) {
         match gl.get_type() {
             gl::GlType::Gl =>  {
                 gl.insert_event_marker_ext(message);
@@ -850,7 +850,7 @@ pub enum ShaderError {
 }
 
 pub struct Device {
-    gl: Rc<gl::Gl>,
+    gl: Rc<dyn gl::Gl>,
     // device state
     bound_textures: [TextureId; 16],
     bound_program: ProgramId,
@@ -890,9 +890,9 @@ pub struct Device {
 }
 
 impl Device {
-    pub fn new(gl: Rc<gl::Gl>,
+    pub fn new(gl: Rc<dyn gl::Gl>,
                resource_override_path: Option<PathBuf>,
-               _file_changed_handler: Box<FileWatcherHandler>) -> Device {
+               _file_changed_handler: Box<dyn FileWatcherHandler>) -> Device {
         //let file_watcher = FileWatcherThread::new(file_changed_handler);
 
         let shader_preamble = get_shader_source(SHADER_PREAMBLE, &resource_override_path);
@@ -937,11 +937,11 @@ impl Device {
         }
     }
 
-    pub fn gl(&self) -> &gl::Gl {
+    pub fn gl(&self) -> &dyn gl::Gl {
         &*self.gl
     }
 
-    pub fn rc_gl(&self) -> &Rc<gl::Gl> {
+    pub fn rc_gl(&self) -> &Rc<dyn gl::Gl> {
         &self.gl
     }
 
@@ -953,7 +953,7 @@ impl Device {
         &self.capabilities
     }
 
-    pub fn compile_shader(gl: &gl::Gl,
+    pub fn compile_shader(gl: &dyn gl::Gl,
                           name: &str,
                           source_str: &str,
                           shader_type: gl::GLenum,
@@ -2112,7 +2112,7 @@ impl Drop for Device {
 }
 
 /// return (gl_internal_format, gl_format)
-fn gl_texture_formats_for_image_format(gl: &gl::Gl, format: ImageFormat) -> (gl::GLint, gl::GLuint) {
+fn gl_texture_formats_for_image_format(gl: &dyn gl::Gl, format: ImageFormat) -> (gl::GLint, gl::GLuint) {
     match format {
         ImageFormat::A8 => {
             if cfg!(any(target_arch="arm", target_arch="aarch64")) {
