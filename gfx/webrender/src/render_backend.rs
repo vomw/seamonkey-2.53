@@ -57,16 +57,16 @@ pub struct RenderBackend {
     scene: Scene,
     frame: Frame,
 
-    notifier: Arc<Mutex<Option<Box<RenderNotifier>>>>,
+    notifier: Arc<Mutex<Option<Box<dyn RenderNotifier>>>>,
     webrender_context_handle: Option<GLContextHandleWrapper>,
     webgl_contexts: HashMap<WebGLContextId, GLContextWrapper>,
     current_bound_webgl_context_id: Option<WebGLContextId>,
-    recorder: Option<Box<ApiRecordingReceiver>>,
-    main_thread_dispatcher: Arc<Mutex<Option<Box<RenderDispatcher>>>>,
+    recorder: Option<Box<dyn ApiRecordingReceiver>>,
+    main_thread_dispatcher: Arc<Mutex<Option<Box<dyn RenderDispatcher>>>>,
 
     next_webgl_id: usize,
 
-    vr_compositor_handler: Arc<Mutex<Option<Box<VRCompositorHandler>>>>,
+    vr_compositor_handler: Arc<Mutex<Option<Box<dyn VRCompositorHandler>>>>,
 
     enable_render_on_scroll: bool,
 
@@ -86,13 +86,13 @@ impl RenderBackend {
                hidpi_factor: f32,
                texture_cache: TextureCache,
                workers: Arc<ThreadPool>,
-               notifier: Arc<Mutex<Option<Box<RenderNotifier>>>>,
+               notifier: Arc<Mutex<Option<Box<dyn RenderNotifier>>>>,
                webrender_context_handle: Option<GLContextHandleWrapper>,
                config: FrameBuilderConfig,
-               recorder: Option<Box<ApiRecordingReceiver>>,
-               main_thread_dispatcher: Arc<Mutex<Option<Box<RenderDispatcher>>>>,
-               blob_image_renderer: Option<Box<BlobImageRenderer>>,
-               vr_compositor_handler: Arc<Mutex<Option<Box<VRCompositorHandler>>>>,
+               recorder: Option<Box<dyn ApiRecordingReceiver>>,
+               main_thread_dispatcher: Arc<Mutex<Option<Box<dyn RenderDispatcher>>>>,
+               blob_image_renderer: Option<Box<dyn BlobImageRenderer>>,
+               vr_compositor_handler: Arc<Mutex<Option<Box<dyn VRCompositorHandler>>>>,
                initial_window_size: DeviceUintSize,
                enable_render_on_scroll: bool) -> RenderBackend {
 
@@ -347,7 +347,7 @@ impl RenderBackend {
                         }
                         ApiMsg::RequestWebGLContext(size, attributes, tx) => {
                             if let Some(ref wrapper) = self.webrender_context_handle {
-                                let dispatcher: Option<Box<GLContextDispatcher>> = if cfg!(target_os = "windows") {
+                                let dispatcher: Option<Box<dyn GLContextDispatcher>> = if cfg!(target_os = "windows") {
                                     Some(Box::new(WebRenderGLDispatcher {
                                         dispatcher: Arc::clone(&self.main_thread_dispatcher)
                                     }))
@@ -589,11 +589,11 @@ impl RenderBackend {
 }
 
 struct WebRenderGLDispatcher {
-    dispatcher: Arc<Mutex<Option<Box<RenderDispatcher>>>>
+    dispatcher: Arc<Mutex<Option<Box<dyn RenderDispatcher>>>>
 }
 
 impl GLContextDispatcher for WebRenderGLDispatcher {
-    fn dispatch(&self, f: Box<Fn() + Send>) {
+    fn dispatch(&self, f: Box<dyn Fn() + Send>) {
         let mut dispatcher = self.dispatcher.lock();
         dispatcher.as_mut().unwrap().as_mut().unwrap().dispatch(f);
     }
