@@ -876,7 +876,7 @@ pub fn append_serialization<'a, W, I, N>(dest: &mut W,
 /// shared between Servo and Gecko.
 pub fn parse_style_attribute(input: &str,
                              url_data: &UrlExtraData,
-                             error_reporter: &ParseErrorReporter,
+                             error_reporter: &dyn ParseErrorReporter,
                              quirks_mode: QuirksMode)
                              -> PropertyDeclarationBlock {
     let context = ParserContext::new(Origin::Author,
@@ -897,7 +897,7 @@ pub fn parse_one_declaration_into(declarations: &mut SourcePropertyDeclaration,
                                   id: PropertyId,
                                   input: &str,
                                   url_data: &UrlExtraData,
-                                  error_reporter: &ParseErrorReporter,
+                                  error_reporter: &dyn ParseErrorReporter,
                                   parsing_mode: ParsingMode,
                                   quirks_mode: QuirksMode)
                                   -> Result<(), ()> {

@@ -228,7 +228,7 @@ pub struct ResourceCache {
     pending_image_requests: Vec<ImageRequest>,
     glyph_rasterizer: GlyphRasterizer,
 
-    blob_image_renderer: Option<Box<BlobImageRenderer>>,
+    blob_image_renderer: Option<Box<dyn BlobImageRenderer>>,
     blob_image_requests: HashSet<ImageRequest>,
 
     requested_glyphs: HashSet<TextureCacheItemId, BuildHasherDefault<FnvHasher>>,
@@ -238,7 +238,7 @@ pub struct ResourceCache {
 impl ResourceCache {
     pub fn new(texture_cache: TextureCache,
                workers: Arc<ThreadPool>,
-               blob_image_renderer: Option<Box<BlobImageRenderer>>) -> ResourceCache {
+               blob_image_renderer: Option<Box<dyn BlobImageRenderer>>) -> ResourceCache {
         ResourceCache {
             cached_glyphs: ResourceClassCache::new(),
             cached_images: ResourceClassCache::new(),
