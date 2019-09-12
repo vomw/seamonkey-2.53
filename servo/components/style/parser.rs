@@ -46,7 +46,7 @@ pub struct ParserContext<'a> {
     /// The extra data we need for resolving url values.
     pub url_data: &'a UrlExtraData,
     /// An error reporter to report syntax errors.
-    pub error_reporter: &'a ParseErrorReporter,
+    pub error_reporter: &'a dyn ParseErrorReporter,
     /// The current rule type, if any.
     pub rule_type: Option<CssRuleType>,
     /// Line number offsets for inline stylesheets
@@ -63,7 +63,7 @@ impl<'a> ParserContext<'a> {
     /// Create a parser context.
     pub fn new(stylesheet_origin: Origin,
                url_data: &'a UrlExtraData,
-               error_reporter: &'a ParseErrorReporter,
+               error_reporter: &'a dyn ParseErrorReporter,
                rule_type: Option<CssRuleType>,
                parsing_mode: ParsingMode,
                quirks_mode: QuirksMode)
@@ -83,7 +83,7 @@ impl<'a> ParserContext<'a> {
     /// Create a parser context for on-the-fly parsing in CSSOM
     pub fn new_for_cssom(
         url_data: &'a UrlExtraData,
-        error_reporter: &'a ParseErrorReporter,
+        error_reporter: &'a dyn ParseErrorReporter,
         rule_type: Option<CssRuleType>,
         parsing_mode: ParsingMode,
         quirks_mode: QuirksMode
@@ -112,7 +112,7 @@ impl<'a> ParserContext<'a> {
     pub fn new_with_line_number_offset(
         stylesheet_origin: Origin,
         url_data: &'a UrlExtraData,
-        error_reporter: &'a ParseErrorReporter,
+        error_reporter: &'a dyn ParseErrorReporter,
         line_number_offset: u64,
         parsing_mode: ParsingMode,
         quirks_mode: QuirksMode
