@@ -29,7 +29,6 @@ py2:
         - testing/web-platform
         - toolkit
         - tools/power/mach_commands.py
-        - tools/profiler
         - tools/rb
         - tools/update-packaging
         - xpcom
