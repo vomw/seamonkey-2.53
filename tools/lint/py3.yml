@@ -28,7 +28,6 @@ py3:
         - testing/xpcshell
         - testing/web-platform
         - toolkit
-        - tools/profiler
         - tools/rb
         - xpcom/idl-parser
         - xpcom/typelib
