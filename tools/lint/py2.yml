@@ -32,7 +32,6 @@ py2:
         - third_party
         - toolkit
         - tools/power/mach_commands.py
-        - tools/profiler
         - tools/rb
         - tools/update-packaging
         - xpcom

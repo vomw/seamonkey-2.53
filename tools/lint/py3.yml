@@ -30,7 +30,6 @@ py3:
         - testing/web-platform
         - third_party
         - toolkit
-        - tools/profiler
         - tools/rb
         - xpcom/idl-parser
         - xpcom/typelib
