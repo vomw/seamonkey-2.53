@@ -52,6 +52,12 @@
 #undef compress
 #include "mozilla/Compression.h"
 
+#ifdef Status
+/* Xlib headers insist on this for some reason... Nuke it because
+   it'll override our member name */
+#undef Status
+#endif
+
 // Protocol buffer (generated automatically)
 #include "protobuf/LayerScopePacket.pb.h"
 
