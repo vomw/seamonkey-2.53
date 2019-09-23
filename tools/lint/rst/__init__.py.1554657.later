@@ -1,0 +1,32 @@
+--- __init__.py
++++ __init__.py
+@@ -64,26 +64,29 @@ def parse_with_split(errors):
+     level = filtered_output[2][0:idx].split("/")[1]
+     message = filtered_output[2][idx+2:].split("\n")[0]
+ 
+     return filename, lineno, level, message
+ 
+ 
+ def lint(files, config, **lintargs):
+ 
++    log = lintargs['log']
+     config['root'] = lintargs['root']
+     paths = expand_exclusions(files, config, config['root'])
+     paths = list(paths)
+     chunk_size = 50
+     binary = get_rstcheck_binary()
+ 
+     while paths:
+         cmdargs = [
+             binary,
+         ] + paths[:chunk_size]
++        log.debug("Command: {}".format(' '.join(cmdargs)))
++
+         proc = subprocess.Popen(
+             cmdargs, stdout=subprocess.PIPE,
+             stderr=subprocess.PIPE,
+             env=os.environ,
+             universal_newlines=True,
+         )
+         all_errors = proc.communicate()[1]
+         for errors in all_errors.split("\n"):
