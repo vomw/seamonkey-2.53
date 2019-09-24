@@ -12,8 +12,12 @@
 #include "mozilla/widget/CompositorWidget.h"
 #include "mozilla/layers/SynchronousTask.h"
 
+#if defined(_MSC_VER)
+#pragma warning(disable:4722)
+#endif
 #define WRDL_LOG(...)
 //#define WRDL_LOG(...) printf_stderr("WRDL: " __VA_ARGS__)
+
 
 namespace mozilla {
 namespace wr {
