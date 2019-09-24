@@ -1,0 +1,50 @@
+--- mac_register_font.py
++++ mac_register_font.py
+@@ -4,16 +4,18 @@
+ # file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+ 
+ """
+ mac_register_font.py
+ 
+ Mac-specific utility command to register a font file with the OS.
+ """
+ 
++from __future__ import print_function
++
+ import CoreText
+ import Cocoa
+ import argparse
+ import sys
+ 
+ 
+ def main():
+     parser = argparse.ArgumentParser()
+@@ -36,23 +38,23 @@ def main():
+         scopeDesc = "session"
+ 
+     failureCount = 0
+     for fontPath in args.file:
+         fontURL = Cocoa.NSURL.fileURLWithPath_(fontPath)
+         (result, error) = register_or_unregister_font(fontURL,
+                                                       args.unregister, scope)
+         if result:
+-            print ("%sregistered font %s with %s scope" %
+-                   (("un" if args.unregister else ""), fontPath, scopeDesc))
++            print("%sregistered font %s with %s scope" %
++                  (("un" if args.unregister else ""), fontPath, scopeDesc))
+         else:
+-            print ("Failed to %sregister font %s with %s scope" %
+-                   (("un" if args.unregister else ""), fontPath, scopeDesc))
++            print("Failed to %sregister font %s with %s scope" %
++                  (("un" if args.unregister else ""), fontPath, scopeDesc))
+             if args.verbose:
+-                print (error)
++                print(error)
+             failureCount += 1
+ 
+     sys.exit(failureCount)
+ 
+ 
+ def register_or_unregister_font(fontURL, unregister, scope):
+     return (CoreText.CTFontManagerUnregisterFontsForURL(fontURL,
+                                                         scope, None) if unregister
