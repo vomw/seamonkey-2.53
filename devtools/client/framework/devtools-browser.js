@@ -109,16 +109,6 @@ var gDevToolsBrowser = exports.gDevToolsBrowser = {
       this.getDeveloperToolbar(win).show(false).catch(console.error);
     }
 
-    // Enable WebIDE?
-    let webIDEEnabled = Services.prefs.getBoolPref("devtools.webide.enabled");
-    toggleMenuItem("menu_webide", webIDEEnabled);
-
-    if (webIDEEnabled) {
-      gDevToolsBrowser.installWebIDEWidget();
-    } else {
-      gDevToolsBrowser.uninstallWebIDEWidget();
-    }
-
     // Enable Browser Toolbox?
     let chromeEnabled = Services.prefs.getBoolPref("devtools.chrome.enabled");
     let devtoolsRemoteEnabled = Services.prefs.getBoolPref(
@@ -262,9 +252,6 @@ var gDevToolsBrowser = exports.gDevToolsBrowser = {
       case "toggleToolbar":
         gDevToolsBrowser.getDeveloperToolbar(window).focusToggle();
         break;
-      case "webide":
-        gDevToolsBrowser.openWebIDE();
-        break;
       case "browserToolbox":
         BrowserToolboxProcess.init();
         break;
@@ -296,20 +283,6 @@ var gDevToolsBrowser = exports.gDevToolsBrowser = {
    // Used by browser-sets.inc, command
   openConnectScreen(gBrowser) {
     gBrowser.selectedTab = gBrowser.addTab("chrome://devtools/content/framework/connect/connect.xhtml");
-  },
-
-  /**
-   * Open WebIDE
-   */
-   // Used by browser-sets.inc, command
-   //         itself, webide widget
-  openWebIDE() {
-    let win = Services.wm.getMostRecentWindow("devtools:webide");
-    if (win) {
-      win.focus();
-    } else {
-      Services.ww.openWindow(null, "chrome://webide/content/", "webide", "chrome,centerscreen,resizable", null);
-    }
   },
 
   _getContentProcessTarget(processId) {
@@ -380,31 +353,6 @@ var gDevToolsBrowser = exports.gDevToolsBrowser = {
   },
 
   /**
-   * Install WebIDE widget
-   */
-  // Used by itself
-  installWebIDEWidget() {
-    if (this.isWebIDEWidgetInstalled()) {
-      return;
-    }
-
-    CustomizableUI.createWidget({
-      id: "webide-button",
-      shortcutId: "key_webide",
-      label: "devtools-webide-button2.label",
-      tooltiptext: "devtools-webide-button2.tooltiptext",
-      onCommand(event) {
-        gDevToolsBrowser.openWebIDE();
-      }
-    });
-  },
-
-  isWebIDEWidgetInstalled() {
-    let widgetWrapper = CustomizableUI.getWidget("webide-button");
-    return !!(widgetWrapper && widgetWrapper.provider == CustomizableUI.PROVIDER_API);
-  },
-
-  /**
    * Add the devtools-browser stylesheet to browser window's document. Returns a promise.
    *
    * @param  {Window} win
@@ -421,21 +369,6 @@ var gDevToolsBrowser = exports.gDevToolsBrowser = {
     let {styleSheet, loadPromise} = appendStyleSheet(doc, BROWSER_STYLESHEET_URL);
     this._browserStyleSheets.set(win, styleSheet);
     return loadPromise;
-  },
-
-  /**
-   * The deferred promise will be resolved by WebIDE's UI.init()
-   */
-  isWebIDEInitialized: defer(),
-
-  /**
-   * Uninstall WebIDE widget
-   */
-  uninstallWebIDEWidget() {
-    if (this.isWebIDEWidgetInstalled()) {
-      CustomizableUI.removeWidgetFromArea("webide-button");
-    }
-    CustomizableUI.destroyWidget("webide-button");
   },
 
   /**
