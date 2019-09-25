@@ -30,8 +30,6 @@ const kDebuggerPrefs = [
 // startup.
 const TOOLBAR_VISIBLE_PREF = "devtools.toolbar.visible";
 
-const WEBIDE_ENABLED_PREF = "devtools.webide.enabled";
-
 const DEVTOOLS_ENABLED_PREF = "devtools.enabled";
 
 const DEVTOOLS_POLICY_DISABLED_PREF = "devtools.policy.disabled";
@@ -64,7 +62,7 @@ XPCOMUtils.defineLazyGetter(this, "KeyShortcuts", function() {
 
   // List of all key shortcuts triggering installation UI
   // `id` should match tool's id from client/definitions.js
-  let shortcuts = [
+  return [
     // The following keys are also registered in /client/menus.js
     // And should be synced.
 
@@ -164,22 +162,6 @@ XPCOMUtils.defineLazyGetter(this, "KeyShortcuts", function() {
       modifiers
     },
   ];
-
-  // Only add the WebIDE shortcut if WebIDE is enabled.
-  const isWebIDEEnabled = Services.prefs.getBoolPref(
-    WEBIDE_ENABLED_PREF,
-    false
-  );
-  if (isWebIDEEnabled) {
-    // Open WebIDE window
-    shortcuts.push({
-      id: "webide",
-      shortcut: KeyShortcutsBundle.GetStringFromName("webide.commandkey"),
-      modifiers: "shift",
-    });
-  }
-
-  return shortcuts;
 });
 
 function DevToolsStartup() {
