@@ -7,6 +7,7 @@
 #include "mozilla/TaskQueue.h"
 
 #include "FFmpegAudioDecoder.h"
+#include "MediaPrefs.h"
 #include "TimeUnits.h"
 #include "VideoUtils.h"
 
@@ -276,6 +277,11 @@ AVCodecID
 FFmpegAudioDecoder<LIBAV_VER>::GetCodecId(const nsACString& aMimeType)
 {
   if (aMimeType.EqualsLiteral("audio/mpeg")) {
+#ifdef MOZ_FFVPX
+    if (!MediaPrefs::MediaFFVPXMP3Enabled()) {
+      return AV_CODEC_ID_NONE;
+    }
+#endif
     return AV_CODEC_ID_MP3;
   } else if (aMimeType.EqualsLiteral("audio/flac")) {
     return AV_CODEC_ID_FLAC;

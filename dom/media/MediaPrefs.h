@@ -133,6 +133,7 @@ private:
 #endif
 #ifdef MOZ_FFVPX
   DECL_MEDIA_PREF("media.ffvpx.enabled",                      PDMFFVPXEnabled, bool, true);
+  DECL_MEDIA_PREF("media.ffvpx.mp3.enabled",                  MediaFFVPXMP3Enabled, bool, true);
 #endif
 #ifdef MOZ_AV1
   DECL_MEDIA_PREF("media.av1.enabled", AV1Enabled, bool, false);
