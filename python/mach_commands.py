@@ -76,6 +76,10 @@ class MachCommands(MachCommandBase):
                      default=1,
                      type=int,
                      help='Number of concurrent jobs to run. Default is 1.')
+    @CommandArgument('-x', '--exitfirst',
+                     default=False,
+                     action='store_true',
+                     help='Runs all tests sequentially and breaks at the first failure.')
     @CommandArgument('--subsuite',
                      default=None,
                      help=('Python subsuite to run. If not specified, all subsuites are run. '
@@ -99,6 +103,7 @@ class MachCommands(MachCommandBase):
                          verbose=False,
                          jobs=1,
                          python=None,
+                         exitfirst=False,
                          **kwargs):
         python = python or self.virtualenv_manager.python_path
         self.activate_pipenv(pipfile=None, populate=True, python=python)
@@ -138,11 +143,17 @@ class MachCommands(MachCommandBase):
 
         parallel = []
         sequential = []
-        for test in tests:
-            if test.get('sequential'):
-                sequential.append(test)
-            else:
-                parallel.append(test)
+        os.environ.setdefault('PYTEST_ADDOPTS', '')
+
+        if exitfirst:
+            sequential = tests
+            os.environ['PYTEST_ADDOPTS'] += " -x"
+        else:
+            for test in tests:
+                if test.get('sequential'):
+                    sequential.append(test)
+                else:
+                    parallel.append(test)
 
         self.jobs = jobs
         self.terminate = False
@@ -177,6 +188,8 @@ class MachCommands(MachCommandBase):
 
         for test in sequential:
             return_code = on_test_finished(self._run_python_test(test))
+            if return_code and exitfirst:
+                break
 
         self.log(logging.INFO, 'python-test', {'return_code': return_code},
                  'Return code from mach python-test: {return_code}')
