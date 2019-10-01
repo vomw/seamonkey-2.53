@@ -29,12 +29,9 @@ if CONFIG['JS_SHARED_LIBRARY']:
     # Ensure symbol versions of shared library on Linux do not conflict
     # with those in libxul.
     if CONFIG['OS_TARGET'] == 'Linux':
-        GENERATED_FILES += ['symverscript']
-        GENERATED_FILES['symverscript'].script = '/build/gen_symverscript.py'
-        GENERATED_FILES['symverscript'].inputs = ['symverscript.in']
-        GENERATED_FILES['symverscript'].flags = [
-            CONFIG['JS_LIBRARY_NAME'].replace('-', '_'),
-        ]
+        GeneratedFile('symverscript', script='/build/gen_symverscript.py', 
+                      inputs=['symverscript.in'], 
+                      flags=[CONFIG['JS_LIBRARY_NAME'].replace('-', '_')])
         SYMBOLS_FILE = '!symverscript'
 else:
     Library('js')
