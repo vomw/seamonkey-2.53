@@ -156,21 +156,21 @@ def call_process(name, cmd, cwd=None, append_env={}):
 def expected_eslint_modules():
     # Read the expected version of ESLint and external modules
     expected_modules_path = os.path.join(get_project_root(), "package.json")
-    with open(expected_modules_path, "r") as f:
+    with open(expected_modules_path, "r", encoding="utf-8") as f:
         expected_modules = json.load(f)["dependencies"]
 
     # Also read the in-tree ESLint plugin mozilla information, to ensure the
     # dependencies are up to date.
     mozilla_json_path = os.path.join(get_eslint_module_path(),
                                      "eslint-plugin-mozilla", "package.json")
-    with open(mozilla_json_path, "r") as f:
+    with open(mozilla_json_path, "r", encoding="utf-8") as f:
         expected_modules.update(json.load(f)["dependencies"])
 
     # Also read the in-tree ESLint plugin spidermonkey information, to ensure the
     # dependencies are up to date.
     mozilla_json_path = os.path.join(get_eslint_module_path(),
                                      "eslint-plugin-spidermonkey-js", "package.json")
-    with open(mozilla_json_path, "r") as f:
+    with open(mozilla_json_path, "r", encoding="utf-8") as f:
         expected_modules.update(json.load(f)["dependencies"])
 
     return expected_modules
@@ -219,8 +219,7 @@ def eslint_module_needs_setup():
             print("%s v%s needs to be installed locally." % (name, version_range))
             has_issues = True
             continue
-
-        data = json.load(open(path))
+        data = json.load(open(path, encoding="utf-8"))
 
         if version_range.startswith("file:"):
             # We don't need to check local file installations for versions, as
