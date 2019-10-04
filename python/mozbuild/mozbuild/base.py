@@ -944,6 +944,27 @@ class MachCommandConditions(object):
         return MachCommandConditions.is_firefox(cls) or MachCommandConditions.is_android(cls)
 
     @staticmethod
+    def is_seamonkey(cls):
+        """Must have a SeaMonkey build."""
+        if hasattr(cls, 'substs'):
+            return cls.substs.get('MOZ_BUILD_APP') == 'comm/suite'
+        return False
+
+    @staticmethod
+    def is_thunderbird(cls):
+        """Must have a Thunderbird build."""
+        if hasattr(cls, 'substs'):
+            return cls.substs.get('MOZ_BUILD_APP') == 'comm/mail'
+        return False
+
+    @staticmethod
+    def has_build(cls):
+        """Must have a build."""
+        return (MachCommandConditions.is_firefox(cls) or
+                MachCommandConditions.is_seamonkey(cls) or
+                MachCommandConditions.is_thunderbird(cls))
+
+    @staticmethod
     def is_hg(cls):
         """Must have a mercurial source checkout."""
         try:
