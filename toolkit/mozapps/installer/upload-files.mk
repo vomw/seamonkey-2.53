@@ -15,11 +15,7 @@ ifndef MOZ_PKG_FORMAT
                 ifeq (gtk,$(MOZ_WIDGET_TOOLKIT))
                     MOZ_PKG_FORMAT  = BZ2
                 else
-                    ifeq (android,$(MOZ_WIDGET_TOOLKIT))
-                        MOZ_PKG_FORMAT = APK
-                    else
-                        MOZ_PKG_FORMAT = TGZ
-                    endif
+                    MOZ_PKG_FORMAT = TGZ
                 endif
             endif
         endif
@@ -209,10 +205,6 @@ ifeq ($(MOZ_PKG_FORMAT),RPM)
 
 endif #Create an RPM file
 
-
-ifeq ($(MOZ_PKG_FORMAT),APK)
-include $(MOZILLA_DIR)/toolkit/mozapps/installer/upload-files-$(MOZ_PKG_FORMAT).mk
-endif
 
 ifeq ($(MOZ_PKG_FORMAT),DMG)
   PKG_SUFFIX	= .dmg
