@@ -45,7 +45,7 @@ media/webrtc/signaling/src/sdp/sipcc/
 media/webrtc/trunk/
 mfbt/decimal/
 mfbt/double-conversion/double-conversion/
-mfbt/lz4.*
+mfbt/lz4/
 modules/brotli/
 modules/fdlibm/
 modules/freetype2/
