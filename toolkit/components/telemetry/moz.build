@@ -81,17 +81,6 @@ EXTRA_JS_MODULES += [
     'pings/UpdatePing.jsm',
 ]
 
-GENERATED_FILES = [
-    'TelemetryEventData.h',
-    'TelemetryEventEnums.h',
-    'TelemetryHistogramData.inc',
-    'TelemetryHistogramEnums.h',
-    'TelemetryProcessData.h',
-    'TelemetryProcessEnums.h',
-    'TelemetryScalarData.h',
-    'TelemetryScalarEnums.h',
-]
-
 # Generate histogram files.
 histogram_files = [
     'Histograms.json',
@@ -99,52 +88,49 @@ histogram_files = [
     '/dom/base/nsDeprecatedOperationList.h',
 ]
 
-data = GENERATED_FILES['TelemetryHistogramData.inc']
-data.script = 'build_scripts/gen_histogram_data.py'
-data.inputs = histogram_files
-
-enums = GENERATED_FILES['TelemetryHistogramEnums.h']
-enums.script = 'build_scripts/gen_histogram_enum.py'
-enums.inputs = histogram_files
+GeneratedFile('TelemetryHistogramData.inc',
+              script='build_scripts/gen_histogram_data.py',
+              inputs=histogram_files)
+GeneratedFile('TelemetryHistogramEnums.h',
+              script='build_scripts/gen_histogram_enum.py',
+              inputs=histogram_files)
 
 # Generate scalar files.
 scalar_files = [
     'Scalars.yaml',
 ]
 
-scalar_data = GENERATED_FILES['TelemetryScalarData.h']
-scalar_data.script = 'build_scripts/gen_scalar_data.py'
-scalar_data.inputs = scalar_files
-
-scalar_enums = GENERATED_FILES['TelemetryScalarEnums.h']
-scalar_enums.script = 'build_scripts/gen_scalar_enum.py'
-scalar_enums.inputs = scalar_files
+GeneratedFile('TelemetryScalarData.h',
+              script='build_scripts/gen_scalar_data.py',
+              inputs=scalar_files)
+GeneratedFile('TelemetryScalarEnums.h',
+              script='build_scripts/gen_scalar_enum.py',
+              inputs=scalar_files)
 
 # Generate event files.
 event_files = [
     'Events.yaml',
 ]
 
-event_data = GENERATED_FILES['TelemetryEventData.h']
-event_data.script = 'build_scripts/gen_event_data.py'
-event_data.inputs = event_files
+GeneratedFile('TelemetryEventData.h', script='build_scripts/gen_event_data.py',
+              inputs=event_files)
 
-event_enums = GENERATED_FILES['TelemetryEventEnums.h']
-event_enums.script = 'build_scripts/gen_event_enum.py'
-event_enums.inputs = event_files
+GeneratedFile('TelemetryEventEnums.h', script='build_scripts/gen_event_enum.py',
+              inputs=event_files)
 
 # Generate data from Processes.yaml
 processes_files = [
     'Processes.yaml',
 ]
 
-processes_enum = GENERATED_FILES['TelemetryProcessEnums.h']
-processes_enum.script = 'build_scripts/gen_process_enum.py'
-processes_enum.inputs = processes_files
+GeneratedFile('TelemetryProcessEnums.h',
+              script='build_scripts/gen_process_enum.py',
+              inputs=processes_files)
 
-processes_data = GENERATED_FILES['TelemetryProcessData.h']
-processes_data.script = 'build_scripts/gen_process_data.py'
-processes_data.inputs = processes_files
+
+GeneratedFile('TelemetryProcessData.h',
+              script='build_scripts/gen_process_data.py',
+              inputs=processes_files)
 
 with Files('**'):
     BUG_COMPONENT = ('Toolkit', 'Telemetry')
