@@ -331,23 +331,13 @@ CONTENT_ACCESSIBLE_FILES += [
     'TopLevelVideoDocument.css',
 ]
 
-GENERATED_FILES += [
-    'nsStyleStructList.h',
-]
-
-style_struct_list = GENERATED_FILES['nsStyleStructList.h']
-style_struct_list.script = 'generate-stylestructlist.py'
+GeneratedFile('nsStyleStructList.h', script='generate-stylestructlist.py')
 
 if CONFIG['COMPILE_ENVIRONMENT']:
-    GENERATED_FILES += [
-        'nsCSSPropsGenerated.inc',
-    ]
-    css_props = GENERATED_FILES['nsCSSPropsGenerated.inc']
-    css_props.script = 'GenerateCSSPropsGenerated.py:generate'
-    css_props.inputs = [
-        'nsCSSPropsGenerated.inc.in',
-        'PythonCSSProps.h',
-    ]
+    GeneratedFile('nsCSSPropsGenerated.inc',
+                  script='GenerateCSSPropsGenerated.py',
+                  entry_point='generate',
+                  inputs=['nsCSSPropsGenerated.inc.in', 'PythonCSSProps.h',])
 
     CONFIGURE_SUBST_FILES += [
         'bindgen.toml',
