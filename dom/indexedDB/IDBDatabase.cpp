@@ -1194,12 +1194,12 @@ NS_IMPL_CYCLE_COLLECTION_UNLINK_BEGIN_INHERITED(IDBDatabase, IDBWrapperCache)
   tmp->CloseInternal();
 NS_IMPL_CYCLE_COLLECTION_UNLINK_END
 
-void
-IDBDatabase::LastRelease()
-{
+void IDBDatabase::LastRelease() {
   AssertIsOnOwningThread();
 
   CloseInternal();
+
+  ExpireFileActors(/* aExpireAll */ true);
 
   if (mBackgroundActor) {
     mBackgroundActor->SendDeleteMeInternal();
