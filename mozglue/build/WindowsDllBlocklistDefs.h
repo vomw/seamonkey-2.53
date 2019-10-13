@@ -185,8 +185,8 @@ DLL_BLOCKLIST_ENTRY("nahimicmsidevprops.dll", UNVERSIONED)
 // Bug 1268470 - crashes with Kaspersky Lab on Windows 8
 DLL_BLOCKLIST_ENTRY("klsihk64.dll", MAKE_VERSION(14, 0, 456, 0xffff), DllBlockInfo::BLOCK_WIN8_ONLY)
 
-// Bug 1407337, crashes with OpenSC < 0.16.0
-DLL_BLOCKLIST_ENTRY("onepin-opensc-pkcs11.dll", MAKE_VERSION(0, 15, 0xffff, 0xffff))
+// Bug 1579758, crashes with OpenSC nightly version 0.19.0.448 and lower
+DLL_BLOCKLIST_ENTRY("onepin-opensc-pkcs11.dll", MAKE_VERSION(0, 19, 0, 448))
 
 // Avecto Privilege Guard causes crashes, bug 1385542
 DLL_BLOCKLIST_ENTRY("pghook.dll", ALL_VERSIONS)
