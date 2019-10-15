@@ -477,13 +477,6 @@ private:
                rv == NS_ERROR_MALFORMED_URI;
     }
 
-    // Report net vs cache time telemetry
-    void ReportNetVSCacheTelemetry();
-    int64_t ComputeTelemetryBucketNumber(int64_t difftime_ms);
-
-    // Report telemetry and stats to about:networking
-    void ReportRcwnStats(bool isFromNet);
-
     // Create a aggregate set of the current notification callbacks
     // and ensure the transaction is updated to use it.
     void UpdateAggregateCallbacks();
