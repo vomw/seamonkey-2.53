@@ -21,11 +21,9 @@
 #include "mozilla/Logging.h"
 #include "nsIInterfaceRequestor.h"
 #include "mozilla/LoadContext.h"
-#include "mozilla/Telemetry.h"
 #include "nsContentUtils.h"
 #include "nsIURLFormatter.h"
 #include "Classifier.h"
-#include "UrlClassifierTelemetryUtils.h"
 
 using namespace mozilla::safebrowsing;
 using namespace mozilla;
@@ -87,7 +85,7 @@ static MOZ_FORMAT_PRINTF(1, 2) void TrimAndLog(const char* aFmt, ...)
 
 nsUrlClassifierStreamUpdater::nsUrlClassifierStreamUpdater()
   : mIsUpdating(false), mInitialized(false), mDownloadError(false),
-    mBeganStream(false), mChannel(nullptr), mTelemetryClockStart(0)
+    mBeganStream(false), mChannel(nullptr)
 {
   LOG(("nsUrlClassifierStreamUpdater init [this=%p]", this));
 }
@@ -198,7 +196,6 @@ nsUrlClassifierStreamUpdater::FetchUpdate(nsIURI *aUpdateUrl,
   rv = mChannel->AsyncOpen2(this);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  mTelemetryClockStart = PR_IntervalNow();
   mStreamTable = aStreamTable;
 
   static bool preferencesInitialized = false;
@@ -353,8 +350,6 @@ nsUrlClassifierStreamUpdater::DownloadUpdates(
 
   nsTArray<nsCString> tables;
   mozilla::safebrowsing::Classifier::SplitTables(aRequestTables, tables);
-  urlUtil->GetTelemetryProvider(tables.SafeElementAt(0, EmptyCString()),
-                                mTelemetryProvider);
 
   mCurrentRequest = MakeUnique<UpdateRequest>();
   BuildUpdateRequest(aRequestTables, aRequestPayload, aIsPostRequest, aUpdateUrl,
@@ -629,22 +624,11 @@ nsUrlClassifierStreamUpdater::OnStartRequest(nsIRequest *request,
            "(status=%s, uri=%s, this=%p)", errorName.get(),
            spec.get(), this));
     }
-    if (mTelemetryClockStart > 0) {
-      uint32_t msecs = PR_IntervalToMilliseconds(PR_IntervalNow() - mTelemetryClockStart);
-      mozilla::Telemetry::Accumulate(mozilla::Telemetry::URLCLASSIFIER_UPDATE_SERVER_RESPONSE_TIME,
-                                     mTelemetryProvider, msecs);
-
-    }
 
     if (mResponseTimeoutTimer) {
       mResponseTimeoutTimer->Cancel();
       mResponseTimeoutTimer = nullptr;
     }
-
-    uint8_t netErrCode = NS_FAILED(status) ? NetworkErrorToBucket(status) : 0;
-    mozilla::Telemetry::Accumulate(
-      mozilla::Telemetry::URLCLASSIFIER_UPDATE_REMOTE_NETWORK_ERROR,
-      mTelemetryProvider, netErrCode);
 
     if (NS_FAILED(status)) {
       // Assume we're overloading the server and trigger backoff.
@@ -657,8 +641,7 @@ nsUrlClassifierStreamUpdater::OnStartRequest(nsIRequest *request,
       uint32_t requestStatus;
       rv = httpChannel->GetResponseStatus(&requestStatus);
       NS_ENSURE_SUCCESS(rv, rv);
-      mozilla::Telemetry::Accumulate(mozilla::Telemetry::URLCLASSIFIER_UPDATE_REMOTE_STATUS2,
-                                     mTelemetryProvider, HTTPStatusToBucket(requestStatus));
+
       if (requestStatus == 400) {
         printf_stderr("Safe Browsing server returned a 400 during update:"
                        "request url = %s, payload = %s\n",
@@ -760,15 +743,10 @@ nsUrlClassifierStreamUpdater::OnStopRequest(nsIRequest *request, nsISupports* co
   // mResponseTimeoutTimer may be cleared in OnStartRequest, so we check mTimeoutTimer
   // to see whether the update was has timed out
   if (mTimeoutTimer) {
-    mozilla::Telemetry::Accumulate(mozilla::Telemetry::URLCLASSIFIER_UPDATE_TIMEOUT,
-                                   mTelemetryProvider,
-                                   static_cast<uint8_t>(eNoTimeout));
     mTimeoutTimer->Cancel();
     mTimeoutTimer = nullptr;
   }
 
-  mTelemetryProvider.Truncate();
-  mTelemetryClockStart = 0;
   mChannel = nullptr;
 
   // If the fetch failed, return the network status rather than NS_OK, the
@@ -794,7 +772,6 @@ nsUrlClassifierStreamUpdater::Observe(nsISupports *aSubject, const char *aTopic,
       NS_ENSURE_SUCCESS(rv, rv);
       mIsUpdating = false;
       mChannel = nullptr;
-      mTelemetryClockStart = 0;
     }
     if (mFetchIndirectUpdatesTimer) {
       mFetchIndirectUpdatesTimer->Cancel();
@@ -858,9 +835,6 @@ nsUrlClassifierStreamUpdater::Notify(nsITimer *timer)
     updateFailed = true;
     MOZ_LOG(gUrlClassifierStreamUpdaterLog, mozilla::LogLevel::Error,
             ("Safe Browsing timed out while waiting for the update server to respond."));
-    mozilla::Telemetry::Accumulate(mozilla::Telemetry::URLCLASSIFIER_UPDATE_TIMEOUT,
-                                   mTelemetryProvider,
-                                   static_cast<uint8_t>(eResponseTimeout));
   }
 
   if (timer == mTimeoutTimer) {
@@ -869,16 +843,12 @@ nsUrlClassifierStreamUpdater::Notify(nsITimer *timer)
     updateFailed = true;
     MOZ_LOG(gUrlClassifierStreamUpdaterLog, mozilla::LogLevel::Error,
             ("Safe Browsing timed out while waiting for the update server to finish."));
-    mozilla::Telemetry::Accumulate(mozilla::Telemetry::URLCLASSIFIER_UPDATE_TIMEOUT,
-                                   mTelemetryProvider,
-                                   static_cast<uint8_t>(eDownloadTimeout));
   }
 
   if (updateFailed) {
     // Cancelling the channel will trigger OnStopRequest.
     mozilla::Unused << mChannel->Cancel(NS_ERROR_ABORT);
     mChannel = nullptr;
-    mTelemetryClockStart = 0;
 
     if (mFetchIndirectUpdatesTimer) {
       mFetchIndirectUpdatesTimer->Cancel();
