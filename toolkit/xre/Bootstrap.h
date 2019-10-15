@@ -92,8 +92,6 @@ public:
 
   virtual void NS_LogTerm() = 0;
 
-  virtual void XRE_TelemetryAccumulate(int aID, uint32_t aSample) = 0;
-
   virtual void XRE_StartupTimelineRecord(int aEvent, mozilla::TimeStamp aWhen) = 0;
 
   virtual int XRE_main(int argc, char* argv[], const BootstrapConfig& aConfig) = 0;

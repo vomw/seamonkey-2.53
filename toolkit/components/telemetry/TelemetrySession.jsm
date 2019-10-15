@@ -161,14 +161,7 @@ function getPingType(aPayload) {
  * crash pings with the related main ping.
  */
 function annotateCrashReport(sessionId) {
-  try {
-    const cr = Cc["@mozilla.org/toolkit/crash-reporter;1"];
-    if (cr) {
-      cr.getService(Ci.nsICrashReporter).setTelemetrySessionId(sessionId);
-    }
-  } catch (e) {
-    // Ignore errors when crash reporting is disabled
-  }
+  // Go away nothing to see here any longer
 }
 
 /**
