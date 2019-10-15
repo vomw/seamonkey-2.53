@@ -63,9 +63,6 @@ protected:
     nsresult MergeDefaultLoadFlags(nsIRequest *aRequest, nsLoadFlags& flags);
 
 private:
-    void TelemetryReport();
-    void TelemetryReportChannel(nsITimedChannel *timedChannel,
-                                bool defaultRequest);
 
 protected:
     uint32_t                        mForegroundCount;

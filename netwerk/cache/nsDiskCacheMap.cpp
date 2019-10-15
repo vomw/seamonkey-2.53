@@ -19,7 +19,6 @@
 
 #include "mozilla/MemoryReporting.h"
 #include "mozilla/Sprintf.h"
-#include "mozilla/Telemetry.h"
 #include <algorithm>
 
 using namespace mozilla;
@@ -180,9 +179,6 @@ nsDiskCacheMap::Open(nsIFile *  cacheDirectory,
         *corruptInfo = nsDiskCache::kFlushHeaderError;
         goto error_exit;
     }
-
-    Telemetry::Accumulate(Telemetry::HTTP_DISK_CACHE_OVERHEAD,
-                          (uint32_t)SizeOfExcludingThis(moz_malloc_size_of));
 
     *corruptInfo = nsDiskCache::kNotCorrupt;
     return NS_OK;
@@ -1250,7 +1246,7 @@ nsDiskCacheMap::InitCacheClean(nsIFile *  cacheDirectory,
                  NS_LITERAL_CSTRING("_CACHE_CLEAN_"));
         if (NS_SUCCEEDED(rv)) {
             // Check if the file already exists, if it does, we will later read the
-            // value and report it to telemetry.
+            // value.
             cacheCleanFile->Exists(&cacheCleanFileExists);
         }
     }

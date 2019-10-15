@@ -451,7 +451,7 @@ private:
         bool                           mSpeculative;
 
         // mIsFromPredictor is set if the socket originated from the network
-        // Predictor. It is used to gather telemetry data on used speculative
+        // Predictor. It is used to gather data on used speculative
         // connections from the predictor.
         bool                           mIsFromPredictor;
 
@@ -581,7 +581,6 @@ private:
     MOZ_MUST_USE nsresult ProcessNewTransaction(nsHttpTransaction *);
     MOZ_MUST_USE nsresult EnsureSocketThreadTarget();
     void     ClosePersistentConnections(nsConnectionEntry *ent);
-    void     ReportProxyTelemetry(nsConnectionEntry *ent);
     MOZ_MUST_USE nsresult CreateTransport(nsConnectionEntry *,
                                           nsAHttpTransaction *, uint32_t, bool,
                                           bool, bool,
