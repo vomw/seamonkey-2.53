@@ -317,26 +317,6 @@ nsUrlClassifierUtils::GetProvider(const nsACString& aTableName,
 }
 
 NS_IMETHODIMP
-nsUrlClassifierUtils::GetTelemetryProvider(const nsACString& aTableName,
-                                  nsACString& aProvider)
-{
-  GetProvider(aTableName, aProvider);
-  // Whitelist known providers to avoid reporting on private ones.
-  // An empty provider is treated as "other"
-  if (!NS_LITERAL_CSTRING("mozilla").Equals(aProvider) &&
-      !NS_LITERAL_CSTRING("google").Equals(aProvider) &&
-      !NS_LITERAL_CSTRING("google4").Equals(aProvider) &&
-      !NS_LITERAL_CSTRING("baidu").Equals(aProvider) &&
-      !NS_LITERAL_CSTRING("mozcn").Equals(aProvider) &&
-      !NS_LITERAL_CSTRING("yandex").Equals(aProvider) &&
-      !NS_LITERAL_CSTRING(TESTING_TABLE_PROVIDER_NAME).Equals(aProvider)) {
-    aProvider.AssignLiteral("other");
-  }
-
-  return NS_OK;
-}
-
-NS_IMETHODIMP
 nsUrlClassifierUtils::GetProtocolVersion(const nsACString& aProvider,
                                          nsACString& aVersion)
 {
@@ -733,8 +713,6 @@ nsUrlClassifierUtils::ParseFindFullHashResponseV4(const nsACString& aResponse,
   FindFullHashesResponse r;
   if (!r.ParseFromArray(aResponse.BeginReading(), aResponse.Length())) {
     NS_WARNING("Invalid response");
-    Telemetry::Accumulate(Telemetry::URLCLASSIFIER_COMPLETION_ERROR,
-                          PARSING_FAILURE);
     return NS_ERROR_FAILURE;
   }
 
@@ -751,21 +729,12 @@ nsUrlClassifierUtils::ParseFindFullHashResponseV4(const nsACString& aResponse,
     auto cacheDurationSec = m.cache_duration().seconds();
     aCallback->OnCompleteHashFound(nsDependentCString(hash.c_str(), hash.length()),
                                    tableNames, cacheDurationSec);
-
-    Telemetry::Accumulate(Telemetry::URLCLASSIFIER_POSITIVE_CACHE_DURATION,
-                          cacheDurationSec * PR_MSEC_PER_SEC);
   }
 
   auto minWaitDuration = DurationToMs(r.minimum_wait_duration());
   auto negCacheDurationSec = r.negative_cache_duration().seconds();
 
   aCallback->OnResponseParsed(minWaitDuration, negCacheDurationSec);
-
-  Telemetry::Accumulate(Telemetry::URLCLASSIFIER_COMPLETION_ERROR,
-                        hasUnknownThreatType ? UNKNOWN_THREAT_TYPE : SUCCESS);
-
-  Telemetry::Accumulate(Telemetry::URLCLASSIFIER_NEGATIVE_CACHE_DURATION,
-                        negCacheDurationSec * PR_MSEC_PER_SEC);
 
   return NS_OK;
 }
