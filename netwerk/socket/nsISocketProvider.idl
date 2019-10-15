@@ -37,7 +37,7 @@ interface nsISocketProvider : nsISupports
      *        Control flags that govern this connection (see below.)
      * @param aTlsFlags
      *        An opaque flags for non-standard behavior of the TLS system.
-     *        It is unlikely this will need to be set outside of telemetry
+     *        It is unlikely this will need to be set outside of
      *        studies relating to the TLS implementation.
      * @param aFileDesc
      *        The resulting PRFileDesc.
