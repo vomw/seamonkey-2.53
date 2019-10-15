@@ -2919,18 +2919,6 @@ GetDefaultMemoryReportFile(nsIFile** aFile)
   return NS_OK;
 }
 
-void
-SetTelemetrySessionId(const nsACString& id)
-{
-  if (!gExceptionHandler) {
-    return;
-  }
-  if (currentSessionId) {
-    free(currentSessionId);
-  }
-  currentSessionId = ToNewCString(id);
-}
-
 static void
 FindPendingDir()
 {
