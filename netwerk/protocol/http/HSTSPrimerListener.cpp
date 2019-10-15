@@ -51,28 +51,6 @@ HSTSPrimingListener::GetInterface(const nsIID & aIID, void **aResult)
   return QueryInterface(aIID, aResult);
 }
 
-void
-HSTSPrimingListener::ReportTiming(nsIHstsPrimingCallback* aCallback, nsresult aResult)
-{
-  nsCOMPtr<nsITimedChannel> timingChannel =
-    do_QueryInterface(aCallback);
-  if (!timingChannel) {
-    LOG(("HSTS priming: mCallback is not an nsITimedChannel!"));
-    return;
-  }
-
-  TimeStamp channelCreationTime;
-  nsresult rv = timingChannel->GetChannelCreation(&channelCreationTime);
-  if (NS_SUCCEEDED(rv) && !channelCreationTime.IsNull()) {
-    PRUint32 interval =
-      (PRUint32) (TimeStamp::Now() - channelCreationTime).ToMilliseconds();
-    Telemetry::Accumulate(Telemetry::HSTS_PRIMING_REQUEST_DURATION,
-        (NS_SUCCEEDED(aResult)) ? NS_LITERAL_CSTRING("success")
-                                : NS_LITERAL_CSTRING("failure"),
-        interval);
-  }
-}
-
 NS_IMETHODIMP
 HSTSPrimingListener::OnStartRequest(nsIRequest *aRequest,
                                     nsISupports *aContext)
@@ -92,7 +70,6 @@ HSTSPrimingListener::OnStartRequest(nsIRequest *aRequest,
   }
 
   nsresult primingResult = CheckHSTSPrimingRequestStatus(aRequest);
-  ReportTiming(callback, primingResult);
 
   if (NS_FAILED(primingResult)) {
     LOG(("HSTS Priming Failed (request was not approved)"));
@@ -196,8 +173,6 @@ HSTSPrimingListener::Notify(nsITimer* timer)
     return NS_OK;
   }
 
-  ReportTiming(callback, NS_ERROR_HSTS_PRIMING_TIMEOUT);
-
   if (mPrimingChannel) {
     rv = mPrimingChannel->Cancel(NS_ERROR_HSTS_PRIMING_TIMEOUT);
     if (NS_FAILED(rv)) {
@@ -249,16 +224,12 @@ HSTSPrimingListener::StartHSTSPriming(nsIChannel* aRequestChannel,
 
   if (hsts) {
     // already saw this host and will upgrade if allowed by preferences
-    Telemetry::Accumulate(Telemetry::MIXED_CONTENT_HSTS_PRIMING_REQUESTS,
-                          HSTSPrimingRequest::eHSTS_PRIMING_REQUEST_CACHED_HSTS);
     return aCallback->OnHSTSPrimingSucceeded(true);
   }
 
   if (hstsCached) {
     // there is a non-expired entry in the cache that doesn't allow us to
     // upgrade, so go ahead and fail early.
-    Telemetry::Accumulate(Telemetry::MIXED_CONTENT_HSTS_PRIMING_REQUESTS,
-                          HSTSPrimingRequest::eHSTS_PRIMING_REQUEST_CACHED_NO_HSTS);
     return aCallback->OnHSTSPrimingFailed(NS_ERROR_CONTENT_BLOCKED, true);
   }
 
@@ -386,9 +357,6 @@ HSTSPrimingListener::StartHSTSPriming(nsIChannel* aRequestChannel,
   }
 
   listener->mHSTSPrimingTimer.swap(timer);
-
-  Telemetry::Accumulate(Telemetry::MIXED_CONTENT_HSTS_PRIMING_REQUESTS,
-                        HSTSPrimingRequest::eHSTS_PRIMING_REQUEST_SENT);
 
   return NS_OK;
 }

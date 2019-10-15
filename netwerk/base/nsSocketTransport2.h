@@ -23,7 +23,6 @@
 #include "TCPFastOpen.h"
 #include "mozilla/net/DNS.h"
 #include "nsASocketHandler.h"
-#include "mozilla/Telemetry.h"
 
 #include "prerror.h"
 #include "nsAutoPtr.h"
@@ -162,12 +161,6 @@ public:
     uint64_t ByteCountReceived() override { return mInput.ByteCount(); }
     uint64_t ByteCountSent() override { return mOutput.ByteCount(); }
     static void CloseSocket(PRFileDesc *aFd, nsSocketTransportService *aSTS);
-    static void SendPRBlockingTelemetry(PRIntervalTime aStart,
-        Telemetry::HistogramID aIDNormal,
-        Telemetry::HistogramID aIDShutdown,
-        Telemetry::HistogramID aIDConnectivityChange,
-        Telemetry::HistogramID aIDLinkChange,
-        Telemetry::HistogramID aIDOffline);
 protected:
 
     virtual ~nsSocketTransport();
