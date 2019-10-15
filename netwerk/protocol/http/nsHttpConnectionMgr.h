@@ -385,8 +385,7 @@ private:
         nsHalfOpenSocket(nsConnectionEntry *ent,
                          nsAHttpTransaction *trans,
                          uint32_t caps,
-                         bool speculative,
-                         bool isFromPredictor);
+                         bool speculative);
 
         MOZ_MUST_USE nsresult SetupStreams(nsISocketTransport **,
                                            nsIAsyncInputStream **,
@@ -404,8 +403,6 @@ private:
         nsAHttpTransaction *Transaction() { return mTransaction; }
 
         bool IsSpeculative() { return mSpeculative; }
-
-        bool IsFromPredictor() { return mIsFromPredictor; }
 
         bool Allow1918() { return mAllow1918; }
         void SetAllow1918(bool val) { mAllow1918 = val; }
@@ -449,11 +446,6 @@ private:
         // match up - but it prevents a speculative connection from opening
         // more connections that are needed.)
         bool                           mSpeculative;
-
-        // mIsFromPredictor is set if the socket originated from the network
-        // Predictor. It is used to gather telemetry data on used speculative
-        // connections from the predictor.
-        bool                           mIsFromPredictor;
 
         bool                           mAllow1918;
 
@@ -581,10 +573,9 @@ private:
     MOZ_MUST_USE nsresult ProcessNewTransaction(nsHttpTransaction *);
     MOZ_MUST_USE nsresult EnsureSocketThreadTarget();
     void     ClosePersistentConnections(nsConnectionEntry *ent);
-    void     ReportProxyTelemetry(nsConnectionEntry *ent);
     MOZ_MUST_USE nsresult CreateTransport(nsConnectionEntry *,
                                           nsAHttpTransaction *, uint32_t, bool,
-                                          bool, bool,
+                                          bool,
                                           PendingTransactionInfo *pendingTransInfo);
     void     AddActiveConn(nsHttpConnection *, nsConnectionEntry *);
     void     DecrementActiveConnCount(nsHttpConnection *);
