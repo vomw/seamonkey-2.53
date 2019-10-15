@@ -127,8 +127,6 @@ LookupCacheV4::IsEmpty()
 nsresult
 LookupCacheV4::Build(PrefixStringMap& aPrefixMap)
 {
-  Telemetry::AutoTimer<Telemetry::URLCLASSIFIER_VLPS_CONSTRUCT_TIME> timer;
-
   nsresult rv = mVLPrefixSet->SetPrefixes(aPrefixMap);
   NS_ENSURE_SUCCESS(rv, rv);
   mPrimed = true;
@@ -177,15 +175,11 @@ LookupCacheV4::LoadFromFile(nsIFile* aFile)
 
   nsCString state, checksum;
   rv = LoadMetadata(state, checksum);
-  Telemetry::Accumulate(Telemetry::URLCLASSIFIER_VLPS_METADATA_CORRUPT,
-                        rv == NS_ERROR_FILE_CORRUPTED);
   if (NS_FAILED(rv)) {
     return rv;
   }
 
   rv = VerifyChecksum(checksum);
-  Telemetry::Accumulate(Telemetry::URLCLASSIFIER_VLPS_LOAD_CORRUPT,
-                        rv == NS_ERROR_FILE_CORRUPTED);
 
   return rv;
 }
@@ -336,8 +330,6 @@ LookupCacheV4::ApplyUpdate(TableUpdateV4* aTableUpdate,
   crypto->Finish(false, checksum);
   if (aTableUpdate->Checksum().IsEmpty()) {
     LOG(("Update checksum missing."));
-    Telemetry::Accumulate(Telemetry::URLCLASSIFIER_UPDATE_ERROR, mProvider,
-        NS_ERROR_GET_CODE(NS_ERROR_UC_UPDATE_MISSING_CHECKSUM));
 
     // Generate our own checksum to tableUpdate to ensure there is always
     // checksum in .metadata
