@@ -544,7 +544,7 @@ protected:
   uint32_t                          mAllowStaleCacheContent : 1;
 
   // An opaque flags for non-standard behavior of the TLS system.
-  // It is unlikely this will need to be set outside of telemetry studies
+  // It is unlikely this will need to be set outside of studies
   // relating to the TLS implementation.
   uint32_t                          mTlsFlags;
 
