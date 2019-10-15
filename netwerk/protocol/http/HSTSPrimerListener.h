@@ -130,9 +130,6 @@ private:
    */
   nsresult CheckHSTSPrimingRequestStatus(nsIRequest* aRequest);
 
-  // send telemetry about how long HSTS priming requests take
-  void ReportTiming(nsIHstsPrimingCallback* aCallback, nsresult aResult);
-
   /**
    * the nsIHttpChannel to notify with the result of HSTS priming.
    */

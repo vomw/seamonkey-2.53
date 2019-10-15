@@ -19,8 +19,6 @@
 #include "Http2Push.h"
 #include "Http2Session.h"
 
-#include "mozilla/Telemetry.h"
-
 namespace mozilla {
 namespace net {
 
@@ -44,8 +42,6 @@ ASpdySession::NewSpdySession(uint32_t version,
   // may have changed since starting negotiation. The selected protocol comes
   // from a list provided in the SERVER HELLO filtered by our acceptable
   // versions, so there is no risk of the server ignoring our prefs.
-
-  Telemetry::Accumulate(Telemetry::SPDY_VERSION2, version);
 
   return new Http2Session(aTransport, version, attemptingEarlyData);
 }
