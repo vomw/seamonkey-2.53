@@ -65,7 +65,7 @@ interface nsISpeculativeConnectionOverrider : nsISupports
     [infallible] readonly attribute boolean ignoreIdle;
 
     /*
-     * Used by the Predictor to gather telemetry data on speculative connection
+     * Used by the Predictor to gather data on speculative connection
      * usage.
      */
     [infallible] readonly attribute boolean isFromPredictor;
