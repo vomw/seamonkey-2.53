@@ -104,8 +104,6 @@ public:
     bool           EnforceAssocReq()         { return mEnforceAssocReq; }
 
     bool           IsPersistentHttpsCachingEnabled() { return mEnablePersistentHttpsCaching; }
-    bool           IsTelemetryEnabled() { return mTelemetryEnabled; }
-    bool           AllowExperiments() { return mTelemetryEnabled && mAllowExperiments; }
 
     bool           IsSpdyEnabled() { return mEnableSpdy; }
     bool           IsHttp2Enabled() { return mHttp2Enabled; }
@@ -524,12 +522,6 @@ private:
 
     // true in between init and shutdown states
     Atomic<bool, Relaxed> mHandlerActive;
-
-    // Whether telemetry is reported or not
-    uint32_t           mTelemetryEnabled : 1;
-
-    // The value of network.allow-experiments
-    uint32_t           mAllowExperiments : 1;
 
     // The value of 'hidden' network.http.debug-observations : 1;
     uint32_t           mDebugObservations : 1;

@@ -162,7 +162,6 @@ private:
   MOZ_MUST_USE nsresult DoAdmissionDNS();
   MOZ_MUST_USE nsresult StartWebsocketData();
   uint16_t ResultToCloseCode(nsresult resultCode);
-  void     ReportConnectionTelemetry();
 
   void StopSession(nsresult reason);
   void DoStopSession(nsresult reason);

@@ -470,7 +470,7 @@ interface nsIBrowserSearchService : nsISupports
 
   /**
    * Gets a representation of the default engine in an anonymized JSON
-   * string suitable for recording in the Telemetry environment.
+   * string.
    *
    * @return an object containing anonymized info about the default engine:
    *         name, loadPath, submissionURL (for default engines).
