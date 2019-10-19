@@ -76,7 +76,3 @@ patch -p3 < prefer-pulse-rust.patch
 
 echo "Applying mingw-ucrt.patch on top of $rev"
 patch -p1 < mingw-ucrt.patch
-
-
-echo "Applying bug1386957.patch on top of $rev"
-patch -p1 < bug1386957.patch
