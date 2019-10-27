@@ -772,6 +772,12 @@ if CONFIG['CC_TYPE'] in ('clang', 'gcc'):
     # starting with version 7.1, see Bug 1363009
     CXXFLAGS += ['-Wno-shadow', '-Werror=format', '-fno-strict-aliasing']
 
+# gcc is buggy and warns on our attempts to JS_PUBLIC_API our
+# forward-declarations or explicit template instantiations. See
+# https://gcc.gnu.org/bugzilla/show_bug.cgi?id=50044
+if CONFIG['CC_TYPE'] == 'gcc':
+    CXXFLAGS += ['-Wno-attributes']
+
 # Suppress warnings in third-party code.
 if CONFIG['CC_TYPE'] == 'clang':
     SOURCES['jsdtoa.cpp'].flags += ['-Wno-implicit-fallthrough']
