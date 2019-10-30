@@ -102,6 +102,12 @@ ARCHIVE_FILES = {
             'dest': 'tools/six',
         },
         {
+            'source': buildconfig.topsrcdir,
+            'base': 'third_party/python/distro',
+            'pattern': '**',
+            'dest': 'tools/distro',
+        },
+        {
             'source': buildconfig.topobjdir,
             'base': '_tests',
             'pattern': 'modules/**',
@@ -373,6 +379,12 @@ ARCHIVE_FILES = {
             'source': buildconfig.topsrcdir,
             'base': 'third_party/python/six',
             'pattern': 'six.py',
+            'dest': 'mozharness',
+        },
+        {
+            'source': buildconfig.topsrcdir,
+            'base': 'third_party/python/distro',
+            'pattern': 'distro.py',
             'dest': 'mozharness',
         },
     ],
