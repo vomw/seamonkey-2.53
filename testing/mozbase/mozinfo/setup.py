@@ -9,8 +9,11 @@ from setuptools import setup
 PACKAGE_VERSION = "1.0.0"
 
 # dependencies
-deps = ['mozfile >= 0.12',
-        'six >= 1.10.0']
+deps = [
+    "distro == 1.4.0",
+    "mozfile >= 0.12",
+    "six >= 1.10.0",
+]
 
 setup(
     name="mozinfo",
