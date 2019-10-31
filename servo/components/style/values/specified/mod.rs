@@ -675,7 +675,6 @@ impl ClipRect {
         input: &mut Parser<'i, 't>,
         allow_quirks: AllowQuirks,
     ) -> Result<Self, ParseError<'i>> {
-        use values::specified::Length;
 
         fn parse_argument<'i, 't>(
             context: &ParserContext,
