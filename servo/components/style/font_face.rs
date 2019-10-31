@@ -61,9 +61,9 @@ impl ToCss for UrlSource {
     }
 }
 
-/// A font-display value for a @font-face rule.
-/// The font-display descriptor determines how a font face is displayed based
-/// on whether and when it is downloaded and ready to use.
+// A font-display value for a @font-face rule.
+// The font-display descriptor determines how a font face is displayed based
+// on whether and when it is downloaded and ready to use.
 define_css_keyword_enum!(FontDisplay:
                          "auto" => Auto,
                          "block" => Block,

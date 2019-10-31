@@ -410,7 +410,6 @@ impl GeckoStyleCoordConvertible for ScrollSnapPoint<LengthOrPercentage> {
 
     fn from_gecko_style_coord<T: CoordData>(coord: &T) -> Option<Self> {
         use gecko_bindings::structs::root::nsStyleUnit;
-        use values::generics::gecko::ScrollSnapPoint;
 
         Some(
             match coord.unit() {
