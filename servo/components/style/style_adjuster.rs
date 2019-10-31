@@ -418,7 +418,6 @@ impl<'a, 'b: 'a> StyleAdjuster<'a, 'b> {
     fn adjust_for_ruby(&mut self,
                        layout_parent_style: &ComputedValues,
                        flags: CascadeFlags) {
-        use properties::SKIP_ROOT_AND_ITEM_BASED_DISPLAY_FIXUP;
         use properties::computed_value_flags::SHOULD_SUPPRESS_LINEBREAK;
         use properties::longhands::unicode_bidi::computed_value::T as unicode_bidi;
 

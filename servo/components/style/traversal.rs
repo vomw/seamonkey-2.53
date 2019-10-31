@@ -383,8 +383,6 @@ pub fn resolve_style<E>(
 where
     E: TElement,
 {
-    use style_resolver::StyleResolverForElement;
-
     debug_assert!(rule_inclusion == RuleInclusion::DefaultOnly ||
                   ignore_existing_style ||
                   element.borrow_data().map_or(true, |d| !d.has_styles()),

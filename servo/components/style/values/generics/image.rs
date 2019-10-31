@@ -100,7 +100,7 @@ pub enum Ellipse<LengthOrPercentage> {
     Extent(ShapeExtent),
 }
 
-/// https://drafts.csswg.org/css-images/#typedef-extent-keyword
+// https://drafts.csswg.org/css-images/#typedef-extent-keyword
 define_css_keyword_enum!(ShapeExtent:
     "closest-side" => ClosestSide,
     "farthest-side" => FarthestSide,
