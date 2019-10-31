@@ -438,10 +438,10 @@ impl nsStyleImage {
         use self::structs::NS_STYLE_GRADIENT_SIZE_CLOSEST_SIDE as CLOSEST_SIDE;
         use self::structs::NS_STYLE_GRADIENT_SIZE_FARTHEST_CORNER as FARTHEST_CORNER;
         use self::structs::NS_STYLE_GRADIENT_SIZE_FARTHEST_SIDE as FARTHEST_SIDE;
-        use values::computed::{Length, LengthOrPercentage};
+        use values::computed::Length;
         use values::computed::image::LineDirection;
         use values::computed::position::Position;
-        use values::generics::image::{Circle, ColorStop, CompatMode, Ellipse};
+        use values::generics::image::{Circle, ColorStop, Ellipse};
         use values::generics::image::{EndingShape, GradientKind, ShapeExtent};
         use values::specified::position::{X, Y};
 
@@ -927,8 +927,7 @@ impl TrackSize<LengthOrPercentage> {
     /// Return TrackSize from given two nsStyleCoord
     pub fn from_gecko_style_coords<T: CoordData>(gecko_min: &T, gecko_max: &T) -> Self {
         use gecko_bindings::structs::root::nsStyleUnit;
-        use values::computed::length::LengthOrPercentage;
-        use values::generics::grid::{TrackBreadth, TrackSize};
+        use values::generics::grid::TrackBreadth;
 
         if gecko_min.unit() == nsStyleUnit::eStyleUnit_None {
             debug_assert!(
@@ -955,7 +954,6 @@ impl TrackSize<LengthOrPercentage> {
 
     /// Save TrackSize to given gecko fields.
     pub fn to_gecko_style_coords<T: CoordDataMut>(&self, gecko_min: &mut T, gecko_max: &mut T) {
-        use values::generics::grid::TrackSize;
 
         match *self {
             TrackSize::FitContent(ref lop) => {
@@ -1011,7 +1009,6 @@ where
     pub fn from_gecko_rect(
         sides: &::gecko_bindings::structs::nsStyleSides,
     ) -> Option<::values::generics::rect::Rect<T>> {
-        use values::generics::rect::Rect;
 
         Some(Rect::new(
             T::from_gecko_style_coord(&sides.data_at(0)).expect("coord[0] cound not convert"),
