@@ -401,8 +401,6 @@ pub fn resolve_style<E>(
 where
     E: TElement,
 {
-    use style_resolver::StyleResolverForElement;
-
     debug_assert!(rule_inclusion == RuleInclusion::DefaultOnly ||
                   element.borrow_data().map_or(true, |d| !d.has_styles()),
                   "Why are we here?");
