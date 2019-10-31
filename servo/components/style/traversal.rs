@@ -333,8 +333,6 @@ pub fn resolve_style<E>(
 where
     E: TElement,
 {
-    use style_resolver::StyleResolverForElement;
-
     debug_assert!(rule_inclusion == RuleInclusion::DefaultOnly ||
                   ignore_existing_style ||
                   pseudo.map_or(false, |p| p.is_before_or_after()) ||

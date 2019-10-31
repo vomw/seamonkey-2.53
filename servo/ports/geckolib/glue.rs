@@ -3006,7 +3006,7 @@ pub extern "C" fn Servo_DeclarationBlock_SetIdentStringValue(
     property: nsCSSPropertyID,
     value: *mut nsIAtom,
 ) {
-    use style::properties::{PropertyDeclaration, LonghandId};
+    use style::properties::LonghandId;
     use style::properties::longhands::_x_lang::computed_value::T as Lang;
 
     let long = get_longhand_from_id!(property);
@@ -3025,7 +3025,7 @@ pub extern "C" fn Servo_DeclarationBlock_SetKeywordValue(
     property: nsCSSPropertyID,
     value: i32
 ) {
-    use style::properties::{PropertyDeclaration, LonghandId};
+    use style::properties::LonghandId;
     use style::properties::longhands;
     use style::values::specified::BorderStyle;
 
@@ -3070,7 +3070,7 @@ pub extern "C" fn Servo_DeclarationBlock_SetIntValue(
     property: nsCSSPropertyID,
     value: i32
 ) {
-    use style::properties::{PropertyDeclaration, LonghandId};
+    use style::properties::LonghandId;
     use style::properties::longhands::_moz_script_level::SpecifiedValue as MozScriptLevel;
     use style::properties::longhands::_x_span::computed_value::T as Span;
 
@@ -3091,7 +3091,7 @@ pub extern "C" fn Servo_DeclarationBlock_SetPixelValue(
     property: nsCSSPropertyID,
     value: f32
 ) {
-    use style::properties::{PropertyDeclaration, LonghandId};
+    use style::properties::LonghandId;
     use style::properties::longhands::border_spacing::SpecifiedValue as BorderSpacing;
     use style::properties::longhands::height::SpecifiedValue as Height;
     use style::properties::longhands::width::SpecifiedValue as Width;
@@ -3150,7 +3150,7 @@ pub extern "C" fn Servo_DeclarationBlock_SetLengthValue(
     value: f32,
     unit: structs::nsCSSUnit,
 ) {
-    use style::properties::{PropertyDeclaration, LonghandId};
+    use style::properties::LonghandId;
     use style::properties::longhands::_moz_script_min_size::SpecifiedValue as MozScriptMinSize;
     use style::properties::longhands::width::SpecifiedValue as Width;
     use style::values::specified::MozLength;
@@ -3187,7 +3187,7 @@ pub extern "C" fn Servo_DeclarationBlock_SetNumberValue(
     property: nsCSSPropertyID,
     value: f32,
 ) {
-    use style::properties::{PropertyDeclaration, LonghandId};
+    use style::properties::LonghandId;
     use style::properties::longhands::_moz_script_level::SpecifiedValue as MozScriptLevel;
     use style::properties::longhands::_moz_script_size_multiplier::SpecifiedValue as MozScriptSizeMultiplier;
 
@@ -3209,7 +3209,7 @@ pub extern "C" fn Servo_DeclarationBlock_SetPercentValue(
     property: nsCSSPropertyID,
     value: f32,
 ) {
-    use style::properties::{PropertyDeclaration, LonghandId};
+    use style::properties::LonghandId;
     use style::properties::longhands::height::SpecifiedValue as Height;
     use style::properties::longhands::width::SpecifiedValue as Width;
     use style::values::computed::Percentage;
@@ -3238,7 +3238,7 @@ pub extern "C" fn Servo_DeclarationBlock_SetAutoValue(
     declarations: RawServoDeclarationBlockBorrowed,
     property: nsCSSPropertyID,
 ) {
-    use style::properties::{PropertyDeclaration, LonghandId};
+    use style::properties::LonghandId;
     use style::properties::longhands::height::SpecifiedValue as Height;
     use style::properties::longhands::width::SpecifiedValue as Width;
     use style::values::specified::LengthOrPercentageOrAuto;
@@ -3264,7 +3264,7 @@ pub extern "C" fn Servo_DeclarationBlock_SetCurrentColor(
     declarations: RawServoDeclarationBlockBorrowed,
     property: nsCSSPropertyID,
 ) {
-    use style::properties::{PropertyDeclaration, LonghandId};
+    use style::properties::LonghandId;
     use style::values::specified::Color;
 
     let long = get_longhand_from_id!(property);
@@ -3288,7 +3288,7 @@ pub extern "C" fn Servo_DeclarationBlock_SetColorValue(
     value: structs::nscolor,
 ) {
     use style::gecko::values::convert_nscolor_to_rgba;
-    use style::properties::{PropertyDeclaration, LonghandId};
+    use style::properties::LonghandId;
     use style::properties::longhands;
     use style::values::specified::Color;
 
@@ -3314,8 +3314,6 @@ pub extern "C" fn Servo_DeclarationBlock_SetFontFamily(
     declarations: RawServoDeclarationBlockBorrowed,
     value: *const nsAString,
 ) {
-    use cssparser::{Parser, ParserInput};
-    use style::properties::PropertyDeclaration;
     use style::properties::longhands::font_family::SpecifiedValue as FontFamily;
 
     let string = unsafe { (*value).to_string() };
@@ -3338,7 +3336,6 @@ pub extern "C" fn Servo_DeclarationBlock_SetBackgroundImage(
     value: *const nsAString,
     raw_extra_data: *mut URLExtraData,
 ) {
-    use style::properties::PropertyDeclaration;
     use style::properties::longhands::background_image::SpecifiedValue as BackgroundImage;
     use style::values::Either;
     use style::values::generics::image::Image;
@@ -3368,7 +3365,6 @@ pub extern "C" fn Servo_DeclarationBlock_SetBackgroundImage(
 pub extern "C" fn Servo_DeclarationBlock_SetTextDecorationColorOverride(
     declarations: RawServoDeclarationBlockBorrowed,
 ) {
-    use style::properties::PropertyDeclaration;
     use style::values::specified::text::TextDecorationLine;
 
     let mut decoration = TextDecorationLine::none();
@@ -3707,7 +3703,6 @@ pub extern "C" fn Servo_GetComputedKeyframeValues(
     computed_keyframes: RawGeckoComputedKeyframeValuesListBorrowedMut
 ) {
     use std::mem;
-    use style::properties::LonghandIdSet;
 
     let data = PerDocumentStyleData::from_ffi(raw_data).borrow();
     let metrics = get_metrics_provider_for_product();
