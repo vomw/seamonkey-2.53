@@ -417,6 +417,7 @@ macro_rules! define_css_keyword_enum {
 }
 
 #[cfg(feature = "servo")]
+/// Comment to make rust 1.33 happy.
 #[macro_export]
 macro_rules! __define_css_keyword_enum__add_optional_traits {
     ($name: ident [ $( $css: expr => $variant: ident ),+ ]
@@ -430,6 +431,7 @@ macro_rules! __define_css_keyword_enum__add_optional_traits {
 }
 
 #[cfg(not(feature = "servo"))]
+/// Comment to make rust 1.33 happy.
 #[macro_export]
 macro_rules! __define_css_keyword_enum__add_optional_traits {
     ($name: ident [ $( $css: expr => $variant: ident ),+ ]
@@ -442,6 +444,7 @@ macro_rules! __define_css_keyword_enum__add_optional_traits {
     };
 }
 
+/// Comment to make rust 1.33 happy.
 #[macro_export]
 macro_rules! __define_css_keyword_enum__actual {
     ($name: ident [ $( $derived_trait: ident),* ]
