@@ -470,12 +470,10 @@ Request::Constructor(const GlobalObject& aGlobal,
   }
 
   if (mode != RequestMode::EndGuard_) {
-    request->ClearCreatedByFetchEvent();
     request->SetMode(mode);
   }
 
   if (credentials != RequestCredentials::EndGuard_) {
-    request->ClearCreatedByFetchEvent();
     request->SetCredentialsMode(credentials);
   }
 
@@ -490,7 +488,6 @@ Request::Constructor(const GlobalObject& aGlobal,
       aRv.ThrowTypeError<MSG_ONLY_IF_CACHED_WITHOUT_SAME_ORIGIN>(modeString);
       return nullptr;
     }
-    request->ClearCreatedByFetchEvent();
     request->SetCacheMode(cache);
   }
 
@@ -518,7 +515,6 @@ Request::Constructor(const GlobalObject& aGlobal,
     }
 
     // Step 14.2
-    request->ClearCreatedByFetchEvent();
     request->SetMethod(outMethod);
   }
 
@@ -530,7 +526,6 @@ Request::Constructor(const GlobalObject& aGlobal,
     if (aRv.Failed()) {
       return nullptr;
     }
-    request->ClearCreatedByFetchEvent();
     headers = h->GetInternalHeaders();
   } else {
     headers = new InternalHeaders(*requestHeaders);
@@ -605,8 +600,6 @@ Request::Constructor(const GlobalObject& aGlobal,
       if (NS_WARN_IF(aRv.Failed())) {
         return nullptr;
       }
-
-      request->ClearCreatedByFetchEvent();
 
       if (hasCopiedBody) {
         request->SetBody(nullptr);
