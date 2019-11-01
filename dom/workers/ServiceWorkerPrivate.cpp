@@ -1598,8 +1598,6 @@ private:
                                                               mContentPolicyType,
                                                               mIntegrity);
     internalReq->SetBody(mUploadStream);
-    // For Telemetry, note that this Request object was created by a Fetch event.
-    internalReq->SetCreatedByFetchEvent();
 
     nsCOMPtr<nsIGlobalObject> global = do_QueryInterface(globalObj.GetAsSupports());
     if (NS_WARN_IF(!global)) {
