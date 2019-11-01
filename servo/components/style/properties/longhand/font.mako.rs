@@ -2124,7 +2124,7 @@ https://drafts.csswg.org/css-fonts-4/#low-level-font-variation-settings-control-
                 } else {
                     unsafe { str::from_utf8_unchecked(&buf) }
                 };
-                slice.trim_right().to_css(dest)
+                slice.trim_end().to_css(dest)
             }
         }
 
