@@ -48,7 +48,6 @@ MACH_MODULES = [
     'python/mozbuild/mozbuild/compilation/codecomplete.py',
     'python/mozbuild/mozbuild/frontend/mach_commands.py',
     'services/common/tests/mach_commands.py',
-    'taskcluster/mach_commands.py',
     'testing/awsy/mach_commands.py',
     'testing/firefox-ui/mach_commands.py',
     'testing/geckodriver/mach_commands.py',
@@ -64,7 +63,6 @@ MACH_MODULES = [
     'tools/lint/mach_commands.py',
     'tools/mach_commands.py',
     'tools/power/mach_commands.py',
-    'tools/tryselect/mach_commands.py',
     'mobile/android/mach_commands.py',
 ]
 
@@ -84,11 +82,6 @@ CATEGORIES = {
         'short': 'Testing',
         'long': 'Run tests.',
         'priority': 60,
-    },
-    'ci': {
-        'short': 'CI',
-        'long': 'Taskcluster commands',
-        'priority': 59
     },
     'devenv': {
         'short': 'Development Environment',
