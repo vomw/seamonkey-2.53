@@ -483,24 +483,6 @@ public:
   GetRequestConstructorCopy(nsIGlobalObject* aGlobal, ErrorResult& aRv) const;
 
   bool
-  WasCreatedByFetchEvent() const
-  {
-    return mCreatedByFetchEvent;
-  }
-
-  void
-  SetCreatedByFetchEvent()
-  {
-    mCreatedByFetchEvent = true;
-  }
-
-  void
-  ClearCreatedByFetchEvent()
-  {
-    mCreatedByFetchEvent = false;
-  }
-
-  bool
   IsNavigationRequest() const;
 
   bool
@@ -584,10 +566,6 @@ private:
   MOZ_INIT_OUTSIDE_CTOR bool mSynchronous;
   MOZ_INIT_OUTSIDE_CTOR bool mUnsafeRequest;
   MOZ_INIT_OUTSIDE_CTOR bool mUseURLCredentials;
-  // This is only set when a Request object is created by a fetch event.  We
-  // use it to check if Service Workers are simply fetching intercepted Request
-  // objects without modifying them.
-  bool mCreatedByFetchEvent = false;
   // This is only set when Request.overrideContentPolicyType() has been set.
   // It is illegal to pass such a Request object to a fetch() method unless
   // if the caller has chrome privileges.
