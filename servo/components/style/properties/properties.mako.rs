@@ -56,6 +56,7 @@ use style_adjuster::StyleAdjuster;
 pub use self::declaration_block::*;
 
 #[cfg(feature = "gecko")]
+/// Comment to make rust 1.33 happy.
 #[macro_export]
 macro_rules! property_name {
     ($s: tt) => { atom!($s) }
