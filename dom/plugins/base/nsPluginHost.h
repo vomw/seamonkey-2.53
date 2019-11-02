@@ -94,13 +94,6 @@ public:
   NS_DECL_NSITIMERCALLBACK
   NS_DECL_NSINAMED
 
-  nsresult LoadPlugins();
-  nsresult UnloadPlugins();
-
-  nsresult SetUpPluginInstance(const nsACString &aMimeType,
-                               nsIURI *aURL,
-                               nsPluginInstanceOwner *aOwner);
-
   // Acts like a bitfield
   enum PluginFilter {
     eExcludeNone     = nsIPluginHost::EXCLUDE_NONE,
@@ -118,11 +111,6 @@ public:
 
   void GetPlugins(nsTArray<nsCOMPtr<nsIInternalPluginTag>>& aPluginArray,
                   bool aIncludeDisabled = false);
-
-  nsresult FindPluginsForContent(uint32_t aPluginEpoch,
-                                 nsTArray<mozilla::plugins::PluginTag>* aPlugins,
-                                 nsTArray<mozilla::plugins::FakePluginTag>* aFakePlugins,
-                                 uint32_t* aNewPluginEpoch);
 
   nsresult GetURL(nsISupports* pluginInst,
                   const char* url,
@@ -254,6 +242,12 @@ public:
                                nsTArray<mozilla::plugins::PluginTag>& aPlugins,
                                nsTArray<mozilla::plugins::FakePluginTag>& aFakePlugins);
 private:
+  nsresult LoadPlugins();
+  nsresult UnloadPlugins();
+
+  nsresult SetUpPluginInstance(const nsACString& aMimeType, nsIURI* aURL,
+                               nsPluginInstanceOwner* aOwner);
+
   friend class nsPluginUnloadRunnable;
 
   void DestroyRunningInstances(nsPluginTag* aPluginTag);
@@ -314,6 +308,8 @@ private:
   void RegisterWithCategoryManager(const nsCString& aMimeType,
                                    nsRegisterType aType);
 
+  bool ShouldAddPlugin(const nsPluginInfo& aInfo);
+
   void AddPluginTag(nsPluginTag* aPluginTag);
 
   nsresult
@@ -330,11 +326,16 @@ private:
 
   bool IsRunningPlugin(nsPluginTag * aPluginTag);
 
-  // Stores all plugins info into the registry
+  nsresult EnsurePluginReg();
+
+  // Read plugin info (either from prefs or disk)
+  nsresult ReadPluginInfo();
+
+  // Stores all plugins info into the plugin registry
   nsresult WritePluginInfo();
 
-  // Loads all cached plugins info into mCachedPlugins
-  nsresult ReadPluginInfo();
+  // Loads all plugins info from the plugin registry
+  nsresult ReadPluginInfoFromDisk();
 
   // Given a file path, returns the plugins info from our cache
   // and removes it from the cache.
@@ -387,6 +388,7 @@ private:
   // When removing an instance it might not die - be sure to null out it's plugin.
   nsTArray< RefPtr<nsNPAPIPluginInstance> > mInstances;
 
+  // An nsIFile for the pluginreg.dat file in the profile.
   nsCOMPtr<nsIFile> mPluginRegFile;
 #ifdef XP_WIN
   RefPtr<nsPluginDirServiceProvider> mPrivateDirServiceProvider;
