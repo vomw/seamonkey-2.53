@@ -41,6 +41,7 @@ UNIFIED_SOURCES += [
     'nsPluginModule.cpp',
     'nsPluginStreamListenerPeer.cpp',
     'nsPluginTags.cpp',
+    'PluginFinder.cpp',
 ]
 
 SOURCES += [
