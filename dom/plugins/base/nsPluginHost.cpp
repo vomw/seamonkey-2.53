@@ -10,7 +10,6 @@
 
 #include <cstdlib>
 #include <stdio.h>
-#include "prio.h"
 #include "nsExceptionHandler.h"
 #include "nsNPAPIPlugin.h"
 #include "nsNPAPIPluginStreamListener.h"
@@ -32,9 +31,6 @@
 #include "nsReadableUtils.h"
 #include "nsIStreamConverterService.h"
 #include "nsIFile.h"
-#if defined(XP_MACOSX)
-#include "nsILocalFileMac.h"
-#endif
 #include "nsISeekableStream.h"
 #include "nsNetUtil.h"
 #include "nsIFileStreams.h"
@@ -65,7 +61,6 @@
 #include "nsISupportsPrimitives.h"
 
 #include "nsXULAppAPI.h"
-#include "nsIXULRuntime.h"
 
 // for the dialog
 #include "nsIWindowWatcher.h"
@@ -78,26 +73,19 @@
 #include "nsIInputStreamTee.h"
 #include "nsQueryObject.h"
 
-#include "nsDirectoryServiceDefs.h"
-#include "nsAppDirectoryServiceDefs.h"
-#include "nsPluginDirServiceProvider.h"
-
-#include "nsUnicharUtils.h"
-#include "nsPluginManifestLineReader.h"
-
 #include "nsIWeakReferenceUtils.h"
 #include "nsIPresShell.h"
 #include "nsPluginNativeWindow.h"
 #include "nsIContentPolicy.h"
 #include "nsContentPolicyUtils.h"
+#include "mozilla/ResultExtensions.h"
 #include "mozilla/TimeStamp.h"
 #include "mozilla/Telemetry.h"
 #include "nsIImageLoadingContent.h"
-#include "mozilla/Preferences.h"
 #include "nsVersionComparator.h"
 #include "NullPrincipal.h"
 
-#include "mozilla/ResultExtensions.h"
+#include "PluginFinder.h"
 
 #if defined(XP_WIN)
 #include "nsIWindowMediator.h"
@@ -128,15 +116,6 @@ using mozilla::dom::FakePluginMimeEntry;
 
 static const char *kPrefDisableFullPage = "plugin.disable_full_page_plugin_for_types";
 
-// How long we wait before unloading an idle plugin process.
-// Defaults to 30 seconds.
-static const char *kPrefUnloadPluginTimeoutSecs = "dom.ipc.plugins.unloadTimeoutSecs";
-static const uint32_t kDefaultPluginUnloadingTimeout = 30;
-
-static const char *kPluginRegistryVersion = "0.19";
-
-#define kPluginRegistryFilename NS_LITERAL_CSTRING("pluginreg.dat")
-
 LazyLogModule nsPluginLogging::gNPNLog(NPN_LOG_NAME);
 LazyLogModule nsPluginLogging::gNPPLog(NPP_LOG_NAME);
 LazyLogModule nsPluginLogging::gPluginLog(PLUGIN_LOG_NAME);
@@ -149,44 +128,6 @@ LazyLogModule nsPluginLogging::gPluginLog(PLUGIN_LOG_NAME);
 
 nsIFile *nsPluginHost::sPluginTempDir;
 nsPluginHost *nsPluginHost::sInst;
-
-/* to cope with short read */
-/* we should probably put this into a global library now that this is the second
-   time we need this. */
-static
-int32_t
-busy_beaver_PR_Read(PRFileDesc *fd, void * start, int32_t len)
-{
-    int n;
-    int32_t remaining = len;
-
-    while (remaining > 0)
-    {
-        n = PR_Read(fd, start, remaining);
-        if (n < 0)
-        {
-            /* may want to repeat if errno == EINTR */
-            if( (len - remaining) == 0 ) // no octet is ever read
-                return -1;
-            break;
-        }
-        remaining -= n;
-        char *cp = (char *) start;
-        cp += n;
-        start = cp;
-    }
-    return len - remaining;
-}
-
-NS_IMPL_ISUPPORTS0(nsInvalidPluginTag)
-
-nsInvalidPluginTag::nsInvalidPluginTag(const char* aFullPath, int64_t aLastModifiedTime)
-: mFullPath(aFullPath),
-  mLastModifiedTime(aLastModifiedTime),
-  mSeen(false)
-{}
-
-nsInvalidPluginTag::~nsInvalidPluginTag() = default;
 
 // Helper to check for a MIME in a comma-delimited preference
 static bool
@@ -213,35 +154,6 @@ IsTypeInList(const nsCString& aMimeType, nsCString aTypeList)
   ToLowerCase(commaSeparated);
 
   return FindInReadable(commaSeparated, start, end);
-}
-
-// flat file reg funcs
-static
-bool ReadSectionHeader(nsPluginManifestLineReader& reader, const char *token)
-{
-  do {
-    if (*reader.LinePtr() == '[') {
-      char* p = reader.LinePtr() + (reader.LineLength() - 1);
-      if (*p != ']')
-        break;
-      *p = 0;
-
-      char* values[1];
-      if (1 != reader.ParseLine(values, 1))
-        break;
-      // ignore the leading '['
-      if (PL_strcmp(values[0]+1, token)) {
-        break; // it's wrong token
-      }
-      return true;
-    }
-  } while (reader.NextLine());
-  return false;
-}
-
-static bool UnloadPluginsASAP()
-{
-  return (Preferences::GetUint(kPrefUnloadPluginTimeoutSecs, kDefaultPluginUnloadingTimeout) == 0);
 }
 
 nsPluginHost::nsPluginHost()
@@ -372,8 +284,12 @@ nsresult nsPluginHost::ReloadPlugins()
   // if no changes to plugins have been made
   // false instructs not to touch the plugin list, just to
   // look for possible changes
-  bool pluginschanged = true;
-  FindPlugins(false, &pluginschanged);
+  RefPtr<PluginFinder> pf = new PluginFinder();
+  bool pluginschanged;
+  MOZ_TRY(pf->HavePluginsChanged([&pluginschanged](bool aPluginsChanged) {
+    pluginschanged = aPluginsChanged;
+  }));
+  pf->Run();
 
   // if no changed detected, return an appropriate error code
   if (!pluginschanged)
@@ -382,11 +298,7 @@ nsresult nsPluginHost::ReloadPlugins()
   return ActuallyReloadPlugins();
 }
 
-nsresult
-nsPluginHost::ActuallyReloadPlugins()
-{
-  nsresult rv = NS_OK;
-
+void nsPluginHost::ClearNonRunningPlugins() {
   // shutdown plugins and kill the list if there are no running plugins
   RefPtr<nsPluginTag> prev;
   RefPtr<nsPluginTag> next;
@@ -413,6 +325,11 @@ nsPluginHost::ActuallyReloadPlugins()
     prev = p;
     p = next;
   }
+}
+
+nsresult nsPluginHost::ActuallyReloadPlugins() {
+  nsresult rv = NS_OK;
+  ClearNonRunningPlugins();
 
   // set flags
   mPluginsLoaded = false;
@@ -595,8 +512,6 @@ nsresult nsPluginHost::UnloadPlugins()
   }
 
   NS_ITERATIVE_UNREF_LIST(RefPtr<nsPluginTag>, mPlugins, mNext);
-  NS_ITERATIVE_UNREF_LIST(RefPtr<nsPluginTag>, mCachedPlugins, mNext);
-  NS_ITERATIVE_UNREF_LIST(RefPtr<nsInvalidPluginTag>, mInvalidPlugins, mNext);
 
   // Lets remove any of the temporary files that we created.
   if (sPluginTempDir) {
@@ -644,8 +559,7 @@ void nsPluginHost::OnPluginInstanceDestroyed(nsPluginTag* aPluginTag)
       } else {
         aPluginTag->mUnloadTimer = do_CreateInstance(NS_TIMER_CONTRACTID);
       }
-      uint32_t unloadTimeout = Preferences::GetUint(kPrefUnloadPluginTimeoutSecs,
-                                                    kDefaultPluginUnloadingTimeout);
+      uint32_t unloadTimeout = 30;
       aPluginTag->mUnloadTimer->InitWithCallback(this,
                                                  1000 * unloadTimeout,
                                                  nsITimer::TYPE_ONE_SHOT);
@@ -1776,19 +1690,6 @@ nsPluginHost::HaveSamePlugin(const nsPluginTag* aPluginTag)
   return nullptr;
 }
 
-// Don't have to worry about fake plugins here, since this is only used during
-// the plugin directory scan, which doesn't pick up fake plugins.
-nsPluginTag*
-nsPluginHost::FirstPluginWithPath(const nsCString& path)
-{
-  for (nsPluginTag* tag = mPlugins; tag; tag = tag->mNext) {
-    if (tag->mFullPath.Equals(path)) {
-      return tag;
-    }
-  }
-  return nullptr;
-}
-
 nsPluginTag*
 nsPluginHost::PluginWithId(uint32_t aId)
 {
@@ -1798,50 +1699,6 @@ nsPluginHost::PluginWithId(uint32_t aId)
     }
   }
   return nullptr;
-}
-
-namespace {
-
-int64_t GetPluginLastModifiedTime(const nsCOMPtr<nsIFile>& localfile)
-{
-  PRTime fileModTime = 0;
-
-#if defined(XP_MACOSX)
-  // On OS X the date of a bundle's "contents" (i.e. of its Info.plist file)
-  // is a much better guide to when it was last modified than the date of
-  // its package directory.  See bug 313700.
-  nsCOMPtr<nsILocalFileMac> localFileMac = do_QueryInterface(localfile);
-  if (localFileMac) {
-    localFileMac->GetBundleContentsLastModifiedTime(&fileModTime);
-  } else {
-    localfile->GetLastModifiedTime(&fileModTime);
-  }
-#else
-  localfile->GetLastModifiedTime(&fileModTime);
-#endif
-
-  return fileModTime;
-}
-
-struct CompareFilesByTime
-{
-  bool
-  LessThan(const nsCOMPtr<nsIFile>& a, const nsCOMPtr<nsIFile>& b) const
-  {
-    return GetPluginLastModifiedTime(a) < GetPluginLastModifiedTime(b);
-  }
-
-  bool
-  Equals(const nsCOMPtr<nsIFile>& a, const nsCOMPtr<nsIFile>& b) const
-  {
-    return GetPluginLastModifiedTime(a) == GetPluginLastModifiedTime(b);
-  }
-};
-
-} // namespace
-
-bool nsPluginHost::ShouldAddPlugin(const nsPluginInfo& info) {
-  return false;
 }
 
 void
@@ -1863,160 +1720,6 @@ nsPluginHost::AddPluginTag(nsPluginTag* aPluginTag)
 }
 
 typedef NS_NPAPIPLUGIN_CALLBACK(char *, NP_GETMIMEDESCRIPTION)(void);
-
-nsresult nsPluginHost::ScanPluginsDirectory(nsIFile *pluginsDir,
-                                            bool aCreatePluginList,
-                                            bool *aPluginsChanged)
-{
-  MOZ_ASSERT(XRE_IsParentProcess());
-
-  NS_ENSURE_ARG_POINTER(aPluginsChanged);
-  nsresult rv;
-
-  *aPluginsChanged = false;
-
-#ifdef PLUGIN_LOGGING
-  nsAutoCString dirPath;
-  pluginsDir->GetNativePath(dirPath);
-  PLUGIN_LOG(PLUGIN_LOG_BASIC,
-  ("nsPluginHost::ScanPluginsDirectory dir=%s\n", dirPath.get()));
-#endif
-
-  nsCOMPtr<nsISimpleEnumerator> iter;
-  rv = pluginsDir->GetDirectoryEntries(getter_AddRefs(iter));
-  if (NS_FAILED(rv))
-    return rv;
-
-  AutoTArray<nsCOMPtr<nsIFile>, 6> pluginFiles;
-
-  bool hasMore;
-  while (NS_SUCCEEDED(iter->HasMoreElements(&hasMore)) && hasMore) {
-    nsCOMPtr<nsISupports> supports;
-    rv = iter->GetNext(getter_AddRefs(supports));
-    if (NS_FAILED(rv))
-      continue;
-    nsCOMPtr<nsIFile> dirEntry(do_QueryInterface(supports, &rv));
-    if (NS_FAILED(rv))
-      continue;
-
-    // Sun's JRE 1.3.1 plugin must have symbolic links resolved or else it'll crash.
-    // See bug 197855.
-    dirEntry->Normalize();
-
-    if (nsPluginsDir::IsPluginFile(dirEntry)) {
-      pluginFiles.AppendElement(dirEntry);
-    }
-  }
-
-  pluginFiles.Sort(CompareFilesByTime());
-
-  for (int32_t i = (pluginFiles.Length() - 1); i >= 0; i--) {
-    nsCOMPtr<nsIFile>& localfile = pluginFiles[i];
-
-    nsString utf16FilePath;
-    rv = localfile->GetPath(utf16FilePath);
-    if (NS_FAILED(rv))
-      continue;
-
-    const int64_t fileModTime = GetPluginLastModifiedTime(localfile);
-
-    // Look for it in our cache
-    NS_ConvertUTF16toUTF8 filePath(utf16FilePath);
-    RefPtr<nsPluginTag> pluginTag;
-    RemoveCachedPluginsInfo(filePath.get(), getter_AddRefs(pluginTag));
-
-    bool seenBefore = false;
-
-    if (pluginTag) {
-      seenBefore = true;
-      // If plugin changed, delete cachedPluginTag and don't use cache
-      if (fileModTime != pluginTag->mLastModifiedTime) {
-        // Plugins has changed. Don't use cached plugin info.
-        pluginTag = nullptr;
-
-        // plugin file changed, flag this fact
-        *aPluginsChanged = true;
-      }
-
-      // If we're not creating a list and we already know something changed then
-      // we're done.
-      if (!aCreatePluginList) {
-        if (*aPluginsChanged) {
-          return NS_OK;
-        }
-        continue;
-      }
-    }
-
-    bool isKnownInvalidPlugin = false;
-    for (RefPtr<nsInvalidPluginTag> invalidPlugins = mInvalidPlugins;
-         invalidPlugins; invalidPlugins = invalidPlugins->mNext) {
-      // If already marked as invalid, ignore it
-      if (invalidPlugins->mFullPath.Equals(filePath.get()) &&
-          invalidPlugins->mLastModifiedTime == fileModTime) {
-        if (aCreatePluginList) {
-          invalidPlugins->mSeen = true;
-        }
-        isKnownInvalidPlugin = true;
-        break;
-      }
-    }
-    if (isKnownInvalidPlugin) {
-      continue;
-    }
-
-    // if it is not found in cache info list or has been changed, create a new one
-    if (!pluginTag) {
-      nsPluginFile pluginFile(localfile);
-
-      // create a tag describing this plugin.
-      PRLibrary *library = nullptr;
-      nsPluginInfo info;
-      memset(&info, 0, sizeof(info));
-
-      // if we don't have mime type don't proceed, this is not a plugin
-      RefPtr<nsInvalidPluginTag> invalidTag = new nsInvalidPluginTag(filePath.get(),
-                                                                       fileModTime);
-      pluginFile.FreePluginInfo(info);
-
-      if (aCreatePluginList) {
-        invalidTag->mSeen = true;
-      }
-      invalidTag->mNext = mInvalidPlugins;
-      if (mInvalidPlugins) {
-        mInvalidPlugins->mPrev = invalidTag;
-      }
-      mInvalidPlugins = invalidTag;
-
-      // Mark aPluginsChanged so pluginreg is rewritten
-      *aPluginsChanged = true;
-      continue;
-    }
-
-    // do it if we still want it
-    if (!seenBefore) {
-      // We have a valid new plugin so report that plugins have changed.
-      *aPluginsChanged = true;
-    }
-
-    // Don't add the same plugin again if it hasn't changed
-    if (nsPluginTag* duplicate = FirstPluginWithPath(pluginTag->mFullPath)) {
-      if (pluginTag->mLastModifiedTime == duplicate->mLastModifiedTime) {
-        continue;
-      }
-    }
-
-    // If we're not creating a plugin list, simply looking for changes,
-    // then we're done.
-    if (!aCreatePluginList) {
-      return NS_OK;
-    }
-
-    AddPluginTag(pluginTag);
-  }
-
-  return NS_OK;
-}
 
 void
 nsPluginHost::IncrementChromeEpoch()
@@ -2089,22 +1792,45 @@ nsresult nsPluginHost::LoadPlugins()
   WatchRegKey(nsIWindowsRegKey::ROOT_KEY_CURRENT_USER, mRegKeyHKCU);
 #endif
 
-  bool pluginschanged;
-  nsresult rv = FindPlugins(true, &pluginschanged);
-  if (NS_FAILED(rv))
-    return rv;
+  // This is a runnable. In the future, we'll do some of this work async, on a
+  // different thread.
+  RefPtr<PluginFinder> pf = new PluginFinder();
+  RefPtr<nsPluginHost> self = this;
+  nsresult rv = pf->DoFullSearch(
+      [self](
+          bool aPluginsChanged, RefPtr<nsPluginTag> aPlugins,
+          const nsTArray<Pair<bool, RefPtr<nsPluginTag>>>& aBlocklistRequests) {
+        MOZ_ASSERT(NS_IsMainThread(),
+                   "Callback should only be called on the main thread.");
+        self->mPluginsLoaded = true;
+        if (aPluginsChanged) {
+          self->ClearNonRunningPlugins();
+          while (aPlugins) {
+            RefPtr<nsPluginTag> pluginTag = aPlugins;
+            aPlugins = aPlugins->mNext;
+            self->AddPluginTag(pluginTag);
+          }
+          self->IncrementChromeEpoch();
+        }
 
-  // only if plugins have changed will we notify plugin-change observers
-  if (pluginschanged) {
-    if (XRE_IsParentProcess()) {
-      IncrementChromeEpoch();
+        if (aPluginsChanged) {
+          nsCOMPtr<nsIObserverService> obsService =
+              mozilla::services::GetObserverService();
+          if (obsService) {
+            obsService->NotifyObservers(nullptr, "plugins-list-updated",
+                                        nullptr);
+          }
+        }
+      });
+  // Deal with the profile not being ready yet by returning NS_OK - we'll get
+  // the data later.
+  if (NS_FAILED(rv)) {
+    if (rv == NS_ERROR_NOT_AVAILABLE) {
+      return NS_OK;
     }
-
-    nsCOMPtr<nsIObserverService> obsService =
-      mozilla::services::GetObserverService();
-    if (obsService)
-      obsService->NotifyObservers(nullptr, "plugins-list-updated", nullptr);
+    return rv;
   }
+  pf->Run();
 
   return NS_OK;
 }
@@ -2121,9 +1847,9 @@ nsPluginHost::SetPluginsInContent(uint32_t aPluginEpoch,
   nsTArray<FakePluginTag> fakePlugins;
 
   if (aPluginEpoch != ChromeEpochForContent()) {
-    // Since we know we're going to be repopulating the lists anyways, trigger a
-    // reload now to clear out all old entries.
-    ActuallyReloadPlugins();
+    // Since we know we're going to be repopulating the lists anyways,
+    // clear out all old entries.
+    ClearNonRunningPlugins();
 
     SetChromeEpochForContent(aPluginEpoch);
 
@@ -2189,130 +1915,6 @@ nsPluginHost::SetPluginsInContent(uint32_t aPluginEpoch,
   }
 
   mPluginsLoaded = true;
-  return NS_OK;
-}
-
-// if aCreatePluginList is false we will just scan for plugins
-// and see if any changes have been made to the plugins.
-// This is needed in ReloadPlugins to prevent possible recursive reloads
-nsresult nsPluginHost::FindPlugins(bool aCreatePluginList, bool * aPluginsChanged)
-{
-  Telemetry::AutoTimer<Telemetry::FIND_PLUGINS> telemetry;
-
-  NS_ENSURE_ARG_POINTER(aPluginsChanged);
-  MOZ_ASSERT(XRE_IsParentProcess());
-
-  *aPluginsChanged = false;
-
-  nsresult rv = EnsurePluginReg();
-  if (NS_FAILED(rv)) {
-    // If the profile isn't yet available then don't scan for plugins
-    return rv == NS_ERROR_NOT_AVAILABLE ? NS_OK : rv;
-  }
-
-  // Read cached plugins info.
-  ReadPluginInfo();
-
-  // Scan plugin directories:
-  nsTArray<nsCOMPtr<nsIFile>> pluginDirs;
-  MOZ_TRY(DeterminePluginDirs(pluginDirs));
-
-  for (nsIFile* pluginDir : pluginDirs) {
-    if (!pluginDir) {
-      continue;
-    }
-    // Ensure we have a directory; if this isn't a directory, try the parent.
-    // We do this because in some cases items in this list of supposed plugin
-    // directories can be individual plugin files instead of directories.
-    bool isDir = false;
-    nsCOMPtr<nsIFile> parent;
-    if (NS_FAILED(pluginDir->IsDirectory(&isDir)) || !isDir) {
-      pluginDir->GetParent(getter_AddRefs(parent));
-      pluginDir = parent;
-      if (!pluginDir) {
-        continue;
-      }
-    }
-
-    // pluginDir not existing will be handled transparently in
-    // ScanPluginsDirectory
-
-    // don't pass aPluginsChanged directly, to prevent its
-    // possible reset in subsequent ScanPluginsDirectory calls
-    bool pluginschanged = false;
-    ScanPluginsDirectory(pluginDir, aCreatePluginList, &pluginschanged);
-
-    if (pluginschanged) {
-      *aPluginsChanged = true;
-      if (!aCreatePluginList) {
-        // We're just looking for changes, so we can stop looking.
-        break;
-      }
-    }
-  }
-
-  // if we are just looking for possible changes,
-  // no need to proceed if changes are detected
-  if (!aCreatePluginList && *aPluginsChanged) {
-    NS_ITERATIVE_UNREF_LIST(RefPtr<nsPluginTag>, mCachedPlugins, mNext);
-    NS_ITERATIVE_UNREF_LIST(RefPtr<nsInvalidPluginTag>, mInvalidPlugins, mNext);
-    return NS_OK;
-  }
-
-  mPluginsLoaded = true; // at this point 'some' plugins have been loaded,
-                            // the rest is optional
-
-  // We should also consider plugins to have changed if any plugins have been removed.
-  // We'll know if any were removed if they weren't taken out of the cached plugins list
-  // during our scan, thus we can assume something was removed if the cached plugins list
-  // contains anything.
-  if (!*aPluginsChanged && mCachedPlugins) {
-    *aPluginsChanged = true;
-  }
-
-  // Remove unseen invalid plugins
-  RefPtr<nsInvalidPluginTag> invalidPlugins = mInvalidPlugins;
-  while (invalidPlugins) {
-    if (!invalidPlugins->mSeen) {
-      RefPtr<nsInvalidPluginTag> invalidPlugin = invalidPlugins;
-
-      if (invalidPlugin->mPrev) {
-        invalidPlugin->mPrev->mNext = invalidPlugin->mNext;
-      }
-      else {
-        mInvalidPlugins = invalidPlugin->mNext;
-      }
-      if (invalidPlugin->mNext) {
-        invalidPlugin->mNext->mPrev = invalidPlugin->mPrev;
-      }
-
-      invalidPlugins = invalidPlugin->mNext;
-
-      invalidPlugin->mPrev = nullptr;
-      invalidPlugin->mNext = nullptr;
-    }
-    else {
-      invalidPlugins->mSeen = false;
-      invalidPlugins = invalidPlugins->mNext;
-    }
-  }
-
-  // if we are not creating the list, there is no need to proceed
-  if (!aCreatePluginList) {
-    NS_ITERATIVE_UNREF_LIST(RefPtr<nsPluginTag>, mCachedPlugins, mNext);
-    NS_ITERATIVE_UNREF_LIST(RefPtr<nsInvalidPluginTag>, mInvalidPlugins, mNext);
-    return NS_OK;
-  }
-
-  // if we are creating the list, it is already done;
-  // update the plugins info cache if changes are detected
-  if (*aPluginsChanged)
-    WritePluginInfo();
-
-  // No more need for cached plugins. Clear it up.
-  NS_ITERATIVE_UNREF_LIST(RefPtr<nsPluginTag>, mCachedPlugins, mNext);
-  NS_ITERATIVE_UNREF_LIST(RefPtr<nsInvalidPluginTag>, mInvalidPlugins, mNext);
-
   return NS_OK;
 }
 
@@ -2391,9 +1993,6 @@ nsPluginHost::SendPluginsToContent()
 void
 nsPluginHost::UpdateInMemoryPluginInfo(nsPluginTag* aPluginTag)
 {
-  NS_ITERATIVE_UNREF_LIST(RefPtr<nsPluginTag>, mCachedPlugins, mNext);
-  NS_ITERATIVE_UNREF_LIST(RefPtr<nsInvalidPluginTag>, mInvalidPlugins, mNext);
-
   if (!aPluginTag) {
     return;
   }
@@ -2476,351 +2075,6 @@ nsPluginHost::RegisterWithCategoryManager(const nsCString& aMimeType,
                                   aMimeType.get(),
                                   true);
     }
-  }
-}
-
-nsresult
-nsPluginHost::WritePluginInfo()
-{
-  MOZ_ASSERT(XRE_IsParentProcess());
-
-  nsresult rv = EnsurePluginReg();
-  if (NS_FAILED(rv))
-    return rv;
-
-  // Get the tmp file by getting the parent and then re-appending
-  // kPluginRegistryFilename followed by `.tmp`.
-  nsCOMPtr<nsIFile> pluginReg;
-
-  rv = mPluginRegFile->GetParent(getter_AddRefs(pluginReg));
-  if (NS_FAILED(rv))
-    return rv;
-
-  nsAutoCString filename(kPluginRegistryFilename);
-  filename.AppendLiteral(".tmp");
-  rv = pluginReg->AppendNative(filename);
-  if (NS_FAILED(rv))
-    return rv;
-
-  PRFileDesc* fd = nullptr;
-  rv = pluginReg->OpenNSPRFileDesc(PR_WRONLY | PR_CREATE_FILE | PR_TRUNCATE, 0600, &fd);
-  if (NS_FAILED(rv))
-    return rv;
-
-  nsCOMPtr<nsIXULRuntime> runtime = do_GetService("@mozilla.org/xre/runtime;1");
-  if (!runtime) {
-    return NS_ERROR_FAILURE;
-  }
-
-  nsAutoCString arch;
-  rv = runtime->GetXPCOMABI(arch);
-  if (NS_FAILED(rv)) {
-    return rv;
-  }
-
-  PR_fprintf(fd, "Generated File. Do not edit.\n");
-
-  PR_fprintf(fd, "\n[HEADER]\nVersion%c%s%c%c%c\nArch%c%s%c%c\n",
-             PLUGIN_REGISTRY_FIELD_DELIMITER,
-             kPluginRegistryVersion,
-             't',
-             PLUGIN_REGISTRY_FIELD_DELIMITER,
-             PLUGIN_REGISTRY_END_OF_LINE_MARKER,
-             PLUGIN_REGISTRY_FIELD_DELIMITER,
-             arch.get(),
-             PLUGIN_REGISTRY_FIELD_DELIMITER,
-             PLUGIN_REGISTRY_END_OF_LINE_MARKER);
-
-  // Store all plugins in the mPlugins list - all plugins currently in use.
-  PR_fprintf(fd, "\n[PLUGINS]\n");
-
-  // Do not write plugin info.
-  PR_fprintf(fd, "\n[INVALID]\n");
-
-  RefPtr<nsInvalidPluginTag> invalidPlugins = mInvalidPlugins;
-  while (invalidPlugins) {
-    // fullPath
-    PR_fprintf(fd, "%s%c%c\n",
-      (!invalidPlugins->mFullPath.IsEmpty() ? invalidPlugins->mFullPath.get() : ""),
-      PLUGIN_REGISTRY_FIELD_DELIMITER,
-      PLUGIN_REGISTRY_END_OF_LINE_MARKER);
-
-    // lastModifiedTimeStamp
-    PR_fprintf(fd, "%lld%c%c\n",
-      invalidPlugins->mLastModifiedTime,
-      PLUGIN_REGISTRY_FIELD_DELIMITER,
-      PLUGIN_REGISTRY_END_OF_LINE_MARKER);
-
-    invalidPlugins = invalidPlugins->mNext;
-  }
-
-  PRStatus prrc;
-  prrc = PR_Close(fd);
-  if (prrc != PR_SUCCESS) {
-    // we should obtain a refined value based on prrc;
-    rv = NS_ERROR_FAILURE;
-    MOZ_ASSERT(false, "PR_Close() failed.");
-    return rv;
-  }
-  rv = pluginReg->MoveToNative(nullptr, kPluginRegistryFilename);
-  return rv;
-}
-
-nsresult nsPluginHost::EnsurePluginReg() {
-  if (mPluginRegFile) {
-    return NS_OK;
-  }
-
-  nsresult rv;
-  nsCOMPtr<nsIProperties> directoryService(
-      do_GetService(NS_DIRECTORY_SERVICE_CONTRACTID, &rv));
-  if (NS_FAILED(rv)) return rv;
-
-  directoryService->Get(NS_APP_USER_PROFILE_50_DIR, NS_GET_IID(nsIFile),
-                        getter_AddRefs(mPluginRegFile));
-
-  if (!mPluginRegFile) {
-    // There is no profile yet, this will tell us if there is going to be one
-    // in the future.
-    nsCOMPtr<nsIFile> tmp;
-    directoryService->Get(NS_APP_PROFILE_DIR_STARTUP, NS_GET_IID(nsIFile),
-                          getter_AddRefs(tmp));
-    if (!tmp) {
-      return NS_ERROR_FAILURE;
-    }
-
-    return NS_ERROR_NOT_AVAILABLE;
-  }
-  return mPluginRegFile->AppendNative(kPluginRegistryFilename);
-}
-
-nsresult nsPluginHost::DeterminePluginDirs(
-    nsTArray<nsCOMPtr<nsIFile>>& pluginDirs) {
-  nsresult rv;
-  nsCOMPtr<nsIProperties> dirService(
-      do_GetService(NS_DIRECTORY_SERVICE_CONTRACTID, &rv));
-  if (NS_FAILED(rv)) {
-    return rv;
-  }
-
-  // Get the app-defined list of plugin dirs.
-  nsCOMPtr<nsISimpleEnumerator> dirEnum;
-  MOZ_TRY(dirService->Get(NS_APP_PLUGINS_DIR_LIST,
-                          NS_GET_IID(nsISimpleEnumerator),
-                          getter_AddRefs(dirEnum)));
-
-  bool hasMore = false;
-  while (NS_SUCCEEDED(dirEnum->HasMoreElements(&hasMore)) && hasMore) {
-    nsCOMPtr<nsISupports> supports;
-    nsresult rv = dirEnum->GetNext(getter_AddRefs(supports));
-    if (NS_SUCCEEDED(rv)) {
-      nsCOMPtr<nsIFile> nextDir(do_QueryInterface(supports, &rv));
-      if (NS_SUCCEEDED(rv)) {
-        pluginDirs.AppendElement(nextDir);
-      }
-    }
-  }
-
-  // In tests, load plugins from the profile.
-  if (xpc::IsInAutomation()) {
-    nsCOMPtr<nsIFile> profDir;
-    rv = dirService->Get(NS_APP_USER_PROFILE_50_DIR, NS_GET_IID(nsIFile),
-                         getter_AddRefs(profDir));
-    if (NS_SUCCEEDED(rv)) {
-      profDir->Append(NS_LITERAL_STRING("plugins"));
-      pluginDirs.AppendElement(profDir);
-    }
-  }
-
-  // Get the directories from the windows registry. Note: these can
-  // be files instead of directories. We'll have to filter them later.
-#ifdef XP_WIN
-  bool bScanPLIDs = Preferences::GetBool("plugin.scan.plid.all", false);
-  if (bScanPLIDs) {
-    GetPLIDDirectories(pluginDirs);
-  }
-#endif /* XP_WIN */
-  return NS_OK;
-}
-
-nsresult nsPluginHost::ReadPluginInfo() {
-  MOZ_ASSERT(XRE_IsParentProcess());
-
-  return ReadPluginInfoFromDisk();
-}
-
-nsresult nsPluginHost::ReadPluginInfoFromDisk() {
-  nsresult rv = EnsurePluginReg();
-  if (NS_FAILED(rv)) {
-    return rv;
-  }
-
-  // Cloning ensures we don't have a stat cache and get an
-  // accurate filesize.
-  nsCOMPtr<nsIFile> pluginReg;
-
-  rv = mPluginRegFile->Clone(getter_AddRefs(pluginReg));
-  if (NS_FAILED(rv))
-    return rv;
-
-  int64_t fileSize;
-  rv = pluginReg->GetFileSize(&fileSize);
-  if (NS_FAILED(rv))
-    return rv;
-
-  if (fileSize > INT32_MAX) {
-    return NS_ERROR_FAILURE;
-  }
-  int32_t flen = int32_t(fileSize);
-  if (flen == 0) {
-    NS_WARNING("Plugins Registry Empty!");
-    return NS_OK; // ERROR CONDITION
-  }
-
-  nsPluginManifestLineReader reader;
-  char* registry = reader.Init(flen);
-  if (!registry)
-    return NS_ERROR_OUT_OF_MEMORY;
-
-  PRFileDesc* fd = nullptr;
-  rv = pluginReg->OpenNSPRFileDesc(PR_RDONLY, 0444, &fd);
-  if (NS_FAILED(rv))
-    return rv;
-
-  // set rv to return an error on goto out
-  rv = NS_ERROR_FAILURE;
-
-  // We know how many octes we are supposed to read.
-  // So let use the busy_beaver_PR_Read version.
-  int32_t bread = busy_beaver_PR_Read(fd, registry, flen);
-
-  PRStatus prrc;
-  prrc = PR_Close(fd);
-  if (prrc != PR_SUCCESS) {
-    // Strange error: this is one of those "Should not happen" error.
-    // we may want to report something more refined than  NS_ERROR_FAILURE.
-    MOZ_ASSERT(false, "PR_Close() failed.");
-    return rv;
-  }
-
-  // short read error, so to speak.
-  if (flen > bread)
-    return rv;
-
-  if (!ReadSectionHeader(reader, "HEADER"))
-    return rv;
-
-  if (!reader.NextLine())
-    return rv;
-
-  char* values[6];
-
-  // VersionLiteral, kPluginRegistryVersion
-  if (2 != reader.ParseLine(values, 2))
-    return rv;
-
-  // VersionLiteral
-  if (PL_strcmp(values[0], "Version"))
-    return rv;
-
-  // If we're reading an old registry, ignore it
-  // If we flipped the flash-only pref, ignore it
-  nsAutoCString expectedVersion(kPluginRegistryVersion);
-  expectedVersion.Append('t');
-
-  if (!expectedVersion.Equals(values[1])) {
-    return rv;
-  }
-
-  char* archValues[6];
-  if (!reader.NextLine()) {
-    return rv;
-  }
-
-  // ArchLiteral, Architecture
-  if (2 != reader.ParseLine(archValues, 2)) {
-    return rv;
-  }
-
-  // ArchLiteral
-  if (PL_strcmp(archValues[0], "Arch")) {
-    return rv;
-  }
-
-  nsCOMPtr<nsIXULRuntime> runtime = do_GetService("@mozilla.org/xre/runtime;1");
-  if (!runtime) {
-    return rv;
-  }
-
-  nsAutoCString arch;
-  if (NS_FAILED(runtime->GetXPCOMABI(arch))) {
-    return rv;
-  }
-
-  // If this is a registry from a different architecture then don't attempt to read it
-  if (PL_strcmp(archValues[1], arch.get())) {
-    return rv;
-  }
-
-  if (!ReadSectionHeader(reader, "PLUGINS"))
-    return rv;
-
-  while (reader.NextLine()) {
-    if (*reader.LinePtr() == '[') {
-      break;
-    }
-
-    // Ignore all listed plugins if we're in flash-only mode.
-    // In that case, we're only reading this file to find invalid plugin info
-    // so we can avoid reading/loading those.
-    continue;
-  }
-
-  if (!ReadSectionHeader(reader, "INVALID")) {
-    return rv;
-  }
-
-  while (reader.NextLine()) {
-    const char *fullpath = reader.LinePtr();
-    if (!reader.NextLine()) {
-      return rv;
-    }
-
-    const char *lastModifiedTimeStamp = reader.LinePtr();
-    int64_t lastmod = nsCRT::atoll(lastModifiedTimeStamp);
-
-    RefPtr<nsInvalidPluginTag> invalidTag = new nsInvalidPluginTag(fullpath, lastmod);
-
-    invalidTag->mNext = mInvalidPlugins;
-    if (mInvalidPlugins) {
-      mInvalidPlugins->mPrev = invalidTag;
-    }
-    mInvalidPlugins = invalidTag;
-  }
-
-  return NS_OK;
-}
-
-void
-nsPluginHost::RemoveCachedPluginsInfo(const char *filePath, nsPluginTag **result)
-{
-  RefPtr<nsPluginTag> prev;
-  RefPtr<nsPluginTag> tag = mCachedPlugins;
-  while (tag)
-  {
-    if (tag->mFullPath.Equals(filePath)) {
-      // Found it. Remove it from our list
-      if (prev)
-        prev->mNext = tag->mNext;
-      else
-        mCachedPlugins = tag->mNext;
-      tag->mNext = nullptr;
-      *result = tag;
-      NS_ADDREF(*result);
-      break;
-    }
-    prev = tag;
-    tag = tag->mNext;
   }
 }
 
