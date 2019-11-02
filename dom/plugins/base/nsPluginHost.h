@@ -317,16 +317,13 @@ private:
                        bool aCreatePluginList,
                        bool *aPluginsChanged);
 
-  nsresult
-  ScanPluginsDirectoryList(nsISimpleEnumerator *dirEnum,
-                           bool aCreatePluginList,
-                           bool *aPluginsChanged);
-
   nsresult EnsurePluginLoaded(nsPluginTag* aPluginTag);
 
   bool IsRunningPlugin(nsPluginTag * aPluginTag);
 
   nsresult EnsurePluginReg();
+
+  nsresult DeterminePluginDirs(nsTArray<nsCOMPtr<nsIFile>>& pluginDirs);
 
   // Read plugin info (either from prefs or disk)
   nsresult ReadPluginInfo();
@@ -350,8 +347,6 @@ private:
 
   // Returns the first plugin at |path|
   nsPluginTag* FirstPluginWithPath(const nsCString& path);
-
-  nsresult EnsurePrivateDirServiceProvider();
 
   void OnPluginInstanceDestroyed(nsPluginTag* aPluginTag);
 
@@ -391,8 +386,6 @@ private:
   // An nsIFile for the pluginreg.dat file in the profile.
   nsCOMPtr<nsIFile> mPluginRegFile;
 #ifdef XP_WIN
-  RefPtr<nsPluginDirServiceProvider> mPrivateDirServiceProvider;
-
   // In order to reload plugins when they change, we watch the registry via
   // this object.
   nsCOMPtr<nsIWindowsRegKey> mRegKeyHKLM;
