@@ -14,7 +14,6 @@
 #include "prlink.h"
 #include "nsIPluginTag.h"
 #include "nsPluginsDir.h"
-#include "nsPluginDirServiceProvider.h"
 #include "nsWeakPtr.h"
 #include "nsIPrompt.h"
 #include "nsWeakReference.h"
@@ -56,22 +55,6 @@ class nsIStreamListener;
 struct _NPP;
 typedef _NPP* NPP;
 #endif
-
-class nsInvalidPluginTag : public nsISupports
-{
-  virtual ~nsInvalidPluginTag();
-public:
-  explicit nsInvalidPluginTag(const char* aFullPath, int64_t aLastModifiedTime = 0);
-
-  NS_DECL_ISUPPORTS
-
-  nsCString   mFullPath;
-  int64_t     mLastModifiedTime;
-  bool        mSeen;
-
-  RefPtr<nsInvalidPluginTag> mPrev;
-  RefPtr<nsInvalidPluginTag> mNext;
-};
 
 class nsPluginHost final : public nsIPluginHost,
                            public nsIObserver,
@@ -291,9 +274,6 @@ private:
   nsresult
   FindStoppedPluginForURL(nsIURI* aURL, nsIPluginInstanceOwner *aOwner);
 
-  nsresult
-  FindPlugins(bool aCreatePluginList, bool * aPluginsChanged);
-
   // FIXME revisit, no ns prefix
   // Registers or unregisters the given mime type with the category manager
   enum nsRegisterType { ePluginRegister,
@@ -303,45 +283,17 @@ private:
   void RegisterWithCategoryManager(const nsCString& aMimeType,
                                    nsRegisterType aType);
 
-  bool ShouldAddPlugin(const nsPluginInfo& aInfo);
-
   void AddPluginTag(nsPluginTag* aPluginTag);
-
-  nsresult
-  ScanPluginsDirectory(nsIFile *pluginsDir,
-                       bool aCreatePluginList,
-                       bool *aPluginsChanged);
 
   nsresult EnsurePluginLoaded(nsPluginTag* aPluginTag);
 
   bool IsRunningPlugin(nsPluginTag * aPluginTag);
-
-  nsresult EnsurePluginReg();
-
-  nsresult DeterminePluginDirs(nsTArray<nsCOMPtr<nsIFile>>& pluginDirs);
-
-  // Read plugin info (either from prefs or disk)
-  nsresult ReadPluginInfo();
-
-  // Stores all plugins info into the plugin registry
-  nsresult WritePluginInfo();
-
-  // Loads all plugins info from the plugin registry
-  nsresult ReadPluginInfoFromDisk();
-
-  // Given a file path, returns the plugins info from our cache
-  // and removes it from the cache.
-  void RemoveCachedPluginsInfo(const char *filePath,
-                               nsPluginTag **result);
 
   // Checks to see if a tag object is in our list of live tags.
   bool IsLiveTag(nsIPluginTag* tag);
 
   // Checks our list of live tags for an equivalent tag.
   nsPluginTag* HaveSamePlugin(const nsPluginTag * aPluginTag);
-
-  // Returns the first plugin at |path|
-  nsPluginTag* FirstPluginWithPath(const nsCString& path);
 
   void OnPluginInstanceDestroyed(nsPluginTag* aPluginTag);
 
@@ -358,11 +310,10 @@ private:
 
   void UpdateInMemoryPluginInfo(nsPluginTag* aPluginTag);
 
+  void ClearNonRunningPlugins();
   nsresult ActuallyReloadPlugins();
 
   RefPtr<nsPluginTag> mPlugins;
-  RefPtr<nsPluginTag> mCachedPlugins;
-  RefPtr<nsInvalidPluginTag> mInvalidPlugins;
 
   nsTArray< RefPtr<nsFakePluginTag> > mFakePlugins;
 
@@ -379,7 +330,6 @@ private:
   nsTArray< RefPtr<nsNPAPIPluginInstance> > mInstances;
 
   // An nsIFile for the pluginreg.dat file in the profile.
-  nsCOMPtr<nsIFile> mPluginRegFile;
 #ifdef XP_WIN
   // In order to reload plugins when they change, we watch the registry via
   // this object.
