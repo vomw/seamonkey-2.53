@@ -15,6 +15,7 @@
 #if defined(XP_MACOSX)
 #  include "nsILocalFileMac.h"
 #endif
+#include "nsIWritablePropertyBag2.h"
 
 #include "mozilla/ClearOnShutdown.h"
 #include "mozilla/Preferences.h"
@@ -116,12 +117,45 @@ nsPluginTag* PluginFinder::FirstPluginWithPath(const nsCString& path) {
   return nullptr;
 }
 
-NS_IMPL_ISUPPORTS(PluginFinder, nsIRunnable)
+NS_IMPL_ISUPPORTS(PluginFinder, nsIRunnable, nsIAsyncShutdownBlocker)
+
+// nsIAsyncShutdownBlocker
+nsresult PluginFinder::GetName(nsAString& aName) {
+  aName.AssignLiteral("PluginFinder: finding plugins to load");
+  return NS_OK;
+}
+
+NS_IMETHODIMP PluginFinder::BlockShutdown(
+    nsIAsyncShutdownClient* aBarrierClient) {
+  // Finding plugins isn't interruptable, but we can attempt to prevent loading
+  // the plugins in nsPluginHost.
+  mShutdown = true;
+  return NS_OK;
+}
+
+NS_IMETHODIMP PluginFinder::GetState(nsIPropertyBag** aBagOut) {
+  MOZ_ASSERT(aBagOut);
+  nsCOMPtr<nsIWritablePropertyBag2> propertyBag =
+      do_CreateInstance("@mozilla.org/hash-property-bag;1");
+
+  if (NS_WARN_IF(!propertyBag)) {
+    return NS_ERROR_OUT_OF_MEMORY;
+  }
+  propertyBag->SetPropertyAsBool(NS_LITERAL_STRING("Finding"),
+                                 !mFinishedFinding);
+  propertyBag->SetPropertyAsBool(NS_LITERAL_STRING("CreatingList"),
+                                 mCreateList);
+  propertyBag->SetPropertyAsBool(NS_LITERAL_STRING("HavePlugins"), !!mPlugins);
+  propertyBag.forget(aBagOut);
+  return NS_OK;
+}
 
 PluginFinder::PluginFinder()
     : mCreateList(false),
       mPluginsChanged(false),
-      mFinishedFinding(false) {}
+      mFinishedFinding(false),
+      mCalledOnMainthread(false),  // overwritten from Run()
+      mShutdown(false) {}
 
 nsresult PluginFinder::DoFullSearch(const FoundPluginCallback& aCallback) {
   MOZ_ASSERT(XRE_IsParentProcess() && NS_IsMainThread());
@@ -136,6 +170,16 @@ nsresult PluginFinder::DoFullSearch(const FoundPluginCallback& aCallback) {
 
   // Figure out plugin directories:
   MOZ_TRY(DeterminePluginDirs());
+  // If we're only interested in flash, provide an initial update from
+  // cache. We'll do a scan async, away from the main thread, and if
+  // there are updates then we'll pass them in.
+  // Don't do a blocklist check until we're done scanning,
+  // as the version might change anyway.
+  nsTArray<mozilla::Pair<bool, RefPtr<nsPluginTag>>> arr;
+  mFoundPluginCallback(!!mPlugins, mPlugins, arr);
+  // We've passed ownership of the flash plugin to the host, so make sure
+  // we don't accidentally try to use it when we leave the mainthread.
+  mPlugins = nullptr;
   return NS_OK;
 }
 
@@ -157,20 +201,21 @@ nsresult PluginFinder::HavePluginsChanged(
 
 nsresult PluginFinder::Run() {
   if (!mFinishedFinding) {
-    MOZ_TRY(FindPlugins());
+    mCalledOnMainthread = NS_IsMainThread();
     mFinishedFinding = true;
+    FindPlugins();  // Will call WritePluginInfo()
+    if (!mCalledOnMainthread) {
+      return NS_DispatchToMainThread(this);
+    }
   }
-  if (mPluginsChanged) {
-    WritePluginInfo(mPlugins, mInvalidPlugins);
-  }
-  // mPluginsChanged is false if all we have is flash and it hasn't changed.
-  // The host won't load plugins unless mPluginsChanged is true, so ensure it
-  // is.
-  if (mCreateList) {
-    mFoundPluginCallback(mPluginsChanged || !!mPlugins, mPlugins,
-                         mPluginBlocklistRequests);
-  } else {
-    mChangeCallback(mPluginsChanged);
+  
+  MOZ_ASSERT(NS_IsMainThread());
+  if (!mShutdown) {
+    if (mCreateList) {
+      mFoundPluginCallback(mPluginsChanged, mPlugins, mPluginBlocklistRequests);
+    } else {
+      mChangeCallback(mPluginsChanged);
+    }
   }
 
   // The host will adopt these plugin tag instances when given them,
@@ -178,6 +223,16 @@ nsresult PluginFinder::Run() {
   mPlugins = nullptr;  // Don't iterate over these as the host needs them.
   NS_ITERATIVE_UNREF_LIST(RefPtr<nsInvalidPluginTag>, mInvalidPlugins, mNext);
   NS_ITERATIVE_UNREF_LIST(RefPtr<nsPluginTag>, mCachedPlugins, mNext);
+
+  // We need to tell the host we're done. We're on the main thread,
+  // but we could still be in the process of creating the pluginhost,
+  // if we were called synchronously. In that case, the host is
+  // responsible for cleaning us up, as we can't tell it to do so.
+  // So if we were called *async*, tell the host we're done:
+  if (mCreateList && !mCalledOnMainthread) {
+    RefPtr<nsPluginHost> host = nsPluginHost::GetInst();
+    host->FindingFinished();
+  }
   return NS_OK;
 }
 
@@ -376,7 +431,8 @@ nsresult PluginFinder::ScanPluginsDirectory(nsIFile* pluginsDir,
 // and see if any changes have been made to the plugins.
 // This is needed in ReloadPlugins to prevent possible recursive reloads
 nsresult PluginFinder::FindPlugins() {
-  // Read cached plugins info.
+  // Read cached plugins info. We ignore failures, as we can proceed
+  // without a pluginreg file.
   ReadPluginInfo();
 
   for (nsIFile* pluginDir : mPluginDirs) {
@@ -552,6 +608,10 @@ nsresult PluginFinder::FindPlugins() {
     return NS_OK;
   }
 
+  if (!NS_IsMainThread()) {
+    return NS_ERROR_FAILURE;
+  }
+
   nsresult rv;
   nsCOMPtr<nsIProperties> directoryService(
       do_GetService(NS_DIRECTORY_SERVICE_CONTRACTID, &rv));
@@ -629,10 +689,14 @@ nsresult PluginFinder::DeterminePluginDirs() {
 nsresult PluginFinder::ReadPluginInfo() {
   MOZ_ASSERT(XRE_IsParentProcess());
 
-  return ReadPluginInfoFromDisk();
-}
+  // Non-flash-only (for tests that use other plugins) and updates to the list
+  // sadly still use the main thread - but assert about the flash startup case:
+  if (mCreateList) {
+    MOZ_ASSERT(!NS_IsMainThread());
+  } else {
+    MOZ_ASSERT(NS_IsMainThread());
+  }
 
-nsresult PluginFinder::ReadPluginInfoFromDisk() {
   nsresult rv = EnsurePluginReg();
   if (NS_FAILED(rv)) {
     return rv;
