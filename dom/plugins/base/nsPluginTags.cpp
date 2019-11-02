@@ -36,6 +36,18 @@ using namespace mozilla;
 static const char kPrefDefaultEnabledState[] = "plugin.default.state";
 static const char kPrefDefaultEnabledStateXpi[] = "plugin.defaultXpi.state";
 
+// The defaults here will be read from prefs and overwritten
+#if defined(MOZ_SANDBOX)
+#  if defined(XP_WIN) || defined(XP_MACOSX)
+static int32_t sFlashSandboxLevel = 0;
+static int32_t sDefaultSandboxLevel = 0;
+#  endif
+#  if defined(XP_MACOSX)
+static bool sEnableSandboxLogging = false;
+#  endif
+#endif /* MOZ_SANDBOX */
+static bool sInitializedSandboxingInfo = false;
+
 // check comma delimited extensions
 static bool ExtensionInList(const nsCString& aExtensionList,
                             const nsACString& aExtension)
@@ -394,23 +406,13 @@ void nsPluginTag::InitMime(const char* const* aMimeTypes,
 void
 nsPluginTag::InitSandboxLevel()
 {
-#if defined(XP_WIN) && defined(MOZ_SANDBOX)
-  nsAutoCString sandboxPref("dom.ipc.plugins.sandbox-level.");
-  sandboxPref.Append(GetNiceFileName());
-  if (NS_FAILED(Preferences::GetInt(sandboxPref.get(), &mSandboxLevel))) {
-    mSandboxLevel = Preferences::GetInt("dom.ipc.plugins.sandbox-level.default"
-);
-  }
-
-#if defined(_AMD64_)
-  // As level 2 is now the default NPAPI sandbox level for 64-bit flash, we
-  // don't want to allow a lower setting. This should be changed if the
-  // firefox.js pref file is changed.
-  if (mIsFlashPlugin && mSandboxLevel < 2) {
-    mSandboxLevel = 2;
-  }
-#endif
-#endif
+  MOZ_ASSERT(sInitializedSandboxingInfo,
+             "Should have initialized global sandboxing info");
+#if defined(MOZ_SANDBOX)
+#  if defined(XP_WIN)
+  mSandboxLevel = mIsFlashPlugin ? sFlashSandboxLevel : sDefaultSandboxLevel;
+#  endif /* defined(XP_WIN) */
+#endif   /* defined(MOZ_SANDBOX) */
 }
 
 #if !defined(XP_WIN) && !defined(XP_MACOSX)
