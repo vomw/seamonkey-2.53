@@ -1852,27 +1852,7 @@ struct CompareFilesByTime
 
 } // namespace
 
-static
-bool
-ShouldAddPlugin(const nsPluginInfo& info, bool flashOnly)
-{
-  if (!info.fName || flashOnly) {
-    return false;
-  }
-  for (uint32_t i = 0; i < info.fVariantCount; ++i) {
-    if (flashOnly) {
-      continue;
-    }
-    if (info.fMimeTypeArray[i] &&
-        (!strcmp(info.fMimeTypeArray[i], "application/x-test") ||
-         !strcmp(info.fMimeTypeArray[i], "application/x-Second-Test"))) {
-      return true;
-    }
-  }
-#ifdef PLUGIN_LOGGING
-  PLUGIN_LOG(PLUGIN_LOG_NORMAL,
-             ("ShouldAddPlugin : Ignoring plugin library %s\n", aPluginTag->FileName().get()));
-#endif // PLUGIN_LOGGING
+bool nsPluginHost::ShouldAddPlugin(const nsPluginInfo& info) {
   return false;
 }
 
@@ -1913,8 +1893,6 @@ nsresult nsPluginHost::ScanPluginsDirectory(nsIFile *pluginsDir,
   PLUGIN_LOG(PLUGIN_LOG_BASIC,
   ("nsPluginHost::ScanPluginsDirectory dir=%s\n", dirPath.get()));
 #endif
-
-  bool flashOnly = Preferences::GetBool("plugin.load_flash_only", true);
 
   nsCOMPtr<nsISimpleEnumerator> iter;
   rv = pluginsDir->GetDirectoryEntries(getter_AddRefs(iter));
@@ -2007,52 +1985,24 @@ nsresult nsPluginHost::ScanPluginsDirectory(nsIFile *pluginsDir,
       PRLibrary *library = nullptr;
       nsPluginInfo info;
       memset(&info, 0, sizeof(info));
-      nsresult res;
-      // Opening a block for the telemetry AutoTimer
-      {
-        Telemetry::AutoTimer<Telemetry::PLUGIN_LOAD_METADATA> telemetry;
-        res = pluginFile.GetPluginInfo(info, &library);
-      }
+
       // if we don't have mime type don't proceed, this is not a plugin
-      if (NS_FAILED(res) || !info.fMimeTypeArray ||
-          (!ShouldAddPlugin(info, flashOnly))) {
-        RefPtr<nsInvalidPluginTag> invalidTag = new nsInvalidPluginTag(filePath.get(),
-                                                                         fileModTime);
-        pluginFile.FreePluginInfo(info);
-
-        if (aCreatePluginList) {
-          invalidTag->mSeen = true;
-        }
-        invalidTag->mNext = mInvalidPlugins;
-        if (mInvalidPlugins) {
-          mInvalidPlugins->mPrev = invalidTag;
-        }
-        mInvalidPlugins = invalidTag;
-
-        // Mark aPluginsChanged so pluginreg is rewritten
-        *aPluginsChanged = true;
-        continue;
-      }
-
-      pluginTag = new nsPluginTag(&info, fileModTime);
+      RefPtr<nsInvalidPluginTag> invalidTag = new nsInvalidPluginTag(filePath.get(),
+                                                                       fileModTime);
       pluginFile.FreePluginInfo(info);
-      pluginTag->mLibrary = library;
-      uint32_t state;
-      rv = pluginTag->GetBlocklistState(&state);
-      NS_ENSURE_SUCCESS(rv, rv);
 
-      // If the blocklist says it is risky and we have never seen this
-      // plugin before, then disable it.
-      if (state == nsIBlocklistService::STATE_SOFTBLOCKED && !seenBefore) {
-        pluginTag->SetEnabledState(nsIPluginTag::STATE_DISABLED);
+      if (aCreatePluginList) {
+        invalidTag->mSeen = true;
       }
+      invalidTag->mNext = mInvalidPlugins;
+      if (mInvalidPlugins) {
+        mInvalidPlugins->mPrev = invalidTag;
+      }
+      mInvalidPlugins = invalidTag;
 
-      // Plugin unloading is tag-based. If we created a new tag and loaded
-      // the library in the process then we want to attempt to unload it here.
-      // Only do this if the pref is set for aggressive unloading.
-      if (UnloadPluginsASAP()) {
-        pluginTag->TryUnloadPlugin(false);
-      }
+      // Mark aPluginsChanged so pluginreg is rewritten
+      *aPluginsChanged = true;
+      continue;
     }
 
     // do it if we still want it
@@ -2292,14 +2242,9 @@ nsresult nsPluginHost::FindPlugins(bool aCreatePluginList, bool * aPluginsChange
   Telemetry::AutoTimer<Telemetry::FIND_PLUGINS> telemetry;
 
   NS_ENSURE_ARG_POINTER(aPluginsChanged);
+  MOZ_ASSERT(XRE_IsParentProcess());
 
   *aPluginsChanged = false;
-
-  // If plugins are found or change, the content process will be notified by the
-  // parent process. Bail out early if this is called from the content process.
-  if (XRE_IsContentProcess()) {
-    return NS_OK;
-  }
 
   nsresult rv;
 
@@ -2627,22 +2572,15 @@ nsPluginHost::WritePluginInfo()
 {
   MOZ_ASSERT(XRE_IsParentProcess());
 
-  nsresult rv = NS_OK;
-  nsCOMPtr<nsIProperties> directoryService(do_GetService(NS_DIRECTORY_SERVICE_CONTRACTID,&rv));
+  nsresult rv = EnsurePluginReg();
   if (NS_FAILED(rv))
     return rv;
 
-  directoryService->Get(NS_APP_USER_PROFILE_50_DIR, NS_GET_IID(nsIFile),
-                        getter_AddRefs(mPluginRegFile));
-
-  if (!mPluginRegFile)
-    return NS_ERROR_FAILURE;
-
-  PRFileDesc* fd = nullptr;
-
+  // Get the tmp file by getting the parent and then re-appending
+  // kPluginRegistryFilename followed by `.tmp`.
   nsCOMPtr<nsIFile> pluginReg;
 
-  rv = mPluginRegFile->Clone(getter_AddRefs(pluginReg));
+  rv = mPluginRegFile->GetParent(getter_AddRefs(pluginReg));
   if (NS_FAILED(rv))
     return rv;
 
@@ -2652,6 +2590,7 @@ nsPluginHost::WritePluginInfo()
   if (NS_FAILED(rv))
     return rv;
 
+  PRFileDesc* fd = nullptr;
   rv = pluginReg->OpenNSPRFileDesc(PR_WRONLY | PR_CREATE_FILE | PR_TRUNCATE, 0600, &fd);
   if (NS_FAILED(rv))
     return rv;
@@ -2667,14 +2606,12 @@ nsPluginHost::WritePluginInfo()
     return rv;
   }
 
-  bool flashOnly = Preferences::GetBool("plugin.load_flash_only", true);
-
   PR_fprintf(fd, "Generated File. Do not edit.\n");
 
   PR_fprintf(fd, "\n[HEADER]\nVersion%c%s%c%c%c\nArch%c%s%c%c\n",
              PLUGIN_REGISTRY_FIELD_DELIMITER,
              kPluginRegistryVersion,
-             flashOnly ? 't' : 'f',
+             't',
              PLUGIN_REGISTRY_FIELD_DELIMITER,
              PLUGIN_REGISTRY_END_OF_LINE_MARKER,
              PLUGIN_REGISTRY_FIELD_DELIMITER,
@@ -2685,57 +2622,7 @@ nsPluginHost::WritePluginInfo()
   // Store all plugins in the mPlugins list - all plugins currently in use.
   PR_fprintf(fd, "\n[PLUGINS]\n");
 
-  for (nsPluginTag *tag = mPlugins; tag; tag = tag->mNext) {
-    // store each plugin info into the registry
-    // filename & fullpath are on separate line
-    // because they can contain field delimiter char
-    PR_fprintf(fd, "%s%c%c\n%s%c%c\n%s%c%c\n",
-      (tag->FileName().get()),
-      PLUGIN_REGISTRY_FIELD_DELIMITER,
-      PLUGIN_REGISTRY_END_OF_LINE_MARKER,
-      (tag->mFullPath.get()),
-      PLUGIN_REGISTRY_FIELD_DELIMITER,
-      PLUGIN_REGISTRY_END_OF_LINE_MARKER,
-      (tag->Version().get()),
-      PLUGIN_REGISTRY_FIELD_DELIMITER,
-      PLUGIN_REGISTRY_END_OF_LINE_MARKER);
-
-    // lastModifiedTimeStamp|canUnload|tag->mFlags|fromExtension
-    PR_fprintf(fd, "%lld%c%d%c%lu%c%d%c%c\n",
-      tag->mLastModifiedTime,
-      PLUGIN_REGISTRY_FIELD_DELIMITER,
-      false, // did store whether or not to unload in-process plugins
-      PLUGIN_REGISTRY_FIELD_DELIMITER,
-      0, // legacy field for flags
-      PLUGIN_REGISTRY_FIELD_DELIMITER,
-      false,
-      PLUGIN_REGISTRY_FIELD_DELIMITER,
-      PLUGIN_REGISTRY_END_OF_LINE_MARKER);
-
-    //description, name & mtypecount are on separate line
-    PR_fprintf(fd, "%s%c%c\n%s%c%c\n%d\n",
-      (tag->Description().get()),
-      PLUGIN_REGISTRY_FIELD_DELIMITER,
-      PLUGIN_REGISTRY_END_OF_LINE_MARKER,
-      (tag->Name().get()),
-      PLUGIN_REGISTRY_FIELD_DELIMITER,
-      PLUGIN_REGISTRY_END_OF_LINE_MARKER,
-      tag->MimeTypes().Length());
-
-    // Add in each mimetype this plugin supports
-    for (uint32_t i = 0; i < tag->MimeTypes().Length(); i++) {
-      PR_fprintf(fd, "%d%c%s%c%s%c%s%c%c\n",
-        i,PLUGIN_REGISTRY_FIELD_DELIMITER,
-        (tag->MimeTypes()[i].get()),
-        PLUGIN_REGISTRY_FIELD_DELIMITER,
-        (tag->MimeDescriptions()[i].get()),
-        PLUGIN_REGISTRY_FIELD_DELIMITER,
-        (tag->Extensions()[i].get()),
-        PLUGIN_REGISTRY_FIELD_DELIMITER,
-        PLUGIN_REGISTRY_END_OF_LINE_MARKER);
-    }
-  }
-
+  // Do not write plugin info.
   PR_fprintf(fd, "\n[INVALID]\n");
 
   RefPtr<nsInvalidPluginTag> invalidPlugins = mInvalidPlugins;
@@ -2763,26 +2650,20 @@ nsPluginHost::WritePluginInfo()
     MOZ_ASSERT(false, "PR_Close() failed.");
     return rv;
   }
-  nsCOMPtr<nsIFile> parent;
-  rv = pluginReg->GetParent(getter_AddRefs(parent));
-  NS_ENSURE_SUCCESS(rv, rv);
-  rv = pluginReg->MoveToNative(parent, kPluginRegistryFilename);
+  rv = pluginReg->MoveToNative(nullptr, kPluginRegistryFilename);
   return rv;
 }
 
-nsresult
-nsPluginHost::ReadPluginInfo()
-{
-  MOZ_ASSERT(XRE_IsParentProcess());
-
-  const long PLUGIN_REG_MIMETYPES_ARRAY_SIZE = 12;
-  const long PLUGIN_REG_MAX_MIMETYPES = 1000;
+nsresult nsPluginHost::EnsurePluginReg() {
+  if (mPluginRegFile) {
+    return NS_OK;
+  }
 
   nsresult rv;
 
-  nsCOMPtr<nsIProperties> directoryService(do_GetService(NS_DIRECTORY_SERVICE_CONTRACTID,&rv));
-  if (NS_FAILED(rv))
-    return rv;
+  nsCOMPtr<nsIProperties> directoryService(
+      do_GetService(NS_DIRECTORY_SERVICE_CONTRACTID, &rv));
+  if (NS_FAILED(rv)) return rv;
 
   directoryService->Get(NS_APP_USER_PROFILE_50_DIR, NS_GET_IID(nsIFile),
                         getter_AddRefs(mPluginRegFile));
@@ -2790,23 +2671,35 @@ nsPluginHost::ReadPluginInfo()
   if (!mPluginRegFile) {
     // There is no profile yet, this will tell us if there is going to be one
     // in the future.
+    nsCOMPtr<nsIFile> tmp;
     directoryService->Get(NS_APP_PROFILE_DIR_STARTUP, NS_GET_IID(nsIFile),
-                          getter_AddRefs(mPluginRegFile));
-    if (!mPluginRegFile)
+                          getter_AddRefs(tmp));
+    if (!tmp) {
       return NS_ERROR_FAILURE;
+    }
 
     return NS_ERROR_NOT_AVAILABLE;
   }
+  return mPluginRegFile->AppendNative(kPluginRegistryFilename);
+}
 
-  PRFileDesc* fd = nullptr;
+nsresult nsPluginHost::ReadPluginInfo() {
+  MOZ_ASSERT(XRE_IsParentProcess());
 
+  return ReadPluginInfoFromDisk();
+}
+
+nsresult nsPluginHost::ReadPluginInfoFromDisk() {
+  nsresult rv = EnsurePluginReg();
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+
+  // Cloning ensures we don't have a stat cache and get an
+  // accurate filesize.
   nsCOMPtr<nsIFile> pluginReg;
 
   rv = mPluginRegFile->Clone(getter_AddRefs(pluginReg));
-  if (NS_FAILED(rv))
-    return rv;
-
-  rv = pluginReg->AppendNative(kPluginRegistryFilename);
   if (NS_FAILED(rv))
     return rv;
 
@@ -2829,6 +2722,7 @@ nsPluginHost::ReadPluginInfo()
   if (!registry)
     return NS_ERROR_OUT_OF_MEMORY;
 
+  PRFileDesc* fd = nullptr;
   rv = pluginReg->OpenNSPRFileDesc(PR_RDONLY, 0444, &fd);
   if (NS_FAILED(rv))
     return rv;
@@ -2854,7 +2748,7 @@ nsPluginHost::ReadPluginInfo()
     return rv;
 
   if (!ReadSectionHeader(reader, "HEADER"))
-    return rv;;
+    return rv;
 
   if (!reader.NextLine())
     return rv;
@@ -2871,9 +2765,8 @@ nsPluginHost::ReadPluginInfo()
 
   // If we're reading an old registry, ignore it
   // If we flipped the flash-only pref, ignore it
-  bool flashOnly = Preferences::GetBool("plugin.load_flash_only", true);
   nsAutoCString expectedVersion(kPluginRegistryVersion);
-  expectedVersion.Append(flashOnly ? 't' : 'f');
+  expectedVersion.Append('t');
 
   if (!expectedVersion.Equals(values[1])) {
     return rv;
@@ -2917,94 +2810,10 @@ nsPluginHost::ReadPluginInfo()
       break;
     }
 
-    const char* filename = reader.LinePtr();
-    if (!reader.NextLine())
-      return rv;
-
-    const char* fullpath = reader.LinePtr();
-    if (!reader.NextLine())
-      return rv;
-
-    const char *version;
-    version = reader.LinePtr();
-    if (!reader.NextLine())
-      return rv;
-
-    // lastModifiedTimeStamp|canUnload|tag.mFlag|fromExtension
-    if (4 != reader.ParseLine(values, 4))
-      return rv;
-
-    int64_t lastmod = nsCRT::atoll(values[0]);
-    if (!reader.NextLine())
-      return rv;
-
-    char *description = reader.LinePtr();
-    if (!reader.NextLine())
-      return rv;
-
-    const char *name = reader.LinePtr();
-    if (!reader.NextLine())
-      return rv;
-
-    long mimetypecount = std::strtol(reader.LinePtr(), nullptr, 10);
-    if (mimetypecount == LONG_MAX || mimetypecount == LONG_MIN ||
-        mimetypecount >= PLUGIN_REG_MAX_MIMETYPES || mimetypecount < 0) {
-      return NS_ERROR_FAILURE;
-    }
-
-    char *stackalloced[PLUGIN_REG_MIMETYPES_ARRAY_SIZE * 3];
-    char **mimetypes;
-    char **mimedescriptions;
-    char **extensions;
-    char **heapalloced = 0;
-    if (mimetypecount > PLUGIN_REG_MIMETYPES_ARRAY_SIZE - 1) {
-      heapalloced = new char *[mimetypecount * 3];
-      mimetypes = heapalloced;
-    } else {
-      mimetypes = stackalloced;
-    }
-    mimedescriptions = mimetypes + mimetypecount;
-    extensions = mimedescriptions + mimetypecount;
-
-    int mtr = 0; //mimetype read
-    for (; mtr < mimetypecount; mtr++) {
-      if (!reader.NextLine())
-        break;
-
-      //line number|mimetype|description|extension
-      if (4 != reader.ParseLine(values, 4))
-        break;
-      int line = atoi(values[0]);
-      if (line != mtr)
-        break;
-      mimetypes[mtr] = values[1];
-      mimedescriptions[mtr] = values[2];
-      extensions[mtr] = values[3];
-    }
-
-    if (mtr != mimetypecount) {
-      delete [] heapalloced;
-      return rv;
-    }
-
-    RefPtr<nsPluginTag> tag = new nsPluginTag(name,
-      description,
-      filename,
-      fullpath,
-      version,
-      (const char* const*)mimetypes,
-      (const char* const*)mimedescriptions,
-      (const char* const*)extensions,
-      mimetypecount, lastmod, true);
-
-    delete [] heapalloced;
-
-    // Import flags from registry into prefs for old registry versions
-    MOZ_LOG(nsPluginLogging::gPluginLog, PLUGIN_LOG_BASIC,
-      ("LoadCachedPluginsInfo : Loading Cached plugininfo for %s\n", tag->FileName().get()));
-
-    tag->mNext = mCachedPlugins;
-    mCachedPlugins = tag;
+    // Ignore all listed plugins if we're in flash-only mode.
+    // In that case, we're only reading this file to find invalid plugin info
+    // so we can avoid reading/loading those.
+    continue;
   }
 
   if (!ReadSectionHeader(reader, "INVALID")) {
