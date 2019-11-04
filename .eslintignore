@@ -271,16 +271,9 @@ mobile/android/tests/browser/chrome/tp5/**
 # Uses `#filter substitution`
 mobile/android/app/mobile.js
 
-# Uses `#expand`
-mobile/android/chrome/content/about.js
-
 # Not much JS to lint and non-standard at that
 mobile/android/installer/
 mobile/android/locales/
-
-# Non-standard `(catch ex if ...)`
-mobile/android/chrome/content/browser.js
-mobile/android/components/Snippets.js
 
 # security/ exclusions (pref files).
 security/manager/ssl/security-prefs.js
