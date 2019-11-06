@@ -2221,6 +2221,10 @@ pref("network.auth.subresource-img-cross-origin-http-auth-allow", true);
 // false - they are not allow to present http auth. dialog.
 pref("network.auth.non-web-content-triggered-resources-http-auth-allow", false);
 
+// Whether to show anti-spoof confirmation prompts when navigating to a url
+// with userinfo. See Bug 1571003.
+pref("network.auth.confirmAuth.enabled", false);
+
 // This preference controls whether to allow sending default credentials (SSO) to
 // NTLM/Negotiate servers allowed in the "trusted uri" list when navigating them
 // in a Private Browsing window.
