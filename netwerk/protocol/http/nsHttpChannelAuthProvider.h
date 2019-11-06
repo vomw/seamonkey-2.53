@@ -189,6 +189,10 @@ private:
     static bool                       sImgCrossOriginAuthAllowPref;
     static bool                       sNonWebContentTriggeredAuthAllow;
     nsCOMPtr<nsICancelable>           mGenerateCredentialsCancelable;
+
+    // A variable holding the preference settings to whether to show basic
+    // auth confirmation prompts.
+    static bool sNetworkAuthConfirmAuthEnabled;
 };
 
 } // namespace net
