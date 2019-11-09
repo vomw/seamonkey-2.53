@@ -398,6 +398,10 @@ option(env='WATCHMAN', nargs=1, help='Path to the watchman program')
 @depends(host, 'WATCHMAN')
 @checking('for watchman', callback=lambda w: w.path if w else 'not found')
 def watchman(host, prog):
+    # Disable watchman for now because this causes severe build
+    # problems in local Windows builds.
+    return
+
     # On Windows, `watchman` is only supported on 64-bit hosts.
     if host.os == 'WINNT' and host.cpu != 'x86_64':
         return
