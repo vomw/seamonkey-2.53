@@ -814,7 +814,6 @@ system_headers = [
     'synch.h',
     'syncmgr.h',
     'sys/atomic_op.h',
-    'sys/auxv.h',
     'sys/bitypes.h',
     'sys/byteorder.h',
     'syscall.h',
@@ -1333,4 +1332,9 @@ if CONFIG['MOZ_SYSTEM_ICU']:
 if CONFIG['MOZ_WAYLAND']:
     system_headers += [
         'wayland-util.h',
+    ]
+
+if CONFIG['OS_TARGET'] in ('Android', 'Linux', 'FreeBSD'):
+    system_headers += [
+        'sys/auxv.h',
     ]
