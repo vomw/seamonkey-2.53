@@ -403,6 +403,7 @@
     _(IsTypedArray)                 \
     _(IsObject)                     \
     _(IsObjectAndBranch)            \
+    _(IsNullOrUndefined)            \
     _(HasClass)                     \
     _(GuardToClass)                 \
     _(ObjectClassToString)          \
