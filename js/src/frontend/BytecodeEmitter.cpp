@@ -3252,8 +3252,8 @@ BytecodeEmitter::checkSideEffects(ParseNode* pn, bool* answer)
         return true;
 
       case ParseNodeKind::StatementList:
-      // Strict equality operations and logical operators are well-behaved and
-      // perform no conversions.
+      // Strict equality operations and short circuit operators are well-behaved
+      // and perform no conversions.
       case ParseNodeKind::CoalesceExpr:
       case ParseNodeKind::Or:
       case ParseNodeKind::And:
@@ -9444,7 +9444,7 @@ static const JSOp ParseNodeKindToJSOp[] = {
     // JSOP_NOP is for pipeline operator which does not emit its own JSOp
     // but has highest precedence in binary operators
     JSOP_NOP,
-    JSOP_NOP,
+    JSOP_COALESCE,
     JSOP_OR,
     JSOP_AND,
     JSOP_BITOR,
@@ -9522,75 +9522,12 @@ BytecodeEmitter::emitLeftAssociative(ParseNode* pn)
     return true;
 }
 
-bool BytecodeEmitter::emitNullCoalesce(ParseNode* pn) {
-  MOZ_ASSERT(pn->isArity(PN_LIST));
-  MOZ_ASSERT(pn->isKind(ParseNodeKind::CoalesceExpr));
-
-  /*
-   * CoalesceExpr converts the operand on the stack to boolean depending on an
-   * equality check for undefined and null. If true, it leaves the original
-   * value on the stack and jumps; otherwise it falls into the next bytecode,
-   * which pops the left operand and then evaluates the right operand.
-   * The jump goes around the right operand evaluation.
-   */
-
-  TDZCheckCache tdzCache(this);
-
-  JumpList jump;
-  /* Left-associative operator chain: avoid too much recursion. */
-  for (ParseNode* expr = pn->pn_head;; expr = expr->pn_next) {
-    if (!emitTree(expr)) {
-      //            [stack] LHS
-      return false;
-    }
-
-    // if there are no nodes after this, break so that we don't emit
-    // unnecessary bytecode instructions
-    if (!expr->pn_next) {
-      break;
-    }
-
-    if (!emitPushNotUndefinedOrNull()) {
-      //            [stack] LHS NOT-UNDEF-OR-NULL
-      return false;
-    }
-
-    // We are using JSOP_IFEQ, so we need to invert the boolean
-    // pushed onto the stack by emitPushNotUndefinedOrNull.
-    // This is to address a constraint in Ion Monkey which throws
-    // if JSOP_IFNE is encountered.
-    if (!emit1(JSOP_NOT)) {
-      //              [stack] LHS UNDEF-OR-NULL
-      return false;
-    }
-
-    // Emit an annotated branch-if-false around the then part.
-    if(!this->newSrcNote(SRC_IF)) {
-      return false;
-    }
-
-    if (!emitJump(JSOP_IFEQ, &jump)) {
-      //              [stack] LHS
-      return false;
-    }
-
-    if (!emit1(JSOP_POP)) {
-      return false;
-    }
-  }
-
-  if (!emitJumpTargetAndPatch(jump)) {
-    return false;
-  }
-
-  return true;
-}
-
 bool
-BytecodeEmitter::emitLogical(ParseNode* pn)
+BytecodeEmitter::emitShortCircuit(ParseNode* pn)
 {
     MOZ_ASSERT(pn->isArity(PN_LIST));
     MOZ_ASSERT(pn->isKind(ParseNodeKind::Or) ||
+               pn->isKind(ParseNodeKind::CoalesceExpr) ||
                pn->isKind(ParseNodeKind::And));
 
     /*
@@ -9611,7 +9548,21 @@ BytecodeEmitter::emitLogical(ParseNode* pn)
     if (!emitTree(pn2))
         return false;
 
-    JSOp op = pn->isKind(ParseNodeKind::Or) ? JSOP_OR : JSOP_AND;
+    JSOp op;
+    switch (pn->getKind()) {
+      case ParseNodeKind::Or:
+        op = JSOP_OR;
+        break;
+      case ParseNodeKind::CoalesceExpr:
+        op = JSOP_COALESCE;
+        break;
+      case ParseNodeKind::And:
+        op = JSOP_AND;
+        break;
+      default:
+        MOZ_CRASH("Unexpected ParseNodeKind");
+    }
+
     JumpList jump;
     if (!emitJump(op, &jump))
         return false;
@@ -10871,15 +10822,10 @@ BytecodeEmitter::emitTree(ParseNode* pn, ValueUsage valueUsage /* = ValueUsage::
             return false;
         break;
 
-      case ParseNodeKind::CoalesceExpr:
-        if (!emitNullCoalesce(pn)) {
-          return false;
-        }
-        break;
-
       case ParseNodeKind::Or:
+      case ParseNodeKind::CoalesceExpr:
       case ParseNodeKind::And:
-        if (!emitLogical(pn))
+        if (!emitShortCircuit(pn))
             return false;
         break;
 
