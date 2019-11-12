@@ -1,0 +1,15 @@
+--- program_cache.rs
++++ program_cache.rs
+@@ -1,8 +1,12 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
+ use std::cell::RefCell;
+ use std::io::{Error, ErrorKind};
+ use std::ffi::{OsString};
+ use std::fs::{File, create_dir_all, read_dir, read_to_string};
+ use std::io::{Read, Write};
+ use std::path::{PathBuf};
+ use std::rc::Rc;
+ use std::sync::Arc;
