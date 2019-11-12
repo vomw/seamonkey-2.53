@@ -468,11 +468,6 @@ typedef enum  {
 extern JS_FRIEND_API(void)
 DumpHeap(JSContext* cx, FILE* fp, DumpHeapNurseryBehaviour nurseryBehaviour);
 
-#ifdef JS_OLD_GETTER_SETTER_METHODS
-JS_FRIEND_API(bool) obj_defineGetter(JSContext* cx, unsigned argc, JS::Value* vp);
-JS_FRIEND_API(bool) obj_defineSetter(JSContext* cx, unsigned argc, JS::Value* vp);
-#endif
-
 extern JS_FRIEND_API(bool)
 IsSystemCompartment(JSCompartment* comp);
 
