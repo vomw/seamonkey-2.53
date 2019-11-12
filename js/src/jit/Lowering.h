@@ -300,6 +300,7 @@ class LIRGenerator : public LIRGeneratorSpecific
     void visitIsArray(MIsArray* ins);
     void visitIsTypedArray(MIsTypedArray* ins);
     void visitIsObject(MIsObject* ins);
+    void visitIsNullOrUndefined(MIsNullOrUndefined* ins);
     void visitHasClass(MHasClass* ins);
     void visitGuardToClass(MGuardToClass* ins) override;
     void visitObjectClassToString(MObjectClassToString* ins);
