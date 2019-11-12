@@ -56,10 +56,6 @@ protected:
 
     DWORD CheckAdaptersAddresses(void);
 
-    // Checks for an Internet Connection Sharing (ICS) gateway.
-    bool  CheckICSGateway(PIP_ADAPTER_ADDRESSES aAdapter);
-    bool  CheckICSStatus(PWCHAR aAdapterName);
-
     nsCOMPtr<nsIThread> mThread;
 
 private:
