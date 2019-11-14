@@ -1,0 +1,20 @@
+--- codesign.bash
++++ codesign.bash
+@@ -112,16 +112,17 @@ echo "----------------------------------
+ # Clear extended attributes which cause codesign to fail
+ xattr -cr "${BUNDLE}"
+ 
+ # Sign these binaries first. Signing of some binaries has an ordering
+ # requirement where other binaries must be signed first.
+ codesign --force -o runtime --verbose --sign "$IDENTITY" \
+ "${BUNDLE}/Contents/MacOS/XUL" \
+ "${BUNDLE}/Contents/MacOS/pingsender" \
++"${BUNDLE}/Contents/MacOS/minidump-analyzer" \
+ "${BUNDLE}"/Contents/MacOS/*.dylib
+ 
+ codesign --force -o runtime --verbose --sign "$IDENTITY" --deep \
+ "${BUNDLE}"/Contents/MacOS/crashreporter.app
+ 
+ codesign --force -o runtime --verbose --sign "$IDENTITY" --deep \
+ "${BUNDLE}"/Contents/MacOS/updater.app
+ 
