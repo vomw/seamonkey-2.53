@@ -363,6 +363,7 @@ GetOCSPAuthorityInfoAccessLocation(const UniquePLArenaPool& arena,
 Result
 NSSCertDBTrustDomain::CheckRevocation(EndEntityOrCA endEntityOrCA,
                                       const CertID& certID, Time time,
+                                      Time validityPeriodBeginning,
                                       Duration validityDuration,
                          /*optional*/ const Input* stapledOCSPResponse,
                          /*optional*/ const Input* aiaExtension)
