@@ -717,7 +717,7 @@ FoldIncrementDecrement(JSContext* cx, ParseNode* node, PerHandlerParser<FullPars
 }
 
 static bool
-FoldAndOr(JSContext* cx, ParseNode** nodePtr, PerHandlerParser<FullParseHandler>& parser)
+FoldAndOrCoalesce(JSContext* cx, ParseNode** nodePtr, PerHandlerParser<FullParseHandler>& parser)
 {
     ParseNode* node = *nodePtr;
 
@@ -727,8 +727,9 @@ FoldAndOr(JSContext* cx, ParseNode** nodePtr, PerHandlerParser<FullParseHandler>
 
     MOZ_ASSERT(node->isArity(PN_LIST));
 
-    bool isOrNode = node->isKind(ParseNodeKind::Or) ||
-                    node->isKind(ParseNodeKind::CoalesceExpr);
+    bool isOrNode = node->isKind(ParseNodeKind::Or);
+    bool isAndNode = node->isKind(ParseNodeKind::And);
+    bool isCoalesceNode = node->isKind(ParseNodeKind::CoalesceExpr);
     ParseNode** elem = &node->pn_head;
     do {
         if (!Fold(cx, elem, parser))
@@ -744,11 +745,18 @@ FoldAndOr(JSContext* cx, ParseNode** nodePtr, PerHandlerParser<FullParseHandler>
             continue;
         }
 
+        bool isTruthyCoalesceNode =
+            isCoalesceNode && !((*elem)->isKind(ParseNodeKind::Null) ||
+                                (*elem)->isKind(ParseNodeKind::RawUndefined));
+        bool canShortCircuit = (isOrNode && t == Truthy) ||
+                               (isAndNode && t == Falsy) || isTruthyCoalesceNode;
+
         // If the constant-folded node's truthiness will terminate the
-        // condition -- `a || true || expr` or |b && false && expr| -- then
-        // trailing nodes will never be evaluated.  Truncate the list after
-        // the known-truthiness node, as it's the overall result.
-        if ((t == Truthy) == isOrNode) {
+        // condition -- `a || true || expr` or `b && false && expr` or
+        // `false ?? c ?? expr` -- then trailing nodes will never be
+        // evaluated.  Truncate the list after the known-truthiness node,
+        // as it's the overall result.
+        if (canShortCircuit) {
             for (ParseNode* next = (*elem)->pn_next; next; next = next->pn_next)
                 --node->pn_count;
 
@@ -758,8 +766,6 @@ FoldAndOr(JSContext* cx, ParseNode** nodePtr, PerHandlerParser<FullParseHandler>
             elem = &(*elem)->pn_next;
             break;
         }
-
-        MOZ_ASSERT((t == Truthy) == !isOrNode);
 
         // We've encountered a vacuous node that'll never short-circuit
         // evaluation.
@@ -1619,9 +1625,10 @@ Fold(JSContext* cx, ParseNode** pnp, PerHandlerParser<FullParseHandler>& parser)
       case ParseNodeKind::Pipeline:
         return true;
 
+      case ParseNodeKind::CoalesceExpr:
       case ParseNodeKind::And:
       case ParseNodeKind::Or:
-        return FoldAndOr(cx, pnp, parser);
+        return FoldAndOrCoalesce(cx, pnp, parser);
 
       case ParseNodeKind::Function:
         return FoldFunction(cx, pn, parser);
