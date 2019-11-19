@@ -13355,12 +13355,20 @@ nsDocument::DocumentFlashClassification()
   return mFlashClassification;
 }
 
-void nsDocument::AddResizeObserver(ResizeObserver* aResizeObserver) {
+void nsDocument::AddResizeObserver(ResizeObserver& aObserver) {
   if (!mResizeObserverController) {
     mResizeObserverController = MakeUnique<ResizeObserverController>(this);
   }
 
-  mResizeObserverController->AddResizeObserver(aResizeObserver);
+  mResizeObserverController->AddResizeObserver(aObserver);
+}
+
+void nsDocument::RemoveResizeObserver(ResizeObserver& aObserver) {
+  MOZ_DIAGNOSTIC_ASSERT(mResizeObserverController, "No controller?");
+  if (MOZ_UNLIKELY(!mResizeObserverController)) {
+    return;
+  }
+  mResizeObserverController->RemoveResizeObserver(aObserver);
 }
 
 void nsDocument::ScheduleResizeObserversNotification() const {
