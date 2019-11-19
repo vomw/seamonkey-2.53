@@ -3033,8 +3033,8 @@ public:
   bool IsScopedStyleEnabled();
 
   // ResizeObserver usage.
-  virtual void AddResizeObserver(
-    mozilla::dom::ResizeObserver* aResizeObserver) = 0;
+  virtual void AddResizeObserver(mozilla::dom::ResizeObserver&) = 0;
+  virtual void RemoveResizeObserver(mozilla::dom::ResizeObserver&) = 0;
   virtual void ScheduleResizeObserversNotification() const = 0;
 
 protected:
