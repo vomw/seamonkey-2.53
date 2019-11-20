@@ -1996,13 +1996,3 @@ gfxWindowsPlatform::BuildContentDeviceData(ContentDeviceData* aOut)
     dm->ExportDeviceInfo(&aOut->d3d11());
   }
 }
-
-bool
-gfxWindowsPlatform::SupportsPluginDirectDXGIDrawing()
-{
-  DeviceManagerDx* dm = DeviceManagerDx::Get();
-  if (!dm->GetContentDevice() || !dm->TextureSharingWorks()) {
-    return false;
-  }
-  return true;
-}
