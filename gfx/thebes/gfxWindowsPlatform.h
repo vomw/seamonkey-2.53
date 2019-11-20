@@ -216,7 +216,6 @@ public:
     bool SupportsPluginDirectBitmapDrawing() override {
       return true;
     }
-    bool SupportsPluginDirectDXGIDrawing();
 
     static void RecordContentDeviceFailure(mozilla::gfx::TelemetryDeviceCode aDevice);
 
