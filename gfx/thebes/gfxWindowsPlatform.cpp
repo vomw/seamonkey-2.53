@@ -2056,13 +2056,3 @@ gfxWindowsPlatform::CheckVariationFontSupport()
   // Variation font support is only on Fall Creators Update or later
   return mUsingDirectWrite && IsWin10FallCreatorsUpdateOrLater();
 }
-
-bool
-gfxWindowsPlatform::SupportsPluginDirectDXGIDrawing()
-{
-  DeviceManagerDx* dm = DeviceManagerDx::Get();
-  if (!dm->GetContentDevice() || !dm->TextureSharingWorks()) {
-    return false;
-  }
-  return true;
-}
