@@ -103,9 +103,9 @@ BaseTimeDurationPlatformUtils::TicksFromMilliseconds(double aMilliseconds)
 {
   MOZ_ASSERT(gInitialized, "calling TimeDuration too early");
   double result = (aMilliseconds * kNsPerMsd) / sNsPerTick;
-  if (result > INT64_MAX) {
+  if (result > double(INT64_MAX)) {
     return INT64_MAX;
-  } else if (result < INT64_MIN) {
+  } else if (result < double(INT64_MIN)) {
     return INT64_MIN;
   }
 
