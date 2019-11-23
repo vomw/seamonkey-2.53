@@ -38,6 +38,8 @@ def get_id(name):
     return str(uuid.uuid5(uuid.NAMESPACE_URL, name)).upper()
 
 def visual_studio_product_to_solution_version(version):
+    if version == '2019':
+        return '12.00', '16'
     if version == '2017':
         return '12.00', '15'
     elif version == '2015':
@@ -46,6 +48,8 @@ def visual_studio_product_to_solution_version(version):
         raise Exception('Unknown version seen: %s' % version)
 
 def visual_studio_product_to_platform_toolset_version(version):
+    if version == '2019':
+        return 'v142'
     if version == '2017':
         return 'v141'
     elif version == '2015':
