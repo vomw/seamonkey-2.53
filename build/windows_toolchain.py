@@ -143,10 +143,13 @@ def find_vs_paths():
         raise Exception('No "ProgramFiles(x86)" environment variable. '
                         'Not running on 64-bit Windows?')
 
-    vs_path = os.path.join(pf, 'Microsoft Visual Studio', '2017', 'Community')
+    vs_path = os.path.join(pf, 'Microsoft Visual Studio', '2019', 'Community')
     if not os.path.exists(vs_path):
-        raise Exception('%s does not exist; Visual Studio 2017 not installed?' %
-                        vs_path)
+        vs_path = os.path.join(pf, 'Microsoft Visual Studio', '2017',
+                               'Community')
+        if not os.path.exists(vs_path):
+            raise Exception('%s does not exist; VS2017/2019 not installed?' %
+                            vs_path)
 
     sdk_path = os.path.join(pf, 'Windows Kits', '10')
     if not os.path.exists(sdk_path):
