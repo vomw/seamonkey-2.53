@@ -110,7 +110,7 @@ this.EXPORTED_SYMBOLS = [
   "Integration",
 ];
 
-Cu.import("resource://gre/modules/XPCOMUtils.jsm");
+ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 
 /**
  * Maps integration point names to IntegrationPoint objects.

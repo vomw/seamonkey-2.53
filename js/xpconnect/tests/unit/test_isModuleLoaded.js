@@ -2,7 +2,7 @@ function run_test() {
   // Existing module.
   do_check_true(!Cu.isModuleLoaded("resource://gre/modules/ISO8601DateUtils.jsm"),
                 "isModuleLoaded returned correct value for non-loaded module");
-  Cu.import("resource://gre/modules/ISO8601DateUtils.jsm");
+  ChromeUtils.import("resource://gre/modules/ISO8601DateUtils.jsm");
   do_check_true(Cu.isModuleLoaded("resource://gre/modules/ISO8601DateUtils.jsm"),
                 "isModuleLoaded returned true after loading that module");
   Cu.unload("resource://gre/modules/ISO8601DateUtils.jsm");
@@ -13,7 +13,7 @@ function run_test() {
   do_check_true(!Cu.isModuleLoaded("resource://gre/modules/ISO8601DateUtils1.jsm"),
                 "isModuleLoaded returned correct value for non-loaded module");
   try {
-    Cu.import("resource://gre/modules/ISO8601DateUtils1.jsm");
+    ChromeUtils.import("resource://gre/modules/ISO8601DateUtils1.jsm");
     do_check_true(false,
                   "Should have thrown while trying to load a non existing file");
   } catch (ex) {}

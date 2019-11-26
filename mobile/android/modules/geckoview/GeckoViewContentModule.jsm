@@ -6,7 +6,7 @@
 
 this.EXPORTED_SYMBOLS = ["GeckoViewContentModule"];
 
-var dump = Cu.import("resource://gre/modules/AndroidLog.jsm", {})
+var dump = ChromeUtils.import("resource://gre/modules/AndroidLog.jsm", {})
            .AndroidLog.d.bind(null, "ViewContentModule");
 
 function debug(aMsg) {

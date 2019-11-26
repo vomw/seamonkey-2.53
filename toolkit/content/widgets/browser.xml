@@ -337,7 +337,7 @@
               return remoteType;
             }
 
-            let E10SUtils = Cu.import("resource://gre/modules/E10SUtils.jsm", {}).E10SUtils;
+            let E10SUtils = ChromeUtils.import("resource://gre/modules/E10SUtils.jsm", {}).E10SUtils;
             return E10SUtils.DEFAULT_REMOTE_TYPE;
           ]]>
         </getter>
@@ -407,7 +407,7 @@
             if (!this.docShell)
               return null;
 
-            let Finder = Cu.import("resource://gre/modules/Finder.jsm", {}).Finder;
+            let Finder = ChromeUtils.import("resource://gre/modules/Finder.jsm", {}).Finder;
             this._finder = new Finder(this.docShell);
           }
           return this._finder;
@@ -1121,7 +1121,7 @@
             case "Forms:ShowDropDown": {
               if (!this._selectParentHelper) {
                 this._selectParentHelper =
-                  Cu.import("resource://gre/modules/SelectParentHelper.jsm", {}).SelectParentHelper;
+                  ChromeUtils.import("resource://gre/modules/SelectParentHelper.jsm", {}).SelectParentHelper;
               }
 
               let menulist = document.getElementById(this.getAttribute("selectmenulist"));

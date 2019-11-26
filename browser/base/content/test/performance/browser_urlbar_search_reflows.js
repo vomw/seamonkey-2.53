@@ -4,8 +4,8 @@
 // time. On slower builds, we need to boost our allowed test time.
 requestLongerTimeout(5);
 
-XPCOMUtils.defineLazyModuleGetter(this, "PlacesTestUtils",
-                                  "resource://testing-common/PlacesTestUtils.jsm");
+ChromeUtils.defineModuleGetter(this, "PlacesTestUtils",
+                               "resource://testing-common/PlacesTestUtils.jsm");
 
 /**
  * WHOA THERE: We should never be adding new things to EXPECTED_REFLOWS. This

@@ -408,7 +408,7 @@ if (isRunningInChrome) {
   Cu = { import() {} };
 }
 
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 /* istanbul ignore if */
 if (isRunningInChrome) {

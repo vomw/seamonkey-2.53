@@ -14,7 +14,7 @@ const nsITreeView = Ci.nsITreeView;
 const nsIFile = Ci.nsIFile;
 const NS_LOCAL_FILE_CONTRACTID = "@mozilla.org/file/local;1";
 
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 var sfile = Cc[NS_LOCAL_FILE_CONTRACTID].createInstance(nsIFile);
 var retvals;

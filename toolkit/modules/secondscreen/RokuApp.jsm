@@ -7,8 +7,8 @@
 
 this.EXPORTED_SYMBOLS = ["RokuApp"];
 
-Cu.import("resource://gre/modules/Services.jsm");
-Cu.import("resource://gre/modules/AppConstants.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/AppConstants.jsm");
 
 function log(msg) {
   // Services.console.logStringMessage(msg);

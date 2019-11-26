@@ -5,7 +5,7 @@
 
 this.EXPORTED_SYMBOLS = ["RemoteWebProgressManager"];
 
-Cu.import("resource://gre/modules/XPCOMUtils.jsm");
+ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 
 function newURI(spec) {
   return Cc["@mozilla.org/network/io-service;1"].getService(Ci.nsIIOService)

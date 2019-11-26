@@ -1,4 +1,4 @@
-Cu.import('resource://gre/modules/LoadContextInfo.jsm');
+ChromeUtils.import('resource://gre/modules/LoadContextInfo.jsm');
 
 function gen_200k()
 {
