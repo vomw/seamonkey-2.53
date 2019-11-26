@@ -401,7 +401,7 @@
         <parameter name="aBrowser" />
         <body>
         <![CDATA[
-          let Deprecated = Cu.import("resource://gre/modules/Deprecated.jsm", {}).Deprecated;
+          let Deprecated = ChromeUtils.import("resource://gre/modules/Deprecated.jsm", {}).Deprecated;
           let text = "_getTabForBrowser` is now deprecated, please use `getTabForBrowser";
           let url = "https://developer.mozilla.org/docs/Mozilla/Tech/XUL/Method/getTabForBrowser";
           Deprecated.warning(text, url);

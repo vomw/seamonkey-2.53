@@ -18,9 +18,9 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=1310768
   <script type="application/javascript">
   <![CDATA[
 
-  Cu.import("resource://testing-common/TestUtils.jsm");
-  Cu.import("resource://testing-common/ContentTask.jsm");
-  Cu.import("resource://testing-common/BrowserTestUtils.jsm");
+  ChromeUtils.import("resource://testing-common/TestUtils.jsm");
+  ChromeUtils.import("resource://testing-common/ContentTask.jsm");
+  ChromeUtils.import("resource://testing-common/BrowserTestUtils.jsm");
   ContentTask.setTestScope(window.opener.wrappedJSObject);
 
   let imports = ['SimpleTest', 'SpecialPowers', 'ok', 'is', 'info'];

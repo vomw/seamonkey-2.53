@@ -4,9 +4,9 @@
 
 "use strict";
 
-Cu.import("chrome://marionette/content/action.js");
-Cu.import("chrome://marionette/content/element.js");
-Cu.import("chrome://marionette/content/error.js");
+ChromeUtils.import("chrome://marionette/content/action.js");
+ChromeUtils.import("chrome://marionette/content/element.js");
+ChromeUtils.import("chrome://marionette/content/error.js");
 
 action.inputStateMap = new Map();
 

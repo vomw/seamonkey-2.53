@@ -9,10 +9,10 @@
 
 var EXPORTED_SYMBOLS = ["HistoryEntry", "DumpHistory"];
 
-Cu.import("resource://gre/modules/Services.jsm");
-Cu.import("resource://gre/modules/PlacesUtils.jsm");
-Cu.import("resource://tps/logger.jsm");
-Cu.import("resource://services-common/async.js");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/PlacesUtils.jsm");
+ChromeUtils.import("resource://tps/logger.jsm");
+ChromeUtils.import("resource://services-common/async.js");
 
 var DumpHistory = function TPS_History__DumpHistory() {
   let query = PlacesUtils.history.getNewQuery();

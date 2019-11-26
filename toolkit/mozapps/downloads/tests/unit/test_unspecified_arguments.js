@@ -7,7 +7,7 @@
  * methods provide the same result.
  */
 
-Cu.import("resource://gre/modules/DownloadUtils.jsm");
+ChromeUtils.import("resource://gre/modules/DownloadUtils.jsm");
 
 function run_test() {
   do_check_eq(DownloadUtils.getDownloadStatus(1000, null, null, null) + "",

@@ -7,7 +7,7 @@
 // the attributes match the blacklist entry.
 // Uses test_gfxBlacklist.xml
 
-Cu.import("resource://testing-common/httpd.js");
+ChromeUtils.import("resource://testing-common/httpd.js");
 
 var gTestserver = new HttpServer();
 gTestserver.start(-1);

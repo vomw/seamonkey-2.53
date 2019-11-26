@@ -1,7 +1,7 @@
 /* Any copyright is dedicated to the Public Domain.
  * http://creativecommons.org/publicdomain/zero/1.0/ */
 
-Cu.import("resource://gre/modules/Promise.jsm");
+ChromeUtils.import("resource://gre/modules/Promise.jsm");
 
 // Tests within /browser/components/preferences/in-content/tests/
 // test the "old" preferences organization, before it was reorganized.
@@ -14,7 +14,7 @@ registerCleanupFunction(function() {
 
 const kDefaultWait = 2000;
 const REMOVE_DIALOG_URL = "chrome://browser/content/preferences/siteDataRemoveSelected.xul";
-const { SiteDataManager } = Cu.import("resource:///modules/SiteDataManager.jsm", {});
+const { SiteDataManager } = ChromeUtils.import("resource:///modules/SiteDataManager.jsm", {});
 const mockSiteDataManager = {
 
   _originalGetQuotaUsage: null,

@@ -7,7 +7,7 @@ registerCleanupFunction(function() {
   delete window.sinon;
 });
 
-Cu.import("resource://services-sync/UIState.jsm");
+ChromeUtils.import("resource://services-sync/UIState.jsm");
 
 const mockRemoteClients = [
   { id: "0", name: "foo", type: "mobile" },

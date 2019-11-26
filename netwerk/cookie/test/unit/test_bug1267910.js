@@ -3,7 +3,7 @@
  *               of nsICookieManager2.
  */
 
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 const BASE_URL = "http://example.org/";
 

@@ -9,4 +9,4 @@ function foo() {
 }
 
 var bar = {}
-Cu.import("resource://test/recursive_importB.jsm", bar);
+ChromeUtils.import("resource://test/recursive_importB.jsm", bar);

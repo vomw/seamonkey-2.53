@@ -19,7 +19,7 @@
 
 SimpleTest.waitForExplicitFinish();
 
-Cu.import("resource://gre/modules/CertUtils.jsm");
+ChromeUtils.import("resource://gre/modules/CertUtils.jsm");
 
 function testStart() {
   ok(true, "Entering testStart");

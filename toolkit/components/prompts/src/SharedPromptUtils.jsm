@@ -1,6 +1,6 @@
 this.EXPORTED_SYMBOLS = [ "PromptUtils", "EnableDelayHelper" ];
 
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 this.PromptUtils = {
     // Fire a dialog open/close event. Used by tabbrowser to focus the

@@ -1,7 +1,7 @@
 // tests to check that moz-page-thumb URLs correctly resolve as file:// URLS
 "use strict";
 
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 // need profile so that PageThumbsStorage can resolve the path to the underlying file
 do_get_profile();
