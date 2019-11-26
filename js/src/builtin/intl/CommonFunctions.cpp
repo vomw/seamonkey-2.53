@@ -90,7 +90,7 @@ js::intl::GetAvailableLocales(JSContext* cx, CountAvailable countAvailable,
     if (!locales)
         return false;
 
-#if ENABLE_INTL_API
+#if JS_HAS_INTL_API
     RootedAtom a(cx);
     uint32_t count = countAvailable();
     for (uint32_t i = 0; i < count; i++) {
