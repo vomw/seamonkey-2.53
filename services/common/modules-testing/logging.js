@@ -9,7 +9,7 @@ this.EXPORTED_SYMBOLS = [
   "initTestLogging",
 ];
 
-Cu.import("resource://gre/modules/Log.jsm");
+ChromeUtils.import("resource://gre/modules/Log.jsm");
 
 this.initTestLogging = function initTestLogging(level) {
   function LogStats() {

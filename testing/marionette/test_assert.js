@@ -4,8 +4,8 @@
 
 "use strict";
 
-Cu.import("chrome://marionette/content/assert.js");
-Cu.import("chrome://marionette/content/error.js");
+ChromeUtils.import("chrome://marionette/content/assert.js");
+ChromeUtils.import("chrome://marionette/content/error.js");
 
 add_test(function test_session() {
   assert.session({sessionId: "foo"});

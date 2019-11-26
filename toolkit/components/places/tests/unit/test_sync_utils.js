@@ -1,6 +1,6 @@
-Cu.import("resource://gre/modules/ObjectUtils.jsm");
-Cu.import("resource://gre/modules/PlacesSyncUtils.jsm");
-Cu.import("resource://testing-common/httpd.js");
+ChromeUtils.import("resource://gre/modules/ObjectUtils.jsm");
+ChromeUtils.import("resource://gre/modules/PlacesSyncUtils.jsm");
+ChromeUtils.import("resource://testing-common/httpd.js");
 Cu.importGlobalProperties(["URLSearchParams"]);
 
 const DESCRIPTION_ANNO = "bookmarkProperties/description";
@@ -2847,7 +2847,7 @@ add_task(async function test_ensureMobileQuery() {
 
   const PlacesUIUtils = {};
   try {
-    Cu.import("resource://gre/modules/PlacesUIUtils.jsm", PlacesUIUtils);
+    ChromeUtils.import("resource://gre/modules/PlacesUIUtils.jsm", PlacesUIUtils);
   } catch (ex) {
     do_print("Can't build left pane roots; skipping test");
     return;

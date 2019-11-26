@@ -6,7 +6,7 @@
 // on debug test slave, it takes about 50s to run the test.
 requestLongerTimeout(4);
 
-const {DevToolsShim} = Cu.import("chrome://devtools-shim/content/DevToolsShim.jsm", {});
+const {DevToolsShim} = ChromeUtils.import("chrome://devtools-shim/content/DevToolsShim.jsm", {});
 const {gDevTools} = DevToolsShim;
 
 // Small helper which provides the common steps to the following reload test cases.

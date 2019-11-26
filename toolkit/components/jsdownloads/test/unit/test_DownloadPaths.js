@@ -5,7 +5,7 @@
  * Tests for the "DownloadPaths.jsm" JavaScript module.
  */
 
-Cu.import("resource://gre/modules/AppConstants.jsm");
+ChromeUtils.import("resource://gre/modules/AppConstants.jsm");
 
 /**
  * Provides a temporary save directory.

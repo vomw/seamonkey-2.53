@@ -6,9 +6,9 @@
 
 this.EXPORTED_SYMBOLS = ["ProfileAge"];
 
-Cu.import("resource://gre/modules/osfile.jsm");
-Cu.import("resource://gre/modules/Log.jsm");
-Cu.import("resource://services-common/utils.js");
+ChromeUtils.import("resource://gre/modules/osfile.jsm");
+ChromeUtils.import("resource://gre/modules/Log.jsm");
+ChromeUtils.import("resource://services-common/utils.js");
 
 /**
  * Profile access to times.json (eg, creation/reset time).

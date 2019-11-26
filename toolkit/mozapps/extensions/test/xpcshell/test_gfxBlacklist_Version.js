@@ -6,7 +6,7 @@
 // successfully blocked.
 // Uses test_gfxBlacklist_AllOS.xml
 
-Cu.import("resource://testing-common/httpd.js");
+ChromeUtils.import("resource://testing-common/httpd.js");
 
 var gTestserver = new HttpServer();
 gTestserver.start(-1);

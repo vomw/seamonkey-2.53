@@ -9,7 +9,7 @@
  *       a PKCS #11 module to be loaded into Firefox.
  */
 
-const { Services } = Cu.import("resource://gre/modules/Services.jsm", {});
+const { Services } = ChromeUtils.import("resource://gre/modules/Services.jsm", {});
 
 function onBrowseBtnPress() {
   let bundle = document.getElementById("pippki_bundle");

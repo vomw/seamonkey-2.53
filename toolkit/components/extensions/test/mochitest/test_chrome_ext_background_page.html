@@ -14,7 +14,7 @@
 <script type="text/javascript">
 "use strict";
 
-Cu.import("resource://testing-common/TestUtils.jsm");
+ChromeUtils.import("resource://testing-common/TestUtils.jsm");
 
 /* eslint-disable mozilla/balanced-listeners */
 
@@ -64,7 +64,7 @@ add_task(async function testAlertNotShownInBackgroundWindow() {
   // Wait for the browser console window to open.
   await consoleOpened;
 
-  let {require} = Cu.import("resource://devtools/shared/Loader.jsm", {});
+  let {require} = ChromeUtils.import("resource://devtools/shared/Loader.jsm", {});
   require("devtools/client/framework/devtools-browser");
   let hudservice = require("devtools/client/webconsole/hudservice");
 

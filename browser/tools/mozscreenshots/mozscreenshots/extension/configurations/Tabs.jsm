@@ -11,8 +11,8 @@ const PREFS_TAB = "chrome://browser/skin/preferences/in-content-new/favicon.ico"
 const DEFAULT_FAVICON_TAB = `data:text/html,<meta charset="utf-8">
 <title>No favicon</title>`;
 
-Cu.import("resource://gre/modules/Services.jsm");
-Cu.import("resource://gre/modules/Timer.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/Timer.jsm");
 
 this.Tabs = {
   init(libDir) {},

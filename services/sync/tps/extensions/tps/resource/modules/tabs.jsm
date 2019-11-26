@@ -9,7 +9,7 @@
 
 const EXPORTED_SYMBOLS = ["BrowserTabs"];
 
-Cu.import("resource://services-sync/main.js");
+ChromeUtils.import("resource://services-sync/main.js");
 
 // Unfortunately, due to where TPS is run, we can't directly reuse the logic from
 // BrowserTestUtils.jsm. Moreover, we can't resolve the URI it loads the content

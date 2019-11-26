@@ -5,7 +5,7 @@
 var EXPORTED_SYMBOLS = ["init", "map"];
 
 // imports
-var utils = {}; Cu.import('resource://mozmill/stdlib/utils.js', utils);
+var utils = {}; ChromeUtils.import('resource://mozmill/stdlib/utils.js', utils);
 
 var uuidgen = Cc["@mozilla.org/uuid-generator;1"].getService(Ci.nsIUUIDGenerator);
 

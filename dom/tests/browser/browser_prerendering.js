@@ -1,8 +1,8 @@
 const URL = "https://example.com/browser/dom/tests/browser/prerender.html";
 const PRERENDERED_URL = "https://example.com/browser/dom/tests/browser/prerender_target.html";
 
-XPCOMUtils.defineLazyModuleGetter(this, "PlacesUtils",
-                                  "resource://gre/modules/PlacesUtils.jsm");
+ChromeUtils.defineModuleGetter(this, "PlacesUtils",
+                               "resource://gre/modules/PlacesUtils.jsm");
 
 // Returns a promise which resolves to whether or not PRERENDERED_URL has been visited.
 function prerenderedVisited() {

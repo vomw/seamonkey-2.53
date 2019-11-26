@@ -1,8 +1,8 @@
 // See https://bugzilla.mozilla.org/show_bug.cgi?id=1273251
 "use strict"
 
-Cu.import("resource://gre/modules/Preferences.jsm");
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/Preferences.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 const XRAY_PREF = "dom.allow_named_properties_object_for_xrays";
 

@@ -13,18 +13,18 @@ var EXPORTED_SYMBOLS = ["controller", "utils", "elementslib", "os",
                         "firePythonCallback", "getAddons"
                        ];
 
-Cu.import("resource://gre/modules/AddonManager.jsm");
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/AddonManager.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 // imports
-var assertions = {};  Cu.import('resource://mozmill/modules/assertions.js', assertions);
-var broker = {};      Cu.import('resource://mozmill/driver/msgbroker.js', broker);
-var controller = {};  Cu.import('resource://mozmill/driver/controller.js', controller);
-var elementslib = {}; Cu.import('resource://mozmill/driver/elementslib.js', elementslib);
-var findElement = {}; Cu.import('resource://mozmill/driver/mozelement.js', findElement);
-var os = {};          Cu.import('resource://mozmill/stdlib/os.js', os);
-var utils = {};       Cu.import('resource://mozmill/stdlib/utils.js', utils);
-var windows = {};     Cu.import('resource://mozmill/modules/windows.js', windows);
+var assertions = {};  ChromeUtils.import('resource://mozmill/modules/assertions.js', assertions);
+var broker = {};      ChromeUtils.import('resource://mozmill/driver/msgbroker.js', broker);
+var controller = {};  ChromeUtils.import('resource://mozmill/driver/controller.js', controller);
+var elementslib = {}; ChromeUtils.import('resource://mozmill/driver/elementslib.js', elementslib);
+var findElement = {}; ChromeUtils.import('resource://mozmill/driver/mozelement.js', findElement);
+var os = {};          ChromeUtils.import('resource://mozmill/stdlib/os.js', os);
+var utils = {};       ChromeUtils.import('resource://mozmill/stdlib/utils.js', utils);
+var windows = {};     ChromeUtils.import('resource://mozmill/modules/windows.js', windows);
 
 
 const DEBUG = false;

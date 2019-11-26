@@ -10,17 +10,17 @@ var EXPORTED_SYMBOLS = ["applicationName", "assert", "Copy", "getBrowserObject",
                         "unwrapNode", "waitFor"
                        ];
 
-Cu.import("resource://gre/modules/NetUtil.jsm");
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/NetUtil.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 const applicationIdMap = {
   '{ec8030f7-c20a-464f-9b0e-13a3a9e97384}': 'Firefox'
 }
 const applicationName = applicationIdMap[Services.appinfo.ID] || Services.appinfo.name;
 
-var assertions = {}; Cu.import('resource://mozmill/modules/assertions.js', assertions);
-var broker = {}; Cu.import('resource://mozmill/driver/msgbroker.js', broker);
-var errors = {}; Cu.import('resource://mozmill/modules/errors.js', errors);
+var assertions = {}; ChromeUtils.import('resource://mozmill/modules/assertions.js', assertions);
+var broker = {}; ChromeUtils.import('resource://mozmill/driver/msgbroker.js', broker);
+var errors = {}; ChromeUtils.import('resource://mozmill/modules/errors.js', errors);
 
 var assert = new assertions.Assert();
 
@@ -362,7 +362,7 @@ function takeScreenshot(node, highlights) {
  * @returns {Object} The hash containing the path of saved file, and the failure bit
  */
 function saveDataURL(aDataURL, aFilename) {
-  var frame = {}; Cu.import('resource://mozmill/modules/frame.js', frame);
+  var frame = {}; ChromeUtils.import('resource://mozmill/modules/frame.js', frame);
   const FILE_PERMISSIONS = parseInt("0644", 8);
 
   var file;

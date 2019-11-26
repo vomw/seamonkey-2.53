@@ -1,6 +1,6 @@
 /* exported startup, shutdown, install, ADDON_ID */
-Cu.import("resource://gre/modules/Services.jsm");
-Cu.import("resource://gre/modules/AddonManager.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/AddonManager.jsm");
 
 const ADDON_ID = "test_delay_update_defer@tests.mozilla.org";
 

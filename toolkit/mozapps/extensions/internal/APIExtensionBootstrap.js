@@ -6,8 +6,8 @@
 
 /* exported startup, shutdown, install, uninstall, ExtensionAPIs */
 
-Cu.import("resource://gre/modules/ExtensionAPI.jsm");
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/ExtensionAPI.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 var namespace;
 var resource;
