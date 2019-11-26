@@ -6,7 +6,7 @@
 
 this.EXPORTED_SYMBOLS = ["FrameTree"];
 
-Cu.import("resource://gre/modules/XPCOMUtils.jsm", this);
+ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm", this);
 
 const EXPORTED_METHODS = ["addObserver", "contains", "map", "forEach"];
 

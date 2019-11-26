@@ -7,10 +7,10 @@
 
 this.EXPORTED_SYMBOLS = [ "ContentPrefServiceParent" ];
 
-Cu.import("resource://gre/modules/XPCOMUtils.jsm");
+ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 
-XPCOMUtils.defineLazyModuleGetter(this, "_methodsCallableFromChild",
-                                  "resource://gre/modules/ContentPrefUtils.jsm");
+ChromeUtils.defineModuleGetter(this, "_methodsCallableFromChild",
+                               "resource://gre/modules/ContentPrefUtils.jsm");
 
 let loadContext = Cc["@mozilla.org/loadcontext;1"].
                     createInstance(Ci.nsILoadContext);

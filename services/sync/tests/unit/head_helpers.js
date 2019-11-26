@@ -10,13 +10,13 @@
 // is used (from service.js).
 /* global Service */
 
-Cu.import("resource://services-common/async.js");
-Cu.import("resource://testing-common/services/common/utils.js");
-Cu.import("resource://testing-common/PlacesTestUtils.jsm");
-Cu.import("resource://services-sync/util.js");
-Cu.import("resource://gre/modules/XPCOMUtils.jsm");
-Cu.import("resource://gre/modules/PlacesUtils.jsm");
-Cu.import("resource://gre/modules/ObjectUtils.jsm");
+ChromeUtils.import("resource://services-common/async.js");
+ChromeUtils.import("resource://testing-common/services/common/utils.js");
+ChromeUtils.import("resource://testing-common/PlacesTestUtils.jsm");
+ChromeUtils.import("resource://services-sync/util.js");
+ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
+ChromeUtils.import("resource://gre/modules/PlacesUtils.jsm");
+ChromeUtils.import("resource://gre/modules/ObjectUtils.jsm");
 
 add_task(async function head_setup() {
   // If a test imports Service, make sure it is initialized first.
@@ -28,8 +28,8 @@ add_task(async function head_setup() {
 // ================================================
 // Load mocking/stubbing library, sinon
 // docs: http://sinonjs.org/releases/v2.3.2/
-Cu.import("resource://gre/modules/Timer.jsm");
-var {Loader} = Cu.import("resource://gre/modules/commonjs/toolkit/loader.js", {});
+ChromeUtils.import("resource://gre/modules/Timer.jsm");
+var {Loader} = ChromeUtils.import("resource://gre/modules/commonjs/toolkit/loader.js", {});
 var loader = new Loader.Loader({
   paths: {
     "": "resource://testing-common/",
@@ -47,7 +47,7 @@ var sinon = require("sinon-2.3.2");
 
 XPCOMUtils.defineLazyGetter(this, "SyncPingSchema", function() {
   let ns = {};
-  Cu.import("resource://gre/modules/FileUtils.jsm", ns);
+  ChromeUtils.import("resource://gre/modules/FileUtils.jsm", ns);
   let stream = Cc["@mozilla.org/network/file-input-stream;1"]
                .createInstance(Ci.nsIFileInputStream);
   let jsonReader = Cc["@mozilla.org/dom/json;1"]
@@ -69,7 +69,7 @@ XPCOMUtils.defineLazyGetter(this, "SyncPingSchema", function() {
 
 XPCOMUtils.defineLazyGetter(this, "SyncPingValidator", function() {
   let ns = {};
-  Cu.import("resource://testing-common/ajv-4.1.1.js", ns);
+  ChromeUtils.import("resource://testing-common/ajv-4.1.1.js", ns);
   let ajv = new ns.Ajv({ async: "co*" });
   return ajv.compile(SyncPingSchema);
 });
@@ -300,7 +300,7 @@ function do_check_array_eq(a1, a2) {
 // engine names to its list of allowed engines.
 function get_sync_test_telemetry() {
   let ns = {};
-  Cu.import("resource://services-sync/telemetry.js", ns);
+  ChromeUtils.import("resource://services-sync/telemetry.js", ns);
   let testEngines = ["rotary", "steam", "sterling", "catapult"];
   for (let engineName of testEngines) {
     ns.SyncTelemetry.allowedEngines.add(engineName);
@@ -420,7 +420,7 @@ async function sync_engine_and_validate_telem(engine, allowErrorPings, onError) 
   // Clear out status, so failures from previous syncs won't show up in the
   // telemetry ping.
   let ns = {};
-  Cu.import("resource://services-sync/status.js", ns);
+  ChromeUtils.import("resource://services-sync/status.js", ns);
   ns.Status._engines = {};
   ns.Status.partial = false;
   // Ideally we'd clear these out like we do with engines, (probably via
@@ -529,7 +529,7 @@ Utils.getDefaultDeviceName = function() {
 
 async function registerRotaryEngine() {
   let {RotaryEngine} =
-    Cu.import("resource://testing-common/services/sync/rotaryengine.js", {});
+    ChromeUtils.import("resource://testing-common/services/sync/rotaryengine.js", {});
   Service.engineManager.clear();
 
   await Service.engineManager.register(RotaryEngine);

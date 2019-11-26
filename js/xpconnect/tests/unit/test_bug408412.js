@@ -9,7 +9,7 @@ function run_test() {
   var uri = ios.newFileURI(file);
 
   try {
-    Cu.import(uri.spec);
+    ChromeUtils.import(uri.spec);
     do_throw("Failed to report any error at all");
   } catch (e) {
     do_check_neq(/^SyntaxError:/.exec(e + ''), null);

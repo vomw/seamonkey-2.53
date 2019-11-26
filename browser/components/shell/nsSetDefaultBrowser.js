@@ -7,8 +7,8 @@
  * Makes the current executable the "default browser".
  */
 
-Cu.import("resource:///modules/ShellService.jsm");
-Cu.import("resource://gre/modules/XPCOMUtils.jsm");
+ChromeUtils.import("resource:///modules/ShellService.jsm");
+ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 
 function nsSetDefaultBrowser() {}
 

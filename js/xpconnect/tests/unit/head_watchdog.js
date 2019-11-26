@@ -6,7 +6,7 @@
 // Pref management.
 //
 
-Cu.import("resource://testing-common/PromiseTestUtils.jsm");
+ChromeUtils.import("resource://testing-common/PromiseTestUtils.jsm");
 
 ///////////////////
 //
