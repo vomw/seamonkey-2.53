@@ -21,7 +21,7 @@
 #include "mozilla/Assertions.h"
 #include "mozilla/TypeTraits.h"
 
-#if ENABLE_INTL_API
+#if JS_HAS_INTL_API
 #include "unicode/ucal.h"
 #include "unicode/ucol.h"
 #include "unicode/udat.h"
@@ -44,7 +44,7 @@
  * http://userguide.icu-project.org/design#TOC-Error-Handling
  */
 
-#if !ENABLE_INTL_API
+#if !JS_HAS_INTL_API
 
 #  define U_ICU_VERSION_MAJOR_NUM 64
 
@@ -767,6 +767,6 @@ ureldatefmt_formatNumeric(const URelativeDateTimeFormatter* reldatefmt, double o
     MOZ_CRASH("ureldatefmt_formatNumeric: Intl API disabled");
 }
 
-#endif // !ENABLE_INTL_API
+#endif // !JS_HAS_INTL_API
 
 #endif /* builtin_intl_ICUStubs_h */

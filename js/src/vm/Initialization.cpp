@@ -21,10 +21,10 @@
 #include "jit/Ion.h"
 #include "jit/JitCommon.h"
 #include "js/Utility.h"
-#if ENABLE_INTL_API
+#if JS_HAS_INTL_API
 #include "unicode/uclean.h"
 #include "unicode/utypes.h"
-#endif // ENABLE_INTL_API
+#endif // JS_HAS_INTL_API
 #include "vm/DateTime.h"
 #include "vm/HelperThreads.h"
 #include "vm/Runtime.h"
@@ -119,12 +119,12 @@ JS::detail::InitWithFailureDiagnostic(bool isDebugBuild)
     RETURN_IF_FAIL(js::vtune::Initialize());
 #endif
 
-#if ENABLE_INTL_API
+#if JS_HAS_INTL_API
     UErrorCode err = U_ZERO_ERROR;
     u_init(&err);
     if (U_FAILURE(err))
         return "u_init() failed";
-#endif // ENABLE_INTL_API
+#endif // JS_HAS_INTL_API
 
     RETURN_IF_FAIL(js::CreateHelperThreadsState());
     RETURN_IF_FAIL(FutexThread::initialize());
@@ -185,9 +185,9 @@ JS_ShutDown(void)
     // to do it only when PRMJ_Now is eventually called.
     PRMJ_NowShutdown();
 
-#if ENABLE_INTL_API
+#if JS_HAS_INTL_API
     u_cleanup();
-#endif // ENABLE_INTL_API
+#endif // JS_HAS_INTL_API
 
 #ifdef MOZ_VTUNE
     js::vtune::Shutdown();
@@ -212,7 +212,7 @@ JS_SetICUMemoryFunctions(JS_ICUAllocFn allocFn, JS_ICUReallocFn reallocFn, JS_IC
                "must call JS_SetICUMemoryFunctions before any other JSAPI "
                "operation (including JS_Init)");
 
-#if ENABLE_INTL_API
+#if JS_HAS_INTL_API
     UErrorCode status = U_ZERO_ERROR;
     u_setMemoryFunctions(/* context = */ nullptr, allocFn, reallocFn, freeFn, &status);
     return U_SUCCESS(status);

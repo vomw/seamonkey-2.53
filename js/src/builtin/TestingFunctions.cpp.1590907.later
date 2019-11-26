@@ -1,0 +1,21 @@
+--- TestingFunctions.cpp
++++ TestingFunctions.cpp
+@@ -381,26 +381,26 @@ static bool GetBuildConfiguration(JSCont
+   value = BooleanValue(true);
+ #else
+   value = BooleanValue(false);
+ #endif
+   if (!JS_SetProperty(cx, info, "valgrind", value)) {
+     return false;
+   }
+ 
+-#ifdef ENABLE_TYPED_OBJECTS
++#ifdef JS_HAS_TYPED_OBJECTS
+   value = BooleanValue(true);
+ #else
+   value = BooleanValue(false);
+ #endif
+   if (!JS_SetProperty(cx, info, "typed-objects", value)) {
+     return false;
+   }
+ 

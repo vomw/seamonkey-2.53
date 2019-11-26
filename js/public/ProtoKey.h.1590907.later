@@ -1,0 +1,13 @@
+--- ProtoKey.h
++++ ProtoKey.h
+@@ -29,23 +29,23 @@
+-#ifdef ENABLE_TYPED_OBJECTS
++#ifdef JS_HAS_TYPED_OBJECTS
+ #  define IF_TYPEDOBJ(REAL, IMAGINARY) REAL
+ #else
+ #  define IF_TYPEDOBJ(REAL, IMAGINARY) IMAGINARY
+ #endif
+ 
+ #define JS_FOR_PROTOTYPES_(REAL, IMAGINARY, REAL_IF_INTL, REAL_IF_BDATA)      \
+   IMAGINARY(Null, dummy)                                                      \
+   REAL(Object, OCLASP(Plain))                                                 \

@@ -1,0 +1,21 @@
+--- jsapi.cpp
++++ jsapi.cpp
+@@ -34,17 +34,17 @@
+ #include "builtin/Boolean.h"
+ #include "builtin/Eval.h"
+ #include "builtin/FinalizationGroupObject.h"
+ #include "builtin/JSON.h"
+ #include "builtin/MapObject.h"
+ #include "builtin/Promise.h"
+ #include "builtin/Stream.h"
+ #include "builtin/Symbol.h"
+-#ifdef ENABLE_TYPED_OBJECTS
++#ifdef JS_HAS_TYPED_OBJECTS
+ #  include "builtin/TypedObject.h"
+ #endif
+ #include "frontend/BytecodeCompiler.h"
+ #include "gc/FreeOp.h"
+ #include "gc/Marking.h"
+ #include "gc/Policy.h"
+ #include "gc/PublicIterators.h"
+ #include "gc/WeakMap.h"
