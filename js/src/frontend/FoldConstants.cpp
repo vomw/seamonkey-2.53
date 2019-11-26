@@ -747,6 +747,7 @@ FoldAndOrCoalesce(JSContext* cx, ParseNode** nodePtr, PerHandlerParser<FullParse
 
         bool isTruthyCoalesceNode =
             isCoalesceNode && !((*elem)->isKind(ParseNodeKind::Null) ||
+                                (*elem)->isKind(ParseNodeKind::Void) ||
                                 (*elem)->isKind(ParseNodeKind::RawUndefined));
         bool canShortCircuit = (isOrNode && t == Truthy) ||
                                (isAndNode && t == Falsy) || isTruthyCoalesceNode;
