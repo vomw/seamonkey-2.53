@@ -3,7 +3,7 @@
 
 var Cm = Components.manager;
 
-Cu.import("resource://gre/modules/Preferences.jsm");
+ChromeUtils.import("resource://gre/modules/Preferences.jsm");
 
 function run_test() {
   run_next_test();

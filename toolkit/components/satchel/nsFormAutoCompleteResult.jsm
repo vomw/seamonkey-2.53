@@ -4,7 +4,7 @@
 
 this.EXPORTED_SYMBOLS = ["FormAutoCompleteResult"];
 
-Cu.import("resource://gre/modules/XPCOMUtils.jsm");
+ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 
 this.FormAutoCompleteResult = function FormAutoCompleteResult(searchString,
                                                               searchResult,

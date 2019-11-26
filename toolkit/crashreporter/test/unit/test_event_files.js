@@ -3,8 +3,8 @@
 
 "use strict";
 
-Cu.import("resource://gre/modules/Services.jsm", this);
-Cu.import("resource://testing-common/AppData.jsm", this);
+ChromeUtils.import("resource://gre/modules/Services.jsm", this);
+ChromeUtils.import("resource://testing-common/AppData.jsm", this);
 
 function run_test() {
   run_next_test();
@@ -25,7 +25,7 @@ add_task(async function test_main_process_crash() {
       function() {
         // TelemetrySession setup will trigger the session annotation
         let scope = {};
-        Cu.import("resource://gre/modules/TelemetryController.jsm", scope);
+        ChromeUtils.import("resource://gre/modules/TelemetryController.jsm", scope);
         scope.TelemetryController.testSetup();
         crashType = CrashTestUtils.CRASH_MOZ_CRASH;
         crashReporter.annotateCrashReport("ShutdownProgress", "event-test");

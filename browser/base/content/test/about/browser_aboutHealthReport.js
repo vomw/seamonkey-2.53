@@ -29,9 +29,9 @@ function fakeTelemetryNow(...args) {
   let date = new Date(...args);
   let scope = {};
   const modules = [
-    Cu.import("resource://gre/modules/TelemetrySession.jsm", scope),
-    Cu.import("resource://gre/modules/TelemetryEnvironment.jsm", scope),
-    Cu.import("resource://gre/modules/TelemetryController.jsm", scope),
+    ChromeUtils.import("resource://gre/modules/TelemetrySession.jsm", scope),
+    ChromeUtils.import("resource://gre/modules/TelemetryEnvironment.jsm", scope),
+    ChromeUtils.import("resource://gre/modules/TelemetryController.jsm", scope),
   ];
 
   for (let m of modules) {
@@ -43,7 +43,7 @@ function fakeTelemetryNow(...args) {
 
 async function setupPingArchive() {
   let scope = {};
-  Cu.import("resource://gre/modules/TelemetryController.jsm", scope);
+  ChromeUtils.import("resource://gre/modules/TelemetryController.jsm", scope);
   Cc["@mozilla.org/moz/jssubscript-loader;1"].getService(Ci.mozIJSSubScriptLoader)
     .loadSubScript(CHROME_BASE + "healthreport_pingData.js", scope);
 

@@ -2,7 +2,7 @@
 
 do_get_profile();
 
-Cu.import("resource://gre/modules/ContextualIdentityService.jsm");
+ChromeUtils.import("resource://gre/modules/ContextualIdentityService.jsm");
 
 const TEST_STORE_FILE_NAME = "test-containers.json";
 

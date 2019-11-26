@@ -4,8 +4,8 @@
 
 "use strict";
 
-Cu.import("resource://gre/modules/ctypes.jsm", this);
-Cu.import("resource://testing-common/AppData.jsm", this);
+ChromeUtils.import("resource://gre/modules/ctypes.jsm", this);
+ChromeUtils.import("resource://testing-common/AppData.jsm", this);
 
 
 function run_test() {

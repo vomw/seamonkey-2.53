@@ -12,9 +12,9 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=1069772
   <script type="application/javascript">
   <![CDATA[
 
-  Cu.import("resource://testing-common/ContentTask.jsm");
-  Cu.import("resource://testing-common/BrowserTestUtils.jsm");
-  Cu.import("resource://gre/modules/Services.jsm");
+  ChromeUtils.import("resource://testing-common/ContentTask.jsm");
+  ChromeUtils.import("resource://testing-common/BrowserTestUtils.jsm");
+  ChromeUtils.import("resource://gre/modules/Services.jsm");
   ContentTask.setTestScope(window.opener.wrappedJSObject);
 
   let imports = ['SimpleTest', 'ok', 'is'];
