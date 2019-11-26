@@ -12,7 +12,7 @@ const searchIcon = document.getAnonymousElementByAttribute(searchbar, "anonid",
 const diacritic_engine = "Foo \u2661";
 
 var Preferences =
-  Cu.import("resource://gre/modules/Preferences.jsm", {}).Preferences;
+  ChromeUtils.import("resource://gre/modules/Preferences.jsm", {}).Preferences;
 
 add_task(async function init() {
   let currentEngine = Services.search.currentEngine;

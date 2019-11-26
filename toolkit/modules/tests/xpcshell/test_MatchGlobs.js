@@ -3,8 +3,8 @@
 
 "use strict";
 
-Cu.import("resource://gre/modules/MatchPattern.jsm");
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/MatchPattern.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 function test(url, pattern) {
   let uri = Services.io.newURI(url);

@@ -159,7 +159,7 @@
       <property name="PrivateBrowsingUtils" readonly="true">
         <getter><![CDATA[
           let module = {};
-          Cu.import("resource://gre/modules/PrivateBrowsingUtils.jsm", module);
+          ChromeUtils.import("resource://gre/modules/PrivateBrowsingUtils.jsm", module);
           Object.defineProperty(this, "PrivateBrowsingUtils", {
             configurable: true,
             enumerable: true,

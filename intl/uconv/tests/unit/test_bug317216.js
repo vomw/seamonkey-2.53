@@ -9,7 +9,7 @@
  * UTF16 character and mid-surrogate pair
  */
 
-Cu.import("resource://gre/modules/NetUtil.jsm");
+ChromeUtils.import("resource://gre/modules/NetUtil.jsm");
 
 const test = [
 // 0: Valid surrogate pair

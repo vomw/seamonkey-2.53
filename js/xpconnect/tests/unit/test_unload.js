@@ -4,10 +4,10 @@
  
 function run_test() {
   var scope1 = {};
-  var global1 = Cu.import("resource://gre/modules/NetUtil.jsm", scope1);
+  var global1 = ChromeUtils.import("resource://gre/modules/NetUtil.jsm", scope1);
 
   var scope2 = {};
-  var global2 = Cu.import("resource://gre/modules/NetUtil.jsm", scope2);
+  var global2 = ChromeUtils.import("resource://gre/modules/NetUtil.jsm", scope2);
 
   do_check_true(global1 === global2);
   do_check_true(scope1.NetUtil === scope2.NetUtil);
@@ -15,7 +15,7 @@ function run_test() {
   Cu.unload("resource://gre/modules/NetUtil.jsm");
 
   var scope3 = {};
-  var global3 = Cu.import("resource://gre/modules/NetUtil.jsm", scope3);
+  var global3 = ChromeUtils.import("resource://gre/modules/NetUtil.jsm", scope3);
 
   do_check_false(global1 === global3);
   do_check_false(scope1.NetUtil === scope3.NetUtil);

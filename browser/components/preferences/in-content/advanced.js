@@ -5,12 +5,12 @@
 /* import-globals-from preferences.js */
 
 // Load DownloadUtils module for convertByteUnits
-Cu.import("resource://gre/modules/DownloadUtils.jsm");
-Cu.import("resource://gre/modules/LoadContextInfo.jsm");
-Cu.import("resource://gre/modules/XPCOMUtils.jsm");
+ChromeUtils.import("resource://gre/modules/DownloadUtils.jsm");
+ChromeUtils.import("resource://gre/modules/LoadContextInfo.jsm");
+ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 
-XPCOMUtils.defineLazyModuleGetter(this, "SiteDataManager",
-                                  "resource:///modules/SiteDataManager.jsm");
+ChromeUtils.defineModuleGetter(this, "SiteDataManager",
+                               "resource:///modules/SiteDataManager.jsm");
 
 const PREF_UPLOAD_ENABLED = "datareporting.healthreport.uploadEnabled";
 
@@ -497,7 +497,7 @@ var gAdvancedPane = {
    * Clears the application cache.
    */
   clearOfflineAppCache() {
-    Cu.import("resource:///modules/offlineAppCache.jsm");
+    ChromeUtils.import("resource:///modules/offlineAppCache.jsm");
     OfflineAppCacheHelper.clear();
 
     this.updateActualAppCacheSize();

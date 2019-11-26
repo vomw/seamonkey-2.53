@@ -4,11 +4,11 @@
 
 var EXPORTED_SYMBOLS = ['Assert', 'Expect'];
 
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
-var broker = {}; Cu.import('resource://mozmill/driver/msgbroker.js', broker);
-var errors = {}; Cu.import('resource://mozmill/modules/errors.js', errors);
-var stack = {}; Cu.import('resource://mozmill/modules/stack.js', stack);
+var broker = {}; ChromeUtils.import('resource://mozmill/driver/msgbroker.js', broker);
+var errors = {}; ChromeUtils.import('resource://mozmill/modules/errors.js', errors);
+var stack = {}; ChromeUtils.import('resource://mozmill/modules/stack.js', stack);
 
 /**
  * @name assertions

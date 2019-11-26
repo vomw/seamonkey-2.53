@@ -15,7 +15,7 @@ var gNeedReset;
 var gSecHistogram;
 var gNsISecTel;
 
-Cu.import("resource://gre/modules/PrivateBrowsingUtils.jsm");
+ChromeUtils.import("resource://gre/modules/PrivateBrowsingUtils.jsm");
 
 function badCertListener() {}
 badCertListener.prototype = {

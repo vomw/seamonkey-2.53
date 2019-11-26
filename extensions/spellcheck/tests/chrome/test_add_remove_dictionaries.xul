@@ -66,7 +66,7 @@ function RunTest() {
   ok(map.exists());
   hunspell.addDirectory(map);
 
-  Cu.import(
+  ChromeUtils.import(
     "resource://testing-common/AsyncSpellCheckTestHelper.jsm");
   onSpellCheck(textbox, function () {
 

@@ -5,7 +5,7 @@
 // Tests that the metadata request includes startup time measurements
 
 var tmp = {};
-Cu.import("resource://gre/modules/addons/AddonRepository.jsm", tmp);
+ChromeUtils.import("resource://gre/modules/addons/AddonRepository.jsm", tmp);
 var AddonRepository = tmp.AddonRepository;
 
 var gTelemetry = Cc["@mozilla.org/base/telemetry;1"].getService(Ci.nsITelemetry);

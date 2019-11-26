@@ -6,7 +6,7 @@ this.EXPORTED_SYMBOLS = [ "BadCertHandler", "checkCert", "readCertPrefs", "valid
 
 const Ce = Components.Exception;
 
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 /**
  * Reads a set of expected certificate attributes from preferences. The returned

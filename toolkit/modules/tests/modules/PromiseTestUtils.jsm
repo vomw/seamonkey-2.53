@@ -15,10 +15,10 @@ this.EXPORTED_SYMBOLS = [
   "PromiseTestUtils",
 ];
 
-Cu.import("resource://gre/modules/Services.jsm", this);
+ChromeUtils.import("resource://gre/modules/Services.jsm", this);
 
 // Keep "JSMPromise" separate so "Promise" still refers to DOM Promises.
-let JSMPromise = Cu.import("resource://gre/modules/Promise.jsm", {}).Promise;
+let JSMPromise = ChromeUtils.import("resource://gre/modules/Promise.jsm", {}).Promise;
 
 // For now, we need test harnesses to provide a reference to Assert.jsm.
 let Assert = null;

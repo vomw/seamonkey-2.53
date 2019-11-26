@@ -4,8 +4,8 @@
 
 "use strict";
 
-Cu.import("resource://gre/modules/Services.jsm");
-let {profileStorage} = Cu.import("resource://formautofill/ProfileStorage.jsm", {});
+ChromeUtils.import("resource://gre/modules/Services.jsm");
+let {profileStorage} = ChromeUtils.import("resource://formautofill/ProfileStorage.jsm", {});
 
 var ParentUtils = {
   cleanUpAddress() {

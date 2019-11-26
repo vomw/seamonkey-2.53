@@ -9,9 +9,9 @@ var gConfig;
 if (Cc === undefined) {
 }
 
-Cu.import("resource://gre/modules/XPCOMUtils.jsm");
+ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 
-XPCOMUtils.defineLazyModuleGetter(this, "Services",
+ChromeUtils.defineModuleGetter(this, "Services",
   "resource://gre/modules/Services.jsm");
 
 setTimeout(testInit, 0);
@@ -174,7 +174,7 @@ function testInit() {
       // Create the base module loader to load the test harness
       const loaderID = "toolkit/loader";
       const loaderURI = paths[""] + loaderID + ".js";
-      const loaderModule = Cu.import(loaderURI, {}).Loader;
+      const loaderModule = ChromeUtils.import(loaderURI, {}).Loader;
 
       const modules = {};
 

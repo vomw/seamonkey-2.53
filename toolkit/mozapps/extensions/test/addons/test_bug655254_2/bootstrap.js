@@ -1,5 +1,5 @@
 /* exported startup, shutdown */
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 function startup(data, reason) {
   Services.prefs.setIntPref("bootstraptest.active_version", 1);

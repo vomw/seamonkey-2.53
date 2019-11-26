@@ -39,7 +39,7 @@
   </body>
 
   <script type="text/javascript"><![CDATA[
-    Cu.import("resource://gre/modules/Services.jsm");
+    ChromeUtils.import("resource://gre/modules/Services.jsm");
 
     function openDirectory() {
       let url = Services.prefs.getCharPref("social.directories").split(",")[0];

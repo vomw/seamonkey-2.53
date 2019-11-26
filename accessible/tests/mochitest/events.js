@@ -37,7 +37,7 @@ const kFromUserInput = 1;
 ////////////////////////////////////////////////////////////////////////////////
 // General
 
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 /**
  * Set up this variable to dump events into DOM.

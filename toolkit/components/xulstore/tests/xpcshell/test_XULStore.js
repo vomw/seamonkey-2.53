@@ -4,7 +4,7 @@
 
 "use strict"
 
-Cu.import("resource://gre/modules/osfile.jsm")
+ChromeUtils.import("resource://gre/modules/osfile.jsm")
 
 var XULStore = null;
 var browserURI = "chrome://browser/content/browser.xul";

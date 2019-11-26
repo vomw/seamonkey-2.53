@@ -7,8 +7,8 @@ var gTestTab;
 var gContentAPI;
 var gContentWindow;
 
-Cu.import("resource://testing-common/TelemetryArchiveTesting.jsm", this);
-Cu.import("resource://gre/modules/ProfileAge.jsm", this);
+ChromeUtils.import("resource://testing-common/TelemetryArchiveTesting.jsm", this);
+ChromeUtils.import("resource://gre/modules/ProfileAge.jsm", this);
 
 
 function test() {

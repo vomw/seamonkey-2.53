@@ -37,7 +37,7 @@ function promiseTabEvent(container, eventType) {
 }
 
 function promiseNotification(aTopic) {
-  Cu.import("resource://gre/modules/Services.jsm");
+  ChromeUtils.import("resource://gre/modules/Services.jsm");
 
   return new Promise((resolve, reject) => {
     function observe(subject, topic, data) {
@@ -51,7 +51,7 @@ function promiseNotification(aTopic) {
 }
 
 function promiseLinkVisit(url) {
-  Cu.import("resource://gre/modules/Services.jsm");
+  ChromeUtils.import("resource://gre/modules/Services.jsm");
 
   var linkVisitedTopic = "link-visited";
   return new Promise((resolve, reject) => {

@@ -6,9 +6,9 @@
 
 this.EXPORTED_SYMBOLS = ["GeckoViewContent"];
 
-Cu.import("resource://gre/modules/GeckoViewModule.jsm");
+ChromeUtils.import("resource://gre/modules/GeckoViewModule.jsm");
 
-var dump = Cu.import("resource://gre/modules/AndroidLog.jsm", {})
+var dump = ChromeUtils.import("resource://gre/modules/AndroidLog.jsm", {})
            .AndroidLog.d.bind(null, "ViewContent");
 
 function debug(aMsg) {
