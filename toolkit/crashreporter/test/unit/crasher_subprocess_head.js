@@ -28,6 +28,6 @@ var protocolHandler = ios.getProtocolHandler("resource")
                         .QueryInterface(Ci.nsIResProtocolHandler);
 var curDirURI = ios.newFileURI(cwd);
 protocolHandler.setSubstitution("test", curDirURI);
-Cu.import("resource://test/CrashTestUtils.jsm");
+ChromeUtils.import("resource://test/CrashTestUtils.jsm");
 var crashType = CrashTestUtils.CRASH_INVALID_POINTER_DEREF;
 var shouldDelay = false;

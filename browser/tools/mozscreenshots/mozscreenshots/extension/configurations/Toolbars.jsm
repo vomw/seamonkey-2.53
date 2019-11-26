@@ -6,7 +6,7 @@
 
 this.EXPORTED_SYMBOLS = ["Toolbars"];
 
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 this.Toolbars = {
   init(libDir) {},

@@ -6,8 +6,8 @@
 
 this.EXPORTED_SYMBOLS = [ "isAddonPartOfE10SRollout" ];
 
-Cu.import("resource://gre/modules/Preferences.jsm");
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/Preferences.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 const PREF_E10S_ADDON_BLOCKLIST = "extensions.e10s.rollout.blocklist";
 const PREF_E10S_ADDON_POLICY    = "extensions.e10s.rollout.policy";

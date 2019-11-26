@@ -7,7 +7,7 @@
  * Test that OS.File can be loaded using the CommonJS loader.
  */
 
-var { Loader } = Cu.import("resource://gre/modules/commonjs/toolkit/loader.js", {});
+var { Loader } = ChromeUtils.import("resource://gre/modules/commonjs/toolkit/loader.js", {});
 
 
 add_task(async function() {

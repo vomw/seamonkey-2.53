@@ -7,7 +7,7 @@
 // eslint-disable-next-line no-unused-vars
 const DIALOG_URL = "chrome://payments/content/paymentRequest.xhtml";
 
-Cu.import("resource://gre/modules/XPCOMUtils.jsm");
+ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 
 function PaymentUIService() {}
 

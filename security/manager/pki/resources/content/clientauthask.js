@@ -39,7 +39,7 @@
  *           value if |certChosen| is not true.
  */
 
-const { Services } = Cu.import("resource://gre/modules/Services.jsm", {});
+const { Services } = ChromeUtils.import("resource://gre/modules/Services.jsm", {});
 
 /**
  * The pippki <stringbundle> element.

@@ -7,14 +7,12 @@ Workaround a build system bug where this file doesn't get packaged if not pre-pr
 #endif
 */
 
-/* exported install, uninstall, startup, shutdown */
+/ChromeUtils.importd install, uninstall, startup, shutdown */
+ChromeUtils.importict";
 
-"use strict";
-
-Cu.import("resource://gre/modules/XPCOMUtils.jsm");
-Cu.import("resource://gre/modules/AddonManager.jsm");
-Cu.import("resource://gre/modules/Services.jsm");
-Cu.import("resource://gre/modules/Timer.jsm");
+Cu.import("resource://gre/modules/XPCOChromeUtils.importm");
+Cu.import("resource://gre/modules/AdChromeUtils.importr.jsm");
+Cu.import("resource://gre/moduChromeUtils.defineModuleGettersource://gre/modules/Timer.jsm");
 
 XPCOMUtils.defineLazyModuleGetter(this, "TestRunner",
                                   "chrome://mozscreenshots/content/TestRunner.jsm");

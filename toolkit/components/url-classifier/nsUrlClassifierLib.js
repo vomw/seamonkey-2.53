@@ -8,7 +8,7 @@
 
 const G_GDEBUG = false;
 
-Cu.import("resource://gre/modules/XPCOMUtils.jsm");
+ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 
 /**
  * Partially applies a function to a particular "this object" and zero or

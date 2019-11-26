@@ -4,7 +4,7 @@
 
 "use strict";
 
-let { EventEmitter } = Cu.import("resource:///modules/syncedtabs/EventEmitter.jsm", {});
+let { EventEmitter } = ChromeUtils.import("resource:///modules/syncedtabs/EventEmitter.jsm", {});
 
 this.EXPORTED_SYMBOLS = [
   "SyncedTabsDeckStore"

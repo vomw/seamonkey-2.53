@@ -16,7 +16,7 @@ this.EXPORTED_SYMBOLS = [
   "ContentTaskUtils",
 ];
 
-Cu.import("resource://gre/modules/Timer.jsm");
+ChromeUtils.import("resource://gre/modules/Timer.jsm");
 
 this.ContentTaskUtils = {
   /**

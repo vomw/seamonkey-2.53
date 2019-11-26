@@ -4,7 +4,7 @@
  * This test is for the undoCloseById function.
  */
 
-Cu.import("resource:///modules/sessionstore/SessionStore.jsm");
+ChromeUtils.import("resource:///modules/sessionstore/SessionStore.jsm");
 
 async function openAndCloseTab(window, url) {
   let tab = window.gBrowser.addTab(url);

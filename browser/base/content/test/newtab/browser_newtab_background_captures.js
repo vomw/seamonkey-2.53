@@ -10,7 +10,7 @@ const CAPTURE_PREF = "browser.pagethumbnails.capturing_disabled";
 
 add_task(async function() {
   let imports = {};
-  Cu.import("resource://gre/modules/PageThumbs.jsm", imports);
+  ChromeUtils.import("resource://gre/modules/PageThumbs.jsm", imports);
 
   // Disable captures.
   await pushPrefs([CAPTURE_PREF, false]);

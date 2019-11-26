@@ -1,6 +1,6 @@
 /* exported startup, shutdown, install, uninstall */
 
-Cu.import("resource:///modules/experiments/Experiments.jsm");
+ChromeUtils.import("resource:///modules/experiments/Experiments.jsm");
 
 var gStarted = false;
 

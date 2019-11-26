@@ -2,7 +2,7 @@
 
 /* exported loadJSON, eventMap */
 
-Cu.import('resource://gre/modules/Geometry.jsm');
+ChromeUtils.import('resource://gre/modules/Geometry.jsm');
 
 var win = getMainChromeWindow(window);
 

@@ -6,7 +6,7 @@
 
 this.EXPORTED_SYMBOLS = ["AsyncPrefs"];
 
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 const kInChildProcess = Services.appinfo.processType == Services.appinfo.PROCESS_TYPE_CONTENT;
 
