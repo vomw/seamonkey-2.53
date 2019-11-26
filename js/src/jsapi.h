@@ -5187,9 +5187,9 @@ JS_ResetDefaultLocale(JSRuntime* rt);
  * Locale specific string conversion and error message callbacks.
  */
 struct JSLocaleCallbacks {
-    JSLocaleToUpperCase     localeToUpperCase; // not used #if ENABLE_INTL_API
-    JSLocaleToLowerCase     localeToLowerCase; // not used #if ENABLE_INTL_API
-    JSLocaleCompare         localeCompare; // not used #if ENABLE_INTL_API
+    JSLocaleToUpperCase     localeToUpperCase; // not used #if JS_HAS_INTL_API
+    JSLocaleToLowerCase     localeToLowerCase; // not used #if JS_HAS_INTL_API
+    JSLocaleCompare         localeCompare; // not used #if JS_HAS_INTL_API
     JSLocaleToUnicode       localeToUnicode;
 };
 
