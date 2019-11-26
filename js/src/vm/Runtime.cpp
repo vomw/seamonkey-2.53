@@ -39,7 +39,7 @@
 #include "js/Date.h"
 #include "js/MemoryMetrics.h"
 #include "js/SliceBudget.h"
-#if ENABLE_INTL_API
+#if JS_HAS_INTL_API
 #  include "unicode/uloc.h"
 #endif
 #include "vm/DateTime.h"
@@ -156,7 +156,7 @@ JSRuntime::JSRuntime(JSRuntime* parentRuntime)
     positiveInfinityValue(DoubleValue(PositiveInfinity<double>())),
     emptyString(nullptr),
     defaultFreeOp_(nullptr),
-#if !ENABLE_INTL_API
+#if !JS_HAS_INTL_API
     thousandsSeparator(nullptr),
     decimalSeparator(nullptr),
     numGrouping(nullptr),
@@ -331,7 +331,7 @@ JSRuntime::destroyRuntime()
      */
     FreeScriptData(this);
 
-#if !ENABLE_INTL_API
+#if !JS_HAS_INTL_API
     FinishRuntimeNumberState(this);
 #endif
 
@@ -560,7 +560,7 @@ JSRuntime::getDefaultLocale()
 
     // Use ICU if available to retrieve the default locale, this ensures ICU's
     // default locale matches our default locale.
-#if ENABLE_INTL_API
+#if JS_HAS_INTL_API
     const char* locale = uloc_getDefault();
 #else
     const char* locale = setlocale(LC_ALL, nullptr);

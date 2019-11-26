@@ -1,0 +1,21 @@
+--- WasmModule.cpp
++++ WasmModule.cpp
+@@ -1191,17 +1191,17 @@ bool Module::makeStructTypeDescrs(
+   if (structTypes().length() == 0) {
+     return true;
+   }
+ 
+ #ifndef ENABLE_WASM_GC
+   MOZ_CRASH("Should not have seen any struct types");
+ #else
+ 
+-#  ifndef ENABLE_TYPED_OBJECTS
++#  ifndef JS_HAS_TYPED_OBJECTS
+ #    error "GC types require TypedObject"
+ #  endif
+ 
+   // Not just any prototype object will do, we must have the actual
+   // StructTypePrototype.
+   RootedObject typedObjectModule(
+       cx, GlobalObject::getOrCreateTypedObjectModule(cx, cx->global()));
+   if (!typedObjectModule) {
