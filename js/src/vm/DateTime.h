@@ -16,13 +16,13 @@
 #include "js/Utility.h"
 #include "threading/ExclusiveData.h"
 
-#if ENABLE_INTL_API && !MOZ_SYSTEM_ICU
+#if JS_HAS_INTL_API && !MOZ_SYSTEM_ICU
 #include "unicode/uversion.h"
 
 U_NAMESPACE_BEGIN
 class TimeZone;
 U_NAMESPACE_END
-#endif /* ENABLE_INTL_API && !MOZ_SYSTEM_ICU */
+#endif /* JS_HAS_INTL_API && !MOZ_SYSTEM_ICU */
 
 namespace js {
 
@@ -151,7 +151,7 @@ class DateTimeInfo
         return guard->localTZA_;
     }
 
-#if ENABLE_INTL_API && !MOZ_SYSTEM_ICU
+#if JS_HAS_INTL_API && !MOZ_SYSTEM_ICU
     enum class TimeZoneOffset { UTC, Local };
 
     /**
@@ -175,7 +175,7 @@ class DateTimeInfo
         auto guard = instance->lock();
         return guard->internalTimeZoneDisplayName(buf, buflen, utcMilliseconds, locale);
     }
-#endif /* ENABLE_INTL_API && !MOZ_SYSTEM_ICU */
+#endif /* JS_HAS_INTL_API && !MOZ_SYSTEM_ICU */
 
   private:
     // We don't want anyone accidentally calling *only*
@@ -225,7 +225,7 @@ class DateTimeInfo
 
     RangeCache dstRange_; // UTC-based ranges
 
-#if ENABLE_INTL_API && !MOZ_SYSTEM_ICU
+#if JS_HAS_INTL_API && !MOZ_SYSTEM_ICU
     // ICU's TimeZone class is currently only available through the C++ API,
     // see <https://unicode-org.atlassian.net/browse/ICU-13706>. Due to the
     // lack of a stable ABI in C++, we therefore need to restrict this class
@@ -260,7 +260,7 @@ class DateTimeInfo
     // underlying operating system.
     static constexpr int64_t MinTimeT = 0; /* time_t 01/01/1970 */
     static constexpr int64_t MaxTimeT = 2145830400; /* time_t 12/31/2037 */
-#endif /* ENABLE_INTL_API && !MOZ_SYSTEM_ICU */
+#endif /* JS_HAS_INTL_API && !MOZ_SYSTEM_ICU */
 
     static constexpr int64_t RangeExpansionAmount = 30 * SecondsPerDay;
 
@@ -284,7 +284,7 @@ class DateTimeInfo
 
     int32_t internalGetDSTOffsetMilliseconds(int64_t utcMilliseconds);
 
-#if ENABLE_INTL_API && !MOZ_SYSTEM_ICU
+#if JS_HAS_INTL_API && !MOZ_SYSTEM_ICU
     /**
      * Compute the UTC offset in milliseconds for the given local time. Called
      * by internalGetOffsetMilliseconds on a cache miss.
@@ -303,7 +303,7 @@ class DateTimeInfo
                                      const char* locale);
 
     icu::TimeZone* timeZone();
-#endif /* ENABLE_INTL_API && !MOZ_SYSTEM_ICU */
+#endif /* JS_HAS_INTL_API && !MOZ_SYSTEM_ICU */
 };
 
 enum class IcuTimeZoneStatus { Valid, NeedsUpdate };

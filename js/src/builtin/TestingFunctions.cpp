@@ -251,7 +251,7 @@ GetBuildConfiguration(JSContext* cx, unsigned argc, Value* vp)
     if (!JS_SetProperty(cx, info, "binary-data", value))
         return false;
 
-#ifdef ENABLE_INTL_API
+#ifdef JS_HAS_INTL_API
     value = BooleanValue(true);
 #else
     value = BooleanValue(false);

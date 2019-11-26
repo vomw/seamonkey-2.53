@@ -737,7 +737,7 @@ js::num_toString(JSContext* cx, unsigned argc, Value* vp)
     return CallNonGenericMethod<IsNumber, num_toString_impl>(cx, args);
 }
 
-#if !ENABLE_INTL_API
+#if !JS_HAS_INTL_API
 MOZ_ALWAYS_INLINE bool
 num_toLocaleString_impl(JSContext* cx, const CallArgs& args)
 {
@@ -870,7 +870,7 @@ num_toLocaleString(JSContext* cx, unsigned argc, Value* vp)
     CallArgs args = CallArgsFromVp(argc, vp);
     return CallNonGenericMethod<IsNumber, num_toLocaleString_impl>(cx, args);
 }
-#endif /* !ENABLE_INTL_API */
+#endif /* !JS_HAS_INTL_API */
 
 MOZ_ALWAYS_INLINE bool
 num_valueOf_impl(JSContext* cx, const CallArgs& args)
@@ -1089,7 +1089,7 @@ num_toPrecision(JSContext* cx, unsigned argc, Value* vp)
 static const JSFunctionSpec number_methods[] = {
     JS_FN(js_toSource_str,       num_toSource,          0, 0),
     JS_FN(js_toString_str,       num_toString,          1, 0),
-#if ENABLE_INTL_API
+#if JS_HAS_INTL_API
     JS_SELF_HOSTED_FN(js_toLocaleString_str, "Number_toLocaleString", 0,0),
 #else
     JS_FN(js_toLocaleString_str, num_toLocaleString,     0,0),
@@ -1120,10 +1120,10 @@ static const JSFunctionSpec number_static_methods[] = {
 bool
 js::InitRuntimeNumberState(JSRuntime* rt)
 {
-    // XXX If ENABLE_INTL_API becomes true all the time at some point,
+    // XXX If JS_HAS_INTL_API becomes true all the time at some point,
     //     js::InitRuntimeNumberState is no longer fallible, and we should
     //     change its return type.
-#if !ENABLE_INTL_API
+#if !JS_HAS_INTL_API
     /* Copy locale-specific separators into the runtime strings. */
     const char* thousandsSeparator;
     const char* decimalPoint;
@@ -1169,11 +1169,11 @@ js::InitRuntimeNumberState(JSRuntime* rt)
 
     js_memcpy(storage, grouping, groupingSize);
     rt->numGrouping = grouping;
-#endif /* !ENABLE_INTL_API */
+#endif /* !JS_HAS_INTL_API */
     return true;
 }
 
-#if !ENABLE_INTL_API
+#if !JS_HAS_INTL_API
 void
 js::FinishRuntimeNumberState(JSRuntime* rt)
 {

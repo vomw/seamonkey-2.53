@@ -26,15 +26,15 @@
 #include "js/Date.h"
 #include "threading/ExclusiveData.h"
 
-#if ENABLE_INTL_API && !MOZ_SYSTEM_ICU
+#if JS_HAS_INTL_API && !MOZ_SYSTEM_ICU
 #include "unicode/basictz.h"
 #include "unicode/locid.h"
-#endif /* ENABLE_INTL_API && !MOZ_SYSTEM_ICU */
+#endif /* JS_HAS_INTL_API && !MOZ_SYSTEM_ICU */
 
-#if ENABLE_INTL_API && (!MOZ_SYSTEM_ICU || defined(ICU_TZ_HAS_RECREATE_DEFAULT))
+#if JS_HAS_INTL_API && (!MOZ_SYSTEM_ICU || defined(ICU_TZ_HAS_RECREATE_DEFAULT))
 #include "unicode/timezone.h"
 #include "unicode/unistr.h"
-#endif /* ENABLE_INTL_API && (!MOZ_SYSTEM_ICU || defined(ICU_TZ_HAS_RECREATE_DEFAULT)) */
+#endif /* JS_HAS_INTL_API && (!MOZ_SYSTEM_ICU || defined(ICU_TZ_HAS_RECREATE_DEFAULT)) */
  
 #include "util/Text.h"
 #include "vm/MutexIDs.h"
@@ -170,7 +170,7 @@ js::DateTimeInfo::internalUpdateTimeZoneAdjustment(ResetTimeZoneMode mode)
 
     dstRange_.reset();
 
-#if ENABLE_INTL_API && !MOZ_SYSTEM_ICU
+#if JS_HAS_INTL_API && !MOZ_SYSTEM_ICU
     utcRange_.reset();
     localRange_.reset();
 
@@ -184,7 +184,7 @@ js::DateTimeInfo::internalUpdateTimeZoneAdjustment(ResetTimeZoneMode mode)
 
     standardName_ = nullptr;
     daylightSavingsName_ = nullptr;
-#endif /* ENABLE_INTL_API && !MOZ_SYSTEM_ICU */
+#endif /* JS_HAS_INTL_API && !MOZ_SYSTEM_ICU */
 
     return true;
 }
@@ -215,7 +215,7 @@ js::DateTimeInfo::computeDSTOffsetMilliseconds(int64_t utcSeconds)
     MOZ_ASSERT(utcSeconds >= MinTimeT);
     MOZ_ASSERT(utcSeconds <= MaxTimeT);
 
-#if ENABLE_INTL_API && !MOZ_SYSTEM_ICU
+#if JS_HAS_INTL_API && !MOZ_SYSTEM_ICU
     UDate date = UDate(utcSeconds * msPerSecond);
     constexpr bool dateIsLocalTime = false;
     int32_t rawOffset, dstOffset;
@@ -244,7 +244,7 @@ js::DateTimeInfo::computeDSTOffsetMilliseconds(int64_t utcSeconds)
         diff -= SecondsPerDay;
 
     return diff * msPerSecond;
-#endif /* ENABLE_INTL_API && !MOZ_SYSTEM_ICU */
+#endif /* JS_HAS_INTL_API && !MOZ_SYSTEM_ICU */
 }
 
 int32_t
@@ -356,7 +356,7 @@ js::DateTimeInfo::RangeCache::sanityCheck()
     assertRange(oldStartSeconds, oldEndSeconds);
 }
 
-#if ENABLE_INTL_API && !MOZ_SYSTEM_ICU
+#if JS_HAS_INTL_API && !MOZ_SYSTEM_ICU
 int32_t
 js::DateTimeInfo::computeUTCOffsetMilliseconds(int64_t localSeconds)
 {
@@ -485,7 +485,7 @@ js::DateTimeInfo::timeZone()
 
     return timeZone_.get();
 }
-#endif /* ENABLE_INTL_API && !MOZ_SYSTEM_ICU */
+#endif /* JS_HAS_INTL_API && !MOZ_SYSTEM_ICU */
 
 /* static */ js::ExclusiveData<js::DateTimeInfo>*
 js::DateTimeInfo::instance;
@@ -537,7 +537,7 @@ js::ResetTimeZoneInternal(ResetTimeZoneMode mode)
 {
     bool needsUpdate = js::DateTimeInfo::updateTimeZoneAdjustment(mode);
 
-#if ENABLE_INTL_API && defined(ICU_TZ_HAS_RECREATE_DEFAULT)
+#if JS_HAS_INTL_API && defined(ICU_TZ_HAS_RECREATE_DEFAULT)
     if (needsUpdate) {
         auto guard = js::IcuTimeZoneState->lock();
         guard.get() = js::IcuTimeZoneStatus::NeedsUpdate;
@@ -603,7 +603,7 @@ IsOlsonCompatibleWindowsTimeZoneId(const char* tz)
     }
     return false;
 }
-#elif ENABLE_INTL_API && defined(ICU_TZ_HAS_RECREATE_DEFAULT)
+#elif JS_HAS_INTL_API && defined(ICU_TZ_HAS_RECREATE_DEFAULT)
 static inline const char*
 TZContainsAbsolutePath(const char* tzVar)
 {
@@ -735,12 +735,12 @@ ReadTimeZoneLink(const char* tz)
 
     return icu::UnicodeString(timeZone, timeZoneLen, US_INV);
 }
-#endif /* ENABLE_INTL_API && defined(ICU_TZ_HAS_RECREATE_DEFAULT) */
+#endif /* JS_HAS_INTL_API && defined(ICU_TZ_HAS_RECREATE_DEFAULT) */
 
 void
 js::ResyncICUDefaultTimeZone()
 {
-#if ENABLE_INTL_API && defined(ICU_TZ_HAS_RECREATE_DEFAULT)
+#if JS_HAS_INTL_API && defined(ICU_TZ_HAS_RECREATE_DEFAULT)
     auto guard = IcuTimeZoneState->lock();
     if (guard.get() == IcuTimeZoneStatus::NeedsUpdate) {
         bool recreate = true;
