@@ -5,7 +5,7 @@
 
 /* General MAR File Download Tests */
 
-Cu.import("resource://testing-common/MockRegistrar.jsm");
+ChromeUtils.import("resource://testing-common/MockRegistrar.jsm");
 const INC_CONTRACT_ID = "@mozilla.org/network/incremental-download;1";
 
 // gIncrementalDownloadErrorType is used to loop through each of the connection

@@ -2,7 +2,7 @@
  * http://creativecommons.org/publicdomain/zero/1.0/
  */
 
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 const ADDON_ID = "test-plugin-from-xpi@tests.mozilla.org";
 const XRE_EXTENSIONS_DIR_LIST = "XREExtDL";

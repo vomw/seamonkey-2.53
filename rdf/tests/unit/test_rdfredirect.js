@@ -1,4 +1,4 @@
-Cu.import("resource://testing-common/httpd.js");
+ChromeUtils.import("resource://testing-common/httpd.js");
 
 function getRDFService()
 {

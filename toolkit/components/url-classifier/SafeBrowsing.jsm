@@ -4,7 +4,7 @@
 
 this.EXPORTED_SYMBOLS = ["SafeBrowsing"];
 
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 const PREF_DEBUG_ENABLED = "browser.safebrowsing.debug";
 let loggingEnabled = false;

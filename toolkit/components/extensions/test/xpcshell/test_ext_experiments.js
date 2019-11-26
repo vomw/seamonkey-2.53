@@ -2,8 +2,8 @@
 
 /* globals browser */
 
-XPCOMUtils.defineLazyModuleGetter(this, "AddonManager",
-                                  "resource://gre/modules/AddonManager.jsm");
+ChromeUtils.defineModuleGetter(this, "AddonManager",
+                               "resource://gre/modules/AddonManager.jsm");
 
 add_task(async function setup() {
   await ExtensionTestUtils.startAddonManager();
@@ -129,7 +129,7 @@ add_task(async function test_experiments_api() {
   // Install API add-on.
   let apiAddon = await AddonManager.installTemporaryAddon(apiAddonFile);
 
-  let {ExtensionAPIs} = Cu.import("resource://gre/modules/ExtensionAPI.jsm", {});
+  let {ExtensionAPIs} = ChromeUtils.import("resource://gre/modules/ExtensionAPI.jsm", {});
   ok(ExtensionAPIs.apis.has("meh"), "Should have meh API.");
 
 

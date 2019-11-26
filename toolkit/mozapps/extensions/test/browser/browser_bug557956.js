@@ -14,7 +14,7 @@ const PREF_MIN_PLATFORM_COMPAT        = "extensions.minCompatiblePlatformVersion
 Services.prefs.setBoolPref(PREF_STRICT_COMPAT, true);
 // avoid the 'leaked window property' check
 var scope = {};
-Cu.import("resource://gre/modules/TelemetrySession.jsm", scope);
+ChromeUtils.import("resource://gre/modules/TelemetrySession.jsm", scope);
 var TelemetrySession = scope.TelemetrySession;
 
 /**

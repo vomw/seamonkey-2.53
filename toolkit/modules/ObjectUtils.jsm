@@ -12,7 +12,7 @@ this.EXPORTED_SYMBOLS = [
   "ObjectUtils"
 ];
 
-Cu.import("resource://gre/modules/XPCOMUtils.jsm", this);
+ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm", this);
 
 // Used only to cause test failures.
 

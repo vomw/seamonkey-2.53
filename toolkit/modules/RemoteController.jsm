@@ -5,7 +5,7 @@
 
 this.EXPORTED_SYMBOLS = ["RemoteController"];
 
-Cu.import("resource://gre/modules/XPCOMUtils.jsm");
+ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 
 function RemoteController(browser) {
   this._browser = browser;

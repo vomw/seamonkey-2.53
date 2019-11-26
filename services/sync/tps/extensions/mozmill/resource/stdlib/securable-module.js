@@ -35,7 +35,7 @@
  * ***** END LICENSE BLOCK ***** */
 
 (function(global) {
-   Cu.import("resource://gre/modules/NetUtil.jsm");
+   ChromeUtils.import("resource://gre/modules/NetUtil.jsm");
 
    var exports = {};
 

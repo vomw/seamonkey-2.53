@@ -1,4 +1,4 @@
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 do_get_profile();
 const dirSvc = Cc["@mozilla.org/file/directory_service;1"].

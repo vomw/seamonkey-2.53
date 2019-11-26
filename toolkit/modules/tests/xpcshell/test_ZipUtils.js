@@ -8,9 +8,9 @@ const SUBDIR = "zen";
 const SYMLINK = "beyond_link";
 const ENTRIES = ["beyond.txt", SYMLINK, "waterwood.txt"];
 
-Cu.import("resource://gre/modules/ZipUtils.jsm");
-Cu.import("resource://gre/modules/FileUtils.jsm");
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/ZipUtils.jsm");
+ChromeUtils.import("resource://gre/modules/FileUtils.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 const archive = do_get_file(ARCHIVE, false);
 const dir = do_get_profile().clone();

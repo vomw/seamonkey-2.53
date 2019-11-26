@@ -2,13 +2,13 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 var spObserver;
 
 function startup(data, reason) {
   let observer = {};
-  Cu.import("chrome://specialpowers/content/SpecialPowersObserver.jsm", observer);
+  ChromeUtils.import("chrome://specialpowers/content/SpecialPowersObserver.jsm", observer);
 
   let registrar = Components.manager.QueryInterface(Ci.nsIComponentRegistrar);
   registrar.registerFactory(
@@ -24,7 +24,7 @@ function startup(data, reason) {
 
 function shutdown(data, reason) {
   let observer = {};
-  Cu.import("chrome://specialpowers/content/SpecialPowersObserver.jsm", observer);
+  ChromeUtils.import("chrome://specialpowers/content/SpecialPowersObserver.jsm", observer);
 
   let registrar = Components.manager.QueryInterface(Ci.nsIComponentRegistrar);
   registrar.unregisterFactory(

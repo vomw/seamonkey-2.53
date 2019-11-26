@@ -4,9 +4,9 @@
 
 this.EXPORTED_SYMBOLS = ["TabListener"];
 
-Cu.import("resource://gre/modules/XPCOMUtils.jsm");
+ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 
-XPCOMUtils.defineLazyModuleGetter(this, "CustomizableUI",
+ChromeUtils.defineModuleGetter(this, "CustomizableUI",
  "resource:///modules/CustomizableUI.jsm");
 
 const WIDGET_ID = "webcompat-reporter-button";

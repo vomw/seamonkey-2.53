@@ -5,8 +5,8 @@
 
 /* import-globals-from sanitizeDialog.js */
 
-Cu.import("resource://gre/modules/XPCOMUtils.jsm");
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 XPCOMUtils.defineLazyModuleGetters(this, {
   AppConstants: "resource://gre/modules/AppConstants.jsm",
@@ -286,7 +286,7 @@ Sanitizer.prototype = {
     offlineApps: {
       async clear(range) {
         // AppCache
-        Cu.import("resource:///modules/offlineAppCache.jsm");
+        ChromeUtils.import("resource:///modules/offlineAppCache.jsm");
         // This doesn't wait for the cleanup to be complete.
         OfflineAppCacheHelper.clear();
 

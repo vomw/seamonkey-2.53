@@ -28,7 +28,7 @@
  *   The nsIInterfaceRequestor of the parent window; may be null
  */
 
-Cu.import("resource://gre/modules/SharedPromptUtils.jsm");
+ChromeUtils.import("resource://gre/modules/SharedPromptUtils.jsm");
 
 
 var dialog = {

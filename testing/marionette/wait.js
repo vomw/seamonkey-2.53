@@ -7,7 +7,7 @@
 const {
   error,
   TimeoutError,
-} = Cu.import("chrome://marionette/content/error.js", {});
+} = ChromeUtils.import("chrome://marionette/content/error.js", {});
  
 this.EXPORTED_SYMBOLS = ["wait", "TimedPromise"];
 

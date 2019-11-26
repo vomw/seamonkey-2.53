@@ -7,7 +7,7 @@
 
 "use strict";
 
-Cu.import("resource://gre/modules/SearchStaticData.jsm", this);
+ChromeUtils.import("resource://gre/modules/SearchStaticData.jsm", this);
 
 function run_test() {
   do_check_true(SearchStaticData.getAlternateDomains("www.google.com")

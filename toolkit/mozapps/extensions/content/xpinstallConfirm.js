@@ -7,7 +7,7 @@
 var XPInstallConfirm = {};
 
 XPInstallConfirm.init = function() {
-  Cu.import("resource://gre/modules/AddonManager.jsm");
+  ChromeUtils.import("resource://gre/modules/AddonManager.jsm");
 
   var _installCountdown;
   var _installCountdownInterval;

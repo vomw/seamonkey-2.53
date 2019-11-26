@@ -3,7 +3,7 @@ const OPTIONAL = ["footerURL", "textcolor", "accentcolor", "iconURL",
                   "previewURL", "author", "description", "homepageURL",
                   "updateURL", "version"];
 
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 function dummy(id) {
   return {
@@ -27,7 +27,7 @@ function run_test() {
 
   Services.prefs.setIntPref("lightweightThemes.maxUsedThemes", 8);
 
-  let {LightweightThemeManager: ltm} = Cu.import("resource://gre/modules/LightweightThemeManager.jsm", {});
+  let {LightweightThemeManager: ltm} = ChromeUtils.import("resource://gre/modules/LightweightThemeManager.jsm", {});
 
   do_check_eq(typeof ltm, "object");
   do_check_eq(typeof ltm.usedThemes, "object");

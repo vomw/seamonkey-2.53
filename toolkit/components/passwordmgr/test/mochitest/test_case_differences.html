@@ -17,7 +17,7 @@ Login Manager test: autocomplete due to multiple matching logins
 runChecksAfterCommonInit(false);
 
 SpecialPowers.loadChromeScript(function addLogins() {
-  Cu.import("resource://gre/modules/Services.jsm");
+  ChromeUtils.import("resource://gre/modules/Services.jsm");
 
   // Create some logins just for this form, since we'll be deleting them.
   var nsLoginInfo = Components.Constructor("@mozilla.org/login-manager/loginInfo;1",

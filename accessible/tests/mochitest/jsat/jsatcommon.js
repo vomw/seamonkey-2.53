@@ -14,10 +14,10 @@ var gTestFuncs = [];
   */
 var gIterator;
 
-Cu.import('resource://gre/modules/Services.jsm');
-Cu.import("resource://gre/modules/accessibility/Utils.jsm");
-Cu.import("resource://gre/modules/accessibility/EventManager.jsm");
-Cu.import("resource://gre/modules/accessibility/Gestures.jsm");
+ChromeUtils.import('resource://gre/modules/Services.jsm');
+ChromeUtils.import("resource://gre/modules/accessibility/Utils.jsm");
+ChromeUtils.import("resource://gre/modules/accessibility/EventManager.jsm");
+ChromeUtils.import("resource://gre/modules/accessibility/Gestures.jsm");
 
 var AccessFuTest = {
 
@@ -139,7 +139,7 @@ var AccessFuTest = {
     })();
 
     // Start AccessFu and put it in stand-by.
-    Cu.import("resource://gre/modules/accessibility/AccessFu.jsm");
+    ChromeUtils.import("resource://gre/modules/accessibility/AccessFu.jsm");
 
     AccessFu.attach(getMainChromeWindow(window));
 

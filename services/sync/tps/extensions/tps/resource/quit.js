@@ -9,7 +9,7 @@
 */
 var EXPORTED_SYMBOLS = ["goQuitApplication"];
 
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 function canQuitApplication() {
   try {

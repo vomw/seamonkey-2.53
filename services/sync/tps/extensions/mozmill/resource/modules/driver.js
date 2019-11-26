@@ -7,12 +7,12 @@
  */
 var driver = exports;
 
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 // Temporarily include utils module to re-use sleep
-var assertions = {}; Cu.import('resource://mozmill/modules/assertions.js', assertions);
-var mozmill = {}; Cu.import("resource://mozmill/driver/mozmill.js", mozmill);
-var utils = {}; Cu.import('resource://mozmill/stdlib/utils.js', utils);
+var assertions = {}; ChromeUtils.import('resource://mozmill/modules/assertions.js', assertions);
+var mozmill = {}; ChromeUtils.import("resource://mozmill/driver/mozmill.js", mozmill);
+var utils = {}; ChromeUtils.import('resource://mozmill/stdlib/utils.js', utils);
 
 /**
  * Gets the topmost browser window. If there are none at that time, optionally

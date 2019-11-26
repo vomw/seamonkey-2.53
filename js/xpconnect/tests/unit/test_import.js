@@ -4,14 +4,14 @@
  
 function run_test() {   
   var scope = {};
-  Cu.import("resource://gre/modules/XPCOMUtils.jsm", scope);
+  ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm", scope);
   do_check_eq(typeof(scope.XPCOMUtils), "object");
   do_check_eq(typeof(scope.XPCOMUtils.generateNSGetFactory), "function");
   
   // access module's global object directly without importing any
   // symbols
-  var module = Cu.import("resource://gre/modules/XPCOMUtils.jsm",
-                         null);
+  var module = ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm",
+                                  null);
   do_check_eq(typeof(XPCOMUtils), "undefined");
   do_check_eq(typeof(module), "object");
   do_check_eq(typeof(module.XPCOMUtils), "object");
@@ -20,13 +20,13 @@ function run_test() {
 
   // import symbols to our global object
   do_check_eq(typeof(Cu.import), "function");
-  Cu.import("resource://gre/modules/XPCOMUtils.jsm");
+  ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
   do_check_eq(typeof(XPCOMUtils), "object");
   do_check_eq(typeof(XPCOMUtils.generateNSGetFactory), "function");
   
   // try on a new object
   var scope2 = {};
-  Cu.import("resource://gre/modules/XPCOMUtils.jsm", scope2);
+  ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm", scope2);
   do_check_eq(typeof(scope2.XPCOMUtils), "object");
   do_check_eq(typeof(scope2.XPCOMUtils.generateNSGetFactory), "function");
   
@@ -39,13 +39,13 @@ function run_test() {
   dump("resURI: " + resURI + "\n");
   var filePath = res.resolveURI(resURI);
   var scope3 = {};
-  Assert.throws(() => Cu.import(filePath, scope3),
+  Assert.throws(() => ChromeUtils.import(filePath, scope3),
                 /NS_ERROR_UNEXPECTED/);
 
   // make sure we throw when the second arg is bogus
   var didThrow = false;
   try {
-      Cu.import("resource://gre/modules/XPCOMUtils.jsm", "wrong");
+      ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm", "wrong");
   } catch (ex) {
       print("exception (expected): " + ex);
       didThrow = true;

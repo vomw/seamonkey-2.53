@@ -1,6 +1,6 @@
 function run_test()
 {
-  Cu.import("resource://gre/modules/jsdebugger.jsm");
+  ChromeUtils.import("resource://gre/modules/jsdebugger.jsm");
   addDebuggerToGlobal(this);
   var g = testGlobal("test1");
 

@@ -4,7 +4,7 @@
 
 const CC = Components.Constructor;
 
-let {LoadContextInfo} = Cu.import("resource://gre/modules/LoadContextInfo.jsm", {});
+let {LoadContextInfo} = ChromeUtils.import("resource://gre/modules/LoadContextInfo.jsm", {});
 
 const TEST_DOMAIN = "http://example.net/";
 

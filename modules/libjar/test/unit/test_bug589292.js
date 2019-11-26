@@ -1,6 +1,6 @@
 // Make sure we behave appropriately when asking for content-disposition
 
-Cu.import("resource://gre/modules/NetUtil.jsm");
+ChromeUtils.import("resource://gre/modules/NetUtil.jsm");
 
 const path = "data/test_bug589292.zip";
 
