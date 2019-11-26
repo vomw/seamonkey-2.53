@@ -5,15 +5,15 @@
 var EXPORTED_SYMBOLS = ["MozMillController", "globalEventRegistry",
                         "sleep", "windowMap"];
 
-var EventUtils = {}; Cu.import('resource://mozmill/stdlib/EventUtils.js', EventUtils);
+var EventUtils = {}; ChromeUtils.import('resource://mozmill/stdlib/EventUtils.js', EventUtils);
 
-var assertions = {}; Cu.import('resource://mozmill/modules/assertions.js', assertions);
-var broker = {}; Cu.import('resource://mozmill/driver/msgbroker.js', broker);
-var elementslib = {}; Cu.import('resource://mozmill/driver/elementslib.js', elementslib);
-var errors = {}; Cu.import('resource://mozmill/modules/errors.js', errors);
-var mozelement = {}; Cu.import('resource://mozmill/driver/mozelement.js', mozelement);
-var utils = {}; Cu.import('resource://mozmill/stdlib/utils.js', utils);
-var windows = {}; Cu.import('resource://mozmill/modules/windows.js', windows);
+var assertions = {}; ChromeUtils.import('resource://mozmill/modules/assertions.js', assertions);
+var broker = {}; ChromeUtils.import('resource://mozmill/driver/msgbroker.js', broker);
+var elementslib = {}; ChromeUtils.import('resource://mozmill/driver/elementslib.js', elementslib);
+var errors = {}; ChromeUtils.import('resource://mozmill/modules/errors.js', errors);
+var mozelement = {}; ChromeUtils.import('resource://mozmill/driver/mozelement.js', mozelement);
+var utils = {}; ChromeUtils.import('resource://mozmill/stdlib/utils.js', utils);
+var windows = {}; ChromeUtils.import('resource://mozmill/modules/windows.js', windows);
 
 // Declare most used utils functions in the controller namespace
 var assert = new assertions.Assert();
@@ -241,7 +241,7 @@ var MozMillController = function (window) {
   this.window = window;
 
   this.mozmillModule = {};
-  Cu.import('resource://mozmill/driver/mozmill.js', this.mozmillModule);
+  ChromeUtils.import('resource://mozmill/driver/mozmill.js', this.mozmillModule);
 
   var self = this;
   assert.waitFor(function () {

@@ -1,5 +1,5 @@
-Cu.import("resource://gre/modules/XPCOMUtils.jsm");
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 requestLongerTimeout(2);
 
@@ -15,8 +15,8 @@ Cc["@mozilla.org/moz/jssubscript-loader;1"].getService(Ci.mozIJSSubScriptLoader)
                                            .loadSubScript("chrome://browser/content/sanitize.js", tempScope);
 var Sanitizer = tempScope.Sanitizer;
 
-var FormHistory = (Cu.import("resource://gre/modules/FormHistory.jsm", {})).FormHistory;
-var Downloads = (Cu.import("resource://gre/modules/Downloads.jsm", {})).Downloads;
+var FormHistory = (ChromeUtils.import("resource://gre/modules/FormHistory.jsm", {})).FormHistory;
+var Downloads = (ChromeUtils.import("resource://gre/modules/Downloads.jsm", {})).Downloads;
 
 function promiseFormHistoryRemoved() {
   return new Promise(resolve => {

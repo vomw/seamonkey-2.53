@@ -6,7 +6,7 @@
 "use strict";
 
 var { InlineSpellChecker, SpellCheckHelper } =
-  Cu.import("resource://gre/modules/InlineSpellChecker.jsm", {});
+  ChromeUtils.import("resource://gre/modules/InlineSpellChecker.jsm", {});
 
 this.EXPORTED_SYMBOLS = [ "InlineSpellCheckerContent" ];
 

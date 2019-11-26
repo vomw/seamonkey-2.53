@@ -6,7 +6,7 @@
 
 this.EXPORTED_SYMBOLS = ["TransientPrefs"];
 
-Cu.import("resource://gre/modules/Preferences.jsm");
+ChromeUtils.import("resource://gre/modules/Preferences.jsm");
 
 var prefVisibility = new Map;
 

@@ -10,9 +10,9 @@
 const testFile = gProfD.clone();
 testFile.append("DeferredSaveTest");
 
-Cu.import("resource://gre/modules/Promise.jsm");
+ChromeUtils.import("resource://gre/modules/Promise.jsm");
 
-var DSContext = Cu.import("resource://gre/modules/DeferredSave.jsm", {});
+var DSContext = ChromeUtils.import("resource://gre/modules/DeferredSave.jsm", {});
 var DeferredSave = DSContext.DeferredSave;
 
 // Test wrapper to let us do promise/task based testing of DeferredSave

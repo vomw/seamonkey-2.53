@@ -15,13 +15,13 @@ var SocialUI,
 
 XPCOMUtils.defineLazyGetter(this, "OpenGraphBuilder", function() {
   let tmp = {};
-  Cu.import("resource:///modules/Social.jsm", tmp);
+  ChromeUtils.import("resource:///modules/Social.jsm", tmp);
   return tmp.OpenGraphBuilder;
 });
 
 XPCOMUtils.defineLazyGetter(this, "DynamicResizeWatcher", function() {
   let tmp = {};
-  Cu.import("resource:///modules/Social.jsm", tmp);
+  ChromeUtils.import("resource:///modules/Social.jsm", tmp);
   return tmp.DynamicResizeWatcher;
 });
 

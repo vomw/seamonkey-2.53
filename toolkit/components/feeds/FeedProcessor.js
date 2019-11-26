@@ -7,8 +7,8 @@ function LOG(str) {
   dump("*** " + str + "\n");
 }
 
-Cu.import("resource://gre/modules/XPCOMUtils.jsm");
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 
 const FP_CONTRACTID = "@mozilla.org/feed-processor;1";

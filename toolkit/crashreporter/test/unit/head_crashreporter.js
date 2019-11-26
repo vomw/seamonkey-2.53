@@ -1,6 +1,6 @@
-Cu.import("resource://gre/modules/osfile.jsm");
-Cu.import("resource://gre/modules/Services.jsm", this);
-Cu.import("resource://testing-common/AppData.jsm", this);
+ChromeUtils.import("resource://gre/modules/osfile.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm", this);
+ChromeUtils.import("resource://testing-common/AppData.jsm", this);
 
 function getEventDir() {
   return OS.Path.join(do_get_tempdir().path, "crash-events");
@@ -247,5 +247,5 @@ function do_triggered_content_crash(trigger, callback) {
 }
 
 // Import binary APIs via js-ctypes.
-Cu.import("resource://test/CrashTestUtils.jsm");
-Cu.import("resource://gre/modules/KeyValueParser.jsm");
+ChromeUtils.import("resource://test/CrashTestUtils.jsm");
+ChromeUtils.import("resource://gre/modules/KeyValueParser.jsm");

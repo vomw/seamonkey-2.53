@@ -120,7 +120,7 @@
             this.removeAttribute("selected");
           }
 
-          let {AutoCompletePopup} = Cu.import("resource://gre/modules/AutoCompletePopup.jsm", {});
+          let {AutoCompletePopup} = ChromeUtils.import("resource://gre/modules/AutoCompletePopup.jsm", {});
 
           AutoCompletePopup.sendMessageToBrowser("FormAutofill:PreviewProfile");
 
@@ -234,7 +234,7 @@
           this._adjustAutofillItemLayout();
           this.setAttribute("formautofillattached", "true");
 
-          let {AppConstants} = Cu.import("resource://gre/modules/AppConstants.jsm", {});
+          let {AppConstants} = ChromeUtils.import("resource://gre/modules/AppConstants.jsm", {});
           let buttonTextBundleKey = AppConstants.platform == "macosx" ?
             "autocompleteFooterOptionOSX" : "autocompleteFooterOption";
           // If the popup shows up with small layout, we should use short string to

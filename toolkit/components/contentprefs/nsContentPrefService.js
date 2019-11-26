@@ -4,12 +4,12 @@
 
 const CACHE_MAX_GROUP_ENTRIES = 100;
 
-Cu.import("resource://gre/modules/XPCOMUtils.jsm");
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 function ContentPrefService() {
   if (Services.appinfo.processType === Services.appinfo.PROCESS_TYPE_CONTENT) {
-    return Cu.import("resource://gre/modules/ContentPrefServiceChild.jsm")
+    return ChromeUtils.import("resource://gre/modules/ContentPrefServiceChild.jsm")
              .ContentPrefServiceChild;
   }
 
@@ -25,7 +25,7 @@ function ContentPrefService() {
   Services.obs.addObserver(this, "xpcom-shutdown");
 }
 
-Cu.import("resource://gre/modules/ContentPrefStore.jsm");
+ChromeUtils.import("resource://gre/modules/ContentPrefStore.jsm");
 const cache = new ContentPrefStore();
 cache.set = function CPS_cache_set(group, name, val) {
   Object.getPrototypeOf(this).set.apply(this, arguments);
@@ -58,7 +58,7 @@ ContentPrefService.prototype = {
     if (iid.equals(Ci.nsIContentPrefService2)) {
       if (!this._contentPrefService2) {
         let s = {};
-        Cu.import("resource://gre/modules/ContentPrefService2.jsm", s);
+        ChromeUtils.import("resource://gre/modules/ContentPrefService2.jsm", s);
         this._contentPrefService2 = new s.ContentPrefService2(this);
       }
       return this._contentPrefService2;

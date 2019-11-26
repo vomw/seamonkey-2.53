@@ -6,8 +6,8 @@
 
 this.EXPORTED_SYMBOLS = ["Buttons"];
 
-Cu.import("resource:///modules/CustomizableUI.jsm");
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource:///modules/CustomizableUI.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 this.Buttons = {
 

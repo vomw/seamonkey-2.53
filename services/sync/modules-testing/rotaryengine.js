@@ -11,9 +11,9 @@ this.EXPORTED_SYMBOLS = [
   "RotaryTracker",
 ];
 
-Cu.import("resource://services-sync/engines.js");
-Cu.import("resource://services-sync/record.js");
-Cu.import("resource://services-sync/util.js");
+ChromeUtils.import("resource://services-sync/engines.js");
+ChromeUtils.import("resource://services-sync/record.js");
+ChromeUtils.import("resource://services-sync/util.js");
 
 /*
  * A fake engine implementation.

@@ -18,7 +18,7 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=1178722
     "use strict";
 
     const VISIBLE_OPTION_COUNT = 5;
-    Cu.import("resource://gre/modules/Services.jsm");
+    ChromeUtils.import("resource://gre/modules/Services.jsm");
 
     let sandbox = {};
     Services.scriptloader.loadSubScript("chrome://browser/content/SelectHelper.js", sandbox);

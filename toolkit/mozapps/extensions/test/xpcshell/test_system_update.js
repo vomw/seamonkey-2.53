@@ -1,6 +1,6 @@
 // Tests that system add-on upgrades work.
 
-Cu.import("resource://testing-common/httpd.js");
+ChromeUtils.import("resource://testing-common/httpd.js");
 
 BootstrapMonitor.init();
 

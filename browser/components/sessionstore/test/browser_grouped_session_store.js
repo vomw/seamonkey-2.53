@@ -7,8 +7,8 @@ add_task(async function() {
     "data:text/html,5",
   ];
 
-  const {TabStateCache} = Cu.import("resource:///modules/sessionstore/TabStateCache.jsm", {});
-  const {TabStateFlusher} = Cu.import("resource:///modules/sessionstore/TabStateFlusher.jsm", {});
+  const {TabStateCache} = ChromeUtils.import("resource:///modules/sessionstore/TabStateCache.jsm", {});
+  const {TabStateFlusher} = ChromeUtils.import("resource:///modules/sessionstore/TabStateFlusher.jsm", {});
 
   await SpecialPowers.pushPrefEnv({
     set: [["browser.groupedhistory.enabled", true]]

@@ -12,8 +12,8 @@ XPCOMUtils.defineLazyGetter(this, "gPref", function bls_gPref() {
          QueryInterface(Ci.nsIPrefBranch);
 });
 
-Cu.import("resource://testing-common/httpd.js");
-Cu.import("resource://testing-common/MockRegistrar.jsm");
+ChromeUtils.import("resource://testing-common/httpd.js");
+ChromeUtils.import("resource://testing-common/MockRegistrar.jsm");
 var testserver = new HttpServer();
 testserver.start(-1);
 gPort = testserver.identity.primaryPort;

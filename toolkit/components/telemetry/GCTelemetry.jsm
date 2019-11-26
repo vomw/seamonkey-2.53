@@ -20,7 +20,7 @@
  * recorded. The data is cleared for each new subsession.
  */
 
-Cu.import("resource://gre/modules/Services.jsm", this);
+ChromeUtils.import("resource://gre/modules/Services.jsm", this);
 
 this.EXPORTED_SYMBOLS = ["GCTelemetry"];
 

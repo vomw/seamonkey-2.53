@@ -2,7 +2,7 @@
 
 // List these manually due to bug 1366719.
 /* global Cc, Ci, Cu */
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 // Load our bootstrap extension manifest so we can access our chrome/resource URIs.
 // Cargo culted from formautofill system add-on
@@ -22,8 +22,8 @@ Components.manager.addBootstrappedManifestLocation(extensionDir);
 // Load mocking/stubbing library, sinon
 // docs: http://sinonjs.org/releases/v2.3.2/
 /* exported sinon */
-Cu.import("resource://gre/modules/Timer.jsm");
-const {Loader} = Cu.import("resource://gre/modules/commonjs/toolkit/loader.js", {});
+ChromeUtils.import("resource://gre/modules/Timer.jsm");
+const {Loader} = ChromeUtils.import("resource://gre/modules/commonjs/toolkit/loader.js", {});
 const loader = new Loader.Loader({
   paths: {
     "": "resource://testing-common/",

@@ -4,7 +4,7 @@
 
 this.EXPORTED_SYMBOLS = ["Observers"];
 
-Cu.import("resource://gre/modules/XPCOMUtils.jsm");
+ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 
 /**
  * A service for adding, removing and notifying observers of notifications.

@@ -6,8 +6,8 @@
 
 /* exported withSyncContext */
 
-Cu.import("resource://gre/modules/Services.jsm", this);
-Cu.import("resource://gre/modules/ExtensionCommon.jsm", this);
+ChromeUtils.import("resource://gre/modules/Services.jsm", this);
+ChromeUtils.import("resource://gre/modules/ExtensionCommon.jsm", this);
 
 var {
   BaseContext,
