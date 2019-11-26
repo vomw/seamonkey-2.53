@@ -4,7 +4,7 @@
 
 Cu.importGlobalProperties(["URL"]);
 
-Cu.import("chrome://marionette/content/navigate.js");
+ChromeUtils.import("chrome://marionette/content/navigate.js");
 
 add_test(function test_isLoadEventExpected() {
   Assert.throws(() => navigate.isLoadEventExpected(undefined),

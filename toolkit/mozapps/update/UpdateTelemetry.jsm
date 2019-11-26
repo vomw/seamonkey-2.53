@@ -8,7 +8,7 @@ this.EXPORTED_SYMBOLS = [
   "AUSTLMY"
 ];
 
-Cu.import("resource://gre/modules/Services.jsm", this);
+ChromeUtils.import("resource://gre/modules/Services.jsm", this);
 
 this.AUSTLMY = {
   // Telemetry for the application update background update check occurs when

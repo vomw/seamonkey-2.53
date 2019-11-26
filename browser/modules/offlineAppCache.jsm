@@ -4,7 +4,7 @@
 
 this.EXPORTED_SYMBOLS = ["OfflineAppCacheHelper"];
 
-Cu.import("resource://gre/modules/LoadContextInfo.jsm");
+ChromeUtils.import("resource://gre/modules/LoadContextInfo.jsm");
 
 this.OfflineAppCacheHelper = {
   clear() {

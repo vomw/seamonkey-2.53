@@ -9,5 +9,5 @@ function baz() {
 }
 
 var qux = {}
-Cu.import("resource://test/recursive_importA.jsm", qux);
+ChromeUtils.import("resource://test/recursive_importA.jsm", qux);
 

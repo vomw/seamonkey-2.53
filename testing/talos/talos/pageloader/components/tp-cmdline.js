@@ -52,7 +52,7 @@ const nsIComponentRegistrar     = Ci.nsIComponentRegistrar;
 const nsISupportsString         = Ci.nsISupportsString;
 const nsIWindowWatcher          = Ci.nsIWindowWatcher;
 
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 function PageLoaderCmdLineHandler() {}
 PageLoaderCmdLineHandler.prototype =

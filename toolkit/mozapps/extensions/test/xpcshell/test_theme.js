@@ -2,7 +2,7 @@
  * http://creativecommons.org/publicdomain/zero/1.0/
  */
 
-Cu.import("resource://gre/modules/NetUtil.jsm");
+ChromeUtils.import("resource://gre/modules/NetUtil.jsm");
 
 // The maximum allowable time since install. If an add-on claims to have been
 // installed longer ago than this the the test will fail.
@@ -12,7 +12,7 @@ const MAX_INSTALL_TIME = 10000;
 
 const PREF_GENERAL_SKINS_SELECTEDSKIN = "general.skins.selectedSkin";
 
-Cu.import("resource://gre/modules/LightweightThemeManager.jsm");
+ChromeUtils.import("resource://gre/modules/LightweightThemeManager.jsm");
 
 const profileDir = gProfD.clone();
 profileDir.append("extensions");

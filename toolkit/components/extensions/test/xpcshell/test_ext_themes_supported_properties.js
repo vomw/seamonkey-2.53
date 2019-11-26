@@ -2,11 +2,11 @@
 /* vim: set sts=2 sw=2 et tw=80: */
 "use strict";
 
-Cu.import("resource://gre/modules/Schemas.jsm");
+ChromeUtils.import("resource://gre/modules/Schemas.jsm");
 
 const {
   validateThemeManifest,
-} = Cu.import("resource://gre/modules/Extension.jsm", {});
+} = ChromeUtils.import("resource://gre/modules/Extension.jsm", {});
 
 const BASE_SCHEMA_URL = "chrome://extensions/content/schemas/manifest.json";
 const CATEGORY_EXTENSION_SCHEMAS = "webextension-schemas";

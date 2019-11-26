@@ -5,7 +5,7 @@
 
 this.EXPORTED_SYMBOLS = ["RemoteSecurityUI"];
 
-Cu.import("resource://gre/modules/XPCOMUtils.jsm");
+ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 
 function RemoteSecurityUI() {
     this._SSLStatus = null;

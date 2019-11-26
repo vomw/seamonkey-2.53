@@ -1,6 +1,6 @@
 "use strict";
 
-Cu.import("resource://gre/modules/ExtensionCommon.jsm");
+ChromeUtils.import("resource://gre/modules/ExtensionCommon.jsm");
 
 // These are defined on "global" which is used for the same scopes as the other
 // ext-c-*.js files.

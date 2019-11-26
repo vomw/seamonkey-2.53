@@ -6,14 +6,14 @@
 
 "use strict";
 
-Cu.import("resource://gre/modules/Services.jsm");
-Cu.import("resource://gre/modules/XPCOMUtils.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 
 (function initFxAccountsTestingInfrastructure() {
   do_get_profile();
 
   let ns = {};
-  Cu.import("resource://testing-common/services/common/logging.js", ns);
+  ChromeUtils.import("resource://testing-common/services/common/logging.js", ns);
 
   ns.initTestLogging("Trace");
 }).call(this);
@@ -21,8 +21,8 @@ Cu.import("resource://gre/modules/XPCOMUtils.jsm");
 // ================================================
 // Load mocking/stubbing library, sinon
 // docs: http://sinonjs.org/releases/v2.3.2/
-Cu.import("resource://gre/modules/Timer.jsm");
-var {Loader} = Cu.import("resource://gre/modules/commonjs/toolkit/loader.js", {});
+ChromeUtils.import("resource://gre/modules/Timer.jsm");
+var {Loader} = ChromeUtils.import("resource://gre/modules/commonjs/toolkit/loader.js", {});
 var loader = new Loader.Loader({
   paths: {
     "": "resource://testing-common/",

@@ -4,8 +4,8 @@
 
 /* import-globals-from pageInfo.js */
 
-Cu.import("resource:///modules/SitePermissions.jsm");
-Cu.import("resource://gre/modules/BrowserUtils.jsm");
+ChromeUtils.import("resource:///modules/SitePermissions.jsm");
+ChromeUtils.import("resource://gre/modules/BrowserUtils.jsm");
 
 const nsIQuotaManagerService = Ci.nsIQuotaManagerService;
 
@@ -228,7 +228,7 @@ function onIndexedDBUsageCallback(request) {
   let usage = request.result.usage;
   if (usage) {
     if (!("DownloadUtils" in window)) {
-      Cu.import("resource://gre/modules/DownloadUtils.jsm");
+      ChromeUtils.import("resource://gre/modules/DownloadUtils.jsm");
     }
 
     var status = document.getElementById("indexedDBStatus");

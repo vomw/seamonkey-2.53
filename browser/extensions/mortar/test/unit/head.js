@@ -1,10 +1,10 @@
 "use strict";
 
-Cu.import("resource://gre/modules/XPCOMUtils.jsm");
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 // For the following 5 lines of codes, we redirect the
 // path of the "ppapi.js" in addon to the exact file path.
-Cu.import("resource://gre/modules/NetUtil.jsm");
+ChromeUtils.import("resource://gre/modules/NetUtil.jsm");
 let resHandler = Services.io.getProtocolHandler("resource")
                          .QueryInterface(Ci.nsISubstitutingProtocolHandler);
 let dataURI = NetUtil.newURI(do_get_file("."));

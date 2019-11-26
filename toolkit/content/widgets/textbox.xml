@@ -582,7 +582,7 @@
               return null;
 
             try {
-              Cu.import("resource://gre/modules/InlineSpellChecker.jsm", this);
+              ChromeUtils.import("resource://gre/modules/InlineSpellChecker.jsm", this);
               this.InlineSpellCheckerUI = new this.InlineSpellChecker(textbox.editor);
             } catch (ex) { }
           }

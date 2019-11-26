@@ -4,7 +4,7 @@
 
 /* import-globals-from allDownloadsViewOverlay.js */
 
-Cu.import("resource://gre/modules/PrivateBrowsingUtils.jsm");
+ChromeUtils.import("resource://gre/modules/PrivateBrowsingUtils.jsm");
 
 var ContentAreaDownloadsView = {
   init() {

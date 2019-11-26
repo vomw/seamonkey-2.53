@@ -6,15 +6,15 @@ var EXPORTED_SYMBOLS = ["ID", "Link", "XPath", "Selector", "Name", "Anon", "Anon
                         "Lookup", "_byID", "_byName", "_byAttrib", "_byAnonAttrib",
                        ];
 
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
-var utils = {}; Cu.import('resource://mozmill/stdlib/utils.js', utils);
-var strings = {}; Cu.import('resource://mozmill/stdlib/strings.js', strings);
-var arrays = {}; Cu.import('resource://mozmill/stdlib/arrays.js', arrays);
-var json2 = {}; Cu.import('resource://mozmill/stdlib/json2.js', json2);
-var withs = {}; Cu.import('resource://mozmill/stdlib/withs.js', withs);
-var dom = {}; Cu.import('resource://mozmill/stdlib/dom.js', dom);
-var objects = {}; Cu.import('resource://mozmill/stdlib/objects.js', objects);
+var utils = {}; ChromeUtils.import('resource://mozmill/stdlib/utils.js', utils);
+var strings = {}; ChromeUtils.import('resource://mozmill/stdlib/strings.js', strings);
+var arrays = {}; ChromeUtils.import('resource://mozmill/stdlib/arrays.js', arrays);
+var json2 = {}; ChromeUtils.import('resource://mozmill/stdlib/json2.js', json2);
+var withs = {}; ChromeUtils.import('resource://mozmill/stdlib/withs.js', withs);
+var dom = {}; ChromeUtils.import('resource://mozmill/stdlib/dom.js', dom);
+var objects = {}; ChromeUtils.import('resource://mozmill/stdlib/objects.js', objects);
 
 var countQuotes = function (str) {
   var count = 0;

@@ -17,8 +17,8 @@
  * platform-specific code, you can't throw across an XPCOM method boundary.)
  */
 
-Cu.import("resource://gre/modules/XPCOMUtils.jsm");
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 const DEBUG = false; /* set to true to enable debug messages */
 var debug;

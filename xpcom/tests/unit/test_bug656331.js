@@ -1,4 +1,4 @@
-Cu.import("resource://gre/modules/XPCOMUtils.jsm");
+ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 
 function info(s) {
   dump("TEST-INFO | test_bug656331.js | " + s + "\n");

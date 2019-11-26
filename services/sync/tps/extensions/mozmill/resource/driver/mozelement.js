@@ -9,12 +9,12 @@ var EXPORTED_SYMBOLS = ["Elem", "Selector", "ID", "Link", "XPath", "Name", "Look
 
 const NAMESPACE_XUL = "http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul";
 
-var EventUtils = {};  Cu.import('resource://mozmill/stdlib/EventUtils.js', EventUtils);
+var EventUtils = {};  ChromeUtils.import('resource://mozmill/stdlib/EventUtils.js', EventUtils);
 
-var assertions = {};  Cu.import('resource://mozmill/modules/assertions.js', assertions);
-var broker = {};      Cu.import('resource://mozmill/driver/msgbroker.js', broker);
-var elementslib = {}; Cu.import('resource://mozmill/driver/elementslib.js', elementslib);
-var utils = {};       Cu.import('resource://mozmill/stdlib/utils.js', utils);
+var assertions = {};  ChromeUtils.import('resource://mozmill/modules/assertions.js', assertions);
+var broker = {};      ChromeUtils.import('resource://mozmill/driver/msgbroker.js', broker);
+var elementslib = {}; ChromeUtils.import('resource://mozmill/driver/elementslib.js', elementslib);
+var utils = {};       ChromeUtils.import('resource://mozmill/stdlib/utils.js', utils);
 
 var assert = new assertions.Assert();
 

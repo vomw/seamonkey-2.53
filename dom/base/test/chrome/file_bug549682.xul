@@ -21,7 +21,7 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=549682
   var cpm = Cc["@mozilla.org/childprocessmessagemanager;1"]
               .getService(Ci.nsISyncMessageSender);
 
-  Cu.import("resource://gre/modules/XPCOMUtils.jsm");
+  ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 
   function ok(cond, msg) {
     opener.wrappedJSObject.ok(cond, msg);

@@ -1,6 +1,6 @@
 "use strict";
 
-var { SocialService } = Cu.import("resource:///modules/SocialService.jsm", {});
+var { SocialService } = ChromeUtils.import("resource:///modules/SocialService.jsm", {});
 
 let contextMenu;
 let hasPocket = Services.prefs.getBoolPref("extensions.pocket.enabled");
