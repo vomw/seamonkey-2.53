@@ -6,8 +6,8 @@
 
 this.EXPORTED_SYMBOLS = ["PanelWideWidgetTracker"];
 
-Cu.import("resource://gre/modules/XPCOMUtils.jsm");
-XPCOMUtils.defineLazyModuleGetter(this, "CustomizableUI",
+ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
+ChromeUtils.defineModuleGetter(this, "CustomizableUI",
   "resource:///modules/CustomizableUI.jsm");
 
 var gPanel = CustomizableUI.AREA_PANEL;

@@ -7,7 +7,7 @@
  */
 var l10n = exports;
 
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 /**
  * Retrieve the localized content for a given DTD entity

@@ -6,8 +6,8 @@
 
 this.EXPORTED_SYMBOLS = ["Services"];
 
-Cu.import("resource://gre/modules/AppConstants.jsm");
-Cu.import("resource://gre/modules/XPCOMUtils.jsm");
+ChromeUtils.import("resource://gre/modules/AppConstants.jsm");
+ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 
 this.Services = {};
 
@@ -45,7 +45,7 @@ XPCOMUtils.defineLazyGetter(Services, "dirsvc", function() {
 if (AppConstants.MOZ_CRASHREPORTER) {
   XPCOMUtils.defineLazyGetter(Services, "crashmanager", () => {
     let ns = {};
-    Cu.import("resource://gre/modules/CrashManager.jsm", ns);
+    ChromeUtils.import("resource://gre/modules/CrashManager.jsm", ns);
 
     return ns.CrashManager.Singleton;
   });

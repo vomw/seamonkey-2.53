@@ -4,7 +4,7 @@
 
 "use strict";
 
-Cu.import("resource://gre/modules/XPCOMUtils.jsm");
+ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 
 /**
  * Using multiprocessShims is optional, and if an add-on is e10s compatible it should not

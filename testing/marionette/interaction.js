@@ -4,8 +4,8 @@
 
 "use strict";
 
-Cu.import("chrome://marionette/content/accessibility.js");
-Cu.import("chrome://marionette/content/atom.js");
+ChromeUtils.import("chrome://marionette/content/accessibility.js");
+ChromeUtils.import("chrome://marionette/content/atom.js");
 const {
   ElementClickInterceptedError,
   ElementNotInteractableError,
@@ -14,9 +14,9 @@ const {
   InvalidArgumentError,
   InvalidElementStateError,
   pprint,
-} = Cu.import("chrome://marionette/content/error.js", {});
-Cu.import("chrome://marionette/content/element.js");
-Cu.import("chrome://marionette/content/event.js");
+} = ChromeUtils.import("chrome://marionette/content/error.js", {});
+ChromeUtils.import("chrome://marionette/content/element.js");
+ChromeUtils.import("chrome://marionette/content/event.js");
 
 Cu.importGlobalProperties(["File"]);
 

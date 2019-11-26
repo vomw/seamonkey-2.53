@@ -3,7 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 function closeWindow(aClose, aPromptFunction) {
-  let { AppConstants } = Cu.import("resource://gre/modules/AppConstants.jsm", {});
+  let { AppConstants } = ChromeUtils.import("resource://gre/modules/AppConstants.jsm", {});
 
   // Closing the last window doesn't quit the application on OS X.
   if (AppConstants.platform != "macosx") {
@@ -153,7 +153,7 @@ Object.defineProperty(this, "NS_ASSERT", {
   get() {
     delete this.NS_ASSERT;
     var tmpScope = {};
-    Cu.import("resource://gre/modules/debug.js", tmpScope);
+    ChromeUtils.import("resource://gre/modules/debug.js", tmpScope);
     return this.NS_ASSERT = tmpScope.NS_ASSERT;
   },
 });

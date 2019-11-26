@@ -7,11 +7,11 @@
 'use strict';
 
 /* globals ControllerStateMachine */
-Cu.import('resource://gre/modules/presentation/ControllerStateMachine.jsm');
+ChromeUtils.import('resource://gre/modules/presentation/ControllerStateMachine.jsm');
 /* globals ReceiverStateMachine */
-Cu.import('resource://gre/modules/presentation/ReceiverStateMachine.jsm');
+ChromeUtils.import('resource://gre/modules/presentation/ReceiverStateMachine.jsm');
 /* globals State */
-Cu.import('resource://gre/modules/presentation/StateMachineHelper.jsm');
+ChromeUtils.import('resource://gre/modules/presentation/StateMachineHelper.jsm');
 
 const testControllerId = 'test-controller-id';
 const testPresentationId = 'test-presentation-id';

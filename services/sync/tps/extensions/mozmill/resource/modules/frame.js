@@ -7,21 +7,21 @@ var EXPORTED_SYMBOLS = ['Collector','Runner','events', 'runTestFile', 'log',
 
 const TIMEOUT_SHUTDOWN_HTTPD = 15000;
 
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
-Cu.import('resource://mozmill/stdlib/httpd.js');
+ChromeUtils.import('resource://mozmill/stdlib/httpd.js');
 
-var broker = {};  Cu.import('resource://mozmill/driver/msgbroker.js', broker);
-var assertions = {}; Cu.import('resource://mozmill/modules/assertions.js', assertions);
-var errors = {}; Cu.import('resource://mozmill/modules/errors.js', errors);
-var os = {};      Cu.import('resource://mozmill/stdlib/os.js', os);
-var strings = {}; Cu.import('resource://mozmill/stdlib/strings.js', strings);
-var arrays = {};  Cu.import('resource://mozmill/stdlib/arrays.js', arrays);
-var withs = {};   Cu.import('resource://mozmill/stdlib/withs.js', withs);
-var utils = {};   Cu.import('resource://mozmill/stdlib/utils.js', utils);
+var broker = {};  ChromeUtils.import('resource://mozmill/driver/msgbroker.js', broker);
+var assertions = {}; ChromeUtils.import('resource://mozmill/modules/assertions.js', assertions);
+var errors = {}; ChromeUtils.import('resource://mozmill/modules/errors.js', errors);
+var os = {};      ChromeUtils.import('resource://mozmill/stdlib/os.js', os);
+var strings = {}; ChromeUtils.import('resource://mozmill/stdlib/strings.js', strings);
+var arrays = {};  ChromeUtils.import('resource://mozmill/stdlib/arrays.js', arrays);
+var withs = {};   ChromeUtils.import('resource://mozmill/stdlib/withs.js', withs);
+var utils = {};   ChromeUtils.import('resource://mozmill/stdlib/utils.js', utils);
 
 var securableModule = {};
-Cu.import('resource://mozmill/stdlib/securable-module.js', securableModule);
+ChromeUtils.import('resource://mozmill/stdlib/securable-module.js', securableModule);
 
 var uuidgen = Cc["@mozilla.org/uuid-generator;1"].getService(Ci.nsIUUIDGenerator);
 
@@ -397,7 +397,7 @@ broker.addObject({'endTest': events.endTest,
                  });
 
 try {
-  Cu.import('resource://jsbridge/modules/Events.jsm');
+  ChromeUtils.import('resource://jsbridge/modules/Events.jsm');
 
   events.addListener('', function (name, obj) {
     Events.fireEvent('mozmill.' + name, obj);
@@ -594,11 +594,11 @@ Collector.prototype.loadTestResources = function () {
   // load resources we want in our tests
   if (mozmill === undefined) {
     mozmill = {};
-    Cu.import("resource://mozmill/driver/mozmill.js", mozmill);
+    ChromeUtils.import("resource://mozmill/driver/mozmill.js", mozmill);
   }
   if (mozelement === undefined) {
     mozelement = {};
-    Cu.import("resource://mozmill/driver/mozelement.js", mozelement);
+    ChromeUtils.import("resource://mozmill/driver/mozelement.js", mozelement);
   }
 }
 
@@ -665,7 +665,7 @@ function Runner() {
   this.collector = new Collector();
   this.ended = false;
 
-  var m = {}; Cu.import('resource://mozmill/driver/mozmill.js', m);
+  var m = {}; ChromeUtils.import('resource://mozmill/driver/mozmill.js', m);
   this.platform = m.platform;
 
   events.fireEvent('startRunner', true);

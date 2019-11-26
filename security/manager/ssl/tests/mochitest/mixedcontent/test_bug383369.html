@@ -45,7 +45,7 @@
       prefBranch.setIntPref("folderList", 2);
 
       const { Downloads } =
-        Cu.import("resource://gre/modules/Downloads.jsm", {});
+        ChromeUtils.import("resource://gre/modules/Downloads.jsm", {});
       Downloads.getList(Downloads.PUBLIC).then(list => {
         list.addView({
           onDownloadAdded(aDownload) {
