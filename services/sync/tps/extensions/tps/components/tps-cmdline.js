@@ -16,8 +16,8 @@ const nsIComponentRegistrar          = Ci.nsIComponentRegistrar;
 const nsISupportsString              = Ci.nsISupportsString;
 const nsIWindowWatcher               = Ci.nsIWindowWatcher;
 
-Cu.import("resource://gre/modules/XPCOMUtils.jsm");
-Cu.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
+ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 function TPSCmdLineHandler() {}
 
@@ -63,8 +63,8 @@ TPSCmdLineHandler.prototype = {
                 .getService(Ci.nsIIOService2);
       ios.manageOfflineStatus = false;
       ios.offline = false;
-      Cu.import("resource://tps/tps.jsm");
-      Cu.import("resource://tps/quit.js", TPS);
+      ChromeUtils.import("resource://tps/tps.jsm");
+      ChromeUtils.import("resource://tps/quit.js", TPS);
       TPS.RunTestPhase(uri, phase, logfile, options);
     };
     Services.obs.addObserver(onStartupFinished, "browser-delayed-startup-finished");

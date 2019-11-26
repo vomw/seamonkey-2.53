@@ -1,5 +1,5 @@
 
-Cu.import("resource://gre/modules/addons/AddonSettings.jsm")
+ChromeUtils.import("resource://gre/modules/addons/AddonSettings.jsm")
 
 function run_test() {
   run_next_test();

@@ -1,4 +1,4 @@
-Cu.import("resource://gre/modules/ObjectUtils.jsm");
+ChromeUtils.import("resource://gre/modules/ObjectUtils.jsm");
 
 function run_test() {
   run_next_test();

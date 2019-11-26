@@ -10,7 +10,7 @@
 
 /* exported init, loadHomepage */
 
-Cu.import("resource://gre/modules/AddonManager.jsm");
+ChromeUtils.import("resource://gre/modules/AddonManager.jsm");
 
 function init() {
   var addon = window.arguments[0];

@@ -6,7 +6,7 @@
 // Tests exports from Timer.jsm
 
 var imported = {};
-Cu.import("resource://gre/modules/Timer.jsm", imported);
+ChromeUtils.import("resource://gre/modules/Timer.jsm", imported);
 
 function run_test() {
   run_next_test();
