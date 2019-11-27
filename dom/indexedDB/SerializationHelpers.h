@@ -86,11 +86,9 @@ struct ParamTraits<mozilla::dom::IDBCursor::Direction> :
 template <>
 struct ParamTraits<mozilla::dom::IDBTransaction::Mode> :
   public ContiguousEnumSerializer<
-                          mozilla::dom::IDBTransaction::Mode,
-                          mozilla::dom::IDBTransaction::READ_ONLY,
-                          mozilla::dom::IDBTransaction::MODE_INVALID>
-{ };
-
+           mozilla::dom::IDBTransaction::Mode,
+           mozilla::dom::IDBTransaction::Mode::ReadOnly,
+           mozilla::dom::IDBTransaction::Mode::Invalid> {};
 } // namespace IPC
 
 #endif // mozilla_dom_indexeddb_serializationhelpers_h__
