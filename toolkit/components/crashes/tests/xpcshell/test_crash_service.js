@@ -76,7 +76,7 @@ async function test_addCrashBase(crashId, allThreads) {
   Assert.ok(crash.metadata.StackTraces, "The StackTraces field is present.\n");
 
   try {
-    let stackTraces = JSON.parse(crash.metadata.StackTraces);
+    let stackTraces = crash.metadata.StackTraces;
     Assert.equal(stackTraces.status, "OK");
     Assert.ok(stackTraces.crash_info, "The crash_info field is populated.");
     Assert.ok(stackTraces.modules && (stackTraces.modules.length > 0),

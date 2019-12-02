@@ -12,6 +12,7 @@
 #ifdef ENABLE_TESTS
 #include <winternl.h>
 #endif // ENABLE_TESTS
+#include "CrashAnnotations.h"
 #include "mozilla/Attributes.h"
 #include "mozilla/Types.h"
 
@@ -25,7 +26,7 @@ enum DllBlocklistInitFlags
 };
 
 MFBT_API void DllBlocklist_Initialize(uint32_t aInitFlags = eDllBlocklistInitFlagDefault);
-MFBT_API void DllBlocklist_WriteNotes(HANDLE file);
+MFBT_API void DllBlocklist_WriteNotes(CrashReporter::AnnotationWriter& aWriter);
 MFBT_API bool DllBlocklist_CheckStatus();
 
 #ifdef ENABLE_TESTS
