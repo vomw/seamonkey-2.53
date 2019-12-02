@@ -25,6 +25,7 @@ ChromeUtils.import("resource://gre/modules/Services.jsm");
 ChromeUtils.import("resource://gre/modules/Timer.jsm");
 ChromeUtils.import("resource://testing-common/TestUtils.jsm");
 ChromeUtils.import("resource://testing-common/ContentTask.jsm");
+ChromeUtils.import("resource://gre/modules/osfile.jsm");
 
 Cc["@mozilla.org/globalmessagemanager;1"]
   .getService(Ci.nsIMessageListenerManager)
@@ -1150,10 +1151,6 @@ var BrowserTestUtils = {
   async crashBrowser(browser, shouldShowTabCrashPage = true,
                      shouldClearMinidumps = true) {
     let extra = {};
-    let KeyValueParser = {};
-    if (AppConstants.MOZ_CRASHREPORTER) {
-      ChromeUtils.import("resource://gre/modules/KeyValueParser.jsm", KeyValueParser);
-    }
 
     if (!browser.isRemoteBrowser) {
       throw new Error("<xul:browser> needs to be remote in order to crash");
@@ -1237,17 +1234,21 @@ var BrowserTestUtils = {
 
         if (dumpID) {
           removalPromise = Services.crashmanager.ensureCrashIsPresent(dumpID)
-                                                .then(() => {
+                                                .then(async () => {
             let minidumpDirectory = getMinidumpDirectory();
             let extrafile = minidumpDirectory.clone();
             extrafile.append(dumpID + ".extra");
             if (extrafile.exists()) {
-              dump(`\nNo .extra file for dumpID: ${dumpID}\n`);
               if (AppConstants.MOZ_CRASHREPORTER) {
-                extra = KeyValueParser.parseKeyValuePairsFromFile(extrafile);
+                let extradata = await OS.File.read(extrafile.path, {
+                    encoding: "utf-8",
+                });
+                extra = JSON.parse(extradata);
               } else {
                 dump("\nCrashReporter not enabled - will not return any extra data\n");
               }
+            } else {
+              dump(`\nNo .extra file for dumpID: ${dumpID}\n`);
             }
 
             if (shouldClearMinidumps) {
