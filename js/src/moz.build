@@ -661,7 +661,8 @@ ReservedWordsGenerated.inputs += [
 
 DIRS += [
     'build',
-]
+] + (['new-regexp'] if CONFIG['ENABLE_NEW_REGEXP'] else [])
+
 
 FINAL_LIBRARY = 'js'
 
