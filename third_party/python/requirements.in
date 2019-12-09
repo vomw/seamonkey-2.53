@@ -15,5 +15,5 @@ redo==2.0.3
 requests==2.9.1
 responses==0.10.6
 six==1.13.0
-virtualenv==15.2.0
+virtualenv==16.7.8
 voluptuous==0.11.5
