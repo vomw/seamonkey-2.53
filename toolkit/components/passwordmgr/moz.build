@@ -34,33 +34,20 @@ EXTRA_COMPONENTS += [
     'nsLoginInfo.js',
     'nsLoginManager.js',
     'nsLoginManagerPrompter.js',
-]
-
-EXTRA_PP_COMPONENTS += [
     'passwordmgr.manifest',
+    'storage-json.js',
 ]
 
 EXTRA_JS_MODULES += [
     'InsecurePasswordUtils.jsm',
     'LoginHelper.jsm',
+    'LoginImport.jsm',
     'LoginManagerContent.jsm',
     'LoginManagerParent.jsm',
     'LoginRecipes.jsm',
+    'LoginStore.jsm',
     'OSCrypto.jsm',
 ]
-
-if CONFIG['OS_TARGET'] == 'Android':
-    EXTRA_COMPONENTS += [
-        'storage-mozStorage.js',
-    ]
-else:
-    EXTRA_COMPONENTS += [
-        'storage-json.js',
-    ]
-    EXTRA_JS_MODULES += [
-        'LoginImport.jsm',
-        'LoginStore.jsm',
-    ]
 
 if CONFIG['OS_TARGET'] == 'WINNT':
     EXTRA_JS_MODULES += [
