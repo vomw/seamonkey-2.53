@@ -6,6 +6,7 @@ from __future__ import absolute_import, print_function
 
 import ctypes
 import os
+import six
 import sys
 
 from mozprocess.processhandler import ProcessHandlerMixin
@@ -69,7 +70,7 @@ def InvokeClWithDependencyGeneration(cmdline):
     cmdline += ['-showIncludes']
 
     mk = Makefile()
-    rule = mk.create_rule([target])
+    rule = mk.create_rule([six.ensure_text(target)])
     rule.add_dependencies([normcase(source)])
 
     def on_line(line):
