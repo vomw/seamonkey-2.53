@@ -11,6 +11,7 @@ from __future__ import absolute_import, print_function
 
 import argparse
 import os
+import six
 import sys
 
 from io import BytesIO
@@ -35,7 +36,8 @@ def process(input_dir, inc_paths, cache_dir, header_dir, xpt_dir, deps_dir, modu
 
     # Write out dependencies for Python modules we import. If this list isn't
     # up to date, we will not re-process XPIDL files if the processor changes.
-    rule.add_dependencies(iter_modules_in_path(topsrcdir))
+    rule.add_dependencies(six.ensure_text(s) for s in
+                          iter_modules_in_path(topsrcdir))
 
     for stem in stems:
         path = os.path.join(input_dir, '%s.idl' % stem)
@@ -51,7 +53,7 @@ def process(input_dir, inc_paths, cache_dir, header_dir, xpt_dir, deps_dir, modu
         xpt.seek(0)
         xpts[stem] = xpt
 
-        rule.add_dependencies(idl.deps)
+        rule.add_dependencies(six.ensure_text(s) for s in idl.deps)
 
         with FileAvoidWrite(header_path) as fh:
             print_header(idl, fh, path)
@@ -60,7 +62,7 @@ def process(input_dir, inc_paths, cache_dir, header_dir, xpt_dir, deps_dir, modu
     xpt_path = os.path.join(xpt_dir, '%s.xpt' % module)
     xpt_link(xpts.values()).write(xpt_path)
 
-    rule.add_targets([xpt_path])
+    rule.add_targets([six.ensure_text(xpt_path)])
     if deps_dir:
         deps_path = os.path.join(deps_dir, '%s.pp' % module)
         with FileAvoidWrite(deps_path) as fh:
