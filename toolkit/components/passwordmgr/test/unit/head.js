@@ -60,8 +60,11 @@ add_task(async function test_common_initialize()
   // Before initializing the service for the first time, we should copy the key
   // file required to decrypt the logins contained in the SQLite databases used
   // by migration tests.  This file is not required for the other tests.
-  await OS.File.copy(do_get_file("data/key3.db").path,
-                     OS.Path.join(OS.Constants.Path.profileDir, "key3.db"));
+  const keyDBName = "key4.db";
+  await OS.File.copy(
+    do_get_file(`data/${keyDBName}`).path,
+    OS.Path.join(OS.Constants.Path.profileDir, keyDBName)
+  );
 
   // Ensure that the service and the storage module are initialized.
   await Services.logins.initializationPromise;
