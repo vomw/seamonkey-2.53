@@ -33,7 +33,6 @@ py2commands="
     cramtest
     crashtest
     devtools-css-db
-    doc
     doctor
     dxr
     empty-makefiles

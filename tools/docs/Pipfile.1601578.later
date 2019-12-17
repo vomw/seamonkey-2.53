@@ -1,0 +1,13 @@
+--- Pipfile
++++ Pipfile
+@@ -14,9 +14,9 @@ scandir = "~=1.9.0"
+ singledispatch = "~=3.4.0"
+ sphinx-js = "~=2.8"
+ sphinx-rtd-theme = "~=0.4.2"
+ sphinxcontrib-mermaid = "~=0.3.1"
+ sphinx = "~=1.8.5"
+ tornado = "~=5.1.1"
+ 
+ [requires]
+-python_version = "2.7"
++python_version = "3"
