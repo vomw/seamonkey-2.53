@@ -50,6 +50,7 @@ import mozpack.path as mozpath
 from types import FunctionType
 
 import itertools
+import six
 
 
 class ContextDerivedValue(object):
@@ -307,7 +308,7 @@ class BaseCompileFlags(ContextDerivedValue, dict):
 
         klass_name = self.__class__.__name__
         for k, v, build_vars in self.flag_variables:
-            if not isinstance(k, unicode):
+            if not isinstance(k, six.text_type):
                 raise ValueError('Flag %s for %s is not a string'
                                  % (k, klass_name))
             if not isinstance(build_vars, tuple):
@@ -322,7 +323,7 @@ class BaseCompileFlags(ContextDerivedValue, dict):
         # a template were set and which were provided as defaults.
         template_name = getattr(context, 'template', None)
         if template_name in (None, 'Gyp'):
-            dict.__init__(self, ((k, v if v is None else TypedList(unicode)(v))
+            dict.__init__(self, ((k, v if v is None else TypedList(six.text_type)(v))
                                  for k, v, _ in self.flag_variables))
         else:
             dict.__init__(self)
@@ -534,7 +535,7 @@ class CompileFlags(BaseCompileFlags):
         dict.__setitem__(self, key, value)
 
 
-class FinalTargetValue(ContextDerivedValue, unicode):
+class FinalTargetValue(ContextDerivedValue, six.text_type):
     def __new__(cls, context, value=""):
         if not value:
             value = 'dist/'
@@ -544,7 +545,7 @@ class FinalTargetValue(ContextDerivedValue, unicode):
                 value += 'bin'
             if context['DIST_SUBDIR']:
                 value += '/' + context['DIST_SUBDIR']
-        return unicode.__new__(cls, value)
+        return six.text_type.__new__(cls, value)
 
 
 def Enum(*values):
@@ -593,7 +594,7 @@ class PathMeta(type):
         return super(PathMeta, cls).__call__(context, value)
 
 
-class Path(ContextDerivedValue, unicode):
+class Path(ContextDerivedValue, six.text_type):
     """Stores and resolves a source path relative to a given context
 
     This class is used as a backing type for some of the sandbox variables.
@@ -624,7 +625,7 @@ class Path(ContextDerivedValue, unicode):
     def __cmp__(self, other):
         if isinstance(other, Path) and self.srcdir != other.srcdir:
             return cmp(self.full_path, other.full_path)
-        return cmp(unicode(self), other)
+        return cmp(six.text_type(self), other)
 
     # __cmp__ is not enough because unicode has __eq__, __ne__, etc. defined
     # and __cmp__ is only used for those when they don't exist.
@@ -932,18 +933,18 @@ ReftestManifestList = OrderedPathListWithAction(read_reftest_manifest)
 OrderedSourceList = ContextDerivedTypedList(SourcePath, StrictOrderingOnAppendList)
 OrderedTestFlavorList = TypedList(Enum(*all_test_flavors()),
                                   StrictOrderingOnAppendList)
-OrderedStringList = TypedList(unicode, StrictOrderingOnAppendList)
+OrderedStringList = TypedList(six.text_type, StrictOrderingOnAppendList)
 DependentTestsEntry = ContextDerivedTypedRecord(('files', OrderedSourceList),
                                                 ('tags', OrderedStringList),
                                                 ('flavors', OrderedTestFlavorList))
 BugzillaComponent = TypedNamedTuple('BugzillaComponent',
-                                    [('product', unicode), ('component', unicode)])
+                                    [('product', six.text_type), ('component', six.text_type)])
 SchedulingComponents = ContextDerivedTypedRecord(
-        ('inclusive', TypedList(unicode, StrictOrderingOnAppendList)),
-        ('exclusive', TypedList(unicode, StrictOrderingOnAppendList)))
+        ('inclusive', TypedList(six.text_type, StrictOrderingOnAppendList)),
+        ('exclusive', TypedList(six.text_type, StrictOrderingOnAppendList)))
 
 GeneratedFilesList = StrictOrderingOnAppendListWithFlagsFactory({
-    'script': unicode,
+    'script': six.text_type,
     'inputs': list,
     'force': bool,
     'flags': list, })
@@ -1265,8 +1266,8 @@ VARIABLES = {
         ),
 
     'RUST_LIBRARY_TARGET_DIR': (
-        unicode,
-        unicode,
+        six.text_type,
+        six.text_type,
         """Where CARGO_TARGET_DIR should point when compiling this library.  If
         not set, it defaults to the current objdir.  It should be a relative path
         to the current objdir; absolute paths should not be used.
@@ -1287,13 +1288,13 @@ VARIABLES = {
         ),
 
     'RUST_TESTS': (
-        TypedList(unicode),
+        TypedList(six.text_type),
         list,
         """Names of Rust tests to build and run via `cargo test`.
         """),
 
     'RUST_TEST_FEATURES': (
-        TypedList(unicode),
+        TypedList(six.text_type),
         list,
         """Cargo features to activate for RUST_TESTS.
         """
@@ -1550,7 +1551,7 @@ VARIABLES = {
                         """Like ``OBJDIR_FILES``, with preprocessing. Use sparingly.
         """),
 
-    'FINAL_LIBRARY': (unicode, unicode,
+    'FINAL_LIBRARY': (six.text_type, six.text_type,
                       """Library in which the objects of the current directory will be linked.
 
         This variable contains the name of a library, defined elsewhere with
@@ -1591,7 +1592,7 @@ VARIABLES = {
         with the host compiler.
         """),
 
-    'HOST_LIBRARY_NAME': (unicode, unicode,
+    'HOST_LIBRARY_NAME': (six.text_type, six.text_type,
                           """Name of target library generated when cross compiling.
         """),
 
@@ -1602,7 +1603,7 @@ VARIABLES = {
         libraries that link into this library via FINAL_LIBRARY.
         """),
 
-    'LIBRARY_NAME': (unicode, unicode,
+    'LIBRARY_NAME': (six.text_type, six.text_type,
                      """The code name of the library generated for a directory.
 
         By default STATIC_LIBRARY_NAME and SHARED_LIBRARY_NAME take this name.
@@ -1614,20 +1615,20 @@ VARIABLES = {
         ``example/components/xpcomsample.lib`` on Windows.
         """),
 
-    'SHARED_LIBRARY_NAME': (unicode, unicode,
+    'SHARED_LIBRARY_NAME': (six.text_type, six.text_type,
                             """The name of the static library generated for a directory, if it needs to
         differ from the library code name.
 
         Implies FORCE_SHARED_LIB.
         """),
 
-    'SHARED_LIBRARY_OUTPUT_CATEGORY': (unicode, unicode,
+    'SHARED_LIBRARY_OUTPUT_CATEGORY': (six.text_type, six.text_type,
                                        """The output category for this context's shared library. If set this will
         correspond to the build command that will build this shared library, and
         the library will not be built as part of the default build.
         """),
 
-    'RUST_LIBRARY_OUTPUT_CATEGORY': (unicode, unicode,
+    'RUST_LIBRARY_OUTPUT_CATEGORY': (six.text_type, six.text_type,
                                      """The output category for this context's rust library. If set this will
         correspond to the build command that will build this rust library, and
         the library will not be built as part of the default build.
@@ -1640,7 +1641,7 @@ VARIABLES = {
         Implies FORCE_SHARED_LIB.
         """),
 
-    'STATIC_LIBRARY_NAME': (unicode, unicode,
+    'STATIC_LIBRARY_NAME': (six.text_type, six.text_type,
                             """The name of the static library generated for a directory, if it needs to
         differ from the library code name.
 
@@ -1672,31 +1673,31 @@ VARIABLES = {
 
         This variable contains a list of system libaries to link against.
         """),
-    'RCFILE': (Path, unicode,
+    'RCFILE': (Path, six.text_type,
                """The program .rc file.
 
         This variable can only be used on Windows.
         """),
 
-    'RESFILE': (unicode, unicode,
+    'RESFILE': (six.text_type, six.text_type,
                 """The program .res file.
 
         This variable can only be used on Windows.
         """),
 
-    'RCINCLUDE': (Path, unicode,
+    'RCINCLUDE': (Path, six.text_type,
                   """The resource script file to be included in the default .res file.
 
         This variable can only be used on Windows.
         """),
 
-    'DEFFILE': (Path, unicode,
+    'DEFFILE': (Path, six.text_type,
                 """The program .def (module definition) file.
 
         This variable can only be used on Windows.
         """),
 
-    'SYMBOLS_FILE': (Path, unicode,
+    'SYMBOLS_FILE': (Path, six.text_type,
                      """A file containing a list of symbols to export from a shared library.
 
         The given file contains a list of symbols to be exported, and is
@@ -1717,7 +1718,7 @@ VARIABLES = {
         ``BIN_SUFFIX``, the name will remain unchanged.
         """),
 
-    'SONAME': (unicode, unicode,
+    'SONAME': (six.text_type, six.text_type,
                """The soname of the shared object currently being linked
 
         soname is the "logical name" of a shared object, often used to provide
@@ -1799,7 +1800,7 @@ VARIABLES = {
         ``GENERATED_FILES``.
         """),
 
-    'PROGRAM': (unicode, unicode,
+    'PROGRAM': (six.text_type, six.text_type,
                 """Compiled executable name.
 
         If the configuration token ``BIN_SUFFIX`` is set, its value will be
@@ -1807,7 +1808,7 @@ VARIABLES = {
         ``BIN_SUFFIX``, ``PROGRAM`` will remain unchanged.
         """),
 
-    'HOST_PROGRAM': (unicode, unicode,
+    'HOST_PROGRAM': (six.text_type, six.text_type,
                      """Compiled host executable name.
 
         If the configuration token ``HOST_BIN_SUFFIX`` is set, its value will be
@@ -1845,7 +1846,7 @@ VARIABLES = {
         files.
         """),
 
-    'XPIDL_MODULE': (unicode, unicode,
+    'XPIDL_MODULE': (six.text_type, six.text_type,
                      """XPCOM Interface Definition Module Name.
 
         This is the name of the ``.xpt`` file that is created by linking
@@ -1990,16 +1991,15 @@ VARIABLES = {
                            """List of manifest files defining cram unit tests.
         """),
 
-
     # The following variables are used to control the target of installed files.
-    'XPI_NAME': (unicode, unicode,
+    'XPI_NAME': (six.text_type, six.text_type,
                  """The name of an extension XPI to generate.
 
         When this variable is present, the results of this directory will end up
         being packaged into an extension instead of the main dist/bin results.
         """),
 
-    'DIST_SUBDIR': (unicode, unicode,
+    'DIST_SUBDIR': (six.text_type, six.text_type,
                     """The name of an alternate directory to install files to.
 
         When this variable is present, the results of this directory will end up
@@ -2007,7 +2007,7 @@ VARIABLES = {
         otherwise be placed.
         """),
 
-    'FINAL_TARGET': (FinalTargetValue, unicode,
+    'FINAL_TARGET': (FinalTargetValue, six.text_type,
                      """The name of the directory to install targets to.
 
         The directory is relative to the top of the object directory. The
@@ -2038,7 +2038,7 @@ VARIABLES = {
 
     'GYP_DIRS': (StrictOrderingOnAppendListWithFlagsFactory({
             'variables': dict,
-            'input': unicode,
+            'input': six.text_type,
             'sandbox_vars': dict,
             'no_chromium': bool,
             'no_unified': bool,
