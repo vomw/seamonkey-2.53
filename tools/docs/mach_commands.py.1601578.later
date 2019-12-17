@@ -1,0 +1,20 @@
+--- mach_commands.py
++++ mach_commands.py
+@@ -229,16 +229,16 @@ class Documentation(MachCommandBase):
+         try:
+             from mozfile import which
+             exe_name = which('jsdoc')
+             out = subprocess.check_output([exe_name, '--version'])
+             version = out.split()[1]
+         except subprocess.CalledProcessError:
+             version = None
+ 
+-        if not version or not version.startswith('3.5'):
++        if not version or not version.startswith(b'3.5'):
+             return 1
+ 
+ 
+ def die(msg, exit_code=1):
+     msg = '%s: %s' % (sys.argv[0], msg)
+     print(msg, file=sys.stderr)
+     return exit_code
