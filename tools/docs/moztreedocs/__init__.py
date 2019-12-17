@@ -112,7 +112,7 @@ class SphinxManager(object):
         m.populate_registry(copier)
         copier.copy(self._docs_dir)
 
-        with open(self._index_path, 'rb') as fh:
+        with open(self.index_path, 'r') as fh:
             data = fh.read()
 
         indexes = ['%s/index' % p for p in sorted(self._trees.keys())]
@@ -123,7 +123,7 @@ class SphinxManager(object):
         packages = '\n   '.join(sorted(packages))
         data = data.format(indexes=indexes, python_packages=packages)
 
-        with open(os.path.join(self._docs_dir, 'index.rst'), 'wb') as fh:
+        with open(os.path.join(self._docs_dir, 'index.rst'), 'w') as fh:
             fh.write(data)
 
 
