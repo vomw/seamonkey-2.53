@@ -1,0 +1,27 @@
+--- __init__.py
++++ __init__.py
+@@ -117,22 +117,22 @@ class _SphinxManager(object):
+             sphinx.ext.apidoc.main(argv=args)
+ 
+     def _process_markdown(self, m, markdown_file, dest):
+         """
+         When dealing with a markdown file, we check if we have a front matter.
+         If this is the case, we read the information, create a temporary file,
+         reuse the front matter info into the md file
+         """
+-        with open(markdown_file) as f:
++        with open(markdown_file, "r") as f:
+             # Load the front matter header
+             post = frontmatter.load(f)
+             if len(post.keys()) > 0:
+                 # Has a front matter, use it
+-                with tempfile.NamedTemporaryFile(delete=False) as fh:
++                with tempfile.NamedTemporaryFile("w", delete=False) as fh:
+                     # Use the frontmatter title
+                     fh.write(post["title"] + "\n")
+                     # Add the md syntax for the title
+                     fh.write('=' * len(post["title"]) + "\n")
+                     # If there is a summary, add it
+                     if "summary" in post:
+                         fh.write(post["summary"] + "\n")
+                     # Write the content

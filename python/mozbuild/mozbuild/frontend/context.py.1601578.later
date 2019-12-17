@@ -1,0 +1,35 @@
+--- context.py
++++ context.py
+@@ -1672,71 +1673,71 @@ VARIABLES = {
+ 
+     'SANDBOXED_WASM_LIBRARY_NAME': (
+-        unicode, unicode,
++        six.text_type, six.text_type,
+         """The name of the static sandboxed wasm library generated for a directory.
+         """),
+ 
+     'SHARED_LIBRARY_OUTPUT_CATEGORY': (six.text_type, six.text_type,
+                                        """The output category for this context's shared library. If set this will
+         correspond to the build command that will build this shared library, and
+         the library will not be built as part of the default build.
+         """),
+ 
+@@ -2164,17 +2165,17 @@ VARIABLES = {
+             (...)
+         """),
+ 
+     'GN_DIRS': (StrictOrderingOnAppendListWithFlagsFactory({
+             'variables': dict,
+             'sandbox_vars': dict,
+             'non_unified_sources': StrictOrderingOnAppendList,
+             'mozilla_flags': list,
+-            'gn_target': unicode,
++            'gn_target': six.text_type,
+         }), list,
+         """List of dirs containing gn files describing targets to build. Attributes:
+             - variables, a dictionary containing variables and values to pass
+               to `gn gen`.
+             - sandbox_vars, a dictionary containing variables and values to
+               pass to the mozbuild processor on top of those derived from gn.
+             - non_unified_sources, a list containing sources files, relative to
+               the current moz.build, that should be excluded from source file
