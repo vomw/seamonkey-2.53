@@ -1,0 +1,24 @@
+--- test_chunking.py
++++ test_chunking.py
+@@ -198,20 +199,20 @@ class ChunkByRuntime(TestCase):
+     def get_runtimes(self, tests):
+         runtimes = defaultdict(int)
+         for test in tests:
+             runtimes[test['manifest_relpath']] += random.randint(0, 100)
+         return runtimes
+ 
+     def chunk_by_round_robin(self, tests, total, runtimes):
+         tests_by_manifest = []
+-        for manifest, runtime in runtimes.items():
++        for manifest, runtime in iteritems(runtimes):
+             mtests = [t for t in tests if t['manifest_relpath'] == manifest]
+             tests_by_manifest.append((runtime, mtests))
+         tests_by_manifest.sort(key=lambda x: x[0], reverse=False)
+ 
+         chunks = [[] for i in range(total)]
+         d = 1  # direction
+         i = 0
+         for runtime, batch in tests_by_manifest:
+             chunks[i].extend(batch)
+ 
+             # "draft" style (last pick goes first in the next round)
