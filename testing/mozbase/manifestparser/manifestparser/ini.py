@@ -22,12 +22,12 @@ class IniParseError(Exception):
         super(IniParseError, self).__init__(msg)
 
 
-def read_ini(fp, variables=None, default='DEFAULT', comments=None,
+def read_ini(fp, defaults=None, default='DEFAULT', comments=None,
              separators=None, strict=True, handle_defaults=True):
     """
     read an .ini file and return a list of [(section, values)]
     - fp : file pointer or path to read
-    - variables : default set of variables
+    - defaults : default set of variables
     - default : name of the section for the default section
     - comments : characters that if they start a line denote a comment
     - separators : strings that denote key, value separation in order
@@ -36,7 +36,8 @@ def read_ini(fp, variables=None, default='DEFAULT', comments=None,
     """
 
     # variables
-    variables = variables or {}
+    defaults = defaults or {}
+    default_section = {}
     comments = comments or ('#',)
     separators = separators or ('=', ':')
     sections = []
@@ -87,7 +88,7 @@ def read_ini(fp, variables=None, default='DEFAULT', comments=None,
                 if strict:
                     assert default not in section_names
                 section_names.add(default)
-                current_section = variables
+                current_section = default_section
                 continue
 
             if strict:
@@ -120,11 +121,13 @@ def read_ini(fp, variables=None, default='DEFAULT', comments=None,
                 value = value.strip()
                 key_indent = line_indent
 
+                # make sure this key isn't already in the section
+                if key:
+                    assert key not in current_section
+
                 if strict:
-                    # make sure this key isn't already in the section or empty
+                    # make sure this key isn't empty
                     assert key
-                    if current_section is not variables:
-                        assert key not in current_section
 
                 current_section[key] = value
                 break
@@ -132,9 +135,12 @@ def read_ini(fp, variables=None, default='DEFAULT', comments=None,
             # something bad happened!
             raise IniParseError(fp, linenum, "Unexpected line '{}'".format(stripped))
 
-    global_vars = variables if handle_defaults else {}
-    sections = [(i, combine_fields(global_vars, j)) for i, j in sections]
-    return sections
+    # merge global defaults with the DEFAULT section
+    defaults = combine_fields(defaults, default_section)
+    if handle_defaults:
+        # merge combined defaults into each section
+        sections = [(i, combine_fields(defaults, j)) for i, j in sections]
+    return sections, defaults
 
 
 def combine_fields(global_vars, local_vars):
@@ -145,7 +151,7 @@ def combine_fields(global_vars, local_vars):
     if not global_vars:
         return local_vars
     if not local_vars:
-        return global_vars
+        return global_vars.copy()
     field_patterns = {
         'skip-if': '(%s) || (%s)',
         'support-files': '%s %s',
