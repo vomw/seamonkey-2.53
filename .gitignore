@@ -10,7 +10,6 @@ ID
 !/browser/extensions/screenshots/webextension/_locales/id/
 .DS_Store*
 *.pdb
-*.egg-info
 
 # Vim swap files.
 .*.sw[a-z]

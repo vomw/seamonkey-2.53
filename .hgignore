@@ -7,7 +7,6 @@
 (^|/)ID$
 (^|/)\.DS_Store$
 \.pdb
-\.egg-info
 
 # Vim swap files.
 ^\.sw.$
