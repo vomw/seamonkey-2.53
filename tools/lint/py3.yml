@@ -15,7 +15,6 @@ py3:
         - ipc/ipdl
         - layout/reftests
         - layout/style
-        - layout/tools/reftest
         - memory/replace
         - nsprpub
         - python/safety
