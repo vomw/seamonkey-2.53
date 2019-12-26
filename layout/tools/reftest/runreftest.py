@@ -5,7 +5,7 @@
 """
 Runs the reftest test harness.
 """
-from __future__ import print_function
+from __future__ import absolute_import, print_function
 
 import collections
 import copy
@@ -77,6 +77,18 @@ summaryLines = [('Successful', [('pass', 'pass'), ('loadOnly', 'load only')]),
                                     ('random', 'random'),
                                     ('skipped', 'skipped'),
                                     ('slow', 'slow')])]
+
+
+if sys.version_info[0] == 3:
+    def reraise_(tp_, value_, tb_=None):
+        if value_ is None:
+            value_ = tp_()
+        if value_.__traceback__ is not tb_:
+            raise value_.with_traceback(tb_)
+        raise value_
+
+else:
+    exec("def reraise_(tp_, value_, tb_=None):\n    raise tp_, value_, tb_\n")
 
 
 def update_mozinfo():
