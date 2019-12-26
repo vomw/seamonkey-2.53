@@ -13,7 +13,6 @@ py3:
         - intl/icu
         - ipc/chromium
         - ipc/ipdl
-        - layout/reftests
         - layout/style
         - memory/replace
         - nsprpub
