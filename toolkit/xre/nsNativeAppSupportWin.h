@@ -13,8 +13,6 @@
 
 // Constants identifying Win32 "native" resources.
 
-#ifdef MOZ_PHOENIX
-
 // Splash screen dialog ID.
 #define IDD_SPLASH  100
 
@@ -31,8 +29,6 @@
 #define IDI_PBMODE 5
 #ifndef IDI_APPLICATION
 #define IDI_APPLICATION 32512
-#endif
-
 #endif
 
 // String that goes in the WinXP Start Menu.
