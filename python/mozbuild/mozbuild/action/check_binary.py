@@ -20,8 +20,8 @@ from mozpack.executables import (
 )
 
 
-STDCXX_MAX_VERSION = Version('3.4.17')
-GLIBC_MAX_VERSION = Version('2.12')
+STDCXX_MAX_VERSION = Version('3.4.19')
+GLIBC_MAX_VERSION = Version('2.17')
 LIBGCC_MAX_VERSION = Version('4.8')
 
 HOST = {
@@ -302,10 +302,9 @@ def checks(target, binary):
     if 'clang-plugin' in binary:
         target = HOST
     checks = []
-    if target['MOZ_LIBSTDCXX_VERSION']:
-        checks.append(check_stdcxx)
-        checks.append(check_libgcc)
-        checks.append(check_glibc)
+    checks.append(check_stdcxx)
+    checks.append(check_libgcc)
+    checks.append(check_glibc)
 
     # Disabled for local builds because of readelf performance: See bug 1472496
     if not buildconfig.substs.get('DEVELOPER_OPTIONS'):
@@ -326,10 +325,16 @@ def checks(target, binary):
         except Skip:
             pass
         except RuntimeError as e:
-            print('TEST-UNEXPECTED-FAIL | {} | {} | {}'
-                  .format(name, basename, str(e)),
-                  file=sys.stderr)
-            retcode = 1
+            if target['MOZ_LIBSTDCXX_VERSION'] or (name != 'check_stdcxx' \
+               and name != 'check_libgcc' and name != 'check_glibc'):
+                print('TEST-UNEXPECTED-FAIL | {} | {} | {}'
+                      .format(name, basename, str(e)),
+                      file=sys.stderr)
+                retcode = 1
+            else:
+                print('TEST-NOTICE CHECK USED LIBRARY VERSION | {} | {} | {}'
+                      .format(name, basename, str(e)),
+                      file=sys.stderr)
     return retcode
 
 
