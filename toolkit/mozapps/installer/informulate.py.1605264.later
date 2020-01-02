@@ -1,0 +1,42 @@
+--- informulate.py
++++ informulate.py
+@@ -42,21 +42,21 @@ def main():
+                            for x in important_substitutions}
+     build_id = os.environ['MOZ_BUILD_DATE']
+     all_key_value_pairs.update({
+         'buildid': build_id,
+         'moz_source_stamp': buildconfig.substs['MOZ_SOURCE_CHANGESET'],
+         'moz_pkg_platform': args.pkg_platform,
+     })
+ 
+-    with open(args.output_json, 'wb') as f:
++    with open(args.output_json, 'wt') as f:
+         json.dump(all_key_value_pairs, f, indent=2, sort_keys=True)
+         f.write('\n')
+ 
+-    with open(args.buildhub_json, 'wb') as f:
++    with open(args.buildhub_json, 'wt') as f:
+         build_time = datetime.datetime.strptime(build_id, '%Y%m%d%H%M%S')
+         s = buildconfig.substs
+         record = {
+             'build': {
+                 'id': build_id,
+                 'date': build_time.isoformat() + 'Z',
+                 'as': s['AS'],
+                 'cc': s['CC'],
+@@ -95,14 +95,14 @@ def main():
+                 'mimetype': 'application/octet-stream',
+                 'date': mtime.isoformat() + 'Z',
+                 'size': st.st_size,
+             }
+ 
+         json.dump(record, f, indent=2, sort_keys=True)
+         f.write('\n')
+ 
+-    with open(args.output_txt, 'wb') as f:
++    with open(args.output_txt, 'wt') as f:
+         f.write('buildID={}\n'.format(build_id))
+ 
+ 
+ if __name__ == '__main__':
+     main()

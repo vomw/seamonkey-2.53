@@ -37,7 +37,7 @@ def main():
     all_key_value_pairs = dict([(x.lower(), buildconfig.substs[x]) for x in important_substitutions])
     all_key_value_pairs.update(parse_cmdline(sys.argv[2:]))
 
-    with open(sys.argv[1], "w+") as f:
+    with open(sys.argv[1], "wt") as f:
         json.dump(all_key_value_pairs, f, indent=2, sort_keys=True)
         f.write('\n')
 
