@@ -11,6 +11,7 @@ codespell:
         - testing/mozbase/docs
         - toolkit/components/extensions/docs
         - toolkit/crashreporter/docs
+        - tools/moztreedocs/
         - tools/lint
     # List of extensions coming from:
     # tools/lint/{flake8,eslint}.yml

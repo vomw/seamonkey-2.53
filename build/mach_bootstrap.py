@@ -63,9 +63,9 @@ MACH_MODULES = [
     'testing/talos/mach_commands.py',
     'testing/xpcshell/mach_commands.py',
     'tools/compare-locales/mach_commands.py',
-    'tools/docs/mach_commands.py',
     'tools/lint/mach_commands.py',
     'tools/mach_commands.py',
+    'tools/moztreedocs/mach_commands.py',
     'tools/power/mach_commands.py',
 ]
 
