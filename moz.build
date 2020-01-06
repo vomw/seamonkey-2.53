@@ -106,4 +106,6 @@ else:
 
 CONFIGURE_SUBST_FILES += ['.cargo/config']
 
+SPHINX_TREES['contributing'] = 'docs/contributing'
+
 include('build/templates.mozbuild')
