@@ -19,7 +19,7 @@ import sphinx.apidoc
 here = os.path.abspath(os.path.dirname(__file__))
 build = MozbuildObject.from_environment(cwd=here)
 
-MAIN_DOC_PATH = os.path.join(build.topsrcdir, 'tools', 'docs')
+MAIN_DOC_PATH = os.path.normpath(os.path.join(build.topsrcdir, 'docs'))
 
 
 @memoize

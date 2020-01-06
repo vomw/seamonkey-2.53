@@ -4,6 +4,7 @@ codespell:
     include:
         - browser/base/content/docs/
         - build/docs
+        - docs/
         - python/docs
         - python/mach/docs/
         - python/mozlint
