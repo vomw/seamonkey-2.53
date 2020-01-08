@@ -10,6 +10,7 @@ import hashlib
 import os
 import unittest
 import shutil
+import six
 import string
 import sys
 import tempfile
@@ -35,8 +36,8 @@ from mozbuild.util import (
     HierarchicalStringList,
     EnumString,
     EnumStringComparisonError,
-    ListWithAction,
     StrictOrderingOnAppendList,
+    StrictOrderingOnAppendListWithAction,
     StrictOrderingOnAppendListWithFlagsFactory,
     TypedList,
     TypedNamedTuple,
@@ -425,7 +426,7 @@ class TestStrictOrderingOnAppendList(unittest.TestCase):
         l2 += l
 
 
-class TestListWithAction(unittest.TestCase):
+class TestStrictOrderingOnAppendListWithAction(unittest.TestCase):
     def setUp(self):
         self.action = lambda a: (a, id(a))
 
@@ -435,54 +436,54 @@ class TestListWithAction(unittest.TestCase):
             self.assertEqual(item, expected[idx])
 
     def test_init(self):
-        l = ListWithAction(action=self.action)
+        l = StrictOrderingOnAppendListWithAction(action=self.action)
         self.assertEqual(len(l), 0)
         original = ['a', 'b', 'c']
-        l = ListWithAction(['a', 'b', 'c'], action=self.action)
-        expected = map(self.action, original)
+        l = StrictOrderingOnAppendListWithAction(['a', 'b', 'c'], action=self.action)
+        expected = [self.action(i) for i in original]
         self.assertSameList(expected, l)
 
         with self.assertRaises(ValueError):
-            ListWithAction('abc', action=self.action)
+            StrictOrderingOnAppendListWithAction('abc', action=self.action)
 
         with self.assertRaises(ValueError):
-            ListWithAction()
+            StrictOrderingOnAppendListWithAction()
 
     def test_extend(self):
-        l = ListWithAction(action=self.action)
+        l = StrictOrderingOnAppendListWithAction(action=self.action)
         original = ['a', 'b']
         l.extend(original)
-        expected = map(self.action, original)
+        expected = [self.action(i) for i in original]
         self.assertSameList(expected, l)
 
         with self.assertRaises(ValueError):
             l.extend('ab')
 
     def test_slicing(self):
-        l = ListWithAction(action=self.action)
+        l = StrictOrderingOnAppendListWithAction(action=self.action)
         original = ['a', 'b']
         l[:] = original
-        expected = map(self.action, original)
+        expected = [self.action(i) for i in original]
         self.assertSameList(expected, l)
 
         with self.assertRaises(ValueError):
             l[:] = 'ab'
 
     def test_add(self):
-        l = ListWithAction(action=self.action)
+        l = StrictOrderingOnAppendListWithAction(action=self.action)
         original = ['a', 'b']
         l2 = l + original
-        expected = map(self.action, original)
+        expected = [self.action(i) for i in original]
         self.assertSameList(expected, l2)
 
         with self.assertRaises(ValueError):
             l + 'abc'
 
     def test_iadd(self):
-        l = ListWithAction(action=self.action)
+        l = StrictOrderingOnAppendListWithAction(action=self.action)
         original = ['a', 'b']
         l += original
-        expected = map(self.action, original)
+        expected = [self.action(i) for i in original]
         self.assertSameList(expected, l)
 
         with self.assertRaises(ValueError):
@@ -531,7 +532,7 @@ class TestStrictOrderingOnAppendListWithFlagsFactory(unittest.TestCase):
 
     def test_strict_ordering_on_append_list_with_flags_factory_extend(self):
         FooList = StrictOrderingOnAppendListWithFlagsFactory({
-            'foo': bool, 'bar': unicode
+            'foo': bool, 'bar': six.text_type
         })
         foo = FooList(['a', 'b', 'c'])
         foo['a'].foo = True
@@ -539,7 +540,7 @@ class TestStrictOrderingOnAppendListWithFlagsFactory(unittest.TestCase):
 
         # Don't allow extending lists with different flag definitions.
         BarList = StrictOrderingOnAppendListWithFlagsFactory({
-            'foo': unicode, 'baz': bool
+            'foo': six.text_type, 'baz': bool
         })
         bar = BarList(['d', 'e', 'f'])
         bar['d'].foo = 'foo'
@@ -581,7 +582,7 @@ class TestStrictOrderingOnAppendListWithFlagsFactory(unittest.TestCase):
         foo += zot
         assertExtended(foo)
 
-        # Test __setslice__.
+        # Test __setitem__.
         foo[3:] = []
         self.assertEqual(len(foo), 3)
         foo[3:] = zot
@@ -744,7 +745,7 @@ class TestTypedList(unittest.TestCase):
         # Adding a TypedList to a TypedList shouldn't even trigger the code
         # that does coercion at all.
         l2 = cls()
-        list.__setslice__(l, 0, -1, [1, 2])
+        list.__setitem__(l, slice(0, -1), [1, 2])
         l2 += l
         self.assertEqual(len(objs), 2)
         self.assertEqual(type(l2[0]), int)
@@ -759,11 +760,11 @@ class TestTypedList(unittest.TestCase):
 
 class TypedTestStrictOrderingOnAppendList(unittest.TestCase):
     def test_init(self):
-        class Unicode(unicode):
-            def __init__(self, other):
-                if not isinstance(other, unicode):
+        class Unicode(six.text_type):
+            def __new__(cls, other):
+                if not isinstance(other, six.text_type):
                     raise ValueError()
-                super(Unicode, self).__init__(other)
+                return six.text_type.__new__(cls, other)
 
         cls = TypedList(Unicode, StrictOrderingOnAppendList)
         l = cls()
@@ -783,7 +784,7 @@ class TypedTestStrictOrderingOnAppendList(unittest.TestCase):
 
 class TestTypedNamedTuple(unittest.TestCase):
     def test_simple(self):
-        FooBar = TypedNamedTuple('FooBar', [('foo', unicode), ('bar', int)])
+        FooBar = TypedNamedTuple('FooBar', [('foo', six.text_type), ('bar', int)])
 
         t = FooBar(foo='foo', bar=2)
         self.assertEquals(type(t), FooBar)
@@ -900,7 +901,8 @@ class TestEnumString(unittest.TestCase):
 
 
 class TestIndentedRepr(unittest.TestCase):
-    def test_indented_repr(self):
+    @unittest.skipUnless(six.PY2, 'requires Python 2')
+    def test_indented_repr_py2(self):
         data = textwrap.dedent(r'''
         {
             'a': 1,
@@ -922,6 +924,24 @@ class TestIndentedRepr(unittest.TestCase):
             'special_chars': '\\\'"\x08\n\t',
             'with_accents': 'éàñ',
         }''').lstrip()
+
+        obj = eval(data)
+
+        self.assertEqual(indented_repr(obj), data)
+
+    @unittest.skipUnless(six.PY3, 'requires Python 3')
+    def test_indented_repr(self):
+        data = textwrap.dedent(r'''
+        {   b'c': 'xyz',
+            'a': 1,
+            'b': b'abc',
+            'd': False,
+            'e': {'a': 1, 'b': b'2', 'c': '3'},
+            'f': [1, b'2', '3'],
+            'pile_of_bytes': b'\xf0\x9f\x92\xa9',
+            'pile_of_poo': '💩',
+            'special_chars': '\\\'"\x08\n\t',
+            'with_accents': 'éàñ'}''').lstrip()
 
         obj = eval(data)
 
