@@ -119,8 +119,11 @@ typedef uint8_t nsHttpVersion;
 // http atoms...
 //-----------------------------------------------------------------------------
 
-struct nsHttpAtom
-{
+struct nsHttpAtom {
+  nsHttpAtom() : _val(nullptr){};
+  explicit nsHttpAtom(const char* val) : _val(val) {}
+  nsHttpAtom(const nsHttpAtom& other) = default;
+
     operator const char *() const { return _val; }
     const char *get() const { return _val; }
 
