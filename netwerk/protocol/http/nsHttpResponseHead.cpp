@@ -340,7 +340,7 @@ nsHttpResponseHead::ParseCachedOriginalHeaders(char *block)
     }
 
     char *p = block;
-    nsHttpAtom hdr = {0};
+    nsHttpAtom hdr;
     nsAutoCString headerNameOriginal;
     nsAutoCString val;
     nsresult rv;
@@ -593,7 +593,7 @@ nsHttpResponseHead::ParseHeaderLine(const nsACString &line)
 nsresult
 nsHttpResponseHead::ParseHeaderLine_locked(const nsACString &line, bool originalFromNetHeaders)
 {
-    nsHttpAtom hdr = {0};
+    nsHttpAtom hdr;
     nsAutoCString headerNameOriginal;
     nsAutoCString val;
 
