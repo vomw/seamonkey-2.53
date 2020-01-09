@@ -24,7 +24,7 @@ namespace net {
 
 // define storage for all atoms
 namespace nsHttp {
-#define HTTP_ATOM(_name, _value) nsHttpAtom _name = { _value };
+#define HTTP_ATOM(_name, _value) nsHttpAtom _name(_value);
 #include "nsHttpAtomList.h"
 #undef HTTP_ATOM
 }
@@ -156,10 +156,8 @@ GetLock()
 }
 
 // this function may be called from multiple threads
-nsHttpAtom
-ResolveAtom(const char *str)
-{
-    nsHttpAtom atom = { nullptr };
+ nsHttpAtom ResolveAtom(const char* str) {
+  nsHttpAtom atom;
 
     if (!str || !sAtomTable)
         return atom;
