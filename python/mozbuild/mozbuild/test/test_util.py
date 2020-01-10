@@ -232,19 +232,19 @@ class TestHierarchicalStringList(unittest.TestCase):
     def test_exports_subdir(self):
         self.assertEqual(self.EXPORTS._children, {})
         self.EXPORTS.foo += ["foo.h"]
-        self.assertItemsEqual(self.EXPORTS._children, {"foo": True})
+        six.assertCountEqual(self, self.EXPORTS._children, {"foo": True})
         self.assertEqual(self.EXPORTS.foo._strings, ["foo.h"])
         self.EXPORTS.bar += ["bar.h"]
-        self.assertItemsEqual(self.EXPORTS._children,
-                              {"foo": True, "bar": True})
+        six.assertCountEqual(self, self.EXPORTS._children,
+                             {"foo": True, "bar": True})
         self.assertEqual(self.EXPORTS.foo._strings, ["foo.h"])
         self.assertEqual(self.EXPORTS.bar._strings, ["bar.h"])
 
     def test_exports_multiple_subdir(self):
         self.EXPORTS.foo.bar = ["foobar.h"]
-        self.assertItemsEqual(self.EXPORTS._children, {"foo": True})
-        self.assertItemsEqual(self.EXPORTS.foo._children, {"bar": True})
-        self.assertItemsEqual(self.EXPORTS.foo.bar._children, {})
+        six.assertCountEqual(self, self.EXPORTS._children, {"foo": True})
+        six.assertCountEqual(self, self.EXPORTS.foo._children, {"bar": True})
+        six.assertCountEqual(self, self.EXPORTS.foo.bar._children, {})
         self.assertEqual(self.EXPORTS._strings, [])
         self.assertEqual(self.EXPORTS.foo._strings, [])
         self.assertEqual(self.EXPORTS.foo.bar._strings, ["foobar.h"])
@@ -252,30 +252,34 @@ class TestHierarchicalStringList(unittest.TestCase):
     def test_invalid_exports_append(self):
         with self.assertRaises(ValueError) as ve:
             self.EXPORTS += "foo.h"
-        self.assertEqual(str(ve.exception),
-                         "Expected a list of strings, not <type '%s'>" % str_type)
+        six.assertRegex(
+            self, str(ve.exception),
+            "Expected a list of strings, not <(?:type|class) '%s'>" % str_type)
 
     def test_invalid_exports_set(self):
         with self.assertRaises(ValueError) as ve:
             self.EXPORTS.foo = "foo.h"
 
-        self.assertEqual(str(ve.exception),
-                         "Expected a list of strings, not <type '%s'>" % str_type)
+        six.assertRegex(
+            self, str(ve.exception),
+            "Expected a list of strings, not <(?:type|class) '%s'>" % str_type)
 
     def test_invalid_exports_append_base(self):
         with self.assertRaises(ValueError) as ve:
             self.EXPORTS += "foo.h"
 
-        self.assertEqual(str(ve.exception),
-                         "Expected a list of strings, not <type '%s'>" % str_type)
+        six.assertRegex(
+            self, str(ve.exception),
+            "Expected a list of strings, not <(?:type|class) '%s'>" % str_type)
 
     def test_invalid_exports_bool(self):
         with self.assertRaises(ValueError) as ve:
             self.EXPORTS += [True]
 
-        self.assertEqual(str(ve.exception),
-                         "Expected a list of strings, not an element of "
-                         "<type 'bool'>")
+        six.assertRegex(
+            self, str(ve.exception),
+            "Expected a list of strings, not an element of "
+            "<(?:type|class) 'bool'>")
 
     def test_del_exports(self):
         with self.assertRaises(MozbuildDeletionError):
