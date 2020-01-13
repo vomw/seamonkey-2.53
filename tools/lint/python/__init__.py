@@ -7,7 +7,7 @@ import os
 import signal
 from collections import defaultdict
 
-import which
+from mozfile import which
 from mozprocess import ProcessHandlerMixin
 
 from mozlint import result
@@ -95,10 +95,7 @@ def get_flake8_binary():
     if binary:
         return binary
 
-    try:
-        return which.which('flake8')
-    except which.WhichError:
-        return None
+    return which('flake8')
 
 
 def run_process(config, cmd):
