@@ -3826,13 +3826,13 @@ if test -n "$MOZ_REFLOW_PERF"; then
 fi
 
 dnl ========================================================
-dnl = Offer a way to disable the startup cache
+dnl = Offer a way to enable the startup cache
 dnl ========================================================
+MOZ_DISABLE_STARTUPCACHE=1
 
-MOZ_ARG_DISABLE_BOOL(startupcache,
-[  --disable-startupcache          Disable startup cache ],
-    MOZ_DISABLE_STARTUPCACHE=1,
-    MOZ_DISABLE_STARTUPCACHE=)
+MOZ_ARG_ENABLE_BOOL(startupcache,
+[  --enable-startupcache          Enable startup cache ],
+    MOZ_DISABLE_STARTUPCACHE=,)
 
 if test -n "$MOZ_DISABLE_STARTUPCACHE"; then
   AC_DEFINE(MOZ_DISABLE_STARTUPCACHE)
