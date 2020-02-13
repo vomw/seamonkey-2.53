@@ -1,0 +1,21 @@
+--- mach_commands.py
++++ mach_commands.py
+@@ -97,17 +97,17 @@ SUITE_SYNONYMS = {
+ 
+ MISSING_ARG = object()
+ 
+ 
+ def create_parser_addtest():
+     import addtest
+     parser = argparse.ArgumentParser()
+     parser.add_argument('--suite',
+-                        choices=sorted(ADD_TEST_SUPPORTED_SUITES + SUITE_SYNONYMS.keys()),
++                        choices=sorted(ADD_TEST_SUPPORTED_SUITES + list(SUITE_SYNONYMS.keys())),
+                         help='suite for the test. '
+                         'If you pass a `test` argument this will be determined '
+                         'based on the filename and the folder it is in')
+     parser.add_argument('-o', '--overwrite',
+                         action='store_true',
+                         help='Overwrite an existing file if it exists.')
+     parser.add_argument('--doc',
+                         choices=ADD_TEST_SUPPORTED_DOCS,
