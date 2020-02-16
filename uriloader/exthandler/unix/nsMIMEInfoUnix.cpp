@@ -98,11 +98,22 @@ nsMIMEInfoUnix::LaunchDefaultWithFile(nsIFile *aFile)
   NS_ENSURE_SUCCESS(rv, rv);
 
   nsCOMPtr<nsIHandlerApp> app;
-  if (NS_FAILED(giovfs->GetAppForMimeType(mSchemeOrType, getter_AddRefs(app))) || !app) {
-    return NS_ERROR_FILE_NOT_FOUND;
+  if (NS_SUCCEEDED(giovfs->GetAppForMimeType(mSchemeOrType, getter_AddRefs(app))) && app) {
+    return app->LaunchWithURI(uri, nullptr);
   }
 
-  return app->LaunchWithURI(uri, nullptr);
+  // If we haven't got an app we try to get a valid one by searching for the
+  // extension mapped type.
+  RefPtr<nsMIMEInfoBase> mimeInfo = nsGNOMERegistry::GetFromExtension(nativePath);
+  if (mimeInfo) {
+    nsAutoCString type;
+    mimeInfo->GetType(type);
+    if (NS_SUCCEEDED(giovfs->GetAppForMimeType(type, getter_AddRefs(app))) && app) {
+      return app->LaunchWithURI(uri, nullptr);
+    }
+  }
+
+  return NS_ERROR_FILE_NOT_FOUND;
 }
 
 #if defined(MOZ_ENABLE_CONTENTACTION)
