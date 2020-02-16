@@ -17,7 +17,7 @@ from mozbuild.preprocessor import preprocess
 # the marker specified. The resulting SVG files will get packaged by the
 # processing of the jar file in the appropriate directory.
 def _do_preprocessing(output_svg, input_svg_file, additional_defines):
-    additional_defines.update(buildconfig.defines)
+    additional_defines.update(buildconfig.defines['ALLDEFINES'])
     return preprocess(output=output_svg,
                       includes=[input_svg_file],
                       marker='%',
