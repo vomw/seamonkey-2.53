@@ -1,0 +1,22 @@
+--- emitter.py
++++ emitter.py
+@@ -311,28 +305,29 @@ class TreeMetadataEmitter(LoggingMixin):
+                 return
+             if isinstance(obj, (Library, HostLibrary)):
+                 what = '"%s" library' % obj.basename
+             else:
+                 what = '"%s" program' % obj.name
+             raise SandboxValidationError(
+                 'Cannot link the following Rust libraries into the %s:\n'
+                 '%s\nOnly one is allowed.'
+-                % (what, '\n'.join('  - %s' % r.basename
+-                                   for r in sorted(rust_libs))),
++                % (what, '\n'.join(
++                    '  - %s' % r.basename
++                    for r in sorted(rust_libs, key=lambda r: r.basename))),
+                 contexts[obj.objdir])
+ 
+         # Propagate LIBRARY_DEFINES to all child libraries recursively.
+         def propagate_defines(outerlib, defines):
+             outerlib.lib_defines.update(defines)
+             for lib in outerlib.linked_libraries:
