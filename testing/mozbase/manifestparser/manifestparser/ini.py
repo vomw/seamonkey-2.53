@@ -4,8 +4,11 @@
 
 from __future__ import absolute_import
 
+import io
 import os
 import sys
+
+from six import string_types
 
 __all__ = ['read_ini', 'combine_fields']
 
@@ -43,8 +46,8 @@ def read_ini(fp, variables=None, default='DEFAULT', defaults_only=False,
     sections = []
     key = value = None
     section_names = set()
-    if isinstance(fp, basestring):
-        fp = file(fp)
+    if isinstance(fp, string_types):
+        fp = io.open(fp, encoding='utf-8')
 
     # read the lines
     for (linenum, line) in enumerate(fp.read().splitlines(), start=1):
