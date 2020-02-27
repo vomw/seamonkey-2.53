@@ -1,0 +1,42 @@
+--- emitter.py
++++ emitter.py
+@@ -311,28 +305,29 @@ class TreeMetadataEmitter(LoggingMixin):
+                 return
+             if isinstance(obj, (Library, HostLibrary)):
+                 what = '"%s" library' % obj.basename
+             else:
+                 what = '"%s" program' % obj.name
+             raise SandboxValidationError(
+                 'Cannot link the following Rust libraries into the %s:\n'
+                 '%s\nOnly one is allowed.'
+-                % (what, '\n'.join('  - %s' % r.basename
+-                                   for r in sorted(rust_libs))),
++                % (what, '\n'.join(
++                    '  - %s' % r.basename
++                    for r in sorted(rust_libs, key=lambda r: r.basename))),
+                 contexts[obj.objdir])
+ 
+         # Propagate LIBRARY_DEFINES to all child libraries recursively.
+         def propagate_defines(outerlib, defines):
+             outerlib.lib_defines.update(defines)
+             for lib in outerlib.linked_libraries:
+@@ -1036,17 +1031,17 @@ class TreeMetadataEmitter(LoggingMixin):
+                         linkable.sources[suffix] += srcs
+             for host_linkable in host_linkables:
+                 for suffix, srcs in ctxt_sources['HOST_SOURCES'].items():
+                     host_linkable.sources[suffix] += srcs
+             for wasm_linkable in wasm_linkables:
+                 for suffix, srcs in ctxt_sources['WASM_SOURCES'].items():
+                     wasm_linkable.sources[suffix] += srcs
+ 
+-        for f, flags in sorted(all_flags.iteritems()):
++        for f, flags in sorted(six.iteritems(all_flags)):
+             if flags.flags:
+                 ext = mozpath.splitext(f)[1]
+                 yield PerSourceFlag(context, f, flags.flags)
+ 
+         # If there are any C++ sources, set all the linkables defined here
+         # to require the C++ linker.
+         for vars, linkable_items in ((('SOURCES', 'UNIFIED_SOURCES'), linkables),
+                                      (('HOST_SOURCES',), host_linkables)):
+
