@@ -4,9 +4,9 @@
 
 from __future__ import absolute_import, print_function
 
-from io import BytesIO
-import json
 import fnmatch
+import io
+import json
 import os
 import shutil
 import sys
@@ -127,9 +127,9 @@ class ManifestParser(object):
             filename = os.path.abspath(filename)
             self.source_files.add(filename)
             if self.finder:
-                fp = self.finder.get(filename)
+                fp = self.finder.get(filename).open(mode='r')
             else:
-                fp = open(filename)
+                fp = io.open(filename, encoding='utf-8')
             here = os.path.dirname(filename)
         else:
             fp = filename
@@ -459,7 +459,7 @@ class ManifestParser(object):
             fp.close()
 
     def __str__(self):
-        fp = BytesIO()
+        fp = io.BytesIO()
         self.write(fp=fp)
         value = fp.getvalue()
         return value
@@ -680,7 +680,7 @@ class ManifestParser(object):
             opened_manifest_file = write
             write = open(write, 'w')
         if write is None:
-            write = BytesIO()
+            write = io.BytesIO()
 
         # walk the directories, generating manifests
         def callback(directory, dirpath, dirnames, filenames):
