@@ -4,6 +4,8 @@
 
 from __future__ import absolute_import, unicode_literals, print_function
 
+import six
+
 from mozbuild.backend.base import PartialBackend
 from mozbuild.backend.common import CommonBackend
 from mozbuild.frontend.context import (
@@ -140,7 +142,7 @@ class FasterMakeBackend(CommonBackend, PartialBackend):
         # Add information for chrome manifest generation
         manifest_targets = []
 
-        for target, entries in self._manifest_entries.iteritems():
+        for target, entries in six.iteritems(self._manifest_entries):
             manifest_targets.append(target)
             install_target = mozpath.basedir(target, install_manifests_bases)
             self._install_manifests[install_target].add_content(
@@ -152,13 +154,13 @@ class FasterMakeBackend(CommonBackend, PartialBackend):
                          % ' '.join(self._install_manifests.keys()))
 
         # Add dependencies we infered:
-        for target, deps in self._dependencies.iteritems():
+        for target, deps in six.iteritems(self._dependencies):
             mk.create_rule([target]).add_dependencies(
                 '$(TOPOBJDIR)/%s' % d for d in deps)
 
         mk.add_statement('include $(TOPSRCDIR)/config/faster/rules.mk')
 
-        for base, install_manifest in self._install_manifests.iteritems():
+        for base, install_manifest in six.iteritems(self._install_manifests):
             with self._write_file(
                     mozpath.join(self.environment.topobjdir, 'faster',
                                  'install_%s' % base.replace('/', '_'))) as fh:
@@ -168,7 +170,7 @@ class FasterMakeBackend(CommonBackend, PartialBackend):
         # for consumption by |mach watch|.
         if self.environment.is_artifact_build:
             unified_manifest = InstallManifest()
-            for base, install_manifest in self._install_manifests.iteritems():
+            for base, install_manifest in six.iteritems(self._install_manifests):
                 # Expect 'dist/bin/**', which includes 'dist/bin' with no trailing slash.
                 assert base.startswith('dist/bin')
                 base = base[len('dist/bin'):]
