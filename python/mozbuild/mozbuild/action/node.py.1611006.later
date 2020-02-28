@@ -1,0 +1,58 @@
+--- node.py
++++ node.py
+@@ -3,16 +3,17 @@
+ # file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ 
+ from __future__ import absolute_import, unicode_literals, print_function
+ 
+ import buildconfig
+ import pipes
+ import subprocess
+ import sys
++import six
+ 
+ SCRIPT_ALLOWLIST = [
+         buildconfig.topsrcdir + "/devtools/client/shared/build/build.js"
+     ]
+ 
+ ALLOWLIST_ERROR = '''
+ %s is not
+ in SCRIPT_ALLOWLIST in python/mozbuild/mozbuild/action/node.py.
+@@ -66,16 +67,17 @@ def execute_node_cmd(node_cmd_list):
+             sys.exit(retcode)
+ 
+         # Process the node script output
+         #
+         # XXX Starting with an empty list means that node scripts can
+         # (intentionally or inadvertently) remove deps.  Do we want this?
+         deps = []
+         for line in stdout.splitlines():
++            line = six.ensure_text(line)
+             if 'dep:' in line:
+                 deps.append(line.replace('dep:', ''))
+             else:
+                 print(line, file=sys.stderr)
+                 sys.stderr.flush()
+ 
+         return set(deps)
+ 
+@@ -106,17 +108,18 @@ def generate(output, node_script, *files
+ 
+     node_interpreter = buildconfig.substs.get('NODEJS')
+     if not node_interpreter:
+         print("""NODEJS not set.  Be sure to check that your mozconfig doesn't
+             have --disable-nodejs in it.  If it does, try removing that line
+             and building again.""", file=sys.stderr)
+         sys.exit(1)
+ 
+-    if not isinstance(node_script, (str, unicode)):
++    node_script = six.ensure_text(node_script)
++    if not isinstance(node_script, six.text_type):
+         print("moz.build file didn't pass a valid node script name to execute",
+               file=sys.stderr)
+         sys.exit(1)
+ 
+     if not is_script_in_allowlist(node_script):
+         print(ALLOWLIST_ERROR % (node_script), file=sys.stderr)
+         sys.exit(1)
+ 
