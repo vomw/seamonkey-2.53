@@ -878,11 +878,12 @@ def compiler(language, host_or_target, c_compiler=None, other_compiler=None,
                           input=provided_compiler.program,
                           paths=toolchain_search_path)
 
-    @depends(compiler, provided_compiler, compiler_wrapper, host_or_target)
+    @depends(compiler, provided_compiler, compiler_wrapper, host_or_target,
+             cross_compiling)
     @checking('whether %s can be used' % what, lambda x: bool(x))
     @imports(_from='mozbuild.shellutil', _import='quote')
     def valid_compiler(compiler, provided_compiler, compiler_wrapper,
-                       host_or_target):
+                       host_or_target, cross_compiling):
         wrapper = list(compiler_wrapper or ())
         if provided_compiler:
             provided_wrapper = list(provided_compiler.wrapper)
@@ -932,7 +933,8 @@ def compiler(language, host_or_target, c_compiler=None, other_compiler=None,
         except FatalCheckError:
             pass
 
-        if not info.target_cpu or info.target_cpu != host_or_target.cpu:
+        if not cross_compiling and (not info.target_cpu or
+           info.target_cpu != host_or_target.cpu):
             raise FatalCheckError(
                 '%s %s compiler target CPU (%s) does not match --%s CPU (%s)'
                 % (host_or_target_str.capitalize(), language,
