@@ -149,7 +149,7 @@ def rust_triple_alias(host_or_target):
     host_or_target_str = {host: 'host', target: 'target'}[host_or_target]
 
     @depends(rustc, host_or_target, c_compiler, rust_supported_targets,
-             arm_target, when=rust_compiler)
+             when=rust_compiler)
     @checking('for rust %s triplet' % host_or_target_str)
     @imports('os')
     @imports('subprocess')
@@ -158,7 +158,7 @@ def rust_triple_alias(host_or_target):
     @imports(_from='tempfile', _import='mkstemp')
     @imports(_from='textwrap', _import='dedent')
     def rust_target(rustc, host_or_target, compiler_info,
-                    rust_supported_targets, arm_target):
+                    rust_supported_targets):
         # Rust's --target options are similar to, but not exactly the same
         # as, the autoconf-derived targets we use.  An example would be that
         # Rust uses distinct target triples for targetting the GNU C++ ABI
@@ -172,6 +172,9 @@ def rust_triple_alias(host_or_target):
             (host_or_target.cpu, host_or_target.endianness, host_or_target.os), [])
 
         def find_candidate(candidates):
+            if candidates:
+                log.debug('candidates `%s` :', candidates)
+
             if len(candidates) == 1:
                 return candidates[0].rust_target
             elif not candidates:
@@ -185,7 +188,10 @@ def rust_triple_alias(host_or_target):
                     suffix = 'windows-gnu'
                 else:
                     suffix = 'windows-msvc'
-                narrowed = [c for c in candidates if c.rust_target.endswith('-{}'.format(suffix))]
+                narrowed = [c for c in candidates
+                           if c.rust_target.endswith('-{}'.format(suffix)) and
+                              not c.target.raw_cpu == 'i586'
+                ]
                 if len(narrowed) == 1:
                     return narrowed[0].rust_target
                 elif narrowed:
@@ -197,47 +203,6 @@ def rust_triple_alias(host_or_target):
 
                 if len(narrowed) == 1:
                     return narrowed[0].rust_target
-
-            # - For arm targets, correlate with arm_target
-            #   we could be more thorough with the supported rust targets, but they
-            #   don't support OSes that are supported to build Gecko anyways.
-            #   Also, sadly, the only interface to check the rust target cpu features
-            #   is --print target-spec-json, and it's unstable, so we have to rely on
-            #   our own knowledge of what each arm target means.
-            if host_or_target.cpu == 'arm' and host_or_target.endianness == 'little':
-                prefixes = []
-                if arm_target.arm_arch >= 7:
-                    if arm_target.thumb2 and arm_target.fpu == 'neon':
-                        prefixes.append('thumbv7neon')
-                    if arm_target.thumb2:
-                        prefixes.append('thumbv7a')
-                    prefixes.append('armv7')
-                if arm_target.arm_arch >= 6:
-                    prefixes.append('armv6')
-                    if host_or_target.os != 'Android':
-                        # arm-* rust targets are armv6... except arm-linux-androideabi
-                        prefixes.append('arm')
-                if arm_target.arm_arch >= 5:
-                    prefixes.append('armv5te')
-                    if host_or_target.os == 'Android':
-                        # arm-* rust targets are armv6... except arm-linux-androideabi
-                        prefixes.append('arm')
-                if arm_target.arm_arch >= 4:
-                    prefixes.append('armv4t')
-                # rust freebsd targets are the only ones that don't have a 'hf' suffix
-                # for hard-float. Technically, that means if the float abi ever is not
-                # hard-float, this will pick a wrong target, but since rust only
-                # supports hard-float, let's assume that means freebsd only support
-                # hard-float.
-                if arm_target.float_abi == 'hard' and host_or_target.os != 'FreeBSD':
-                    suffix = 'hf'
-                else:
-                    suffix = ''
-                for p in prefixes:
-                    for c in candidates:
-                        if c.rust_target.startswith('{}-'.format(p)) and \
-                                c.rust_target.endswith(suffix):
-                            return c.rust_target
 
             # See if we can narrow down on the exact alias
             narrowed = [c for c in candidates if c.target.alias == host_or_target.alias]
