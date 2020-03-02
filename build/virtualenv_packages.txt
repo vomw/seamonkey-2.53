@@ -5,6 +5,7 @@ mozilla.pth:python/mozlint
 mozilla.pth:python/mozrelease
 mozilla.pth:python/mozterm
 mozilla.pth:python/mozversioncontrol
+mozilla.pth:third_party/python/appdirs
 mozilla.pth:third_party/python/atomicwrites
 mozilla.pth:third_party/python/attrs/src
 python2:mozilla.pth:third_party/python/backports
@@ -20,8 +21,10 @@ mozilla.pth:third_party/python/dlmanager
 mozilla.pth:third_party/python/fluent
 mozilla.pth:third_party/python/funcsigs
 python2:mozilla.pth:third_party/python/futures
+mozilla.pth:third_party/python/importlib_metadata
 mozilla.pth:third_party/python/more-itertools
 mozilla.pth:third_party/python/pathlib2
+mozilla.pth:third_party/python/pathspec
 mozilla.pth:third_party/python/gyp/pylib
 mozilla.pth:third_party/python/python-hglib
 mozilla.pth:third_party/python/pluggy
@@ -45,6 +48,8 @@ mozilla.pth:third_party/python/responses
 mozilla.pth:third_party/python/six
 mozilla.pth:third_party/python/voluptuous
 mozilla.pth:third_party/python/json-e
+mozilla.pth:third_party/python/yamllint
+mozilla.pth:third_party/python/zipp
 mozilla.pth:build
 objdir:build
 mozilla.pth:build/pymake
