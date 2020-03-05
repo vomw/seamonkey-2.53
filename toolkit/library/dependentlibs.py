@@ -22,7 +22,9 @@ from buildconfig import substs
 def dependentlibs_dumpbin(lib):
     '''Returns the list of dependencies declared in the given DLL'''
     try:
-        proc = subprocess.Popen(['dumpbin', '-dependents', lib], stdout = subprocess.PIPE)
+        proc = subprocess.Popen(['dumpbin', '-dependents', lib], stdout = subprocess.PIPE,
+                                universal_newlines=True)
+
     except OSError:
         # dumpbin is missing, probably mingw compilation. Try using objdump.
         return dependentlibs_mingw_objdump(lib)
@@ -42,10 +44,12 @@ def dependentlibs_dumpbin(lib):
 
 def dependentlibs_mingw_objdump(lib):
     try:
-        proc = subprocess.Popen(['objdump', '-x', lib], stdout = subprocess.PIPE)
+        proc = subprocess.Popen(['objdump', '-x', lib], stdout = subprocess.PIPE,
+                                universal_newlines=True)
     except OSError:
         # objdump is missing, try using llvm-objdump.
-        proc = subprocess.Popen(['llvm-objdump', '-private-headers', lib], stdout = subprocess.PIPE)
+        proc = subprocess.Popen(['llvm-objdump', '-private-headers', lib], stdout = subprocess.PIPE,
+                                universal_newlines=True)
     deps = []
     for line in proc.stdout:
         match = re.match('\s+DLL Name: (\S+)', line)
@@ -56,7 +60,8 @@ def dependentlibs_mingw_objdump(lib):
 
 def dependentlibs_readelf(lib):
     '''Returns the list of dependencies declared in the given ELF .so'''
-    proc = subprocess.Popen([substs.get('TOOLCHAIN_PREFIX', '') + 'readelf', '-d', lib], stdout = subprocess.PIPE)
+    proc = subprocess.Popen([substs.get('TOOLCHAIN_PREFIX', '') + 'readelf', '-d', lib], stdout = subprocess.PIPE,
+                            universal_newlines=True)
     deps = []
     for line in proc.stdout:
         # Each line has the following format:
@@ -78,7 +83,8 @@ def dependentlibs_readelf(lib):
 
 def dependentlibs_otool(lib):
     '''Returns the list of dependencies declared in the given MACH-O dylib'''
-    proc = subprocess.Popen([substs['OTOOL'], '-l', lib], stdout = subprocess.PIPE)
+    proc = subprocess.Popen([substs['OTOOL'], '-l', lib], stdout = subprocess.PIPE,
+                            universal_newlines=True)
     deps= []
     cmd = None
     for line in proc.stdout:
@@ -139,7 +145,7 @@ def gen_list(output, lib):
     output.write('\n'.join(deps.keys()) + '\n')
 
     with open(output.name + ".gtest", 'w') as gtest_out:
-        libs = deps.keys()
+        libs = list(deps.keys())
         libs[-1] = 'gtest/' + libs[-1]
         gtest_out.write('\n'.join(libs) + '\n')
 
