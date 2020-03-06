@@ -94,7 +94,7 @@ def main(output, *filenames):
     print("};", file=output)
 
     # Write categorical label enums.
-    categorical = filter(lambda h: h.kind() == "categorical", all_histograms)
+    categorical = list(filter(lambda h: h.kind() == "categorical", all_histograms))
     enums = [("LABELS_" + h.name(), h.labels(), h.name()) for h in categorical]
     for name, labels, _ in enums:
         print("\nenum class %s : uint32_t {" % name, file=output)
