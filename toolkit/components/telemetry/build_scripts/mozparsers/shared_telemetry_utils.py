@@ -81,7 +81,6 @@ class StringTable:
         :param name: the name of the output array.
         """
         entries = self.table.items()
-        entries.sort(key=lambda x: x[1])
 
         # Avoid null-in-string warnings with GCC and potentially
         # overlong string constants; write everything out the long way.
@@ -94,7 +93,7 @@ class StringTable:
             return ", ".join(map(toCChar, string))
 
         f.write("const char %s[] = {\n" % name)
-        for (string, offset) in entries:
+        for (string, offset) in sorted(entries, key=lambda x: x[1]):
             if "*/" in string:
                 raise ValueError("String in string table contains unexpected sequence '*/': %s" %
                                  string)
