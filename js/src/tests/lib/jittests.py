@@ -13,13 +13,13 @@ from collections import namedtuple
 from datetime import datetime
 
 if sys.platform.startswith('linux') or sys.platform.startswith('darwin'):
-    from tasks_unix import run_all_tests
+    from .tasks_unix import run_all_tests
 else:
-    from tasks_win import run_all_tests
+    from .tasks_win import run_all_tests
 
-from progressbar import ProgressBar, NullProgressBar
-from results import TestOutput
-from structuredlog import TestLogger
+from .progressbar import ProgressBar, NullProgressBar
+from .results import TestOutput, escape_cmdline
+from .structuredlog import TestLogger
 
 TESTS_LIB_DIR = os.path.dirname(os.path.abspath(__file__))
 JS_DIR = os.path.dirname(os.path.dirname(TESTS_LIB_DIR))
@@ -183,17 +183,18 @@ class JitTest:
         return [self.copy_and_extend_jitflags(v) for v in variants]
 
 
-    COOKIE = '|jit-test|'
+    COOKIE = b'|jit-test|'
+
     CacheDir = JS_CACHE_DIR
     Directives = {}
 
     @classmethod
     def find_directives(cls, file_name):
         meta = ''
-        line = open(file_name).readline()
+        line = open(file_name, "rb").readline()
         i = line.find(cls.COOKIE)
         if i != -1:
-            meta = ';' + line[i + len(cls.COOKIE):].strip('\n')
+            meta = ';' + line[i + len(cls.COOKIE):].decode(errors='strict').strip('\n')
         return meta
 
     @classmethod
