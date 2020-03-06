@@ -42,12 +42,12 @@ def write_processes_data(processes, output):
     processes = collections.OrderedDict(processes)
 
     p("static GeckoProcessType ProcessIDToGeckoProcessType[%d] = {" % len(processes))
-    for i, (name, value) in enumerate(processes.iteritems()):
+    for i, (name, value) in enumerate(sorted(processes.items())):
         p("  /* %d: ProcessID::%s = */ %s," % (i, to_enum_label(name), value['gecko_enum']))
     p("};")
     p("")
     p("static const char* const ProcessIDToString[%d] = {" % len(processes))
-    for i, (name, value) in enumerate(processes.iteritems()):
+    for i, (name, value) in enumerate(sorted(processes.items())):
         p("  /* %d: ProcessID::%s = */ \"%s\"," % (i, to_enum_label(name), name))
     p("};")
 
