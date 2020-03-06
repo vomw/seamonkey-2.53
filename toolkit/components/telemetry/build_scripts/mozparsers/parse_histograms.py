@@ -9,9 +9,10 @@ import math
 import os
 import re
 import sys
-import shared_telemetry_utils as utils
+import six
+from . import shared_telemetry_utils as utils
 
-from shared_telemetry_utils import ParserError
+from .shared_telemetry_utils import ParserError
 from collections import OrderedDict
 
 # Constants.
@@ -90,7 +91,7 @@ def load_whitelist():
         with open(whitelist_path, 'r') as f:
             try:
                 whitelists = json.load(f)
-                for name, whitelist in whitelists.iteritems():
+                for name, whitelist in whitelists.items():
                     whitelists[name] = set(whitelist)
             except ValueError:
                 raise ParserError('Error parsing whitelist: %s' % whitelist_path)
@@ -307,7 +308,7 @@ associated with the histogram.  Returns None if no guarding is necessary."""
             return
 
         invalid = filter(lambda l: len(l) > MAX_LABEL_LENGTH, labels)
-        if len(invalid) > 0:
+        if len(list(invalid)) > 0:
             raise ParserError('Label values for "%s" exceed length limit of %d: %s' %
                               (name, MAX_LABEL_LENGTH, ', '.join(invalid)))
 
@@ -319,7 +320,7 @@ associated with the histogram.  Returns None if no guarding is necessary."""
         # the label values to a strict pattern.
         pattern = '^[a-z][a-z0-9_]+[a-z0-9]$'
         invalid = filter(lambda l: not re.match(pattern, l, re.IGNORECASE), labels)
-        if len(invalid) > 0:
+        if len(list(invalid)) > 0:
             raise ParserError('Label values for %s are not matching pattern "%s": %s' %
                               (name, pattern, ', '.join(invalid)))
 
@@ -392,19 +393,18 @@ associated with the histogram.  Returns None if no guarding is necessary."""
             "low": int,
             "high": int,
             "keyed": bool,
-            "expires_in_version": basestring,
-            "kind": basestring,
-            "description": basestring,
-            "cpp_guard": basestring,
-            "releaseChannelCollection": basestring,
+            "expires_in_version": six.string_types,
+            "kind": six.string_types,
+            "description": six.string_types,
+            "releaseChannelCollection": six.string_types,
         }
 
         # For list fields we check the items types.
         type_checked_list_fields = {
             "bug_numbers": int,
-            "alert_emails": basestring,
-            "labels": basestring,
-            "record_in_processes": basestring,
+            "alert_emails": six.string_types,
+            "labels": six.string_types,
+            "record_in_processes": six.string_types,
         }
 
         # For the server-side, where _strict_type_checks==False, we want to
@@ -432,18 +432,18 @@ associated with the histogram.  Returns None if no guarding is necessary."""
                 definition["keyed"] = True
 
         def nice_type_name(t):
-            if t is basestring:
+            if t is str:
                 return "string"
             return t.__name__
 
-        for key, key_type in type_checked_fields.iteritems():
+        for key, key_type in type_checked_fields.items():
             if key not in definition:
                 continue
             if not isinstance(definition[key], key_type):
                 raise ParserError('Value for key "{0}" in histogram "{1}" should be {2}.'
                                   .format(key, name, nice_type_name(key_type)))
 
-        for key, key_type in type_checked_list_fields.iteritems():
+        for key, key_type in type_checked_list_fields.items():
             if key not in definition:
                 continue
             if not all(isinstance(x, key_type) for x in definition[key]):
@@ -453,7 +453,7 @@ associated with the histogram.  Returns None if no guarding is necessary."""
     def check_keys(self, name, definition, allowed_keys):
         if not self._strict_type_checks:
             return
-        for key in definition.iterkeys():
+        for key in iter(definition.keys()):
             if key not in allowed_keys:
                 raise ParserError('Key "%s" is not allowed for histogram "%s".' % (key, name))
 
@@ -624,15 +624,15 @@ the histograms defined in filenames.
         if not isinstance(histograms, OrderedDict):
             raise ParserError("Histogram parser did not provide an OrderedDict.")
 
-        for (name, definition) in histograms.iteritems():
+        for (name, definition) in histograms.items():
             if name in all_histograms:
                 raise ParserError('Duplicate histogram name "%s".' % name)
             all_histograms[name] = definition
 
     # We require that all USE_COUNTER2_* histograms be defined in a contiguous
     # block.
-    use_counter_indices = filter(lambda x: x[1].startswith("USE_COUNTER2_"),
-                                 enumerate(all_histograms.iterkeys()))
+    use_counter_indices = list(filter(lambda x: x[1].startswith("USE_COUNTER2_"),
+                                 enumerate(sorted(all_histograms.keys()))))
     if use_counter_indices:
         lower_bound = use_counter_indices[0][0]
         upper_bound = use_counter_indices[-1][0]
@@ -643,12 +643,12 @@ the histograms defined in filenames.
     # Check that histograms that were removed from Histograms.json etc.
     # are also removed from the whitelists.
     if whitelists is not None:
-        all_whitelist_entries = itertools.chain.from_iterable(whitelists.itervalues())
+        all_whitelist_entries = itertools.chain.from_iterable(iter(whitelists.values()))
         orphaned = set(all_whitelist_entries) - set(all_histograms.keys())
         if len(orphaned) > 0:
             msg = 'The following entries are orphaned and should be removed from ' \
                   'histogram-whitelists.json:\n%s'
             raise ParserError(msg % (', '.join(sorted(orphaned))))
 
-    for (name, definition) in all_histograms.iteritems():
+    for (name, definition) in all_histograms.items():
         yield Histogram(name, definition, strict_type_checks=strict_type_checks)
