@@ -2,8 +2,6 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-import binascii
-
 def _file_byte_generator(filename):
   with open(filename, "rb") as f:
     contents = f.read()
@@ -17,7 +15,8 @@ def _file_byte_generator(filename):
     return contents
 
 def _create_header(array_name, cert_bytes):
-  hexified = ["0x" + binascii.hexlify(byte) for byte in cert_bytes]
+  hexified = ["0x%02x" % byte for byte in cert_bytes]
+
   substs = { 'array_name': array_name, 'bytes': ', '.join(hexified) }
   return "const uint8_t %(array_name)s[] = {\n%(bytes)s\n};\n" % substs
 
