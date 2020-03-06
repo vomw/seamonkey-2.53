@@ -7,9 +7,9 @@ import yaml
 import itertools
 import datetime
 import string
-import shared_telemetry_utils as utils
+from . import shared_telemetry_utils as utils
 
-from shared_telemetry_utils import ParserError
+from .shared_telemetry_utils import ParserError
 
 MAX_CATEGORY_NAME_LENGTH = 30
 MAX_METHOD_NAME_LENGTH = 20
@@ -22,7 +22,7 @@ DATE_PATTERN = r'^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
 
 
 def nice_type_name(t):
-    if issubclass(t, basestring):
+    if issubclass(t, str):
         return "string"
     return t.__name__
 
@@ -93,14 +93,14 @@ class DictTypeChecker:
         if len(value.keys()) < 1:
             raise ParserError("%s: Failed check for %s - dict should not be empty." %
                               (identifier, key))
-        for x in value.iterkeys():
+        for x in value.keys():
             if not isinstance(x, self.keys_instance_type):
                 raise ParserError("%s: Failed dict type check for %s - expected key type %s, got "
                                   "%s." %
                                   (identifier, key,
                                    nice_type_name(self.keys_instance_type),
                                    nice_type_name(type(x))))
-        for k, v in value.iteritems():
+        for k, v in value.items():
             if not isinstance(v, self.values_instance_type):
                 raise ParserError("%s: Failed dict type check for %s - "
                                   "expected value type %s for key %s, got %s." %
@@ -112,18 +112,18 @@ class DictTypeChecker:
 def type_check_event_fields(identifier, name, definition):
     """Perform a type/schema check on the event definition."""
     REQUIRED_FIELDS = {
-        'objects': ListTypeChecker(basestring),
+        'objects': ListTypeChecker(str),
         'bug_numbers': ListTypeChecker(int),
-        'notification_emails': ListTypeChecker(basestring),
-        'record_in_processes': ListTypeChecker(basestring),
-        'description': AtomicTypeChecker(basestring),
+        'notification_emails': ListTypeChecker(str),
+        'record_in_processes': ListTypeChecker(str),
+        'description': AtomicTypeChecker(str),
     }
     OPTIONAL_FIELDS = {
-        'methods': ListTypeChecker(basestring),
-        'release_channel_collection': AtomicTypeChecker(basestring),
-        'expiry_date': MultiTypeChecker(basestring, datetime.date),
-        'expiry_version': AtomicTypeChecker(basestring),
-        'extra_keys': DictTypeChecker(basestring, basestring),
+        'methods': ListTypeChecker(str),
+        'release_channel_collection': AtomicTypeChecker(str),
+        'expiry_date': MultiTypeChecker(str, datetime.date),
+        'expiry_version': AtomicTypeChecker(str),
+        'extra_keys': DictTypeChecker(str, str),
     }
     ALL_FIELDS = REQUIRED_FIELDS.copy()
     ALL_FIELDS.update(OPTIONAL_FIELDS)
@@ -139,7 +139,7 @@ def type_check_event_fields(identifier, name, definition):
         raise ParserError(identifier + ': Unknown fields: ' + ', '.join(unknown_fields))
 
     # Type-check fields.
-    for k, v in definition.iteritems():
+    for k, v in definition.items():
         ALL_FIELDS[k].check(identifier, k, v)
 
 
@@ -197,7 +197,7 @@ class EventData:
         if len(extra_keys.keys()) > MAX_EXTRA_KEYS_COUNT:
             raise ParserError("%s: Number of extra_keys exceeds limit %d." %
                               (self.identifier, MAX_EXTRA_KEYS_COUNT))
-        for key in extra_keys.iterkeys():
+        for key in extra_keys.keys():
             string_check(self.identifier, field='extra_keys', value=key,
                          min_length=1, max_length=MAX_EXTRA_KEY_NAME_LENGTH,
                          regex=IDENTIFIER_PATTERN)
@@ -207,7 +207,7 @@ class EventData:
             raise ParserError("%s: event is missing an expiration - either expiry_version or"
                               " expiry_date is required" % (self.identifier))
         expiry_date = definition.get('expiry_date')
-        if expiry_date and isinstance(expiry_date, basestring) and expiry_date != 'never':
+        if expiry_date and isinstance(expiry_date, str) and expiry_date != 'never':
             if not re.match(DATE_PATTERN, expiry_date):
                 raise ParserError("%s: Event has invalid expiry_date, it should be either 'never'"
                                   " or match this format: %s" % (self.identifier, DATE_PATTERN))
@@ -264,7 +264,7 @@ class EventData:
         date = self._definition.get('expiry_date')
         if not date:
             return 0
-        if isinstance(date, basestring) and date == 'never':
+        if isinstance(date, str) and date == 'never':
             return 0
 
         # Convert date to days since UNIX epoch.
@@ -297,7 +297,7 @@ class EventData:
 
     @property
     def extra_keys(self):
-        return self._definition.get('extra_keys', {}).keys()
+        return list(sorted(self._definition.get('extra_keys', {}).keys()))
 
 
 def load_events(filename):
@@ -327,7 +327,7 @@ def load_events(filename):
     #       <event definition>
     #      ...
     #   ...
-    for category_name, category in events.iteritems():
+    for category_name, category in sorted(events.items()):
         string_check("top level structure", field='category', value=category_name,
                      min_length=1, max_length=MAX_CATEGORY_NAME_LENGTH,
                      regex=IDENTIFIER_PATTERN)
@@ -336,7 +336,7 @@ def load_events(filename):
         if not category or len(category) == 0:
             raise ParserError('Category ' + category_name + ' must contain at least one entry.')
 
-        for name, entry in category.iteritems():
+        for name, entry in sorted(category.items()):
             string_check(category_name, field='event name', value=name,
                          min_length=1, max_length=MAX_METHOD_NAME_LENGTH,
                          regex=IDENTIFIER_PATTERN)
