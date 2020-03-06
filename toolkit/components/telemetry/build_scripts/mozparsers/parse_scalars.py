@@ -2,11 +2,13 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
+import io
 import re
+import six
 import yaml
-import shared_telemetry_utils as utils
+from . import shared_telemetry_utils as utils
 
-from shared_telemetry_utils import ParserError
+from .shared_telemetry_utils import ParserError
 
 # The map of containing the allowed scalar types and their mapping to
 # nsITelemetry::SCALAR_* type constants.
@@ -91,24 +93,24 @@ class ScalarType:
         # The required and optional fields in a scalar type definition.
         REQUIRED_FIELDS = {
             'bug_numbers': list,  # This contains ints. See LIST_FIELDS_CONTENT.
-            'description': basestring,
-            'expires': basestring,
-            'kind': basestring,
+            'description': six.string_types,
+            'expires': six.string_types,
+            'kind': six.string_types,
             'notification_emails': list,  # This contains strings. See LIST_FIELDS_CONTENT.
             'record_in_processes': list,
         }
 
         OPTIONAL_FIELDS = {
-            'cpp_guard': basestring,
-            'release_channel_collection': basestring,
+            'cpp_guard': six.string_types,
+            'release_channel_collection': six.string_types,
             'keyed': bool,
         }
 
         # The types for the data within the fields that hold lists.
         LIST_FIELDS_CONTENT = {
             'bug_numbers': int,
-            'notification_emails': basestring,
-            'record_in_processes': basestring,
+            'notification_emails': six.string_types,
+            'record_in_processes': six.string_types,
         }
 
         # Concatenate the required and optional field definitions.
@@ -292,7 +294,7 @@ def load_scalars(filename, strict_type_checks=True):
     # Parse the scalar definitions from the YAML file.
     scalars = None
     try:
-        with open(filename, 'r') as f:
+        with io.open(filename, 'r', encoding='utf-8') as f:
             scalars = yaml.safe_load(f)
     except IOError as e:
         raise ParserError('Error opening ' + filename + ': ' + e.message)
@@ -305,7 +307,7 @@ def load_scalars(filename, strict_type_checks=True):
     # Scalars are defined in a fixed two-level hierarchy within the definition file.
     # The first level contains the group name, while the second level contains the
     # probe name (e.g. "group.name: probe: ...").
-    for group_name in scalars:
+    for group_name in sorted(scalars):
         group = scalars[group_name]
 
         # Make sure that the group has at least one probe in it.
@@ -313,7 +315,7 @@ def load_scalars(filename, strict_type_checks=True):
             raise ParserError('Category "{}" must have at least one probe in it' +
                               '.\nSee: {}'.format(group_name, BASE_DOC_URL))
 
-        for probe_name in group:
+        for probe_name in sorted(group):
             # We found a scalar type. Go ahead and parse it.
             scalar_info = group[probe_name]
             scalar_list.append(ScalarType(group_name, probe_name, scalar_info, strict_type_checks))
