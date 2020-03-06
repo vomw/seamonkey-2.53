@@ -3,8 +3,8 @@ from __future__ import print_function
 import pipes
 import re
 
-from progressbar import NullProgressBar, ProgressBar
-from structuredlog import TestLogger
+from .progressbar import NullProgressBar, ProgressBar
+from .structuredlog import TestLogger
 
 # subprocess.list2cmdline does not properly escape for sh-like shells
 def escape_cmdline(args):
