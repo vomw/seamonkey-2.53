@@ -20,6 +20,7 @@
 #include "nsDataHashtable.h"
 #include "mozilla/Atomics.h"
 #include "mozilla/Attributes.h"
+#include "mozilla/Mutex.h"
 #include "prtime.h"
 #include "nsICaptivePortalService.h"
 
@@ -182,7 +183,8 @@ private:
     // cached categories
     nsCategoryCache<nsIChannelEventSink> mChannelEventSinks;
 
-    nsTArray<int32_t>                    mRestrictedPortList;
+    Mutex mMutex;
+    nsTArray<int32_t> mRestrictedPortList;
 
     bool                                 mNetworkNotifyChanged;
 
