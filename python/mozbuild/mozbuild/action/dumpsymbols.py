@@ -68,8 +68,8 @@ def dump_symbols(target, tracking_file):
                                                                       'crashreporter-symbols'),
              os.path.abspath(target)])
     print('Running: %s' % ' '.join(args))
-    out_files = subprocess.check_output(args)
-    with open(tracking_file, 'w') as fh:
+    out_files = subprocess.check_output(args, universal_newlines=True)
+    with open(tracking_file, 'w', encoding='utf-8', newline='\n') as fh:
         fh.write(out_files)
         fh.flush()
 
