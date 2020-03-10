@@ -157,7 +157,7 @@ package-tests-prepare-dest:
 
 define package_archive
 package-tests-$(1): stage-all package-tests-prepare-dest
-	$$(call py_action,test_archive, \
+	$$(call py3_action,test_archive, \
 		$(1) \
 		'$$(abspath $$(test_archive_dir))/$$(PKG_BASENAME).$(1).tests.$(2)')
 package-tests: package-tests-$(1)
