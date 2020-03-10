@@ -55,7 +55,7 @@ get_type = memoize(get_type)
 def get_output(*cmd):
     env = dict(os.environ)
     env[b'LC_ALL'] = b'C'
-    return subprocess.check_output(cmd, env=env).splitlines()
+    return subprocess.check_output(cmd, env=env, universal_newlines=True).splitlines()
 
 
 class Skip(RuntimeError):
