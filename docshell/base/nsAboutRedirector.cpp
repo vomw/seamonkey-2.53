@@ -50,7 +50,7 @@ static const RedirEntry kRedirMap[] = {
   },
   { "config", "chrome://global/content/config.xul", 0 },
 #ifdef MOZ_CRASHREPORTER
-  { "crashes", "chrome://global/content/crashes.xhtml", 0 },
+  { "crashes", "chrome://global/content/crashes.html", 0 },
 #endif
   {
     "credits", "https://www.mozilla.org/credits/",
