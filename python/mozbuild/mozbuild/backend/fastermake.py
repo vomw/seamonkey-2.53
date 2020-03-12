@@ -4,6 +4,7 @@
 
 from __future__ import absolute_import, unicode_literals, print_function
 
+from operator import itemgetter
 import six
 
 from mozbuild.backend.base import PartialBackend
@@ -151,12 +152,12 @@ class FasterMakeBackend(CommonBackend, PartialBackend):
 
         # Add information for install manifests.
         mk.add_statement('INSTALL_MANIFESTS = %s'
-                         % ' '.join(self._install_manifests.keys()))
+                         % ' '.join(sorted(self._install_manifests.keys())))
 
         # Add dependencies we infered:
-        for target, deps in six.iteritems(self._dependencies):
+        for target, deps in sorted(six.iteritems(self._dependencies)):
             mk.create_rule([target]).add_dependencies(
-                '$(TOPOBJDIR)/%s' % d for d in deps)
+                '$(TOPOBJDIR)/%s' % d for d in sorted(deps))
 
         mk.add_statement('include $(TOPSRCDIR)/config/faster/rules.mk')
 
