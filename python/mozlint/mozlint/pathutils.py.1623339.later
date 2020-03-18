@@ -1,0 +1,20 @@
+--- pathutils.py
++++ pathutils.py
+@@ -282,16 +282,17 @@ def expand_exclusions(paths, config, roo
+         if os.path.isfile(path):
+             if any(path.startswith(e) for e in exclude if '*' not in e):
+                 continue
+ 
+             if any(mozpath.match(path, e) for e in exclude if '*' in e):
+                 continue
+ 
+             yield path
++            continue
+ 
+         ignore = [e[len(path):].lstrip('/') for e in exclude
+                   if mozpath.commonprefix((path, e)) == path]
+         finder = FileFinder(path, ignore=ignore)
+ 
+         _, ext = os.path.splitext(path)
+         ext.lstrip('.')
+ 
