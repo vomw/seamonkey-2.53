@@ -34,7 +34,7 @@ GARBAGE_DIRS += $(RUST_TARGET)
 DIST_GARBAGE = config.cache config.log config.status* config-defs.h \
    config/autoconf.mk \
    mozilla-config.h \
-   netwerk/necko-config.h xpcom/xpcom-config.h xpcom/xpcom-private.h \
+   xpcom/xpcom-config.h xpcom/xpcom-private.h \
    .mozconfig.mk
 
 ifndef MOZ_PROFILE_USE
