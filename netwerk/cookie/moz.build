@@ -7,7 +7,7 @@
 with Files('**'):
     BUG_COMPONENT = ('Core', 'Networking: Cookies')
 
-# export required interfaces, even if --disable-cookies has been given
+# export required interfaces
 XPIDL_SOURCES += [
     'nsICookie.idl',
     'nsICookie2.idl',
@@ -19,35 +19,35 @@ XPIDL_SOURCES += [
 
 XPIDL_MODULE = 'necko_cookie'
 
-if CONFIG['NECKO_COOKIES']:
-    EXPORTS.mozilla.net = [
-        'CookieServiceChild.h',
-        'CookieServiceParent.h',
-        'nsCookieKey.h',
-    ]
-    UNIFIED_SOURCES += [
-        'CookieServiceChild.cpp',
-        'CookieServiceParent.cpp',
-        'nsCookie.cpp',
-    ]
-    # nsCookieService.cpp can't be unified because of symbol conflicts
-    SOURCES += [
-        'nsCookieService.cpp',
-    ]
-    LOCAL_INCLUDES += [
-        '/intl/uconv',
-    ]
+EXPORTS.mozilla.net = [
+    'CookieServiceChild.h',
+    'CookieServiceParent.h',
+    'nsCookieKey.h',
+]
+UNIFIED_SOURCES += [
+    'CookieServiceChild.cpp',
+    'CookieServiceParent.cpp',
+    'nsCookie.cpp',
+]
+# nsCookieService.cpp can't be unified because of symbol conflicts
+SOURCES += [
+    'nsCookieService.cpp',
+]
 
-    XPCSHELL_TESTS_MANIFESTS += [
-        'test/unit/xpcshell.ini',
-    ]
+XPCSHELL_TESTS_MANIFESTS += [
+    'test/unit/xpcshell.ini',
+]
 
-    BROWSER_CHROME_MANIFESTS += [
-        'test/browser/browser.ini',
-    ]
+BROWSER_CHROME_MANIFESTS += [
+    'test/browser/browser.ini',
+]
 
 IPDL_SOURCES = [
     'PCookieService.ipdl',
+]
+
+LOCAL_INCLUDES += [
+    '/intl/uconv',
 ]
 
 include('/ipc/chromium/chromium-config.mozbuild')
