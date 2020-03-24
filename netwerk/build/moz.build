@@ -19,6 +19,7 @@ FINAL_LIBRARY = 'xul'
 LOCAL_INCLUDES += [
     '/netwerk/base',
     '/netwerk/cache',
+    '/netwerk/cookie',
     '/netwerk/dns',
     '/netwerk/mime',
     '/netwerk/protocol/about',
@@ -58,11 +59,6 @@ if CONFIG['MOZ_WIDGET_TOOLKIT'] == 'android':
 elif CONFIG['OS_ARCH'] == 'Linux':
     LOCAL_INCLUDES += [
         '/netwerk/system/linux',
-    ]
-
-if CONFIG['NECKO_COOKIES']:
-    LOCAL_INCLUDES += [
-        '/netwerk/cookie',
     ]
 
 if CONFIG['NECKO_WIFI']:
