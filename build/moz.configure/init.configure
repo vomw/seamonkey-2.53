@@ -322,10 +322,11 @@ add_old_configure_assignment('PYTHON', virtualenv_python2)
 def early_options():
     @dependable
     @imports('__sandbox__')
+    @imports(_from='six', _import='itervalues')
     def early_options():
         return set(
             option.env
-            for option in __sandbox__._options.itervalues()
+            for option in itervalues(__sandbox__._options)
             if option.env
         )
     return early_options
