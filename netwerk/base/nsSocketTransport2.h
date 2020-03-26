@@ -389,7 +389,7 @@ private:
     friend class nsSocketInputStream;
     friend class nsSocketOutputStream;
 
-    // socket timeouts are not protected by any lock.
+    // socket timeouts are protected by mLock.
     uint16_t mTimeouts[2];
 
     // QoS setting for socket
