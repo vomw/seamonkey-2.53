@@ -56,13 +56,10 @@ this.PlacesDBUtils = {
       this.checkCoherence,
       this._refreshUI
     ];
-    let telemetryStartTime = Date.now();
     let taskStatusMap = await PlacesDBUtils.runTasks(tasks);
 
     Services.prefs.setIntPref("places.database.lastMaintenance",
                                parseInt(Date.now() / 1000));
-    Services.telemetry.getHistogramById("PLACES_IDLE_MAINTENANCE_TIME_MS")
-                      .add(Date.now() - telemetryStartTime);
     return taskStatusMap;
   },
 
@@ -889,157 +886,6 @@ this.PlacesDBUtils = {
     }
 
     return logs;
-  },
-
-  /**
-   * Collects telemetry data and reports it to Telemetry.
-   *
-   * Note: although this function isn't actually async, we keep it async to
-   * allow us to maintain a simple, consistent API for the tasks within this object.
-   *
-   */
-  async telemetry() { // eslint-disable-line require-await
-    // This will be populated with one integer property for each probe result,
-    // using the histogram name as key.
-    let probeValues = {};
-
-    // The following array contains an ordered list of entries that are
-    // processed to collect telemetry data.  Each entry has these properties:
-    //
-    //  histogram: Name of the telemetry histogram to update.
-    //  query:     This is optional.  If present, contains a database command
-    //             that will be executed asynchronously, and whose result will
-    //             be added to the telemetry histogram.
-    //  callback:  This is optional.  If present, contains a function that must
-    //             return the value that will be added to the telemetry
-    //             histogram. If a query is also present, its result is passed
-    //             as the first argument of the function.  If the function
-    //             raises an exception, no data is added to the histogram.
-    //
-    // Since all queries are executed in order by the database backend, the
-    // callbacks can also use the result of previous queries stored in the
-    // probeValues object.
-    let probes = [
-      { histogram: "PLACES_PAGES_COUNT",
-        query:     "SELECT count(*) FROM moz_places" },
-
-      { histogram: "PLACES_BOOKMARKS_COUNT",
-        query:     `SELECT count(*) FROM moz_bookmarks b
-                    JOIN moz_bookmarks t ON t.id = b.parent
-                    AND t.parent <> :tags_folder
-                    WHERE b.type = :type_bookmark` },
-
-      { histogram: "PLACES_TAGS_COUNT",
-        query:     `SELECT count(*) FROM moz_bookmarks
-                    WHERE parent = :tags_folder` },
-
-      { histogram: "PLACES_KEYWORDS_COUNT",
-        query:     "SELECT count(*) FROM moz_keywords" },
-
-      { histogram: "PLACES_SORTED_BOOKMARKS_PERC",
-        query:     `SELECT IFNULL(ROUND((
-                      SELECT count(*) FROM moz_bookmarks b
-                      JOIN moz_bookmarks t ON t.id = b.parent
-                      AND t.parent <> :tags_folder AND t.parent > :places_root
-                      WHERE b.type  = :type_bookmark
-                      ) * 100 / (
-                      SELECT count(*) FROM moz_bookmarks b
-                      JOIN moz_bookmarks t ON t.id = b.parent
-                      AND t.parent <> :tags_folder
-                      WHERE b.type = :type_bookmark
-                    )), 0)` },
-
-      { histogram: "PLACES_TAGGED_BOOKMARKS_PERC",
-        query:     `SELECT IFNULL(ROUND((
-                      SELECT count(*) FROM moz_bookmarks b
-                      JOIN moz_bookmarks t ON t.id = b.parent
-                      AND t.parent = :tags_folder
-                      ) * 100 / (
-                      SELECT count(*) FROM moz_bookmarks b
-                      JOIN moz_bookmarks t ON t.id = b.parent
-                      AND t.parent <> :tags_folder
-                      WHERE b.type = :type_bookmark
-                    )), 0)` },
-
-      { histogram: "PLACES_DATABASE_FILESIZE_MB",
-        callback() {
-          let DBFile = Services.dirsvc.get("ProfD", Ci.nsIFile);
-          DBFile.append("places.sqlite");
-          return parseInt(DBFile.fileSize / BYTES_PER_MEBIBYTE);
-        }
-      },
-
-      { histogram: "PLACES_DATABASE_PAGESIZE_B",
-        query:     "PRAGMA page_size /* PlacesDBUtils.jsm PAGESIZE_B */" },
-
-      { histogram: "PLACES_DATABASE_SIZE_PER_PAGE_B",
-        query:     "PRAGMA page_count",
-        callback(aDbPageCount) {
-          // Note that the database file size would not be meaningful for this
-          // calculation, because the file grows in fixed-size chunks.
-          let dbPageSize = probeValues.PLACES_DATABASE_PAGESIZE_B;
-          let placesPageCount = probeValues.PLACES_PAGES_COUNT;
-          return Math.round((dbPageSize * aDbPageCount) / placesPageCount);
-        }
-      },
-
-      { histogram: "PLACES_ANNOS_BOOKMARKS_COUNT",
-        query:     "SELECT count(*) FROM moz_items_annos" },
-
-      { histogram: "PLACES_ANNOS_PAGES_COUNT",
-        query:     "SELECT count(*) FROM moz_annos" },
-
-      { histogram: "PLACES_MAINTENANCE_DAYSFROMLAST",
-        callback() {
-          try {
-            let lastMaintenance = Services.prefs.getIntPref("places.database.lastMaintenance");
-            let nowSeconds = parseInt(Date.now() / 1000);
-            return parseInt((nowSeconds - lastMaintenance) / 86400);
-          } catch (ex) {
-            return 60;
-          }
-        }
-      },
-    ];
-
-    let params = {
-      tags_folder: PlacesUtils.tagsFolderId,
-      type_folder: PlacesUtils.bookmarks.TYPE_FOLDER,
-      type_bookmark: PlacesUtils.bookmarks.TYPE_BOOKMARK,
-      places_root: PlacesUtils.placesRootId
-    };
-
-    for (let i = 0; i < probes.length; i++) {
-      let probe = probes[i];
-
-      let promiseDone = new Promise((resolve, reject) => {
-        if (!("query" in probe)) {
-          resolve([probe]);
-          return;
-        }
-
-        let filteredParams = {};
-        for (let p in params) {
-          if (probe.query.includes(`:${p}`)) {
-            filteredParams[p] = params[p];
-          }
-        }
-        PlacesUtils.promiseDBConnection()
-          .then(db => db.execute(probe.query, filteredParams))
-          .then(rows => resolve([probe, rows[0].getResultByIndex(0)]))
-          .catch(ex => reject(new Error("Unable to get telemetry from database.")));
-      });
-      // Report the result of the probe through Telemetry.
-      // The resulting promise cannot reject.
-      promiseDone.then(([aProbe, aValue]) => {
-        let value = aValue;
-        if ("callback" in aProbe) {
-          value = aProbe.callback(value);
-        }
-        probeValues[aProbe.histogram] = value;
-        Services.telemetry.getHistogramById(aProbe.histogram).add(value);
-      }).catch(Cu.reportError);
-    }
   },
 
   /**
