@@ -36,6 +36,7 @@ py2:
         # These paths are intentionally excluded (Python 3 only)
         - config/printconfigsetting.py
         - python/mozlint
+        - python/mozperftest
         - tools/lint
     extensions: ['py']
     support-files:
