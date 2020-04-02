@@ -609,19 +609,10 @@ nsPlacesExpiration.prototype = {
   },
 
   // Number of expiration steps needed to reach a CLEAN status.
-  _telemetrySteps: 1,
   handleCompletion: function PEX_handleCompletion(aReason) {
     if (aReason == Ci.mozIStorageStatementCallback.REASON_FINISHED) {
       if (this._mostRecentExpiredVisitDays) {
-        try {
-          Services.telemetry
-                  .getHistogramById("PLACES_MOST_RECENT_EXPIRED_VISIT_DAYS")
-                  .add(this._mostRecentExpiredVisitDays);
-        } catch (ex) {
-          Cu.reportError("Unable to report telemetry.");
-        } finally {
-          delete this._mostRecentExpiredVisitDays;
-        }
+        delete this._mostRecentExpiredVisitDays;
       }
 
       if ("_expectedResultsCount" in this) {
@@ -631,25 +622,6 @@ nsPlacesExpiration.prototype = {
         let oldStatus = this.status;
         this.status = this._expectedResultsCount == 0 ? STATUS.DIRTY
                                                       : STATUS.CLEAN;
-
-        // Collect or send telemetry data.
-        if (this.status == STATUS.DIRTY) {
-          this._telemetrySteps++;
-        } else {
-          // Avoid reporting the common cases where the database is clean, or
-          // a single step is needed.
-          if (oldStatus == STATUS.DIRTY) {
-            try {
-              Services.telemetry
-                      .getHistogramById("PLACES_EXPIRATION_STEPS_TO_CLEAN2")
-                      .add(this._telemetrySteps);
-            } catch (ex) {
-              Cu.reportError("Unable to report telemetry.");
-            }
-          }
-          this._telemetrySteps = 1;
-        }
-
         delete this._expectedResultsCount;
       }
 
