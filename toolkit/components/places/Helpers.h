@@ -15,7 +15,6 @@
 #include "nsThreadUtils.h"
 #include "nsProxyRelease.h"
 #include "prtime.h"
-#include "mozilla/Telemetry.h"
 
 namespace mozilla {
 namespace places {
@@ -249,20 +248,17 @@ private:
 /**
  * Used to notify a topic to system observers on async execute completion.
  */
-class AsyncStatementTelemetryTimer : public AsyncStatementCallback
+class AsyncStatementTimer : public AsyncStatementCallback
 {
 public:
-  explicit AsyncStatementTelemetryTimer(Telemetry::HistogramID aHistogramId,
-                                        TimeStamp aStart = TimeStamp::Now())
-    : mHistogramId(aHistogramId)
-    , mStart(aStart)
+  explicit AsyncStatementTimer(TimeStamp aStart = TimeStamp::Now())
+    : mStart(aStart)
   {
   }
 
   NS_IMETHOD HandleCompletion(uint16_t aReason);
 
 private:
-  const Telemetry::HistogramID mHistogramId;
   const TimeStamp mStart;
 };
 
