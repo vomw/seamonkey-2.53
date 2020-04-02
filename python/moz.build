@@ -29,6 +29,10 @@ with Files('mozversioncontrol/**'):
 with Files('mozrelease/**'):
     BUG_COMPONENT = ('Release Engineering', 'Release Automation')
 
+with Files('mozperftest/**'):
+    BUG_COMPONENT = ('Testing', 'Performance')
+
+
 SPHINX_PYTHON_PACKAGE_DIRS += [
     'mach',
     'mozbuild/mozbuild',
@@ -49,6 +53,7 @@ PYTHON_UNITTEST_MANIFESTS += [
     'mozbuild/mozbuild/test/python2.ini',
     'mozbuild/mozpack/test/python.ini',
     'mozlint/test/python.ini',
+    'mozperftest/mozperftest/tests/python.ini',
     'mozrelease/test/python.ini',
     'mozterm/test/python.ini',
     'mozversioncontrol/test/python.ini',
