@@ -556,13 +556,6 @@ this.PlacesBackups = {
       includeItemIds: true
     });
 
-    try {
-      Services.telemetry
-              .getHistogramById("PLACES_BACKUPS_BOOKMARKSTREE_MS")
-              .add(Date.now() - startTime);
-    } catch (ex) {
-      Cu.reportError("Unable to report telemetry.");
-    }
     return [root, root.itemsCount];
   },
 
