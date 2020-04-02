@@ -341,11 +341,8 @@ AsyncStatementCallbackNotifier::HandleCompletion(uint16_t aReason)
 //// AsyncStatementCallbackNotifier
 
 NS_IMETHODIMP
-AsyncStatementTelemetryTimer::HandleCompletion(uint16_t aReason)
+AsyncStatementTimer::HandleCompletion(uint16_t aReason)
 {
-  if (aReason == mozIStorageStatementCallback::REASON_FINISHED) {
-    Telemetry::AccumulateTimeDelta(mHistogramId, mStart);
-  }
   return NS_OK;
 }
 
