@@ -4,9 +4,6 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-// Fired by TelemetryController when async telemetry data should be collected.
-const TOPIC_GATHER_TELEMETRY = "gather-telemetry";
-
 // Seconds between maintenance runs.
 const MAINTENANCE_INTERVAL_SECONDS = 7 * 86400;
 
@@ -22,7 +19,6 @@ ChromeUtils.defineModuleGetter(this, "PlacesDBUtils",
  * certain categories are invoked.
  */
 function PlacesCategoriesStarter() {
-  Services.obs.addObserver(this, TOPIC_GATHER_TELEMETRY);
   Services.obs.addObserver(this, PlacesUtils.TOPIC_SHUTDOWN);
 }
 
@@ -31,13 +27,9 @@ PlacesCategoriesStarter.prototype = {
     switch (aTopic) {
       case PlacesUtils.TOPIC_SHUTDOWN:
         Services.obs.removeObserver(this, PlacesUtils.TOPIC_SHUTDOWN);
-        Services.obs.removeObserver(this, TOPIC_GATHER_TELEMETRY);
         if (Cu.isModuleLoaded("resource://gre/modules/PlacesDBUtils.jsm")) {
           PlacesDBUtils.shutdown();
         }
-        break;
-      case TOPIC_GATHER_TELEMETRY:
-        PlacesDBUtils.telemetry();
         break;
       case PlacesUtils.TOPIC_INIT_COMPLETE:
         // Init keywords so it starts listening to bookmarks notifications.

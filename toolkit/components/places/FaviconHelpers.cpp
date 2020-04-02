@@ -14,7 +14,6 @@
 #include "nsNavHistory.h"
 #include "nsFaviconService.h"
 #include "mozilla/storage.h"
-#include "mozilla/Telemetry.h"
 #include "nsNetUtil.h"
 #include "nsPrintfCString.h"
 #include "nsStreamUtils.h"
@@ -738,33 +737,6 @@ AsyncFetchAndSetIconForPage::OnStopRequest(nsIRequest* aRequest,
   }
 
   mIcon.expiration = GetExpirationTimeFromChannel(channel);
-
-  // Telemetry probes to measure the favicon file sizes for each different file type.
-  // This allow us to measure common file sizes while also observing each type popularity.
-  if (payload.mimeType.EqualsLiteral(PNG_MIME_TYPE)) {
-    mozilla::Telemetry::Accumulate(mozilla::Telemetry::PLACES_FAVICON_PNG_SIZES, payload.data.Length());
-  }
-  else if (payload.mimeType.EqualsLiteral("image/x-icon") ||
-           payload.mimeType.EqualsLiteral("image/vnd.microsoft.icon")) {
-    mozilla::Telemetry::Accumulate(mozilla::Telemetry::PLACES_FAVICON_ICO_SIZES, payload.data.Length());
-  }
-  else if (payload.mimeType.EqualsLiteral("image/jpeg") ||
-           payload.mimeType.EqualsLiteral("image/pjpeg")) {
-    mozilla::Telemetry::Accumulate(mozilla::Telemetry::PLACES_FAVICON_JPEG_SIZES, payload.data.Length());
-  }
-  else if (payload.mimeType.EqualsLiteral("image/gif")) {
-    mozilla::Telemetry::Accumulate(mozilla::Telemetry::PLACES_FAVICON_GIF_SIZES, payload.data.Length());
-  }
-  else if (payload.mimeType.EqualsLiteral("image/bmp") ||
-           payload.mimeType.EqualsLiteral("image/x-windows-bmp")) {
-    mozilla::Telemetry::Accumulate(mozilla::Telemetry::PLACES_FAVICON_BMP_SIZES, payload.data.Length());
-  }
-  else if (payload.mimeType.EqualsLiteral(SVG_MIME_TYPE)) {
-    mozilla::Telemetry::Accumulate(mozilla::Telemetry::PLACES_FAVICON_SVG_SIZES, payload.data.Length());
-  }
-  else {
-    mozilla::Telemetry::Accumulate(mozilla::Telemetry::PLACES_FAVICON_OTHER_SIZES, payload.data.Length());
-  }
 
   rv = favicons->OptimizeIconSizes(mIcon);
   NS_ENSURE_SUCCESS(rv, rv);
