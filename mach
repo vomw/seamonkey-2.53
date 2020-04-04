@@ -16,12 +16,9 @@ py2commands="
     android-emulator
     awsy-test
     browsertime
-    build
-    build-backend
     cargo
     check-spidermonkey
     clang-format
-    configure
     cppunittest
     cramtest
     crashtest
