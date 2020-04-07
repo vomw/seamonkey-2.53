@@ -579,7 +579,7 @@ TabChild::Init()
   baseWindow->Create();
 
   // Set the tab context attributes then pass to docShell
-  NotifyTabContextUpdated(false);
+  NotifyTabContextUpdated();
 
   // IPC uses a WebBrowser object for which DNS prefetching is turned off
   // by default. But here we really want it, so enable it explicitly
@@ -644,9 +644,7 @@ TabChild::Init()
   return NS_OK;
 }
 
-void
-TabChild::NotifyTabContextUpdated(bool aIsPreallocated)
-{
+void TabChild::NotifyTabContextUpdated() {
   nsCOMPtr<nsIDocShell> docShell = do_GetInterface(WebNavigation());
   MOZ_ASSERT(docShell);
 
@@ -655,10 +653,6 @@ TabChild::NotifyTabContextUpdated(bool aIsPreallocated)
   }
 
   UpdateFrameType();
-
-  if (aIsPreallocated)  {
-    nsDocShell::Cast(docShell)->SetOriginAttributes(OriginAttributesRef());
-  }
 
   // Set SANDBOXED_AUXILIARY_NAVIGATION flag if this is a receiver page.
   if (!PresentationURL().IsEmpty()) {
