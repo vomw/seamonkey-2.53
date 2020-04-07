@@ -192,8 +192,14 @@
 
 #![cfg_attr(not(feature = "use_std"), no_std)]
 
+// When compiled for the rustc compiler itself we want to make sure that this is
+// an unstable crate
+#![cfg_attr(rustbuild, feature(staged_api, rustc_private))]
+#![cfg_attr(rustbuild, unstable(feature = "rustc_private", issue = "27812"))]
+
 #[cfg(not(feature = "use_std"))]
 extern crate core as std;
+extern crate log;
 
 use std::cmp;
 #[cfg(feature = "use_std")]
@@ -230,11 +236,8 @@ static mut LOGGER: *const Log = &NopLogger;
 static STATE: AtomicUsize = ATOMIC_USIZE_INIT;
 static REFCOUNT: AtomicUsize = ATOMIC_USIZE_INIT;
 
-const UNINITIALIZED: usize = 0;
 const INITIALIZING: usize = 1;
 const INITIALIZED: usize = 2;
-
-static MAX_LOG_LEVEL_FILTER: AtomicUsize = ATOMIC_USIZE_INIT;
 
 static LOG_LEVEL_NAMES: [&'static str; 6] = ["OFF", "ERROR", "WARN", "INFO",
                                              "DEBUG", "TRACE"];
@@ -365,6 +368,26 @@ impl LogLevel {
         }
     }
 
+    fn from_new(level: log::Level) -> LogLevel {
+        match level {
+            log::Level::Error => LogLevel::Error,
+            log::Level::Warn => LogLevel::Warn,
+            log::Level::Info => LogLevel::Info,
+            log::Level::Debug => LogLevel::Debug,
+            log::Level::Trace => LogLevel::Trace,
+        }
+    }
+
+    fn to_new(&self) -> log::Level {
+        match *self {
+            LogLevel::Error => log::Level::Error,
+            LogLevel::Warn => log::Level::Warn,
+            LogLevel::Info => log::Level::Info,
+            LogLevel::Debug => log::Level::Debug,
+            LogLevel::Trace => log::Level::Trace,
+        }
+    }
+
     /// Returns the most verbose logging level.
     #[inline]
     pub fn max() -> LogLevel {
@@ -470,6 +493,29 @@ impl LogLevelFilter {
             _ => None
         }
     }
+
+    fn from_new(filter: log::LevelFilter) -> LogLevelFilter {
+        match filter {
+            log::LevelFilter::Off => LogLevelFilter::Off,
+            log::LevelFilter::Error => LogLevelFilter::Error,
+            log::LevelFilter::Warn => LogLevelFilter::Warn,
+            log::LevelFilter::Info => LogLevelFilter::Info,
+            log::LevelFilter::Debug => LogLevelFilter::Debug,
+            log::LevelFilter::Trace => LogLevelFilter::Trace,
+        }
+    }
+
+    fn to_new(&self) -> log::LevelFilter {
+        match *self {
+            LogLevelFilter::Off => log::LevelFilter::Off,
+            LogLevelFilter::Error => log::LevelFilter::Error,
+            LogLevelFilter::Warn => log::LevelFilter::Warn,
+            LogLevelFilter::Info => log::LevelFilter::Info,
+            LogLevelFilter::Debug => log::LevelFilter::Debug,
+            LogLevelFilter::Trace => log::LevelFilter::Trace,
+        }
+    }
+
     /// Returns the most verbose logging level filter.
     #[inline]
     pub fn max() -> LogLevelFilter {
@@ -606,7 +652,6 @@ impl LogLocation {
 /// higher than the maximum log level filter will be ignored. A logger should
 /// make sure to keep the maximum log level filter in sync with its current
 /// configuration.
-#[allow(missing_copy_implementations)]
 pub struct MaxLogLevelFilter(());
 
 impl fmt::Debug for MaxLogLevelFilter {
@@ -623,7 +668,7 @@ impl MaxLogLevelFilter {
 
     /// Sets the maximum log level.
     pub fn set(&self, level: LogLevelFilter) {
-        MAX_LOG_LEVEL_FILTER.store(level as usize, Ordering::SeqCst)
+        log::set_max_level(level.to_new())
     }
 }
 
@@ -634,7 +679,7 @@ impl MaxLogLevelFilter {
 /// log level is set by the `MaxLogLevel` token passed to loggers.
 #[inline(always)]
 pub fn max_log_level() -> LogLevelFilter {
-    unsafe { mem::transmute(MAX_LOG_LEVEL_FILTER.load(Ordering::Relaxed)) }
+    LogLevelFilter::from_new(log::max_level())
 }
 
 /// Sets the global logger.
@@ -682,14 +727,15 @@ pub fn set_logger<M>(make_logger: M) -> Result<(), SetLoggerError>
 /// addition, `shutdown_logger` *must not* be called after this function.
 pub unsafe fn set_logger_raw<M>(make_logger: M) -> Result<(), SetLoggerError>
         where M: FnOnce(MaxLogLevelFilter) -> *const Log {
-    if STATE.compare_and_swap(UNINITIALIZED, INITIALIZING,
-                              Ordering::SeqCst) != UNINITIALIZED {
-        return Err(SetLoggerError(()));
+    static ADAPTOR: LoggerAdaptor = LoggerAdaptor;
+    match log::set_logger(&ADAPTOR) {
+        Ok(()) => {
+            LOGGER = make_logger(MaxLogLevelFilter(()));
+            STATE.store(INITIALIZED, Ordering::SeqCst);
+            Ok(())
+        }
+        Err(_) => Err(SetLoggerError(())),
     }
-
-    LOGGER = make_logger(MaxLogLevelFilter(()));
-    STATE.store(INITIALIZED, Ordering::SeqCst);
-    Ok(())
 }
 
 /// Shuts down the global logger.
@@ -722,9 +768,6 @@ pub fn shutdown_logger() -> Result<Box<Log>, ShutdownLoggerError> {
 /// success. At that point it is guaranteed that no other threads are
 /// concurrently accessing the logger object.
 pub fn shutdown_logger_raw() -> Result<*const Log, ShutdownLoggerError> {
-    // Set the global log level to stop other thread from logging
-    MAX_LOG_LEVEL_FILTER.store(0, Ordering::SeqCst);
-
     // Set to INITIALIZING to prevent re-initialization after
     if STATE.compare_and_swap(INITIALIZED, INITIALIZING,
                               Ordering::SeqCst) != INITIALIZED {
@@ -778,12 +821,9 @@ impl error::Error for ShutdownLoggerError {
     fn description(&self) -> &str { "shutdown_logger() called without an active logger" }
 }
 
-/// Registers a panic hook which logs at the error level.
+/// Deprecated
 ///
-/// The format is the same as the default panic hook . The reporting module is
-/// `log::panic`.
-///
-/// Requires the `use_std` (enabled by default) and `nightly` features.
+/// Use https://crates.io/crates/log-panics instead.
 #[cfg(all(feature = "nightly", feature = "use_std"))]
 pub fn log_panics() {
     std::panic::set_hook(Box::new(panic::log));
@@ -846,15 +886,66 @@ fn logger() -> Option<LoggerGuard> {
     }
 }
 
+struct LoggerAdaptor;
+
+impl log::Log for LoggerAdaptor {
+    fn log(&self, record: &log::Record) {
+        if let Some(logger) = logger() {
+            let record = LogRecord {
+                metadata: LogMetadata {
+                    level: LogLevel::from_new(record.level()),
+                    target: record.target(),
+                },
+                // file and module path aren't static in 0.4 so we can't forward them.
+                location: &LogLocation {
+                    __file: "<unknown>",
+                    __line: record.line().unwrap_or(0),
+                    __module_path: "<unknown>",
+                },
+                args: *record.args(),
+            };
+            logger.log(&record);
+        }
+    }
+
+    fn enabled(&self, metadata: &log::Metadata) -> bool {
+        match logger() {
+            Some(logger) => {
+                let metadata = LogMetadata {
+                    level: LogLevel::from_new(metadata.level()),
+                    target: metadata.target(),
+                };
+                logger.enabled(&metadata)
+            }
+            None => false
+        }
+    }
+
+    fn flush(&self) {}
+}
+
 // WARNING
 // This is not considered part of the crate's public API. It is subject to
 // change at any time.
 #[doc(hidden)]
 pub fn __enabled(level: LogLevel, target: &str) -> bool {
-    if let Some(logger) = logger() {
-        logger.enabled(&LogMetadata { level: level, target: target })
-    } else {
-        false
+    match logger() {
+        Some(logger) => {
+            let metadata = LogMetadata {
+                level: level,
+                target: target,
+            };
+            logger.enabled(&metadata)
+        }
+        None => {
+            log::Log::enabled(
+                log::logger(),
+                &log::Metadata::builder()
+                    .level(level.to_new())
+                    .target(target)
+                    .build()
+            )
+        }
     }
 }
 
@@ -864,16 +955,31 @@ pub fn __enabled(level: LogLevel, target: &str) -> bool {
 #[doc(hidden)]
 pub fn __log(level: LogLevel, target: &str, loc: &LogLocation,
              args: fmt::Arguments) {
-    if let Some(logger) = logger() {
-        let record = LogRecord {
-            metadata: LogMetadata {
-                level: level,
-                target: target,
-            },
-            location: loc,
-            args: args
-        };
-        logger.log(&record)
+    match logger() {
+        Some(logger) => {
+            let record = LogRecord {
+                metadata: LogMetadata {
+                    level: level,
+                    target: target,
+                },
+                location: loc,
+                args: args,
+            };
+            logger.log(&record);
+        }
+        None => {
+            log::Log::log(
+                log::logger(),
+                &log::Record::builder()
+                    .level(level.to_new())
+                    .target(target)
+                    .file(Some(loc.__file))
+                    .line(Some(loc.__line))
+                    .module_path(Some(loc.__module_path))
+                    .args(args)
+                    .build()
+            )
+        }
     }
 }
 
@@ -883,35 +989,7 @@ pub fn __log(level: LogLevel, target: &str, loc: &LogLocation,
 #[inline(always)]
 #[doc(hidden)]
 pub fn __static_max_level() -> LogLevelFilter {
-    if !cfg!(debug_assertions) {
-        // This is a release build. Check `release_max_level_*` first.
-        if cfg!(feature = "release_max_level_off") {
-            return LogLevelFilter::Off
-        } else if cfg!(feature = "release_max_level_error") {
-            return LogLevelFilter::Error
-        } else if cfg!(feature = "release_max_level_warn") {
-            return LogLevelFilter::Warn
-        } else if cfg!(feature = "release_max_level_info") {
-            return LogLevelFilter::Info
-        } else if cfg!(feature = "release_max_level_debug") {
-            return LogLevelFilter::Debug
-        } else if cfg!(feature = "release_max_level_trace") {
-            return LogLevelFilter::Trace
-        }
-    }
-    if cfg!(feature = "max_level_off") {
-        LogLevelFilter::Off
-    } else if cfg!(feature = "max_level_error") {
-        LogLevelFilter::Error
-    } else if cfg!(feature = "max_level_warn") {
-        LogLevelFilter::Warn
-    } else if cfg!(feature = "max_level_info") {
-        LogLevelFilter::Info
-    } else if cfg!(feature = "max_level_debug") {
-        LogLevelFilter::Debug
-    } else {
-        LogLevelFilter::Trace
-    }
+    LogLevelFilter::from_new(log::STATIC_MAX_LEVEL)
 }
 
 #[cfg(test)]
