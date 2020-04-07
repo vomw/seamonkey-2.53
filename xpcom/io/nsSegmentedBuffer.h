@@ -8,6 +8,11 @@
 #define nsSegmentedBuffer_h__
 
 #include "nsIMemory.h"
+#include <stddef.h>
+
+#include "nsCOMPtr.h"
+#include "nsDebug.h"
+#include "nsError.h"
 
 class nsIEventTarget;
 
