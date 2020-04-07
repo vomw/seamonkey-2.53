@@ -1,0 +1,40 @@
+--- lint.py
++++ lint.py
+@@ -220,17 +221,17 @@ class LintSandbox(ConfigureSandbox):
+                 'enable': 'disable',
+                 'with': 'without',
+             },
+             False: {
+                 'disable': 'enable',
+                 'without': 'with',
+             }
+         }
+-        for prefix, replacement in table[default].iteritems():
++        for prefix, replacement in table[default].items():
+             if name.startswith('--{}-'.format(prefix)):
+                 frame = inspect.currentframe()
+                 while frame and frame.f_code.co_name != self.option_impl.__name__:
+                     frame = frame.f_back
+                 e = ConfigureError('{} should be used instead of '
+                                    '{} with default={}'.format(
+                                        name.replace('--{}-'.format(prefix),
+                                                     '--{}-'.format(replacement)),
+@@ -242,17 +243,17 @@ class LintSandbox(ConfigureSandbox):
+ 
+         if not isinstance(default, SandboxDependsFunction):
+             return
+ 
+         if not option.prefix:
+             return
+ 
+         default = self._resolve(default)
+-        if type(default) in (str, unicode):
++        if type(default) is str:
+             return
+ 
+         help = kwargs['help']
+         match = re.search(HelpFormatter.RE_FORMAT, help)
+         if match:
+             return
+ 
+         if option.prefix in ('enable', 'disable'):
