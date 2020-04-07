@@ -6,10 +6,10 @@
 
 #include "mozilla/dom/DOMQuad.h"
 
-#include "mozilla/dom/DOMQuadBinding.h"
 #include "mozilla/dom/DOMPoint.h"
+#include "mozilla/dom/DOMQuadBinding.h"
 #include "mozilla/dom/DOMRect.h"
-#include <algorithm>
+#include "mozilla/FloatingPoint.h"
 
 using namespace mozilla;
 using namespace mozilla::dom;
@@ -116,8 +116,8 @@ public:
     x1 = x2 = mQuad->Point(0)->X();
     for (uint32_t i = 1; i < 4; ++i) {
       double x = mQuad->Point(i)->X();
-      x1 = std::min(x1, x);
-      x2 = std::max(x2, x);
+    x1 = NaNSafeMin(x1, x);
+    x2 = NaNSafeMax(x2, x);
     }
     *aX1 = x1;
     *aX2 = x2;
@@ -129,8 +129,8 @@ public:
     y1 = y2 = mQuad->Point(0)->Y();
     for (uint32_t i = 1; i < 4; ++i) {
       double y = mQuad->Point(i)->Y();
-      y1 = std::min(y1, y);
-      y2 = std::max(y2, y);
+    y1 = NaNSafeMin(y1, y);
+    y2 = NaNSafeMax(y2, y);
     }
     *aY1 = y1;
     *aY2 = y2;
