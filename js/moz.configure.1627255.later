@@ -1,0 +1,43 @@
+--- moz.configure
++++ moz.configure
+@@ -334,34 +341,34 @@ set_config('JS_JITSPEW',
+            depends_if('--enable-jitspew')(lambda _: True))
+ 
+ # Also enable the structured spewer
+ set_define('JS_STRUCTURED_SPEW',
+            depends_if('--enable-jitspew')(lambda _: True))
+ set_config('JS_STRUCTURED_SPEW',
+            depends_if('--enable-jitspew')(lambda _: True))
+ 
+-@depends('--enable-ion', '--enable-jitspew', simulator, target, moz_debug)
+-def jit_disasm_arm(ion_enabled, spew, simulator, target, debug):
+-    if not ion_enabled:
++@depends('--enable-jit', '--enable-jitspew', simulator, target, moz_debug)
++def jit_disasm_arm(jit_enabled, spew, simulator, target, debug):
++    if not jit_enabled:
+         return
+ 
+     if simulator and (debug or spew):
+         if getattr(simulator, 'arm', None):
+             return True
+ 
+     if target.cpu == 'arm' and (debug or spew):
+         return True
+ 
+ set_config('JS_DISASM_ARM', jit_disasm_arm)
+ set_define('JS_DISASM_ARM', jit_disasm_arm)
+ 
+-@depends('--enable-ion', '--enable-jitspew', simulator, target, moz_debug)
+-def jit_disasm_arm64(ion_enabled, spew, simulator, target, debug):
+-    if not ion_enabled:
++@depends('--enable-jit', '--enable-jitspew', simulator, target, moz_debug)
++def jit_disasm_arm64(jit_enabled, spew, simulator, target, debug):
++    if not jit_enabled:
+         return
+ 
+     if simulator and (debug or spew):
+         if getattr(simulator, 'arm64', None):
+             return True
+ 
+     if target.cpu == 'aarch64' and (debug or spew):
+         return True

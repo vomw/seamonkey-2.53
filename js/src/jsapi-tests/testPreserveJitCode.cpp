@@ -43,10 +43,11 @@ testPreserveJitCode(bool preserveJitCode, unsigned remainingIonScripts)
     CHECK(global);
     JSAutoCompartment ac(cx, global);
 
-    // The Ion JIT may be unavailable due to --disable-ion or lack of support
+    // The Ion JIT may be unavailable due to --disable-jit or lack of support
     // for this platform.
-    if (!js::jit::IsIonEnabled(cx))
+    if (!js::jit::IsIonEnabled(cx)) {
         knownFail = true;
+    }
 
     CHECK_EQUAL(countIonScripts(global), 0u);
 
