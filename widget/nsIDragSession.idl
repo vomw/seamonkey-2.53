@@ -12,7 +12,7 @@
 #include "nsSize.h"
 %}
 
-native nsSize (nsSize);
+native nsSize(nsSize);
 
 
 interface nsIDOMDocument;
