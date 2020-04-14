@@ -22,7 +22,7 @@ class Element;
 }
 }
 %}
-[ptr] native Element (mozilla::dom::Element);
+[ptr] native Element(mozilla::dom::Element);
 
 /**
  * A template builder, given an input source of data, a template, and a
