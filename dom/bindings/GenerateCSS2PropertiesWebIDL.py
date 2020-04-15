@@ -30,7 +30,7 @@ def generate(output, idlFilename, preprocessorHeader):
         # (e.g. on nsComputedDOMStyle).
         extendedAttrs = ["CEReactions", "Throws", "TreatNullAs=EmptyString",
                          "SetterNeedsSubjectPrincipal=NonSystem"]
-        if pref is not "":
+        if pref != "":
             extendedAttrs.append('Pref="%s"' % pref)
 
         # webkit properties get a camelcase "webkitFoo" accessor
