@@ -1,0 +1,24 @@
+--- hooks_js_format.py
++++ hooks_js_format.py
+@@ -43,20 +43,17 @@ def run_js_format(hooktype, changedFiles
+     if os.name == "nt":
+         js_format_cmd = ["sh", "mach"] + arguments
+     else:
+         js_format_cmd = [os.path.join(topsrcdir, "mach")] + arguments
+     if "commit" in hooktype:
+         # don't prevent commits, just display the eslint and prettier results
+         subprocess.call(js_format_cmd)
+ 
+-        # Add the modified files back to the repo (expect a string)
+-        # one by one (fails otherwise, see bug #1541409)
+-        for f in path_list:
+-            vcs.add_remove_files(f)
++        vcs.add_remove_files(*path_list)
+ 
+         return False
+     print("warning: '{}' is not a valid js-format hooktype".format(hooktype))
+     return False
+ 
+ 
+ def git():
+     hooktype = os.path.basename(__file__)
