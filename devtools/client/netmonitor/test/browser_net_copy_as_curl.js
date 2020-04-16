@@ -41,6 +41,12 @@ add_task(function* () {
     header("Cache-Control: no-cache")
   ];
 
+//    const POST_PARTIAL_RESULT = [
+// -    "--data " + quote(POST_PAYLOAD),
+// +    "--data-raw " + quote(POST_PAYLOAD),
+//      header("Content-Type: text/plain;charset=UTF-8"),
+//    ];
+
   let { document } = monitor.panelWin;
 
   let wait = waitForNetworkEvents(monitor, 1);
