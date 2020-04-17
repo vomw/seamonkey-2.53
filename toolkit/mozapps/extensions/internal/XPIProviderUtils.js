@@ -1266,7 +1266,8 @@ this.XPIDatabaseReconcile = {
       aNewAddon.foreignInstall = false;
 
     // Chatzilla language packs should not be treated as a foreign install.
-    if (aNewAddon.type == "locale" && aNewAddon.internalName.startsWith("langpack_cZ"))
+    if (aNewAddon.type == "locale" && aNewAddon.internalName &&
+        aNewAddon.internalName.startsWith("langpack_cZ"))
       aNewAddon.foreignInstall = false;
 
     if (isDetectedInstall && aNewAddon.foreignInstall) {
