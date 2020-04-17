@@ -14,6 +14,7 @@
   <Description about="urn:mozilla:install-manifest"
                em:id="@MOZ_LANGPACK_EID@"
                em:name="@MOZ_LANG_TITLE@ Language Pack"
+               em:internalName="langpack_@MOZ_APP_NAME@/@AB_CD@"
                em:version="@MOZ_APP_VERSION@"
                em:type="8"
                em:creator="@MOZ_LANGPACK_CREATOR@">
