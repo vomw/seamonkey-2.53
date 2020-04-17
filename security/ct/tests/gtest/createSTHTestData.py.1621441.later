@@ -1,0 +1,40 @@
+--- createSTHTestData.py
++++ createSTHTestData.py
+@@ -74,17 +74,17 @@ class InputTooLongError(Error):
+ 
+ def getTwoByteLenAsHex(callLenOnMe):
+     """Given something that len can be called on, returns a hex string
+     representing the two-byte length of the something, in network byte
+     order (the length must be less than or equal to 65535)."""
+     length = len(callLenOnMe)
+     if length > 65535:
+         raise InputTooLongError(length)
+-    return binascii.hexlify(chr(length / 256) + chr(length % 256))
++    return bytes([length // 256, length % 256]).hex()
+ 
+ 
+ def createSTH(configStream):
+     """Given a stream that will provide the specification for a signed
+     tree head (see the comment at the top of this file), creates the
+     corresponding signed tree head. Returns a string that can be
+     compiled as C/C++ that declares two const char*s kSTHHex and
+     kSPKIHex corresponding to the hex encoding of the signed tree head
+@@ -107,17 +107,17 @@ def createSTH(configStream):
+                 hashAlgorithm = arg
+             else:
+                 raise UnknownParameterTypeError(param)
+         else:
+             toSign = toSign + line.split('//')[0].strip()
+     signature = sign(signingKey, hashAlgorithm, toSign)
+     lengthBytesHex = getTwoByteLenAsHex(binascii.unhexlify(signature))
+     sth = prefix + toSign + lengthBytesHex + signature
+-    spkiHex = binascii.hexlify(encoder.encode(spki.asSubjectPublicKeyInfo()))
++    spkiHex = encoder.encode(spki.asSubjectPublicKeyInfo()).hex()
+     return ('const char* kSTHHex = "%s";\nconst char* kSPKIHex = "%s";\n' %
+             (sth, spkiHex))
+ 
+ 
+ def main(output, inputPath):
+     """Given a file-like output and the path to a signed tree head
+     specification (see the comment at the top of this file), reads the
+     specification, creates the signed tree head, and outputs test data
