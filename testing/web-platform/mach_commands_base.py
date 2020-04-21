@@ -18,8 +18,14 @@ class WebPlatformTestsRunner(object):
 
     def run(self, **kwargs):
         from wptrunner import wptrunner
+        from mozbuild.base import BinaryNotFoundException
         if kwargs["product"] in ["firefox", None]:
-            self.setup.kwargs_firefox(kwargs)
+            try:
+                kwargs = self.setup.kwargs_firefox(kwargs)
+            except BinaryNotFoundException as e:
+                logger.error(e)
+                logger.info(e.help())
+                return 1
         elif kwargs["product"] in ("chrome", "edge", "servo"):
             self.setup.kwargs_wptrun(kwargs)
         else:

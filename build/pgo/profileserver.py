@@ -8,7 +8,7 @@ import json
 import os
 import sys
 
-from mozbuild.base import MozbuildObject
+from mozbuild.base import MozbuildObject, BinaryNotFoundException
 from mozfile import TemporaryDirectory
 from mozhttpd import MozHttpd
 from mozprofile import FirefoxProfile, Preferences
@@ -27,7 +27,11 @@ if __name__ == '__main__':
 
     binary = runner_args.get('binary')
     if not binary:
-        binary = build.get_binary_path(where="staged-package")
+        try:
+            binary = build.get_binary_path(where="staged-package")
+        except BinaryNotFoundException as e:
+            print('{}\n\n{}\n'.format(e, e.help()))
+            sys.exit(1)
 
     httpd = MozHttpd(port=PORT,
                      docroot=os.path.join(build.topsrcdir, "build", "pgo"))
