@@ -65,6 +65,15 @@ export IS_LANGUAGE_REPACK
 # is a language pack:
 export IS_LANGPACK
 
+# language pack checking is done against the toolkit version.
+ifeq (,$(MOZ_SUITE))
+MOZ_MIN_APP_VERSION = $(MOZ_APP_VERSION)
+MOZ_MAX_APP_VERSION = $(MOZ_APP_VERSION)
+else
+MOZ_MIN_APP_VERSION = $(MOZILLA_VERSION)
+MOZ_MAX_APP_VERSION = $(MOZILLA_VERSION)
+endif
+
 clobber-%: AB_CD=$*
 clobber-%:
 	$(RM) -rf $(DIST)/xpi-stage/locale-$*
@@ -217,7 +226,7 @@ package-langpack-%: AB_CD=$*
 package-langpack-%:
 	@echo 'Making langpack $(LANGPACK_FILE)'
 	$(NSINSTALL) -D $(DIST)/$(PKG_LANGPACK_PATH)
-	$(call py_action,langpack_manifest,--locales $(AB_CD) --min-app-ver $(MOZ_APP_VERSION) --max-app-ver $(MOZ_APP_MAXVERSION) --app-name "$(MOZ_APP_DISPLAYNAME)" --l10n-basedir "$(L10NBASEDIR)" --defines $(LANGPACK_DEFINES) --langpack-eid "$(MOZ_LANGPACK_EID)" --input $(DIST)/xpi-stage/locale-$(AB_CD))
+	$(call py_action,langpack_manifest,--locales $(AB_CD) --min-app-ver $(MOZ_MIN_APP_VERSION) --max-app-ver $(MOZ_MAX_APP_VERSION) --app-name '$(MOZ_APP_DISPLAYNAME)' --l10n-basedir '$(L10NBASEDIR)' --defines $(LANGPACK_DEFINES) --langpack-eid '$(MOZ_LANGPACK_EID)' --input $(DIST)/xpi-stage/locale-$(AB_CD))
 	$(call py_action,zip,-C $(DIST)/xpi-stage/locale-$(AB_CD) -x **/*.manifest -x **/*.js -x **/*.ini $(LANGPACK_FILE) $(PKG_ZIP_DIRS) manifest.json)
 
 # This variable is to allow the wget-en-US target to know which ftp server to download from
