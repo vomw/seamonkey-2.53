@@ -35,6 +35,7 @@ py2:
         - xpcom
 
         # These paths are intentionally excluded (Python 3 only)
+        - python/mozbuild/mozbuild/html_build_viewer.py
         - python/mozlint
         - tools/lint
     extensions: ['py']
