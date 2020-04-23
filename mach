@@ -19,18 +19,14 @@ py2commands="
     browsertime
     build
     build-backend
-    buildsymbols
     cargo
     check-spidermonkey
     clang-format
-    compileflags
     configure
     cppunittest
     cramtest
     crashtest
     devtools-css-db
-    doctor
-    empty-makefiles
     file-info
     firefox-ui-functional
     geckodriver
@@ -41,17 +37,13 @@ py2commands="
     hazards
     ide
     import-pr
-    install
     jsapi-tests
     jsshell-bench
     jstestbrowser
     jstests
     marionette-test
     mochitest
-    mozbuild-reference
     mozharness
-    package
-    package-multi-locale
     pastebin
     power
     prettier-format
@@ -67,9 +59,7 @@ py2commands="
     repackage
     resource-usage
     robocop
-    run
     rusttests
-    show-log
     static-analysis
     talos-test
     taskcluster-build-image
@@ -82,7 +72,6 @@ py2commands="
     try
     valgrind-test
     visualmetrics
-    warnings-list
     web-platform-tests
     web-platform-tests-update
     webidl-example
