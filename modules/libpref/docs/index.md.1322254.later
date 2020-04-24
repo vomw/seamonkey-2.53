@@ -1,0 +1,21 @@
+--- index.md
++++ index.md
+@@ -2,17 +2,17 @@
+ libpref is a generic key/value store that is used to implement *prefs*, a term
+ that encompasses a variety of things.
+ 
+ - Feature enable/disable flags (e.g. `dom.IntersectionObserver.enabled`,
+   `xpinstall.signatures.required`).
+ - User preferences (e.g. things set from `about:preferences`)
+ - Internal application parameters (e.g.
+   `javascript.options.mem.nursery.max_kb`).
+-- Testing and debugging flags (e.g. `network.disable.ipc.security`).
++- Testing and debugging flags (e.g. `network.dns.native-is-localhost`).
+ - Things that might need locking in an enterprise installation.
+ - Application data (e.g.
+   `browser.onboarding.tour.onboarding-tour-addons.completed`,
+   `services.sync.clients.lastSync`).
+ - A cheap and dirty form of IPC(!) (some devtools prefs).
+ 
+ Some of these (particularly the last two) are not an ideal use of libpref.
+ 
