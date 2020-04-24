@@ -1,0 +1,71 @@
+--- perfecthash.py
++++ perfecthash.py
+@@ -22,16 +22,25 @@ small dataset it was designed for. In th
+ """
+ 
+ from collections import namedtuple
+ from mozbuild.util import ensure_bytes
+ import textwrap
+ import six
+ 
+ 
++# Iteration over bytestrings works differently in Python 2 and 3; this function
++# captures the two possibilities. Returns an 'int' given the output of iterating
++# through a bytestring regardless of the input.
++def _ord(c):
++    if six.PY3:
++        return c
++    return ord(c)
++
++
+ class PerfectHash(object):
+     """PerfectHash objects represent a computed perfect hash function, which
+     can be generated at compile time to provide highly efficient and compact
+     static HashTables.
+ 
+     Consumers must provide an intermediate table size to store the generated
+     hash function. Larger tables will generate more quickly, while smaller
+     tables will consume less space on disk."""
+@@ -111,22 +120,17 @@ class PerfectHash(object):
+ 
+     @classmethod
+     def _hash(cls, key, basis=FNV_OFFSET_BASIS):
+         """A basic FNV-based hash function. key is the memoryview to hash.
+         32-bit FNV is used for indexing into the first table, and the value
+         stored in that table is used as the offset basis for indexing into the
+         values table."""
+         for byte in memoryview(key):
+-            # Python2 can't ^= the raw byte since it is a 'str', and Python3
+-            # can't call ord(byte) because byte is an 'int'.
+-            if six.PY3:
+-                obyte = byte
+-            else:
+-                obyte = ord(byte)
++            obyte = _ord(byte)
+             basis ^= obyte          # xor-in the byte
+             basis *= cls.FNV_PRIME  # Multiply by the FNV prime
+             basis &= cls.U32_MAX    # clamp to 32-bits
+         return basis
+ 
+     def key(self, entry):
+         return memoryview(ensure_bytes(self._key(entry)))
+ 
+@@ -291,17 +295,17 @@ class CGHelper(object):
+         @param name         Name for the entry getter function.
+         @param return_type  C++ return type, default: 'const entry_type&'
+         @param return_entry Override the default behaviour for returning the
+                             found entry. 'entry' is a reference to the found
+                             entry, and 'aKey' is the lookup key. 'return_entry'
+                             can be used for additional checks, e.g. for keys
+                             not in the table."""
+ 
+-        assert all(ord(b) <= 0x7f
++        assert all(_ord(b) <= 0x7f
+                    for e in self.phf.entries
+                    for b in self.phf.key(e)), "non-ASCII key"
+ 
+         if return_type is None:
+             return_type = 'const %s&' % self.entry_type
+ 
+         return textwrap.dedent("""
+             %(return_type)s
