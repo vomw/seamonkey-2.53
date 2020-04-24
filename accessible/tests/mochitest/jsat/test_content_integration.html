@@ -317,10 +317,6 @@
           function() {
             SpecialPowers.pushPrefEnv({
               "set": [
-                // TODO: remove this as part of bug 820712
-                ["network.disable.ipc.security", true],
-
-
                 ["dom.ipc.browser_frames.oop_by_default", true],
                 ["dom.mozBrowserFramesEnabled", true],
                 ["browser.pagethumbnails.capturing_disabled", true]
