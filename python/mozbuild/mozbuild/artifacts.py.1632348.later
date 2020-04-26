@@ -1,0 +1,56 @@
+--- artifacts.py
++++ artifacts.py
+@@ -892,16 +892,17 @@ class Artifacts(object):
+     def log(self, *args, **kwargs):
+         if self._log:
+             self._log(*args, **kwargs)
+ 
+     def run_hg(self, *args, **kwargs):
+         env = kwargs.get('env', {})
+         env['HGPLAIN'] = '1'
+         kwargs['env'] = ensure_subprocess_env(env)
++        kwargs['universal_newlines'] = True
+         return subprocess.check_output([self._hg] + list(args),
+                                        **kwargs)
+ 
+     def _guess_artifact_job(self):
+         # Add the "-debug" suffix to the guessed artifact job name
+         # if MOZ_DEBUG is enabled.
+         if self._substs.get('MOZ_DEBUG'):
+             target_suffix = '-debug'
+@@ -1196,31 +1197,33 @@ see https://developer.mozilla.org/en-US/
+         revision = None
+         try:
+             if self._hg:
+                 revision = self.run_hg('log', '--template', '{node}\n', '-r', revset,
+                                        cwd=self._topsrcdir).strip()
+             elif self._git:
+                 revset = subprocess.check_output([
+                     self._git, 'rev-parse', '%s^{commit}' % revset],
+-                    stderr=open(os.devnull, 'w'), cwd=self._topsrcdir).strip()
++                    stderr=open(os.devnull, 'w'), universal_newlines=True,
++                    cwd=self._topsrcdir).strip()
+             else:
+                 # Fallback to the exception handling case from both hg and git
+                 raise subprocess.CalledProcessError()
+         except subprocess.CalledProcessError:
+             # If the mercurial of git commands above failed, it means the given
+             # revset is not known locally to the VCS. But if the revset looks
+             # like a complete sha1, assume it is a mercurial sha1 that hasn't
+             # been pulled, and use that.
+             if re.match(r'^[A-Fa-f0-9]{40}$', revset):
+                 revision = revset
+ 
+         if revision is None and self._git:
+             revision = subprocess.check_output(
+-                [self._git, 'cinnabar', 'git2hg', revset], cwd=self._topsrcdir).strip()
++                [self._git, 'cinnabar', 'git2hg', revset], universal_newlines=True,
++                cwd=self._topsrcdir).strip()
+ 
+         if revision == "0" * 40 or revision is None:
+             raise ValueError('revision specification must resolve to a commit known to hg')
+         if len(revision.split('\n')) != 1:
+             raise ValueError('revision specification must resolve to exactly one commit')
+ 
+         self.log(logging.INFO, 'artifact',
+                  {'revset': revset,
