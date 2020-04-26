@@ -498,6 +498,7 @@ private:
     nsCString      mAppVersion;
     nsCString      mCompatFirefox;
     bool           mCompatFirefoxEnabled;
+    bool           mCompatFirefoxStrict;
     nsCString      mCompatDevice;
     nsCString      mDeviceModelId;
 

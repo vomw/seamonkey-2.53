@@ -212,6 +212,7 @@ nsHttpHandler::nsHttpHandler()
     , mLegacyAppVersion("5.0")
     , mProduct("Gecko")
     , mCompatFirefoxEnabled(false)
+    , mCompatFirefoxStrict(false)
     , mUserAgentIsDirty(true)
     , mAcceptLanguagesIsDirty(true)
     , mPromptTempRedirect(true)
@@ -929,12 +930,13 @@ nsHttpHandler::BuildUserAgent()
     mUserAgent += mProductSub;
 
     bool isFirefox = mAppName.EqualsLiteral("Firefox");
-    if (isFirefox || mCompatFirefoxEnabled) {
+    if (isFirefox || mCompatFirefoxEnabled || mCompatFirefoxStrict) {
         // "Firefox/x.y" (compatibility) app token
         mUserAgent += ' ';
         mUserAgent += mCompatFirefox;
     }
-    if (!isFirefox) {
+    // If not "strict Firefox", advertise an app name.
+    if (!isFirefox && !mCompatFirefoxStrict) {
         // App portion
         mUserAgent += ' ';
         mUserAgent += mAppName;
@@ -1163,6 +1165,12 @@ nsHttpHandler::PrefsChanged(nsIPrefBranch *prefs, const char *pref)
     if (PREF_CHANGED(UA_PREF("compatMode.firefox"))) {
         rv = prefs->GetBoolPref(UA_PREF("compatMode.firefox"), &cVar);
         mCompatFirefoxEnabled = (NS_SUCCEEDED(rv) && cVar);
+        mUserAgentIsDirty = true;
+    }
+
+    if (PREF_CHANGED(UA_PREF("compatMode.strict-firefox"))) {
+        rv = prefs->GetBoolPref(UA_PREF("compatMode.strict-firefox"), &cVar);
+        mCompatFirefoxStrict = (NS_SUCCEEDED(rv) && cVar);
         mUserAgentIsDirty = true;
     }
 
