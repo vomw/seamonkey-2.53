@@ -2137,9 +2137,6 @@ HttpChannelChild::ConnectParent(uint32_t registrarId)
   if (iTabChild) {
     tabChild = static_cast<mozilla::dom::TabChild*>(iTabChild.get());
   }
-  if (MissingRequiredTabChild(tabChild, "http")) {
-    return NS_ERROR_ILLEGAL_VALUE;
-  }
 
   if (tabChild && !tabChild->IPCOpen()) {
     return NS_ERROR_FAILURE;
@@ -2709,9 +2706,6 @@ HttpChannelChild::ContinueAsyncOpen()
   GetCallback(iTabChild);
   if (iTabChild) {
     tabChild = static_cast<mozilla::dom::TabChild*>(iTabChild.get());
-  }
-  if (MissingRequiredTabChild(tabChild, "http")) {
-    return NS_ERROR_ILLEGAL_VALUE;
   }
 
   // This id identifies the inner window's top-level document,
