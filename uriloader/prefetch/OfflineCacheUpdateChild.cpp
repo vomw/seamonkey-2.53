@@ -385,15 +385,6 @@ OfflineCacheUpdateChild::Schedule()
       return NS_ERROR_FAILURE;
     }
 
-    nsCOMPtr<nsITabChild> tabchild = docshell->GetTabChild();
-    // because owner implements nsITabChild, we can assume that it is
-    // the one and only TabChild.
-    TabChild* child = tabchild ? static_cast<TabChild*>(tabchild.get()) : nullptr;
-
-    if (MissingRequiredTabChild(child, "offlinecacheupdate")) {
-      return NS_ERROR_FAILURE;
-    }
-
     URIParams manifestURI, documentURI;
     SerializeURI(mManifestURI, manifestURI);
     SerializeURI(mDocumentURI, documentURI);
