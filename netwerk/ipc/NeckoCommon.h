@@ -96,31 +96,6 @@ IsNeckoChild()
   return amChild;
 }
 
-namespace NeckoCommonInternal {
-  extern bool gSecurityDisabled;
-} // namespace NeckoCommonInternal
-
-// This should always return true unless xpcshell tests are being used
-inline bool
-UsingNeckoIPCSecurity()
-{
-  return !NeckoCommonInternal::gSecurityDisabled;
-}
-
-inline bool
-MissingRequiredTabChild(mozilla::dom::TabChild* tabChild,
-                        const char* context)
-{
-  if (UsingNeckoIPCSecurity()) {
-    if (!tabChild) {
-      printf_stderr("WARNING: child tried to open %s IPDL channel w/o "
-                    "security info\n", context);
-      return true;
-    }
-  }
-  return false;
-}
-
 } // namespace net
 } // namespace mozilla
 
