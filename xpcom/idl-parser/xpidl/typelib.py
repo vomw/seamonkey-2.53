@@ -7,9 +7,11 @@
 
 """Generate an XPIDL typelib for the IDL files specified on the command line"""
 
+from __future__ import absolute_import
+
 import os
 import sys
-import xpidl
+from xpidl import xpidl
 import xpt
 
 # A map of xpidl.py types to xpt.py types
