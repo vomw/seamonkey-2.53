@@ -744,18 +744,6 @@ GLContext::InitWithPrefixImpl(const char* prefix, bool trygl)
             // multisampling hardcodes blending with the default blendfunc, which breaks WebGL.
             MarkUnsupported(GLFeature::framebuffer_multisample);
         }
-
-#ifdef XP_MACOSX
-        // The Mac Nvidia driver, for versions up to and including 10.8,
-        // don't seem to properly support this.  See 814839
-        // this has been fixed in Mac OS X 10.9. See 907946
-        // and it also works in 10.8.3 and higher.  See 1094338.
-        if (Vendor() == gl::GLVendor::NVIDIA &&
-            !nsCocoaFeatures::IsAtLeastVersion(10,8,3))
-        {
-            MarkUnsupported(GLFeature::depth_texture);
-        }
-#endif
     }
 
     if (IsExtensionSupported(GLContext::ARB_pixel_buffer_object)) {
@@ -883,8 +871,8 @@ GLContext::InitWithPrefixImpl(const char* prefix, bool trygl)
 
 #ifdef XP_MACOSX
     if (mWorkAroundDriverBugs &&
-        nsCocoaFeatures::OSXVersionMajor() == 10 &&
-        nsCocoaFeatures::OSXVersionMinor() < 12)
+        nsCocoaFeatures::macOSVersionMajor() == 10 &&
+        nsCocoaFeatures::macOSVersionMinor() < 12)
     {
         if (mVendor == GLVendor::Intel) {
             // see bug 737182 for 2D textures, bug 684882 for cube map textures.
@@ -1728,8 +1716,8 @@ GLContext::InitExtensions()
         // textures with glCompressedTexSubImage2D. Works on Intel HD 4000
         // and Intel HD 5000/Iris that I tested.
         // Bug 1124996: Appears to be the same on OSX Yosemite (10.10)
-        if (nsCocoaFeatures::OSXVersionMajor() == 10 &&
-            nsCocoaFeatures::OSXVersionMinor() >= 9 &&
+        if (nsCocoaFeatures::macOSVersionMajor() == 10 &&
+            nsCocoaFeatures::macOSVersionMinor() >= 9 &&
             Renderer() == GLRenderer::IntelHD3000)
         {
             MarkExtensionUnsupported(EXT_texture_compression_s3tc);
