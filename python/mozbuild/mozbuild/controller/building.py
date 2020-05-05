@@ -1077,7 +1077,7 @@ class BuildDriver(MozbuildObject):
                                                       'backend.%sBackend' %
                                                       active_backend))):
                 print('Build configuration changed. Regenerating backend.')
-                args = [config.substs['PYTHON'],
+                args = [config.substs['PYTHON3'],
                         mozpath.join(self.topobjdir, 'config.status')]
                 self.run_process(args, cwd=self.topobjdir, pass_thru=True)
 
