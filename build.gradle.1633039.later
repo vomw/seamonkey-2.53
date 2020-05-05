@@ -1,0 +1,21 @@
+--- build.gradle
++++ build.gradle
+@@ -163,17 +163,17 @@ class MachExec extends Exec {
+ // generation/native code compilation.  So we have the special target for
+ // Android-specific generated code, and the |mach build faster| target for all
+ // the stuff that goes into the omnijar.
+ task machBuildFaster(type: MachExec) {
+     onlyIf rootProject.ext.geckoBinariesOnlyIf
+ 
+     workingDir "${topsrcdir}"
+ 
+-    commandLine mozconfig.substs.PYTHON
++    commandLine mozconfig.substs.PYTHON3
+     args "${topsrcdir}/mach"
+     args 'build'
+     args 'faster'
+ 
+     // Add `-v` if we're running under `--info` (or `--debug`).
+     if (project.logger.isEnabled(LogLevel.INFO)) {
+         args '-v'
+     }
