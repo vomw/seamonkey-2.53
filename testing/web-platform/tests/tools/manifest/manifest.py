@@ -1,8 +1,17 @@
+import io
 import json
 import os
 import re
 from collections import defaultdict
-from six import iteritems, itervalues, viewkeys
+from six import (
+    PY3,
+    binary_type,
+    ensure_text,
+    iteritems,
+    itervalues,
+    string_types,
+    text_type,
+)
 
 from .item import ManualTest, WebdriverSpecTest, Stub, RefTestNode, RefTest, TestharnessTest, SupportFile, ConformanceCheckerTest, VisualTest
 from .log import get_logger
@@ -227,7 +236,7 @@ def load(tests_root, manifest):
         else:
             logger.debug("Creating new manifest at %s" % manifest)
         try:
-            with open(manifest) as f:
+            with io.open(manifest, "r", encoding="utf-8") as f:
                 rv = Manifest.from_json(tests_root, json.load(f))
         except IOError:
             return None
