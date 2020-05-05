@@ -41,7 +41,7 @@ def process(input_dir, inc_paths, cache_dir, header_dir, xpt_dir, deps_dir, modu
 
     for stem in stems:
         path = os.path.join(input_dir, '%s.idl' % stem)
-        idl_data = open(path).read()
+        idl_data = open(path, encoding='utf-8').read()
 
         idl = p.parse(idl_data, filename=path)
         idl.resolve([input_dir] + inc_paths, p)
