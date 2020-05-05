@@ -445,19 +445,13 @@ class GTestCommands(MachCommandBase):
 
         # We lazy build gtest because it's slow to link
         try:
-            config = self.config_environment
+            self.config_environment
         except Exception:
             print("Please run |./mach build| before |./mach gtest|.")
             return 1
 
-        active_backend = config.substs.get('BUILD_BACKENDS', [None])[0]
-        if 'Tup' in active_backend:
-            gtest_build_target = mozpath.join(self.topobjdir, '<gtest>')
-        else:
-            gtest_build_target = 'recurse_gtest'
-
         res = self._mach_context.commands.dispatch('build', self._mach_context,
-                                                   what=[gtest_build_target])
+                                                   what=['recurse_gtest'])
         if res:
             print("Could not build xul-gtest")
             return res
