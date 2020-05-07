@@ -166,9 +166,6 @@ ifeq (.,$(DEPTH))
 js/xpconnect/src/export: dom/bindings/export xpcom/xpidl/export
 accessible/xpcom/export: xpcom/xpidl/export
 
-# .xpt generation needs the xpidl lex/yacc files
-xpcom/xpidl/export: xpcom/idl-parser/xpidl/export
-
 ifdef ENABLE_CLANG_PLUGIN
 $(filter-out config/host build/unix/stdc++compat/% build/clang-plugin/%,$(compile_targets)): build/clang-plugin/host build/clang-plugin/tests/target
 build/clang-plugin/tests/target: build/clang-plugin/host
