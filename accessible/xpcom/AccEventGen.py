@@ -4,16 +4,11 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-import sys
 import os
 
 import buildconfig
 import mozpack.path as mozpath
 
-# The xpidl parser cache directory is not incorporated in the in-tree virtualenv.
-xpidl_cachedir = mozpath.join(buildconfig.topobjdir, 'xpcom', 'idl-parser',
-                              'xpidl')
-sys.path.append(xpidl_cachedir)
 from xpidl import xpidl
 
 # Instantiate the parser.
@@ -217,7 +212,7 @@ def get_conf(conf_file):
     ]
     return conf, inc_dir
 
-def gen_files(fd, conf_file, xpidllex, xpidlyacc):
+def gen_files(fd, conf_file):
     deps = set()
     conf, inc_dir = get_conf(conf_file)
     deps.update(print_header_file(fd, conf, inc_dir))
