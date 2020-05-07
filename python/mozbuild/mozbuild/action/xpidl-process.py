@@ -27,8 +27,8 @@ from mozbuild.pythonutil import iter_modules_in_path
 from mozbuild.util import FileAvoidWrite
 
 
-def process(input_dir, inc_paths, cache_dir, header_dir, xpt_dir, deps_dir, module, stems):
-    p = IDLParser(outputdir=cache_dir)
+def process(input_dir, inc_paths, header_dir, xpt_dir, deps_dir, module, stems):
+    p = IDLParser()
 
     xpts = {}
     mk = Makefile()
@@ -71,8 +71,6 @@ def process(input_dir, inc_paths, cache_dir, header_dir, xpt_dir, deps_dir, modu
 
 def main(argv):
     parser = argparse.ArgumentParser()
-    parser.add_argument('--cache-dir',
-                        help='Directory in which to find or write cached lexer data.')
     parser.add_argument('--depsdir',
                         help='Directory in which to write dependency files.')
     parser.add_argument('inputdir',
@@ -89,7 +87,7 @@ def main(argv):
                         help='Extra directories where to look for included .idl files.')
 
     args = parser.parse_args(argv)
-    process(args.inputdir, args.incpath, args.cache_dir, args.headerdir,
+    process(args.inputdir, args.incpath, args.headerdir,
             args.xptdir, args.depsdir, args.module, args.idls)
 
 

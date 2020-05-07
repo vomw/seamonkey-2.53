@@ -58,8 +58,6 @@ GeneratedFile(
     script='AccEventGen.py', entry_point='gen_files',
     inputs=[
         'AccEvents.conf',
-        '!/xpcom/idl-parser/xpidl/xpidllex.py',
-        '!/xpcom/idl-parser/xpidl/xpidlyacc.py',
     ])
 
 FINAL_LIBRARY = 'xul'
