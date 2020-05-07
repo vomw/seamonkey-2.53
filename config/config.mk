@@ -120,8 +120,6 @@ MKDIR ?= mkdir
 SLEEP ?= sleep
 TOUCH ?= touch
 
-PYTHON_PATH = $(PYTHON3) $(topsrcdir)/config/pythonpath.py
-
 #
 # Build using PIC by default
 #
@@ -445,8 +443,6 @@ OBJ_SUFFIX := i_o
 endif
 endif
 endif
-
-PLY_INCLUDE = -I$(MOZILLA_DIR)/other-licenses/ply
 
 # Enable verbose logs when not using `make -s`
 ifeq (,$(findstring s, $(filter-out --%, $(MAKEFLAGS))))
