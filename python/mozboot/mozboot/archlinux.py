@@ -14,6 +14,7 @@ from mozboot.base import BaseBootstrapper
 from mozboot.linux_common import (
     ClangStaticAnalysisInstall,
     LucetcInstall,
+    MinidumpStackwalkInstall,
     NodeInstall,
     SccacheInstall,
     StyloInstall,
@@ -29,6 +30,7 @@ if sys.version_info < (3,):
 
 class ArchlinuxBootstrapper(
         NodeInstall, StyloInstall, SccacheInstall, ClangStaticAnalysisInstall,
+        MinidumpStackwalkInstall,
         LucetcInstall, WasiSysrootInstall, BaseBootstrapper):
     '''Archlinux experimental bootstrapper.'''
 

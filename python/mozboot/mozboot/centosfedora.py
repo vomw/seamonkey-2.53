@@ -10,6 +10,7 @@ from mozboot.base import BaseBootstrapper
 from mozboot.linux_common import (
     ClangStaticAnalysisInstall,
     LucetcInstall,
+    MinidumpStackwalkInstall,
     NasmInstall,
     NodeInstall,
     SccacheInstall,
@@ -20,6 +21,7 @@ from mozboot.linux_common import (
 
 class CentOSFedoraBootstrapper(
         NasmInstall, NodeInstall, StyloInstall, SccacheInstall,
+        MinidumpStackwalkInstall,
         ClangStaticAnalysisInstall, LucetcInstall, WasiSysrootInstall,
         BaseBootstrapper):
     def __init__(self, distro, version, dist_id, **kwargs):
