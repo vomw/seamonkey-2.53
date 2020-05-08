@@ -8,6 +8,7 @@ from mozboot.base import BaseBootstrapper
 from mozboot.linux_common import (
     ClangStaticAnalysisInstall,
     LucetcInstall,
+    MinidumpStackwalkInstall,
     NasmInstall,
     NodeInstall,
     SccacheInstall,
@@ -26,6 +27,7 @@ import subprocess
 
 class GentooBootstrapper(
         NasmInstall, NodeInstall, StyloInstall, ClangStaticAnalysisInstall,
+        MinidumpStackwalkInstall,
         SccacheInstall, LucetcInstall, WasiSysrootInstall, BaseBootstrapper):
 
     def __init__(self, version, dist_id, **kwargs):
