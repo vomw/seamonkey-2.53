@@ -8,6 +8,7 @@ from mozboot.base import BaseBootstrapper
 from mozboot.linux_common import (
     ClangStaticAnalysisInstall,
     LucetcInstall,
+    MinidumpStackwalkInstall,
     NasmInstall,
     NodeInstall,
     SccacheInstall,
@@ -35,6 +36,7 @@ Your choice: '''
 
 class DebianBootstrapper(
         NasmInstall, NodeInstall, StyloInstall, ClangStaticAnalysisInstall,
+        MinidumpStackwalkInstall,
         SccacheInstall, LucetcInstall, WasiSysrootInstall, BaseBootstrapper):
     # These are common packages for all Debian-derived distros (such as
     # Ubuntu).
