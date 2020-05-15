@@ -1483,11 +1483,10 @@ class RustTest(BaseConfigureTest):
         if args == ('--version', '--verbose'):
             return 0, 'rustc 2.0\nrelease: 2.0\nhost: x86_64-unknown-linux-gnu', ''
         if args == ('--print', 'target-list'):
-            # Raw list returned by rustc version 1.19, + ios, which somehow
+            # Raw list returned by rustc version 1.19 which somehow
             # don't appear in the default list.
             # https://github.com/rust-lang/rust/issues/36156
             rust_targets = [
-                'aarch64-apple-ios',
                 'aarch64-linux-android',
                 'aarch64-unknown-freebsd',
                 'aarch64-unknown-fuchsia',
@@ -1501,9 +1500,7 @@ class RustTest(BaseConfigureTest):
                 'armv7-linux-androideabi',
                 'armv7-unknown-linux-gnueabihf',
                 'armv7-unknown-linux-musleabihf',
-                'armv7s-apple-ios',
                 'asmjs-unknown-emscripten',
-                'i386-apple-ios',
                 'i586-pc-windows-msvc',
                 'i586-unknown-linux-gnu',
                 'i686-apple-darwin',
@@ -1539,7 +1536,6 @@ class RustTest(BaseConfigureTest):
                 'thumbv7m-none-eabi',
                 'wasm32-unknown-emscripten',
                 'x86_64-apple-darwin',
-                'x86_64-apple-ios',
                 'x86_64-linux-android',
                 'x86_64-pc-windows-gnu',
                 'x86_64-pc-windows-msvc',
@@ -1602,10 +1598,6 @@ class RustTest(BaseConfigureTest):
             'i686-unknown-linux-gnu',
             'i686-apple-darwin',
             'x86_64-apple-darwin',
-            'aarch64-apple-ios',
-            'armv7s-apple-ios',
-            'i386-apple-ios',
-            'x86_64-apple-ios',
             'mips-unknown-linux-gnu',
             'mipsel-unknown-linux-gnu',
             'mips64-unknown-linux-gnuabi64',
