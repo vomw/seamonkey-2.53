@@ -124,8 +124,6 @@ def toolkit(value, target, _):
         platform_choices = ('cairo-windows',)
     elif target.os == 'OSX':
         platform_choices = ('cairo-cocoa',)
-    elif target.os == 'iOS':
-        platform_choices = ('cairo-uikit',)
     elif target.os == 'Android':
         platform_choices = ('cairo-android',)
     else:
@@ -415,7 +413,7 @@ def enable_eme(value, target):
     # Widevine EME by default enabled on desktop Windows, MacOS and Linux,
     # x86 and x64 builds.
     if (target.kernel in ('Darwin', 'WINNT', 'Linux') and
-        target.os not in ('Android', 'iOS') and
+        target.os != 'Android' and
         target.cpu in ('x86', 'x86_64')):
         return value
     elif value and value.origin != 'default':
@@ -888,13 +886,6 @@ set_define('MOZ_RUST_SIMD', rust_simd)
 
 # Printing
 # ==============================================================
-@depends(target)
-def ios_disable_printing(target):
-    if target.os == 'iOS':
-        return False
-
-imply_option('--enable-printing', ios_disable_printing, reason='--target')
-
 option('--disable-printing', help='Disable printing support')
 
 @depends('--disable-printing')
