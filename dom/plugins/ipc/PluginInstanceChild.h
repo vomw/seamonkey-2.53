@@ -34,10 +34,6 @@
 
 #include <map>
 
-#ifdef MOZ_WIDGET_GTK
-#include "gtk2xtbin.h"
-#endif
-
 class gfxASurface;
 
 namespace mozilla {
@@ -421,9 +417,6 @@ private:
 
 #if defined(MOZ_X11) && defined(XP_UNIX) && !defined(XP_MACOSX)
     NPSetWindowCallbackStruct mWsInfo;
-#ifdef MOZ_WIDGET_GTK
-    XtClient mXtClient;
-#endif
 #elif defined(OS_WIN)
     HWND mPluginWindowHWND;
     WNDPROC mPluginWndProc;

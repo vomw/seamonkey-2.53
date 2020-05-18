@@ -80,11 +80,8 @@ DIRS += ['headless']
 # multiple implementations of widget can be built on the same
 # source tree.
 #
-if 'gtk' in CONFIG['MOZ_WIDGET_TOOLKIT']:
+if CONFIG['MOZ_WIDGET_TOOLKIT'] == 'gtk3':
     DIRS += ['gtk']
-
-    if CONFIG['MOZ_X11']:
-        DIRS += ['gtkxtbin']
 
     XPIDL_SOURCES += [
         'nsIGtkTaskbarProgress.idl',
