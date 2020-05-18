@@ -8,15 +8,7 @@ import sys
 import subprocess
 
 from mozboot.base import BaseBootstrapper
-from mozboot.linux_common import (
-    ClangStaticAnalysisInstall,
-    LucetcInstall,
-    MinidumpStackwalkInstall,
-    NodeInstall,
-    SccacheInstall,
-    StyloInstall,
-    WasiSysrootInstall,
-)
+from mozboot.linux_common import LinuxBootstrapper
 
 # NOTE: This script is intended to be run with a vanilla Python install.  We
 # have to rely on the standard library instead of Python 2+3 helpers like
@@ -26,9 +18,8 @@ if sys.version_info < (3,):
 
 
 class SolusBootstrapper(
-        NodeInstall, StyloInstall, SccacheInstall, ClangStaticAnalysisInstall,
-        MinidumpStackwalkInstall,
-        LucetcInstall, WasiSysrootInstall, BaseBootstrapper):
+        LinuxBootstrapper,
+        BaseBootstrapper):
     '''Solus experimental bootstrapper.'''
 
     SYSTEM_PACKAGES = [

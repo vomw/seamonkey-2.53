@@ -7,22 +7,11 @@ from __future__ import absolute_import, print_function, unicode_literals
 import platform
 
 from mozboot.base import BaseBootstrapper
-from mozboot.linux_common import (
-    ClangStaticAnalysisInstall,
-    LucetcInstall,
-    MinidumpStackwalkInstall,
-    NasmInstall,
-    NodeInstall,
-    SccacheInstall,
-    StyloInstall,
-    WasiSysrootInstall,
-)
+from mozboot.linux_common import LinuxBootstrapper
 
 
 class CentOSFedoraBootstrapper(
-        NasmInstall, NodeInstall, StyloInstall, SccacheInstall,
-        MinidumpStackwalkInstall,
-        ClangStaticAnalysisInstall, LucetcInstall, WasiSysrootInstall,
+        LinuxBootstrapper,
         BaseBootstrapper):
     def __init__(self, distro, version, dist_id, **kwargs):
         BaseBootstrapper.__init__(self, **kwargs)
