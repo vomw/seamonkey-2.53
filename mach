@@ -48,7 +48,6 @@ py2commands="
     raptor-test
     reftest
     release
-    release-history
     remote
     repackage
     rusttests
