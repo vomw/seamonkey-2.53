@@ -966,6 +966,11 @@ class MachCommandConditions(object):
         return False
 
     @staticmethod
+    def is_firefox_or_thunderbird(cls):
+        """Must have a Firefox or Thunderbird build."""
+        return MachCommandConditions.is_firefox(cls) or MachCommandConditions.is_thunderbird(cls)
+
+    @staticmethod
     def has_build(cls):
         """Must have a build."""
         return (MachCommandConditions.is_firefox(cls) or
