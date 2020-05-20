@@ -1,0 +1,21 @@
+--- mar.py
++++ mar.py
+@@ -28,17 +28,17 @@ from mozbuild.util import (
+ 
+ def repackage_mar(
+     topsrcdir, package, mar, output, mar_format="lzma", arch=None, mar_channel_id=None
+ ):
+     if not zipfile.is_zipfile(package) and not tarfile.is_tarfile(package):
+         raise Exception("Package file %s is not a valid .zip or .tar file." % package)
+     if arch and arch not in _BCJ_OPTIONS:
+         raise Exception("Unknown architecture {}, available architectures: {}".format(
+-            arch, _BCJ_OPTIONS.keys()))
++            arch, list(_BCJ_OPTIONS.keys())))
+ 
+     ensureParentDir(output)
+     tmpdir = tempfile.mkdtemp()
+     try:
+         if tarfile.is_tarfile(package):
+             z = tarfile.open(package)
+             z.extractall(tmpdir)
+             filelist = z.getnames()
