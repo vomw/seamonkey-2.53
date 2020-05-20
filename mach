@@ -45,7 +45,6 @@ py2commands="
     raptor-test
     reftest
     release
-    repackage
     rusttests
     static-analysis
     talos-test
