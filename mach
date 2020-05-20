@@ -56,7 +56,6 @@ py2commands="
     test
     test-info
     tps-build
-    valgrind-test
     visualmetrics
     web-platform-tests
     web-platform-tests-update
