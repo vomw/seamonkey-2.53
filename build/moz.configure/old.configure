@@ -217,7 +217,6 @@ def old_configure_options(*options):
     '--enable-dump-painting',
     '--enable-extensions',
     '--enable-feeds',
-    '--enable-icf',
     '--enable-install-strip',
     '--enable-libproxy',
     '--enable-logrefcnt',
