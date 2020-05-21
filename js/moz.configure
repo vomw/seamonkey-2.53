@@ -410,3 +410,13 @@ def enable_new_regexp(value):
 
 set_config('ENABLE_NEW_REGEXP', enable_new_regexp)
 set_define('ENABLE_NEW_REGEXP', enable_new_regexp)
+
+
+# Options for generating the shell as a script
+# ============================================
+js_option('--with-qemu-exe', nargs=1, help='Use path as an arm emulator on host platforms')
+set_config('QEMU_EXE', depends_if('--with-qemu-exe')(lambda x: x))
+
+js_option('--with-cross-lib', nargs=1, default=depends(target.alias)(lambda x: '/usr/%s' % x),
+          help='Use dir as the location for arm libraries')
+set_config('CROSS_LIB', depends_if('--with-cross-lib')(lambda x: x))
