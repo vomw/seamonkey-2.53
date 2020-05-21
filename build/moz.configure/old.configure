@@ -273,7 +273,6 @@ def old_configure_options(*options):
     '--with-nspr-prefix',
     '--with-nss-exec-prefix',
     '--with-nss-prefix',
-    '--with-sixgill',
     '--with-system-bz2',
     '--with-system-libevent',
     '--with-system-nspr',
