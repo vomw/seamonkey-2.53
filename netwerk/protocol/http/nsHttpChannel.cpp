@@ -2077,7 +2077,7 @@ nsHttpChannel::ProcessSSLInformation()
     if (NS_SUCCEEDED(rv) &&
         tlsVersion != nsISSLStatus::TLS_VERSION_1_2 &&
         tlsVersion != nsISSLStatus::TLS_VERSION_1_3) {
-        nsString consoleErrorTag = NS_LITERAL_STRING("DeprecatedTLSVersion");
+        nsString consoleErrorTag = NS_LITERAL_STRING("DeprecatedTLSVersion2");
         nsString consoleErrorCategory = NS_LITERAL_STRING("TLS");
         Unused << AddSecurityMessage(consoleErrorTag, consoleErrorCategory);
     }
