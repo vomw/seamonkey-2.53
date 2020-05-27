@@ -46,9 +46,13 @@ try:
     from marionette_driver.addons import Addons
     from marionette_harness import Marionette
 except ImportError as e:  # noqa
-    # Defer ImportError until attempt to use Marionette
+    # Defer ImportError until attempt to use Marionette.
+    # Python 3 deletes the exception once the except block
+    # is exited. Save a version to raise later.
+    e_save = ImportError(str(e))
+
     def reraise(*args, **kwargs):
-        raise(e)  # noqa
+        raise(e_save)  # noqa
     Marionette = reraise
 
 from output import OutputHandler, ReftestFormatter
@@ -232,7 +236,7 @@ class ReftestResolver(object):
                     manifests[manifest] = set()
                 manifests[manifest].add(filter_str)
 
-        for key in manifests.iterkeys():
+        for key in manifests.keys():
             if None in manifests[key]:
                 manifests[key] = None
             else:
