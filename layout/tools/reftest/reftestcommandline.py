@@ -3,9 +3,10 @@ from __future__ import absolute_import, print_function
 import argparse
 import os
 from collections import OrderedDict
-from urlparse import urlparse
 import mozinfo
 import mozlog
+
+from six.moves.urllib.parse import urlparse
 
 here = os.path.abspath(os.path.dirname(__file__))
 
