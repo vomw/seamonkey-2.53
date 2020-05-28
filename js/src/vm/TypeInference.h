@@ -384,6 +384,10 @@ class TypeSet
     static UniqueChars TypeString(Type type);
     static UniqueChars ObjectGroupString(ObjectGroup* group);
 
+    // Returns the Type corresponding to a primitive MIRType. The argument must
+    // not be a magic value we can't represent directly.
+    static inline Type PrimitiveType(jit::MIRType type);
+
   protected:
     /* Flags for this type set. */
     TypeFlags flags;
