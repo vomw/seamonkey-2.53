@@ -231,6 +231,8 @@ set_define('MOZ_DLL_SUFFIX', depends(library_name_info.dll.suffix)(lambda s: '"%
 # Make `profiling` available to this file even when js/moz.configure
 # doesn't end up included.
 profiling = dependable(False)
+# Same for fold_libs
+fold_libs = dependable(False)
 
 include(include_project_configure)
 
