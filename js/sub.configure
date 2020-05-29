@@ -54,9 +54,6 @@ def js_subconfigure(host, target, build_env, js_configure_args, mozconfig,
         if not o.startswith('--with-system-nspr')
     ]
 
-    if not substs.get('JS_HAS_INTL_API'):
-        options.append('--without-intl-api')
-
     if substs.get('NSPR_CFLAGS') or substs.get('NSPR_LIBS'):
         options.append(
             '--with-nspr-cflags=%s' % ' '.join(substs.get('NSPR_CFLAGS', [])))
