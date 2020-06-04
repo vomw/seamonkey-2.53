@@ -166,8 +166,12 @@ var dataProviders = {
 
     let data = {
       name: Services.appinfo.name,
-      osVersion: Services.sysinfo.getProperty("name") + " " +
-                 Services.sysinfo.getProperty("version"),
+      osVersion:
+        Services.sysinfo.getProperty("name") +
+        " " +
+        Services.sysinfo.getProperty("version") +
+        " " +
+        Services.sysinfo.getProperty("build"),
       version: AppConstants.MOZ_APP_VERSION_DISPLAY,
       buildID: Services.appinfo.appBuildID,
       userAgent: Cc["@mozilla.org/network/protocol;1?name=http"].
