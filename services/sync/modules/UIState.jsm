@@ -189,7 +189,7 @@ const UIStateInternal = {
   _setLastSyncTime(state) {
     if (state.status == UIState.STATUS_SIGNED_IN) {
       try {
-        state.lastSync = new Date(Services.prefs.getCharPref("services.sync.lastSync", null));
+        state.lastSync = new Date(Services.prefs.getCharPref("services.sync.lastSync", ""));
       } catch (_) {
         state.lastSync = null;
       }
