@@ -2181,7 +2181,7 @@ UpdateService.prototype = {
     if (AppConstants.platform == "macosx" && update) {
       if (getElevationRequired()) {
         let installAttemptVersion =
-          Services.prefs.getCharPref(PREF_APP_UPDATE_ELEVATE_VERSION, null);
+          Services.prefs.getCharPref(PREF_APP_UPDATE_ELEVATE_VERSION, "");
         if (vc.compare(installAttemptVersion, update.appVersion) != 0) {
           Services.prefs.setCharPref(PREF_APP_UPDATE_ELEVATE_VERSION,
                                      update.appVersion);
@@ -2809,7 +2809,7 @@ UpdateManager.prototype = {
     Services.obs.notifyObservers(update, "update-staged", update.state);
 
     // Only prompt when the UI isn't already open.
-    let windowType = Services.prefs.getCharPref(PREF_APP_UPDATE_ALTWINDOWTYPE, null);
+    let windowType = Services.prefs.getCharPref(PREF_APP_UPDATE_ALTWINDOWTYPE, "");
     if (Services.wm.getMostRecentWindow(UPDATE_WINDOW_NAME) ||
         windowType && Services.wm.getMostRecentWindow(windowType)) {
       return;
@@ -3949,7 +3949,7 @@ UpdatePrompt.prototype = {
    * application update user interface window.
    */
   _getAltUpdateWindow: function UP__getAltUpdateWindow() {
-    let windowType = Services.prefs.getCharPref(PREF_APP_UPDATE_ALTWINDOWTYPE, null);
+    let windowType = Services.prefs.getCharPref(PREF_APP_UPDATE_ALTWINDOWTYPE, "");
     if (!windowType)
       return null;
     return Services.wm.getMostRecentWindow(windowType);
