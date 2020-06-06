@@ -26,7 +26,8 @@
       <Description>
         <em:id>@MOZ_APP_ID@</em:id>
         <em:minVersion>@MOZ_APP_VERSION@</em:minVersion>
-        <em:maxVersion>@MOZ_APP_MAXVERSION@</em:maxVersion>
+        <em:maxVersion>@MOZ_APP_VERSION@</em:maxVersion>
+        <em:strictCompatibility>true</em:strictCompatibility>
       </Description>
     </em:targetApplication>
   </Description>
