@@ -43,9 +43,13 @@ public:
     , mCallback(aCallback)
     , mTarget(aTarget)
   {
+    if (aName && strcmp(aName, "~nsInputStreamReadyEvent") == 0) {
+      mCreatedFromDestructor = true;
+    }
   }
 
 private:
+  bool mCreatedFromDestructor = false;
   ~nsInputStreamReadyEvent()
   {
     if (!mCallback) {
@@ -61,6 +65,10 @@ private:
     bool val;
     nsresult rv = mTarget->IsOnCurrentThread(&val);
     if (NS_FAILED(rv) || !val) {
+      if (mCreatedFromDestructor) {
+         NS_NOTREACHED("Not processing input stream event: Possible recursion");
+         return;
+      }
       nsCOMPtr<nsIInputStreamCallback> event =
         NS_NewInputStreamReadyEvent("~nsInputStreamReadyEvent", mCallback, mTarget);
       mCallback = nullptr;
