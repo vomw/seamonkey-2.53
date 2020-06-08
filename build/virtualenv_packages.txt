@@ -20,6 +20,7 @@ mozilla.pth:third_party/python/cram
 mozilla.pth:third_party/python/distro
 mozilla.pth:third_party/python/dlmanager
 mozilla.pth:third_party/python/ecdsa/src
+python2:mozilla.pth:third_party/python/enum34
 mozilla.pth:third_party/python/fluent.migrate
 mozilla.pth:third_party/python/fluent.syntax
 mozilla.pth:third_party/python/funcsigs
@@ -72,6 +73,7 @@ mozilla.pth:testing/marionette/puppeteer/firefox
 mozilla.pth:testing/talos
 packages.txt:testing/mozbase/packages.txt
 mozilla.pth:tools
+python2:mozilla.pth:testing/web-platform/tests/tools/third_party/enum
 mozilla.pth:testing/web-platform/tests/tools/wptrunner
 mozilla.pth:testing/web-platform/tests/tools/wptserve
 mozilla.pth:testing/web-platform/tests/tools/six
