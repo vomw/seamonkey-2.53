@@ -41,6 +41,7 @@ from mozboot.solus import SolusBootstrapper
 from mozboot.void import VoidBootstrapper
 from mozboot.windows import WindowsBootstrapper
 from mozboot.mozillabuild import MozillaBuildBootstrapper
+from mozboot.mozconfig import find_mozconfig
 from mozboot.util import (
     get_state_dir,
 )
@@ -101,6 +102,15 @@ Installing Stylo and NodeJS packages requires a checkout of mozilla-central
 FINISHED = '''
 Your system should be ready to build %s!
 '''
+
+MOZCONFIG_SUGGESTION_TEMPLATE = '''
+Paste the lines between the chevrons (>>> and <<<) into
+%s:
+
+>>>
+%s
+<<<
+'''.strip()
 
 SOURCE_ADVERTISE = '''
 Source code can be obtained by running
@@ -444,8 +454,21 @@ class Bootstrapper(object):
                 >= MODERN_RUST_VERSION):
             print("To build %s, please restart the shell (Start a new terminal window)" % name)
 
-        # Like 'suggest_browser_mozconfig' or 'suggest_mobile_android_mozconfig'.
-        getattr(self.instance, 'suggest_%s_mozconfig' % application)()
+        # Like 'generate_browser_mozconfig' or 'generate_mobile_android_mozconfig'.
+        mozconfig = getattr(self.instance, 'generate_%s_mozconfig' % application)()
+
+        if mozconfig:
+            mozconfig_path = find_mozconfig(self.mach_context.topdir)
+            if not mozconfig_path:
+                # No mozconfig file exists yet
+                mozconfig_path = os.path.join(self.mach_context.topdir, 'mozconfig')
+                with open(mozconfig_path, 'w') as mozconfig_file:
+                    mozconfig_file.write(mozconfig)
+                print('Your requested configuration has been written to "%s".'
+                      % mozconfig_path)
+            else:
+                suggestion = MOZCONFIG_SUGGESTION_TEMPLATE % (mozconfig_path, mozconfig)
+                print(suggestion)
 
 
 def update_vct(hg, root_state_dir):
