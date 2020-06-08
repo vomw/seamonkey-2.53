@@ -10,6 +10,8 @@ import stat
 import subprocess
 import sys
 
+from mozboot.bootstrap import MOZCONFIG_SUGGESTION_TEMPLATE
+
 ANDROID_NDK_EXISTS = '''
 Looks like you have the Android NDK installed at:
 %s
@@ -37,10 +39,6 @@ output as packages are downloaded and installed.
 '''
 
 MOBILE_ANDROID_MOZCONFIG_TEMPLATE = '''
-Paste the lines between the chevrons (>>> and <<<) into your
-$topsrcdir/mozconfig file, or create the file if it does not exist:
-
->>>
 # Build Firefox for Android:
 ac_add_options --enable-application=mobile/android
 ac_add_options --target=arm-linux-androideabi
@@ -49,14 +47,9 @@ ac_add_options --target=arm-linux-androideabi
 # With the following Android SDK and NDK:
 ac_add_options --with-android-sdk="{sdk_path}"
 ac_add_options --with-android-ndk="{ndk_path}"
-<<<
 '''
 
 MOBILE_ANDROID_ARTIFACT_MODE_MOZCONFIG_TEMPLATE = '''
-Paste the lines between the chevrons (>>> and <<<) into your
-$topsrcdir/mozconfig file, or create the file if it does not exist:
-
->>>
 # Build Firefox for Android Artifact Mode:
 ac_add_options --enable-application=mobile/android
 ac_add_options --target=arm-linux-androideabi
@@ -68,7 +61,6 @@ ac_add_options --with-android-sdk="{sdk_path}"
 
 # Write build artifacts to:
 mk_add_options MOZ_OBJDIR=./objdir-frontend
-<<<
 '''
 
 
@@ -255,7 +247,7 @@ def ensure_android_packages(sdkmanager_tool, packages=None, no_interactive=False
     print(output)
 
 
-def suggest_mozconfig(os_name, artifact_mode=False):
+def generate_mozconfig(os_name, artifact_mode=False):
     _mozbuild_path, sdk_path, ndk_path = get_paths(os_name)
 
     # Nuke all of android build stuff later anyway
@@ -264,9 +256,9 @@ def suggest_mozconfig(os_name, artifact_mode=False):
     #+            '# With the following java:',
 
     if artifact_mode:
-        print(MOBILE_ANDROID_ARTIFACT_MODE_MOZCONFIG_TEMPLATE % (sdk_path))
+        return MOBILE_ANDROID_ARTIFACT_MODE_MOZCONFIG_TEMPLATE % (sdk_path).strip()
     else:
-        print(MOBILE_ANDROID_MOZCONFIG_TEMPLATE % (sdk_path, ndk_path))
+        return MOBILE_ANDROID_MOZCONFIG_TEMPLATE % (sdk_path, ndk_path).strip()
 
 
 def android_ndk_url(os_name, ver='r11c'):
@@ -311,7 +303,14 @@ def main(argv):
 
     ensure_android(os_name, artifact_mode=options.artifact_mode,
                    no_interactive=options.no_interactive)
-    suggest_mozconfig(os_name, options.artifact_mode)
+    mozconfig = generate_mozconfig(os_name, options.artifact_mode)
+
+    # |./mach bootstrap| automatically creates a mozconfig file for you if it doesn't
+    # exist. However, here, we don't know where the "topsrcdir" is, and it's not worth
+    # pulling in CommandContext (and its dependencies) to find out.
+    # So, instead, we'll politely ask users to create (or update) the file themselves.
+    suggestion = MOZCONFIG_SUGGESTION_TEMPLATE % ("$topsrcdir/mozconfig", mozconfig)
+    print('\n' + suggestion)
 
     return 0
 
