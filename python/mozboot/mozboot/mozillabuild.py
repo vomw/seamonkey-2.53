@@ -66,11 +66,12 @@ class MozillaBuildBootstrapper(BaseBootstrapper):
     def install_browser_artifact_mode_packages(self):
         pass
 
-    def install_mobile_android_packages(self):
-        pass
+    def generate_mobile_android_mozconfig(self, artifact_mode=False):
+        from mozboot import android
+        return android.generate_mozconfig('windows', artifact_mode=artifact_mode)
 
-    def install_mobile_android_artifact_mode_packages(self):
-        pass
+    def generate_mobile_android_artifact_mode_mozconfig(self):
+        return self.generate_mobile_android_mozconfig(artifact_mode=True)
 
     def ensure_clang_static_analysis_package(self, state_dir, checkout_root):
         from mozboot import static_analysis
