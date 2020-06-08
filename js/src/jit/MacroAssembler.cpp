@@ -78,6 +78,9 @@ EmitTypeCheck(MacroAssembler& masm, Assembler::Condition cond, const T& src, Typ
     }
 }
 
+namespace js {
+namespace jit {
+
 template <typename Source> void
 MacroAssembler::guardTypeSet(const Source& address, const TypeSet* types, BarrierKind kind,
                              Register unboxScratch, Register objScratch, Label* miss)
@@ -170,6 +173,9 @@ MacroAssembler::guardTypeSet(const Source& address, const TypeSet* types, Barrie
 
     bind(&matched);
 }
+
+} // namespace jit
+} // namespace js
 
 template <>
 void MacroAssembler::guardTypeSet(const TypedOrValueRegister& reg,
