@@ -272,6 +272,9 @@ nsIAtom** const kPresAttributesHTML[] = {
   nullptr
 };
 
+// List of HTML attributes with URLs that the
+// browser will fetch. Should be kept in sync with
+// https://html.spec.whatwg.org/multipage/indices.html#attributes-3
 nsIAtom** const kURLAttributesHTML[] = {
   &nsGkAtoms::action,
   &nsGkAtoms::href,
@@ -279,6 +282,10 @@ nsIAtom** const kURLAttributesHTML[] = {
   &nsGkAtoms::longdesc,
   &nsGkAtoms::cite,
   &nsGkAtoms::background,
+  &nsGkAtoms::formaction,
+  &nsGkAtoms::data,
+  &nsGkAtoms::ping,
+  &nsGkAtoms::poster,
   nullptr
 };
 
