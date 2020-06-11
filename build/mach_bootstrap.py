@@ -292,7 +292,7 @@ def bootstrap(topsrcdir, mozilla_dir=None):
         return
 
 
-    def populate_context(context, key=None):
+    def populate_context(key=None):
         if key is None:
             return
         if key == 'state_dir':
