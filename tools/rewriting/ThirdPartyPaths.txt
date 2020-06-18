@@ -1,5 +1,4 @@
 browser/components/translation/cld2/
-build/pymake
 devtools/client/debugger/flow-typed/
 devtools/shared/jsbeautify/
 extensions/spellcheck/hunspell/src/
