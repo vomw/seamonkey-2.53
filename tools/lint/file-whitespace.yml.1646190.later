@@ -1,0 +1,27 @@
+--- file-whitespace.yml
++++ file-whitespace.yml
+@@ -4,24 +4,16 @@ file-whitespace:
+     include:
+         - .
+     exclude:
+         - accessible/tests/crashtests
+         - accessible/tests/mochitest
+         - browser/locales/en-US/chrome/browser/uiDensity.properties
+         - build/pgo/blueprint
+         - build/pgo/js-input
+-        - build/pymake/pymake/command.py
+-        - build/pymake/pymake/data.py
+-        - build/pymake/pymake/functions.py
+-        - build/pymake/pymake/implicit.py
+-        - build/pymake/pymake/parser.py
+-        - build/pymake/pymake/process.py
+-        - build/pymake/pymake/util.py
+-        - build/pymake/tests/runtests.py
+         - devtools/client/debugger/test
+         - devtools/client/inspector/markup/test
+         - devtools/client/inspector/rules/test
+         - devtools/client/inspector/test
+         - devtools/client/shared/test/doc_inline-debugger-statement.html
+         - devtools/client/webconsole/test/browser/test-message-categories-css-parser.css
+         - devtools/shared/webconsole/test/chrome/test_jsterm.html
+         - devtools/shared/webconsole/test/chrome/test_object_actor_native_getters.html
