@@ -24,7 +24,6 @@ EXTRA_COMPONENTS += [
 
 EXTRA_JS_MODULES += [
     'UpdateListener.jsm',
-    'UpdateTelemetry.jsm',
 ]
 
 JAR_MANIFESTS += ['jar.mn']

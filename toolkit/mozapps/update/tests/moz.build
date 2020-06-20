@@ -108,6 +108,3 @@ FINAL_TARGET_FILES += [
     'TestAUSReadStrings2.ini',
     'TestAUSReadStrings3.ini',
 ]
-
-with Files("browser/browser_TelemetryUpdatePing.js"):
-    BUG_COMPONENT = ("Toolkit", "Telemetry")
