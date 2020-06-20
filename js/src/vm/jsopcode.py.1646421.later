@@ -1,0 +1,25 @@
+--- jsopcode.py
++++ jsopcode.py
+@@ -332,20 +332,18 @@ def get_opcodes(dir):
+             stack_ndefs = get_stack_count(opcode.stack_defs)
+ 
+             if nuses != -1 and stack_nuses != -1 and nuses != stack_nuses:
+                 raise Exception('nuses should match stack notation: {op}: '
+                                 '{nuses} != {stack_nuses} '
+                                 '(stack_nuses)'.format(
+                                     op=op,
+                                     nuses=nuses,
+-                                    stack_nuses=stack_nuses,
+-                                    stack_uses=opcode.stack_uses))
++                                    stack_nuses=stack_nuses))
+             if ndefs != -1 and stack_ndefs != -1 and ndefs != stack_ndefs:
+                 raise Exception('ndefs should match stack notation: {op}: '
+                                 '{ndefs} != {stack_ndefs} '
+                                 '(stack_ndefs)'.format(
+                                     op=op,
+                                     ndefs=ndefs,
+-                                    stack_ndefs=stack_ndefs,
+-                                    stack_defs=opcode.stack_defs))
++                                    stack_ndefs=stack_ndefs))
+ 
+     return index, opcodes
