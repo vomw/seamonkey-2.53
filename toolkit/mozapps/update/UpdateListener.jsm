@@ -79,11 +79,6 @@ var UpdateListener = {
   showUpdateNotification(type, mainActionDismiss, dismissed, mainAction, beforeShowDoorhanger) {
     let action = {
       callback(win, fromDoorhanger) {
-        if (fromDoorhanger) {
-          Services.telemetry.getHistogramById("UPDATE_NOTIFICATION_MAIN_ACTION_DOORHANGER").add(type);
-        } else {
-          Services.telemetry.getHistogramById("UPDATE_NOTIFICATION_MAIN_ACTION_MENU").add(type);
-        }
         mainAction(win);
       },
       dismiss: mainActionDismiss,
@@ -91,7 +86,6 @@ var UpdateListener = {
 
     let secondaryAction = {
       callback() {
-        Services.telemetry.getHistogramById("UPDATE_NOTIFICATION_DISMISSED").add(type);
       },
       dismiss: true
     };
@@ -100,11 +94,6 @@ var UpdateListener = {
                                           action,
                                           secondaryAction,
                                           { dismissed, beforeShowDoorhanger });
-    if (dismissed) {
-      Services.telemetry.getHistogramById("UPDATE_NOTIFICATION_BADGE_SHOWN").add(type);
-    } else {
-      Services.telemetry.getHistogramById("UPDATE_NOTIFICATION_SHOWN").add(type);
-    }
   },
 
   showRestartNotification(dismissed) {
