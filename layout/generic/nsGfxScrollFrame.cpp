@@ -42,7 +42,6 @@
 #include "mozilla/dom/Element.h"
 #include <stdint.h>
 #include "mozilla/MathAlgorithms.h"
-#include "mozilla/Telemetry.h"
 #include "FrameLayerBuilder.h"
 #include "nsSMILKeySpline.h"
 #include "nsSubDocumentFrame.h"
@@ -1692,8 +1691,6 @@ public:
     , mCallee(nullptr)
     , mOneDevicePixelInAppUnits(aPresContext->DevPixelsToAppUnits(1))
   {
-    Telemetry::SetHistogramRecordingEnabled(
-      Telemetry::FX_REFRESH_DRIVER_SYNC_SCROLL_FRAME_DELAY_MS, true);
   }
 
   NS_INLINE_DECL_REFCOUNTING(AsyncSmoothMSDScroll, override)
@@ -1794,8 +1791,6 @@ private:
   // Private destructor, to discourage deletion outside of Release():
   ~AsyncSmoothMSDScroll() {
     RemoveObserver();
-    Telemetry::SetHistogramRecordingEnabled(
-      Telemetry::FX_REFRESH_DRIVER_SYNC_SCROLL_FRAME_DELAY_MS, false);
   }
 
   nsRefreshDriver* RefreshDriver(ScrollFrameHelper* aCallee) {
@@ -1822,16 +1817,12 @@ public:
     : AsyncScrollBase(aStartPos)
     , mCallee(nullptr)
   {
-    Telemetry::SetHistogramRecordingEnabled(
-      Telemetry::FX_REFRESH_DRIVER_SYNC_SCROLL_FRAME_DELAY_MS, true);
   }
 
 private:
   // Private destructor, to discourage deletion outside of Release():
   ~AsyncScroll() {
     RemoveObserver();
-    Telemetry::SetHistogramRecordingEnabled(
-      Telemetry::FX_REFRESH_DRIVER_SYNC_SCROLL_FRAME_DELAY_MS, false);
   }
 
 public:
@@ -2940,10 +2931,6 @@ ScrollFrameHelper::ScrollToImpl(nsPoint aPt, const nsRect& aRange, nsIAtom* aOri
       return;
     }
   }
-
-  presContext->RecordInteractionTime(
-    nsPresContext::InteractionType::eScrollInteraction,
-    TimeStamp::Now());
 
   PostScrollEvent();
 
@@ -4805,7 +4792,6 @@ ScrollFrameHelper::FireScrollEvent()
   if (mIsRoot) {
     nsIDocument* doc = content->GetUncomposedDoc();
     if (doc) {
-      prescontext->SetTelemetryScrollY(GetScrollPosition().y);
       EventDispatcher::Dispatch(doc, prescontext, &event, nullptr,  &status);
     }
   } else {

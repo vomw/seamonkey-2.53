@@ -79,7 +79,6 @@
 #include "mozilla/ServoBindings.h"
 #include "mozilla/StyleSheet.h"
 #include "mozilla/StyleSheetInlines.h"
-#include "mozilla/Telemetry.h"
 #include "mozilla/dom/Performance.h"
 #include "mozilla/dom/PerformanceTiming.h"
 #include "mozilla/layers/APZThreadUtils.h"
@@ -242,10 +241,6 @@ nsPresContext::nsPresContext(nsIDocument* aDocument, nsPresContextType aType)
     mElementsRestyled(0),
     mFramesConstructed(0),
     mFramesReflowed(0),
-    mInteractionTimeEnabled(true),
-    mTelemetryScrollLastY(0),
-    mTelemetryScrollMaxY(0),
-    mTelemetryScrollTotalY(0),
     mHasPendingInterrupt(false),
     mPendingInterruptFromTest(false),
     mInterruptsEnabled(false),
@@ -1706,89 +1701,6 @@ nsPresContext::IsTopLevelWindowInactive()
   return domWindow && !domWindow->IsActive();
 }
 
-void
-nsPresContext::RecordInteractionTime(InteractionType aType,
-                                     const TimeStamp& aTimeStamp)
-{
-  if (!mInteractionTimeEnabled || aTimeStamp.IsNull()) {
-    return;
-  }
-
-  // Array of references to the member variable of each time stamp
-  // for the different interaction types, keyed by InteractionType.
-  TimeStamp nsPresContext::*interactionTimes[] = {
-    &nsPresContext::mFirstClickTime,
-    &nsPresContext::mFirstKeyTime,
-    &nsPresContext::mFirstMouseMoveTime,
-    &nsPresContext::mFirstScrollTime
-  };
-
-  // Array of histogram IDs for the different interaction types,
-  // keyed by InteractionType.
-  Telemetry::HistogramID histogramIds[] = {
-    Telemetry::TIME_TO_FIRST_CLICK_MS,
-    Telemetry::TIME_TO_FIRST_KEY_INPUT_MS,
-    Telemetry::TIME_TO_FIRST_MOUSE_MOVE_MS,
-    Telemetry::TIME_TO_FIRST_SCROLL_MS
-  };
-
-  TimeStamp& interactionTime = this->*(
-    interactionTimes[static_cast<uint32_t>(aType)]);
-  if (!interactionTime.IsNull()) {
-    // We have already recorded an interaction time.
-    return;
-  }
-
-  // Record the interaction time if it occurs after the first paint
-  // of the top level content document.
-  nsPresContext* topContentPresContext =
-    GetToplevelContentDocumentPresContext();
-
-  if (!topContentPresContext) {
-    // There is no top content pres context so we don't care
-    // about the interaction time. Record a value anyways to avoid
-    // trying to find the top content pres context in future interactions.
-    interactionTime = TimeStamp::Now();
-    return;
-  }
-
-  if (topContentPresContext->mFirstNonBlankPaintTime.IsNull() ||
-      topContentPresContext->mFirstNonBlankPaintTime > aTimeStamp) {
-    // Top content pres context has not had a non-blank paint yet
-    // or the event timestamp is before the first non-blank paint,
-    // so don't record interaction time.
-    return;
-  }
-
-  // Check if we are recording the first of any of the interaction types.
-  bool isFirstInteraction = true;
-  for (TimeStamp nsPresContext::* memberPtr : interactionTimes) {
-    TimeStamp& timeStamp = this->*(memberPtr);
-    if (!timeStamp.IsNull()) {
-      isFirstInteraction = false;
-      break;
-    }
-  }
-
-  interactionTime = TimeStamp::Now();
-  // Only the top level content pres context reports first interaction
-  // time to telemetry (if it hasn't already done so).
-  if (this == topContentPresContext) {
-    if (Telemetry::CanRecordExtended()) {
-       double millis =
-         (interactionTime - mFirstNonBlankPaintTime).ToMilliseconds();
-       Telemetry::Accumulate(histogramIds[static_cast<uint32_t>(aType)],
-                             millis);
-
-       if (isFirstInteraction) {
-         Telemetry::Accumulate(Telemetry::TIME_TO_FIRST_INTERACTION_MS, millis);
-       }
-    }
-  } else {
-    topContentPresContext->RecordInteractionTime(aType, aTimeStamp);
-  }
-}
-
 nsITheme*
 nsPresContext::GetTheme()
 {
@@ -3045,8 +2957,6 @@ nsPresContext::NotifyNonBlankPaint()
     if (timing) {
       timing->NotifyNonBlankPaintForRootContentDocument();
     }
-
-    mFirstNonBlankPaintTime = TimeStamp::Now();
   }
 }
 
