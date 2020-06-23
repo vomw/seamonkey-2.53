@@ -331,7 +331,6 @@ ClientLayerManager::EndTransactionInternal(DrawPaintedLayerCallback aCallback,
                                            void* aCallbackData,
                                            EndTransactionFlags)
 {
-  PaintTelemetry::AutoRecord record(PaintTelemetry::Metric::Rasterization);
   AutoProfilerTracing tracing("Paint", "Rasterize");
 
   Maybe<TimeStamp> startTime;
