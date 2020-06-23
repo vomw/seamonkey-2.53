@@ -826,16 +826,6 @@ public:
     eScrollInteraction
   };
 
-  void RecordInteractionTime(InteractionType aType,
-                             const mozilla::TimeStamp& aTimeStamp);
-
-  void DisableInteractionTimeRecording()
-  {
-    mInteractionTimeEnabled = false;
-  }
-
-//Mohamed
-
   /**
    * Set the Bidi options for the presentation context
    */
@@ -920,29 +910,6 @@ public:
   }
   uint64_t FramesReflowedCount() {
     return mFramesReflowed;
-  }
-
-  /*
-   * Helper functions for a telemetry scroll probe
-   * for more information see bug 1340904
-   */
-  void SetTelemetryScrollY(nscoord aScrollY)
-  {
-    nscoord delta = abs(aScrollY - mTelemetryScrollLastY);
-    mTelemetryScrollLastY = aScrollY;
-
-    mTelemetryScrollTotalY += delta;
-    if (aScrollY > mTelemetryScrollMaxY) {
-      mTelemetryScrollMaxY = aScrollY;
-    }
-  }
-  nscoord TelemetryScrollMaxY() const
-  {
-    return mTelemetryScrollMaxY;
-  }
-  nscoord TelemetryScrollTotalY() const
-  {
-    return mTelemetryScrollTotalY;
   }
 
   static nscoord GetBorderWidthForKeyword(unsigned int aBorderWidthKeyword)
@@ -1410,21 +1377,8 @@ protected:
 
   mozilla::TimeStamp    mReflowStartTime;
 
-  // Time of various first interaction types, used to report time from
-  // first paint of the top level content pres shell to first interaction.
-  mozilla::TimeStamp    mFirstNonBlankPaintTime;
-  mozilla::TimeStamp    mFirstClickTime;
-  mozilla::TimeStamp    mFirstKeyTime;
-  mozilla::TimeStamp    mFirstMouseMoveTime;
-  mozilla::TimeStamp    mFirstScrollTime;
-  bool                  mInteractionTimeEnabled;
-
   // last time we did a full style flush
   mozilla::TimeStamp    mLastStyleUpdateForAllAnimations;
-
-  nscoord mTelemetryScrollLastY;
-  nscoord mTelemetryScrollMaxY;
-  nscoord mTelemetryScrollTotalY;
 
   unsigned              mHasPendingInterrupt : 1;
   unsigned              mPendingInterruptFromTest : 1;
