@@ -54,7 +54,7 @@ static const char contentSandboxRules[] = R"(
   (define sandbox-level-1 (param "SANDBOX_LEVEL_1"))
   (define sandbox-level-2 (param "SANDBOX_LEVEL_2"))
   (define sandbox-level-3 (param "SANDBOX_LEVEL_3"))
-  (define macosMinorVersion (string->number (param "MAC_OS_MINOR")))
+  (define macosVersion (string->number (param "MAC_OS_VERSION")))
   (define appPath (param "APP_PATH"))
   (define appBinaryPath (param "APP_BINARY_PATH"))
   (define appdir-path (param "APP_DIR"))
@@ -109,7 +109,7 @@ static const char contentSandboxRules[] = R"(
 
   ; macOS 10.9 does not support the |sysctl-name| predicate, so unfortunately
   ; we need to allow all sysctl-reads there.
-  (if (= macosMinorVersion 9)
+  (if (= macosVersion 1009)
     (allow sysctl-read)
     (allow sysctl-read
       (sysctl-name-regex #"^sysctl\.")
@@ -202,7 +202,7 @@ static const char contentSandboxRules[] = R"(
       (global-name "com.apple.cmio.AppleCameraAssistant")
       (global-name "com.apple.DesktopServicesHelper"))
 
-  (if (>= macosMinorVersion 13)
+  (if (>= macosVersion 1013)
     (allow mach-lookup
       ; bug 1376163
       (global-name "com.apple.audio.AudioComponentRegistrar")
@@ -211,7 +211,7 @@ static const char contentSandboxRules[] = R"(
       (xpc-service-name "com.apple.coremedia.videoencoder")))
 
 ; bug 1312273
-  (if (= macosMinorVersion 9)
+  (if (= macosVersion 1009)
      (allow mach-lookup (global-name "com.apple.xpcd")))
 
   (allow iokit-open
@@ -351,7 +351,7 @@ static const char contentSandboxRules[] = R"(
   (allow-shared-preferences-read "com.nvidia.OpenGL")
   (allow mach-lookup
       (global-name "com.apple.cvmsServ"))
-  (if (>= macosMinorVersion 14)
+  (if (>= macosVersion 1014)
     (allow mach-lookup
       (global-name "com.apple.MTLCompilerService")))
   (allow iokit-open
