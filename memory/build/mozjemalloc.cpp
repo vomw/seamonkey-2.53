@@ -5504,7 +5504,7 @@ MOZ_EXPORT void* (*__memalign_hook)(size_t, size_t) = memalign_impl;
 #endif
 
 #ifdef XP_WIN
-void*
+MOZ_EXPORT void*
 _recalloc(void* aPtr, size_t aCount, size_t aSize)
 {
   size_t oldsize = aPtr ? isalloc(aPtr) : 0;
@@ -5530,7 +5530,7 @@ _recalloc(void* aPtr, size_t aCount, size_t aSize)
  * This impl of _expand doesn't ever actually expand or shrink blocks: it
  * simply replies that you may continue using a shrunk block.
  */
-void*
+MOZ_EXPORT void*
 _expand(void* aPtr, size_t newsize)
 {
   if (isalloc(aPtr) >= newsize) {
@@ -5540,7 +5540,7 @@ _expand(void* aPtr, size_t newsize)
   return nullptr;
 }
 
-size_t
+MOZ_EXPORT size_t
 _msize(void* aPtr)
 {
   return DefaultMalloc::malloc_usable_size(aPtr);
