@@ -21,6 +21,5 @@
     "libtool": "/builds/worker/workspace/build/src/cctools/bin/x86_64-apple-darwin-libtool",
     "ld": "/builds/worker/workspace/build/src/clang/bin/clang",
     "patches": [
-      "run-clang-tidy-escape.patch"
     ]
 }
