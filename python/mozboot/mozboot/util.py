@@ -5,6 +5,9 @@
 import os
 
 
+MINIMUM_RUST_VERSION = '1.43.0'
+
+
 def get_state_dir():
     """Obtain path to a directory to hold state.
 
