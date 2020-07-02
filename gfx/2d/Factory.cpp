@@ -47,6 +47,7 @@
 #include "HelpersD2D.h"
 #include "HelpersWinFonts.h"
 #include "mozilla/Mutex.h"
+#include "nsWindowsHelpers.h"
 #endif
 
 #include "DrawTargetCapture.h"
@@ -871,7 +872,7 @@ Factory::EnsureDWriteFactory()
 
   mDWriteFactoryInitialized = true;
 
-  HMODULE dwriteModule = LoadLibraryW(L"dwrite.dll");
+  HMODULE dwriteModule = LoadLibrarySystem32(L"dwrite.dll");
   decltype(DWriteCreateFactory)* createDWriteFactory = (decltype(DWriteCreateFactory)*)
     GetProcAddress(dwriteModule, "DWriteCreateFactory");
 
