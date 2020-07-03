@@ -1,0 +1,63 @@
+@@ -590,20 +603,27 @@ void nsPACMan::AssignPACURISpec(const ns
+   MOZ_ASSERT(NS_IsMainThread(), "wrong thread");
+   mPACURISpec.Assign(aSpec);
+ }
+ 
+ void nsPACMan::StartLoading() {
+   MOZ_ASSERT(NS_IsMainThread(), "wrong thread");
+   mLoadPending = false;
+ 
+-  // CancelExistingLoad was called...
+-  if (!mLoader) {
+-    PostCancelPendingQ(NS_ERROR_ABORT);
+-    return;
++  {
++    // CancelExistingLoad was called...
++    nsCOMPtr<nsIStreamLoader> loader;
++    {
++      auto locked = mLoader.Lock();
++      loader = locked.ref();
++    }
++    if (!loader) {
++      PostCancelPendingQ(NS_ERROR_ABORT);
++      return;
++    }
+   }
+ 
+   if (mAutoDetect) {
+     nsresult rv = GetNetworkProxyTypeFromPref(&mProxyConfigType);
+     if (NS_FAILED(rv)) {
+       NS_WARNING(
+           "Could not retrieve Network Proxy Type pref when auto-detecting "
+           "proxy. Halting.");
+@@ -616,22 +636,28 @@ void nsPACMan::StartLoading() {
+   } else {
+     ContinueLoadingAfterPACUriKnown();
+   }
+ }
+ 
+ void nsPACMan::ContinueLoadingAfterPACUriKnown() {
+   MOZ_ASSERT(NS_IsMainThread(), "wrong thread");
+ 
++  nsCOMPtr<nsIStreamLoader> loader;
++  {
++    auto locked = mLoader.Lock();
++    loader = locked.ref();
++  }
++
+   // CancelExistingLoad was called...
+-  if (!mLoader) {
++  if (!loader) {
+     PostCancelPendingQ(NS_ERROR_ABORT);
+     return;
+   }
+-  if (NS_SUCCEEDED(mLoader->Init(this, nullptr))) {
++  if (NS_SUCCEEDED(loader->Init(this, nullptr))) {
+     // Always hit the origin server when loading PAC.
+     nsCOMPtr<nsIIOService> ios = do_GetIOService();
+     if (ios) {
+       nsCOMPtr<nsIChannel> channel;
+       nsCOMPtr<nsIURI> pacURI;
+       NS_NewURI(getter_AddRefs(pacURI), mPACURISpec);
+ 
+       // NOTE: This results in GetProxyForURI being called
