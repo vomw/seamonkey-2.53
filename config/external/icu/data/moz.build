@@ -32,5 +32,8 @@ else:
     DEFINES['ICU_DATA_SYMBOL'] = data_symbol
 
     SOURCES += [
-        'icudata.c',
+        'icu_data.S',
     ]
+
+if CONFIG['OS_ARCH'] == 'WINNT' and CONFIG['CC_TYPE'] == 'clang-cl':
+    USE_INTEGRATED_CLANGCL_AS = True
