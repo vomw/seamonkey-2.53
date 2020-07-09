@@ -1,0 +1,21 @@
+--- runxpcshelltests.py
++++ runxpcshelltests.py
+@@ -1283,17 +1328,17 @@ class XPCShellTests(object):
+         except OSError as e:
+             # This occurs if the subprocess couldn't be started
+             self.log.error('Could not run the http3 server: %s' % (str(e)))
+ 
+     def shutdownHttp3Server(self):
+         """
+           Shutdown our http3Server process, if it exists
+         """
+-        for name, proc in self.http3ServerProc.iteritems():
++        for name, proc in six.iteritems(self.http3ServerProc):
+             self.log.info('%s server shutting down ...' % name)
+             if proc.poll() is not None:
+                 self.log.info('Http3 server %s already dead %s' % (name, proc.poll()))
+             else:
+                 proc.terminate()
+                 retries = 0
+                 while proc.poll() is None:
+                     time.sleep(0.1)
