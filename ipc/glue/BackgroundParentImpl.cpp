@@ -325,6 +325,7 @@ BackgroundParentImpl::AllocPIPCBlobInputStreamParent(const nsID& aID,
   AssertIsInMainProcess();
   AssertIsOnBackgroundThread();
 
+  // Can return a null pointer since Bug 1633880
   return mozilla::dom::IPCBlobInputStreamParent::Create(aID, aSize, this);
 }
 
