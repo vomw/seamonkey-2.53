@@ -26,18 +26,14 @@ public:
   NS_DECL_NSIOBSERVER
 
   // This initializes the singleton and it must be called on the main-thread.
-  static void
-  Initialize();
+  static void Initialize();
 
-  static IPCBlobInputStreamStorage*
-  Get();
+  static Result<RefPtr<IPCBlobInputStreamStorage>, nsresult> Get();
 
-  void
-  AddStream(nsIInputStream* aInputStream, const nsID& aID, uint64_t aSize,
-            uint64_t aChildID);
+  void AddStream(nsIInputStream* aInputStream, const nsID& aID, uint64_t aSize,
+                 uint64_t aChildID);
 
-  void
-  ForgetStream(const nsID& aID);
+  void ForgetStream(const nsID& aID);
 
   void
   GetStream(const nsID& aID, uint64_t aStart, uint64_t aLength,

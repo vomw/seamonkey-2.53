@@ -58,20 +58,21 @@ InputStreamHelper::SerializeInputStream(nsIInputStream* aInputStream,
   }
 }
 
-already_AddRefed<nsIInputStream>
-InputStreamHelper::DeserializeInputStream(const InputStreamParams& aParams,
-                                          const nsTArray<FileDescriptor>& aFileDescriptors)
-{
+already_AddRefed<nsIInputStream> InputStreamHelper::DeserializeInputStream(
+    const InputStreamParams& aParams,
+    const nsTArray<FileDescriptor>& aFileDescriptors) {
   nsCOMPtr<nsIInputStream> stream;
   nsCOMPtr<nsIIPCSerializableInputStream> serializable;
 
   // IPCBlobInputStreams are not deserializable on the parent side.
   if (aParams.type() == InputStreamParams::TIPCBlobInputStreamParams) {
     MOZ_ASSERT(XRE_IsParentProcess());
-    IPCBlobInputStreamStorage::Get()->GetStream(aParams.get_IPCBlobInputStreamParams().id(),
-                                                aParams.get_IPCBlobInputStreamParams().start(),
-                                                aParams.get_IPCBlobInputStreamParams().length(),
-                                                getter_AddRefs(stream));
+    auto storage = IPCBlobInputStreamStorage::Get().unwrapOr(nullptr);
+    MOZ_ASSERT(storage);
+    storage->GetStream(aParams.get_IPCBlobInputStreamParams().id(),
+                       aParams.get_IPCBlobInputStreamParams().start(),
+                       aParams.get_IPCBlobInputStreamParams().length(),
+                       getter_AddRefs(stream));
     return stream.forget();
   }
 
