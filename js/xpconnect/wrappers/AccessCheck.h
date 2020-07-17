@@ -11,6 +11,12 @@
 #include "js/Id.h"
 #include "nsString.h"
 
+#ifdef XP_MACOSX
+// AssertMacros.h defines 'check' which conflicts with the method declarations
+// in this file.
+#  undef check
+#endif
+
 class nsIPrincipal;
 
 namespace xpc {
