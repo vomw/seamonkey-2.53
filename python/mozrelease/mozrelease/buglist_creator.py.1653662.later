@@ -1,0 +1,21 @@
+--- buglist_creator.py
++++ buglist_creator.py
+@@ -164,17 +164,17 @@ def get_previous_tag_version(
+         for item in mercurial_tags_json['tags']
+         if _invalid_tag_filter(item['tag'])
+     }
+     # Add the current version to the list
+     tags.add((current_version, current_version_tag))
+     tags = sorted(tags, key=lambda tag: tag[0])
+ 
+     # Find where the current version is and go back one to get the previous version
+-    next_version_index = (map(itemgetter(0), tags).index(current_version) - 1)
++    next_version_index = list(map(itemgetter(0), tags)).index(current_version) - 1
+ 
+     return tags[next_version_index][1]
+ 
+ 
+ def get_repo_by_version(version):
+     """
+     Get the repo a given version is found on.
+     """
