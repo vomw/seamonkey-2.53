@@ -59,7 +59,6 @@ nsIIDNService *nsStandardURL::gIDN = nullptr;
 bool nsStandardURL::gInitialized = false;
 
 const char nsStandardURL::gHostLimitDigits[] = { '/', '\\', '?', '#', 0 };
-bool nsStandardURL::gPunycodeHost = true;
 
 // Invalid host characters
 // We still allow % because it is in the ID of addons.
@@ -279,7 +278,6 @@ nsStandardURL::InitGlobalObjects()
         PrefsChanged(prefBranch, nullptr);
     }
 
-    Preferences::AddBoolVarCache(&gPunycodeHost, "network.standard-url.punycode-host", true);
     nsCOMPtr<nsIIDNService> serv(do_GetService(NS_IDNSERVICE_CONTRACTID));
     if (serv) {
         NS_ADDREF(gIDN = serv.get());
@@ -1252,13 +1250,8 @@ nsStandardURL::GetSpec(nsACString &result)
 {
     MOZ_ASSERT(mSpec.Length() <= (uint32_t) net_GetURLMaxLength(),
                "The spec should never be this long, we missed a check.");
-    nsresult rv = NS_OK;
-    if (gPunycodeHost) {
-        result = mSpec;
-    } else { // XXX: This code path may be slow
-        rv = GetDisplaySpec(result);
-    }
-    return rv;
+    result = mSpec;
+    return NS_OK;
 }
 
 // result may contain unescaped UTF-8 characters
@@ -1286,13 +1279,8 @@ nsStandardURL::GetSpecIgnoringRef(nsACString &result)
 
     URLSegment noRef(0, mRef.mPos - 1);
     result = Segment(noRef);
-
     CheckIfHostIsAscii();
     MOZ_ASSERT(mCheckedIfHostA);
-    if (!gPunycodeHost && !mDisplayHost.IsEmpty()) {
-        result.Replace(mHost.mPos, mHost.mLen, mDisplayHost);
-    }
-
     return NS_OK;
 }
 
@@ -1385,9 +1373,6 @@ nsStandardURL::GetPrePath(nsACString &result)
     result = Prepath();
     CheckIfHostIsAscii();
     MOZ_ASSERT(mCheckedIfHostA);
-    if (!gPunycodeHost && !mDisplayHost.IsEmpty()) {
-        result.Replace(mHost.mPos, mHost.mLen, mDisplayHost);
-    }
     return NS_OK;
 }
 
@@ -1439,26 +1424,11 @@ nsStandardURL::GetPassword(nsACString &result)
 NS_IMETHODIMP
 nsStandardURL::GetHostPort(nsACString &result)
 {
-    nsresult rv;
-    if (gPunycodeHost) {
-        rv = GetAsciiHostPort(result);
-    } else {
-        rv = GetDisplayHostPort(result);
-    }
-    return rv;
+    return GetAsciiHostPort(result);
 }
 
 NS_IMETHODIMP
-nsStandardURL::GetHost(nsACString &result)
-{
-    nsresult rv;
-    if (gPunycodeHost) {
-        rv = GetAsciiHost(result);
-    } else {
-        rv = GetDisplayHost(result);
-    }
-    return rv;
-}
+nsStandardURL::GetHost(nsACString &result) { return GetAsciiHost(result); }
 
 NS_IMETHODIMP
 nsStandardURL::GetPort(int32_t *result)
