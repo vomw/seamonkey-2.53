@@ -175,6 +175,12 @@ uninstall.
 
 
 class OSXBootstrapper(BaseBootstrapper):
+
+    INSTALL_PYTHON_GUIDANCE = (
+        'See https://firefox-source-docs.mozilla.org/setup/macos_build.html'
+        '#install-via-homebrew for guidance on how to install Python on your '
+        'system.')
+
     def __init__(self, version, **kwargs):
         BaseBootstrapper.__init__(self, **kwargs)
 
@@ -328,10 +334,6 @@ class OSXBootstrapper(BaseBootstrapper):
         return self._ensure_homebrew_packages(casks, extra_brew_args=['cask'])
 
     def ensure_homebrew_system_packages(self):
-        # We need to install Python because Mercurial requires the
-        # Python development headers which are missing from OS X (at
-        # least on 10.8) and because the build system wants a version
-        # newer than what Apple ships.
         packages = [
             'autoconf@2.13',
             'git',
@@ -339,8 +341,6 @@ class OSXBootstrapper(BaseBootstrapper):
             'llvm',
             'mercurial',
             'node',
-            'python',
-            'python@2',
             'terminal-notifier',
             'watchman',
         ]
@@ -404,9 +404,6 @@ class OSXBootstrapper(BaseBootstrapper):
 
     def ensure_macports_system_packages(self):
         packages = [
-            'python27',
-            'python36',
-            'py27-gnureadline',
             'mercurial',
             'autoconf213',
             'gnutar',
@@ -585,9 +582,3 @@ class OSXBootstrapper(BaseBootstrapper):
 
     def upgrade_mercurial(self, current):
         self._upgrade_package('mercurial')
-
-    def upgrade_python(self, current):
-        if self.package_manager == 'homebrew':
-            self._upgrade_package('python')
-        else:
-            self._upgrade_package('python27')
