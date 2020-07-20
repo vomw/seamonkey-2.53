@@ -17,7 +17,6 @@ class OpenSUSEBootstrapper(
         'nodejs',
         'npm',
         'which',
-        'python3-devel',
         'rpmconf',
         'libcurl-devel',
         'libpulse-devel',
@@ -27,7 +26,6 @@ class OpenSUSEBootstrapper(
         'alsa-devel',
         'gcc-c++',
         'python3-dbus-python',
-        'python3-wheel',
         'gtk3-devel',
         'dbus-1-glib-devel',
         'gconf2-devel',
@@ -128,9 +126,6 @@ class OpenSUSEBootstrapper(
 
     def ensure_nasm_packages(self, state_dir, checkout_root):
         self.zypper_install('nasm')
-
-    def upgrade_python(self, current):
-        self.zypper_install('python3')
 
     def zypper_install(self, *packages):
         command = ['zypper', 'install']

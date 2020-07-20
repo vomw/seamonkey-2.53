@@ -74,9 +74,6 @@ class CentOSFedoraBootstrapper(
                 ]
 
             elif self.version == 7:
-                self.packages += [
-                    'python2-devel',
-                ]
 
                 self.browser_group_packages = [
                     'Development Tools',
@@ -88,7 +85,6 @@ class CentOSFedoraBootstrapper(
             ]
 
             self.packages += [
-                'python2-devel',
                 'redhat-rpm-config',
             ]
 

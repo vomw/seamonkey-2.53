@@ -81,8 +81,6 @@ class VoidBootstrapper(
         self.run_as_root(command)
 
     def install_system_packages(self):
-        # Python 3 may not be present on all distros. Search for it and
-        # install if found.
         self.xbps_install(*self.packages)
 
     def install_browser_packages(self):
