@@ -40,6 +40,11 @@ def is_aarch64_host():
 
 class MozillaBuildBootstrapper(BaseBootstrapper):
     '''Bootstrapper for MozillaBuild to install rustup.'''
+
+    INSTALL_PYTHON_GUIDANCE = (
+        'Python is provided by MozillaBuild; ensure your MozillaBuild '
+        'installation is up to date.')
+
     def __init__(self, no_interactive=False, no_system_changes=False):
         BaseBootstrapper.__init__(self, no_interactive=no_interactive,
                                   no_system_changes=no_system_changes)
@@ -56,9 +61,6 @@ class MozillaBuildBootstrapper(BaseBootstrapper):
         print('Running pip to ensure Mercurial is up-to-date...')
         self.run([self.which('pip'), 'install', '--upgrade', 'Mercurial'])
         return True, True
-
-    def upgrade_python(self, current):
-        pass
 
     def install_browser_packages(self):
         pass
