@@ -1,0 +1,57 @@
+--- runjunit.py
++++ runjunit.py
+@@ -4,16 +4,17 @@
+ 
+ from __future__ import print_function
+ 
+ import argparse
+ import os
+ import posixpath
+ import re
+ import shutil
++import six
+ import sys
+ import tempfile
+ import traceback
+ 
+ import mozcrash
+ import mozinfo
+ import mozlog
+ import moznetwork
+@@ -209,17 +210,17 @@ class JUnitTestRunner(MochitestDesktop):
+         if self.options.enable_webrender:
+             env["MOZ_WEBRENDER"] = '1'
+         else:
+             env["MOZ_WEBRENDER"] = '0'
+         # Add additional env variables
+         for [key, value] in [p.split('=', 1) for p in self.options.add_env]:
+             env[key] = value
+ 
+-        for (env_count, (env_key, env_val)) in enumerate(env.iteritems()):
++        for (env_count, (env_key, env_val)) in enumerate(six.iteritems(env)):
+             cmd = cmd + " -e env%d %s=%s" % (env_count, env_key, env_val)
+         # runner
+         cmd = cmd + " %s/%s" % (self.options.app, self.options.runner)
+         return cmd
+ 
+     @property
+     def locations(self):
+         if self._locations is not None:
+@@ -254,16 +255,17 @@ class JUnitTestRunner(MochitestDesktop):
+         self.fail_count = 0
+         self.todo_count = 0
+         self.runs = 0
+ 
+         def callback(line):
+             # Output callback: Parse the raw junit log messages, translating into
+             # treeherder-friendly test start/pass/fail messages.
+ 
++            line = six.ensure_str(line)
+             self.log.process_output(self.options.app, str(line))
+             # Expect per-test info like: "INSTRUMENTATION_STATUS: class=something"
+             match = re.match(r'INSTRUMENTATION_STATUS:\s*class=(.*)', line)
+             if match:
+                 self.class_name = match.group(1)
+             # Expect per-test info like: "INSTRUMENTATION_STATUS: test=something"
+             match = re.match(r'INSTRUMENTATION_STATUS:\s*test=(.*)', line)
+             if match:
