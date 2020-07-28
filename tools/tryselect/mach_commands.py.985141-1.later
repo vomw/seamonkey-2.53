@@ -1,0 +1,21 @@
+--- mach_commands.py
++++ mach_commands.py
+@@ -322,17 +322,17 @@ class TrySelect(MachCommandBase):
+     def try_chooser(self, **kwargs):
+         """Push tasks selected from a web interface to try.
+ 
+         This selector will build the taskgraph and spin up a dynamically
+         created 'trychooser-like' web-page on the localhost. After a selection
+         has been made, pressing the 'Push' button will automatically push the
+         selection to try.
+         """
+-        self._activate_virtualenv()
++        self.activate_virtualenv()
+         path = os.path.join('tools', 'tryselect', 'selectors', 'chooser', 'requirements.txt')
+         self.virtualenv_manager.install_pip_requirements(path, quiet=True)
+ 
+         return self.run(**kwargs)
+ 
+     @SubCommand('try',
+                 'auto',
+                 description='Automatically determine which tasks to run. This runs the same '

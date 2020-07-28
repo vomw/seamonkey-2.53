@@ -1,0 +1,70 @@
+--- mach_commands.py
++++ mach_commands.py
+@@ -408,32 +408,32 @@ class MachBrowsertime(MachCommandBase):
+         req.check_if_exists(use_user_site=False)
+         if req.satisfied_by is None:
+             return True
+         venv_site_lib = os.path.abspath(os.path.join(self.virtualenv_manager.bin_path, "..",
+                                         "lib"))
+         site_packages = os.path.abspath(req.satisfied_by.location)
+         return not site_packages.startswith(venv_site_lib)
+ 
+-    def _activate_virtualenv(self, *args, **kwargs):
++    def activate_virtualenv(self, *args, **kwargs):
+         r'''Activates virtualenv.
+ 
+         This function will also install Pillow and pyssim if needed.
+         It will raise an error in case the install failed.
+         '''
+-        MachCommandBase._activate_virtualenv(self, *args, **kwargs)
++        MachCommandBase.activate_virtualenv(self, *args, **kwargs)
+ 
+         # installing Python deps on the fly
+         for dep in ("Pillow==%s" % PILLOW_VERSION, "pyssim==%s" % PYSSIM_VERSION):
+             if self._need_install(dep):
+                 self.virtualenv_manager._run_pip(["install", dep])
+ 
+     def check(self):
+         r'''Run `visualmetrics.py --check`.'''
+-        self._activate_virtualenv()
++        self.activate_virtualenv()
+ 
+         args = ['--check']
+         status = self.run_process(
+             [self.virtualenv_manager.python_path, visualmetrics_path()] + args,
+             # For --check, don't allow user's path to interfere with
+             # path testing except on Linux, where ImageMagick needs to
+             # be installed manually.
+             append_env=self.append_env(append_path=host_platform().startswith('linux')),
+@@ -571,29 +571,29 @@ class MachBrowsertime(MachCommandBase):
+                 return 1
+ 
+         if check:
+             return self.check()
+ 
+         if browsertime_help:
+             args.append('--help')
+ 
+-        self._activate_virtualenv()
++        self.activate_virtualenv()
+         default_args = self.extra_default_args(args)
+         if default_args == 1:
+             return 1
+         return self.node([browsertime_path()] + default_args + args)
+ 
+     @Command('visualmetrics', category='testing',
+              description='Run visualmetrics.py')
+     @CommandArgument('video')
+     @CommandArgument('args', nargs=argparse.REMAINDER)
+     def visualmetrics(self, video, args):
+         self._set_log_level(True)
+-        self._activate_virtualenv()
++        self.activate_virtualenv()
+ 
+         # Turn '/path/to/video/1.mp4' into '/path/to/video' and '1'.
+         d, base = os.path.split(video)
+         index, _ = os.path.splitext(base)
+ 
+         # TODO: write a '--logfile' as well.
+         args = ['--dir',  # Images are written to `/path/to/video/images` (following browsertime).
+                 mozpath.join(d, 'images', index),

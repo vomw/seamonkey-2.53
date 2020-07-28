@@ -1,0 +1,21 @@
+--- mach_commands.py
++++ mach_commands.py
+@@ -596,33 +596,33 @@ def get_jsshell_parser():
+ 
+ 
+ @CommandProvider
+ class JsShellTests(MachCommandBase):
+     @Command('jsshell-bench', category='testing',
+              parser=get_jsshell_parser,
+              description="Run benchmarks in the SpiderMonkey JS shell.")
+     def run_jsshelltests(self, **kwargs):
+-        self._activate_virtualenv()
++        self.activate_virtualenv()
+         from jsshell import benchmark
+         return benchmark.run(**kwargs)
+ 
+ 
+ @CommandProvider
+ class CramTest(MachCommandBase):
+     @Command('cramtest', category='testing',
+              description="Mercurial style .t tests for command line applications.")
