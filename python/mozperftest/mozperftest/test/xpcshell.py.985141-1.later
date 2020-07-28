@@ -1,0 +1,21 @@
+--- xpcshell.py
++++ xpcshell.py
+@@ -48,17 +48,17 @@ class XPCShell(Layer):
+         self.python_path = mach_cmd.virtualenv_manager.python_path
+         self.topobjdir = mach_cmd.topobjdir
+         self.distdir = mach_cmd.distdir
+         self.bindir = mach_cmd.bindir
+         self.statedir = mach_cmd.statedir
+         self.metrics = []
+ 
+     def setup(self):
+-        self.mach_cmd._activate_virtualenv()
++        self.mach_cmd.activate_virtualenv()
+ 
+     def run(self, metadata):
+         tests = self.get_arg("tests", [])
+         if len(tests) != 1:
+             # for now we support one single test
+             raise NotImplementedError(str(tests))
+ 
+         test = Path(tests[0])
