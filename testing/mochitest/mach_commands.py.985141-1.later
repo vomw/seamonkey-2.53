@@ -1,0 +1,21 @@
+--- mach_commands.py
++++ mach_commands.py
+@@ -285,17 +285,17 @@ class MachCommands(MachCommandBase):
+     def run_mochitest_general(self, flavor=None, test_objects=None, resolve_tests=True, **kwargs):
+         from mochitest_options import ALL_FLAVORS
+         from mozlog.commandline import setup_logging
+         from mozlog.handlers import StreamHandler
+         from moztest.resolve import get_suite_definition
+ 
+         # TODO: This is only strictly necessary while mochitest is using Python
+         # 2 and can be removed once the command is migrated to Python 3.
+-        self._activate_virtualenv()
++        self.activate_virtualenv()
+ 
+         buildapp = None
+         for app in SUPPORTED_APPS:
+             if conditions.is_buildapp_in(self, apps=[app]):
+                 buildapp = app
+                 break
+ 
+         flavors = None

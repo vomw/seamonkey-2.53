@@ -1,0 +1,40 @@
+--- mach_commands.py
++++ mach_commands.py
+@@ -61,17 +61,17 @@ class Perftest(MachCommandBase):
+                 "try_mode": "try_task_config",
+             }
+ 
+             task_config = {"parameters": parameters, "version": 2}
+             push_to_try("perftest", "perftest", try_task_config=task_config)
+             return
+ 
+         # run locally
+-        MachCommandBase._activate_virtualenv(self)
++        MachCommandBase.activate_virtualenv(self)
+ 
+         from mozperftest.runner import run_tests
+ 
+         run_tests(mach_cmd=self, **kwargs)
+ 
+ 
+ @CommandProvider
+ class PerftestTests(MachCommandBase):
+@@ -117,17 +117,17 @@ class PerftestTests(MachCommandBase):
+         action="store_true",
+         default=False,
+         help="Skip flake8 and black",
+     )
+     @CommandArgument(
+         "-v", "--verbose", action="store_true", default=False, help="Verbose mode",
+     )
+     def run_tests(self, **kwargs):
+-        MachCommandBase._activate_virtualenv(self)
++        MachCommandBase.activate_virtualenv(self)
+ 
+         from pathlib import Path
+         from mozperftest.runner import _setup_path
+         from mozperftest.utils import install_package, temporary_env
+ 
+         skip_linters = kwargs.get("skip_linters", False)
+         verbose = kwargs.get("verbose", False)
+ 
