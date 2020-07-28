@@ -364,7 +364,7 @@ class CramTest(MachCommandBase):
                      help="Extra arguments to pass down to the cram binary. See "
                           "'./mach python -m cram -- -h' for a list of available options.")
     def cramtest(self, cram_args=None, test_paths=None, test_objects=None):
-        self._activate_virtualenv()
+        self.activate_virtualenv()
         import mozinfo
         from manifestparser import TestManifest
 
@@ -500,7 +500,7 @@ class ChunkFinder(MachCommandBase):
 
         temp_dir = None
         if kwargs['platform'] or kwargs['debug']:
-            self._activate_virtualenv()
+            self.activate_virtualenv()
             self.virtualenv_manager.install_pip_package('mozdownload==1.17')
             temp_dir, temp_path = download_mozinfo(
                 kwargs['platform'], kwargs['debug'])
@@ -908,7 +908,7 @@ class TestFluentMigration(MachCommandBase):
     def run_migration_tests(self, test_paths=None, **kwargs):
         if not test_paths:
             test_paths = []
-        self._activate_virtualenv()
+        self.activate_virtualenv()
         from test_fluent_migrations import fmt
         rv = 0
         with_context = []
