@@ -52,12 +52,6 @@ SOURCES += [
     'other/WebrtcTelemetry.cpp',
 ]
 
-# KeyedStackCapturer entirely relies on profiler to be enabled.
-if CONFIG['MOZ_GECKO_PROFILER']:
-    SOURCES += [
-      'other/KeyedStackCapturer.cpp'
-    ]
-
 EXTRA_COMPONENTS += [
     'TelemetryStartup.js',
     'TelemetryStartup.manifest'
