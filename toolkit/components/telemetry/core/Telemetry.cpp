@@ -53,6 +53,9 @@
 #include "TelemetryHistogram.h"
 #include "other/TelemetryIOInterposeObserver.h"
 #include "ipc/TelemetryIPCAccumulator.h"
+#if defined(MOZ_GECKO_PROFILER)
+#  include "shared-libraries.h"
+#endif  // MOZ_GECKO_PROFILER
 #include "TelemetryScalar.h"
 #include "TelemetryEvent.h"
 #include "other/WebrtcTelemetry.h"
@@ -72,7 +75,6 @@
 #include "nsReadableUtils.h"
 #include "plstr.h"
 #include "nsAppDirectoryServiceDefs.h"
-#include "mozilla/ProcessedStack.h"
 #include "mozilla/Mutex.h"
 #include "mozilla/FileUtils.h"
 #include "mozilla/Preferences.h"
@@ -84,11 +86,6 @@
 #include "nsProxyRelease.h"
 #include "other/CombinedStacks.h"
 
-#if defined(MOZ_GECKO_PROFILER)
-#include "shared-libraries.h"
-#include "other/KeyedStackCapturer.h"
-#endif // MOZ_GECKO_PROFILER
-
 namespace {
 
 using namespace mozilla;
@@ -97,10 +94,6 @@ using mozilla::dom::Promise;
 using mozilla::dom::AutoJSAPI;
 using mozilla::Telemetry::CombinedStacks;
 using mozilla::Telemetry::TelemetryIOInterposeObserver;
-
-#ifdef MOZ_GECKO_PROFILER
-using mozilla::Telemetry::KeyedStackCapturer;
-#endif
 
 // This is not a member of TelemetryImpl because we want to record I/O during
 // startup.
@@ -132,9 +125,6 @@ public:
   static void ShutdownTelemetry();
   static void RecordSlowStatement(const nsACString &sql, const nsACString &dbName,
                                   uint32_t delay);
-#if defined(MOZ_GECKO_PROFILER)
-  static void DoStackCapture(const nsACString& aKey);
-#endif
   size_t SizeOfIncludingThis(mozilla::MallocSizeOf aMallocSizeOf);
   struct Stat {
     uint32_t hitCount;
@@ -181,11 +171,6 @@ private:
   Mutex mHashMutex;
   Atomic<bool> mCanRecordBase;
   Atomic<bool> mCanRecordExtended;
-
-#if defined(MOZ_GECKO_PROFILER)
-  // Stores data about stacks captured on demand.
-  KeyedStackCapturer mStackCapturer;
-#endif
 
   CombinedStacks mLateWritesStacks; // This is collected out of the main thread.
   bool mCachedTelemetryData;
@@ -635,20 +620,6 @@ TelemetryImpl::GetMaximalNumberOfConcurrentThreads(uint32_t *ret)
 {
   *ret = nsThreadManager::get().GetHighestNumberOfThreads();
   return NS_OK;
-}
-
-NS_IMETHODIMP
-TelemetryImpl::SnapshotCapturedStacks(bool clear, JSContext *cx, JS::MutableHandle<JS::Value> ret)
-{
-#if defined(MOZ_GECKO_PROFILER)
-  nsresult rv = mStackCapturer.ReflectCapturedStacks(cx, ret);
-  if (clear) {
-    mStackCapturer.Clear();
-  }
-  return rv;
-#else
-  return NS_OK;
-#endif
 }
 
 #if defined(MOZ_GECKO_PROFILER)
@@ -1405,23 +1376,6 @@ TelemetryImpl::RecordIceCandidates(const uint32_t iceCandidateBitmask,
   sTelemetry->mWebrtcTelemetry.RecordIceCandidateMask(iceCandidateBitmask, success);
 }
 
-#if defined(MOZ_GECKO_PROFILER)
-void
-TelemetryImpl::DoStackCapture(const nsACString& aKey) {
-  if (Telemetry::CanRecordExtended() && XRE_IsParentProcess()) {
-    sTelemetry->mStackCapturer.Capture(aKey);
-  }
-}
-#endif
-
-nsresult
-TelemetryImpl::CaptureStack(const nsACString& aKey) {
-#ifdef MOZ_GECKO_PROFILER
-  TelemetryImpl::DoStackCapture(aKey);
-#endif
-  return NS_OK;
-}
-
 bool
 TelemetryImpl::CanRecordBase()
 {
@@ -1830,15 +1784,6 @@ void Init()
     do_GetService("@mozilla.org/base/telemetry;1");
   MOZ_ASSERT(telemetryService);
 }
-
-#if defined(MOZ_GECKO_PROFILER)
-void CaptureStack(const nsACString& aKey)
-{
-#if defined(MOZ_GECKO_PROFILER)
-  TelemetryImpl::DoStackCapture(aKey);
-#endif
-}
-#endif
 
 void
 WriteFailedProfileLock(nsIFile* aProfileDir)
