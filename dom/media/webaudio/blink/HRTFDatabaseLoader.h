@@ -85,7 +85,12 @@ public:
     // on any thread except m_databaseLoaderThread.
     void waitForLoaderThreadCompletion();
 
-    HRTFDatabase* database() { return m_hrtfDatabase.get(); }
+  HRTFDatabase* database() {
+    if (!m_databaseLoaded) {
+      return nullptr;
+    }
+    return m_hrtfDatabase.get();
+  }
 
     float databaseSampleRate() const { return m_databaseSampleRate; }
 
@@ -142,6 +147,7 @@ private:
     PRThread* m_databaseLoaderThread;
 
     float m_databaseSampleRate;
+    mozilla::Atomic<bool> m_databaseLoaded;
 };
 
 } // namespace WebCore
