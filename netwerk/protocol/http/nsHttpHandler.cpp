@@ -1046,13 +1046,13 @@ nsHttpHandler::InitUserAgentComponents()
         }
     }
 #elif defined (XP_MACOSX)
-#if defined(__i386__) || defined(__x86_64__)
-    mOscpu.AssignLiteral("Intel Mac OS X");
-#endif
-    SInt32 majorVersion = nsCocoaFeatures::macOSVersionMajor();
-    SInt32 minorVersion = nsCocoaFeatures::macOSVersionMinor();
-    mOscpu += nsPrintfCString(" %d.%d", static_cast<int>(majorVersion),
-                              static_cast<int>(minorVersion));
+  SInt32 majorVersion = nsCocoaFeatures::macOSVersionMajor();
+  SInt32 minorVersion = nsCocoaFeatures::macOSVersionMinor();
+
+  // Always return an "Intel" UA string, even on ARM64 macOS like Safari does.
+  mOscpu =
+      nsPrintfCString("Intel Mac OS X %d.%d", static_cast<int>(majorVersion),
+                      static_cast<int>(minorVersion));
 #elif defined (XP_UNIX)
     struct utsname name;
 
