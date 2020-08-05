@@ -1,0 +1,20 @@
+--- file-whitespace.yml
++++ file-whitespace.yml
+@@ -120,17 +120,16 @@ file-whitespace:
+         - python/l10n/convert_xul_to_fluent/lib/fluent.py
+         - python/l10n/convert_xul_to_fluent/lib/migration.py
+         - python/l10n/convert_xul_to_fluent/lib/utils.py
+         - python/l10n/convert_xul_to_fluent/lib/xul.py
+         - testing/mochitest/bisection.py
+         - testing/mozharness/configs/raptor/linux64_config_taskcluster.py
+         - testing/mozharness/configs/talos/linux64_config_taskcluster.py
+         - testing/mozharness/configs/web_platform_tests/test_config_windows.py
+-        - testing/mozharness/external_tools/virtualenv/virtualenv_embedded/distutils-init.py
+         - testing/talos/talos/cmanager_base.py
+         - testing/talos/talos/pageloader/chrome/pageloader.xhtml
+         - testing/talos/talos/tests
+         - testing/talos/talos/unittests/conftest.py
+         - testing/talos/talos/unittests/test_test.py
+         - testing/talos/talos/unittests/test_xtalos.py
+         - testing/web-platform/mozilla/tests/editor
+         - testing/web-platform/mozilla/tests/focus
