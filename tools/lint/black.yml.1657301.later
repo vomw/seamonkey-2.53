@@ -1,0 +1,16 @@
+--- black.yml
++++ black.yml
+@@ -1,12 +1,13 @@
+ ---
+ black:
+     description: Reformat python
+     include:
++        - python/mozbuild/mozbuild/code-analysis
+         - python/mozperftest/mozperftest
+         - python/mozrelease/mozrelease/scriptworker_canary.py
+         - taskcluster/docker/funsize-update-generator
+         - taskcluster/taskgraph/actions/scriptworker_canary.py
+         - taskcluster/taskgraph/test/conftest.py
+         - taskcluster/taskgraph/transforms/scriptworker_canary.py
+         - taskcluster/test
+         - testing/condprofile/condprof
