@@ -8,8 +8,8 @@
         "dzannotti.vscode-babel-coloring",
         // ESLint support.
         "dbaeumer.vscode-eslint",
-        // C/C++ language support.
-        "ms-vscode.cpptools",
+        // C/C++ language support with clangd
+       "llvm-vs-code-extensions.vscode-clangd",
         // Rust language support.
         "kalitaalexey.vscode-rust",
         // CSS support for HTML documents.
