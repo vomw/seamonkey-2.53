@@ -192,7 +192,6 @@ def setup(app):
     from mozbuild.virtualenv import VirtualenvManager
 
     ve = VirtualenvManager(topsrcdir,
-                           os.path.join(topsrcdir, 'dummy-objdir'),
                            os.path.join(app.outdir, '_venv'),
                            sys.stderr,
                            os.path.join(topsrcdir, 'build', 'virtualenv_packages.txt'))

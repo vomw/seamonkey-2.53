@@ -49,7 +49,6 @@ mozilla.pth:third_party/python/six
 mozilla.pth:third_party/python/voluptuous
 mozilla.pth:third_party/python/json-e
 mozilla.pth:build
-objdir:build
 mozilla.pth:build/pymake
 mozilla.pth:config
 mozilla.pth:config/mozunit
