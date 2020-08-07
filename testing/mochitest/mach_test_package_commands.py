@@ -13,6 +13,7 @@ from mach.decorators import (
     CommandProvider,
     Command,
 )
+from mozbuild.base import MachCommandBase
 
 here = os.path.abspath(os.path.dirname(__file__))
 parser = None
@@ -90,14 +91,11 @@ def setup_argument_parser():
 
 
 @CommandProvider
-class MochitestCommands(object):
-
-    def __init__(self, context):
-        self.context = context
+class MochitestCommands(MachCommandBase):
 
     @Command('mochitest', category='testing',
              description='Run the mochitest harness.',
              parser=setup_argument_parser)
     def mochitest(self, **kwargs):
-        self.context.activate_mozharness_venv()
-        return run_mochitest(self.context, **kwargs)
+        self._mach_context.activate_mozharness_venv()
+        return run_test(self._mach_context, False, **kwargs)
