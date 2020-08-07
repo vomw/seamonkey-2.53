@@ -16,7 +16,7 @@ from mozbuild.base import MachCommandBase, MozbuildObject
 
 
 @CommandProvider
-class SearchProvider(object):
+class SearchProvider(MachCommandBase):
     @Command('dxr', category='misc',
              description='Search for something in DXR.')
     @CommandArgument('term', nargs='+', help='Term(s) to search for.')
@@ -56,7 +56,7 @@ class SearchProvider(object):
 
 
 @CommandProvider
-class UUIDProvider(object):
+class UUIDProvider(MachCommandBase):
     @Command('uuid', category='misc',
              description='Generate a uuid.')
     @CommandArgument('--format', '-f', choices=['idl', 'cpp', 'c++'],
@@ -195,7 +195,7 @@ appropriate highlighter.
 '''
 
 @CommandProvider
-class PastebinProvider(object):
+class PastebinProvider(MachCommandBase):
     @Command('pastebin', category='misc',
              description=MACH_PASTEBIN_DESCRIPTION)
     @CommandArgument('--list-highlighters', action='store_true',
