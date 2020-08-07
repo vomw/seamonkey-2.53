@@ -12,10 +12,11 @@ from mach.decorators import (
     CommandProvider,
     Command,
 )
+from mozbuild.base import MachCommandBase
 
 
 @CommandProvider
-class Bootstrap(object):
+class Bootstrap(MachCommandBase):
     """Bootstrap system and mach for optimal development experience."""
 
     @Command('bootstrap', category='devenv',
@@ -33,16 +34,16 @@ class Bootstrap(object):
     def bootstrap(self, application_choice=None, no_interactive=False, no_system_changes=False):
         from mozboot.bootstrap import Bootstrapper
 
-        bootstrapper = Bootstrapper(choice=application_choice,
-                                    no_interactive=no_interactive,
-                                    no_system_changes=no_system_changes)
+        bootstrapper = Bootstrapper(
+            choice=application_choice,
+            no_interactive=no_interactive,
+            no_system_changes=no_system_changes,
+            mach_context=self._mach_context)
         bootstrapper.bootstrap()
 
 
 @CommandProvider
-class VersionControlCommands(object):
-    def __init__(self, context):
-        self._context = context
+class VersionControlCommands(MachCommandBase):
 
     @Command('vcs-setup', category='devenv',
              description='Help configure a VCS for optimal development.')
@@ -67,7 +68,8 @@ class VersionControlCommands(object):
         import mozversioncontrol
         from mozfile import which
 
-        repo = mozversioncontrol.get_repository_object(self._context.topdir)
+        repo = mozversioncontrol.get_repository_object(
+            self._mach_context.topdir)
         tool = 'hg'
         if repo.name == 'git':
             tool = 'git'
@@ -84,11 +86,13 @@ class VersionControlCommands(object):
 
         if update_only:
             if repo.name == 'git':
-                bootstrap.update_git_tools(vcs, self._context.state_dir, self._context.topdir)
+                bootstrap.update_git_tools(vcs, self._mach_context.state_dir,
+                                           self._mach_context.topdir)
             else:
-                bootstrap.update_vct(vcs, self._context.state_dir)
+                bootstrap.update_vct(vcs, self._mach_context.state_dir)
         else:
             if repo.name == 'git':
-                bootstrap.configure_git(vcs, self._context.state_dir, self._context.topdir)
+                bootstrap.configure_git(vcs, self._mach_context.state_dir,
+                                        self._mach_context.topdir)
             else:
-                bootstrap.configure_mercurial(vcs, self._context.state_dir)
+                bootstrap.configure_mercurial(vcs, self._mach_context.state_dir)
