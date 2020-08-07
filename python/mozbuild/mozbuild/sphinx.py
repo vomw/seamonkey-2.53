@@ -187,7 +187,7 @@ def setup(app):
     # properly. We leverage the in-tree virtualenv for this.
     topsrcdir = manager.topsrcdir
     ve = VirtualenvManager(
-        topsrcdir, os.path.join(topsrcdir, 'dummy-objdir'),
+        topsrcdir,
         os.path.join(app.outdir, '_venv'), sys.stderr,
         os.path.join(topsrcdir, 'build', 'build_virtualenv_packages.txt'))
     ve.ensure()

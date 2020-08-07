@@ -252,7 +252,8 @@ class MachCommands(MachCommandBase):
         python = python or default_manager.python_path
         py3_root = default_manager.virtualenv_root + '_py3'
 
-        self.activate_pipenv(pipfile=None, populate=True, python=python)
+        self.activate_pipenv(os.path.dirname(default_manager.virtualenv_root),
+                             pipfile=None, populate=True, python=python)
 
         # If the current process is running under Python 2, the Python 3
         # virtualenv may not be set up yet. To avoid problems in tests
@@ -262,7 +263,6 @@ class MachCommands(MachCommandBase):
             python3, version = find_python3_executable(min_version='3.5.0')
             py3_manager = VirtualenvManager(
                 default_manager.topsrcdir,
-                default_manager.topobjdir,
                 py3_root,
                 default_manager.log_handle,
                 default_manager.manifest_path,
