@@ -49,27 +49,14 @@ elif CONFIG['OS_TARGET'] == 'Linux':
         'fallback/FallbackSensor.cpp',
         'fallback/FallbackVibration.cpp',
     ]
-    if CONFIG['MOZ_ENABLE_DBUS']:
-        UNIFIED_SOURCES += [
-            'linux/UPowerClient.cpp',
-        ]
-    else:
-        UNIFIED_SOURCES += [
-            'fallback/FallbackBattery.cpp',
-        ]
 elif CONFIG['OS_TARGET'] == 'WINNT':
     UNIFIED_SOURCES += [
         'fallback/FallbackScreenConfiguration.cpp',
         'fallback/FallbackVibration.cpp',
         'windows/WindowsSensor.cpp',
     ]
-    # WindowsBattery.cpp cannot be built in unified mode because it relies on HalImpl.h.
-    SOURCES += [
-        'windows/WindowsBattery.cpp',
-    ]
 elif CONFIG['MOZ_WIDGET_TOOLKIT'] == 'cocoa':
     UNIFIED_SOURCES += [
-        'cocoa/CocoaBattery.cpp',
         'fallback/FallbackScreenConfiguration.cpp',
         'fallback/FallbackVibration.cpp',
     ]
@@ -79,17 +66,8 @@ elif CONFIG['OS_TARGET'] in ('OpenBSD', 'NetBSD', 'FreeBSD', 'DragonFly'):
         'fallback/FallbackSensor.cpp',
         'fallback/FallbackVibration.cpp',
     ]
-    if CONFIG['MOZ_ENABLE_DBUS']:
-        UNIFIED_SOURCES += [
-            'linux/UPowerClient.cpp',
-        ]
-    else:
-        UNIFIED_SOURCES += [
-            'fallback/FallbackBattery.cpp',
-        ]
 else:
     UNIFIED_SOURCES += [
-        'fallback/FallbackBattery.cpp',
         'fallback/FallbackScreenConfiguration.cpp',
         'fallback/FallbackSensor.cpp',
         'fallback/FallbackVibration.cpp',
