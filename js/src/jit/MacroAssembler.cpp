@@ -78,9 +78,6 @@ EmitTypeCheck(MacroAssembler& masm, Assembler::Condition cond, const T& src, Typ
     }
 }
 
-namespace js {
-namespace jit {
-
 template <typename Source> void
 MacroAssembler::guardTypeSet(const Source& address, const TypeSet* types, BarrierKind kind,
                              Register unboxScratch, Register objScratch, Label* miss)
@@ -174,8 +171,8 @@ MacroAssembler::guardTypeSet(const Source& address, const TypeSet* types, Barrie
     bind(&matched);
 }
 
-} // namespace jit
-} // namespace js
+namespace js {
+namespace jit {
 
 template <>
 void MacroAssembler::guardTypeSet(const TypedOrValueRegister& reg,
@@ -240,6 +237,9 @@ void MacroAssembler::guardTypeSet(const TypedOrValueRegister& reg,
   Register obj = reg.typedReg().gpr();
   guardObjectType(obj, types, objScratch, miss);
 }
+
+} // namespace jit
+} // namespace js
 
 #ifdef DEBUG
 // guardTypeSetMightBeIncomplete is only used in DEBUG builds. If this ever
