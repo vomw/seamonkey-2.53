@@ -158,6 +158,13 @@ class BaseBootstrapper(object):
         self.no_system_changes = no_system_changes
         self.state_dir = None
 
+    def validate_environment(self, srcdir):
+        '''
+        Called once the current firefox checkout has been detected.
+        Platform-specific implementations should check the environment and offer advice/warnings
+        to the user, if necessary.
+        '''
+
     def install_system_packages(self):
         '''
         Install packages shared by all applications. These are usually
