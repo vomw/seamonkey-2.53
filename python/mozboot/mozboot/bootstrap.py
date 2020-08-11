@@ -409,6 +409,7 @@ class Bootstrapper(object):
                 env=self.instance._hg_cleanenv(load_hgrc=True),
                 hg=self.instance.which('hg'))
             (checkout_type, checkout_root) = r
+            self.instance.validate_environment(checkout_root)
             have_clone = bool(checkout_type)
 
             self.maybe_install_private_packages_or_exit(state_dir,
@@ -433,6 +434,8 @@ class Bootstrapper(object):
         r = current_firefox_checkout(env=self.instance._hg_cleanenv(load_hgrc=True),
                                      hg=self.instance.which('hg'))
         (checkout_type, checkout_root) = r
+
+        self.instance.validate_environment(checkout_root)
 
         # If we didn't specify a VCS, and we aren't in an exiting clone,
         # offer a choice
