@@ -1,0 +1,21 @@
+--- mach_commands.py
++++ mach_commands.py
+@@ -775,17 +775,17 @@ class TestInfoCommand(MachCommandBase):
+                     branches, days, verbose):
+         import testinfo
+         from mozbuild.build_commands import Build
+ 
+         try:
+             self.config_environment
+         except BuildEnvironmentNotFoundException:
+             print("Looks like configure has not run yet, running it now...")
+-            builder = Build(self._mach_context)
++            builder = Build(self._mach_context, None)
+             builder.configure()
+ 
+         ti = testinfo.TestInfoReport(verbose)
+         ti.report(components, flavor, subsuite, paths,
+                   show_manifests, show_tests, show_summary, show_annotations,
+                   show_activedata,
+                   filter_values, filter_keys, show_components, output_file,
+                   branches, days)
