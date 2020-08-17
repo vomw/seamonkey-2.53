@@ -6075,42 +6075,6 @@ var gCSSProperties = {
     ],
     invalid_values: []
   },
-  "offset-block-start": {
-    domProp: "offsetBlockStart",
-    inherited: false,
-    type: CSS_TYPE_SHORTHAND_AND_LONGHAND,
-    logical: true,
-    get_computed: logical_box_prop_get_computed,
-    alias_for: "inset-block-start",
-    subproperties: [ "inset-block-start" ],
-  },
-  "offset-block-end": {
-    domProp: "offsetBlockEnd",
-    inherited: false,
-    type: CSS_TYPE_SHORTHAND_AND_LONGHAND,
-    logical: true,
-    get_computed: logical_box_prop_get_computed,
-    alias_for: "inset-block-end",
-    subproperties: [ "inset-block-end" ],
-  },
-  "offset-inline-start": {
-    domProp: "offsetInlineStart",
-    inherited: false,
-    type: CSS_TYPE_SHORTHAND_AND_LONGHAND,
-    logical: true,
-    get_computed: logical_box_prop_get_computed,
-    alias_for: "inset-inline-start",
-    subproperties: [ "inset-inline-start" ],
-  },
-  "offset-block-end": {
-    domProp: "offsetInlineEnd",
-    inherited: false,
-    type: CSS_TYPE_SHORTHAND_AND_LONGHAND,
-    logical: true,
-    get_computed: logical_box_prop_get_computed,
-    alias_for: "inset-inline-end",
-    subproperties: [ "inset-inline-end" ],
-  },
   "padding-block-end": {
     domProp: "paddingBlockEnd",
     inherited: false,
@@ -6269,8 +6233,8 @@ function logical_box_prop_get_computed(cs, property)
 
   if (/^-moz-/.test(property)) {
     property = physicalize(property.substring(5), inlineMapping, "");
-  } else if (/^(offset|inset)-(block|inline)-(start|end)/.test(property)) {
-    property = property.replace("offset-", "").replace("inset-", "");  // we want "top" not "offset-top", e.g.
+  } else if (/^inset-(block|inline)-(start|end)/.test(property)) {
+    property = property.substring(7);  // we want "top" not "offset-top", e.g.
     property = physicalize(property, blockMapping, "block-");
     property = physicalize(property, inlineMapping, "inline-");
   } else if (/-(block|inline)-(start|end)/.test(property)) {
