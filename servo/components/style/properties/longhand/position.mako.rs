@@ -21,7 +21,6 @@
     ${helpers.predefined_type("inset-%s" % side, "LengthOrPercentageOrAuto",
                               "computed::LengthOrPercentageOrAuto::Auto",
                               spec="https://drafts.csswg.org/css-logical-props/#propdef-inset-%s" % side,
-                              alias="offset-%s" % side,
                               animation_value_type="ComputedValue", logical=True)}
 % endfor
 
