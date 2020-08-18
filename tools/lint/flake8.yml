@@ -19,7 +19,6 @@ flake8:
         - python/mozlint
         - python/mozterm
         - python/mozversioncontrol
-        - python/safety
         - security/manager
         - testing/firefox-ui
         - testing/mach_commands.py
