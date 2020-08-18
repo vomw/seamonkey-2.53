@@ -16,7 +16,6 @@ py3:
         - layout/style
         - memory/replace
         - nsprpub
-        - python/safety
         - security/manager/ssl
         - security/nss
         - testing/awsy
