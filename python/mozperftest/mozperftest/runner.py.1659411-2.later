@@ -1,0 +1,20 @@
+--- runner.py
++++ runner.py
+@@ -51,16 +51,17 @@ SEARCH_PATHS = [
+     "testing/mozbase/mozprofile",
+     "testing/mozbase/mozproxy",
+     "third_party/python/attrs/src",
+     "third_party/python/blessings",
+     "third_party/python/distro",
+     "third_party/python/dlmanager",
+     "third_party/python/esprima",
+     "third_party/python/importlib_metadata",
++    "third_party/python/jsmin",
+     "third_party/python/jsonschema",
+     "third_party/python/pyrsistent",
+     "third_party/python/PyYAML/lib3",
+     "third_party/python/redo",
+     "third_party/python/requests",
+     "third_party/python/six",
+     "third_party/python/zipp",
+ ]
