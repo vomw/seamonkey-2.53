@@ -238,16 +238,8 @@ nsWebPDecoder::CreateFrame(const nsIntRect& aFrameRect)
 
   SurfacePipeFlags pipeFlags = SurfacePipeFlags();
 
-  if (ShouldBlendAnimation()) {
-    pipeFlags |= SurfacePipeFlags::BLEND_ANIMATION;
-  }
-
-  AnimationParams animParams {
-    aFrameRect, mTimeout, mCurrentFrame, mBlend, mDisposal
-  };
-
   Maybe<SurfacePipe> pipe = SurfacePipeFactory::CreateSurfacePipe(this,
-      Size(), OutputSize(), aFrameRect, mFormat, Some(animParams), pipeFlags);
+      mCurrentFrame, Size(), OutputSize(), aFrameRect, mFormat, pipeFlags);
   if (!pipe) {
     MOZ_LOG(sWebPLog, LogLevel::Error,
         ("[this=%p] nsWebPDecoder::CreateFrame -- no pipe\n", this));
@@ -274,7 +266,7 @@ nsWebPDecoder::EndFrame()
        this, mCurrentFrame, (int)opacity, (int)mDisposal,
        mTimeout.AsEncodedValueDeprecated(), (int)mBlend));
 
-  PostFrameStop(opacity);
+  PostFrameStop(opacity, mDisposal, mTimeout, mBlend);
   WebPIDelete(mDecoder);
   WebPFreeDecBuffer(&mBuffer);
   mDecoder = nullptr;
