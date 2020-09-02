@@ -1,0 +1,22 @@
+--- test_command_line.py
++++ test_command_line.py
+@@ -67,17 +67,18 @@ class OutputHandler(object):
+                 self.port_event.set()
+ 
+     def finished(self):
+         self.port_event.set()
+ 
+ 
+ @pytest.fixture(scope="module")
+ def install_mozproxy():
+-    build = MozbuildObject.from_environment(cwd=here)
++    build = MozbuildObject.from_environment(
++        cwd=here, virtualenv_name='python-test')
+     build.virtualenv_manager.activate()
+ 
+     mozbase = os.path.join(build.topsrcdir, "testing", "mozbase")
+     mozproxy_deps = ["mozinfo", "mozlog", "mozproxy"]
+     for i in mozproxy_deps:
+         _install_package(build.virtualenv_manager, os.path.join(mozbase, i))
+     return build
+ 
