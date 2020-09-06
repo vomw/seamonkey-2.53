@@ -265,16 +265,6 @@ js/src/jit-test/**
 js/src/tests/**
 js/src/Y.js
 
-# mobile/android/ exclusions
-mobile/android/tests/browser/chrome/tp5/**
-
-# Uses `#filter substitution`
-mobile/android/app/mobile.js
-
-# Not much JS to lint and non-standard at that
-mobile/android/installer/
-mobile/android/locales/
-
 # security/ exclusions (pref files).
 security/manager/ssl/security-prefs.js
 
