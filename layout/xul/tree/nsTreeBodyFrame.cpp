@@ -582,9 +582,10 @@ nsTreeBodyFrame::GetHorizontalPosition() const
 }
 
 nsresult
-nsTreeBodyFrame::GetSelectionRegion(nsIScriptableRegion **aRegion)
-{
+nsTreeBodyFrame::GetSelectionRegion(nsIScriptableRegion **aRegion) {
   *aRegion = nullptr;
+
+  NS_ENSURE_TRUE(mView, NS_OK);
 
   nsCOMPtr<nsITreeSelection> selection;
   mView->GetSelection(getter_AddRefs(selection));
