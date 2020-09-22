@@ -1627,6 +1627,15 @@ NS_IMETHODIMP nsExternalAppHandler::OnStartRequest(nsIRequest *request, nsISuppo
     MOZ_ASSERT(NS_SUCCEEDED(rv));
   }
 
+  bool isDataScheme = false;
+  mSourceUrl->SchemeIs("data", &isDataScheme);
+  if (isDataScheme) {
+    // In case we're downloading a data:// uri
+    // we don't want to apply AllowTopLevelNavigationToDataURI.
+    nsCOMPtr<nsILoadInfo> loadInfo = aChannel->GetLoadInfo();
+    loadInfo->SetForceAllowDataURI(true);
+  }
+
   // now that the temp file is set up, find out if we need to invoke a dialog
   // asking the user what they want us to do with this content...
 
