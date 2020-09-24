@@ -1,0 +1,25 @@
+--- nsNSSIOLayer.cpp
++++ nsNSSIOLayer.cpp
+@@ -1979,19 +1979,20 @@ class ClientAuthCertNonverifyingTrustDom
+       Input candidateCertDER,
+       /*out*/ TrustLevel& trustLevel) override;
+   virtual mozilla::pkix::Result FindIssuer(Input encodedIssuerName,
+                                            IssuerChecker& checker,
+                                            Time time) override;
+ 
+   virtual mozilla::pkix::Result CheckRevocation(
+       EndEntityOrCA endEntityOrCA, const CertID& certID, Time time,
+-      Time validityPeriodBeginning, Duration validityDuration,
++      Duration validityDuration,
+       /*optional*/ const Input* stapledOCSPresponse,
+-      /*optional*/ const Input* aiaExtension) override {
++      /*optional*/ const Input* aiaExtension,
++      /*optional*/ const Input* sctExtension) override {
+     return Success;
+   }
+ 
+   virtual mozilla::pkix::Result IsChainValid(
+       const DERArray& certChain, Time time,
+       const CertPolicyId& requiredPolicy) override;
+ 
+   virtual mozilla::pkix::Result CheckSignatureDigestAlgorithm(
