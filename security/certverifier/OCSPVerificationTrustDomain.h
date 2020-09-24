@@ -64,14 +64,12 @@ public:
                                          /*out*/ bool& matches) override;
 
   virtual Result CheckRevocation(
-                   mozilla::pkix::EndEntityOrCA endEntityOrCA,
-                   const mozilla::pkix::CertID& certID,
-                   mozilla::pkix::Time time,
-                   mozilla::pkix::Time validityPeriodBeginning,
-                   mozilla::pkix::Duration validityDuration,
+      mozilla::pkix::EndEntityOrCA endEntityOrCA,
+      const mozilla::pkix::CertID& certID, mozilla::pkix::Time time,
+      mozilla::pkix::Duration validityDuration,
       /*optional*/ const mozilla::pkix::Input* stapledOCSPResponse,
-      /*optional*/ const mozilla::pkix::Input* aiaExtension)
-                   override;
+      /*optional*/ const mozilla::pkix::Input* aiaExtension,
+      /*optional*/ const mozilla::pkix::Input* sctExtension) override;
 
   virtual Result IsChainValid(const mozilla::pkix::DERArray& certChain,
                               mozilla::pkix::Time time,
