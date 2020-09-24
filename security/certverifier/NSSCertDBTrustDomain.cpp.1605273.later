@@ -1,0 +1,142 @@
+--- NSSCertDBTrustDomain.cpp
++++ NSSCertDBTrustDomain.cpp
+@@ -49,16 +50,17 @@
+ #endif
+ 
+ #include "TrustOverrideUtils.h"
+ #include "TrustOverride-AppleGoogleDigiCertData.inc"
+ #include "TrustOverride-StartComAndWoSignData.inc"
+ #include "TrustOverride-SymantecData.inc"
+ 
+ using namespace mozilla;
++using namespace mozilla::ct;
+ using namespace mozilla::pkix;
+ 
+ extern LazyLogModule gCertVerifierLog;
+ 
+ static const uint64_t ServerFailureDelaySeconds = 5 * 60;
+ 
+ namespace mozilla {
+ namespace psm {
+@@ -600,34 +602,67 @@ static Result GetOCSPAuthorityInfoAccess
+         current = CERT_GetNextGeneralName(current);
+       } while (current != aia[i]->location);
+     }
+   }
+ 
+   return Success;
+ }
+ 
++Result GetEarliestSCTTimestamp(Input sctExtension,
++                               Maybe<uint64_t>& earliestTimestamp) {
++  earliestTimestamp.reset();
++
++  Input sctList;
++  Result rv =
++      ExtractSignedCertificateTimestampListFromExtension(sctExtension, sctList);
++  if (rv != Success) {
++    return rv;
++  }
++  std::vector<SignedCertificateTimestamp> decodedSCTs;
++  size_t decodingErrors;
++  DecodeSCTs(sctList, decodedSCTs, decodingErrors);
++  Unused << decodingErrors;
++  for (const auto& scts : decodedSCTs) {
++    if (!earliestTimestamp.isSome() || scts.timestamp < *earliestTimestamp) {
++      earliestTimestamp = Some(scts.timestamp);
++    }
++  }
++  return Success;
++}
++
+ Result NSSCertDBTrustDomain::CheckRevocation(
+     EndEntityOrCA endEntityOrCA, const CertID& certID, Time time,
+-    Time certValidityPeriodBeginning, Duration validityDuration,
++    Duration validityDuration,
+     /*optional*/ const Input* stapledOCSPResponse,
+-    /*optional*/ const Input* aiaExtension) {
++    /*optional*/ const Input* aiaExtension,
++    /*optional*/ const Input* sctExtension) {
+   // Actively distrusted certificates will have already been blocked by
+   // GetCertTrust.
+ 
+   // TODO: need to verify that IsRevoked isn't called for trust anchors AND
+   // that that fact is documented in mozillapkix.
+ 
+   MOZ_LOG(gCertVerifierLog, LogLevel::Debug,
+           ("NSSCertDBTrustDomain: Top of CheckRevocation\n"));
+ 
+  Maybe<uint64_t> earliestSCTTimestamp = Nothing();
+  if (sctExtension) {
+    Result rv = GetEarliestSCTTimestamp(*sctExtension, earliestSCTTimestamp);
+    if (rv != Success) {
+      MOZ_LOG(
+          gCertVerifierLog, LogLevel::Debug,
+          ("decoding SCT extension failed - CRLite will be not be consulted"));
+    }
+  }
+
+   Maybe<TimeDuration> crliteLookupDuration;
+ #ifdef MOZ_NEW_CERT_STORAGE
+   if (endEntityOrCA == EndEntityOrCA::MustBeEndEntity &&
+-      mCRLiteMode != CRLiteMode::Disabled) {
++      mCRLiteMode != CRLiteMode::Disabled && earliestSCTTimestamp.isSome()) {
+     MOZ_LOG(gCertVerifierLog, LogLevel::Debug,
+             ("NSSCertDBTrustDomain::CheckRevocation: checking CRLite"));
+     nsTArray<uint8_t> issuerBytes;
+     issuerBytes.AppendElements(certID.issuer.UnsafeGetData(),
+                                certID.issuer.GetLength());
+     nsTArray<uint8_t> issuerSubjectPublicKeyInfoBytes;
+     issuerSubjectPublicKeyInfoBytes.AppendElements(
+         certID.issuerSubjectPublicKeyInfo.UnsafeGetData(),
+@@ -663,22 +698,25 @@ Result NSSCertDBTrustDomain::CheckRevoca
+       // If and only if the filter timestamp is non-zero and we didn't get a
+       // "not enrolled" result, we performed a full CRLite lookup.
+       // We only want to note the lookup duration when we actually did a lookup.
+       if (filterTimestamp != 0 &&
+           crliteRevocationState != nsICertStorage::STATE_NOT_ENROLLED) {
+         crliteLookupDuration.emplace(crliteLookupAfter - crliteLookupBefore);
+       }
+       Time filterTimestampTime(TimeFromEpochInSeconds(filterTimestamp));
+-      // We can only use this result if this certificate's `notBefore` time
+-      // (i.e. the beginning of its validity period) is older than what cert
+-      // storage returned for its CRLite timestamp. Otherwise, the CRLite filter
+-      // cascade may have been created before this certificate existed, and if
+-      // it would create a false positive, it hasn't been accounted for.
+-      if (certValidityPeriodBeginning <= filterTimestampTime &&
++      // We can only use this result if the earliest embedded signed
++      // certificate timestamp from the certificate is older than what cert
++      // storage returned for its CRLite timestamp. Otherwise, the CRLite
++      // filter cascade may have been created before this certificate existed,
++      // and if it would create a false positive, it hasn't been accounted for.
++      // SCT timestamps are milliseconds since the epoch.
++      Time earliestCertificateTimestamp(
++          TimeFromEpochInSeconds(*earliestSCTTimestamp / 1000));
++      if (earliestCertificateTimestamp <= filterTimestampTime &&
+           crliteRevocationState == nsICertStorage::STATE_ENFORCE) {
+         if (mCRLiteTelemetryInfo) {
+           mCRLiteTelemetryInfo->mLookupResult =
+               CRLiteLookupResult::CertificateRevoked;
+         }
+         if (mCRLiteMode == CRLiteMode::Enforce) {
+           MOZ_LOG(
+               gCertVerifierLog, LogLevel::Debug,
+@@ -702,17 +740,17 @@ Result NSSCertDBTrustDomain::CheckRevoca
+       }
+       if (filterTimestamp == 0) {
+         MOZ_LOG(gCertVerifierLog, LogLevel::Debug,
+                 ("NSSCertDBTrustDomain::CheckRevocation: no timestamp"));
+         if (mCRLiteTelemetryInfo) {
+           mCRLiteTelemetryInfo->mLookupResult =
+               CRLiteLookupResult::FilterNotAvailable;
+         }
+-      } else if (certValidityPeriodBeginning > filterTimestampTime) {
++      } else if (earliestCertificateTimestamp > filterTimestampTime) {
+         MOZ_LOG(gCertVerifierLog, LogLevel::Debug,
+                 ("NSSCertDBTrustDomain::CheckRevocation: cert too new"));
+         if (mCRLiteTelemetryInfo) {
+           mCRLiteTelemetryInfo->mLookupResult =
+               CRLiteLookupResult::CertificateTooNew;
+         }
+       } else if (crliteRevocationState == nsICertStorage::STATE_UNSET &&
+                  mCRLiteTelemetryInfo) {
