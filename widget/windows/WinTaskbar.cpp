@@ -351,6 +351,11 @@ WinTaskbar::CreateTaskbarTabPreview(nsIDocShell *shell, nsITaskbarPreviewControl
   if (!preview)
     return NS_ERROR_OUT_OF_MEMORY;
 
+  nsresult rv = preview->Init();
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+
   preview.forget(_retval);
 
   return NS_OK;
@@ -376,9 +381,19 @@ WinTaskbar::GetTaskbarWindowPreview(nsIDocShell *shell, nsITaskbarWindowPreview 
   nsCOMPtr<nsITaskbarWindowPreview> preview = window->GetTaskbarPreview();
   if (!preview) {
     RefPtr<DefaultController> defaultController = new DefaultController(toplevelHWND);
-    preview = new TaskbarWindowPreview(mTaskbar, defaultController, toplevelHWND, shell);
-    if (!preview)
+
+    TaskbarWindowPreview* previewRaw = new TaskbarWindowPreview(
+        mTaskbar, defaultController, toplevelHWND, shell);
+    if (!previewRaw) {
       return NS_ERROR_OUT_OF_MEMORY;
+    }
+
+    preview = previewRaw;
+
+    nsresult rv = previewRaw->Init();
+    if (NS_FAILED(rv)) {
+      return rv;
+    }
     window->SetTaskbarPreview(preview);
   }
 
