@@ -146,6 +146,6 @@ if __name__ == '__main__':
     # Determine which revisions we need to process.
     data_path = args[0]
     perf_blob = create_perf_data(data_path)
-    print("PERFHERDER_DATA: {}").format(json.dumps(perf_blob))
+    print("PERFHERDER_DATA: {}".format(json.dumps(perf_blob)))
 
     sys.exit(0)
