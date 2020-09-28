@@ -1,0 +1,23 @@
+--- remoteautomation.py
++++ remoteautomation.py
+@@ -267,19 +267,19 @@ class RemoteAutomation(object):
+             newLogContent = self.device.get_file(self.remoteLog, offset=self.stdoutlen)
+         except ADBTimeoutError:
+             raise
+         except Exception as e:
+             self.log.exception("remoteautomation.py | exception reading log: %s" % str(e))
+             return False
+         if not newLogContent:
+             return False
+-        newLogContent = six.ensure_str(newLogContent, errors='replace')
+ 
+         self.stdoutlen += len(newLogContent)
++        newLogContent = six.ensure_str(newLogContent, errors='replace')
+ 
+         if self.messageLogger is None:
+             testStartFilenames = re.findall(r"TEST-START \| ([^\s]*)", newLogContent)
+             if testStartFilenames:
+                 self.lastTestSeen = testStartFilenames[-1]
+             print(newLogContent)
+             return True
+ 
