@@ -62,11 +62,6 @@ TaskbarWindowPreview::TaskbarWindowPreview(ITaskbarList4 *aTaskbar, nsITaskbarPr
     mThumbButtons[i].iId = i;
     mThumbButtons[i].dwFlags = THBF_HIDDEN;
   }
-
-  WindowHook &hook = GetWindowHook();
-  if (!CanMakeTaskbarCalls())
-    hook.AddMonitor(nsAppShell::GetTaskbarButtonCreatedMessage(),
-                    TaskbarWindowHook, this);
 }
 
 TaskbarWindowPreview::~TaskbarWindowPreview() {
@@ -80,6 +75,25 @@ TaskbarWindowPreview::~TaskbarWindowPreview() {
   } else {
     mWnd = nullptr;
   }
+}
+
+nsresult TaskbarWindowPreview::Init() {
+  nsresult rv = TaskbarPreview::Init();
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+
+  if (CanMakeTaskbarCalls()) {
+    return NS_OK;
+  }
+
+  WindowHook* hook = GetWindowHook();
+  if (!hook) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+
+  return hook->AddMonitor(nsAppShell::GetTaskbarButtonCreatedMessage(),
+                          TaskbarWindowHook, this);
 }
 
 nsresult
@@ -114,8 +128,11 @@ TaskbarWindowPreview::GetButton(uint32_t index, nsITaskbarPreviewButton **_retVa
   if (!mHaveButtons) {
     mHaveButtons = true;
 
-    WindowHook &hook = GetWindowHook();
-    (void) hook.AddHook(WM_COMMAND, WindowHookProc, this);
+    WindowHook* hook = GetWindowHook();
+    if (!hook) {
+      return NS_ERROR_NOT_AVAILABLE;
+    }
+    (void)hook->AddHook(WM_COMMAND, WindowHookProc, this);
 
     if (mVisible && FAILED(mTaskbar->ThumbBarAddButtons(mWnd, nsITaskbarWindowPreview::NUM_TOOLBAR_BUTTONS, mThumbButtons))) {
       return NS_ERROR_FAILURE;
@@ -129,16 +146,23 @@ NS_IMETHODIMP
 TaskbarWindowPreview::SetEnableCustomDrawing(bool aEnable) {
   if (aEnable == mCustomDrawing)
     return NS_OK;
+
+  WindowHook* hook = GetWindowHook();
+  if (!hook) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+
   mCustomDrawing = aEnable;
   TaskbarPreview::EnableCustomDrawing(mWnd, aEnable);
 
-  WindowHook &hook = GetWindowHook();
   if (aEnable) {
-    (void) hook.AddHook(WM_DWMSENDICONICTHUMBNAIL, WindowHookProc, this);
-    (void) hook.AddHook(WM_DWMSENDICONICLIVEPREVIEWBITMAP, WindowHookProc, this);
+    (void)hook->AddHook(WM_DWMSENDICONICTHUMBNAIL, WindowHookProc, this);
+    (void)hook->AddHook(WM_DWMSENDICONICLIVEPREVIEWBITMAP, WindowHookProc,
+                        this);
   } else {
-    (void) hook.RemoveHook(WM_DWMSENDICONICLIVEPREVIEWBITMAP, WindowHookProc, this);
-    (void) hook.RemoveHook(WM_DWMSENDICONICTHUMBNAIL, WindowHookProc, this);
+    (void)hook->RemoveHook(WM_DWMSENDICONICLIVEPREVIEWBITMAP, WindowHookProc,
+                           this);
+    (void)hook->RemoveHook(WM_DWMSENDICONICTHUMBNAIL, WindowHookProc, this);
   }
   return NS_OK;
 }
@@ -293,11 +317,11 @@ TaskbarWindowPreview::DetachFromNSWindow() {
   // Remove the hooks we have for drawing
   SetEnableCustomDrawing(false);
 
-  WindowHook &hook = GetWindowHook();
-  (void) hook.RemoveHook(WM_COMMAND, WindowHookProc, this);
-  (void) hook.RemoveMonitor(nsAppShell::GetTaskbarButtonCreatedMessage(),
-                            TaskbarWindowHook, this);
-
+  if (WindowHook* hook = GetWindowHook()) {
+    (void)hook->RemoveHook(WM_COMMAND, WindowHookProc, this);
+    (void)hook->RemoveMonitor(nsAppShell::GetTaskbarButtonCreatedMessage(),
+                              TaskbarWindowHook, this);
+  }
   TaskbarPreview::DetachFromNSWindow();
 }
 
