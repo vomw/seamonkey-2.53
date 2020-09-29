@@ -24,8 +24,10 @@ public:
   static bool OnHighSierraOrLater();
   static bool OnMojaveOrLater();
   static bool OnCatalinaOrLater();
+  static bool OnBigSurOrLater();
 
-  static bool IsAtLeastVersion(int32_t aMajor, int32_t aMinor, int32_t aBugFix=0);
+  static bool IsAtLeastVersion(int32_t aMajor, int32_t aMinor,
+                               int32_t aBugFix = 0);
 
   // These are utilities that do not change or depend on the value of
   // mOSVersion and instead just encapsulate the encoding algorithm. Note that
