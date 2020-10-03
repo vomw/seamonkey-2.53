@@ -883,10 +883,10 @@ set_config('MOZ_ENABLE_WEBRENDER', webrender.enable)
 
 # SIMD acceleration for Rust code (currently just encoding_rs)
 
-option('--enable-rust-simd', env='MOZ_RUST_SIMD',
-       help='Enable explicit SIMD in Rust code.')
+option('--disable-rust-simd', env='MOZ_RUST_SIMD',
+       help='Disable explicit SIMD in Rust code.')
 
-@depends('--enable-rust-simd', target)
+@depends('--disable-rust-simd', target)
 def rust_simd(value, target):
     # As of 2019-03-04, the simd-accel feature of encoding_rs has not
     # been properly set up outside aarch64, armv7, x86 and x86_64.
