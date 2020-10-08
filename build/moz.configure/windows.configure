@@ -354,7 +354,7 @@ def dia_sdk_subdir(host_or_target, subdir):
 
 
 # XXX: remove after bug 1523201
-js_option(env='WIN_DIA_SDK_BIN_DIR', nargs=1, help='Path to the DIA DLLs')
+option(env='WIN_DIA_SDK_BIN_DIR', nargs=1, help='Path to the DIA DLLs')
 
 
 @depends('WIN_DIA_SDK_BIN_DIR', dia_sdk_subdir(host, 'bin'))
@@ -504,12 +504,12 @@ def linker_progs_for(host_or_target):
     return linker_progs
 
 
-js_option(env='LINKER', nargs=1, when=target_is_windows, help='Path to the linker')
+option(env='LINKER', nargs=1, when=target_is_windows, help='Path to the linker')
 
 link = check_prog('LINKER', linker_progs_for(target), input='LINKER',
                   when=target_is_windows, paths=toolchain_search_path)
 
-js_option(env='HOST_LINKER', nargs=1, when=host_is_windows, help='Path to the host linker')
+option(env='HOST_LINKER', nargs=1, when=host_is_windows, help='Path to the host linker')
 
 host_link = check_prog('HOST_LINKER', linker_progs_for(host),
                        input='HOST_LINKER',
