@@ -1720,6 +1720,10 @@ HTMLEditor::PasteAsPlaintextQuotation(int32_t aSelectionType)
 NS_IMETHODIMP
 HTMLEditor::InsertTextWithQuotations(const nsAString& aStringToInsert)
 {
+  if (aStringToInsert.IsEmpty()) {
+    return NS_OK;
+  }
+
   // The whole operation should be undoable in one transaction:
   BeginTransaction();
 
