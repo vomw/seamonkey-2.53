@@ -654,6 +654,10 @@ TextEditor::InsertText(const nsAString& aStringToInsert)
     return NS_ERROR_NOT_INITIALIZED;
   }
 
+  if (aStringToInsert.IsEmpty()) {
+    return NS_OK;
+  }
+
   // Protect the edit rules object from dying
   nsCOMPtr<nsIEditRules> rules(mRules);
 
@@ -1522,6 +1526,10 @@ TextEditor::Rewrap(bool aRespectNewlines)
                           &isCollapsed, current);
   NS_ENSURE_SUCCESS(rv, rv);
 
+  if (current.IsEmpty()) {
+    return NS_OK;
+  }
+
   nsString wrapped;
   uint32_t firstLineOffset = 0;   // XXX need to reset this if there is a selection
   rv = InternetCiter::Rewrap(current, wrapCol, firstLineOffset,
@@ -1543,6 +1551,10 @@ TextEditor::StripCites()
   nsresult rv = SharedOutputString(nsIDocumentEncoder::OutputFormatted,
                                    &isCollapsed, current);
   NS_ENSURE_SUCCESS(rv, rv);
+
+  if (current.IsEmpty()) {
+    return NS_OK;
+  }
 
   nsString stripped;
   rv = InternetCiter::StripCites(current, stripped);
