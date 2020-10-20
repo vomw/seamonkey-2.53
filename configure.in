@@ -20,6 +20,5 @@
 
 SRCDIR=$(dirname $0)
 TOPSRCDIR="$SRCDIR"
-export OLD_CONFIGURE="$SRCDIR"/old-configure
 
 exec python3 "$TOPSRCDIR/configure.py" "$@"
