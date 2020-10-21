@@ -472,7 +472,7 @@ To see more help for a specific command, run:
         except KeyboardInterrupt as ki:
             raise ki
         except FailedCommandError as e:
-            print(e.message)
+            print(e)
             return e.exit_code
         except Exception:
             exc_type, exc_value, exc_tb = sys.exc_info()
