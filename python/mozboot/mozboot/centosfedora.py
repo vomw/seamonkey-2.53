@@ -23,7 +23,6 @@ class CentOSFedoraBootstrapper(
         self.group_packages = []
 
         self.packages = [
-            'autoconf213',
             'nodejs',
             'npm',
             'which',
