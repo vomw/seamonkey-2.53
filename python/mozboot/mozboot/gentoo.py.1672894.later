@@ -1,0 +1,20 @@
+--- gentoo.py
++++ gentoo.py
+@@ -31,17 +31,16 @@ class GentooBootstrapper(
+         self.ensure_mobile_android_packages(mozconfig_builder, artifact_mode=False)
+ 
+     def install_mobile_android_artifact_mode_packages(self, mozconfig_builder):
+         self.ensure_mobile_android_packages(mozconfig_builder, artifact_mode=True)
+ 
+     def ensure_system_packages(self):
+         self.run_as_root(['emerge', '--noreplace', '--quiet',
+                           'app-arch/zip',
+-                          'sys-devel/autoconf:2.1'
+                           ])
+ 
+     def ensure_browser_packages(self, artifact_mode=False):
+         # TODO: Figure out what not to install for artifact mode
+         self.run_as_root(['emerge',
+                           '--oneshot', '--noreplace', '--quiet', '--newuse',
+                           'dev-lang/yasm',
+                           'dev-libs/dbus-glib',
