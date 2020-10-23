@@ -335,7 +335,6 @@ class OSXBootstrapper(BaseBootstrapper):
 
     def ensure_homebrew_system_packages(self):
         packages = [
-            'autoconf@2.13',
             'git',
             'gnu-tar',
             'llvm',
@@ -405,7 +404,6 @@ class OSXBootstrapper(BaseBootstrapper):
     def ensure_macports_system_packages(self):
         packages = [
             'mercurial',
-            'autoconf213',
             'gnutar',
             'watchman',
             'nodejs8'
