@@ -37,7 +37,6 @@ py2commands="
     wpt-metadata-merge
     wpt-serve
     wpt-test-paths
-    wpt-unittest
     wpt-update
 "
 # Commands that are to be run with the system Python 3 instead of the
