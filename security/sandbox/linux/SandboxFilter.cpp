@@ -458,6 +458,10 @@ private:
 #endif
     }
 
+    if (!broker) {
+      return BlockedSyscallTrap(aArgs, nullptr);
+    }
+
     if (fd != AT_FDCWD && path[0] != '/') {
       SANDBOX_LOG_ERROR("unsupported fd-relative fstatat(%d, \"%s\", %p, %d)",
                         fd, path, buf, flags);
@@ -716,6 +720,13 @@ public:
         return Trap(ReadlinkAtTrap, mBroker);
       }
     } else {
+      // In the absence of a broker we still need to handle the
+      // fstat-equivalent subset of fstatat; see bug 1673770.
+      switch (sysno) {
+      CASES_FOR_fstatat:
+        return Trap(StatAtTrap, nullptr);
+      }
+
       // No broker; allow the syscalls directly.  )-:
       switch(sysno) {
       case __NR_open:
@@ -724,7 +735,6 @@ public:
       case __NR_faccessat:
       CASES_FOR_stat:
       CASES_FOR_lstat:
-      CASES_FOR_fstatat:
       case __NR_chmod:
       case __NR_link:
       case __NR_mkdir:
