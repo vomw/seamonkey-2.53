@@ -19,6 +19,7 @@ from mozprofile.profile import Profile
 from talos import utils
 from talos.gecko_profile import GeckoProfile
 from talos.utils import TalosError
+import six
 
 LOG = get_proxy_logger()
 
@@ -58,7 +59,7 @@ class FFSetup(object):
 
     def _init_env(self):
         self.env = dict(os.environ)
-        for k, v in self.browser_config['env'].iteritems():
+        for k, v in six.iteritems(self.browser_config["env"]):
             self.env[k] = str(v)
         self.env['MOZ_CRASHREPORTER_NO_REPORT'] = '1'
         if self.browser_config['symbols_path']:
@@ -120,7 +121,7 @@ class FFSetup(object):
 
         # installing webextensions
         webextensions = self.test_config.get('webextensions', None)
-        if isinstance(webextensions, basestring):
+        if isinstance(webextensions_folder, six.string_types):
             webextensions = [webextensions]
 
         if webextensions is not None:
