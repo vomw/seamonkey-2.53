@@ -4,6 +4,7 @@
 from __future__ import absolute_import
 
 import pprint
+import six
 import time
 import traceback
 from threading import Event
@@ -63,6 +64,7 @@ class Reader(object):
         self.proc = None
 
     def __call__(self, line):
+        line = six.ensure_str(line)
         if line.find('__endTimestamp') != -1:
             self.got_end_timestamp = True
             self.event.set()
@@ -129,7 +131,7 @@ def run_browser(command, minidump_dir, timeout=None, on_started=None,
             mozcrash.kill_and_get_minidump(proc.pid, minidump_dir)
             raise TalosError("timeout")
         if reader.got_end_timestamp:
-            for i in range(1, wait_for_quit_timeout):
+            for i in six.moves.range(1, wait_for_quit_timeout):
                 if proc.wait(1) is not None:
                     break
             if proc.poll() is None:

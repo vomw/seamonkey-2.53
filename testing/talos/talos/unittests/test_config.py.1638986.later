@@ -1,0 +1,39 @@
+--- test_config.py
++++ test_config.py
+@@ -14,16 +14,17 @@ from talos.config import (
+     get_test,
+     get_config,
+     get_browser_config,
+     get_configs,
+     ConfigurationError,
+     DEFAULTS,
+ )
+ from talos.test import PageloaderTest
++import six
+ 
+ ORIGINAL_DEFAULTS = copy.deepcopy(DEFAULTS)
+ 
+ 
+ class mock_test(PageloaderTest):
+     keys = [
+         "tpmanifest",
+         "tpcycles",
+@@ -303,17 +304,17 @@ class Test_get_config(object):
+     def teardown_class(cls):
+         conftest.remove_develop_files()
+ 
+     def test_correctly_overrides_test_valus(self):
+         config = get_config(self.argv)
+         assert bool(config) is True
+ 
+         # no null values
+-        null_keys = [key for key, val in config.iteritems() if val is None]
++        null_keys = [key for key, val in six.iteritems(config) if val is None]
+         assert len(null_keys) == 0
+ 
+         # expected keys are there
+         assert config["browser_path"] == "/some/random/path"
+         assert config["suite"] == "other-e10s"
+         assert config["mainthread"] is True
+ 
+         # default values overriden
