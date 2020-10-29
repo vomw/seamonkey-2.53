@@ -16,6 +16,7 @@ from __future__ import absolute_import, print_function
 import os
 import platform
 import shutil
+import six
 import subprocess
 import sys
 
@@ -146,7 +147,7 @@ class TTest(object):
             browser_config.get('framework')
         )
 
-        for i in range(test_config['cycles']):
+        for i in six.moves.range(test_config["cycles"]):
             LOG.info("Running cycle %d/%d for %s test..."
                      % (i+1, test_config['cycles'], test_config['name']))
 
