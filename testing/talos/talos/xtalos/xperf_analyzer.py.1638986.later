@@ -1,0 +1,136 @@
+--- xperf_analyzer.py
++++ xperf_analyzer.py
+@@ -7,16 +7,17 @@
+ from __future__ import absolute_import, print_function
+ from abc import ABCMeta, abstractmethod
+ from collections import deque
+ import csv
+ import os
+ import re
+ import subprocess
+ from uuid import UUID
++import six
+ 
+ # This constant must match the event declared in
+ # toolkit/components/startup/mozprofilerprobe.mof
+ EVENT_ID_FIREFOX_WINDOW_RESTORED = "{917B96B1-ECAD-4DAB-A760-8D49027748AE}"
+ 
+ 
+ class XPerfSession(object):
+     """This class encapsulates data that is retained for the term of the xperf
+@@ -53,28 +54,26 @@ class XPerfSession(object):
+ 
+     def match_events(self, row):
+         # Make a shallow copy because events will mutate the event set
+         local_evtset = self.evtset.copy()
+         for e in local_evtset:
+             e.do_match(row)
+ 
+ 
+-class XPerfAttribute(object):
++class XPerfAttribute(six.with_metaclass(ABCMeta, object)):
+     """Base class for all attributes. Each attribute has one or more events
+     that are associated with it. When those events fire, the attribute
+     accumulates statistics for those events.
+ 
+     Once all events for the attribute have fired, the attribute considers
+     itself to have completed, at which point its results may be retrieved. Note
+     that persistent attributes are an exception to this (see __init__).
+     """
+ 
+-    __metaclass__ = ABCMeta
+-
+     # Keys for the dict returned by get_results:
+ 
+     # Key whose value should be a dict containing any statistics that were
+     # accumulated by this attribute.
+     ACCUMULATIONS = "XPerfAttribute.ACCUMULATIONS"
+ 
+     # The class name of this attribute.
+     NAME = "XPerfAttribute.NAME"
+@@ -297,17 +296,17 @@ class XPerfCounter(XPerfAttribute):
+         try:
+             self.filters = kwargs["filters"]
+         except KeyError:
+             self.filters = dict()
+ 
+     def accumulate(self, evt):
+         data = evt.get_whiteboard()
+ 
+-        for (key, comp) in self.filters.iteritems():
++        for (key, comp) in six.iteritems(self.filters):
+             try:
+                 testdata = data[key]
+             except KeyError:
+                 pass
+             else:
+                 if not comp(testdata):
+                     return
+ 
+@@ -326,17 +325,17 @@ class XPerfCounter(XPerfAttribute):
+         self.remove_event(self.evtlist[0])
+ 
+     def __str__(self):
+         msg = "[{!s}] events of type [{!s}]".format(
+             (self.count), (self.seen_evtlist[0])
+         )
+         if self.values:
+             msg += " with accumulated"
+-            for (k, v) in self.values.iteritems():
++            for (k, v) in six.iteritems(self.values):
+                 msg += " [[{!s}] == {!s}]".format((k), (v))
+         return msg
+ 
+     def get_results(self):
+         results = {
+             XPerfAttribute.NAME: self.__class__.__name__,
+             XPerfAttribute.RESULT: self.count,
+         }
+@@ -411,27 +410,25 @@ class XPerfEvent(object):
+ 
+     def match(self, row):
+         return self.key == row[0]
+ 
+     def get_timestamp(self):
+         return self.timestamp
+ 
+ 
+-class EventExpression(object):
++class EventExpression(six.with_metaclass(ABCMeta, object)):
+     """EventExpression is an optional layer that sits between attributes and
+     events, and allow the user to compose multiple events into a more complex
+     event. To achieve this, EventExpression implementations must implement both
+     the XPerfEvent interface (so that their underlying attributes may
+     communicate with them), as well as the XPerfAttribute interface, so that
+     they present themselves as attributes to the events that run above them.
+     """
+ 
+-    __metaclass__ = ABCMeta
+-
+     def __init__(self, events):
+         # Event expressions implement the attribute interface, so for each
+         # event, we set ourselves as the underlying attribute
+         if isinstance(events, list):
+             for e in events:
+                 e.set_attr(self)
+         else:
+             events.set_attr(self)
+@@ -1029,17 +1026,17 @@ class XPerfFile(object):
+         XPERF_CSV_IN_HEADER = 0
+         XPERF_CSV_END_HEADER_SEEN = 1
+         XPERF_CSV_PAST_HEADER = 2
+ 
+         state = XPERF_CSV_NO_HEADER
+ 
+         while True:
+             try:
+-                row = csvdata.next()
++                row = next(csvdata)
+             except StopIteration:
+                 break
+             except csv.Error:
+                 continue
+ 
+             if not row:
+                 continue
+ 
