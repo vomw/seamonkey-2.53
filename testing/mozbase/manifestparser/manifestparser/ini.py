@@ -156,7 +156,7 @@ def combine_fields(global_vars, local_vars):
     if not local_vars:
         return global_vars.copy()
     field_patterns = {
-        'skip-if': '(%s) || (%s)',
+        "skip-if": "%s\n%s",
         'support-files': '%s %s',
     }
     final_mapping = global_vars.copy()
