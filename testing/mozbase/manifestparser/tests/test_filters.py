@@ -26,9 +26,15 @@ class FilterList(unittest.TestCase):
     """Test filterlist datatype"""
 
     def test_data_model(self):
-        foo = lambda x, y: x
-        bar = lambda x, y: x
-        baz = lambda x, y: x
+       def foo(x, y):
+           return x
+
+       def bar(x, y):
+           return x
+
+       def baz(x, y):
+            return x
+
         fl = filterlist()
 
         fl.extend([foo, bar])
@@ -57,8 +63,12 @@ class FilterList(unittest.TestCase):
             fl.append('foo')
 
     def test_add_duplicates_to_list(self):
-        foo = lambda x, y: x
-        bar = lambda x, y: x
+       def foo(x, y):
+           return x
+
+       def bar(x, y):
+           return x
+
         sub = subsuite('foo')
         fl = filterlist([foo, bar, sub])
         self.assertEquals(len(fl), 3)
@@ -82,12 +92,23 @@ class FilterList(unittest.TestCase):
         self.assertEquals(len(fl), 2)
 
     def test_filters_run_in_order(self):
-        a = lambda x, y: x
-        b = lambda x, y: x
-        c = lambda x, y: x
-        d = lambda x, y: x
-        e = lambda x, y: x
-        f = lambda x, y: x
+       def a(x, y):
+           return x
+
+       def b(x, y):
+           return x
+
+       def c(x, y):
+           return x
+
+       def d(x, y):
+           return x
+
+       def e(x, y):
+           return x
+
+       def f(x, y):
+           return x
 
         fl = filterlist([a, b])
         fl.append(c)
@@ -108,6 +129,7 @@ class BuiltinFilters(unittest.TestCase):
         {"name": "test5", "subsuite": "baz"},
         {"name": "test6", "subsuite": "baz,foo == 'bar'"},
         {"name": "test7", "tags": "foo bar"},
+        ("test8", {"skip-if": "\nbaz\nfoo == 'bar'\nfoo == 'baz'"}),
     )
 
     def test_skip_if(self):
@@ -117,16 +139,17 @@ class BuiltinFilters(unittest.TestCase):
 
         tests = deepcopy(self.tests)
         tests = list(skip_if(tests, {'foo': 'bar'}))
-        self.assertNotIn(self.tests[1], tests)
+        assert "disabled" in tests[1]
+        assert "disabled" in tests[8]
 
     def test_run_if(self):
         tests = deepcopy(self.tests)
         tests = list(run_if(tests, {}))
-        self.assertNotIn(self.tests[2], tests)
+        assert "disabled" in tests[2]
 
         tests = deepcopy(self.tests)
         tests = list(run_if(tests, {'foo': 'bar'}))
-        self.assertEquals(len(tests), len(self.tests))
+        assert "disabled" not in tests[2]
 
     def test_fail_if(self):
         tests = deepcopy(self.tests)
