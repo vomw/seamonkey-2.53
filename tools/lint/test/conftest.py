@@ -12,7 +12,7 @@ from mozlint.parser import Parser
 import pytest
 
 here = os.path.abspath(os.path.dirname(__file__))
-build = MozbuildObject.from_environment(cwd=here)
+build = MozbuildObject.from_environment(cwd=here, virtualenv_name="python-test")
 
 lintdir = os.path.dirname(here)
 sys.path.insert(0, lintdir)
@@ -73,7 +73,7 @@ def run_setup(config):
         return
 
     func = findobject(config['setup'])
-    func(build.topsrcdir)
+    func(build.topsrcdir, virtualenv_manager=build.virtualenv_manager)
 
 
 @pytest.fixture(scope='module')

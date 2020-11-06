@@ -1,0 +1,42 @@
+--- black.py
++++ black.py
+@@ -8,17 +8,16 @@ import os
+ import platform
+ import re
+ import signal
+ import subprocess
+ import sys
+ 
+ from mozlint import result
+ from mozlint.pathutils import expand_exclusions
+-from mozlint.util import pip
+ from mozprocess import ProcessHandler
+ 
+ here = os.path.abspath(os.path.dirname(__file__))
+ BLACK_REQUIREMENTS_PATH = os.path.join(here, "black_requirements.txt")
+ 
+ BLACK_INSTALL_ERROR = """
+ Unable to install correct version of black
+ Try to install it manually with:
+@@ -104,17 +103,20 @@ def run_process(config, cmd):
+         proc.wait()
+     except KeyboardInterrupt:
+         proc.kill()
+ 
+     return proc.output
+ 
+ 
+ def setup(root, **lintargs):
+-    if not pip.reinstall_program(BLACK_REQUIREMENTS_PATH):
++    virtualenv_manager = lintargs["virtualenv_manager"]
++    try:
++        virtualenv_manager.install_pip_requirements(BLACK_REQUIREMENTS_PATH, quiet=True)
++    except subprocess.CalledProcessError:
+         print(BLACK_INSTALL_ERROR)
+         return 1
+ 
+ 
+ def run_black(config, paths, fix=None, *, log, virtualenv_bin_path):
+     binary = os.path.join(virtualenv_bin_path or default_bindir(), "black")
+ 
+     log.debug("Black version {}".format(get_black_version(binary)))
