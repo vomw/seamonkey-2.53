@@ -200,7 +200,8 @@ def find_linters(config_paths, linters=None):
 
 
 def run(paths, linters, formats, outgoing, workdir, rev, edit,
-        setup=False, list_linters=False, num_procs=None, **lintargs):
+        setup=False, list_linters=False, num_procs=None,
+        virtualenv_manager=None, **lintargs):
     from mozlint import LintRoller, formatters
     from mozlint.editor import edit_issues
 
@@ -223,7 +224,7 @@ def run(paths, linters, formats, outgoing, workdir, rev, edit,
         return 1
 
     # Always run bootstrapping, but return early if --setup was passed in.
-    ret = lint.setup()
+    ret = lint.setup(virtualenv_manager=virtualenv_manager)
     if setup:
         return ret
 
