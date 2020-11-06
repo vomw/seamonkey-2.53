@@ -1,0 +1,20 @@
+--- nsHostResolver.cpp
++++ nsHostResolver.cpp
+@@ -916,16 +916,17 @@ already_AddRefed<nsHostRecord> nsHostRes
+   MOZ_ASSERT(aRv);
+   MOZ_ASSERT(IS_ADDR_TYPE(key.type));
+ 
+   *aRv = NS_ERROR_FAILURE;
+   RefPtr<nsHostRecord> rec = InitRecord(key);
+ 
+   nsTArray<NetAddr> addresses;
+   PRNetAddr prAddr;
++  memset(&prAddr, 0, sizeof(prAddr));
+   if (key.af == PR_AF_INET || key.af == PR_AF_UNSPEC) {
+     MOZ_RELEASE_ASSERT(PR_StringToNetAddr("127.0.0.1", &prAddr) == PR_SUCCESS);
+     addresses.AppendElement(NetAddr(&prAddr));
+   }
+   if (key.af == PR_AF_INET6 || key.af == PR_AF_UNSPEC) {
+     MOZ_RELEASE_ASSERT(PR_StringToNetAddr("::1", &prAddr) == PR_SUCCESS);
+     addresses.AppendElement(NetAddr(&prAddr));
+   }
