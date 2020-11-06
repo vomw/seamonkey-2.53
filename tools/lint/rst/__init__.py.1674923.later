@@ -1,0 +1,44 @@
+--- __init__.py
++++ __init__.py
+@@ -3,17 +3,16 @@
+ # file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ 
+ import os
+ import re
+ import subprocess
+ 
+ from mozlint import result
+ from mozlint.pathutils import expand_exclusions
+-from mozlint.util import pip
+ from mozfile import which
+ 
+ # Error Levels
+ # (0, 'debug')
+ # (1, 'info')
+ # (2, 'warning')
+ # (3, 'error')
+ # (4, 'severe')
+@@ -38,17 +37,22 @@ Try to install it manually with:
+ """.strip().format(
+     rstcheck_requirements_file
+ )
+ 
+ RSTCHECK_FORMAT_REGEX = re.compile(r"(.*):(.*): \(.*/([0-9]*)\) (.*)$")
+ 
+ 
+ def setup(root, **lintargs):
+-    if not pip.reinstall_program(rstcheck_requirements_file):
++    virtualenv_manager = lintargs["virtualenv_manager"]
++    try:
++        virtualenv_manager.install_pip_requirements(
++            rstcheck_requirements_file, quiet=True
++        )
++    except subprocess.CalledProcessError:
+         print(RSTCHECK_INSTALL_ERROR)
+         return 1
+ 
+ 
+ def get_rstcheck_binary():
+     """
+     Returns the path of the first rstcheck binary available
+     if not found returns None
