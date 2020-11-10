@@ -162,8 +162,8 @@ public:
     EGLDisplay fGetDisplay(void* display_id) const
         WRAP(  fGetDisplay(display_id) )
 
-    EGLDisplay fGetPlatformDisplayEXT(EGLenum platform, void* native_display, const EGLint* attrib_list) const
-        WRAP(  fGetPlatformDisplayEXT(platform, native_display, attrib_list) )
+    EGLDisplay fGetPlatformDisplay(EGLenum platform, void* native_display, const EGLAttrib* attrib_list) const
+        WRAP(  fGetPlatformDisplay(platform, native_display, attrib_list) )
 
     EGLBoolean fTerminate(EGLDisplay display) const
         WRAP( fTerminate(display) )
@@ -372,9 +372,9 @@ private:
     struct {
         EGLCastToRelevantPtr (GLAPIENTRY * fGetProcAddress)(const char* procname);
         EGLDisplay (GLAPIENTRY * fGetDisplay)(void* display_id);
-        EGLDisplay (GLAPIENTRY * fGetPlatformDisplayEXT)(EGLenum platform,
-                                                         void* native_display,
-                                                         const EGLint* attrib_list);
+        EGLDisplay (GLAPIENTRY * fGetPlatformDisplay)(EGLenum platform,
+                                                      void* native_display,
+                                                      const EGLAttrib* attrib_list);
         EGLBoolean (GLAPIENTRY * fTerminate)(EGLDisplay dpy);
         EGLSurface (GLAPIENTRY * fGetCurrentSurface)(EGLint);
         EGLContext (GLAPIENTRY * fGetCurrentContext)(void);
