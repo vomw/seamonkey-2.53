@@ -123,15 +123,16 @@ LoadLibraryForEGLOnWindows(const nsAString& filename)
 static EGLDisplay
 GetAndInitWARPDisplay(GLLibraryEGL& egl, void* displayType)
 {
-    EGLint attrib_list[] = {  LOCAL_EGL_PLATFORM_ANGLE_DEVICE_TYPE_ANGLE,
-                              LOCAL_EGL_PLATFORM_ANGLE_DEVICE_TYPE_WARP_ANGLE,
-                              // Requires:
-                              LOCAL_EGL_PLATFORM_ANGLE_TYPE_ANGLE,
-                              LOCAL_EGL_PLATFORM_ANGLE_TYPE_D3D11_ANGLE,
-                              LOCAL_EGL_NONE };
-    EGLDisplay display = egl.fGetPlatformDisplayEXT(LOCAL_EGL_PLATFORM_ANGLE_ANGLE,
-                                                    displayType,
-                                                    attrib_list);
+  EGLAttrib attrib_list[] = {LOCAL_EGL_PLATFORM_ANGLE_DEVICE_TYPE_ANGLE,
+                             LOCAL_EGL_PLATFORM_ANGLE_DEVICE_TYPE_WARP_ANGLE,
+                             // Requires:
+                             LOCAL_EGL_PLATFORM_ANGLE_TYPE_ANGLE,
+                             LOCAL_EGL_PLATFORM_ANGLE_TYPE_D3D11_ANGLE,
+                             LOCAL_EGL_NONE};
+  EGLDisplay display = egl.fGetPlatformDisplay(
+                                              LOCAL_EGL_PLATFORM_ANGLE_ANGLE,
+                                              displayType,
+                                              attrib_list);
 
     if (display == EGL_NO_DISPLAY) {
         const EGLint err = egl.fGetError();
@@ -152,9 +153,9 @@ static EGLDisplay
 GetAndInitDisplayForWebRender(GLLibraryEGL& egl, void* displayType)
 {
 #ifdef XP_WIN
-    const EGLint attrib_list[] = {  LOCAL_EGL_EXPERIMENTAL_PRESENT_PATH_ANGLE,
-                                    LOCAL_EGL_EXPERIMENTAL_PRESENT_PATH_FAST_ANGLE,
-                                    LOCAL_EGL_NONE };
+    const EGLAttrib attrib_list[] = { LOCAL_EGL_EXPERIMENTAL_PRESENT_PATH_ANGLE,
+                                      LOCAL_EGL_EXPERIMENTAL_PRESENT_PATH_FAST_ANGLE,
+                                      LOCAL_EGL_NONE };
     RefPtr<ID3D11Device> d3d11Device = gfx::DeviceManagerDx::Get()->GetCompositorDevice();
     if (!d3d11Device) {
         gfxCriticalNote << "Failed to get compositor device for EGLDisplay";
@@ -166,7 +167,7 @@ GetAndInitDisplayForWebRender(GLLibraryEGL& egl, void* displayType)
         return EGL_NO_DISPLAY;
     }
     // Create an EGLDisplay using the EGLDevice
-    EGLDisplay display = egl.fGetPlatformDisplayEXT(LOCAL_EGL_PLATFORM_DEVICE_EXT, eglDevice, attrib_list);
+    EGLDisplay display = egl.fGetPlatformDisplay(LOCAL_EGL_PLATFORM_DEVICE_EXT, eglDevice, attrib_list);
     if (!display) {
         gfxCriticalNote << "Failed to get EGLDisplay of D3D11Device";
         return EGL_NO_DISPLAY;
@@ -500,7 +501,7 @@ GLLibraryEGL::EnsureInitialized(bool forceAccel, nsACString* const out_failureId
     if (mIsANGLE) {
         MOZ_ASSERT(IsExtensionSupported(ANGLE_platform_angle_d3d));
         const GLLibraryLoader::SymLoadStruct angleSymbols[] = {
-            SYMBOL(GetPlatformDisplayEXT),
+            SYMBOL(GetPlatformDisplay),
             END_OF_SYMBOLS
         };
         if (!fnLoadSymbols(angleSymbols)) {
