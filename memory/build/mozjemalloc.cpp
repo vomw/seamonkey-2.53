@@ -219,9 +219,6 @@ typedef long ssize_t;
 #include <sys/param.h>
 #include <sys/time.h>
 #include <sys/types.h>
-#if !defined(XP_SOLARIS) && !defined(ANDROID)
-#include <sys/sysctl.h>
-#endif
 #include <sys/uio.h>
 
 #include <errno.h>
