@@ -153,8 +153,11 @@ static EGLDisplay
 GetAndInitDisplayForWebRender(GLLibraryEGL& egl, void* displayType)
 {
 #ifdef XP_WIN
+    const char* features[] = {"allowES3OnFL10_0", nullptr};
     const EGLAttrib attrib_list[] = { LOCAL_EGL_EXPERIMENTAL_PRESENT_PATH_ANGLE,
                                       LOCAL_EGL_EXPERIMENTAL_PRESENT_PATH_FAST_ANGLE,
+                                      LOCAL_EGL_FEATURE_OVERRIDES_ENABLED_ANGLE,
+                                      reinterpret_cast<EGLAttrib>(features),
                                       LOCAL_EGL_NONE };
     RefPtr<ID3D11Device> d3d11Device = gfx::DeviceManagerDx::Get()->GetCompositorDevice();
     if (!d3d11Device) {
