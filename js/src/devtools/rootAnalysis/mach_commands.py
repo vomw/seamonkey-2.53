@@ -63,7 +63,15 @@ class MachCommands(MachCommandBase):
 
     @property
     def tools_dir(self):
-        return os.path.join(self.state_dir, 'hazard-tools')
+        if os.environ.get("MOZ_FETCHES_DIR"):
+            # In automation, tools are provided by toolchain dependencies.
+            return os.path.join(os.environ["HOME"], os.environ["MOZ_FETCHES_DIR"])
+
+        # In development, `mach hazard bootstrap` installs the tools separately
+        # to avoid colliding with the "main" compiler versions, which can
+        # change separately (and the precompiled sixgill and compiler version
+        # must match exactly).
+        return os.path.join(self.state_dir, "hazard-tools")
 
     @property
     def sixgill_dir(self):
@@ -77,13 +85,24 @@ class MachCommands(MachCommandBase):
     def script_dir(self):
         return os.path.join(self.topsrcdir, "js/src/devtools/rootAnalysis")
 
-    def work_dir(self, application):
+    def work_dir(self, application, given):
+        if given is not None:
+            return given
         return os.path.join(self.topsrcdir, "haz-" + application)
 
-    def ensure_work_dir(self, application):
-        dir = self.work_dir(application)
+    def ensure_dir_exists(self, dir):
         os.makedirs(dir, exist_ok=True)
         return dir
+
+    # Force the use of hazard-compatible installs of tools.
+    def setup_env_for_tools(self, env):
+        gccbin = os.path.join(self.gcc_dir, "bin")
+        env["CC"] = os.path.join(gccbin, "gcc")
+        env["CXX"] = os.path.join(gccbin, "g++")
+        env["PATH"] = "{sixgill_dir}/usr/bin:{gccbin}:{PATH}".format(
+            sixgill_dir=self.sixgill_dir, gccbin=gccbin, PATH=env["PATH"]
+        )
+        env["LD_LIBRARY_PATH"] = "{}/lib64".format(self.gcc_dir)
 
     @Command('hazards', category='build', order='declaration',
              description='Commands for running the static analysis for GC rooting hazards')
@@ -96,7 +115,7 @@ class MachCommands(MachCommandBase):
                 description='Install prerequisites for the hazard analysis')
     def bootstrap(self, **kwargs):
         orig_dir = os.getcwd()
-        os.chdir(self.tools_dir)
+        os.chdir(self.ensure_dir_exists(self.tools_dir))
         try:
             kwargs['from_build'] = ('linux64-gcc-sixgill', 'linux64-gcc-8')
             self._mach_context.commands.dispatch(
@@ -134,6 +153,8 @@ class MachCommands(MachCommandBase):
 
         # Transmit the mozconfig location to build subprocesses.
         os.environ['MOZCONFIG'] = mozconfig_path
+
+        self.setup_env_for_tools(os.environ)
 
         # Set a default objdir for the shell, for developer builds.
         os.environ.setdefault(
@@ -204,10 +225,11 @@ class MachCommands(MachCommandBase):
         shell_path = self.ensure_shell(shell_objdir)
         objdir = os.path.join(self.topsrcdir, "obj-analyzed-" + application)
         self.check_application(application, objdir)
-        work_dir = self.ensure_work_dir(application)
         with open(os.path.join(work_dir, "app.json"), "wt") as fh:
             json.dump({"application": application}, fh)
 
+        work_dir = self.work_dir(application, kwargs["work_dir"])
+        self.ensure_dir_exists(work_dir)
         with open(os.path.join(work_dir, "defaults.py"), "wt") as fh:
             data = textwrap.dedent('''\
                 js = "{js}"
@@ -283,16 +305,7 @@ class MachCommands(MachCommandBase):
         # hazard mozconfigs need to find binaries in .mozbuild
         env['MOZBUILD_STATE_PATH'] = self.state_dir
 
-        # Force the use of hazard-compatible installs of tools.
-        gccbin = os.path.join(self.gcc_dir, 'bin')
-        env['CC'] = os.path.join(gccbin, 'gcc')
-        env['CXX'] = os.path.join(gccbin, 'g++')
-        env['PATH'] = '{sixgill_dir}/usr/bin:{gccbin}:{PATH}'.format(
-            sixgill_dir=self.sixgill_dir,
-            gccbin=gccbin,
-            PATH=env['PATH']
-        )
-        env['LD_LIBRARY_PATH'] = '{}/lib64'.format(self.gcc_dir)
+        self.setup_env_for_tools(env)
 
         if "haz_objdir" in kwargs:
             env["MOZ_OBJDIR"] = kwargs.pop("haz_objdir")
