@@ -986,7 +986,8 @@ template <MaybeConstruct Construct, size_t N>
 class FixedArgsBase
   : public mozilla::Conditional<Construct, AnyConstructArgs, AnyInvokeArgs>::Type
 {
-    static_assert(N <= ARGS_LENGTH_MAX, "o/~ too many args o/~");
+    // Add +1 here to avoid noisy warning on gcc when N=0 (0 <= unsigned).
+    static_assert(N + 1 <= ARGS_LENGTH_MAX + 1, "o/~ too many args o/~");
 
   protected:
     JS::AutoValueArray<2 + N + uint32_t(Construct)> v_;
