@@ -190,6 +190,7 @@ fuzzy-if(skiaContent&&winWidget,126,336) == filter-applied.svg filter-applied-re
 
 # vertical text
 fuzzy-if(skiaContent,1,80) == textpath-vertical-dx.svg textpath-vertical-dx-ref.svg
+fuzzy-if(skiaContent,1,80) == textpath-vertical-x.svg textpath-vertical-x-ref.svg
 
 # selection
 needs-focus == deselectAll.svg deselectAll-ref.svg
