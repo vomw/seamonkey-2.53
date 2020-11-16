@@ -190,6 +190,7 @@ fuzzy-if(skiaContent&&winWidget,126,336) == filter-applied.svg filter-applied-re
 
 # vertical text
 fuzzy-if(skiaContent,1,80) random-if(/^Windows\x20NT\x206\.1/.test(http.oscpu)) == textpath-vertical-dx.svg textpath-vertical-dx-ref.svg # Bug 1392106
+fuzzy-if(skiaContent,1,80) == textpath-vertical-x.svg textpath-vertical-x-ref.svg
 
 # selection
 needs-focus == deselectAll.svg deselectAll-ref.svg
