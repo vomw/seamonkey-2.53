@@ -2335,23 +2335,3 @@ function synthesizeDrop(aSrcElement, aDestElement, aDragData, aDropEffect, aWind
     ds.endDragSession(true, _parseModifiers(aDragEvent));
   }
 }
-
-var PluginUtils =
-{
-  withTestPlugin : function(callback)
-  {
-    var ph = _EU_Cc["@mozilla.org/plugin/host;1"]
-             .getService(_EU_Ci.nsIPluginHost);
-    var tags = ph.getPluginTags();
-
-    // Find the test plugin
-    for (var i = 0; i < tags.length; i++) {
-      if (tags[i].name == "Test Plug-in") {
-        callback(tags[i]);
-        return true;
-      }
-    }
-    todo(false, "Need a test plugin on this platform");
-    return false;
-  }
-};
