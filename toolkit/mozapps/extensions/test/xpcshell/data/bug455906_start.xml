@@ -13,18 +13,4 @@
     </emItem>
     <emItem id="dummy_bug455906_1@tests.mozilla.org"/>
   </emItems>
-  <pluginItems>
-    <pluginItem>
-      <match name="name" exp="^test_bug455906_4$"/>
-      <versionRange severity="0"/>
-    </pluginItem>
-    <pluginItem>
-      <match name="name" exp="^test_bug455906_5$"/>
-      <versionRange severity="1"/>
-    </pluginItem>
-    <pluginItem>
-      <match name="name" exp="^test_bug455906_6$"/>
-      <versionRange severity="2"/>
-    </pluginItem>
-  </pluginItems>
 </blocklist>
