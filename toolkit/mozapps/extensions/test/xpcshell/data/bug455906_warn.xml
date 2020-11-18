@@ -24,10 +24,4 @@
       <versionRange severity="-1"/>
     </emItem>
   </emItems>
-  <pluginItems>
-    <pluginItem>
-      <match name="name" exp="^test_bug455906"/>
-      <versionRange severity="-1"/>
-    </pluginItem>
-  </pluginItems>
 </blocklist>
