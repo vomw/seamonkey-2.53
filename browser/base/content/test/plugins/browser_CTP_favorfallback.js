@@ -5,7 +5,6 @@ var gPluginHost = Cc["@mozilla.org/plugin/host;1"].getService(Ci.nsIPluginHost);
 add_task(async function() {
   registerCleanupFunction(function() {
     clearAllPluginPermissions();
-    setTestPluginEnabledState(Ci.nsIPluginTag.STATE_ENABLED, "Shockwave Flash");
     Services.prefs.clearUserPref("plugins.favorfallback.mode");
     Services.prefs.clearUserPref("plugins.favorfallback.rules");
   });
@@ -13,7 +12,6 @@ add_task(async function() {
 
 add_task(async function() {
   Services.prefs.setCharPref("plugins.favorfallback.mode", "follow-ctp");
-  setTestPluginEnabledState(Ci.nsIPluginTag.STATE_CLICKTOPLAY, "Shockwave Flash");
 });
 
 /* The expected behavior of each testcase is documented with its markup
@@ -68,7 +66,8 @@ add_task(async function() {
 
       for (let ctpPlugin of ctpPlugins) {
         ok(ctpPlugin instanceof Ci.nsIObjectLoadingContent, "This is a plugin object");
-        is(ctpPlugin.pluginFallbackType, Ci.nsIObjectLoadingContent.PLUGIN_CLICK_TO_PLAY, "Plugin is CTP");
+        is(ctpPlugin.pluginFallbackType, Ci.nsIObjectLoadingContent.PLUGIN_ALTERNATE,
+           "Plugins always use alternate content");
       }
 
       let fallbackPlugins = testcaseDiv.querySelectorAll(".expected_fallback");
