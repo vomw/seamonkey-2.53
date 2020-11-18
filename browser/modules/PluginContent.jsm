@@ -287,6 +287,11 @@ PluginContent.prototype = {
       return OVERLAY_DISPLAY_HIDDEN;
     }
 
+    if (fallbackType == Ci.nsIObjectLoadingContent.PLUGIN_BLOCK_ALL) {
+      overlay.setAttribute("blockall", "blockall");
+      return OVERLAY_DISPLAY_HIDDEN;
+    }
+
     // If the overlay size is 0, we haven't done layout yet. Presume that
     // plugins are visible until we know otherwise.
     if (overlay.scrollWidth == 0) {
@@ -386,6 +391,8 @@ PluginContent.prototype = {
         return "PluginVulnerableUpdatable";
       case Ci.nsIObjectLoadingContent.PLUGIN_VULNERABLE_NO_UPDATE:
         return "PluginVulnerableNoUpdate";
+      case Ci.nsIObjectLoadingContent.PLUGIN_BLOCK_ALL:
+        return "PluginBlockAll";
       default:
         // Not all states map to a handler
         return null;
@@ -460,6 +467,7 @@ PluginContent.prototype = {
         this.onPluginCrashed(plugin, event);
         break;
 
+      case "PluginBlockAll":
       case "PluginNotFound": {
         /* NOP */
         break;
@@ -641,6 +649,7 @@ PluginContent.prototype = {
     if (!(event.originalTarget instanceof contentWindow.HTMLAnchorElement) &&
         (event.originalTarget.getAttribute("anonid") != "closeIcon") &&
         !overlay.hasAttribute("dismissed") &&
+        !overlay.hasAttribute("blockall") &&
         event.button == 0 &&
         event.isTrusted) {
       this._showClickToPlayNotification(plugin, true);
