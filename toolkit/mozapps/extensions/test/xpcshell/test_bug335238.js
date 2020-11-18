@@ -93,10 +93,6 @@ var BlocklistService = {
     return null;
   },
 
-  getPluginBlocklistState(aPlugin, aVersion, aAppVersion, aToolkitVersion) {
-    return Ci.nsIBlocklistService.STATE_NOT_BLOCKED;
-  },
-
   QueryInterface(iid) {
     if (iid.equals(Ci.nsIBlocklistService)
      || iid.equals(Ci.nsISupports))
