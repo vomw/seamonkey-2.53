@@ -10,9 +10,4 @@
     <emItem id="test_bug455906_6@tests.mozilla.org" blockID="test_bug455906_6@tests.mozilla.org"/>
     <emItem id="test_bug455906_7@tests.mozilla.org" blockID="test_bug455906_7@tests.mozilla.org"/>
   </emItems>
-  <pluginItems>
-    <pluginItem blockID="test_bug455906_plugin">
-      <match name="name" exp="^test_bug455906"/>
-    </pluginItem>
-  </pluginItems>
 </blocklist>

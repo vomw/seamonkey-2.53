@@ -82,55 +82,8 @@ var ADDONS = [{
   appVersion: "3"
 }];
 
-function MockPlugin(name, version, enabledState) {
-  this.name = name;
-  this.version = version;
-  this.enabledState = enabledState;
-}
-Object.defineProperty(MockPlugin.prototype, "blocklisted", {
-  get: function MockPlugin_getBlocklisted() {
-    return Services.blocklist.getPluginBlocklistState(this) == Services.blocklist.STATE_BLOCKED;
-  }
-});
-Object.defineProperty(MockPlugin.prototype, "disabled", {
-  get: function MockPlugin_getDisabled() {
-    return this.enabledState == Ci.nsIPluginTag.STATE_DISABLED;
-  }
-});
-
-var PLUGINS = [
-  // Tests how the blocklist affects a disabled plugin
-  new MockPlugin("test_bug455906_1", "5", Ci.nsIPluginTag.STATE_DISABLED),
-  // Tests how the blocklist affects an enabled plugin
-  new MockPlugin("test_bug455906_2", "5", Ci.nsIPluginTag.STATE_ENABLED),
-  // Tests how the blocklist affects an enabled plugin, to be disabled by the notification
-  new MockPlugin("test_bug455906_3", "5", Ci.nsIPluginTag.STATE_ENABLED),
-  // Tests how the blocklist affects a disabled plugin that was already warned about
-  new MockPlugin("test_bug455906_4", "5", Ci.nsIPluginTag.STATE_DISABLED),
-  // Tests how the blocklist affects an enabled plugin that was already warned about
-  new MockPlugin("test_bug455906_5", "5", Ci.nsIPluginTag.STATE_ENABLED),
-  // Tests how the blocklist affects an already blocked plugin
-  new MockPlugin("test_bug455906_6", "5", Ci.nsIPluginTag.STATE_ENABLED)
-];
-
 var gNotificationCheck = null;
 var gTestCheck = null;
-
-// A fake plugin host for the blocklist service to use
-var PluginHost = {
-  getPluginTags(countRef) {
-    countRef.value = PLUGINS.length;
-    return PLUGINS;
-  },
-
-  QueryInterface(iid) {
-    if (iid.equals(Ci.nsIPluginHost)
-     || iid.equals(Ci.nsISupports))
-      return this;
-
-    throw Cr.NS_ERROR_NO_INTERFACE;
-  }
-};
 
 // Don't need the full interface, attempts to call other methods will just
 // throw which is just fine
@@ -160,7 +113,6 @@ var WindowWatcher = {
   }
 };
 
-MockRegistrar.register("@mozilla.org/plugin/host;1", PluginHost);
 MockRegistrar.register("@mozilla.org/embedcomp/window-watcher;1", WindowWatcher);
 
 function create_addon(addon) {
@@ -206,10 +158,6 @@ function check_addon_state(addon) {
   return addon.userDisabled + "," + addon.softDisabled + "," + addon.appDisabled;
 }
 
-function check_plugin_state(plugin) {
-  return plugin.disabled + "," + plugin.blocklisted;
-}
-
 function create_blocklistURL(blockID) {
   let url = Services.urlFormatter.formatURLPref(PREF_BLOCKLIST_ITEM_URL);
   url = url.replace(/%blockID%/g, blockID);
@@ -247,13 +195,6 @@ function check_initial_state(callback) {
     Assert.equal(check_addon_state(addons[5]), "false,false,true");
     Assert.equal(check_addon_state(addons[6]), "false,false,true");
 
-    Assert.equal(check_plugin_state(PLUGINS[0]), "true,false");
-    Assert.equal(check_plugin_state(PLUGINS[1]), "false,false");
-    Assert.equal(check_plugin_state(PLUGINS[2]), "false,false");
-    Assert.equal(check_plugin_state(PLUGINS[3]), "true,false");
-    Assert.equal(check_plugin_state(PLUGINS[4]), "false,false");
-    Assert.equal(check_plugin_state(PLUGINS[5]), "false,true");
-
     callback();
   });
 }
@@ -280,9 +221,6 @@ function check_test_pt1() {
     Assert.equal(check_addon_state(addons[5]), "false,false,true");
     Assert.equal(check_addon_state(addons[6]), "false,false,true");
 
-    // We've overridden the plugin host so we cannot tell what that would have
-    // initialised the plugins as
-
     // Put the add-ons into the base state
     addons[0].userDisabled = true;
     addons[4].userDisabled = false;
@@ -301,30 +239,16 @@ function check_notification_pt2(args) {
   Assert.equal(args.list.length, 4);
 
   for (let addon of args.list) {
-    if (addon.item instanceof Ci.nsIPluginTag) {
-      switch (addon.item.name) {
-        case "test_bug455906_2":
-          Assert.ok(!addon.blocked);
-          break;
-        case "test_bug455906_3":
-          Assert.ok(!addon.blocked);
-          addon.disable = true;
-          break;
-        default:
-          do_throw("Unknown addon: " + addon.item.name);
-      }
-    } else {
-      switch (addon.item.id) {
-        case "test_bug455906_2@tests.mozilla.org":
-          Assert.ok(!addon.blocked);
-          break;
-        case "test_bug455906_3@tests.mozilla.org":
-          Assert.ok(!addon.blocked);
-          addon.disable = true;
-          break;
-        default:
-          do_throw("Unknown addon: " + addon.item.id);
-      }
+    switch (addon.item.id) {
+      case "test_bug455906_2@tests.mozilla.org":
+        Assert.ok(!addon.blocked);
+        break;
+      case "test_bug455906_3@tests.mozilla.org":
+        Assert.ok(!addon.blocked);
+        addon.disable = true;
+        break;
+      default:
+        do_throw("Unknown addon: " + addon.item.id);
     }
   }
 }
@@ -336,28 +260,20 @@ function check_test_pt2() {
   AddonManager.getAddonsByIDs(ADDONS.map(a => a.id), callback_soon(function(addons) {
     // Should have disabled this add-on as requested
     Assert.equal(check_addon_state(addons[2]), "true,true,false");
-    Assert.equal(check_plugin_state(PLUGINS[2]), "true,false");
 
     // The blocked add-on should have changed to soft disabled
     Assert.equal(check_addon_state(addons[5]), "true,true,false");
     Assert.equal(check_addon_state(addons[6]), "true,true,true");
-    Assert.equal(check_plugin_state(PLUGINS[5]), "true,false");
 
     // These should have been unchanged
     Assert.equal(check_addon_state(addons[0]), "true,false,false");
     Assert.equal(check_addon_state(addons[1]), "false,false,false");
     Assert.equal(check_addon_state(addons[3]), "true,true,false");
     Assert.equal(check_addon_state(addons[4]), "false,false,false");
-    Assert.equal(check_plugin_state(PLUGINS[0]), "true,false");
-    Assert.equal(check_plugin_state(PLUGINS[1]), "false,false");
-    Assert.equal(check_plugin_state(PLUGINS[3]), "true,false");
-    Assert.equal(check_plugin_state(PLUGINS[4]), "false,false");
 
     // Back to starting state
     addons[2].userDisabled = false;
     addons[5].userDisabled = false;
-    PLUGINS[2].enabledState = Ci.nsIPluginTag.STATE_ENABLED;
-    PLUGINS[5].enabledState = Ci.nsIPluginTag.STATE_ENABLED;
     restartManager();
     gNotificationCheck = null;
     gTestCheck = run_test_pt3;
@@ -379,34 +295,18 @@ function check_notification_pt3(args) {
   Assert.equal(args.list.length, 6);
 
   for (let addon of args.list) {
-    if (addon.item instanceof Ci.nsIPluginTag) {
-      switch (addon.item.name) {
-        case "test_bug455906_2":
-          Assert.ok(addon.blocked);
-          break;
-        case "test_bug455906_3":
-          Assert.ok(addon.blocked);
-          break;
-        case "test_bug455906_5":
-          Assert.ok(addon.blocked);
-          break;
-        default:
-          do_throw("Unknown addon: " + addon.item.name);
-      }
-    } else {
-      switch (addon.item.id) {
-        case "test_bug455906_2@tests.mozilla.org":
-          Assert.ok(addon.blocked);
-          break;
-        case "test_bug455906_3@tests.mozilla.org":
-          Assert.ok(addon.blocked);
-          break;
-        case "test_bug455906_5@tests.mozilla.org":
-          Assert.ok(addon.blocked);
-          break;
-        default:
-          do_throw("Unknown addon: " + addon.item.id);
-      }
+    switch (addon.item.id) {
+      case "test_bug455906_2@tests.mozilla.org":
+        Assert.ok(addon.blocked);
+        break;
+      case "test_bug455906_3@tests.mozilla.org":
+        Assert.ok(addon.blocked);
+        break;
+      case "test_bug455906_5@tests.mozilla.org":
+        Assert.ok(addon.blocked);
+        break;
+      default:
+        do_throw("Unknown addon: " + addon.item.id);
     }
   }
 }
@@ -421,11 +321,6 @@ function check_test_pt3() {
     Assert.equal(check_addon_state(addons[1]), "false,false,true");
     Assert.equal(check_addon_state(addons[2]), "false,false,true");
     Assert.equal(check_addon_state(addons[4]), "false,false,true");
-    Assert.equal(check_plugin_state(PLUGINS[0]), "true,true");
-    Assert.equal(check_plugin_state(PLUGINS[1]), "false,true");
-    Assert.equal(check_plugin_state(PLUGINS[2]), "false,true");
-    Assert.equal(check_plugin_state(PLUGINS[3]), "true,true");
-    Assert.equal(check_plugin_state(PLUGINS[4]), "false,true");
 
     // Should have gained the blocklist state but no longer be soft disabled
     Assert.equal(check_addon_state(addons[3]), "false,false,true");
@@ -437,17 +332,9 @@ function check_test_pt3() {
     Assert.equal(getAddonBlocklistURL(addons[3]), create_blocklistURL(addons[3].id));
     Assert.equal(getAddonBlocklistURL(addons[4]), create_blocklistURL(addons[4].id));
 
-    // All plugins have the same blockID on the test
-    Assert.equal(Services.blocklist.getPluginBlocklistURL(PLUGINS[0]), create_blocklistURL("test_bug455906_plugin"));
-    Assert.equal(Services.blocklist.getPluginBlocklistURL(PLUGINS[1]), create_blocklistURL("test_bug455906_plugin"));
-    Assert.equal(Services.blocklist.getPluginBlocklistURL(PLUGINS[2]), create_blocklistURL("test_bug455906_plugin"));
-    Assert.equal(Services.blocklist.getPluginBlocklistURL(PLUGINS[3]), create_blocklistURL("test_bug455906_plugin"));
-    Assert.equal(Services.blocklist.getPluginBlocklistURL(PLUGINS[4]), create_blocklistURL("test_bug455906_plugin"));
-
     // Shouldn't be changed
     Assert.equal(check_addon_state(addons[5]), "false,false,true");
     Assert.equal(check_addon_state(addons[6]), "false,false,true");
-    Assert.equal(check_plugin_state(PLUGINS[5]), "false,true");
 
     // Back to starting state
     gNotificationCheck = null;
@@ -459,7 +346,6 @@ function check_test_pt3() {
 function run_test_pt4() {
   AddonManager.getAddonByID(ADDONS[4].id, callback_soon(function(addon) {
     addon.userDisabled = false;
-    PLUGINS[4].enabledState = Ci.nsIPluginTag.STATE_ENABLED;
     restartManager();
     check_initial_state(function() {
       gNotificationCheck = check_notification_pt4;
@@ -474,7 +360,6 @@ function check_notification_pt4(args) {
 
   // Should be just the dummy add-on to force this notification
   Assert.equal(args.list.length, 1);
-  Assert.equal(false, args.list[0].item instanceof Ci.nsIPluginTag);
   Assert.equal(args.list[0].item.id, "dummy_bug455906_2@tests.mozilla.org");
 }
 
@@ -485,7 +370,6 @@ function check_test_pt4() {
   AddonManager.getAddonsByIDs(ADDONS.map(a => a.id), function(addons) {
     // This should have become unblocked
     Assert.equal(check_addon_state(addons[5]), "false,false,false");
-    Assert.equal(check_plugin_state(PLUGINS[5]), "false,false");
 
     // Should get re-enabled
     Assert.equal(check_addon_state(addons[3]), "false,false,false");
@@ -496,11 +380,6 @@ function check_test_pt4() {
     Assert.equal(check_addon_state(addons[2]), "false,false,false");
     Assert.equal(check_addon_state(addons[4]), "false,false,false");
     Assert.equal(check_addon_state(addons[6]), "false,false,true");
-    Assert.equal(check_plugin_state(PLUGINS[0]), "true,false");
-    Assert.equal(check_plugin_state(PLUGINS[1]), "false,false");
-    Assert.equal(check_plugin_state(PLUGINS[2]), "false,false");
-    Assert.equal(check_plugin_state(PLUGINS[3]), "true,false");
-    Assert.equal(check_plugin_state(PLUGINS[4]), "false,false");
 
     finish();
   });
