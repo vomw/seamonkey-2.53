@@ -1163,6 +1163,16 @@ class CreateMachEnvironment(MachCommandBase):
 
         manager.install_pip_package('zstandard>=0.9.0,<=0.13.0')
 
+        try:
+            # `mach` can handle it perfectly fine if `psutil` is missing, so
+            # there's no reason to freak out in this case.
+            manager.install_pip_package("psutil==5.7.0")
+        except subprocess.CalledProcessError:
+            print(
+                "Could not install psutil, so telemetry will be missing some "
+                "data. Continuing."
+            )
+
         if not PY2:
             print('Python 3 mach environment created.')
             python2, _ = find_python2_executable()
