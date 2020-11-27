@@ -8,6 +8,7 @@ import errno
 import json
 import os
 import platform
+import shutil
 import subprocess
 import sys
 import uuid
@@ -172,6 +173,13 @@ def bootstrap(topsrcdir, mozilla_dir=None):
         print('Python 2.7 or Python 3.5+ is required to run mach.')
         print('You are running Python', platform.python_version())
         sys.exit(1)
+
+    # This directory was deleted in bug 1666345, but there may be some ignored
+    # files here. We can safely just delete it for the user so they don't have
+    # to clean the repo themselves.
+    deleted_dir = os.path.join(topsrcdir, "third_party", "python", "psutil")
+    if os.path.exists(deleted_dir):
+        shutil.rmtree(deleted_dir)
 
     # Global build system and mach state is stored in a central directory. By
     # default, this is ~/.mozbuild. However, it can be defined via an
