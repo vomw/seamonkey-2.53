@@ -1219,7 +1219,7 @@ set_config('MOZ_UNSIGNED_SYSTEM_SCOPE', unsigned_addon_scopes.system)
 # ==============================================================
 
 option('--enable-maintenance-service',
-       when=target_is_windows, default=target_is_windows,
+       when=target_is_windows, default=False,
        help='{Enable|Disable} building of maintenance service')
 
 set_define('MOZ_MAINTENANCE_SERVICE',
