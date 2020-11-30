@@ -1613,7 +1613,7 @@ set_config("MOZ_CRASHREPORTER_URL",
 # ==============================================================
 
 option('--enable-maintenance-service', help='Enable building of maintenance service',
-       when=target_is_windows, default=target_is_windows)
+       when=target_is_windows, default=False)
 
 set_define('MOZ_MAINTENANCE_SERVICE',
            depends_if('--enable-maintenance-service',
