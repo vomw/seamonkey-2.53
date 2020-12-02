@@ -5,7 +5,7 @@
 import os
 
 
-MINIMUM_RUST_VERSION = '1.43.0'
+MINIMUM_RUST_VERSION = '1.47.0'
 
 
 def get_state_dir():
