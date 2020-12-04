@@ -1683,6 +1683,9 @@ TypedArrayObject::protoFunctions[] = {
     JS_SELF_HOSTED_FN("includes", "TypedArrayIncludes", 2, 0),
     JS_SELF_HOSTED_FN("toString", "ArrayToString", 0, 0),
     JS_SELF_HOSTED_FN("toLocaleString", "TypedArrayToLocaleString", 2, 0),
+#ifdef NIGHTLY_BUILD
+    JS_SELF_HOSTED_FN("at", "TypedArrayAt", 1, 0),
+#endif
     JS_FS_END
 };
 
