@@ -6,9 +6,10 @@
 Runs the Mochitest test harness.
 """
 
-from __future__ import with_statement
+from __future__ import print_function, with_statement
 import os
 import sys
+
 SCRIPT_DIR = os.path.abspath(os.path.realpath(os.path.dirname(__file__)))
 sys.path.insert(0, SCRIPT_DIR)
 

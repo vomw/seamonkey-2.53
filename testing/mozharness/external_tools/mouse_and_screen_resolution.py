@@ -9,6 +9,7 @@
 # Author(s):     Zambrano Gasparnian, Armen <armenzg@mozilla.com>
 # Target:        Python 2.5 or newer
 #
+from __future__ import print_function
 from optparse import OptionParser
 from ctypes import windll, Structure, c_ulong, byref
 try:
