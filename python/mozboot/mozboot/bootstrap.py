@@ -260,15 +260,19 @@ class Bootstrapper(object):
         (checkout_type, checkout_root) = current_firefox_checkout(
             env=self.instance._hg_cleanenv(load_hgrc=True),
             hg=self.instance.which('hg'))
-        self.instance.ensure_mach_environment(checkout_root)
 
         if self.instance.no_system_changes:
+            self.instance.ensure_mach_environment(checkout_root)
             self.maybe_install_private_packages_or_exit(state_dir,
                                                         checkout_root)
             self._output_mozconfig(application)
             sys.exit(0)
 
         self.instance.install_system_packages()
+        # Install mach environment python packages after system packages.
+        # Some mach packages require building native modules, which require
+        # tools which are installed to the system.
+        self.instance.ensure_mach_environment(checkout_root)
 
         # Like 'install_browser_packages' or 'install_mobile_android_packages'.
         getattr(self.instance, 'install_%s_packages' % application)()
