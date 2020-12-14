@@ -21,18 +21,8 @@ LOCAL_INCLUDES += [
     '/xpcom/threads',
 ]
 
-SPHINX_TREES['telemetry'] = 'docs'
-
 if CONFIG['CC_TYPE'] in ('clang', 'gcc'):
     CXXFLAGS += ['-Wno-error=shadow']
-
-if CONFIG['ENABLE_TESTS']:
-    DIRS += ['tests/gtest']
-
-TEST_DIRS += ['tests']
-
-XPCSHELL_TESTS_MANIFESTS += ['tests/unit/xpcshell.ini']
-BROWSER_CHROME_MANIFESTS += ['tests/browser/browser.ini']
 
 XPIDL_SOURCES += [
     'nsITelemetry.idl',
@@ -97,14 +87,6 @@ EXTRA_JS_MODULES += [
     'TelemetryUtils.jsm',
     'ThirdPartyCookieProbe.jsm',
     'UpdatePing.jsm',
-]
-
-TESTING_JS_MODULES += [
-  'tests/unit/TelemetryArchiveTesting.jsm',
-]
-
-PYTHON_UNITTEST_MANIFESTS += [
-    'tests/python/python.ini',
 ]
 
 GENERATED_FILES = [
