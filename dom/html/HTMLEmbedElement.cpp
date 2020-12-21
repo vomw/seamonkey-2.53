@@ -212,16 +212,6 @@ HTMLEmbedElement::IsHTMLFocusable(bool aWithMouse,
   return true;
 }
 
-nsIContent::IMEState
-HTMLEmbedElement::GetDesiredIMEState()
-{
-  if (Type() == eType_Plugin) {
-    return IMEState(IMEState::PLUGIN);
-  }
-
-  return nsGenericHTMLElement::GetDesiredIMEState();
-}
-
 int32_t
 HTMLEmbedElement::TabIndexDefault()
 {
