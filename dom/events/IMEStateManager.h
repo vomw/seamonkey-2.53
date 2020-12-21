@@ -159,7 +159,7 @@ public:
   // widget.  So, the caller must have focus.
   static void UpdateIMEState(const IMEState &aNewIMEState,
                              nsIContent* aContent,
-                             EditorBase* aEditorBase);
+                             EditorBase& aEditorBase);
 
   // This method is called when user operates mouse button in focused editor
   // and before the editor handles it.
@@ -283,7 +283,7 @@ protected:
                                  nsIContent* aContent);
 
   static void EnsureTextCompositionArray();
-  static void CreateIMEContentObserver(EditorBase* aEditorBase);
+  static void CreateIMEContentObserver(EditorBase& aEditorBase);
   static void DestroyIMEContentObserver();
 
   /**

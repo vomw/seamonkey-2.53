@@ -216,12 +216,8 @@ IMEContentObserver::IMEContentObserver()
 #endif
 }
 
-void
-IMEContentObserver::Init(nsIWidget* aWidget,
-                         nsPresContext* aPresContext,
-                         nsIContent* aContent,
-                         EditorBase* aEditorBase)
-{
+void IMEContentObserver::Init(nsIWidget& aWidget, nsPresContext& aPresContext,
+                              nsIContent* aContent, EditorBase& aEditorBase) {
   State state = GetState();
   if (NS_WARN_IF(state == eState_Observing)) {
     return; // Nothing to do.
@@ -235,22 +231,15 @@ IMEContentObserver::Init(nsIWidget* aWidget,
     Clear();
   }
 
-  mESM = aPresContext->EventStateManager();
+  mESM = aPresContext.EventStateManager();
   mESM->OnStartToObserveContent(this);
 
-  mWidget = aWidget;
+  mWidget = &aWidget;
   mIMENotificationRequests = &mWidget->IMENotificationRequestsRef();
 
-  if (aWidget->GetInputContext().mIMEState.mEnabled == IMEState::PLUGIN) {
-    if (!InitWithPlugin(aPresContext, aContent)) {
-      Clear();
-      return;
-    }
-  } else {
-    if (!InitWithEditor(aPresContext, aContent, aEditorBase)) {
-      Clear();
-      return;
-    }
+  if (!InitWithEditor(aPresContext, aContent, aEditorBase)) {
+    Clear();
+    return;
   }
 
   if (firstInitialization) {
@@ -309,25 +298,17 @@ IMEContentObserver::OnIMEReceivedFocus()
   FlushMergeableNotifications();
 }
 
-bool
-IMEContentObserver::InitWithEditor(nsPresContext* aPresContext,
-                                   nsIContent* aContent,
-                                   EditorBase* aEditorBase)
-{
-  MOZ_ASSERT(aEditorBase);
-
-  mEditableNode =
-    IMEStateManager::GetRootEditableNode(aPresContext, aContent);
+bool IMEContentObserver::InitWithEditor(nsPresContext& aPresContext,
+                                        nsIContent* aContent,
+                                        EditorBase& aEditorBase) {
+  mEditableNode = IMEStateManager::GetRootEditableNode(&aPresContext, aContent);
   if (NS_WARN_IF(!mEditableNode)) {
     return false;
   }
 
-  mEditorBase = aEditorBase;
-  if (NS_WARN_IF(!mEditorBase)) {
-    return false;
-  }
+  mEditorBase = &aEditorBase;
 
-  nsIPresShell* presShell = aPresContext->PresShell();
+  nsIPresShell* presShell = aPresContext.PresShell();
 
   // get selection and root content
   nsCOMPtr<nsISelectionController> selCon;
@@ -338,8 +319,7 @@ IMEContentObserver::InitWithEditor(nsPresContext* aPresContext,
       return false;
     }
 
-    frame->GetSelectionController(aPresContext,
-                                  getter_AddRefs(selCon));
+    frame->GetSelectionController(&aPresContext, getter_AddRefs(selCon));
   } else {
     // mEditableNode is a document
     selCon = do_QueryInterface(presShell);
@@ -376,64 +356,14 @@ IMEContentObserver::InitWithEditor(nsPresContext* aPresContext,
     return false;
   }
 
-  mDocShell = aPresContext->GetDocShell();
+  mDocShell = aPresContext.GetDocShell();
   if (NS_WARN_IF(!mDocShell)) {
     return false;
   }
 
   mDocumentObserver = new DocumentObserver(*this);
 
-  MOZ_ASSERT(!WasInitializedWithPlugin());
-
   return true;
-}
-
-bool
-IMEContentObserver::InitWithPlugin(nsPresContext* aPresContext,
-                                   nsIContent* aContent)
-{
-  if (NS_WARN_IF(!aContent) ||
-      NS_WARN_IF(aContent->GetDesiredIMEState().mEnabled != IMEState::PLUGIN)) {
-    return false;
-  }
-  nsIFrame* frame = aContent->GetPrimaryFrame();
-  if (NS_WARN_IF(!frame)) {
-    return false;
-  }
-  nsCOMPtr<nsISelectionController> selCon;
-  frame->GetSelectionController(aPresContext, getter_AddRefs(selCon));
-  if (NS_WARN_IF(!selCon)) {
-    return false;
-  }
-  selCon->GetSelection(nsISelectionController::SELECTION_NORMAL,
-                       getter_AddRefs(mSelection));
-  if (NS_WARN_IF(!mSelection)) {
-    return false;
-  }
-
-  mEditorBase = nullptr;
-  mEditableNode = aContent;
-  mRootContent = aContent;
-  // Should be safe to clear mDocumentObserver here even though it *might*
-  // grab this instance because this is called by Init() and the callers of
-  // it and MaybeReinitialize() grabs this instance with local RefPtr.
-  // So, this won't cause refcount of this instance become 0.
-  mDocumentObserver = nullptr;
-
-  mDocShell = aPresContext->GetDocShell();
-  if (NS_WARN_IF(!mDocShell)) {
-    return false;
-  }
-
-  MOZ_ASSERT(WasInitializedWithPlugin());
-
-  return true;
-}
-
-bool
-IMEContentObserver::WasInitializedWithPlugin() const
-{
-  return mDocShell && !mEditorBase;
 }
 
 void
@@ -476,25 +406,17 @@ IMEContentObserver::ObserveEditableNode()
     mEditorBase->AddEditorObserver(this);
   }
 
-  if (!WasInitializedWithPlugin()) {
-    // Add selection change listener only when this starts to observe
-    // non-plugin content since we cannot detect selection changes in
-    // plugins.
-    nsCOMPtr<nsISelectionPrivate> selPrivate(do_QueryInterface(mSelection));
-    NS_ENSURE_TRUE_VOID(selPrivate);
-    nsresult rv = selPrivate->AddSelectionListener(this);
-    NS_ENSURE_SUCCESS_VOID(rv);
-    // Add text change observer only when this starts to observe
-    // non-plugin content since we cannot detect text changes in
-    // plugins.
-    mRootContent->AddMutationObserver(this);
-    // If it's in a document (should be so), we can use document observer to
-    // reduce redundant computation of text change offsets.
-    nsIDocument* doc = mRootContent->GetComposedDoc();
-    if (doc) {
-      RefPtr<DocumentObserver> documentObserver = mDocumentObserver;
-      documentObserver->Observe(doc);
-    }
+  nsCOMPtr<nsISelectionPrivate> selPrivate(do_QueryInterface(mSelection));
+  NS_ENSURE_TRUE_VOID(selPrivate);
+  nsresult rv = selPrivate->AddSelectionListener(this);
+  NS_ENSURE_SUCCESS_VOID(rv);
+  mRootContent->AddMutationObserver(this);
+  // If it's in a document (should be so), we can use document observer to
+  // reduce redundant computation of text change offsets.
+  nsIDocument* doc = mRootContent->GetComposedDoc();
+  if (doc) {
+    RefPtr<DocumentObserver> documentObserver = mDocumentObserver;
+    documentObserver->Observe(doc);
   }
 
   if (mDocShell) {
@@ -615,20 +537,18 @@ IMEContentObserver::DisconnectFromEventStateManager()
   mESM = nullptr;
 }
 
-bool
-IMEContentObserver::MaybeReinitialize(nsIWidget* aWidget,
-                                      nsPresContext* aPresContext,
-                                      nsIContent* aContent,
-                                      EditorBase* aEditorBase)
-{
-  if (!IsObservingContent(aPresContext, aContent)) {
+bool IMEContentObserver::MaybeReinitialize(nsIWidget& aWidget,
+                                           nsPresContext& aPresContext,
+                                           nsIContent* aContent,
+                                           EditorBase& aEditorBase) {
+  if (!IsObservingContent(&aPresContext, aContent)) {
     return false;
   }
 
   if (GetState() == eState_StoppedObserving) {
     Init(aWidget, aPresContext, aContent, aEditorBase);
   }
-  return IsManaging(aPresContext, aContent);
+  return IsManaging(&aPresContext, aContent);
 }
 
 bool
@@ -675,10 +595,9 @@ bool
 IMEContentObserver::IsObservingContent(nsPresContext* aPresContext,
                                        nsIContent* aContent) const
 {
-  return IsInitializedWithPlugin() ?
-    mRootContent == aContent && mRootContent != nullptr :
-    mEditableNode == IMEStateManager::GetRootEditableNode(aPresContext,
-                                                          aContent);
+  return mEditableNode ==
+         IMEStateManager::GetRootEditableNode(aPresContext,
+                                              aContent);
 }
 
 bool
@@ -850,8 +769,7 @@ IMEContentObserver::HandleQueryContentEvent(WidgetQueryContentEvent* aEvent)
     return rv;
   }
 
-  if (!IsInitializedWithPlugin() &&
-      NS_WARN_IF(aEvent->mReply.mContentsRoot != mRootContent)) {
+  if (NS_WARN_IF(aEvent->mReply.mContentsRoot != mRootContent)) {
     // Focus has changed unexpectedly, so make the query fail.
     aEvent->mSucceeded = false;
   }
@@ -1592,10 +1510,6 @@ bool
 IMEContentObserver::UpdateSelectionCache()
 {
   MOZ_ASSERT(IsSafeToNotifyIME());
-
-  if (WasInitializedWithPlugin()) {
-    return false;
-  }
 
   mSelectionData.ClearSelectionData();
 
