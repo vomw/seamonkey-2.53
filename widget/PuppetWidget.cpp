@@ -739,15 +739,6 @@ PuppetWidget::SetPluginFocused(bool& aFocused)
   }
 }
 
-void
-PuppetWidget::DefaultProcOfPluginEvent(const WidgetPluginEvent& aEvent)
-{
-  if (!mTabChild) {
-    return;
-  }
-  mTabChild->SendDefaultProcOfPluginEvent(aEvent);
-}
-
 // When this widget caches input context and currently managed by
 // IMEStateManager, the cache is valid.
 bool
