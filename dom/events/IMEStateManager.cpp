@@ -113,8 +113,6 @@ GetIMEStateEnabledName(IMEState::Enabled aEnabled)
       return "ENABLED";
     case IMEState::PASSWORD:
       return "PASSWORD";
-    case IMEState::PLUGIN:
-      return "PLUGIN";
     default:
       return "illegal value";
   }
@@ -1830,7 +1828,7 @@ IMEStateManager::GetRootEditableNode(nsPresContext* aPresContext,
 bool
 IMEStateManager::IsIMEObserverNeeded(const IMEState& aState)
 {
-  return aState.MaybeEditable();
+  return aState.IsEditable();
 }
 
 // static
