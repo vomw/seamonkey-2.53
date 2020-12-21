@@ -390,16 +390,6 @@ HTMLObjectElement::IsHTMLFocusable(bool aWithMouse,
   return false;
 }
 
-nsIContent::IMEState
-HTMLObjectElement::GetDesiredIMEState()
-{
-  if (Type() == eType_Plugin) {
-    return IMEState(IMEState::PLUGIN);
-  }
-
-  return nsGenericHTMLFormElement::GetDesiredIMEState();
-}
-
 NS_IMETHODIMP
 HTMLObjectElement::Reset()
 {
