@@ -39,8 +39,6 @@ GetEnabledStateName(uint32_t aState)
             return "ENABLED";
         case IMEState::PASSWORD:
             return "PASSWORD";
-        case IMEState::PLUGIN:
-            return "PLUG_IN";
         default:
             return "UNKNOWN ENABLED STATUS!!";
     }
@@ -453,12 +451,6 @@ IMContextWrapper::GetTextEventDispatcher()
 NS_IMETHODIMP_(IMENotificationRequests)
 IMContextWrapper::GetIMENotificationRequests()
 {
-    // While a plugin has focus, IMContextWrapper doesn't need any
-    // notifications.
-    if (mInputContext.mIMEState.mEnabled == IMEState::PLUGIN) {
-      return IMENotificationRequests();
-    }
-
     IMENotificationRequests::Notifications notifications =
         IMENotificationRequests::NOTIFY_NOTHING;
     // If it's not enabled, we don't need position change notification.
@@ -614,7 +606,7 @@ IMContextWrapper::OnKeyEvent(nsWindow* aCaller,
 {
     NS_PRECONDITION(aEvent, "aEvent must be non-null");
 
-    if (!mInputContext.mIMEState.MaybeEditable() ||
+    if (!mInputContext.mIMEState.IsEditable() ||
         MOZ_UNLIKELY(IsDestroyed())) {
         return false;
     }
@@ -885,7 +877,7 @@ IMContextWrapper::SetInputContext(nsWindow* aCaller,
         aContext->mHTMLInputType != mInputContext.mHTMLInputType;
 
     // Release current IME focus if IME is enabled.
-    if (changingEnabledState && mInputContext.mIMEState.MaybeEditable()) {
+    if (changingEnabledState && mInputContext.mIMEState.IsEditable()) {
         EndIMEComposition(mLastFocusedWindow);
         Blur();
     }
@@ -895,7 +887,7 @@ IMContextWrapper::SetInputContext(nsWindow* aCaller,
     if (changingEnabledState) {
 #ifdef MOZ_WIDGET_GTK
         static bool sInputPurposeSupported = !gtk_check_version(3, 6, 0);
-        if (sInputPurposeSupported && mInputContext.mIMEState.MaybeEditable()) {
+        if (sInputPurposeSupported && mInputContext.mIMEState.IsEditable()) {
             GtkIMContext* currentContext = GetCurrentContext();
             if (currentContext) {
                 GtkInputPurpose purpose = GTK_INPUT_PURPOSE_FREE_FORM;
@@ -980,7 +972,6 @@ bool
 IMContextWrapper::IsEnabled() const
 {
     return mInputContext.mIMEState.mEnabled == IMEState::ENABLED ||
-           mInputContext.mIMEState.mEnabled == IMEState::PLUGIN ||
            (!sUseSimpleContext &&
             mInputContext.mIMEState.mEnabled == IMEState::PASSWORD);
 }

@@ -1762,25 +1762,15 @@ WinUtils::ToIntRect(const RECT& aRect)
 }
 
 /* static */
-bool
-WinUtils::IsIMEEnabled(const InputContext& aInputContext)
-{
-  if (!IsIMEEnabled(aInputContext.mIMEState.mEnabled)) {
-    return false;
-  }
-  if (aInputContext.mIMEState.mEnabled == IMEState::PLUGIN &&
-      aInputContext.mHTMLInputType.EqualsLiteral("password")) {
-    return false;
-  }
-  return true;
+bool WinUtils::IsIMEEnabled(const InputContext& aInputContext) {
+  return IsIMEEnabled(aInputContext.mIMEState.mEnabled);
 }
 
 /* static */
 bool
 WinUtils::IsIMEEnabled(IMEState::Enabled aIMEState)
 {
-  return (aIMEState == IMEState::ENABLED ||
-          aIMEState == IMEState::PLUGIN);
+  return aIMEState ==  IMEState::ENABLED;
 }
 
 /* static */
