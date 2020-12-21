@@ -44,7 +44,6 @@ nsWindow* IMEHandler::sFocusedWindow = nullptr;
 InputContextAction::Cause IMEHandler::sLastContextActionCause =
   InputContextAction::CAUSE_UNKNOWN;
 bool IMEHandler::sForceDisableCurrentIMM_IME = false;
-bool IMEHandler::sPluginHasFocus = false;
 
 #ifdef NS_ENABLE_TSF
 bool IMEHandler::sIsInTSFMode = false;
@@ -362,12 +361,6 @@ IMEHandler::NotifyIME(nsWindow* aWindow,
 IMENotificationRequests
 IMEHandler::GetIMENotificationRequests()
 {
-  // While a plugin has focus, neither TSFTextStore nor IMMHandler needs
-  // notifications.
-  if (sPluginHasFocus) {
-    return IMENotificationRequests();
-  }
-
 #ifdef NS_ENABLE_TSF
   if (IsTSFAvailable()) {
     if (!sIsIMMEnabled) {
@@ -455,9 +448,6 @@ IMEHandler::SetInputContext(nsWindow* aWindow,
   NotifyIME(aWindow, IMENotification(REQUEST_TO_COMMIT_COMPOSITION));
 
   const InputContext& oldInputContext = aWindow->GetInputContext();
-
-  // Assume that SetInputContext() is called only when aWindow has focus.
-  sPluginHasFocus = (aInputContext.mIMEState.mEnabled == IMEState::PLUGIN);
 
   if (aAction.UserMightRequestOpenVKB()) {
     IMEHandler::MaybeShowOnScreenKeyboard();
@@ -702,8 +692,7 @@ IMEHandler::SetInputScopeForIMM32(nsWindow* aWindow,
 void
 IMEHandler::MaybeShowOnScreenKeyboard()
 {
-  if (sPluginHasFocus ||
-      !IsWin8OrLater() ||
+  if (!IsWin8OrLater() ||
       !Preferences::GetBool(kOskEnabled, true) ||
       GetOnScreenKeyboardWindow() ||
       !IMEHandler::NeedOnScreenKeyboard()) {
@@ -729,8 +718,7 @@ IMEHandler::MaybeShowOnScreenKeyboard()
 void
 IMEHandler::MaybeDismissOnScreenKeyboard(nsWindow* aWindow)
 {
-  if (sPluginHasFocus ||
-      !IsWin8OrLater()) {
+  if (!IsWin8OrLater()) {
     return;
   }
 
