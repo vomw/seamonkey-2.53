@@ -8232,26 +8232,6 @@ nsWindow::WidgetTypeSupportsAcceleration()
 }
 
 void
-nsWindow::SetCandidateWindowForPlugin(const CandidateWindowPosition& aPosition)
-{
-  CANDIDATEFORM form;
-  form.dwIndex = 0;
-  if (aPosition.mExcludeRect) {
-    form.dwStyle = CFS_EXCLUDE;
-    form.rcArea.left = aPosition.mRect.x;
-    form.rcArea.top = aPosition.mRect.y;
-    form.rcArea.right = aPosition.mRect.x + aPosition.mRect.width;
-    form.rcArea.bottom = aPosition.mRect.y + aPosition.mRect.height;
-  } else {
-    form.dwStyle = CFS_CANDIDATEPOS;
-  }
-  form.ptCurrentPos.x = aPosition.mPoint.x;
-  form.ptCurrentPos.y = aPosition.mPoint.y;
-
-  IMEHandler::SetCandidateWindow(this, &form);
-}
-
-void
 nsWindow::DefaultProcOfPluginEvent(const WidgetPluginEvent& aEvent)
 {
   const NPEvent* pPluginEvent =

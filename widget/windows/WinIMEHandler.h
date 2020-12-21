@@ -118,11 +118,6 @@ public:
   static void InitInputContext(nsWindow* aWindow, InputContext& aInputContext);
 
   /*
-   * For windowless plugin helper.
-   */
-  static void SetCandidateWindow(nsWindow* aWindow, CANDIDATEFORM* aForm);
-
-  /*
    * For WM_IME_*COMPOSITION messages and e10s with windowless plugin
    */
   static void DefaultProcOfPluginEvent(nsWindow* aWindow,
