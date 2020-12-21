@@ -1820,12 +1820,6 @@ public:
       return GetInputContext().mIMEState.mEnabled == IMEState::PLUGIN;
     }
 
-    /**
-     * Handle default action when PluginEvent isn't handled
-     */
-    virtual void DefaultProcOfPluginEvent(
-                   const mozilla::WidgetPluginEvent& aEvent) = 0;
-
     /*
      * Enable or Disable IME by windowless plugin.
      */
