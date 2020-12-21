@@ -1738,7 +1738,6 @@ nsChildView::SetInputContext(const InputContext& aContext,
   mInputContext = aContext;
   switch (aContext.mIMEState.mEnabled) {
     case IMEState::ENABLED:
-    case IMEState::PLUGIN:
       mTextInputHandler->SetASCIICapableOnly(false);
       mTextInputHandler->EnableIME(true);
       if (mInputContext.mIMEState.mOpen != IMEState::DONT_CHANGE_OPEN_STATE) {
@@ -1764,7 +1763,6 @@ nsChildView::GetInputContext()
 {
   switch (mInputContext.mIMEState.mEnabled) {
     case IMEState::ENABLED:
-    case IMEState::PLUGIN:
       if (mTextInputHandler) {
         mInputContext.mIMEState.mOpen =
           mTextInputHandler->IsIMEOpened() ? IMEState::OPEN : IMEState::CLOSED;
