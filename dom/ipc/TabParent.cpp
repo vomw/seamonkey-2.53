@@ -2410,18 +2410,6 @@ TabParent::RecvEnableIMEForPlugin(const bool& aEnable)
 }
 
 mozilla::ipc::IPCResult
-TabParent::RecvDefaultProcOfPluginEvent(const WidgetPluginEvent& aEvent)
-{
-  nsCOMPtr<nsIWidget> widget = GetWidget();
-  if (!widget) {
-    return IPC_OK();
-  }
-
-  widget->DefaultProcOfPluginEvent(aEvent);
-  return IPC_OK();
-}
-
-mozilla::ipc::IPCResult
 TabParent::RecvGetInputContext(widget::IMEState* aState)
 {
   nsCOMPtr<nsIWidget> widget = GetWidget();
