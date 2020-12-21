@@ -500,13 +500,6 @@ ContentEventHandler::GetFocusedContent()
                            getter_AddRefs(focusedWindow));
 }
 
-bool
-ContentEventHandler::IsPlugin(nsIContent* aContent)
-{
-  return aContent &&
-         aContent->GetDesiredIMEState().mEnabled == IMEState::PLUGIN;
-}
-
 nsresult
 ContentEventHandler::QueryContentRect(nsIContent* aContent,
                                       WidgetQueryContentEvent* aEvent)
@@ -2583,9 +2576,7 @@ ContentEventHandler::OnQueryEditorRect(WidgetQueryContentEvent* aEvent)
     return rv;
   }
 
-  nsIContent* focusedContent = GetFocusedContent();
-  rv = QueryContentRect(IsPlugin(focusedContent) ?
-                          focusedContent : mRootContent.get(), aEvent);
+  rv = QueryContentRect(mRootContent.get(), aEvent);
   NS_ENSURE_SUCCESS(rv, rv);
   return NS_OK;
 }
@@ -2825,10 +2816,7 @@ ContentEventHandler::OnQueryDOMWidgetHittest(WidgetQueryContentEvent* aEvent)
   if (contentUnderMouse) {
     nsIWidget* targetWidget = nullptr;
     nsIFrame* targetFrame = contentUnderMouse->GetPrimaryFrame();
-    nsIObjectFrame* pluginFrame = do_QueryFrame(targetFrame);
-    if (pluginFrame) {
-      targetWidget = pluginFrame->GetWidget();
-    } else if (targetFrame) {
+    if (targetFrame) {
       targetWidget = targetFrame->GetNearestWidget();
     }
     if (aEvent->mWidget == targetWidget) {
