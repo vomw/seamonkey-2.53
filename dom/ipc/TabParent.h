@@ -233,9 +233,6 @@ public:
 
   virtual mozilla::ipc::IPCResult RecvSetPluginFocused(const bool& aFocused) override;
 
-  virtual mozilla::ipc::IPCResult
-  RecvEnableIMEForPlugin(const bool& aEnable) override;
-
   virtual mozilla::ipc::IPCResult RecvGetInputContext(
     widget::IMEState* aIMEState) override;
 

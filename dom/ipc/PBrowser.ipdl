@@ -314,11 +314,6 @@ parent:
     nested(inside_cpow) async SetPluginFocused(bool aFocused);
 
     /**
-     * Enable or Disable IME by windowless plugin if plugin has focus.
-     */
-    async EnableIMEForPlugin(bool aEnable);
-
-    /**
      * Request that the parent process move focus to the browser's frame. If
      * canRaise is true, the window can be raised if it is inactive.
      */

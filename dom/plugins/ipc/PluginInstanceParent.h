@@ -317,7 +317,6 @@ public:
                              int32_t* aLength) override;
     virtual mozilla::ipc::IPCResult
     RecvRequestCommitOrCancel(const bool& aCommitted) override;
-    virtual mozilla::ipc::IPCResult RecvEnableIME(const bool& aEnable) override;
 
 private:
     // Create an appropriate platform surface for a background of size
