@@ -22,9 +22,6 @@ std::ostream& operator<<(std::ostream& aStream,
     case IMEState::PASSWORD:
       aStream << "PASSWORD";
       break;
-    case IMEState::PLUGIN:
-      aStream << "PLUGIN";
-      break;
     default:
       aStream << "illegal value";
       break;

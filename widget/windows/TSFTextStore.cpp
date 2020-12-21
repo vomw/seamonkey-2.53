@@ -692,9 +692,6 @@ public:
       case IMEState::PASSWORD:
         AppendLiteral("PASSWORD");
         break;
-      case IMEState::PLUGIN:
-        AppendLiteral("PLUGIN");
-        break;
       case IMEState::UNKNOWN:
         AppendLiteral("UNKNOWN");
         break;

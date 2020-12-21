@@ -802,18 +802,10 @@ PuppetWidget::NotifyIMEOfFocusChange(const IMENotification& aIMENotification)
 
   bool gotFocus = aIMENotification.mMessage == NOTIFY_IME_OF_FOCUS;
   if (gotFocus) {
-    if (mInputContext.mIMEState.mEnabled != IMEState::PLUGIN) {
-      // When IME gets focus, we should initalize all information of the
-      // content.
-      if (NS_WARN_IF(!mContentCache.CacheAll(this, &aIMENotification))) {
-        return NS_ERROR_FAILURE;
-      }
-    } else {
-      // However, if a plugin has focus, only the editor rect information is
-      // available.
-      if (NS_WARN_IF(!mContentCache.CacheEditorRect(this, &aIMENotification))) {
-        return NS_ERROR_FAILURE;
-      }
+    // When IME gets focus, we should initalize all information of the
+    // content.
+    if (NS_WARN_IF(!mContentCache.CacheAll(this, &aIMENotification))) {
+      return NS_ERROR_FAILURE;
     }
   } else {
     // When IME loses focus, we don't need to store anything.
@@ -844,8 +836,7 @@ PuppetWidget::NotifyIMEOfCompositionUpdate(
     return NS_ERROR_FAILURE;
   }
 
-  if (mInputContext.mIMEState.mEnabled != IMEState::PLUGIN &&
-      NS_WARN_IF(!mContentCache.CacheSelection(this, &aIMENotification))) {
+  if (NS_WARN_IF(!mContentCache.CacheSelection(this, &aIMENotification))) {
     return NS_ERROR_FAILURE;
   }
   mTabChild->SendNotifyIMECompositionUpdate(mContentCache, aIMENotification);
@@ -858,11 +849,6 @@ PuppetWidget::NotifyIMEOfTextChange(const IMENotification& aIMENotification)
   MOZ_ASSERT(aIMENotification.mMessage == NOTIFY_IME_OF_TEXT_CHANGE,
              "Passed wrong notification");
   if (!mTabChild) {
-    return NS_ERROR_FAILURE;
-  }
-
-  // While a plugin has focus, text change notification shouldn't be available.
-  if (NS_WARN_IF(mInputContext.mIMEState.mEnabled == IMEState::PLUGIN)) {
     return NS_ERROR_FAILURE;
   }
 
@@ -894,12 +880,6 @@ PuppetWidget::NotifyIMEOfSelectionChange(
     return NS_ERROR_FAILURE;
   }
 
-  // While a plugin has focus, selection change notification shouldn't be
-  // available.
-  if (NS_WARN_IF(mInputContext.mIMEState.mEnabled == IMEState::PLUGIN)) {
-    return NS_ERROR_FAILURE;
-  }
-
   // Note that selection change must be notified after text change if it occurs.
   // Therefore, we don't need to query text content again here.
   mContentCache.SetSelection(
@@ -922,13 +902,6 @@ PuppetWidget::NotifyIMEOfMouseButtonEvent(
     return NS_ERROR_FAILURE;
   }
 
-  // While a plugin has focus, mouse button event notification shouldn't be
-  // available.
-  if (NS_WARN_IF(mInputContext.mIMEState.mEnabled == IMEState::PLUGIN)) {
-    return NS_ERROR_FAILURE;
-  }
-
-
   bool consumedByIME = false;
   if (!mTabChild->SendNotifyIMEMouseButtonEvent(aIMENotification,
                                                 &consumedByIME)) {
@@ -948,10 +921,7 @@ PuppetWidget::NotifyIMEOfPositionChange(const IMENotification& aIMENotification)
   if (NS_WARN_IF(!mContentCache.CacheEditorRect(this, &aIMENotification))) {
     return NS_ERROR_FAILURE;
   }
-  // While a plugin has focus, selection range isn't available.  So, we don't
-  // need to cache it at that time.
-  if (mInputContext.mIMEState.mEnabled != IMEState::PLUGIN &&
-      NS_WARN_IF(!mContentCache.CacheSelection(this, &aIMENotification))) {
+  if (NS_WARN_IF(!mContentCache.CacheSelection(this, &aIMENotification))) {
     return NS_ERROR_FAILURE;
   }
   if (mIMENotificationRequestsOfParent.WantPositionChanged()) {
@@ -1487,14 +1457,6 @@ PuppetWidget::NotifyIME(TextEventDispatcher* aTextEventDispatcher,
 NS_IMETHODIMP_(IMENotificationRequests)
 PuppetWidget::GetIMENotificationRequests()
 {
-  if (mInputContext.mIMEState.mEnabled == IMEState::PLUGIN) {
-    // If a plugin has focus, we cannot receive text nor selection change
-    // in the plugin.  Therefore, PuppetWidget needs to receive only position
-    // change event for updating the editor rect cache.
-    return IMENotificationRequests(
-             mIMENotificationRequestsOfParent.mWantUpdates |
-             IMENotificationRequests::NOTIFY_POSITION_CHANGE);
-  }
   return IMENotificationRequests(
            mIMENotificationRequestsOfParent.mWantUpdates |
            IMENotificationRequests::NOTIFY_TEXT_CHANGE |
