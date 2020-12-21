@@ -1827,14 +1827,6 @@ public:
     virtual void SetPluginFocused(bool& aFocused) = 0;
 
     /*
-     * Tell the plugin has focus.  It is unnecessary to use IPC
-     */
-    bool PluginHasFocus()
-    {
-      return GetInputContext().mIMEState.mEnabled == IMEState::PLUGIN;
-    }
-
-    /*
      * Enable or Disable IME by windowless plugin.
      */
     virtual void EnableIMEForPlugin(bool aEnable)
