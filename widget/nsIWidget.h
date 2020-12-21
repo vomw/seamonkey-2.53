@@ -1835,12 +1835,6 @@ public:
     }
 
     /**
-     * Set IME candidate window position by windowless plugin.
-     */
-    virtual void SetCandidateWindowForPlugin(
-      const mozilla::widget::CandidateWindowPosition& aPosition) = 0;
-
-    /**
      * Handle default action when PluginEvent isn't handled
      */
     virtual void DefaultProcOfPluginEvent(
