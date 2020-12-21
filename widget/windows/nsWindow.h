@@ -309,8 +309,6 @@ public:
 
   const IMEContext& DefaultIMC() const { return mDefaultIMC; }
 
-  virtual void DefaultProcOfPluginEvent(
-                 const mozilla::WidgetPluginEvent& aEvent) override;
   virtual void EnableIMEForPlugin(bool aEnable) override;
 
   void GetCompositorWidgetInitData(mozilla::widget::CompositorWidgetInitData* aInitData) override;
