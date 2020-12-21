@@ -447,8 +447,6 @@ IMEHandler::SetInputContext(nsWindow* aWindow,
   // FYI: If there is no composition, this call will do nothing.
   NotifyIME(aWindow, IMENotification(REQUEST_TO_COMMIT_COMPOSITION));
 
-  const InputContext& oldInputContext = aWindow->GetInputContext();
-
   if (aAction.UserMightRequestOpenVKB()) {
     IMEHandler::MaybeShowOnScreenKeyboard();
   }
@@ -467,10 +465,6 @@ IMEHandler::SetInputContext(nsWindow* aWindow,
       if (sIsIMMEnabled) {
         // Associate IMC with aWindow only when it's necessary.
         AssociateIMEContext(aWindow, enable && NeedsToAssociateIMC());
-      } else if (oldInputContext.mIMEState.mEnabled == IMEState::PLUGIN) {
-        // Disassociate the IME context from the window when plugin loses focus
-        // in pure TSF mode.
-        AssociateIMEContext(aWindow, false);
       }
       if (adjustOpenState) {
         TSFTextStore::SetIMEOpenState(open);

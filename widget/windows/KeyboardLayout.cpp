@@ -1976,18 +1976,13 @@ NativeKey::ComputeUnicharFromScanCode() const
                              MAPVK_VK_TO_CHAR, mKeyboardLayout));
 }
 
-nsEventStatus
-NativeKey::InitKeyEvent(WidgetKeyboardEvent& aKeyEvent,
-                        const MSG* aMsgSentToPlugin) const
-{
-  return InitKeyEvent(aKeyEvent, mModKeyState, aMsgSentToPlugin);
+nsEventStatus NativeKey::InitKeyEvent(WidgetKeyboardEvent& aKeyEvent) const {
+  return InitKeyEvent(aKeyEvent, mModKeyState);
 }
 
-nsEventStatus
-NativeKey::InitKeyEvent(WidgetKeyboardEvent& aKeyEvent,
-                        const ModifierKeyState& aModKeyState,
-                        const MSG* aMsgSentToPlugin) const
-{
+nsEventStatus NativeKey::InitKeyEvent(
+    WidgetKeyboardEvent& aKeyEvent,
+    const ModifierKeyState& aModKeyState) const {
   if (mWidget->Destroyed()) {
     MOZ_CRASH("NativeKey tries to dispatch a key event on destroyed widget");
   }
@@ -2040,10 +2035,6 @@ NativeKey::InitKeyEvent(WidgetKeyboardEvent& aKeyEvent,
   aKeyEvent.mLocation = GetKeyLocation();
   aModKeyState.InitInputEvent(aKeyEvent);
 
-  if (aMsgSentToPlugin) {
-    MaybeInitPluginEventOfKeyEvent(aKeyEvent, *aMsgSentToPlugin);
-  }
-
   KeyboardLayout::NotifyIdleServiceOfUserActivity();
 
   MOZ_LOG(sNativeKeyLogger, LogLevel::Info,
@@ -2061,20 +2052,6 @@ NativeKey::InitKeyEvent(WidgetKeyboardEvent& aKeyEvent,
 
   return aKeyEvent.DefaultPrevented() ? nsEventStatus_eConsumeNoDefault :
                                         nsEventStatus_eIgnore;
-}
-
-void
-NativeKey::MaybeInitPluginEventOfKeyEvent(WidgetKeyboardEvent& aKeyEvent,
-                                          const MSG& aMsgSentToPlugin) const
-{
-  if (mWidget->GetInputContext().mIMEState.mEnabled != IMEState::PLUGIN) {
-    return;
-  }
-  NPEvent pluginEvent;
-  pluginEvent.event = aMsgSentToPlugin.message;
-  pluginEvent.wParam = aMsgSentToPlugin.wParam;
-  pluginEvent.lParam = aMsgSentToPlugin.lParam;
-  aKeyEvent.mPluginEvent.Copy(pluginEvent);
 }
 
 bool
@@ -2215,7 +2192,7 @@ NativeKey::HandleAppCommandMessage() const
       ("%p   NativeKey::HandleAppCommandMessage(), initializing keydown "
        "event...", this));
     WidgetKeyboardEvent keydownEvent(true, eKeyDown, mWidget);
-    nsEventStatus status = InitKeyEvent(keydownEvent, mModKeyState, &mMsg);
+    nsEventStatus status = InitKeyEvent(keydownEvent, mModKeyState);
     MOZ_LOG(sNativeKeyLogger, LogLevel::Info,
       ("%p   NativeKey::HandleAppCommandMessage(), tries to dispatch "
        "keydown event...", this));
@@ -2337,7 +2314,7 @@ NativeKey::HandleAppCommandMessage() const
       ("%p   NativeKey::HandleAppCommandMessage(), initializing keyup "
        "event...", this));
     WidgetKeyboardEvent keyupEvent(true, eKeyUp, mWidget);
-    nsEventStatus status = InitKeyEvent(keyupEvent, mModKeyState, &mMsg);
+    nsEventStatus status = InitKeyEvent(keyupEvent, mModKeyState);
     MOZ_LOG(sNativeKeyLogger, LogLevel::Info,
       ("%p   NativeKey::HandleAppCommandMessage(), dispatching keyup event...",
        this));
@@ -2422,7 +2399,7 @@ NativeKey::HandleKeyDownMessage(bool* aEventDispatched) const
        "event...", this));
 
     WidgetKeyboardEvent keydownEvent(true, eKeyDown, mWidget);
-    nsEventStatus status = InitKeyEvent(keydownEvent, mModKeyState, &mMsg);
+    nsEventStatus status = InitKeyEvent(keydownEvent, mModKeyState);
     MOZ_LOG(sNativeKeyLogger, LogLevel::Info,
       ("%p   NativeKey::HandleKeyDownMessage(), dispatching keydown event...",
        this));
@@ -2692,7 +2669,7 @@ NativeKey::HandleCharMessage(const MSG& aCharMsg,
   if (modKeyState.IsAltGr() && IsPrintableCharMessage(aCharMsg)) {
     modKeyState.Unset(MODIFIER_ALT | MODIFIER_CONTROL);
   }
-  nsEventStatus status = InitKeyEvent(keypressEvent, modKeyState, &aCharMsg);
+  nsEventStatus status = InitKeyEvent(keypressEvent, modKeyState);
   MOZ_LOG(sNativeKeyLogger, LogLevel::Info,
     ("%p   NativeKey::HandleCharMessage(), dispatching keypress event...",
      this));
@@ -2754,7 +2731,7 @@ NativeKey::HandleKeyUpMessage(bool* aEventDispatched) const
     ("%p   NativeKey::HandleKeyUpMessage(), initializing keyup event...",
      this));
   WidgetKeyboardEvent keyupEvent(true, eKeyUp, mWidget);
-  nsEventStatus status = InitKeyEvent(keyupEvent, mModKeyState, &mMsg);
+  nsEventStatus status = InitKeyEvent(keyupEvent, mModKeyState);
   MOZ_LOG(sNativeKeyLogger, LogLevel::Info,
     ("%p   NativeKey::HandleKeyUpMessage(), dispatching keyup event...",
      this));
@@ -3414,8 +3391,7 @@ NativeKey::DispatchKeyPressEventsWithRetrievedCharMessages() const
   // messages because we need to set each message to each eKeyPress event.
   bool needsCallback = mFollowingCharMsgs.Length() > 1;
   nsEventStatus status =
-    InitKeyEvent(keypressEvent, modKeyState,
-                 !needsCallback ? &mFollowingCharMsgs[0] : nullptr);
+    InitKeyEvent(keypressEvent, modKeyState);
   MOZ_LOG(sNativeKeyLogger, LogLevel::Info,
     ("%p   NativeKey::DispatchKeyPressEventsWithRetrievedCharMessages(), "
      "dispatching keypress event(s)...", this));
@@ -3506,9 +3482,7 @@ NativeKey::WillDispatchKeyboardEvent(WidgetKeyboardEvent& aKeyboardEvent,
         continue;
       }
       if (foundPrintableCharMessages++ == aIndex) {
-        // Found message which caused the eKeyPress event.  Let's set the
-        // message for plugin if it's necessary.
-        MaybeInitPluginEventOfKeyEvent(aKeyboardEvent, mFollowingCharMsgs[i]);
+        // Found message which caused the eKeyPress event.
         break;
       }
     }
