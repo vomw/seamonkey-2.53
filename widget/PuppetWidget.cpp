@@ -1381,25 +1381,6 @@ PuppetWidget::GetCurrentWidgetListener()
 }
 
 void
-PuppetWidget::EnableIMEForPlugin(bool aEnable)
-{
-  if (!mTabChild) {
-    return;
-  }
-
-  // If current IME state isn't plugin, we ignore this call.
-  if (NS_WARN_IF(HaveValidInputContextCache() &&
-                 mInputContext.mIMEState.mEnabled != IMEState::UNKNOWN &&
-                 mInputContext.mIMEState.mEnabled != IMEState::PLUGIN)) {
-    return;
-  }
-
-  // We don't have valid state in cache or state is plugin, so delegate to
-  // chrome process.
-  mTabChild->SendEnableIMEForPlugin(aEnable);
-}
-
-void
 PuppetWidget::ZoomToRect(const uint32_t& aPresShellId,
                          const FrameMetrics::ViewID& aViewId,
                          const CSSRect& aRect,
