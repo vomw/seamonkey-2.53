@@ -136,7 +136,6 @@ private:
   static InputContextAction::Cause sLastContextActionCause;
 
   static bool sForceDisableCurrentIMM_IME;
-  static bool sPluginHasFocus;
 
 #ifdef NS_ENABLE_TSF
   static decltype(SetInputScopes)* sSetInputScopes;
@@ -149,7 +148,7 @@ private:
   static bool sIsIMMEnabled;
   static bool sAssociateIMCOnlyWhenIMM_IMEActive;
 
-  static bool IsTSFAvailable() { return (sIsInTSFMode && !sPluginHasFocus); }
+  static bool IsTSFAvailable() { return (sIsInTSFMode); }
   static bool IsIMMActive();
 
   static void MaybeShowOnScreenKeyboard();
