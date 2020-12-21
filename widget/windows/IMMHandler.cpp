@@ -315,13 +315,6 @@ IMMHandler::IsComposingOnOurEditor()
 
 // static
 bool
-IMMHandler::IsComposingOnPlugin()
-{
-  return gIMMHandler && gIMMHandler->mIsComposingOnPlugin;
-}
-
-// static
-bool
 IMMHandler::IsComposingWindow(nsWindow* aWindow)
 {
   return gIMMHandler && gIMMHandler->mComposingWindow == aWindow;
@@ -443,7 +436,6 @@ IMMHandler::IMMHandler()
   , mCursorPosition(NO_IME_CARET)
   , mCompositionStart(0)
   , mIsComposing(false)
-  , mIsComposingOnPlugin(false)
   , mNativeCaretIsCreated(false)
 {
   MOZ_LOG(gIMMLog, LogLevel::Debug, ("IMMHandler is created"));
@@ -661,15 +653,6 @@ IMMHandler::ProcessMessage(nsWindow* aWindow,
   // if the new window handle is not focused, probably, we should not start
   // the composition, however, such case should not be, it's just bad scenario.
 
-  // When a plug-in has focus, we should dispatch the IME events to
-  // the plug-in at first.
-  if (aWindow->PluginHasFocus()) {
-      bool ret = false;
-      if (ProcessMessageForPlugin(aWindow, msg, wParam, lParam, ret, aResult)) {
-        return ret;
-      }
-  }
-
   aResult.mResult = 0;
   switch (msg) {
     case WM_INPUTLANGCHANGE:
@@ -704,54 +687,6 @@ IMMHandler::ProcessMessage(nsWindow* aWindow,
     default:
       return false;
   };
-}
-
-// static
-bool
-IMMHandler::ProcessMessageForPlugin(nsWindow* aWindow,
-                                    UINT msg,
-                                    WPARAM& wParam,
-                                    LPARAM& lParam,
-                                    bool& aRet,
-                                    MSGResult& aResult)
-{
-  aResult.mResult = 0;
-  aResult.mConsumed = false;
-  switch (msg) {
-    case WM_INPUTLANGCHANGEREQUEST:
-    case WM_INPUTLANGCHANGE:
-      aWindow->DispatchPluginEvent(msg, wParam, lParam, false);
-      aRet = ProcessInputLangChangeMessage(aWindow, wParam, lParam, aResult);
-      return true;
-    case WM_IME_CHAR:
-      EnsureHandlerInstance();
-      aRet = gIMMHandler->OnIMECharOnPlugin(aWindow, wParam, lParam, aResult);
-      return true;
-    case WM_IME_SETCONTEXT:
-      aRet = OnIMESetContextOnPlugin(aWindow, wParam, lParam, aResult);
-      return true;
-    case WM_CHAR:
-      if (!gIMMHandler) {
-        return true;
-      }
-      aRet = gIMMHandler->OnCharOnPlugin(aWindow, wParam, lParam, aResult);
-      return true;
-    case WM_IME_COMPOSITIONFULL:
-    case WM_IME_CONTROL:
-    case WM_IME_KEYDOWN:
-    case WM_IME_KEYUP:
-    case WM_IME_SELECT:
-      aResult.mConsumed =
-        aWindow->DispatchPluginEvent(msg, wParam, lParam, false);
-      aRet = true;
-      return true;
-    case WM_IME_REQUEST:
-       // Our plugin implementation is alwasy OOP.  So WM_IME_REQUEST doesn't
-       // allow that parameter is pointer and shouldn't handle into Gecko.
-       aRet = false;
-       return true;
-  }
-  return false;
 }
 
 /****************************************************************************
@@ -1119,104 +1054,6 @@ IMMHandler::OnChar(nsWindow* aWindow,
   // a windowless plug-in.
   aResult.mConsumed = true;
   return aResult.mConsumed;
-}
-
-/****************************************************************************
- * message handlers for plug-in
- ****************************************************************************/
-
-bool
-IMMHandler::OnIMECharOnPlugin(nsWindow* aWindow,
-                              WPARAM wParam,
-                              LPARAM lParam,
-                              MSGResult& aResult)
-{
-  MOZ_LOG(gIMMLog, LogLevel::Info,
-    ("OnIMECharOnPlugin, hWnd=%08x, char=%08x, scancode=%08x",
-     aWindow->GetWindowHandle(), wParam, lParam));
-
-  aResult.mConsumed =
-    aWindow->DispatchPluginEvent(WM_IME_CHAR, wParam, lParam, true);
-
-  if (!aResult.mConsumed) {
-    // Record the WM_CHAR messages which are going to be coming.
-    EnsureHandlerInstance();
-    EnqueueIMECharRecords(wParam, lParam);
-  }
-  return true;
-}
-
-// static
-bool
-IMMHandler::OnIMESetContextOnPlugin(nsWindow* aWindow,
-                                    WPARAM wParam,
-                                    LPARAM lParam,
-                                    MSGResult& aResult)
-{
-  MOZ_LOG(gIMMLog, LogLevel::Info,
-    ("OnIMESetContextOnPlugin, hWnd=%08x, %s, lParam=%08x",
-     aWindow->GetWindowHandle(), wParam ? "Active" : "Deactive", lParam));
-
-  // If the IME context becomes active on a plug-in, we should commit
-  // our composition.  And also we should cancel the composition on new
-  // window.  Note that if IsTopLevelWindowOfComposition(aWindow) returns
-  // true, we should ignore the message here, see the comment in
-  // OnIMESetContext() for the detail.
-  if (wParam && gIMMHandler && !IsTopLevelWindowOfComposition(aWindow)) {
-    if (gIMMHandler->CommitCompositionOnPreviousWindow(aWindow)) {
-      CancelComposition(aWindow);
-    }
-  }
-
-  // Dispatch message to the plug-in.
-  // XXX When a windowless plug-in gets focus, we should send
-  //     WM_IME_SETCONTEXT
-  aWindow->DispatchPluginEvent(WM_IME_SETCONTEXT, wParam, lParam, false);
-
-  // We should send WM_IME_SETCONTEXT to the DefWndProc here.  It shouldn't
-  // be received on ancestor windows, see OnIMESetContext() for the detail.
-  aResult.mResult = ::DefWindowProc(aWindow->GetWindowHandle(),
-                                    WM_IME_SETCONTEXT, wParam, lParam);
-
-  // Don't synchronously dispatch the pending events when we receive
-  // WM_IME_SETCONTEXT because we get it during plugin destruction.
-  // (bug 491848)
-  aResult.mConsumed = true;
-  return true;
-}
-
-bool
-IMMHandler::OnCharOnPlugin(nsWindow* aWindow,
-                           WPARAM wParam,
-                           LPARAM lParam,
-                           MSGResult& aResult)
-{
-  NS_WARNING("OnCharOnPlugin");
-  if (mIsComposing) {
-    aWindow->NotifyIME(REQUEST_TO_COMMIT_COMPOSITION);
-    return true;
-  }
-
-  // We should never consume char message on windowless plugin.
-  aResult.mConsumed = false;
-  if (IsIMECharRecordsEmpty()) {
-    return false;
-  }
-
-  WPARAM recWParam;
-  LPARAM recLParam;
-  DequeueIMECharRecords(recWParam, recLParam);
-  MOZ_LOG(gIMMLog, LogLevel::Info,
-    ("OnCharOnPlugin, aWindow=%p, wParam=%08x, lParam=%08x, "
-     "recorded: wParam=%08x, lParam=%08x",
-     aWindow->GetWindowHandle(), wParam, lParam, recWParam, recLParam));
-  // If an unexpected char message comes, we should reset the records,
-  // of course, this shouldn't happen.
-  if (recWParam != wParam || recLParam != lParam) {
-    ResetIMECharRecords();
-  }
-  // WM_CHAR on plug-in is always handled by nsWindow.
-  return false;
 }
 
 /****************************************************************************
@@ -2383,67 +2220,6 @@ IMMHandler::SetIMERelatedWindowsPos(nsWindow* aWindow,
   }
 
   return true;
-}
-
-void
-IMMHandler::SetIMERelatedWindowsPosOnPlugin(nsWindow* aWindow,
-                                            const IMEContext& aContext)
-{
-  WidgetQueryContentEvent editorRectEvent(true, eQueryEditorRect, aWindow);
-  aWindow->InitEvent(editorRectEvent);
-  DispatchEvent(aWindow, editorRectEvent);
-  if (!editorRectEvent.mSucceeded) {
-    MOZ_LOG(gIMMLog, LogLevel::Info,
-      ("SetIMERelatedWindowsPosOnPlugin, "
-       "FAILED, due to eQueryEditorRect failure"));
-    return;
-  }
-
-  // Clip the plugin rect by the client rect of the window because composition
-  // window needs to be specified the position in the client area.
-  nsWindow* toplevelWindow = aWindow->GetTopLevelWindow(false);
-  LayoutDeviceIntRect pluginRectInScreen =
-    editorRectEvent.mReply.mRect + toplevelWindow->WidgetToScreenOffset();
-  LayoutDeviceIntRect winRectInScreen = aWindow->GetClientBounds();
-  // composition window cannot be positioned on the edge of client area.
-  winRectInScreen.width--;
-  winRectInScreen.height--;
-  LayoutDeviceIntRect clippedPluginRect;
-  clippedPluginRect.x =
-    std::min(std::max(pluginRectInScreen.x, winRectInScreen.x),
-             winRectInScreen.XMost());
-  clippedPluginRect.y =
-    std::min(std::max(pluginRectInScreen.y, winRectInScreen.y),
-             winRectInScreen.YMost());
-  int32_t xMost = std::min(pluginRectInScreen.XMost(), winRectInScreen.XMost());
-  int32_t yMost = std::min(pluginRectInScreen.YMost(), winRectInScreen.YMost());
-  clippedPluginRect.width = std::max(0, xMost - clippedPluginRect.x);
-  clippedPluginRect.height = std::max(0, yMost - clippedPluginRect.y);
-  clippedPluginRect -= aWindow->WidgetToScreenOffset();
-
-  // Cover the plugin with native caret.  This prevents IME's window and plugin
-  // overlap.
-  if (mNativeCaretIsCreated) {
-    ::DestroyCaret();
-  }
-  mNativeCaretIsCreated =
-    ::CreateCaret(aWindow->GetWindowHandle(), nullptr,
-                  clippedPluginRect.width, clippedPluginRect.height);
-  ::SetCaretPos(clippedPluginRect.x, clippedPluginRect.y);
-
-  // Set the composition window to bottom-left of the clipped plugin.
-  // As far as we know, there is no IME for RTL language.  Therefore, this code
-  // must not need to take care of RTL environment.
-  COMPOSITIONFORM compForm;
-  compForm.dwStyle = CFS_POINT;
-  compForm.ptCurrentPos.x = clippedPluginRect.BottomLeft().x;
-  compForm.ptCurrentPos.y = clippedPluginRect.BottomLeft().y;
-  if (!::ImmSetCompositionWindow(aContext.get(), &compForm)) {
-    MOZ_LOG(gIMMLog, LogLevel::Info,
-      ("SetIMERelatedWindowsPosOnPlugin, "
-       "FAILED, due to ::ImmSetCompositionWindow() failure"));
-    return;
-  }
 }
 
 void

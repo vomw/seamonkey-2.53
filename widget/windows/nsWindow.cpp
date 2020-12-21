@@ -4959,57 +4959,6 @@ LRESULT CALLBACK nsWindow::WindowProcInternal(HWND hWnd, UINT msg, WPARAM wParam
   return res;
 }
 
-// The main windows message processing method for plugins.
-// The result means whether this method processed the native
-// event for plugin. If false, the native event should be
-// processed by the caller self.
-bool
-nsWindow::ProcessMessageForPlugin(const MSG &aMsg,
-                                  MSGResult& aResult)
-{
-  aResult.mResult = 0;
-  aResult.mConsumed = true;
-
-  bool eventDispatched = false;
-  switch (aMsg.message) {
-    case WM_CHAR:
-    case WM_SYSCHAR:
-      aResult.mResult = ProcessCharMessage(aMsg, &eventDispatched);
-      break;
-
-    case WM_KEYUP:
-    case WM_SYSKEYUP:
-      aResult.mResult = ProcessKeyUpMessage(aMsg, &eventDispatched);
-      break;
-
-    case WM_KEYDOWN:
-    case WM_SYSKEYDOWN:
-      aResult.mResult = ProcessKeyDownMessage(aMsg, &eventDispatched);
-      break;
-
-    case WM_DEADCHAR:
-    case WM_SYSDEADCHAR:
-
-    case WM_CUT:
-    case WM_COPY:
-    case WM_PASTE:
-    case WM_CLEAR:
-    case WM_UNDO:
-      break;
-
-    default:
-      return false;
-  }
-
-  if (!eventDispatched) {
-    aResult.mConsumed = nsWindowBase::DispatchPluginEvent(aMsg);
-  }
-  if (!Destroyed()) {
-    DispatchPendingEvents();
-  }
-  return true;
-}
-
 static void ForceFontUpdate()
 {
   // update device context font cache
@@ -5056,13 +5005,6 @@ nsWindow::ExternalHandlerProcessMessage(UINT aMessage,
   if (MouseScrollHandler::ProcessMessage(this, aMessage, aWParam, aLParam,
                                          aResult)) {
     return true;
-  }
-
-  if (PluginHasFocus()) {
-    MSG nativeMsg = WinUtils::InitMSG(aMessage, aWParam, aLParam, mWnd);
-    if (ProcessMessageForPlugin(nativeMsg, aResult)) {
-      return true;
-    }
   }
 
   return false;
