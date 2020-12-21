@@ -1400,17 +1400,6 @@ PuppetWidget::GetCurrentWidgetListener()
 }
 
 void
-PuppetWidget::SetCandidateWindowForPlugin(
-                const CandidateWindowPosition& aPosition)
-{
-  if (!mTabChild) {
-    return;
-  }
-
-  mTabChild->SendSetCandidateWindowForPlugin(aPosition);
-}
-
-void
 PuppetWidget::EnableIMEForPlugin(bool aEnable)
 {
   if (!mTabChild) {

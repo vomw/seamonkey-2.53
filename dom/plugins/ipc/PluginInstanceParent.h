@@ -316,9 +316,6 @@ public:
                              nsTArray<uint8_t>* aBuffer,
                              int32_t* aLength) override;
     virtual mozilla::ipc::IPCResult
-    RecvSetCandidateWindow(
-        const mozilla::widget::CandidateWindowPosition& aPosition) override;
-    virtual mozilla::ipc::IPCResult
     RecvRequestCommitOrCancel(const bool& aCommitted) override;
     virtual mozilla::ipc::IPCResult RecvEnableIME(const bool& aEnable) override;
 
