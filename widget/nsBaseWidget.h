@@ -278,10 +278,6 @@ public:
                                          nsString& aCommitted) override
                           { return NS_ERROR_NOT_IMPLEMENTED; }
   virtual void            SetPluginFocused(bool& aFocused) override {}
-  virtual void            SetCandidateWindowForPlugin(
-                            const mozilla::widget::CandidateWindowPosition&
-                              aPosition) override
-                          { }
   virtual void            DefaultProcOfPluginEvent(
                             const mozilla::WidgetPluginEvent& aEvent) override
                           { }

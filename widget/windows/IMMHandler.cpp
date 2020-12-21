@@ -2794,40 +2794,6 @@ IMMHandler::OnKeyDownEvent(nsWindow* aWindow,
   }
 }
 
-// static
-void
-IMMHandler::SetCandidateWindow(nsWindow* aWindow, CANDIDATEFORM* aForm)
-{
-  // Hack for ATOK 2011 - 2016 (Japanese IME).  They refer native caret
-  // position at deciding candidate window position.  Note that we cannot
-  // check active IME since TIPs are wrapped and hidden by CUAS.
-  if (aWindow->PluginHasFocus()) {
-    // We cannot retrieve proper character height from plugin.  Therefore,
-    // we should assume that the caret height is always 20px since if less than
-    // this height, candidate window may overlap with composition string when
-    // there is no enough space under composition string to show candidate
-    // window.
-    static const int32_t kCaretHeight = 20;
-    if (sNativeCaretIsCreatedForPlugin) {
-      ::DestroyCaret();
-    }
-    sNativeCaretIsCreatedForPlugin =
-      ::CreateCaret(aWindow->GetWindowHandle(), nullptr, 0, kCaretHeight);
-    if (sNativeCaretIsCreatedForPlugin) {
-      LayoutDeviceIntPoint caretPosition(aForm->ptCurrentPos.x,
-                                         aForm->ptCurrentPos.y - kCaretHeight);
-      nsWindow* toplevelWindow = aWindow->GetTopLevelWindow(false);
-      if (toplevelWindow && toplevelWindow != aWindow) {
-        caretPosition += toplevelWindow->WidgetToScreenOffset();
-        caretPosition -= aWindow->WidgetToScreenOffset();
-      }
-      ::SetCaretPos(caretPosition.x, caretPosition.y);
-    }
-  }
-  IMEContext context(aWindow);
-  ::ImmSetCandidateWindow(context.get(), aForm);
-}
-
 // staitc
 void
 IMMHandler::DefaultProcOfPluginEvent(nsWindow* aWindow, const NPEvent* aEvent)
