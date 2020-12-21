@@ -695,19 +695,8 @@ IMEStateManager::OnChangeFocusInternal(nsPresContext* aPresContext,
   sPresContext = aPresContext;
   sContent = aContent;
 
-  // Don't call CreateIMEContentObserver() here except when a plugin gets
-  // focus because it will be called from the focus event handler of focused
-  // editor.
-  if (newState.mEnabled == IMEState::PLUGIN) {
-    CreateIMEContentObserver(nullptr);
-    if (sActiveIMEContentObserver) {
-      MOZ_LOG(sISMLog, LogLevel::Debug,
-        ("  OnChangeFocusInternal(), an "
-         "IMEContentObserver instance is created for plugin and trying to "
-         "flush its pending notifications..."));
-      sActiveIMEContentObserver->TryToFlushPendingNotifications(false);
-    }
-  }
+  // Don't call CreateIMEContentObserver() here  because it will be called from
+  // the focus event handler of focused editor.
 
   return NS_OK;
 }
@@ -884,7 +873,7 @@ IMEStateManager::OnFocusInEditor(nsPresContext* aPresContext,
     DestroyIMEContentObserver();
   }
 
-  CreateIMEContentObserver(&aEditorBase);
+  CreateIMEContentObserver(aEditorBase);
 
   // Let's flush the focus notification now.
   if (sActiveIMEContentObserver) {
@@ -933,7 +922,7 @@ IMEStateManager::OnEditorDestroying(EditorBase& aEditorBase)
 void
 IMEStateManager::UpdateIMEState(const IMEState& aNewIMEState,
                                 nsIContent* aContent,
-                                EditorBase* aEditorBase)
+                                EditorBase& aEditorBase)
 {
   MOZ_LOG(sISMLog, LogLevel::Info,
     ("UpdateIMEState(aNewIMEState={ mEnabled=%s, "
@@ -941,7 +930,7 @@ IMEStateManager::UpdateIMEState(const IMEState& aNewIMEState,
      "sPresContext=0x%p, sContent=0x%p, sWidget=0x%p (available: %s), "
      "sActiveIMEContentObserver=0x%p, sIsGettingNewIMEState=%s",
      GetIMEStateEnabledName(aNewIMEState.mEnabled),
-     GetIMEStateSetOpenName(aNewIMEState.mOpen), aContent, aEditorBase,
+     GetIMEStateSetOpenName(aNewIMEState.mOpen), aContent, &aEditorBase,
      sPresContext.get(), sContent.get(),
      sWidget, GetBoolName(sWidget && !sWidget->Destroyed()),
      sActiveIMEContentObserver.get(),
@@ -954,14 +943,7 @@ IMEStateManager::UpdateIMEState(const IMEState& aNewIMEState,
     return;
   }
 
-  nsCOMPtr<nsIPresShell> presShell;
-  if (!aEditorBase) {
-    MOZ_ASSERT(aContent, "we must have content");
-    nsIDocument* doc = aContent->OwnerDoc();
-    presShell = doc->GetShell();
-  } else {
-    presShell = aEditorBase->GetPresShell();
-  }
+  nsCOMPtr<nsIPresShell> presShell(aEditorBase.GetPresShell());
 
   if (NS_WARN_IF(!presShell)) {
     MOZ_LOG(sISMLog, LogLevel::Error,
@@ -1009,7 +991,7 @@ IMEStateManager::UpdateIMEState(const IMEState& aNewIMEState,
     return;
   }
 
-  nsCOMPtr<nsIWidget> widget(sWidget);
+  OwningNonNull<nsIWidget> widget(*sWidget);
 
   MOZ_ASSERT(!sPresContext->GetRootWidget() ||
              sPresContext->GetRootWidget() == widget);
@@ -1022,7 +1004,8 @@ IMEStateManager::UpdateIMEState(const IMEState& aNewIMEState,
       ("  UpdateIMEState(), try to reinitialize the "
        "active IMEContentObserver"));
     RefPtr<IMEContentObserver> contentObserver = sActiveIMEContentObserver;
-    if (!contentObserver->MaybeReinitialize(widget, sPresContext,
+    OwningNonNull<nsPresContext> presContext(*sPresContext);
+    if (!contentObserver->MaybeReinitialize(widget, presContext,
                                             aContent, aEditorBase)) {
       MOZ_LOG(sISMLog, LogLevel::Error,
         ("  UpdateIMEState(), failed to reinitialize the "
@@ -1873,15 +1856,13 @@ IMEStateManager::DestroyIMEContentObserver()
 }
 
 // static
-void
-IMEStateManager::CreateIMEContentObserver(EditorBase* aEditorBase)
-{
+void IMEStateManager::CreateIMEContentObserver(EditorBase& aEditorBase) {
   MOZ_LOG(sISMLog, LogLevel::Info,
     ("CreateIMEContentObserver(aEditorBase=0x%p), "
      "sPresContext=0x%p, sContent=0x%p, sWidget=0x%p (available: %s), "
      "sActiveIMEContentObserver=0x%p, "
      "sActiveIMEContentObserver->IsManaging(sPresContext, sContent)=%s",
-     aEditorBase, sPresContext.get(), sContent.get(),
+     &aEditorBase, sPresContext.get(), sContent.get(),
      sWidget, GetBoolName(sWidget && !sWidget->Destroyed()),
      sActiveIMEContentObserver.get(),
      GetBoolName(sActiveIMEContentObserver ?
@@ -1902,7 +1883,7 @@ IMEStateManager::CreateIMEContentObserver(EditorBase* aEditorBase)
     return; // Sometimes, there are no widgets.
   }
 
-  nsCOMPtr<nsIWidget> widget(sWidget);
+  OwningNonNull<nsIWidget> widget(*sWidget);
 
   // If it's not text editable, we don't need to create IMEContentObserver.
   if (!IsIMEObserverNeeded(widget->GetInputContext().mIMEState)) {
@@ -1919,6 +1900,13 @@ IMEStateManager::CreateIMEContentObserver(EditorBase* aEditorBase)
     return;
   }
 
+  if (NS_WARN_IF(!sPresContext)) {
+    MOZ_LOG(sISMLog, LogLevel::Error,
+            ("  CreateIMEContentObserver(), FAILED due to "
+             "the nsPresContext is nullptr"));
+    return;
+  }
+
   MOZ_ASSERT(sPresContext->GetRootWidget() == widget);
 
   MOZ_LOG(sISMLog, LogLevel::Debug,
@@ -1930,7 +1918,8 @@ IMEStateManager::CreateIMEContentObserver(EditorBase* aEditorBase)
   // instance.  So, sActiveIMEContentObserver would be replaced with new one.
   // We should hold the current instance here.
   RefPtr<IMEContentObserver> activeIMEContentObserver(sActiveIMEContentObserver);
-  activeIMEContentObserver->Init(widget, sPresContext, sContent, aEditorBase);
+  OwningNonNull<nsPresContext> presContext(*sPresContext);
+  activeIMEContentObserver->Init(widget, presContext, sContent, aEditorBase);
 }
 
 // static
