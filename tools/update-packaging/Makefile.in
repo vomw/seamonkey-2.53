@@ -27,7 +27,7 @@ full-update:: complete-patch
 
 ifeq ($(OS_TARGET), WINNT)
 MOZ_PKG_FORMAT	:= SFX7Z
-UNPACKAGE	= '$(subst $(DIST),$(ABS_DIST),$(INSTALLER_PACKAGE))'
+UNPACKAGE	= '$(ABS_DIST)/install/sea/$(PKG_INST_BASENAME).exe'
 endif
 
 include $(topsrcdir)/config/rules.mk
