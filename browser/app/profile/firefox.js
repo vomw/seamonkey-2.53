@@ -701,9 +701,6 @@ pref("browser.preferences.useOldOrganization", false);
 
 pref("browser.preferences.defaultPerformanceSettings.enabled", true);
 
-pref("browser.download.show_plugins_in_list", true);
-pref("browser.download.hide_plugins_without_extensions", true);
-
 // Backspace and Shift+Backspace behavior
 // 0 goes Back/Forward
 // 1 act like PgUp/PgDown
