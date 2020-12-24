@@ -731,14 +731,6 @@ PuppetWidget::StartPluginIME(const mozilla::WidgetKeyboardEvent& aKeyboardEvent,
   return NS_OK;
 }
 
-void
-PuppetWidget::SetPluginFocused(bool& aFocused)
-{
-  if (mTabChild) {
-    mTabChild->SendSetPluginFocused(aFocused);
-  }
-}
-
 // When this widget caches input context and currently managed by
 // IMEStateManager, the cache is valid.
 bool

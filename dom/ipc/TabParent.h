@@ -231,8 +231,6 @@ public:
                      const int32_t& aPanelY,
                      nsString* aCommitted) override;
 
-  virtual mozilla::ipc::IPCResult RecvSetPluginFocused(const bool& aFocused) override;
-
   virtual mozilla::ipc::IPCResult RecvGetInputContext(int32_t* aIMEEnabled,
                                                       int32_t* aIMEOpen) override;
 
