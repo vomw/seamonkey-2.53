@@ -31,11 +31,6 @@ public:
   NS_IMPL_FROMCONTENT_HTML_WITH_TAG(HTMLEmbedElement, embed)
   virtual int32_t TabIndexDefault() override;
 
-#ifdef XP_MACOSX
-  // nsIDOMEventTarget
-  NS_IMETHOD PostHandleEvent(EventChainPostVisitor& aVisitor) override;
-#endif
-
   // EventTarget
   virtual void AsyncEventRunning(AsyncEventDispatcher* aEvent) override;
 
