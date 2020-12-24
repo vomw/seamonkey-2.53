@@ -225,12 +225,6 @@ public:
                                     bool* aIsCommitted,
                                     nsString* aCommittedString) override;
 
-  virtual mozilla::ipc::IPCResult
-  RecvStartPluginIME(const WidgetKeyboardEvent& aKeyboardEvent,
-                     const int32_t& aPanelX,
-                     const int32_t& aPanelY,
-                     nsString* aCommitted) override;
-
   virtual mozilla::ipc::IPCResult RecvGetInputContext(
     widget::IMEState* aIMEState) override;
 
