@@ -16,6 +16,10 @@ namespace gl {
 class GLContext;
 } // namespace gl
 
+namespace layers {
+class GLManager;
+}
+
 namespace widget {
 
 // Manages a texture which can resize dynamically, binds to the
