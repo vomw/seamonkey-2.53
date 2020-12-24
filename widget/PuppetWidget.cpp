@@ -718,19 +718,6 @@ PuppetWidget::RequestIMEToCommitComposition(bool aCancel)
   return NS_OK;
 }
 
-nsresult
-PuppetWidget::StartPluginIME(const mozilla::WidgetKeyboardEvent& aKeyboardEvent,
-                             int32_t aPanelX, int32_t aPanelY,
-                             nsString& aCommitted)
-{
-  if (!mTabChild ||
-      !mTabChild->SendStartPluginIME(aKeyboardEvent, aPanelX,
-                                     aPanelY, &aCommitted)) {
-    return NS_ERROR_FAILURE;
-  }
-  return NS_OK;
-}
-
 // When this widget caches input context and currently managed by
 // IMEStateManager, the cache is valid.
 bool
