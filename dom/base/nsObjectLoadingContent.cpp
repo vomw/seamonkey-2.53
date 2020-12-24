@@ -844,10 +844,6 @@ nsObjectLoadingContent::InstantiatePluginInstance(bool aIsLoading)
                             NS_LITERAL_STRING("PluginInstantiated"));
   NS_DispatchToCurrentThread(ev);
 
-#ifdef XP_MACOSX
-  HTMLObjectElement::HandlePluginInstantiated(thisContent->AsElement());
-#endif
-
   return NS_OK;
 }
 
@@ -2715,10 +2711,6 @@ nsObjectLoadingContent::PluginCrashed(nsIPluginTag* aPluginTag,
 
   nsCOMPtr<nsIContent> thisContent =
     do_QueryInterface(static_cast<nsIImageLoadingContent*>(this));
-
-#ifdef XP_MACOSX
-  HTMLObjectElement::HandlePluginCrashed(thisContent->AsElement());
-#endif
 
   PluginDestroyed();
 
