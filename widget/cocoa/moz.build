@@ -23,7 +23,6 @@ EXPORTS += [
 ]
 
 UNIFIED_SOURCES += [
-    'ComplexTextInputPanel.mm',
     'GfxInfo.mm',
     'NativeKeyBindings.mm',
     'nsAppShell.mm',
