@@ -12,6 +12,7 @@
 #include "nsCocoaUtils.h"
 
 #include "mozilla/Preferences.h"
+#include "nsXULAppAPI.h"  // for XRE_IsContentProcess()
 
 using namespace mozilla;
 
