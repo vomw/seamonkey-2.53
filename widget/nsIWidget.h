@@ -1803,15 +1803,6 @@ public:
                    int32_t aPanelX, int32_t aPanelY,
                    nsString& aCommitted) = 0;
 
-    /**
-     * Tells the widget whether or not a plugin (inside the widget) has the
-     * keyboard focus.  Should be sent when the keyboard focus changes too or
-     * from a plugin.
-     *
-     * aFocused  Whether or not a plugin is focused
-     */
-    virtual void SetPluginFocused(bool& aFocused) = 0;
-
     /*
      * Notifies the input context changes.
      */
