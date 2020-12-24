@@ -1789,20 +1789,6 @@ public:
      */
     virtual nsresult NotifyIME(const IMENotification& aIMENotification) = 0;
 
-    /**
-     * Start plugin IME.  If this results in a string getting committed, the
-     * result is in aCommitted (otherwise aCommitted is empty).
-     *
-     * aKeyboardEvent     The event with which plugin IME is to be started
-     * panelX and panelY  Location in screen coordinates of the IME input panel
-     *                    (should be just under the plugin)
-     * aCommitted         The string committed during IME -- otherwise empty
-     */
-    virtual MOZ_MUST_USE nsresult
-    StartPluginIME(const mozilla::WidgetKeyboardEvent& aKeyboardEvent,
-                   int32_t aPanelX, int32_t aPanelY,
-                   nsString& aCommitted) = 0;
-
     /*
      * Notifies the input context changes.
      */

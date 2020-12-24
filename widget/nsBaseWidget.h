@@ -272,11 +272,6 @@ public:
   virtual nsresult        ForceUpdateNativeMenuAt(const nsAString& indexString) override { return NS_ERROR_NOT_IMPLEMENTED; }
   virtual nsresult        NotifyIME(const IMENotification& aIMENotification)
                             override final;
-  virtual MOZ_MUST_USE nsresult
-                          StartPluginIME(const mozilla::WidgetKeyboardEvent& aKeyboardEvent,
-                                         int32_t aPanelX, int32_t aPanelY,
-                                         nsString& aCommitted) override
-                          { return NS_ERROR_NOT_IMPLEMENTED; }
   virtual MOZ_MUST_USE nsresult AttachNativeKeyEvent(mozilla::WidgetKeyboardEvent& aEvent) override { return NS_ERROR_NOT_IMPLEMENTED; }
   bool                    ComputeShouldAccelerate();
   virtual bool            WidgetTypeSupportsAcceleration() { return true; }
