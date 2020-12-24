@@ -15,10 +15,13 @@
 #include "nsICrashReporter.h"
 #include "mozilla/Preferences.h"
 #include <algorithm>
+#include "nsCocoaUtils.h"
 
 #import <Foundation/Foundation.h>
 #import <IOKit/IOKitLib.h>
 #import <Cocoa/Cocoa.h>
+
+#include "jsapi.h"
 
 #define NS_CRASHREPORTER_CONTRACTID "@mozilla.org/toolkit/crash-reporter;1"
 
