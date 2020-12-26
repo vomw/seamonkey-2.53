@@ -79,6 +79,7 @@ const PREF_XPI_PERMISSIONS_BRANCH     = "xpinstall.";
 const PREF_INSTALL_REQUIRESECUREORIGIN = "extensions.install.requireSecureOrigin";
 const PREF_INSTALL_DISTRO_ADDONS      = "extensions.installDistroAddons";
 const PREF_BRANCH_INSTALLED_ADDON     = "extensions.installedDistroAddon.";
+const PREF_DISTRO_ADDONS_CHECK        = "extensions.distroAddons.check";
 const PREF_INTERPOSITION_ENABLED      = "extensions.interposition.enabled";
 const PREF_SYSTEM_ADDON_SET           = "extensions.systemAddonSet";
 const PREF_SYSTEM_ADDON_UPDATE_URL    = "extensions.systemAddon.update.url";
@@ -3096,6 +3097,94 @@ this.XPIProvider = {
       if (updated) {
         updateReasons.push("installDistributionAddons");
       }
+    }
+
+    // Check whether some KEY_APP_GLOBAL addons were previously "distribution"
+    // add-ons (ie. moved from "distribution/extensions" just to "extensions").
+    // In such a case, a copy of the previous "distribution" add-on still
+    // remains in the user profile (because of highest priority) and should be
+    // deleted.
+
+    // Fortunately, all such add-ons have the pref
+    // "PREF_BRANCH_INSTALLED_ADDON + id" set, which means that the add-on was
+    // not installed by the user (manually), but just was copied automatically
+    // from a system location.
+
+    if (aAppChanged ||
+        !Services.prefs.getBoolPref(PREF_DISTRO_ADDONS_CHECK, false)) {
+      Services.prefs.setBoolPref(PREF_DISTRO_ADDONS_CHECK, true);
+
+      let systemLocation = this.installLocationsByName[KEY_APP_GLOBAL];
+      let profileLocation = this.installLocationsByName[KEY_APP_PROFILE];
+
+      let prefList = Services.prefs.getChildList(PREF_BRANCH_INSTALLED_ADDON);
+      for (let pref of prefList) {
+        let id = pref.slice(PREF_BRANCH_INSTALLED_ADDON.length);
+
+        // logger.warn("ID = ${ext}", {ext: id});
+
+        let systemEntry = null;
+        try {
+          systemEntry = systemLocation.getLocationForID(id);
+        } catch (e) {
+        }
+        let profileEntry = null;
+        try {
+          profileEntry = profileLocation.getLocationForID(id);
+        } catch (e) {
+        }
+
+        // Catch the case, remove the preference.
+        Services.prefs.clearUserPref(PREF_BRANCH_INSTALLED_ADDON + id);
+
+        // If there is an orphaned entry in the user profile, remove it.
+        if (!systemEntry && profileEntry)
+          profileLocation.uninstallAddon(id);
+
+        if (!systemEntry || !profileEntry)
+          continue;
+
+        let systemAddon;
+        let profileAddon;
+        try {
+          systemAddon = syncLoadManifestFromFile(systemEntry, systemLocation);
+          profileAddon = syncLoadManifestFromFile(profileEntry, profileLocation);
+
+          // Allow the user to have a more recent version in their profile.
+          if (Services.vc.compare(systemAddon.version, profileAddon.version) < 0)
+            continue;
+        } catch (e) {
+          continue;
+        }
+
+        // Preserve userDisabled state, normally XPIDatabase loaded a bit later.
+        XPIDatabase.syncLoadDB(false);
+        let addonDB = XPIDatabase.getAddons().find(addonDB => addonDB.id == id);
+        if (addonDB) {
+          systemAddon.userDisabled = addonDB.userDisabled;
+        }
+
+        // Remove the old add-on from the user profile.
+        profileLocation.uninstallAddon(id);
+
+        // Complete the system add-on handling.
+        try {
+          XPIProvider._addURIMapping(id, systemEntry);
+          XPIStates.addAddon(systemAddon);
+          logger.debug("Removed the distribution add-on " + id + " due to an existing system one");
+
+          if (KEY_APP_PROFILE in manifests)
+            delete manifests[KEY_APP_PROFILE][id];
+          if (!(KEY_APP_GLOBAL in manifests))
+            manifests[KEY_APP_GLOBAL] = {};
+          manifests[KEY_APP_GLOBAL][id] = systemAddon;
+
+        } catch (e) {
+          logger.error("Failed to add system add-on " + systemEntry.path, e);
+        }
+      }
+
+      // No need for an extra updateReasons, since aAppChanged == true anyway.
     }
 
     let haveAnyAddons = (XPIStates.size > 0);
