@@ -218,13 +218,6 @@ WidgetEvent::IsContentCommandEvent() const
   return mClass == eContentCommandEventClass;
 }
 
-bool
-WidgetEvent::IsNativeEventDelivererForPlugin() const
-{
-  return mClass == ePluginEventClass;
-}
-
-
 /******************************************************************************
  * mozilla::WidgetEvent
  *
@@ -369,20 +362,6 @@ WidgetEvent::WillBeSentToRemoteProcess() const
 }
 
 bool
-WidgetEvent::IsRetargetedNativeEventDelivererForPlugin() const
-{
-  const WidgetPluginEvent* pluginEvent = AsPluginEvent();
-  return pluginEvent && pluginEvent->mRetargetToFocusedDocument;
-}
-
-bool
-WidgetEvent::IsNonRetargetedNativeEventDelivererForPlugin() const
-{
-  const WidgetPluginEvent* pluginEvent = AsPluginEvent();
-  return pluginEvent && !pluginEvent->mRetargetToFocusedDocument;
-}
-
-bool
 WidgetEvent::IsIMERelatedEvent() const
 {
   return HasIMEEventMessage() || IsQueryContentEvent() || IsSelectionEvent();
@@ -397,7 +376,6 @@ WidgetEvent::IsUsingCoordinates() const
   }
   return !HasKeyEventMessage() && !IsIMERelatedEvent() &&
          !HasPluginActivationEventMessage() &&
-         !IsNativeEventDelivererForPlugin() &&
          !IsContentCommandEvent();
 }
 
@@ -409,8 +387,7 @@ WidgetEvent::IsTargetedAtFocusedWindow() const
     return mouseEvent->IsContextMenuKeyEvent();
   }
   return HasKeyEventMessage() || IsIMERelatedEvent() ||
-         IsContentCommandEvent() ||
-         IsRetargetedNativeEventDelivererForPlugin();
+         IsContentCommandEvent();
 }
 
 bool
@@ -420,8 +397,7 @@ WidgetEvent::IsTargetedAtFocusedContent() const
   if (mouseEvent) {
     return mouseEvent->IsContextMenuKeyEvent();
   }
-  return HasKeyEventMessage() || IsIMERelatedEvent() ||
-         IsRetargetedNativeEventDelivererForPlugin();
+  return HasKeyEventMessage() || IsIMERelatedEvent();
 }
 
 bool

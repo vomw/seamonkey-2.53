@@ -1957,15 +1957,6 @@ TabChild::RecvRealDragEvent(const WidgetDragEvent& aEvent,
   return IPC_OK();
 }
 
-mozilla::ipc::IPCResult
-TabChild::RecvPluginEvent(const WidgetPluginEvent& aEvent)
-{
-  WidgetPluginEvent localEvent(aEvent);
-  localEvent.mWidget = mPuppetWidget;
-  DispatchWidgetEventViaAPZ(localEvent);
-  return IPC_OK();
-}
-
 void
 TabChild::RequestEditCommands(nsIWidget::NativeKeyBindingsType aType,
                               const WidgetKeyboardEvent& aEvent,
