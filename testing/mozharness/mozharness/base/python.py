@@ -95,7 +95,8 @@ class VirtualenvMixin(object):
 
     def register_virtualenv_module(self, name=None, url=None, method=None,
                                    requirements=None, optional=False,
-                                   two_pass=False, editable=False):
+                                   two_pass=False, editable=False,
+                                   legacy_resolver=False):
         """Register a module to be installed with the virtualenv.
 
         This method can be called up until create_virtualenv() to register
@@ -104,8 +105,18 @@ class VirtualenvMixin(object):
         See the documentation for install_module for how the arguments are
         applied.
         """
-        self._virtualenv_modules.append((name, url, method, requirements,
-                                         optional, two_pass, editable))
+        self._virtualenv_modules.append(
+            (
+                name,
+                url,
+                method,
+                requirements,
+                optional,
+                two_pass,
+                editable,
+                legacy_resolver,
+            )
+        )
 
     def query_virtualenv_path(self):
         """Determine the absolute path to the virtualenv."""
@@ -196,7 +207,7 @@ class VirtualenvMixin(object):
 
     def install_module(self, module=None, module_url=None, install_method=None,
                        requirements=(), optional=False, global_options=[],
-                       no_deps=False, editable=False):
+                       no_deps=False, editable=False, legacy_resolver=False):
         """
         Install module via pip.
 
@@ -226,6 +237,8 @@ class VirtualenvMixin(object):
                 command = [pip, "install"]
             if no_deps:
                 command += ["--no-deps"]
+            if legacy_resolver:
+                command += ["--use-deprecated=legacy-resolver"]
             # To avoid timeouts with our pypi server, increase default timeout:
             # https://bugzilla.mozilla.org/show_bug.cgi?id=1007230#c802
             command += ['--timeout', str(c.get('pip_timeout', 120))]
@@ -429,18 +442,28 @@ class VirtualenvMixin(object):
                                 requirements=requirements,
                                 global_options=global_options)
 
-        for module, url, method, requirements, optional, two_pass, editable in \
-                self._virtualenv_modules:
+        for (
+            module,
+            url,
+            method,
+            requirements,
+            optional,
+            two_pass,
+            editable,
+            legacy_resolver,
+        ) in self._virtualenv_modules:
             if two_pass:
                 self.install_module(
                     module=module, module_url=url,
                     install_method=method, requirements=requirements or (),
-                    optional=optional, no_deps=True, editable=editable
+                    optional=optional, no_deps=True, editable=editable,
+                    legacy_resolver=legacy_resolver,
                 )
             self.install_module(
                 module=module, module_url=url,
                 install_method=method, requirements=requirements or (),
-                optional=optional, editable=editable
+                optional=optional, editable=editable,
+                legacy_resolver=legacy_resolver,
             )
 
         self.info("Done creating virtualenv %s." % venv_path)
