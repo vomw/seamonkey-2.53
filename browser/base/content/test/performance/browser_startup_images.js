@@ -157,12 +157,6 @@ const whitelist = [
   },
 
   {
-    file: "chrome://pocket/content/panels/img/pocketmenuitem16.png",
-    hidpi: "chrome://pocket/content/panels/img/pocketmenuitem16@2x.png",
-    platforms: ["macosx"],
-  },
-
-  {
     file: "chrome://browser/skin/places/bookmarksToolbar.png",
     hidpi: "chrome://browser/skin/places/bookmarksToolbar@2x.png",
     platforms: ["macosx"],
