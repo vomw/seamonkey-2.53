@@ -2178,8 +2178,4 @@ photonpanelmultiview .cui-widget-panelview {
   overflow-y: visible;
 }
 
-photonpanelmultiview #panelMenu_pocket {
-  display: none;
-}
-
 /* END photon adjustments */
