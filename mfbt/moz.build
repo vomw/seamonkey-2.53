@@ -156,6 +156,9 @@ SOURCES += [
     'lz4/xxhash.c',
 ]
 
+if CONFIG['CC_TYPE'] != 'msvc':
+    SOURCES["lz4/xxhash.c"].flags += ["-Wno-unused-function"]
+
 DisableStlWrapping()
 
 if CONFIG['CC_TYPE'] == 'clang':
