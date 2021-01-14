@@ -88,7 +88,6 @@ if test "$target" != "$host"; then
 else
     AC_PROG_CC
     AC_PROG_CXX
-    AC_PROG_RANLIB
     MOZ_PATH_PROGS(AS, $AS as, $CC)
     AC_CHECK_PROGS(STRIP, strip, :)
     if test -z "$HOST_CC"; then
@@ -564,7 +563,6 @@ case "$target" in
         TARGET_COMPILER_ABI=msvc
         HOST_CC='$(CC)'
         HOST_CXX='$(CXX)'
-        RANLIB='echo not_ranlib'
         STRIP='echo not_strip'
         # aarch64 doesn't support subsystems below 6.02
         if test "$CPU_ARCH" = "aarch64"; then
