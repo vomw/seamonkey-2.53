@@ -21,7 +21,6 @@ else
         export LLVM_PROFDATA="$TOOLTOOL_DIR/clang/bin/llvm-profdata"
         export AR="$topsrcdir/clang/bin/llvm-ar"
         export NM="$topsrcdir/clang/bin/llvm-nm"
-        export RANLIB="$topsrcdir/clang/bin/llvm-ranlib"
     fi
 
     mk_add_options "export PATH=$TOOLTOOL_DIR/binutils/bin:$PATH"
