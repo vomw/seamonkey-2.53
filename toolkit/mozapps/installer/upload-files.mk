@@ -459,6 +459,9 @@ SRC_TAR_EXCLUDE_PATHS += \
   --exclude='.cvs*' \
   --exclude='.mozconfig*' \
   --exclude='*.pyc' \
+  --exclude='third_party/python/psutil/build' \
+  --exclude='third_party/python/psutil/psutil/*.so' \
+  --exclude='third_party/python/psutil/tmp' \
   --exclude='$(MOZILLA_DIR)/Makefile' \
   --exclude='$(MOZILLA_DIR)/dist'
 ifdef MOZ_OBJDIR
