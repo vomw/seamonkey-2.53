@@ -140,7 +140,7 @@ static const char *kPrefDisableFullPage = "plugin.disable_full_page_plugin_for_t
 static const char *kPrefUnloadPluginTimeoutSecs = "dom.ipc.plugins.unloadTimeoutSecs";
 static const uint32_t kDefaultPluginUnloadingTimeout = 30;
 
-static const char *kPluginRegistryVersion = "0.18";
+static const char *kPluginRegistryVersion = "0.19";
 
 static const char kDirectoryServiceContractID[] = "@mozilla.org/file/directory_service;1";
 
@@ -1488,8 +1488,6 @@ static bool
 MimeTypeIsAllowedForFakePlugin(const nsString& aMimeType)
 {
   static const char* const allowedFakePlugins[] = {
-    // Flash
-    "application/x-shockwave-flash",
     // PDF
     "application/pdf",
     "application/vnd.adobe.pdf",
@@ -1949,15 +1947,10 @@ static
 bool
 ShouldAddPlugin(const nsPluginInfo& info, bool flashOnly)
 {
-  if (!info.fName || (strcmp(info.fName, "Shockwave Flash") != 0 && flashOnly)) {
+  if (!info.fName || flashOnly) {
     return false;
   }
   for (uint32_t i = 0; i < info.fVariantCount; ++i) {
-    if (info.fMimeTypeArray[i] &&
-        (!strcmp(info.fMimeTypeArray[i], "application/x-shockwave-flash") ||
-         !strcmp(info.fMimeTypeArray[i], "application/x-shockwave-flash-test"))) {
-      return true;
-    }
     if (flashOnly) {
       continue;
     }
@@ -1969,7 +1962,7 @@ ShouldAddPlugin(const nsPluginInfo& info, bool flashOnly)
   }
 #ifdef PLUGIN_LOGGING
   PLUGIN_LOG(PLUGIN_LOG_NORMAL,
-             ("ShouldAddPlugin : Ignoring non-flash plugin library %s\n", aPluginTag->FileName().get()));
+             ("ShouldAddPlugin : Ignoring plugin library %s\n", aPluginTag->FileName().get()));
 #endif // PLUGIN_LOGGING
   return false;
 }
@@ -3892,8 +3885,7 @@ nsPluginHost::CanUsePluginForMIMEType(const nsACString& aMIMEType)
   // those, exit before we start loading plugins.
   //
   // XXX: Remove test/java cases when bug 1351885 lands.
-  if (nsPluginHost::GetSpecialType(aMIMEType) == nsPluginHost::eSpecialType_Flash ||
-      MimeTypeIsAllowedForFakePlugin(NS_ConvertUTF8toUTF16(aMIMEType)) ||
+  if (MimeTypeIsAllowedForFakePlugin(NS_ConvertUTF8toUTF16(aMIMEType)) ||
       aMIMEType.LowerCaseEqualsLiteral("application/x-test") ||
       aMIMEType.LowerCaseEqualsLiteral("application/x-second-test") ||
       aMIMEType.LowerCaseEqualsLiteral("application/x-third-test")) {
