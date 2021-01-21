@@ -368,10 +368,10 @@ XPCNativeInterface::NewInstance(nsIInterfaceInfo* aInfo)
             nullptr == (str = JS_AtomizeAndPinString(cx, bytes))) {
             failed = true;
         }
-        interfaceName = INTERNED_STRING_TO_JSID(cx, str);
     }
 
     if (!failed) {
+        interfaceName = INTERNED_STRING_TO_JSID(cx, str);
         // Use placement new to create an object with the right amount of space
         // to hold the members array
         int size = sizeof(XPCNativeInterface);
