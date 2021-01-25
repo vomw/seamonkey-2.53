@@ -38,7 +38,6 @@ PluginContent.prototype = {
     this.pluginCrashData = new Map();
 
     // Note that the XBL binding is untrusted
-    global.addEventListener("PluginBindingAttached", this, true, true);
     global.addEventListener("PluginCrashed", this, true);
     global.addEventListener("PluginOutdated", this, true);
     global.addEventListener("PluginInstantiated", this, true);
@@ -60,7 +59,6 @@ PluginContent.prototype = {
   uninit() {
     let global = this.global;
 
-    global.removeEventListener("PluginBindingAttached", this, true);
     global.removeEventListener("PluginCrashed", this, true);
     global.removeEventListener("PluginOutdated", this, true);
     global.removeEventListener("PluginInstantiated", this, true);
@@ -442,24 +440,6 @@ PluginContent.prototype = {
 
     if (!(plugin instanceof Ci.nsIObjectLoadingContent))
       return;
-
-    if (eventType == "PluginBindingAttached") {
-      // The plugin binding fires this event when it is created.
-      // As an untrusted event, ensure that this object actually has a binding
-      // and make sure we don't handle it twice
-      let overlay = this.getPluginUI(plugin, "main");
-      if (!overlay || overlay._bindingHandled) {
-        return;
-      }
-      overlay._bindingHandled = true;
-
-      // Lookup the handler for this binding
-      eventType = this._getBindingType(plugin);
-      if (!eventType) {
-        // Not all bindings have handlers
-        return;
-      }
-    }
 
     let shouldShowNotification = false;
     switch (eventType) {
