@@ -451,10 +451,7 @@
       testElm("em_container", obj);
 
       // ////////////////////////////////////////////////////////////////////////
-      // HTML:embed (windowless and windowed plugins)
-
-      ok(!isAccessible("embed_plugin_windowless"), "(blocked) windowless plugin embed element is not accessible");
-      ok(!isAccessible("embed_plugin_windowed"), "(blocked) windowed plugin embed element is not accessible");
+      // HTML:embed
 
       // ////////////////////////////////////////////////////////////////////////
       // HTML:fieldset and HTML:legend
@@ -1475,11 +1472,6 @@
 
   <p id="em_container">normal<em>emphasis</em></p>
 
-  <embed id="embed_plugin_windowless" type="application/x-test"
-         width="300" height="300"></embed>
-  <embed id="embed_plugin_windowed" type="application/x-test" wmode="window"
-         width="300" height="300"></embed>
-
   <fieldset id="fieldset">
     <legend id="legend">legend</legend>
     <input />
@@ -1682,13 +1674,6 @@
       <li><a href="#">Contact</a></li>
     </ul>
   </nav>
-
-  <object id="object_plugin_windowless" type="application/x-test"
-         width="300" height="300">
-    <param name="foo" value="bar">
-  </object>
-  <object id="object_plugin_windowed" type="application/x-test" wmode="window"
-         width="300" height="300"></object>
 
   <select id="select_listbox" size="4">
     <optgroup label="Colors">
