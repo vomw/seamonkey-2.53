@@ -4054,8 +4054,7 @@ ContainerState::ProcessDisplayItems(nsDisplayList* aList,
     }
 
     if (mParameters.mForEventsAndPluginsOnly && !item->GetChildren() &&
-        (itemType != DisplayItemType::TYPE_LAYER_EVENT_REGIONS &&
-         itemType != DisplayItemType::TYPE_PLUGIN)) {
+        itemType != DisplayItemType::TYPE_LAYER_EVENT_REGIONS) {
       continue;
     }
 

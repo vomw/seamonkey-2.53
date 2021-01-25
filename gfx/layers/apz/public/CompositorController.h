@@ -18,8 +18,6 @@ public:
   NS_INLINE_DECL_PURE_VIRTUAL_REFCOUNTING
 
   virtual void ScheduleRenderOnCompositorThread() = 0;
-  virtual void ScheduleHideAllPluginWindows() = 0;
-  virtual void ScheduleShowAllPluginWindows() = 0;
 
 protected:
   virtual ~CompositorController() {}

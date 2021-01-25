@@ -39,7 +39,6 @@
 #include "nsIScriptObjectPrincipal.h"
 #include "nsIPrincipal.h"
 #include "nsIObserverService.h"
-#include "nsIObjectFrame.h"
 #include "nsBindingManager.h"
 #include "nsStyleCoord.h"
 #include "TabChild.h"
@@ -1723,36 +1722,6 @@ nsFocusManager::Blur(nsPIDOMWindowOuter* aWindowToClear,
                              false);
     }
 
-    // if an object/plug-in/remote browser is being blurred, move the system focus
-    // to the parent window, otherwise events will still get fired at the plugin.
-    // But don't do this if we are blurring due to the window being lowered,
-    // otherwise, the parent window can get raised again.
-    if (mActiveWindow) {
-      nsIFrame* contentFrame = content->GetPrimaryFrame();
-      nsIObjectFrame* objectFrame = do_QueryFrame(contentFrame);
-      if (aAdjustWidgets && objectFrame && !sTestMode) {
-        if (XRE_IsContentProcess()) {
-          // set focus to the top level window via the chrome process.
-          nsCOMPtr<nsITabChild> tabChild = docShell->GetTabChild();
-          if (tabChild) {
-            static_cast<TabChild*>(tabChild.get())->SendDispatchFocusToTopLevelWindow();
-          }
-        } else {
-          // note that the presshell's widget is being retrieved here, not the one
-          // for the object frame.
-          nsViewManager* vm = presShell->GetViewManager();
-          if (vm) {
-            nsCOMPtr<nsIWidget> widget;
-            vm->GetRootWidget(getter_AddRefs(widget));
-            if (widget) {
-              // set focus to the top level window but don't raise it.
-              widget->SetFocus(false);
-            }
-          }
-        }
-      }
-    }
-
       // if the object being blurred is a remote browser, deactivate remote content
     if (TabParent* remote = TabParent::GetFrom(content)) {
       remote->Deactivate();
@@ -1909,17 +1878,7 @@ nsFocusManager::Focus(nsPIDOMWindowOuter* aWindow,
 
   SetFocusedWindowInternal(aWindow);
 
-  // Update the system focus by focusing the root widget.  But avoid this
-  // if 1) aAdjustWidgets is false or 2) aContent is a plugin that has its
-  // own widget and is either already focused or is about to be focused.
-  nsCOMPtr<nsIWidget> objectFrameWidget;
-  if (aContent) {
-    nsIFrame* contentFrame = aContent->GetPrimaryFrame();
-    nsIObjectFrame* objectFrame = do_QueryFrame(contentFrame);
-    if (objectFrame)
-      objectFrameWidget = objectFrame->GetWidget();
-  }
-  if (aAdjustWidgets && !objectFrameWidget && !sTestMode) {
+  if (aAdjustWidgets && !sTestMode) {
     nsViewManager* vm = presShell->GetViewManager();
     if (vm) {
       nsCOMPtr<nsIWidget> widget;
@@ -1978,9 +1937,6 @@ nsFocusManager::Focus(nsPIDOMWindowOuter* aWindow,
       // no longer be in the same document, due to the events we fired above when
       // aIsNewDocument.
       if (presShell->GetDocument() == aContent->GetComposedDoc()) {
-        if (aAdjustWidgets && objectFrameWidget && !sTestMode)
-          objectFrameWidget->SetFocus(false);
-
         // if the object being focused is a remote browser, activate remote content
         if (TabParent* remote = TabParent::GetFrom(aContent)) {
           remote->Activate();
@@ -2010,21 +1966,6 @@ nsFocusManager::Focus(nsPIDOMWindowOuter* aWindow,
     }
   }
   else {
-    // If the window focus event (fired above when aIsNewDocument) caused
-    // the plugin not to be focusable, update the system focus by focusing
-    // the root widget.
-    if (aAdjustWidgets && objectFrameWidget &&
-        mFocusedWindow == aWindow && mFocusedContent == nullptr &&
-        !sTestMode) {
-      nsViewManager* vm = presShell->GetViewManager();
-      if (vm) {
-        nsCOMPtr<nsIWidget> widget;
-        vm->GetRootWidget(getter_AddRefs(widget));
-        if (widget)
-          widget->SetFocus(false);
-      }
-    }
-
     if (!mFocusedContent) {
       // When there is no focused content, IMEStateManager needs to adjust IME
       // enabled state with the document.
