@@ -23,7 +23,6 @@
 #include "nsIPresShell.h"
 #include "nsISelection.h"
 #include "nsIFrame.h"
-#include "nsIObjectFrame.h"
 #include "nsLayoutUtils.h"
 #include "nsPresContext.h"
 #include "nsQueryObject.h"

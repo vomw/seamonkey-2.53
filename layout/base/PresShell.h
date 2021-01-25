@@ -234,7 +234,6 @@ public:
                                                         nsEventStatus* aStatus) override;
   virtual bool ShouldIgnoreInvalidation() override;
   virtual void WillPaint() override;
-  virtual void WillPaintWindow() override;
   virtual void DidPaintWindow() override;
   virtual void ScheduleViewManagerFlush(PaintType aType = PAINT_DEFAULT) override;
   virtual void DispatchSynthMouseMove(mozilla::WidgetGUIEvent* aEvent,

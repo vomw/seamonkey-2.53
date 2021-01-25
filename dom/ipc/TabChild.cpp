@@ -2968,15 +2968,9 @@ TabChild::MakeHidden()
 
   ClearCachedResources();
 
-  // Hide all plugins in this tab.
-  if (nsCOMPtr<nsIPresShell> shell = GetPresShell()) {
-    if (nsPresContext* presContext = shell->GetPresContext()) {
-      nsRootPresContext* rootPresContext = presContext->GetRootPresContext();
-      nsIFrame* rootFrame = shell->FrameConstructor()->GetRootFrame();
-      rootPresContext->ComputePluginGeometryUpdates(rootFrame, nullptr, nullptr);
-      rootPresContext->ApplyPluginGeometryUpdates();
-    }
-  }
+  // if (nsCOMPtr<nsIPresShell> shell = GetPresShell()) {
+  // Bug 1682030 left this empty as part of BrowserChild.cpp. Commenting out.
+  // }
 
   if (mPuppetWidget) {
     mPuppetWidget->Show(false);

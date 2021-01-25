@@ -20,7 +20,6 @@
 class nsImageFrame;
 class nsIArray;
 class nsIPersistentProperties;
-class nsPluginFrame;
 class nsITreeView;
 
 namespace mozilla {
@@ -92,9 +91,6 @@ public:
 
   Accessible* GetRootDocumentAccessible(nsIPresShell* aPresShell,
                                         bool aCanCreate);
-  already_AddRefed<Accessible>
-    CreatePluginAccessible(nsPluginFrame* aFrame, nsIContent* aContent,
-                           Accessible* aContext);
 
   /**
    * Adds/remove ATK root accessible for gtk+ native window to/from children

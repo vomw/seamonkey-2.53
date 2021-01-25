@@ -209,7 +209,7 @@ struct ContainerLayerParameters {
     , mInTransformedSubtree(false)
     , mInActiveTransformedSubtree(false)
     , mDisableSubpixelAntialiasingInDescendants(false)
-    , mForEventsAndPluginsOnly(false)
+    , mForEventsOnly(false)
     , mLayerCreationHint(layers::LayerManager::NONE)
   {}
   ContainerLayerParameters(float aXScale, float aYScale)
@@ -222,7 +222,7 @@ struct ContainerLayerParameters {
     , mInTransformedSubtree(false)
     , mInActiveTransformedSubtree(false)
     , mDisableSubpixelAntialiasingInDescendants(false)
-    , mForEventsAndPluginsOnly(false)
+    , mForEventsOnly(false)
     , mLayerCreationHint(layers::LayerManager::NONE)
   {}
   ContainerLayerParameters(float aXScale, float aYScale,
@@ -238,7 +238,7 @@ struct ContainerLayerParameters {
     , mInTransformedSubtree(aParent.mInTransformedSubtree)
     , mInActiveTransformedSubtree(aParent.mInActiveTransformedSubtree)
     , mDisableSubpixelAntialiasingInDescendants(aParent.mDisableSubpixelAntialiasingInDescendants)
-    , mForEventsAndPluginsOnly(aParent.mForEventsAndPluginsOnly)
+    , mForEventsOnly(aParent.mForEventsOnly)
     , mLayerCreationHint(aParent.mLayerCreationHint)
   {}
 
@@ -270,7 +270,7 @@ struct ContainerLayerParameters {
   bool mInTransformedSubtree;
   bool mInActiveTransformedSubtree;
   bool mDisableSubpixelAntialiasingInDescendants;
-  bool mForEventsAndPluginsOnly;
+  bool mForEventsOnly;
   layers::LayerManager::PaintedLayerCreationHint mLayerCreationHint;
 
   /**

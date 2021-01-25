@@ -15,7 +15,6 @@
 #include "nsIDocument.h"
 #include "nsIPluginDocument.h"
 #include "nsIDOMDocument.h"
-#include "nsIObjectFrame.h"
 #include "nsNPAPIPluginInstance.h"
 #include "nsIWidget.h"
 #include "nsContentUtils.h"
@@ -222,17 +221,6 @@ HTMLObjectElement::IsHTMLFocusable(bool aWithMouse,
   const nsAttrValue* attrVal = mAttrsAndChildren.GetAttr(nsGkAtoms::tabindex);
   bool isFocusable = attrVal && attrVal->Type() == nsAttrValue::eInteger;
 
-  // Has plugin content: let the plugin decide what to do in terms of
-  // internal focus from mouse clicks
-  if (Type() == eType_Plugin) {
-    if (aTabIndex) {
-      *aTabIndex = isFocusable ? attrVal->GetIntegerValue() : -1;
-    }
-
-    *aIsFocusable = true;
-    return false;
-  }
-
   // This method doesn't call nsGenericHTMLFormElement intentionally.
   // TODO: It should probably be changed when bug 597242 will be fixed.
   if (IsEditableRoot() ||
@@ -265,32 +253,7 @@ HTMLObjectElement::Reset()
 NS_IMETHODIMP
 HTMLObjectElement::SubmitNamesValues(HTMLFormSubmission *aFormSubmission)
 {
-  nsAutoString name;
-  if (!GetAttr(kNameSpaceID_None, nsGkAtoms::name, name)) {
-    // No name, don't submit.
-
-    return NS_OK;
-  }
-
-  nsIFrame* frame = GetPrimaryFrame();
-
-  nsIObjectFrame *objFrame = do_QueryFrame(frame);
-  if (!objFrame) {
-    // No frame, nothing to submit.
-
-    return NS_OK;
-  }
-
-  RefPtr<nsNPAPIPluginInstance> pi;
-  objFrame->GetPluginInstance(getter_AddRefs(pi));
-  if (!pi)
-    return NS_OK;
-
-  nsAutoString value;
-  nsresult rv = pi->GetFormValue(value);
-  NS_ENSURE_SUCCESS(rv, rv);
-
-  return aFormSubmission->AddNameValuePair(name, value);
+  return NS_OK;
 }
 
 int32_t HTMLObjectElement::TabIndexDefault() { return 0; }
