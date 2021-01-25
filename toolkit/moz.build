@@ -15,7 +15,6 @@ DIRS += [
     'mozapps/extensions',
     'mozapps/handling',
     'mozapps/preferences',
-    'pluginproblem',
     'profile',
     'themes',
 ]
@@ -63,7 +62,3 @@ with Files('mozapps/installer/windows/**'):
 
 with Files('mozapps/preferences/**'):
     BUG_COMPONENT = ('Toolkit', 'Preferences')
-
-with Files('pluginproblem/**'):
-    BUG_COMPONENT = ('Core', 'Plug-ins')
-
