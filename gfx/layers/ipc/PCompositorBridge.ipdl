@@ -108,28 +108,6 @@ child:
    */
   async RemotePaintIsReady();
 
-  /**
-   * Bounce plugin widget configurations over to the main thread for
-   * application on the widgets. Used on Windows and Linux in managing
-   * plugin widgets.
-   */
-  async UpdatePluginConfigurations(LayoutDeviceIntPoint aContentOffset,
-                                   LayoutDeviceIntRegion aVisibleRegion,
-                                   PluginWindowData[] aPlugins);
-
-  /**
-   * Captures an image for all visible child plugins of a given widget for use
-   * during scrolling.
-   * @param aParentWidget parent of widgets to be captured
-   */
-  async CaptureAllPlugins(uintptr_t aParentWidget);
-
-  /**
-   * Hides all registered plugin widgets associated with a particular chrome
-   * widget.
-   */
-  async HideAllPlugins(uintptr_t aParentWidget);
-
   async ParentAsyncMessages(AsyncParentMessageData[] aMessages);
 
   async ObserveLayerUpdate(uint64_t aLayersId, uint64_t aEpoch, bool aActive);
@@ -146,11 +124,6 @@ parent:
   // Must be called after Initialize(), and only succeeds if AsyncPanZoomEnabled() is true.
   async PAPZ(uint64_t layersId);
   async PAPZCTreeManager(uint64_t layersId);
-
-  /**
-   * Confirmation callback for UpdatePluginConfigurations and HideAllPlugins.
-   */
-  async RemotePluginsReady();
 
   // Child requests frame uniformity measurements
   sync GetFrameUniformity() returns (FrameUniformityData data);
@@ -230,11 +203,6 @@ parent:
    * @see RemotePaintIsReady
    */
   async RequestNotifyAfterRemotePaint();
-
-  /**
-   * Sent when the child has finished CaptureAllPlugins.
-   */
-  async AllPluginsCaptured();
 
   async PTexture(SurfaceDescriptor aSharedData, LayersBackend aBackend, TextureFlags aTextureFlags, uint64_t id, uint64_t aSerial, MaybeExternalImageId aExternalImageId);
 

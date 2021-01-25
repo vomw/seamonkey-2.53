@@ -332,10 +332,6 @@ CrossProcessCompositorBridgeParent::ShadowLayersUpdated(
   }
   UpdateIndirectTree(id, shadowRoot, aInfo.targetConfig());
 
-  // Cache the plugin data for this remote layer tree
-  state->mPluginData = aInfo.plugins();
-  state->mUpdatedPluginDataAvailable = true;
-
   state->mParent->NotifyShadowTreeTransaction(
     id,
     aInfo.isFirstPaint(),

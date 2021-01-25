@@ -23,7 +23,6 @@ using mozilla::DefaultXDisplay;
 #include "nsDisplayList.h"
 #include "ImageLayers.h"
 #include "GLImages.h"
-#include "nsPluginFrame.h"
 #include "nsIPluginDocument.h"
 #include "nsIStringStream.h"
 #include "nsNetUtil.h"
@@ -32,7 +31,6 @@ using mozilla::DefaultXDisplay;
 #include "nsIDocShellTreeItem.h"
 #include "nsIWebBrowserChrome.h"
 #include "nsLayoutUtils.h"
-#include "nsIPluginWidget.h"
 #include "nsViewManager.h"
 #include "nsIDocShellTreeOwner.h"
 #include "nsIDOMHTMLObjectElement.h"
@@ -267,7 +265,6 @@ nsPluginInstanceOwner::nsPluginInstanceOwner()
   if (mPluginHost)
     mPluginHost->NewPluginNativeWindow(&mPluginWindow);
 
-  mPluginFrame = nullptr;
   mWidgetCreationComplete = false;
 #ifdef XP_MACOSX
   mSentInitialTopLevelWindowEvent = false;
@@ -313,8 +310,6 @@ nsPluginInstanceOwner::~nsPluginInstanceOwner()
       NS_DispatchToMainThread(event);
     }
   }
-
-  mPluginFrame = nullptr;
 
   PLUG_DeletePluginNativeWindow(mPluginWindow);
   mPluginWindow = nullptr;
@@ -512,7 +507,7 @@ NS_IMETHODIMP nsPluginInstanceOwner::InvalidateRect(NPRect *invalidRect)
 {
   // If our object frame has gone away, we won't be able to determine
   // up-to-date-ness, so just fire off the event.
-  if (mWaitingForPaint && (!mPluginFrame || IsUpToDate())) {
+  if (mWaitingForPaint) {
     nsCOMPtr<nsIContent> content = do_QueryReferent(mContent);
     // We don't care when the event is dispatched as long as it's "soon",
     // since whoever needs it will be waiting for it.
@@ -521,43 +516,7 @@ NS_IMETHODIMP nsPluginInstanceOwner::InvalidateRect(NPRect *invalidRect)
     mWaitingForPaint = false;
   }
 
-  if (!mPluginFrame || !invalidRect || !mWidgetVisible)
-    return NS_ERROR_FAILURE;
-
-#if defined(XP_MACOSX)
-  // Each time an asynchronously-drawing plugin sends a new surface to display,
-  // the image in the ImageContainer is updated and InvalidateRect is called.
-  RefPtr<ImageContainer> container;
-  mInstance->GetImageContainer(getter_AddRefs(container));
-#endif
-
-#ifndef XP_MACOSX
-  // Invalidate for windowed plugins needs to work.
-  if (mWidget) {
-    mWidget->Invalidate(
-      LayoutDeviceIntRect(invalidRect->left, invalidRect->top,
-                          invalidRect->right - invalidRect->left,
-                          invalidRect->bottom - invalidRect->top));
-    // Plugin instances also call invalidate when plugin windows are hidden
-    // during scrolling. In this case fall through so we invalidate the
-    // underlying layer.
-    if (!NeedsScrollImageLayer()) {
-      return NS_OK;
-    }
-  }
-#endif
-  nsIntRect rect(invalidRect->left,
-                 invalidRect->top,
-                 invalidRect->right - invalidRect->left,
-                 invalidRect->bottom - invalidRect->top);
-  // invalidRect is in "display pixels".  In non-HiDPI modes "display pixels"
-  // are device pixels.  But in HiDPI modes each display pixel corresponds
-  // to more than one device pixel.
-  double scaleFactor = 1.0;
-  GetContentsScaleFactor(&scaleFactor);
-  rect.ScaleRoundOut(scaleFactor);
-  mPluginFrame->InvalidateLayer(DisplayItemType::TYPE_PLUGIN, &rect);
-  return NS_OK;
+  return NS_ERROR_FAILURE;
 }
 
 NS_IMETHODIMP nsPluginInstanceOwner::InvalidateRegion(NPRegion invalidRegion)
@@ -566,120 +525,19 @@ NS_IMETHODIMP nsPluginInstanceOwner::InvalidateRegion(NPRegion invalidRegion)
 }
 
 NS_IMETHODIMP
-nsPluginInstanceOwner::RedrawPlugin()
-{
-  if (mPluginFrame) {
-    mPluginFrame->InvalidateLayer(DisplayItemType::TYPE_PLUGIN);
-  }
-  return NS_OK;
-}
+nsPluginInstanceOwner::RedrawPlugin() { return NS_OK; }
 
 #if defined(XP_WIN)
 nsIWidget*
-nsPluginInstanceOwner::GetContainingWidgetIfOffset()
-{
-  MOZ_ASSERT(mPluginFrame, "Caller should have checked for null mPluginFrame.");
-
-  // This property is provided to allow a "windowless" plugin to determine the window it is drawing
-  // in, so it can translate mouse coordinates it receives directly from the operating system
-  // to coordinates relative to itself.
-
-  // The original code returns the document's window, which is OK if the window the "windowless" plugin
-  // is drawing into has the same origin as the document's window, but this is not the case for "windowless" plugins inside of scrolling DIVs etc
-
-  // To make sure "windowless" plugins always get the right origin for translating mouse coordinates, this code
-  // determines the window handle of the mozilla window containing the "windowless" plugin.
-
-  // Given that this HWND may not be that of the document's window, there is a slight risk
-  // of confusing a plugin that is using this HWND for illicit purposes, but since the documentation
-  // does not suggest this HWND IS that of the document window, rather that of the window
-  // the plugin is drawn in, this seems like a safe fix.
-
-  // we only attempt to get the nearest window if this really is a "windowless" plugin so as not
-  // to change any behaviour for the much more common windowed plugins,
-  // though why this method would even be being called for a windowed plugin escapes me.
-  if (!XRE_IsContentProcess() &&
-      mPluginWindow && mPluginWindow->type == NPWindowTypeDrawable) {
-    // it turns out that flash also uses this window for determining focus, and is currently
-    // unable to show a caret correctly if we return the enclosing window. Therefore for
-    // now we only return the enclosing window when there is an actual offset which
-    // would otherwise cause coordinates to be offset incorrectly. (i.e.
-    // if the enclosing window if offset from the document window)
-    //
-    // fixing both the caret and ability to interact issues for a windowless control in a non document aligned windw
-    // does not seem to be possible without a change to the flash plugin
-
-    nsIWidget* win = mPluginFrame->GetNearestWidget();
-    if (win) {
-      nsView *view = nsView::GetViewFor(win);
-      NS_ASSERTION(view, "No view for widget");
-      nsPoint offset = view->GetOffsetTo(nullptr);
-
-      if (offset.x || offset.y) {
-        // in the case the two windows are offset from eachother, we do go ahead and return the correct enclosing window
-        // so that mouse co-ordinates are not messed up.
-        return win;
-      }
-    }
-  }
-
+nsPluginInstanceOwner::GetContainingWidgetIfOffset() {
   return nullptr;
 }
 
-static already_AddRefed<nsIWidget>
-GetRootWidgetForPluginFrame(const nsPluginFrame* aPluginFrame)
-{
-  MOZ_ASSERT(aPluginFrame);
-
-  nsViewManager* vm =
-    aPluginFrame->PresContext()->GetPresShell()->GetViewManager();
-  if (!vm) {
-    NS_WARNING("Could not find view manager for plugin frame.");
-    return nullptr;
-  }
-
-  nsCOMPtr<nsIWidget> rootWidget;
-  vm->GetRootWidget(getter_AddRefs(rootWidget));
-  return rootWidget.forget();
-}
 #endif
 
-NS_IMETHODIMP nsPluginInstanceOwner::GetNetscapeWindow(void *value)
-{
-  if (!mPluginFrame) {
-    NS_WARNING("plugin owner has no owner in getting doc's window handle");
-    return NS_ERROR_FAILURE;
-  }
-
-#if defined(XP_WIN)
-  void** pvalue = (void**)value;
-  nsIWidget* offsetContainingWidget = GetContainingWidgetIfOffset();
-  if (offsetContainingWidget) {
-    *pvalue = (void*)offsetContainingWidget->GetNativeData(NS_NATIVE_WINDOW);
-    if (*pvalue) {
-      return NS_OK;
-    }
-  }
-
-  // simply return the topmost document window
-  nsCOMPtr<nsIWidget> widget = GetRootWidgetForPluginFrame(mPluginFrame);
-  if (widget) {
-    *pvalue = widget->GetNativeData(NS_NATIVE_SHAREABLE_WINDOW);
-  } else {
-    NS_ASSERTION(widget, "couldn't get doc's widget in getting doc's window handle");
-  }
-
-  return NS_OK;
-#elif defined(MOZ_WIDGET_GTK) && defined(MOZ_X11)
-  // X11 window managers want the toplevel window for WM_TRANSIENT_FOR.
-  nsIWidget* win = mPluginFrame->GetNearestWidget();
-  if (!win)
-    return NS_ERROR_FAILURE;
-  *static_cast<Window*>(value) = (long unsigned int)win->GetNativeData(NS_NATIVE_SHAREABLE_WINDOW);
-  return NS_OK;
-#else
-  return NS_ERROR_NOT_IMPLEMENTED;
-#endif
+NS_IMETHODIMP nsPluginInstanceOwner::GetNetscapeWindow(void *value) {
+  NS_WARNING("plugin owner has no owner in getting doc's window handle");
+  return NS_ERROR_FAILURE;
 }
 
 #if defined(XP_WIN)
@@ -696,31 +554,9 @@ nsPluginInstanceOwner::SetWidgetWindowAsParent(HWND aWindowToAdopt)
 }
 
 nsresult
-nsPluginInstanceOwner::SetNetscapeWindowAsParent(HWND aWindowToAdopt)
-{
-  if (!mPluginFrame) {
-    NS_WARNING("Plugin owner has no plugin frame.");
-    return NS_ERROR_FAILURE;
-  }
-
-  // If there is a containing window that is offset then ask that to adopt.
-  nsIWidget* offsetWidget = GetContainingWidgetIfOffset();
-  if (offsetWidget) {
-    offsetWidget->SetNativeData(NS_NATIVE_CHILD_WINDOW,
-                                reinterpret_cast<uintptr_t>(aWindowToAdopt));
-    return NS_OK;
-  }
-
-  // Otherwise ask the topmost document window to adopt.
-  nsCOMPtr<nsIWidget> rootWidget = GetRootWidgetForPluginFrame(mPluginFrame);
-  if (!rootWidget) {
-    NS_ASSERTION(rootWidget, "Couldn't get topmost document's widget.");
-    return NS_ERROR_FAILURE;
-  }
-
-  rootWidget->SetNativeData(NS_NATIVE_CHILD_OF_SHAREABLE_WINDOW,
-                            reinterpret_cast<uintptr_t>(aWindowToAdopt));
-  return NS_OK;
+nsPluginInstanceOwner::SetNetscapeWindowAsParent(HWND aWindowToAdopt) {
+  NS_WARNING("Plugin owner has no plugin frame.");
+  return NS_ERROR_FAILURE;
 }
 
 bool
@@ -867,11 +703,8 @@ bool
 nsPluginInstanceOwner::RequestCommitOrCancel(bool aCommitted)
 {
   nsCOMPtr<nsIWidget> widget = GetContainingWidgetIfOffset();
-  if (!widget) {
-    widget = GetRootWidgetForPluginFrame(mPluginFrame);
-    if (NS_WARN_IF(!widget)) {
-      return false;
-    }
+  if (NS_WARN_IF(!widget)) {
+    return false;
   }
 
   if (aCommitted) {
@@ -894,246 +727,10 @@ NS_IMETHODIMP nsPluginInstanceOwner::SetEventModel(int32_t eventModel)
 #endif
 }
 
-#ifdef XP_MACOSX
-NPBool nsPluginInstanceOwner::ConvertPointPuppet(PuppetWidget *widget,
-                                                 nsPluginFrame* pluginFrame,
-                                                 double sourceX, double sourceY,
-                                                 NPCoordinateSpace sourceSpace,
-                                                 double *destX, double *destY,
-                                                 NPCoordinateSpace destSpace)
-{
-  NS_ENSURE_TRUE(widget && widget->GetOwningTabChild() && pluginFrame, false);
-  // Caller has to want a result.
-  NS_ENSURE_TRUE(destX || destY, false);
-
-  if (sourceSpace == destSpace) {
-    if (destX) {
-      *destX = sourceX;
-    }
-    if (destY) {
-      *destY = sourceY;
-    }
-    return true;
-  }
-
-  nsPresContext* presContext = pluginFrame->PresContext();
-  CSSToLayoutDeviceScale scaleFactor(
-    double(nsPresContext::AppUnitsPerCSSPixel()) /
-    presContext->DeviceContext()->AppUnitsPerDevPixelAtUnitFullZoom());
-
-  PuppetWidget *puppetWidget = static_cast<PuppetWidget*>(widget);
-  PuppetWidget *rootWidget = static_cast<PuppetWidget*>(widget->GetTopLevelWidget());
-  if (!rootWidget) {
-    return false;
-  }
-  CSSIntPoint chromeSize = CSSIntPoint::Truncate(
-    LayoutDeviceIntPoint::FromUnknownPoint(rootWidget->GetChromeDimensions()) /
-    scaleFactor);
-  nsIntSize intScreenDims = rootWidget->GetScreenDimensions();
-  CSSIntSize screenDims = CSSIntSize::Truncate(
-    LayoutDeviceIntSize::FromUnknownSize(intScreenDims) / scaleFactor);
-  int32_t screenH = screenDims.height;
-  CSSIntPoint windowPosition = CSSIntPoint::Truncate(
-    LayoutDeviceIntPoint::FromUnknownPoint(rootWidget->GetWindowPosition()) /
-    scaleFactor);
-
-  // Window size is tab size + chrome size.
-  LayoutDeviceIntRect tabContentBounds = puppetWidget->GetBounds();
-  tabContentBounds.ScaleInverseRoundOut(scaleFactor.scale);
-  int32_t windowH = tabContentBounds.height + int(chromeSize.y);
-
-  CSSIntPoint pluginPosition = pluginFrame->GetScreenRect().TopLeft();
-
-  // Convert (sourceX, sourceY) to 'real' (not PuppetWidget) screen space.
-  // In OSX, the Y-axis increases upward, which is the reverse of ours.
-  // We want OSX coordinates for window and screen so those equations are swapped.
-  CSSIntPoint sourcePoint = CSSIntPoint::Truncate(sourceX, sourceY);
-  CSSIntPoint screenPoint;
-  switch (sourceSpace) {
-    case NPCoordinateSpacePlugin:
-      screenPoint = sourcePoint + pluginPosition +
-        CSSIntPoint::Truncate(CSSPoint::FromAppUnits(
-          pluginFrame->GetContentRectRelativeToSelf().TopLeft()));
-      break;
-    case NPCoordinateSpaceWindow:
-      screenPoint = CSSIntPoint(sourcePoint.x, windowH-sourcePoint.y) +
-        windowPosition;
-      break;
-    case NPCoordinateSpaceFlippedWindow:
-      screenPoint = sourcePoint + windowPosition;
-      break;
-    case NPCoordinateSpaceScreen:
-      screenPoint = CSSIntPoint(sourcePoint.x, screenH-sourcePoint.y);
-      break;
-    case NPCoordinateSpaceFlippedScreen:
-      screenPoint = sourcePoint;
-      break;
-    default:
-      return false;
-  }
-
-  // Convert from screen to dest space.
-  CSSIntPoint destPoint;
-  switch (destSpace) {
-    case NPCoordinateSpacePlugin:
-      destPoint = screenPoint - pluginPosition -
-        CSSIntPoint::Truncate(CSSPoint::FromAppUnits(
-          pluginFrame->GetContentRectRelativeToSelf().TopLeft()));
-      break;
-    case NPCoordinateSpaceWindow:
-      destPoint = screenPoint - windowPosition;
-      destPoint.y = windowH - destPoint.y;
-      break;
-    case NPCoordinateSpaceFlippedWindow:
-      destPoint = screenPoint - windowPosition;
-      break;
-    case NPCoordinateSpaceScreen:
-      destPoint = CSSIntPoint(screenPoint.x, screenH-screenPoint.y);
-      break;
-    case NPCoordinateSpaceFlippedScreen:
-      destPoint = screenPoint;
-      break;
-    default:
-      return false;
-  }
-
-  if (destX) {
-    *destX = destPoint.x;
-  }
-  if (destY) {
-    *destY = destPoint.y;
-  }
-
-  return true;
-}
-
-NPBool nsPluginInstanceOwner::ConvertPointNoPuppet(nsIWidget *widget,
-                                                   nsPluginFrame* pluginFrame,
-                                                   double sourceX, double sourceY,
-                                                   NPCoordinateSpace sourceSpace,
-                                                   double *destX, double *destY,
-                                                   NPCoordinateSpace destSpace)
-{
-  NS_ENSURE_TRUE(widget && pluginFrame, false);
-  // Caller has to want a result.
-  NS_ENSURE_TRUE(destX || destY, false);
-
-  if (sourceSpace == destSpace) {
-    if (destX) {
-      *destX = sourceX;
-    }
-    if (destY) {
-      *destY = sourceY;
-    }
-    return true;
-  }
-
-  nsPresContext* presContext = pluginFrame->PresContext();
-  double scaleFactor = double(nsPresContext::AppUnitsPerCSSPixel())/
-    presContext->DeviceContext()->AppUnitsPerDevPixelAtUnitFullZoom();
-
-  nsCOMPtr<nsIScreen> screen = widget->GetWidgetScreen();
-  if (!screen) {
-    return false;
-  }
-
-  int32_t screenX, screenY, screenWidth, screenHeight;
-  screen->GetRect(&screenX, &screenY, &screenWidth, &screenHeight);
-  screenHeight /= scaleFactor;
-
-  LayoutDeviceIntRect windowScreenBounds = widget->GetScreenBounds();
-  windowScreenBounds.ScaleInverseRoundOut(scaleFactor);
-  int32_t windowX = windowScreenBounds.x;
-  int32_t windowY = windowScreenBounds.y;
-  int32_t windowHeight = windowScreenBounds.height;
-
-  CSSIntRect pluginScreenRect = pluginFrame->GetScreenRect();
-
-  double screenXGecko, screenYGecko;
-  switch (sourceSpace) {
-    case NPCoordinateSpacePlugin:
-      screenXGecko = pluginScreenRect.x + sourceX;
-      screenYGecko = pluginScreenRect.y + sourceY;
-      break;
-    case NPCoordinateSpaceWindow:
-      screenXGecko = windowX + sourceX;
-      screenYGecko = windowY + (windowHeight - sourceY);
-      break;
-    case NPCoordinateSpaceFlippedWindow:
-      screenXGecko = windowX + sourceX;
-      screenYGecko = windowY + sourceY;
-      break;
-    case NPCoordinateSpaceScreen:
-      screenXGecko = sourceX;
-      screenYGecko = screenHeight - sourceY;
-      break;
-    case NPCoordinateSpaceFlippedScreen:
-      screenXGecko = sourceX;
-      screenYGecko = sourceY;
-      break;
-    default:
-      return false;
-  }
-
-  double destXCocoa, destYCocoa;
-  switch (destSpace) {
-    case NPCoordinateSpacePlugin:
-      destXCocoa = screenXGecko - pluginScreenRect.x;
-      destYCocoa = screenYGecko - pluginScreenRect.y;
-      break;
-    case NPCoordinateSpaceWindow:
-      destXCocoa = screenXGecko - windowX;
-      destYCocoa = windowHeight - (screenYGecko - windowY);
-      break;
-    case NPCoordinateSpaceFlippedWindow:
-      destXCocoa = screenXGecko - windowX;
-      destYCocoa = screenYGecko - windowY;
-      break;
-    case NPCoordinateSpaceScreen:
-      destXCocoa = screenXGecko;
-      destYCocoa = screenHeight - screenYGecko;
-      break;
-    case NPCoordinateSpaceFlippedScreen:
-      destXCocoa = screenXGecko;
-      destYCocoa = screenYGecko;
-      break;
-    default:
-      return false;
-  }
-
-  if (destX) {
-    *destX = destXCocoa;
-  }
-  if (destY) {
-    *destY = destYCocoa;
-  }
-
-  return true;
-}
-#endif // XP_MACOSX
-
 NPBool nsPluginInstanceOwner::ConvertPoint(double sourceX, double sourceY, NPCoordinateSpace sourceSpace,
                                            double *destX, double *destY, NPCoordinateSpace destSpace)
 {
-#ifdef XP_MACOSX
-  if (!mPluginFrame) {
-    return false;
-  }
-
-  MOZ_ASSERT(mPluginFrame->GetNearestWidget());
-
-  if (nsIWidget::UsePuppetWidgets()) {
-    return ConvertPointPuppet(static_cast<PuppetWidget*>(mPluginFrame->GetNearestWidget()),
-                               mPluginFrame, sourceX, sourceY, sourceSpace,
-                               destX, destY, destSpace);
-  }
-
-  return ConvertPointNoPuppet(mPluginFrame->GetNearestWidget(),
-                              mPluginFrame, sourceX, sourceY, sourceSpace,
-                              destX, destY, destSpace);
-#else
   return false;
-#endif
 }
 
 NPError nsPluginInstanceOwner::InitAsyncSurface(NPSize *size, NPImageFormat format,
@@ -1404,36 +1001,7 @@ nsresult nsPluginInstanceOwner::DispatchKeyToPlugin(nsIDOMEvent* aKeyEvent)
 }
 
 nsresult
-nsPluginInstanceOwner::ProcessMouseDown(nsIDOMEvent* aMouseEvent)
-{
-#if !defined(XP_MACOSX)
-  if (!mPluginWindow || (mPluginWindow->type == NPWindowTypeWindow))
-    return aMouseEvent->PreventDefault(); // consume event
-  // continue only for cases without child window
-#endif
-
-  // if the plugin is windowless, we need to set focus ourselves
-  // otherwise, we might not get key events
-  if (mPluginFrame && mPluginWindow &&
-      mPluginWindow->type == NPWindowTypeDrawable) {
-
-    nsIFocusManager* fm = nsFocusManager::GetFocusManager();
-    if (fm) {
-      nsCOMPtr<nsIDOMElement> elem = do_QueryReferent(mContent);
-      fm->SetFocus(elem, 0);
-    }
-  }
-
-  WidgetMouseEvent* mouseEvent =
-    aMouseEvent->WidgetEventPtr()->AsMouseEvent();
-  if (mouseEvent && mouseEvent->mClass == eMouseEventClass) {
-    mLastMouseDownButtonType = mouseEvent->button;
-    nsEventStatus rv = ProcessEvent(*mouseEvent);
-    if (nsEventStatus_eConsumeNoDefault == rv) {
-      return aMouseEvent->PreventDefault(); // consume event
-    }
-  }
-
+nsPluginInstanceOwner::ProcessMouseDown(nsIDOMEvent* aMouseEvent) {
   return NS_OK;
 }
 
@@ -1468,27 +1036,8 @@ nsresult nsPluginInstanceOwner::DispatchMouseToPlugin(nsIDOMEvent* aMouseEvent,
 
 #ifdef XP_WIN
 already_AddRefed<TextComposition>
-nsPluginInstanceOwner::GetTextComposition()
-{
-  if (NS_WARN_IF(!mPluginFrame)) {
-    return nullptr;
-  }
-
-  nsCOMPtr<nsIWidget> widget = GetContainingWidgetIfOffset();
-  if (!widget) {
-    widget = GetRootWidgetForPluginFrame(mPluginFrame);
-    if (NS_WARN_IF(!widget)) {
-      return nullptr;
-    }
-  }
-
-  RefPtr<TextComposition> composition =
-    IMEStateManager::GetTextCompositionFor(widget);
-  if (NS_WARN_IF(!composition)) {
-    return nullptr;
-  }
-
-  return composition.forget();
+nsPluginInstanceOwner::GetTextComposition() {
+  return nullptr;
 }
 
 void
@@ -1497,11 +1046,8 @@ nsPluginInstanceOwner::HandleNoConsumedCompositionMessage(
   const NPEvent* aPluginEvent)
 {
   nsCOMPtr<nsIWidget> widget = GetContainingWidgetIfOffset();
-  if (!widget) {
-    widget = GetRootWidgetForPluginFrame(mPluginFrame);
-    if (NS_WARN_IF(!widget)) {
-      return;
-    }
+  if (NS_WARN_IF(!widget)) {
+    return;
   }
 
   if (aPluginEvent->lParam & GCS_RESULTSTR) {
@@ -1670,165 +1216,7 @@ nsPluginInstanceOwner::HandleEvent(nsIDOMEvent* aEvent)
   return NS_OK;
 }
 
-#ifdef MOZ_X11
-static unsigned int XInputEventState(const WidgetInputEvent& anEvent)
-{
-  unsigned int state = 0;
-  if (anEvent.IsShift()) state |= ShiftMask;
-  if (anEvent.IsControl()) state |= ControlMask;
-  if (anEvent.IsAlt()) state |= Mod1Mask;
-  if (anEvent.IsMeta()) state |= Mod4Mask;
-  return state;
-}
-#endif
-
 #ifdef XP_MACOSX
-
-// Returns whether or not content is the content that is or would be
-// focused if the top-level chrome window was active.
-static bool
-ContentIsFocusedWithinWindow(nsIContent* aContent)
-{
-  nsPIDOMWindowOuter* outerWindow = aContent->OwnerDoc()->GetWindow();
-  if (!outerWindow) {
-    return false;
-  }
-
-  nsPIDOMWindowOuter* rootWindow = outerWindow->GetPrivateRoot();
-  if (!rootWindow) {
-    return false;
-  }
-
-  nsFocusManager* fm = nsFocusManager::GetFocusManager();
-  if (!fm) {
-    return false;
-  }
-
-  nsCOMPtr<nsPIDOMWindowOuter> focusedFrame;
-  nsCOMPtr<nsIContent> focusedContent =
-    nsFocusManager::GetFocusedDescendant(rootWindow,
-                                         nsFocusManager::eIncludeAllDescendants,
-                                         getter_AddRefs(focusedFrame));
-  return (focusedContent.get() == aContent);
-}
-
-static NPCocoaEventType
-CocoaEventTypeForEvent(const WidgetGUIEvent& anEvent, nsIFrame* aObjectFrame)
-{
-  const NPCocoaEvent* event = static_cast<const NPCocoaEvent*>(anEvent.mPluginEvent);
-  if (event) {
-    return event->type;
-  }
-
-  switch (anEvent.mMessage) {
-    case eMouseOver:
-      return NPCocoaEventMouseEntered;
-    case eMouseOut:
-      return NPCocoaEventMouseExited;
-    case eMouseMove: {
-      // We don't know via information on events from the widget code whether or not
-      // we're dragging. The widget code just generates mouse move events from native
-      // drag events. If anybody is capturing, this is a drag event.
-      if (nsIPresShell::GetCapturingContent()) {
-        return NPCocoaEventMouseDragged;
-      }
-
-      return NPCocoaEventMouseMoved;
-    }
-    case eMouseDown:
-      return NPCocoaEventMouseDown;
-    case eMouseUp:
-      return NPCocoaEventMouseUp;
-    case eKeyDown:
-      return NPCocoaEventKeyDown;
-    case eKeyUp:
-      return NPCocoaEventKeyUp;
-    case eFocus:
-    case eBlur:
-      return NPCocoaEventFocusChanged;
-    case eLegacyMouseLineOrPageScroll:
-      return NPCocoaEventScrollWheel;
-    default:
-      return (NPCocoaEventType)0;
-  }
-}
-
-static NPCocoaEvent
-TranslateToNPCocoaEvent(WidgetGUIEvent* anEvent, nsIFrame* aObjectFrame)
-{
-  NPCocoaEvent cocoaEvent;
-  InitializeNPCocoaEvent(&cocoaEvent);
-  cocoaEvent.type = CocoaEventTypeForEvent(*anEvent, aObjectFrame);
-
-  if (anEvent->mMessage == eMouseMove ||
-      anEvent->mMessage == eMouseDown ||
-      anEvent->mMessage == eMouseUp ||
-      anEvent->mMessage == eLegacyMouseLineOrPageScroll ||
-      anEvent->mMessage == eMouseOver ||
-      anEvent->mMessage == eMouseOut)
-  {
-    nsPoint pt = nsLayoutUtils::GetEventCoordinatesRelativeTo(anEvent, aObjectFrame) -
-                 aObjectFrame->GetContentRectRelativeToSelf().TopLeft();
-    nsPresContext* presContext = aObjectFrame->PresContext();
-    // Plugin event coordinates need to be translated from device pixels
-    // into "display pixels" in HiDPI modes.
-    double scaleFactor = double(nsPresContext::AppUnitsPerCSSPixel())/
-      aObjectFrame->PresContext()->DeviceContext()->AppUnitsPerDevPixelAtUnitFullZoom();
-    size_t intScaleFactor = ceil(scaleFactor);
-    nsIntPoint ptPx(presContext->AppUnitsToDevPixels(pt.x) / intScaleFactor,
-                    presContext->AppUnitsToDevPixels(pt.y) / intScaleFactor);
-    cocoaEvent.data.mouse.pluginX = double(ptPx.x);
-    cocoaEvent.data.mouse.pluginY = double(ptPx.y);
-  }
-
-  switch (anEvent->mMessage) {
-    case eMouseDown:
-    case eMouseUp: {
-      WidgetMouseEvent* mouseEvent = anEvent->AsMouseEvent();
-      if (mouseEvent) {
-        switch (mouseEvent->button) {
-          case WidgetMouseEvent::eLeftButton:
-            cocoaEvent.data.mouse.buttonNumber = 0;
-            break;
-          case WidgetMouseEvent::eRightButton:
-            cocoaEvent.data.mouse.buttonNumber = 1;
-            break;
-          case WidgetMouseEvent::eMiddleButton:
-            cocoaEvent.data.mouse.buttonNumber = 2;
-            break;
-          default:
-            NS_WARNING("Mouse button we don't know about?");
-        }
-        cocoaEvent.data.mouse.clickCount = mouseEvent->mClickCount;
-      } else {
-        NS_WARNING("eMouseUp/DOWN is not a WidgetMouseEvent?");
-      }
-      break;
-    }
-    case eLegacyMouseLineOrPageScroll: {
-      WidgetWheelEvent* wheelEvent = anEvent->AsWheelEvent();
-      if (wheelEvent) {
-        cocoaEvent.data.mouse.deltaX = wheelEvent->mLineOrPageDeltaX;
-        cocoaEvent.data.mouse.deltaY = wheelEvent->mLineOrPageDeltaY;
-      } else {
-        NS_WARNING("eLegacyMouseLineOrPageScroll is not a WidgetWheelEvent? "
-                   "(could be, haven't checked)");
-      }
-      break;
-    }
-    case eKeyDown:
-    case eKeyUp:
-      break;
-    }
-    case eFocus:
-    case eBlur:
-      cocoaEvent.data.focus.hasFocus = (anEvent->mMessage == eFocus);
-      break;
-    default:
-      break;
-  }
-  return cocoaEvent;
-}
 
 void nsPluginInstanceOwner::PerformDelayedBlurs()
 {
@@ -1844,473 +1232,12 @@ void nsPluginInstanceOwner::PerformDelayedBlurs()
 
 nsEventStatus nsPluginInstanceOwner::ProcessEvent(const WidgetGUIEvent& anEvent)
 {
-  nsEventStatus rv = nsEventStatus_eIgnore;
-
-  if (!mInstance || !mPluginFrame) {
-    return nsEventStatus_eIgnore;
-  }
-
-#ifdef XP_MACOSX
-  NPEventModel eventModel = GetEventModel();
-  if (eventModel != NPEventModelCocoa) {
-    return nsEventStatus_eIgnore;
-  }
-
-  // In the Cocoa event model, focus is per-window. Don't tell a plugin it lost
-  // focus unless it lost focus within the window. For example, ignore a blur
-  // event if it's coming due to the plugin's window deactivating.
-  nsCOMPtr<nsIContent> content = do_QueryReferent(mContent);
-  if (anEvent.mMessage == eBlur && ContentIsFocusedWithinWindow(content)) {
-    mShouldBlurOnActivate = true;
-    return nsEventStatus_eIgnore;
-  }
-
-  // Also, don't tell the plugin it gained focus again after we've already given
-  // it focus. This might happen if it has focus, its window is blurred, then the
-  // window is made active again. The plugin never lost in-window focus, so it
-  // shouldn't get a focus event again.
-  if (anEvent.mMessage == eFocus && mLastContentFocused == true) {
-    mShouldBlurOnActivate = false;
-    return nsEventStatus_eIgnore;
-  }
-
-  // Now, if we're going to send a focus event, update mLastContentFocused and
-  // tell any plugins in our window that we have taken focus, so they should
-  // perform any delayed blurs.
-  if (anEvent.mMessage == eFocus || anEvent.mMessage == eBlur) {
-    mLastContentFocused = (anEvent.mMessage == eFocus);
-    mShouldBlurOnActivate = false;
-    PerformDelayedBlurs();
-  }
-
-  NPCocoaEvent cocoaEvent = TranslateToNPCocoaEvent(const_cast<WidgetGUIEvent*>(&anEvent), mPluginFrame);
-  if (cocoaEvent.type == (NPCocoaEventType)0) {
-    return nsEventStatus_eIgnore;
-  }
-
-  if (cocoaEvent.type == NPCocoaEventTextInput) {
-    mInstance->HandleEvent(&cocoaEvent, nullptr);
-    return nsEventStatus_eConsumeNoDefault;
-  }
-
-  int16_t response = kNPEventNotHandled;
-  mInstance->HandleEvent(&cocoaEvent,
-                         &response,
-                         NS_PLUGIN_CALL_SAFE_TO_REENTER_GECKO);
-
-  bool handled = (response == kNPEventHandled || response == kNPEventStartIME);
-  bool leftMouseButtonDown = (anEvent.mMessage == eMouseDown) &&
-                             (anEvent.AsMouseEvent()->button == WidgetMouseEvent::eLeftButton);
-  if (handled && !(leftMouseButtonDown && !mContentFocused)) {
-    rv = nsEventStatus_eConsumeNoDefault;
-  }
-#endif
-
-#ifdef XP_WIN
-  // this code supports windowless plugins
-  const NPEvent *pPluginEvent = static_cast<const NPEvent*>(anEvent.mPluginEvent);
-  // we can get synthetic events from the EventStateManager... these
-  // have no pluginEvent
-  NPEvent pluginEvent;
-  if (anEvent.mClass == eMouseEventClass ||
-      anEvent.mClass == eWheelEventClass) {
-    if (!pPluginEvent) {
-      // XXX Should extend this list to synthesize events for more event
-      // types
-      pluginEvent.event = 0;
-      bool initWParamWithCurrentState = true;
-      switch (anEvent.mMessage) {
-      case eMouseMove: {
-        pluginEvent.event = WM_MOUSEMOVE;
-        break;
-      }
-      case eMouseDown: {
-        static const int downMsgs[] =
-          { WM_LBUTTONDOWN, WM_MBUTTONDOWN, WM_RBUTTONDOWN };
-        static const int dblClickMsgs[] =
-          { WM_LBUTTONDBLCLK, WM_MBUTTONDBLCLK, WM_RBUTTONDBLCLK };
-        const WidgetMouseEvent* mouseEvent = anEvent.AsMouseEvent();
-        if (mouseEvent->mClickCount == 2) {
-          pluginEvent.event = dblClickMsgs[mouseEvent->button];
-        } else {
-          pluginEvent.event = downMsgs[mouseEvent->button];
-        }
-        break;
-      }
-      case eMouseUp: {
-        static const int upMsgs[] =
-          { WM_LBUTTONUP, WM_MBUTTONUP, WM_RBUTTONUP };
-        const WidgetMouseEvent* mouseEvent = anEvent.AsMouseEvent();
-        pluginEvent.event = upMsgs[mouseEvent->button];
-        break;
-      }
-      // For plugins which don't support high-resolution scroll, we should
-      // generate legacy resolution wheel messages.  I.e., the delta value
-      // should be WHEEL_DELTA * n.
-      case eWheel: {
-        const WidgetWheelEvent* wheelEvent = anEvent.AsWheelEvent();
-        int32_t delta = 0;
-        if (wheelEvent->mLineOrPageDeltaY) {
-          switch (wheelEvent->mDeltaMode) {
-            case nsIDOMWheelEvent::DOM_DELTA_PAGE:
-              pluginEvent.event = WM_MOUSEWHEEL;
-              delta = -WHEEL_DELTA * wheelEvent->mLineOrPageDeltaY;
-              break;
-            case nsIDOMWheelEvent::DOM_DELTA_LINE: {
-              UINT linesPerWheelDelta = 0;
-              if (NS_WARN_IF(!::SystemParametersInfo(SPI_GETWHEELSCROLLLINES, 0,
-                                                     &linesPerWheelDelta, 0))) {
-                // Use system default scroll amount, 3, when
-                // SPI_GETWHEELSCROLLLINES isn't available.
-                linesPerWheelDelta = 3;
-              }
-              if (!linesPerWheelDelta) {
-                break;
-              }
-              pluginEvent.event = WM_MOUSEWHEEL;
-              delta = -WHEEL_DELTA / linesPerWheelDelta;
-              delta *= wheelEvent->mLineOrPageDeltaY;
-              break;
-            }
-            case nsIDOMWheelEvent::DOM_DELTA_PIXEL:
-            default:
-              // We don't support WM_GESTURE with this path.
-              MOZ_ASSERT(!pluginEvent.event);
-              break;
-          }
-        } else if (wheelEvent->mLineOrPageDeltaX) {
-          switch (wheelEvent->mDeltaMode) {
-            case nsIDOMWheelEvent::DOM_DELTA_PAGE:
-              pluginEvent.event = WM_MOUSEHWHEEL;
-              delta = -WHEEL_DELTA * wheelEvent->mLineOrPageDeltaX;
-              break;
-            case nsIDOMWheelEvent::DOM_DELTA_LINE: {
-              pluginEvent.event = WM_MOUSEHWHEEL;
-              UINT charsPerWheelDelta = 0;
-              // FYI: SPI_GETWHEELSCROLLCHARS is available on Vista or later.
-              if (::SystemParametersInfo(SPI_GETWHEELSCROLLCHARS, 0,
-                                         &charsPerWheelDelta, 0)) {
-                // Use system default scroll amount, 3, when
-                // SPI_GETWHEELSCROLLCHARS isn't available.
-                charsPerWheelDelta = 3;
-              }
-              if (!charsPerWheelDelta) {
-                break;
-              }
-              delta = WHEEL_DELTA / charsPerWheelDelta;
-              delta *= wheelEvent->mLineOrPageDeltaX;
-              break;
-            }
-            case nsIDOMWheelEvent::DOM_DELTA_PIXEL:
-            default:
-              // We don't support WM_GESTURE with this path.
-              MOZ_ASSERT(!pluginEvent.event);
-              break;
-          }
-        }
-
-        if (!pluginEvent.event) {
-          break;
-        }
-
-        initWParamWithCurrentState = false;
-        int32_t modifiers =
-          (wheelEvent->IsControl() ?             MK_CONTROL  : 0) |
-          (wheelEvent->IsShift() ?               MK_SHIFT    : 0) |
-          (wheelEvent->IsLeftButtonPressed() ?   MK_LBUTTON  : 0) |
-          (wheelEvent->IsMiddleButtonPressed() ? MK_MBUTTON  : 0) |
-          (wheelEvent->IsRightButtonPressed() ?  MK_RBUTTON  : 0) |
-          (wheelEvent->Is4thButtonPressed() ?    MK_XBUTTON1 : 0) |
-          (wheelEvent->Is5thButtonPressed() ?    MK_XBUTTON2 : 0);
-        pluginEvent.wParam = MAKEWPARAM(modifiers, delta);
-        pPluginEvent = &pluginEvent;
-        break;
-      }
-      // don't synthesize anything for eMouseDoubleClick, since that
-      // is a synthetic event generated on mouse-up, and Windows WM_*DBLCLK
-      // messages are sent on mouse-down
-      default:
-        break;
-      }
-      if (pluginEvent.event && initWParamWithCurrentState) {
-        pPluginEvent = &pluginEvent;
-        pluginEvent.wParam =
-          (::GetKeyState(VK_CONTROL) ? MK_CONTROL : 0) |
-          (::GetKeyState(VK_SHIFT) ? MK_SHIFT : 0) |
-          (::GetKeyState(VK_LBUTTON) ? MK_LBUTTON : 0) |
-          (::GetKeyState(VK_MBUTTON) ? MK_MBUTTON : 0) |
-          (::GetKeyState(VK_RBUTTON) ? MK_RBUTTON : 0) |
-          (::GetKeyState(VK_XBUTTON1) ? MK_XBUTTON1 : 0) |
-          (::GetKeyState(VK_XBUTTON2) ? MK_XBUTTON2 : 0);
-      }
-    }
-    if (pPluginEvent) {
-      // Make event coordinates relative to our enclosing widget,
-      // not the widget they were received on.
-      // See use of NPEvent in widget/windows/nsWindow.cpp
-      // for why this assert should be safe
-      NS_ASSERTION(anEvent.mMessage == eMouseDown ||
-                   anEvent.mMessage == eMouseUp ||
-                   anEvent.mMessage == eMouseDoubleClick ||
-                   anEvent.mMessage == eMouseAuxClick ||
-                   anEvent.mMessage == eMouseOver ||
-                   anEvent.mMessage == eMouseOut ||
-                   anEvent.mMessage == eMouseMove ||
-                   anEvent.mMessage == eWheel,
-                   "Incorrect event type for coordinate translation");
-      nsPoint pt =
-        nsLayoutUtils::GetEventCoordinatesRelativeTo(&anEvent, mPluginFrame) -
-        mPluginFrame->GetContentRectRelativeToSelf().TopLeft();
-      nsPresContext* presContext = mPluginFrame->PresContext();
-      nsIntPoint ptPx(presContext->AppUnitsToDevPixels(pt.x),
-                      presContext->AppUnitsToDevPixels(pt.y));
-      nsIntPoint widgetPtPx = ptPx + mPluginFrame->GetWindowOriginInPixels(true);
-      const_cast<NPEvent*>(pPluginEvent)->lParam = MAKELPARAM(widgetPtPx.x, widgetPtPx.y);
-    }
-  }
-  else if (!pPluginEvent) {
-    switch (anEvent.mMessage) {
-      case eFocus:
-        pluginEvent.event = WM_SETFOCUS;
-        pluginEvent.wParam = 0;
-        pluginEvent.lParam = 0;
-        pPluginEvent = &pluginEvent;
-        break;
-      case eBlur:
-        pluginEvent.event = WM_KILLFOCUS;
-        pluginEvent.wParam = 0;
-        pluginEvent.lParam = 0;
-        pPluginEvent = &pluginEvent;
-        break;
-      default:
-        break;
-    }
-  }
-
-  if (pPluginEvent && !pPluginEvent->event) {
-    // Don't send null events to plugins.
-    NS_WARNING("nsPluginFrame ProcessEvent: trying to send null event to plugin.");
-    return rv;
-  }
-
-  if (pPluginEvent) {
-    int16_t response = kNPEventNotHandled;
-    mInstance->HandleEvent(const_cast<NPEvent*>(pPluginEvent),
-                           &response,
-                           NS_PLUGIN_CALL_SAFE_TO_REENTER_GECKO);
-    if (response == kNPEventHandled)
-      rv = nsEventStatus_eConsumeNoDefault;
-  }
-#endif
-
-#ifdef MOZ_X11
-  // this code supports windowless plugins
-  nsIWidget* widget = anEvent.mWidget;
-  XEvent pluginEvent = XEvent();
-  pluginEvent.type = 0;
-
-  switch(anEvent.mClass) {
-    case eMouseEventClass:
-      {
-        switch (anEvent.mMessage) {
-          case eMouseClick:
-          case eMouseDoubleClick:
-          case eMouseAuxClick:
-            // Button up/down events sent instead.
-            return rv;
-          default:
-            break;
-          }
-
-        // Get reference point relative to plugin origin.
-        const nsPresContext* presContext = mPluginFrame->PresContext();
-        nsPoint appPoint =
-          nsLayoutUtils::GetEventCoordinatesRelativeTo(&anEvent, mPluginFrame) -
-          mPluginFrame->GetContentRectRelativeToSelf().TopLeft();
-        nsIntPoint pluginPoint(presContext->AppUnitsToDevPixels(appPoint.x),
-                               presContext->AppUnitsToDevPixels(appPoint.y));
-        const WidgetMouseEvent& mouseEvent = *anEvent.AsMouseEvent();
-        // Get reference point relative to screen:
-        LayoutDeviceIntPoint rootPoint(-1, -1);
-        if (widget) {
-          rootPoint = anEvent.mRefPoint + widget->WidgetToScreenOffset();
-        }
-#ifdef MOZ_WIDGET_GTK
-        Window root = GDK_ROOT_WINDOW();
-#else
-        Window root = X11None; // Could XQueryTree, but this is not important.
-#endif
-
-        switch (anEvent.mMessage) {
-          case eMouseOver:
-          case eMouseOut:
-            {
-              XCrossingEvent& event = pluginEvent.xcrossing;
-              event.type = anEvent.mMessage == eMouseOver ?
-                EnterNotify : LeaveNotify;
-              event.root = root;
-              event.time = anEvent.mTime;
-              event.x = pluginPoint.x;
-              event.y = pluginPoint.y;
-              event.x_root = rootPoint.x;
-              event.y_root = rootPoint.y;
-              event.state = XInputEventState(mouseEvent);
-              // information lost
-              event.subwindow = X11None;
-              event.mode = -1;
-              event.detail = NotifyDetailNone;
-              event.same_screen = True;
-              event.focus = mContentFocused;
-            }
-            break;
-          case eMouseMove:
-            {
-              XMotionEvent& event = pluginEvent.xmotion;
-              event.type = MotionNotify;
-              event.root = root;
-              event.time = anEvent.mTime;
-              event.x = pluginPoint.x;
-              event.y = pluginPoint.y;
-              event.x_root = rootPoint.x;
-              event.y_root = rootPoint.y;
-              event.state = XInputEventState(mouseEvent);
-              // information lost
-              event.subwindow = X11None;
-              event.is_hint = NotifyNormal;
-              event.same_screen = True;
-            }
-            break;
-          case eMouseDown:
-          case eMouseUp:
-            {
-              XButtonEvent& event = pluginEvent.xbutton;
-              event.type = anEvent.mMessage == eMouseDown ?
-                ButtonPress : ButtonRelease;
-              event.root = root;
-              event.time = anEvent.mTime;
-              event.x = pluginPoint.x;
-              event.y = pluginPoint.y;
-              event.x_root = rootPoint.x;
-              event.y_root = rootPoint.y;
-              event.state = XInputEventState(mouseEvent);
-              switch (mouseEvent.button)
-                {
-                case WidgetMouseEvent::eMiddleButton:
-                  event.button = 2;
-                  break;
-                case WidgetMouseEvent::eRightButton:
-                  event.button = 3;
-                  break;
-                default: // WidgetMouseEvent::eLeftButton;
-                  event.button = 1;
-                  break;
-                }
-              // information lost:
-              event.subwindow = X11None;
-              event.same_screen = True;
-            }
-            break;
-          default:
-            break;
-          }
-      }
-      break;
-
-   //XXX case eMouseScrollEventClass: not received.
-
-   case eKeyboardEventClass:
-      if (anEvent.mPluginEvent)
-        {
-          XKeyEvent &event = pluginEvent.xkey;
-#ifdef MOZ_WIDGET_GTK
-          event.root = GDK_ROOT_WINDOW();
-          event.time = anEvent.mTime;
-          const GdkEventKey* gdkEvent =
-            static_cast<const GdkEventKey*>(anEvent.mPluginEvent);
-          event.keycode = gdkEvent->hardware_keycode;
-          event.state = gdkEvent->state;
-          switch (anEvent.mMessage)
-            {
-            case eKeyDown:
-              // Handle eKeyDown for modifier key presses
-              // For non-modifiers we get eKeyPress
-              if (gdkEvent->is_modifier)
-                event.type = XKeyPress;
-              break;
-            case eKeyPress:
-              event.type = XKeyPress;
-              break;
-            case eKeyUp:
-              event.type = KeyRelease;
-              break;
-            default:
-              break;
-            }
-#endif
-
-          // Information that could be obtained from pluginEvent but we may not
-          // want to promise to provide:
-          event.subwindow = X11None;
-          event.x = 0;
-          event.y = 0;
-          event.x_root = -1;
-          event.y_root = -1;
-          event.same_screen = False;
-        }
-      else
-        {
-          // If we need to send synthesized key events, then
-          // DOMKeyCodeToGdkKeyCode(keyEvent.keyCode) and
-          // gdk_keymap_get_entries_for_keyval will be useful, but the
-          // mappings will not be unique.
-          NS_WARNING("Synthesized key event not sent to plugin");
-        }
-      break;
-
-    default:
-      switch (anEvent.mMessage) {
-        case eFocus:
-        case eBlur:
-          {
-            XFocusChangeEvent &event = pluginEvent.xfocus;
-            event.type = anEvent.mMessage == eFocus ? FocusIn : FocusOut;
-            // information lost:
-            event.mode = -1;
-            event.detail = NotifyDetailNone;
-          }
-          break;
-        default:
-          break;
-      }
-    }
-
-  if (!pluginEvent.type) {
-    return rv;
-  }
-
-  // Fill in (useless) generic event information.
-  XAnyEvent& event = pluginEvent.xany;
-  event.display = widget ?
-    static_cast<Display*>(widget->GetNativeData(NS_NATIVE_DISPLAY)) : nullptr;
-  event.window = X11None; // not a real window
-  // information lost:
-  event.serial = 0;
-  event.send_event = False;
-
-  int16_t response = kNPEventNotHandled;
-  mInstance->HandleEvent(&pluginEvent, &response, NS_PLUGIN_CALL_SAFE_TO_REENTER_GECKO);
-  if (response == kNPEventHandled)
-    rv = nsEventStatus_eConsumeNoDefault;
-#endif
-
-  return rv;
+  return nsEventStatus_eIgnore;
 }
 
 nsresult
 nsPluginInstanceOwner::Destroy()
 {
-  SetFrame(nullptr);
-
 #ifdef XP_MACOSX
   RemoveFromCARefreshTimer();
 #endif
@@ -2354,10 +1281,6 @@ nsPluginInstanceOwner::Destroy()
       mPluginWindow->SetPluginWidget(nullptr);
     }
 
-    nsCOMPtr<nsIPluginWidget> pluginWidget = do_QueryInterface(mWidget);
-    if (pluginWidget) {
-      pluginWidget->SetPluginInstanceOwner(nullptr);
-    }
     mWidget->Destroy();
   }
 
@@ -2369,53 +1292,17 @@ nsPluginInstanceOwner::Destroy()
 #ifdef XP_MACOSX
 void nsPluginInstanceOwner::Paint(const gfxRect& aDirtyRect, CGContextRef cgContext)
 {
-  if (!mInstance || !mPluginFrame)
-    return;
-
-  gfxRect dirtyRectCopy = aDirtyRect;
-  double scaleFactor = 1.0;
-  GetContentsScaleFactor(&scaleFactor);
-  if (scaleFactor != 1.0) {
-    ::CGContextScaleCTM(cgContext, scaleFactor, scaleFactor);
-    // Convert aDirtyRect from device pixels to "display pixels"
-    // for HiDPI modes
-    dirtyRectCopy.ScaleRoundOut(1.0 / scaleFactor);
-  }
-
-  DoCocoaEventDrawRect(dirtyRectCopy, cgContext);
+  return;
 }
 
 void nsPluginInstanceOwner::DoCocoaEventDrawRect(const gfxRect& aDrawRect, CGContextRef cgContext)
 {
-  if (!mInstance || !mPluginFrame)
-    return;
-
-  // The context given here is only valid during the HandleEvent call.
-  NPCocoaEvent updateEvent;
-  InitializeNPCocoaEvent(&updateEvent);
-  updateEvent.type = NPCocoaEventDrawRect;
-  updateEvent.data.draw.context = cgContext;
-  updateEvent.data.draw.x = aDrawRect.X();
-  updateEvent.data.draw.y = aDrawRect.Y();
-  updateEvent.data.draw.width = aDrawRect.Width();
-  updateEvent.data.draw.height = aDrawRect.Height();
-
-  mInstance->HandleEvent(&updateEvent, nullptr);
+  return;
 }
 #endif
 
 #ifdef XP_WIN
-void nsPluginInstanceOwner::Paint(const RECT& aDirty, HDC aDC)
-{
-  if (!mInstance || !mPluginFrame)
-    return;
-
-  NPEvent pluginEvent;
-  pluginEvent.event = WM_PAINT;
-  pluginEvent.wParam = WPARAM(aDC);
-  pluginEvent.lParam = LPARAM(&aDirty);
-  mInstance->HandleEvent(&pluginEvent, nullptr);
-}
+void nsPluginInstanceOwner::Paint(const RECT& aDirty, HDC aDC) { return; }
 #endif
 
 #if defined(MOZ_X11)
@@ -2423,71 +1310,7 @@ void nsPluginInstanceOwner::Paint(gfxContext* aContext,
                                   const gfxRect& aFrameRect,
                                   const gfxRect& aDirtyRect)
 {
-  if (!mInstance || !mPluginFrame)
-    return;
-
-  // to provide crisper and faster drawing.
-  gfxRect pluginRect = aFrameRect;
-  if (aContext->UserToDevicePixelSnapped(pluginRect)) {
-    pluginRect = aContext->DeviceToUser(pluginRect);
-  }
-
-  // Round out the dirty rect to plugin pixels to ensure the plugin draws
-  // enough pixels for interpolation to device pixels.
-  gfxRect dirtyRect = aDirtyRect - pluginRect.TopLeft();
-  dirtyRect.RoundOut();
-
-  // Plugins can only draw an integer number of pixels.
-  //
-  // With translation-only transformation matrices, pluginRect is already
-  // pixel-aligned.
-  //
-  // With more complex transformations, modifying the scales in the
-  // transformation matrix could retain subpixel accuracy and let the plugin
-  // draw a suitable number of pixels for interpolation to device pixels in
-  // Renderer::Draw, but such cases are not common enough to warrant the
-  // effort now.
-  nsIntSize pluginSize(NS_lround(pluginRect.width),
-                       NS_lround(pluginRect.height));
-
-  // Determine what the plugin needs to draw.
-  nsIntRect pluginDirtyRect(int32_t(dirtyRect.x),
-                            int32_t(dirtyRect.y),
-                            int32_t(dirtyRect.width),
-                            int32_t(dirtyRect.height));
-  if (!pluginDirtyRect.
-      IntersectRect(nsIntRect(0, 0, pluginSize.width, pluginSize.height),
-                    pluginDirtyRect))
-    return;
-
-  NPWindow* window;
-  GetWindow(window);
-
-  uint32_t rendererFlags = 0;
-  if (!mFlash10Quirks) {
-    rendererFlags |=
-      Renderer::DRAW_SUPPORTS_CLIP_RECT |
-      Renderer::DRAW_SUPPORTS_ALTERNATE_VISUAL;
-  }
-
-  bool transparent;
-  mInstance->IsTransparent(&transparent);
-  if (!transparent)
-    rendererFlags |= Renderer::DRAW_IS_OPAQUE;
-
-  // Renderer::Draw() draws a rectangle with top-left at the aContext origin.
-  gfxContextAutoSaveRestore autoSR(aContext);
-  aContext->SetMatrix(
-    aContext->CurrentMatrix().PreTranslate(pluginRect.TopLeft()));
-
-  Renderer renderer(window, this, pluginSize, pluginDirtyRect);
-
-  Display* dpy = mozilla::DefaultXDisplay();
-  Screen* screen = DefaultScreenOfDisplay(dpy);
-  Visual* visual = DefaultVisualOfScreen(screen);
-
-  renderer.Draw(aContext, nsIntSize(window->width, window->height),
-                rendererFlags, screen, visual);
+  return;
 }
 nsresult
 nsPluginInstanceOwner::Renderer::DrawWithXlib(cairo_surface_t* xsurface,
@@ -2622,73 +1445,13 @@ nsresult nsPluginInstanceOwner::Init(nsIContent* aContent)
 
   mContent = do_GetWeakReference(aContent);
 
-  // Get a frame, don't reflow. If a reflow was necessary it should have been
-  // done at a higher level than this (content).
-  nsIFrame* frame = aContent->GetPrimaryFrame();
-  nsIObjectFrame* iObjFrame = do_QueryFrame(frame);
-  nsPluginFrame* objFrame =  static_cast<nsPluginFrame*>(iObjFrame);
-  if (objFrame) {
-    SetFrame(objFrame);
-    // Some plugins require a specific sequence of shutdown and startup when
-    // a page is reloaded. Shutdown happens usually when the last instance
-    // is destroyed. Here we make sure the plugin instance in the old
-    // document is destroyed before we try to create the new one.
-    objFrame->PresContext()->EnsureVisible();
-  } else {
-    NS_NOTREACHED("Should not be initializing plugin without a frame");
-    return NS_ERROR_FAILURE;
-  }
-
-  // register context menu listener
-  mCXMenuListener = new nsPluginDOMContextMenuListener(aContent);
-
-  aContent->AddEventListener(NS_LITERAL_STRING("focus"), this, false,
-                             false);
-  aContent->AddEventListener(NS_LITERAL_STRING("blur"), this, false,
-                             false);
-  aContent->AddEventListener(NS_LITERAL_STRING("mouseup"), this, false,
-                             false);
-  aContent->AddEventListener(NS_LITERAL_STRING("mousedown"), this, false,
-                             false);
-  aContent->AddEventListener(NS_LITERAL_STRING("mousemove"), this, false,
-                             false);
-  aContent->AddEventListener(NS_LITERAL_STRING("click"), this, false,
-                             false);
-  aContent->AddEventListener(NS_LITERAL_STRING("dblclick"), this, false,
-                             false);
-  aContent->AddEventListener(NS_LITERAL_STRING("mouseover"), this, false,
-                             false);
-  aContent->AddEventListener(NS_LITERAL_STRING("mouseout"), this, false,
-                             false);
-  aContent->AddEventListener(NS_LITERAL_STRING("keypress"), this, true);
-  aContent->AddEventListener(NS_LITERAL_STRING("keydown"), this, true);
-  aContent->AddEventListener(NS_LITERAL_STRING("keyup"), this, true);
-  aContent->AddEventListener(NS_LITERAL_STRING("drop"), this, true);
-  aContent->AddEventListener(NS_LITERAL_STRING("drag"), this, true);
-  aContent->AddEventListener(NS_LITERAL_STRING("dragenter"), this, true);
-  aContent->AddEventListener(NS_LITERAL_STRING("dragover"), this, true);
-  aContent->AddEventListener(NS_LITERAL_STRING("dragleave"), this, true);
-  aContent->AddEventListener(NS_LITERAL_STRING("dragexit"), this, true);
-  aContent->AddEventListener(NS_LITERAL_STRING("dragstart"), this, true);
-  aContent->AddEventListener(NS_LITERAL_STRING("dragend"), this, true);
-  aContent->AddSystemEventListener(NS_LITERAL_STRING("compositionstart"),
-    this, true);
-  aContent->AddSystemEventListener(NS_LITERAL_STRING("compositionend"), this,
-    true);
-  aContent->AddSystemEventListener(NS_LITERAL_STRING("text"), this, true);
-
-  return NS_OK;
+  MOZ_ASSERT_UNREACHABLE("Should not be initializing plugin without a frame");
+  return NS_ERROR_FAILURE;
 }
 
 void* nsPluginInstanceOwner::GetPluginPort()
 {
   void* result = nullptr;
-  if (mWidget) {
-#ifdef XP_WIN
-    if (!mPluginWindow || mPluginWindow->type == NPWindowTypeWindow)
-#endif
-      result = mWidget->GetNativeData(NS_NATIVE_PLUGIN_PORT); // HWND/gdk window
-  }
 
   return result;
 }
@@ -2771,11 +1534,6 @@ NS_IMETHODIMP nsPluginInstanceOwner::CreateWidget(void)
 #endif // XP_WIN
   }
 
-  if (mPluginFrame) {
-    // nullptr widget is fine, will result in windowless setup.
-    mPluginFrame->PrepForDrawing(mWidget);
-  }
-
   if (windowless) {
     mPluginWindow->type = NPWindowTypeDrawable;
 
@@ -2802,12 +1560,6 @@ NS_IMETHODIMP nsPluginInstanceOwner::CreateWidget(void)
     mPluginWindow->window = GetPluginPort();
     // tell the plugin window about the widget
     mPluginWindow->SetPluginWidget(mWidget);
-
-    // tell the widget about the current plugin instance owner.
-    nsCOMPtr<nsIPluginWidget> pluginWidget = do_QueryInterface(mWidget);
-    if (pluginWidget) {
-      pluginWidget->SetPluginInstanceOwner(this);
-    }
   }
 
 #ifdef XP_MACOSX
@@ -2824,61 +1576,7 @@ NS_IMETHODIMP nsPluginInstanceOwner::CreateWidget(void)
 // Mac specific code to fix up the port location and clipping region
 #ifdef XP_MACOSX
 
-void nsPluginInstanceOwner::FixUpPluginWindow(int32_t inPaintState)
-{
-  if (!mPluginWindow || !mInstance || !mPluginFrame) {
-    return;
-  }
-
-  SetPluginPort();
-
-  LayoutDeviceIntSize widgetClip = mPluginFrame->GetWidgetlessClipRect().Size();
-
-  mPluginWindow->x = 0;
-  mPluginWindow->y = 0;
-
-  NPRect oldClipRect = mPluginWindow->clipRect;
-
-  // fix up the clipping region
-  mPluginWindow->clipRect.top  = 0;
-  mPluginWindow->clipRect.left = 0;
-
-  if (inPaintState == ePluginPaintDisable) {
-    mPluginWindow->clipRect.bottom = mPluginWindow->clipRect.top;
-    mPluginWindow->clipRect.right  = mPluginWindow->clipRect.left;
-  }
-  else if (inPaintState == ePluginPaintEnable)
-  {
-    mPluginWindow->clipRect.bottom = mPluginWindow->clipRect.top + widgetClip.height;
-    mPluginWindow->clipRect.right  = mPluginWindow->clipRect.left + widgetClip.width;
-  }
-
-  // if the clip rect changed, call SetWindow()
-  // (RealPlayer needs this to draw correctly)
-  if (mPluginWindow->clipRect.left    != oldClipRect.left   ||
-      mPluginWindow->clipRect.top     != oldClipRect.top    ||
-      mPluginWindow->clipRect.right   != oldClipRect.right  ||
-      mPluginWindow->clipRect.bottom  != oldClipRect.bottom)
-  {
-    if (UseAsyncRendering()) {
-      mInstance->AsyncSetWindow(mPluginWindow);
-    }
-    else {
-      mPluginWindow->CallSetWindow(mInstance);
-    }
-  }
-
-  // After the first NPP_SetWindow call we need to send an initial
-  // top-level window focus event.
-  if (!mSentInitialTopLevelWindowEvent) {
-    // Set this before calling ProcessEvent to avoid endless recursion.
-    mSentInitialTopLevelWindowEvent = true;
-
-    bool isActive = WindowIsActive();
-    SendWindowFocusChanged(isActive);
-    mLastWindowIsActive = isActive;
-  }
-}
+void nsPluginInstanceOwner::FixUpPluginWindow(int32_t inPaintState) { return; }
 
 void
 nsPluginInstanceOwner::WindowFocusMayHaveChanged()
@@ -2894,16 +1592,7 @@ nsPluginInstanceOwner::WindowFocusMayHaveChanged()
   }
 }
 
-bool
-nsPluginInstanceOwner::WindowIsActive()
-{
-  if (!mPluginFrame) {
-    return false;
-  }
-
-  EventStates docState = mPluginFrame->GetContent()->OwnerDoc()->GetDocumentState();
-  return !docState.HasState(NS_DOCUMENT_STATE_WINDOW_INACTIVE);
-}
+bool nsPluginInstanceOwner::WindowIsActive() { return false; }
 
 void
 nsPluginInstanceOwner::SendWindowFocusChanged(bool aIsActive)
@@ -2942,45 +1631,7 @@ nsPluginInstanceOwner::HidePluginWindow()
 
 void nsPluginInstanceOwner::UpdateWindowPositionAndClipRect(bool aSetWindow)
 {
-  if (!mPluginWindow)
-    return;
-
-  // For windowless plugins a non-empty clip rectangle will be
-  // passed to the plugin during paint, an additional update
-  // of the the clip rectangle here is not required
-  if (aSetWindow && !mWidget && mPluginWindowVisible && !UseAsyncRendering())
-    return;
-
-  const NPWindow oldWindow = *mPluginWindow;
-
-  bool windowless = (mPluginWindow->type == NPWindowTypeDrawable);
-  nsIntPoint origin = mPluginFrame->GetWindowOriginInPixels(windowless);
-
-  mPluginWindow->x = origin.x;
-  mPluginWindow->y = origin.y;
-
-  mPluginWindow->clipRect.left = 0;
-  mPluginWindow->clipRect.top = 0;
-
-  if (mPluginWindowVisible && mPluginDocumentActiveState) {
-    mPluginWindow->clipRect.right = mPluginWindow->width;
-    mPluginWindow->clipRect.bottom = mPluginWindow->height;
-  } else {
-    mPluginWindow->clipRect.right = 0;
-    mPluginWindow->clipRect.bottom = 0;
-  }
-
-  if (!aSetWindow)
-    return;
-
-  if (mPluginWindow->x               != oldWindow.x               ||
-      mPluginWindow->y               != oldWindow.y               ||
-      mPluginWindow->clipRect.left   != oldWindow.clipRect.left   ||
-      mPluginWindow->clipRect.top    != oldWindow.clipRect.top    ||
-      mPluginWindow->clipRect.right  != oldWindow.clipRect.right  ||
-      mPluginWindow->clipRect.bottom != oldWindow.clipRect.bottom) {
-    CallSetWindow();
-  }
+  return;
 }
 
 void
@@ -3042,9 +1693,7 @@ nsPluginInstanceOwner::CallSetWindow()
     // No widget yet, we can't run this code
     return NS_OK;
   }
-  if (mPluginFrame) {
-    mPluginFrame->CallSetWindow(false);
-  } else if (mInstance) {
+  if (mInstance) {
     if (UseAsyncRendering()) {
       mInstance->AsyncSetWindow(mPluginWindow);
     } else {
@@ -3085,73 +1734,6 @@ nsPluginInstanceOwner::GetCSSZoomFactor(float *result)
   } else {
     *result = 1.0;
   }
-}
-
-void nsPluginInstanceOwner::SetFrame(nsPluginFrame *aFrame)
-{
-  // Don't do anything if the frame situation hasn't changed.
-  if (mPluginFrame == aFrame) {
-    return;
-  }
-
-  nsCOMPtr<nsIContent> content = do_QueryReferent(mContent);
-
-  // If we already have a frame that is changing or going away...
-  if (mPluginFrame) {
-    if (content && content->OwnerDoc() && content->OwnerDoc()->GetWindow()) {
-      nsCOMPtr<EventTarget> windowRoot = content->OwnerDoc()->GetWindow()->GetTopWindowRoot();
-      if (windowRoot) {
-        windowRoot->RemoveEventListener(NS_LITERAL_STRING("activate"),
-                                              this, false);
-        windowRoot->RemoveEventListener(NS_LITERAL_STRING("deactivate"),
-                                              this, false);
-        windowRoot->RemoveEventListener(NS_LITERAL_STRING("MozPerformDelayedBlur"),
-                                              this, false);
-      }
-    }
-
-    // Make sure the old frame isn't holding a reference to us.
-    mPluginFrame->SetInstanceOwner(nullptr);
-  }
-
-  // Swap in the new frame (or no frame)
-  mPluginFrame = aFrame;
-
-  // Set up a new frame
-  if (mPluginFrame) {
-    mPluginFrame->SetInstanceOwner(this);
-    // Can only call PrepForDrawing on an object frame once. Don't do it here unless
-    // widget creation is complete. Doesn't matter if we actually have a widget.
-    if (mWidgetCreationComplete) {
-      mPluginFrame->PrepForDrawing(mWidget);
-    }
-    mPluginFrame->FixupWindow(mPluginFrame->GetContentRectRelativeToSelf().Size());
-    mPluginFrame->InvalidateFrame();
-
-    nsFocusManager* fm = nsFocusManager::GetFocusManager();
-    const nsIContent* content = aFrame->GetContent();
-    if (fm && content) {
-      mContentFocused = (content == fm->GetFocusedContent());
-    }
-
-    // Register for widget-focus events on the window root.
-    if (content && content->OwnerDoc() && content->OwnerDoc()->GetWindow()) {
-      nsCOMPtr<EventTarget> windowRoot = content->OwnerDoc()->GetWindow()->GetTopWindowRoot();
-      if (windowRoot) {
-        windowRoot->AddEventListener(NS_LITERAL_STRING("activate"),
-                                           this, false, false);
-        windowRoot->AddEventListener(NS_LITERAL_STRING("deactivate"),
-                                           this, false, false);
-        windowRoot->AddEventListener(NS_LITERAL_STRING("MozPerformDelayedBlur"),
-                                           this, false, false);
-      }
-    }
-  }
-}
-
-nsPluginFrame* nsPluginInstanceOwner::GetFrame()
-{
-  return mPluginFrame;
 }
 
 NS_IMETHODIMP nsPluginInstanceOwner::PrivateModeChanged(bool aEnabled)
