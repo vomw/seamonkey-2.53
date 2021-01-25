@@ -677,7 +677,6 @@ protected:
 
   void CompleteAsyncScroll(const nsRect &aRange, nsIAtom* aOrigin = nullptr);
 
-  bool HasPluginFrames();
   bool HasPerspective() const;
   bool HasBgAttachmentLocal() const;
   uint8_t GetScrolledFrameDir() const;

@@ -102,8 +102,6 @@
 
 #include "nsPIDOMWindow.h"
 #include "nsFocusManager.h"
-#include "nsIObjectFrame.h"
-#include "nsIObjectLoadingContent.h"
 #include "nsNetUtil.h"
 #include "nsThreadUtils.h"
 #include "nsStyleSheetService.h"
@@ -1304,6 +1302,7 @@ PresShell::Destroy()
   // Revoke any pending events.  We need to do this and cancel pending reflows
   // before we destroy the frame manager, since apparently frame destruction
   // sometimes spins the event queue when plug-ins are involved(!).
+  // XXXmats is this still needed now that plugins are gone?
   rd->RemoveLayoutFlushObserver(this);
 
   if (rd->GetPresContext() == GetPresContext()) {
@@ -8250,21 +8249,6 @@ PresShell::WillPaint()
 }
 
 void
-PresShell::WillPaintWindow()
-{
-  nsRootPresContext* rootPresContext = mPresContext->GetRootPresContext();
-  if (rootPresContext != mPresContext) {
-    // This could be a popup's presshell. We don't allow plugins in popups
-    // so there's nothing to do here.
-    return;
-  }
-
-#ifndef XP_MACOSX
-  rootPresContext->ApplyPluginGeometryUpdates();
-#endif
-}
-
-void
 PresShell::DidPaintWindow()
 {
   nsRootPresContext* rootPresContext = mPresContext->GetRootPresContext();
@@ -8351,15 +8335,6 @@ PresShell::RemoveOverrideStyleSheet(StyleSheet* aSheet)
   return mStyleSet->RemoveStyleSheet(SheetType::Override, aSheet);
 }
 
-static void
-FreezeElement(nsISupports *aSupports, void * /* unused */)
-{
-  nsCOMPtr<nsIObjectLoadingContent> olc(do_QueryInterface(aSupports));
-  if (olc) {
-    olc->StopPluginInstance();
-  }
-}
-
 static bool
 FreezeSubDocument(nsIDocument *aDocument, void *aData)
 {
@@ -8376,8 +8351,6 @@ PresShell::Freeze()
   mUpdateApproximateFrameVisibilityEvent.Revoke();
 
   MaybeReleaseCapturingContent();
-
-  mDocument->EnumerateActivityObservers(FreezeElement, nullptr);
 
   if (mCaret) {
     SetCaretEnabled(false);
@@ -8429,15 +8402,6 @@ PresShell::FireOrClearDelayedEvents(bool aFireEvents)
   }
 }
 
-static void
-ThawElement(nsISupports *aSupports, void *aShell)
-{
-  nsCOMPtr<nsIObjectLoadingContent> olc(do_QueryInterface(aSupports));
-  if (olc) {
-    olc->AsyncStartPluginInstance();
-  }
-}
-
 static bool
 ThawSubDocument(nsIDocument *aDocument, void *aData)
 {
@@ -8456,8 +8420,6 @@ PresShell::Thaw()
       presContext->RefreshDriver()->GetPresContext() == presContext) {
     presContext->RefreshDriver()->Thaw();
   }
-
-  mDocument->EnumerateActivityObservers(ThawElement, this);
 
   if (mDocument)
     mDocument->EnumerateSubDocuments(ThawSubDocument, nullptr);
@@ -10235,21 +10197,6 @@ SetExternalResourceIsActive(nsIDocument* aDocument, void* aClosure)
   return true;
 }
 
-static void
-SetPluginIsActive(nsISupports* aSupports, void* aClosure)
-{
-  nsCOMPtr<nsIContent> content(do_QueryInterface(aSupports));
-  if (!content) {
-    return;
-  }
-
-  nsIFrame *frame = content->GetPrimaryFrame();
-  nsIObjectFrame *objectFrame = do_QueryFrame(frame);
-  if (objectFrame) {
-    objectFrame->SetIsDocumentActive(*static_cast<bool*>(aClosure));
-  }
-}
-
 nsresult
 PresShell::SetIsActive(bool aIsActive)
 {
@@ -10265,8 +10212,6 @@ PresShell::SetIsActive(bool aIsActive)
 
   // Propagate state-change to my resource documents' PresShells
   mDocument->EnumerateExternalResources(SetExternalResourceIsActive,
-                                        &aIsActive);
-  mDocument->EnumerateActivityObservers(SetPluginIsActive,
                                         &aIsActive);
   nsresult rv = UpdateImageLockingState();
 #ifdef ACCESSIBILITY

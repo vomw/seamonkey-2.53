@@ -22,7 +22,6 @@
 #include "nsCOMPtr.h"
 #include "nsFrameList.h"
 #include "nsPlaceholderFrame.h"
-#include "nsPluginFrame.h"
 #include "nsIContent.h"
 #include "nsIContentInlines.h"
 #include "nsContentUtils.h"
@@ -2716,20 +2715,17 @@ nsIFrame::BuildDisplayListForStackingContext(nsDisplayListBuilder* aBuilder,
   const nsStyleEffects* effects = StyleEffects();
   EffectSet* effectSet = EffectSet::GetEffectSet(this);
   // We can stop right away if this is a zero-opacity stacking context and
-  // we're painting, and we're not animating opacity. Don't do this
-  // if we're going to compute plugin geometry, since opacity-0 plugins
-  // need to have display items built for them.
+  // we're painting, and we're not animating opacity.
   bool needEventRegions =
     aBuilder->IsBuildingLayerEventRegions() &&
     StyleUserInterface()->GetEffectivePointerEvents(this) !=
       NS_STYLE_POINTER_EVENTS_NONE;
-  bool opacityItemForEventsAndPluginsOnly = false;
+  bool opacityItemForEventsOnly = false;
   if (effects->mOpacity == 0.0 && aBuilder->IsForPainting() &&
       !(disp->mWillChangeBitField & NS_STYLE_WILL_CHANGE_OPACITY) &&
       !nsLayoutUtils::HasAnimationOfProperty(effectSet, eCSSProperty_opacity)) {
-    if (needEventRegions ||
-        aBuilder->WillComputePluginGeometry()) {
-      opacityItemForEventsAndPluginsOnly = true;
+    if (needEventRegions) {
+      opacityItemForEventsOnly = true;
     } else {
       return;
     }
@@ -3198,7 +3194,7 @@ nsIFrame::BuildDisplayListForStackingContext(nsDisplayListBuilder* aBuilder,
     resultList.AppendNewToTop(
         new (aBuilder) nsDisplayOpacity(aBuilder, this, &resultList,
                                         containerItemASR,
-                                        opacityItemForEventsAndPluginsOnly));
+                                        opacityItemForEventsOnly));
     if (aCreatedContainerItem) {
       *aCreatedContainerItem = true;
     }
@@ -6568,7 +6564,6 @@ nsIFrame::SetView(nsView* aView)
     LayoutFrameType frameType = Type();
     NS_ASSERTION(frameType == LayoutFrameType::SubDocument ||
                  frameType == LayoutFrameType::ListControl ||
-                 frameType == LayoutFrameType::Object ||
                  frameType == LayoutFrameType::Viewport ||
                  frameType == LayoutFrameType::MenuPopup,
                  "Only specific frame types can have an nsView");
@@ -7209,17 +7204,12 @@ nsIFrame::InvalidateLayer(DisplayItemType aDisplayItemKey,
       return nullptr;
     }
 
-    // Plugins can transition from not rendering anything to rendering,
-    // and still only call this. So always invalidate, with specifying
-    // the display item type just in case.
-    //
     // In the bug 930056, dialer app startup but not shown on the
     // screen because sometimes we don't have any retainned data
     // for remote type displayitem and thus Repaint event is not
-    // triggered. So, always invalidate here as well.
+    // triggered. So, always invalidate in this case.
     DisplayItemType displayItemKey = aDisplayItemKey;
-    if (aDisplayItemKey == DisplayItemType::TYPE_PLUGIN ||
-        aDisplayItemKey == DisplayItemType::TYPE_REMOTE) {
+    if (aDisplayItemKey == DisplayItemType::TYPE_REMOTE) {
       displayItemKey = DisplayItemType::TYPE_ZERO;
     }
 
@@ -11215,13 +11205,6 @@ nsIFrame::GetCompositorHitTestInfo(nsDisplayListBuilder* aBuilder)
     // region on scrollbar frames that won't be placed in their own layer. See
     // bug 1213324 for details.
     result |= CompositorHitTestInfo::eDispatchToContent;
-  } else if (IsObjectFrame()) {
-    // If the frame is a plugin frame and wants to handle wheel events as
-    // default action, we should add the frame to dispatch-to-content region.
-    nsPluginFrame* pluginFrame = do_QueryFrame(this);
-    if (pluginFrame && pluginFrame->WantsToHandleWheelEventAsDefaultAction()) {
-      result |= CompositorHitTestInfo::eDispatchToContent;
-    }
   }
 
   nsIFrame* touchActionFrame = this;
@@ -11916,7 +11899,6 @@ void DR_State::InitFrameTypeTable()
   AddFrameTypeInfo(LayoutFrameType::Letter,           "letter",    "letter");
   AddFrameTypeInfo(LayoutFrameType::Line,             "line",      "line");
   AddFrameTypeInfo(LayoutFrameType::ListControl,      "select",    "select");
-  AddFrameTypeInfo(LayoutFrameType::Object,           "obj",       "object");
   AddFrameTypeInfo(LayoutFrameType::Page,             "page",      "page");
   AddFrameTypeInfo(LayoutFrameType::Placeholder,      "place",     "placeholder");
   AddFrameTypeInfo(LayoutFrameType::Canvas,           "canvas",    "canvas");

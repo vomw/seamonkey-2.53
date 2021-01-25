@@ -8,7 +8,6 @@
 #include "nsIPluginDocument.h"
 #include "nsGkAtoms.h"
 #include "nsIPresShell.h"
-#include "nsIObjectFrame.h"
 #include "nsNPAPIPluginInstance.h"
 #include "nsIDocumentInlines.h"
 #include "nsIDocShellTreeItem.h"
@@ -264,22 +263,6 @@ NS_IMETHODIMP
 PluginDocument::Print()
 {
   NS_ENSURE_TRUE(mPluginContent, NS_ERROR_FAILURE);
-
-  nsIObjectFrame* objectFrame =
-    do_QueryFrame(mPluginContent->GetPrimaryFrame());
-  if (objectFrame) {
-    RefPtr<nsNPAPIPluginInstance> pi;
-    objectFrame->GetPluginInstance(getter_AddRefs(pi));
-    if (pi) {
-      NPPrint npprint;
-      npprint.mode = NP_FULL;
-      npprint.print.fullPrint.pluginPrinted = false;
-      npprint.print.fullPrint.printOne = false;
-      npprint.print.fullPrint.platformPrint = nullptr;
-
-      pi->Print(&npprint);
-    }
-  }
 
   return NS_OK;
 }

@@ -222,8 +222,6 @@ public:
   // @see CrossProcessCompositorBridgeParent::RecvRequestNotifyAfterRemotePaint
   virtual mozilla::ipc::IPCResult RecvRequestNotifyAfterRemotePaint() override { return IPC_OK(); };
 
-  virtual mozilla::ipc::IPCResult RecvAllPluginsCaptured() override;
-
   virtual void ActorDestroy(ActorDestroyReason why) override;
 
   virtual void ShadowLayersUpdated(LayerTransactionParent* aLayerTree,
@@ -352,8 +350,6 @@ public:
     TargetConfig mTargetConfig;
     APZTestData mApzTestData;
     LayerTransactionParent* mLayerTree;
-    nsTArray<PluginWindowData> mPluginData;
-    bool mUpdatedPluginDataAvailable;
 
     CompositorController* GetCompositorController() const;
     MetricsSharingController* CrossProcessSharingController() const;
@@ -385,32 +381,6 @@ public:
    */
   static GeckoContentController* GetGeckoContentControllerForRoot(
         uint64_t aContentLayersId);
-
-#if defined(XP_WIN) || defined(MOZ_WIDGET_GTK)
-  /**
-   * Calculates and requests the main thread update plugin positioning, clip,
-   * and visibility via ipc.
-   */
-  bool UpdatePluginWindowState(uint64_t aId);
-
-  /**
-   * Plugin visibility helpers for the apz (main thread) and compositor
-   * thread.
-   */
-  void ScheduleShowAllPluginWindows() override;
-  void ScheduleHideAllPluginWindows() override;
-  void ShowAllPluginWindows();
-  void HideAllPluginWindows();
-#else
-  void ScheduleShowAllPluginWindows() override {}
-  void ScheduleHideAllPluginWindows() override {}
-#endif
-
-  /**
-   * Main thread response for a plugin visibility request made by the
-   * compositor thread.
-   */
-  virtual mozilla::ipc::IPCResult RecvRemotePluginsReady() override;
 
   /**
    * Used by the profiler to denote when a vsync occured
@@ -598,24 +568,6 @@ protected:
   RefPtr<CompositorAnimationStorage> mAnimationStorage;
 
   TimeDuration mPaintTime;
-
-#if defined(XP_WIN) || defined(MOZ_WIDGET_GTK)
-  // cached plugin data used to reduce the number of updates we request.
-  uint64_t mLastPluginUpdateLayerTreeId;
-  nsIntPoint mPluginsLayerOffset;
-  nsIntRegion mPluginsLayerVisibleRegion;
-  nsTArray<PluginWindowData> mCachedPluginData;
-  // Time until which we will block composition to wait for plugin updates.
-  TimeStamp mWaitForPluginsUntil;
-  // Indicates that we have actually blocked a composition waiting for plugins.
-  bool mHaveBlockedForPlugins = false;
-  // indicates if plugin window visibility and metric updates are currently
-  // being defered due to a scroll operation.
-  bool mDeferPluginWindows;
-  // indicates if the plugin windows were hidden, and need to be made
-  // visible again even if their geometry has not changed.
-  bool mPluginWindowsHidden;
-#endif
 
   DISALLOW_EVIL_CONSTRUCTORS(CompositorBridgeParent);
 };

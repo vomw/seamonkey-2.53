@@ -1031,7 +1031,7 @@ public:
 #endif
 
   /**
-   * Stop all active elements (plugins and the caret) in this presentation and
+   * Stop all refresh drivers and carets in this presentation and
    * in the presentations of subdocuments.  Resets painting to a suppressed state.
    * XXX this should include image animations
    */
@@ -1039,7 +1039,7 @@ public:
   bool IsFrozen() { return mFrozen; }
 
   /**
-   * Restarts active elements (plugins) in this presentation and in the
+   * Restarts refresh drivers in this presentation and in the
    * presentations of subdocuments, then do a full invalidate of the content area.
    */
   virtual void Thaw() = 0;
@@ -1435,12 +1435,6 @@ public:
    * widget geometry.
    */
   virtual void WillPaint() = 0;
-  /**
-   * Notify that we're going to call Paint with PAINT_COMPOSITE.
-   * Fires on the presshell for the painted widget.
-   * This is issued at a time when it's safe to modify widget geometry.
-   */
-  virtual void WillPaintWindow() = 0;
   /**
    * Notify that we called Paint with PAINT_COMPOSITE.
    * Fires on the presshell for the painted widget.

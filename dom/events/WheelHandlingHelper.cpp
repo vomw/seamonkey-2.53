@@ -18,7 +18,6 @@
 #include "nsIScrollableFrame.h"
 #include "nsITextControlElement.h"
 #include "nsITimer.h"
-#include "nsPluginFrame.h"
 #include "nsPresContext.h"
 #include "prtime.h"
 #include "Units.h"
@@ -53,11 +52,10 @@ WheelHandlingUtils::CanScrollOn(nsIFrame* aFrame,
                                 double aDirectionX, double aDirectionY)
 {
   nsIScrollableFrame* scrollableFrame = do_QueryFrame(aFrame);
-  if (scrollableFrame) {
-    return CanScrollOn(scrollableFrame, aDirectionX, aDirectionY);
+  if (!scrollableFrame) {
+    return false;
   }
-  nsPluginFrame* pluginFrame = do_QueryFrame(aFrame);
-  return pluginFrame && pluginFrame->WantsToHandleWheelEventAsDefaultAction();
+  return CanScrollOn(scrollableFrame, aDirectionX, aDirectionY);
 }
 
 /* static */ bool
