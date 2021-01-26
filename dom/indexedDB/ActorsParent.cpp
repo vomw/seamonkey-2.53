@@ -137,6 +137,8 @@ MOZ_TYPE_SPECIFIC_SCOPED_POINTER_TEMPLATE(ScopedPRFileDesc,
 namespace dom {
 namespace indexedDB {
 
+static_assert(SNAPPY_VERSION == 0x010108);
+
 using namespace mozilla::dom::quota;
 using namespace mozilla::ipc;
 
