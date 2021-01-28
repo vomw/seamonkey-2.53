@@ -116,9 +116,6 @@ public:
 #if defined(XP_WIN)
   nsresult GetScrollCaptureContainer(mozilla::layers::ImageContainer **aContainer);
 #endif
-  nsresult HandledWindowedPluginKeyEvent(
-             const mozilla::NativeEventData& aKeyEventData,
-             bool aIsConsumed);
   nsPluginInstanceOwner* GetOwner();
   void SetOwner(nsPluginInstanceOwner *aOwner);
   void DidComposite();

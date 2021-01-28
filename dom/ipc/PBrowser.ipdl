@@ -321,16 +321,6 @@ parent:
     async EnableIMEForPlugin(bool aEnable);
 
     /**
-     * Notifies the parent process of native key event data received in a
-     * plugin process directly.
-     *
-     * aKeyEventData    The native key event data.  The actual type copied into
-     *                  NativeEventData depending on the caller.  Please check
-     *                  PluginInstanceChild.
-     */
-    nested(inside_cpow) async OnWindowedPluginKeyEvent(NativeEventData aKeyEventData);
-
-    /**
      *  When plugin event isn't consumed, call this
      */
     async DefaultProcOfPluginEvent(WidgetPluginEvent aEvent);
@@ -785,18 +775,6 @@ child:
      * is bound to a frameloader element.
      */
     async SetUseGlobalHistory(bool aUse);
-
-    /**
-     * HandledWindowedPluginKeyEvent() is always called after posting a native
-     * key event with OnWindowedPluginKeyEvent().
-     *
-     * @param aKeyEventData      The key event which was posted to the parent
-     *                           process.
-     * @param aIsConsumed        true if aKeyEventData is consumed in the
-     *                           parent process.  Otherwise, false.
-     */
-    async HandledWindowedPluginKeyEvent(NativeEventData aKeyEventData,
-                                        bool aIsConsumed);
 
     /**
      * Tell the child to print the current page with the given settings.

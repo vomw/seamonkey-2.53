@@ -2503,18 +2503,6 @@ TabChild::RecvNavigateByKey(const bool& aForward, const bool& aForDocumentNaviga
   return IPC_OK();
 }
 
-mozilla::ipc::IPCResult
-TabChild::RecvHandledWindowedPluginKeyEvent(
-            const NativeEventData& aKeyEventData,
-            const bool& aIsConsumed)
-{
-  if (NS_WARN_IF(!mPuppetWidget)) {
-    return IPC_OK();
-  }
-  mPuppetWidget->HandledWindowedPluginKeyEvent(aKeyEventData, aIsConsumed);
-  return IPC_OK();
-}
-
 PRenderFrameChild*
 TabChild::AllocPRenderFrameChild()
 {

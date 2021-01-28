@@ -322,14 +322,6 @@ public:
     RecvRequestCommitOrCancel(const bool& aCommitted) override;
     virtual mozilla::ipc::IPCResult RecvEnableIME(const bool& aEnable) override;
 
-    // for reserved shortcut key handling with windowed plugin on Windows
-    nsresult HandledWindowedPluginKeyEvent(
-      const mozilla::NativeEventData& aKeyEventData,
-      bool aIsConsumed);
-    virtual mozilla::ipc::IPCResult
-    RecvOnWindowedPluginKeyEvent(
-      const mozilla::NativeEventData& aKeyEventData) override;
-
 private:
     // Create an appropriate platform surface for a background of size
     // |aSize|.  Return true if successful.
