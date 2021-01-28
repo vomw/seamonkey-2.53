@@ -595,7 +595,7 @@ public:
     KEY_DOWN,
     KEY_PRESS,
     KEY_UP,
-    // Any other key event
+    // Any other key event such as eKeyDownOnPlugin
     KEY_OTHER,
 
     // Used as an upper bound for ContiguousEnumSerializer
