@@ -63,7 +63,7 @@ private:
   friend void PlatformInit();
 
   /**
-   * List of detected consumers of a11y (used for statistics/telemetry and compat)
+   * List of detected consumers of a11y (used for statistics and compat)
    */
   enum {
     NVDA = 1 << 0,
