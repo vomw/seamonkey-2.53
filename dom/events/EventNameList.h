@@ -270,14 +270,6 @@ EVENT(keyup,
       eKeyUp,
       EventNameType_HTMLXUL,
       eKeyboardEventClass)
-EVENT(mozkeydownonplugin,
-      eKeyDownOnPlugin,
-      EventNameType_None,
-      eKeyboardEventClass)
-EVENT(mozkeyuponplugin,
-      eKeyUpOnPlugin,
-      EventNameType_None,
-      eKeyboardEventClass)
 NON_IDL_EVENT(mozaccesskeynotfound,
               eAccessKeyNotFound,
               EventNameType_None,

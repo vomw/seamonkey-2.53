@@ -543,9 +543,9 @@ TextEventDispatcher::DispatchKeyboardEventInternal(
   // events.  Then, only some handlers which need to intercept key events
   // before the focused plugin (e.g., reserved shortcut key handlers) can
   // consume the events.
-  MOZ_ASSERT(WidgetKeyboardEvent::IsKeyDownOrKeyDownOnPlugin(aMessage) ||
-             WidgetKeyboardEvent::IsKeyUpOrKeyUpOnPlugin(aMessage) ||
-             aMessage == eKeyPress, "Invalid aMessage value");
+  MOZ_ASSERT(
+      aMessage == eKeyDown || aMessage == eKeyUp || aMessage == eKeyPress,
+      "Invalid aMessage value");
   nsresult rv = GetState();
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return false;
@@ -560,7 +560,7 @@ TextEventDispatcher::DispatchKeyboardEventInternal(
   // Note that plugin process has different IME context.  Therefore, we don't
   // need to check our composition state when the key event is fired on a
   // plugin.
-  if (IsComposing() && !WidgetKeyboardEvent::IsKeyEventOnPlugin(aMessage)) {
+  if (IsComposing()) {
     // However, if we need to behave like other browsers, we need the keydown
     // and keyup events.  Note that this behavior is also allowed by D3E spec.
     // FYI: keypress events must not be fired during composition.
@@ -591,15 +591,11 @@ TextEventDispatcher::DispatchKeyboardEventInternal(
     // be 0.
     keyEvent.SetCharCode(0);
   } else {
-    if (WidgetKeyboardEvent::IsKeyDownOrKeyDownOnPlugin(aMessage) ||
-        WidgetKeyboardEvent::IsKeyUpOrKeyUpOnPlugin(aMessage)) {
-      MOZ_RELEASE_ASSERT(!aIndexOfKeypress,
-        "aIndexOfKeypress must be 0 for either eKeyDown or eKeyUp");
-    } else {
-      MOZ_RELEASE_ASSERT(
-        !aIndexOfKeypress || aIndexOfKeypress < keyEvent.mKeyValue.Length(),
-        "aIndexOfKeypress must be 0 - mKeyValue.Length() - 1");
-    }
+    MOZ_DIAGNOSTIC_ASSERT_IF(aMessage == eKeyDown || aMessage == eKeyUp,
+                             !aIndexOfKeypress);
+    MOZ_DIAGNOSTIC_ASSERT_IF(
+        aMessage == eKeyPress,
+        aIndexOfKeypress < std::max(keyEvent.mKeyValue.Length(), 1u));
     wchar_t ch =
       keyEvent.mKeyValue.IsEmpty() ? 0 : keyEvent.mKeyValue[aIndexOfKeypress];
     keyEvent.SetCharCode(static_cast<uint32_t>(ch));
@@ -615,7 +611,7 @@ TextEventDispatcher::DispatchKeyboardEventInternal(
       }
     }
   }
-  if (WidgetKeyboardEvent::IsKeyUpOrKeyUpOnPlugin(aMessage)) {
+  if (aMessage == eKeyUp) {
     // mIsRepeat of keyup event must be false.
     keyEvent.mIsRepeat = false;
   }
@@ -638,8 +634,7 @@ TextEventDispatcher::DispatchKeyboardEventInternal(
   // needs to check if a following keypress event is reserved by chrome for
   // stopping propagation of its preceding keydown event.
   keyEvent.mAlternativeCharCodes.Clear();
-  if ((WidgetKeyboardEvent::IsKeyDownOrKeyDownOnPlugin(aMessage) ||
-       aMessage == eKeyPress) &&
+  if ((aMessage == eKeyDown || aMessage == eKeyPress) &&
       (aNeedsCallback || keyEvent.IsControl() || keyEvent.IsAlt() ||
        keyEvent.IsMeta() || keyEvent.IsOS())) {
     nsCOMPtr<TextEventDispatcherListener> listener =
