@@ -40,13 +40,6 @@ NS_EVENT_MESSAGE(eKeyPress)
 NS_EVENT_MESSAGE(eKeyUp)
 NS_EVENT_MESSAGE(eKeyDown)
 
-// These messages are dispatched when PluginInstaceChild receives native
-// keyboard events directly and it posts the information to the widget.
-// These messages shouldn't be handled by content and non-reserved chrome
-// event handlers.
-NS_EVENT_MESSAGE(eKeyDownOnPlugin)
-NS_EVENT_MESSAGE(eKeyUpOnPlugin)
-
 // This message is sent after a content process handles a key event or accesskey
 // to indicate that an potential accesskey was not found. The parent process may
 // then respond by, for example, opening menus and processing other shortcuts.

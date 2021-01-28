@@ -189,9 +189,7 @@ KeyboardEvent::CharCode()
 
   switch (mEvent->mMessage) {
   case eKeyDown:
-  case eKeyDownOnPlugin:
   case eKeyUp:
-  case eKeyUpOnPlugin:
     return 0;
   case eKeyPress:
   case eAccessKeyNotFound:
@@ -234,9 +232,7 @@ KeyboardEvent::Which()
 
   switch (mEvent->mMessage) {
     case eKeyDown:
-    case eKeyDownOnPlugin:
     case eKeyUp:
-    case eKeyUpOnPlugin:
       return KeyCode();
     case eKeyPress:
       //Special case for 4xp bug 62878.  Try to make value of which
