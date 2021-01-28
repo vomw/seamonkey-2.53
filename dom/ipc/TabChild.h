@@ -582,10 +582,6 @@ public:
 
   virtual mozilla::ipc::IPCResult RecvSetUseGlobalHistory(const bool& aUse) override;
 
-  virtual mozilla::ipc::IPCResult RecvHandledWindowedPluginKeyEvent(
-    const mozilla::NativeEventData& aKeyEventData,
-    const bool& aIsConsumed) override;
-
   virtual mozilla::ipc::IPCResult RecvPrint(const uint64_t& aOuterWindowID,
                                             const PrintData& aPrintData) override;
 
