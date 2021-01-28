@@ -446,20 +446,19 @@ nsXBLWindowKeyHandler::CollectKeyboardShortcuts()
 
 nsIAtom*
 nsXBLWindowKeyHandler::ConvertEventToDOMEventType(
-                         const WidgetKeyboardEvent& aWidgetKeyboardEvent) const
-{
-  if (aWidgetKeyboardEvent.IsKeyDownOrKeyDownOnPlugin()) {
-    return nsGkAtoms::keydown;
+  const WidgetKeyboardEvent& aWidgetKeyboardEvent) const {
+  switch (aWidgetKeyboardEvent.mMessage) {
+    case eKeyDown:
+      return nsGkAtoms::keydown;
+    case eKeyUp:
+      return nsGkAtoms::keyup;
+    case eKeyPress:
+      return nsGkAtoms::keypress;
+    default:
+      MOZ_ASSERT_UNREACHABLE(
+          "All event messages which this instance listens to should be handled");
+      return nullptr;
   }
-  if (aWidgetKeyboardEvent.IsKeyUpOrKeyUpOnPlugin()) {
-    return nsGkAtoms::keyup;
-  }
-  if (aWidgetKeyboardEvent.mMessage == eKeyPress) {
-    return nsGkAtoms::keypress;
-  }
-  MOZ_ASSERT_UNREACHABLE(
-    "All event messages which this instance listens to should be handled");
-  return nullptr;
 }
 
 NS_IMETHODIMP
@@ -481,29 +480,6 @@ nsXBLWindowKeyHandler::HandleEvent(nsIDOMEvent* aEvent)
 
   WidgetKeyboardEvent* widgetKeyboardEvent =
     aEvent->WidgetEventPtr()->AsKeyboardEvent();
-  if (widgetKeyboardEvent->IsKeyEventOnPlugin()) {
-    // key events on plugin shouldn't execute shortcut key handlers which are
-    // not reserved.
-    if (!widgetKeyboardEvent->IsReservedByChrome()) {
-      return NS_OK;
-    }
-
-    // If the event is untrusted event or was already consumed, do nothing.
-    if (!widgetKeyboardEvent->IsTrusted() ||
-        widgetKeyboardEvent->DefaultPrevented()) {
-      return NS_OK;
-    }
-
-    // XXX Don't check isReserved here because even if the handler in this
-    //     instance isn't reserved but another instance reserves the key
-    //     combination, it will be executed when the event is normal keyboard
-    //     events...
-    bool isReserved = false;
-    if (!HasHandlerForEvent(keyEvent, &isReserved)) {
-      return NS_OK;
-    }
-  }
-
   // If this event was handled by APZ then don't do the default action, and
   // preventDefault to prevent any other listeners from handling the event.
   if (widgetKeyboardEvent->mFlags.mHandledByAPZ) {
@@ -686,17 +662,9 @@ nsXBLWindowKeyHandler::WalkHandlersAndExecute(
     }
 
     if (aExecute) {
-      // If the event is eKeyDownOnPlugin, it should execute either keydown
-      // handler or keypress handler because eKeyDownOnPlugin events are
-      // never followed by keypress events.
-      if (widgetKeyboardEvent->mMessage == eKeyDownOnPlugin) {
-        if (!handler->EventTypeEquals(nsGkAtoms::keydown) &&
-            !handler->EventTypeEquals(nsGkAtoms::keypress)) {
-          continue;
-        }
       // The other event types should exactly be matched with the handler's
       // event type.
-      } else if (!handler->EventTypeEquals(aEventType)) {
+      if (!handler->EventTypeEquals(aEventType)) {
         continue;
       }
     } else {
@@ -755,12 +723,6 @@ nsXBLWindowKeyHandler::WalkHandlersAndExecute(
       }
       // Otherwise, we've not found a handler for the event yet.
       continue;
-    }
-
-    // If it's not reserved and the event is a key event on a plugin,
-    // the handler shouldn't be executed.
-    if (!isReserved && widgetKeyboardEvent->IsKeyEventOnPlugin()) {
-      return false;
     }
 
     nsCOMPtr<EventTarget> target;
