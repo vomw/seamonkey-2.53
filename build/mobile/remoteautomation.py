@@ -91,7 +91,7 @@ class RemoteAutomation(Automation):
         # value except the empty string will declare the value to exist.
         #
         # This may be used to disabled network connections during testing, e.g.
-        # Switchboard & telemetry uploads.
+        # Switchboard uploads.
         env.setdefault('MOZ_IN_AUTOMATION', '1')
 
         # Set WebRTC logging in case it is not set yet.
