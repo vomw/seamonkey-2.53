@@ -10,7 +10,6 @@
 #include "mozilla/Attributes.h"
 #include "npapi.h"
 #include "nsCOMPtr.h"
-#include "nsIKeyEventInPluginCallback.h"
 #include "nsIPluginInstanceOwner.h"
 #include "nsIPrivacyTransitionObserver.h"
 #include "nsIDOMEventListener.h"
@@ -52,7 +51,6 @@ using mozilla::widget::PuppetWidget;
 class nsPluginInstanceOwner final : public nsIPluginInstanceOwner
                                   , public nsIDOMEventListener
                                   , public nsIPrivacyTransitionObserver
-                                  , public nsIKeyEventInPluginCallback
                                   , public nsSupportsWeakReference
 {
 public:
@@ -260,21 +258,6 @@ public:
            const mozilla::widget::CandidateWindowPosition& aPosition);
   bool RequestCommitOrCancel(bool aCommitted);
   bool EnableIME(bool aEnable);
-
-  // See nsIKeyEventInPluginCallback
-  virtual void HandledWindowedPluginKeyEvent(
-                 const mozilla::NativeEventData& aKeyEventData,
-                 bool aIsConsumed) override;
-
-  /**
-   * OnWindowedPluginKeyEvent() is called when the plugin process receives
-   * native key event directly.
-   *
-   * @param aNativeKeyData      The key event which was received by the
-   *                            plugin process directly.
-   */
-  void OnWindowedPluginKeyEvent(
-         const mozilla::NativeEventData& aNativeKeyData);
 
   void GetCSSZoomFactor(float *result);
 private:

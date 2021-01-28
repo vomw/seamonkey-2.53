@@ -21,7 +21,6 @@
 #include "nsGfxCIID.h"
 #include "nsWidgetsCID.h"
 #include "nsServiceManagerUtils.h"
-#include "nsIKeyEventInPluginCallback.h"
 #include "nsIScreenManager.h"
 #include "nsAppDirectoryServiceDefs.h"
 #include "nsISimpleEnumerator.h"
@@ -2380,13 +2379,6 @@ nsIWidget::IMENotificationRequestsRef()
 {
   TextEventDispatcher* dispatcher = GetTextEventDispatcher();
   return dispatcher->IMENotificationRequestsRef();
-}
-
-nsresult
-nsIWidget::OnWindowedPluginKeyEvent(const NativeEventData& aKeyEventData,
-                                    nsIKeyEventInPluginCallback* aCallback)
-{
-  return NS_ERROR_NOT_IMPLEMENTED;
 }
 
 void
