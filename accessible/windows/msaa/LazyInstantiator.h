@@ -11,9 +11,7 @@
 #include "mozilla/mscom/Ptr.h"
 #include "mozilla/RefPtr.h"
 #include "nsString.h"
-#if defined(MOZ_TELEMETRY_REPORTING)
 #include "nsThreadUtils.h"
-#endif // defined(MOZ_TELEMETRY_REPORTING)
 
 #include <oleacc.h>
 
@@ -87,9 +85,8 @@ private:
   bool ShouldInstantiate(const DWORD aClientTid);
 
   bool GetClientExecutableName(const DWORD aClientTid, nsIFile** aOutClientExe);
-#if defined(MOZ_TELEMETRY_REPORTING) || defined(MOZ_CRASHREPORTER)
-  class AccumulateRunnable final : public Runnable
-  {
+#if defined(MOZ_CRASHREPORTER)
+  class AccumulateRunnable final : public Runnable {
   public:
     explicit AccumulateRunnable(LazyInstantiator* aObj)
       : Runnable("mozilla::a11y::LazyInstantiator::AccumulateRunnable")
@@ -106,7 +103,7 @@ private:
 
     NS_IMETHOD Run() override
     {
-      mObj->AccumulateTelemetry(mData);
+      mObj->AccumulateStatistics(mData);
       return NS_OK;
     }
 
@@ -118,9 +115,9 @@ private:
   friend class AccumulateRunnable;
 
   void AppendVersionInfo(nsIFile* aClientExe, nsAString& aStrToAppend);
-  void GatherTelemetry(nsIFile* aClientExe, AccumulateRunnable* aRunnable);
-  void AccumulateTelemetry(const nsString& aValue);
-#endif // defined(MOZ_TELEMETRY_REPORTING) || defined(MOZ_CRASHREPORTER)
+  void GatherStatistics(nsIFile* aClientExe, AccumulateRunnable* aRunnable);
+  void AccumulateStatistics(const nsString& aValue);
+#endif // defined(MOZ_CRASHREPORTER)
 
   /**
    * @return S_OK if we have a valid mRealRoot to invoke methods on
@@ -152,9 +149,9 @@ private:
   RootAccessibleWrap* mWeakRootAccWrap;
   IAccessible*        mWeakAccessible;
   IDispatch*          mWeakDispatch;
-#if defined(MOZ_TELEMETRY_REPORTING) || defined(MOZ_CRASHREPORTER)
-  nsCOMPtr<nsIThread> mTelemetryThread;
-#endif // defined(MOZ_TELEMETRY_REPORTING) || defined(MOZ_CRASHREPORTER)
+#if defined(MOZ_CRASHREPORTER)
+  nsCOMPtr<nsIThread> mStatisticsThread;
+#endif // defined(MOZ_CRASHREPORTER)
 };
 
 } // namespace a11y
