@@ -21,10 +21,6 @@
 #include "RootAccessibleWrap.h"
 #include "WinUtils.h"
 
-#if defined(MOZ_TELEMETRY_REPORTING)
-#include "mozilla/Telemetry.h"
-#endif // defined(MOZ_TELEMETRY_REPORTING)
-
 #ifdef MOZ_CRASHREPORTER
 #include "nsExceptionHandler.h"
 #endif
@@ -276,7 +272,7 @@ LazyInstantiator::IsBlockedInjection()
 
 /**
  * Given a remote client's thread ID, determine whether we should proceed with
- * a11y instantiation. This is where telemetry should be gathered and any
+ * a11y instantiation. This is where statistics should be gathered and any
  * potential blocking of unwanted a11y clients should occur.
  *
  * @return true if we should instantiate a11y
@@ -294,9 +290,6 @@ LazyInstantiator::ShouldInstantiate(const DWORD aClientTid)
 
   nsCOMPtr<nsIFile> clientExe;
   if (!GetClientExecutableName(aClientTid, getter_AddRefs(clientExe))) {
-#if defined(MOZ_TELEMETRY_REPORTING)
-    AccumulateTelemetry(NS_LITERAL_STRING("(Failed to retrieve client image name)"));
-#endif // defined(MOZ_TELEMETRY_REPORTING)
     // We should return true as a failsafe
     return true;
   }
@@ -316,25 +309,25 @@ LazyInstantiator::ShouldInstantiate(const DWORD aClientTid)
     }
   }
 
-#if defined(MOZ_TELEMETRY_REPORTING) || defined(MOZ_CRASHREPORTER)
-  if (!mTelemetryThread) {
-    // Call GatherTelemetry on a background thread because it does I/O on
+#if defined(MOZ_CRASHREPORTER)
+  if (!mStatisticsThread) {
+    // Call GatherStatistics on a background thread because it does I/O on
     // the executable file to retrieve version information.
     nsCOMPtr<nsIRunnable> runnable(
         NewRunnableMethod<nsCOMPtr<nsIFile>, RefPtr<AccumulateRunnable>>(
-                                             "LazyInstantiator::GatherTelemetry",
+                                             "LazyInstantiator::GatherStatistics",
                                              this,
-                                             &LazyInstantiator::GatherTelemetry,
+                                             &LazyInstantiator::GatherStatistics,
                                              clientExe,
                                              new AccumulateRunnable(this)));
-    NS_NewThread(getter_AddRefs(mTelemetryThread), runnable);
+    NS_NewThread(getter_AddRefs(mStatisticsThread), runnable);
   }
-#endif // defined(MOZ_TELEMETRY_REPORTING) || defined(MOZ_CRASHREPORTER)
+#endif // defined(MOZ_CRASHREPORTER)
 
   return true;
 }
 
-#if defined(MOZ_TELEMETRY_REPORTING) || defined(MOZ_CRASHREPORTER)
+#if defined(MOZ_CRASHREPORTER)
 /**
  * Appends version information in the format "|a.b.c.d".
  * If there is no version information, we append nothing.
@@ -389,7 +382,7 @@ LazyInstantiator::AppendVersionInfo(nsIFile* aClientExe,
 }
 
 void
-LazyInstantiator::GatherTelemetry(nsIFile* aClientExe,
+LazyInstantiator::GatherStatistics(nsIFile* aClientExe,
                                   AccumulateRunnable* aRunnable)
 {
   MOZ_ASSERT(!NS_IsMainThread());
@@ -403,20 +396,16 @@ LazyInstantiator::GatherTelemetry(nsIFile* aClientExe,
   aRunnable->SetData(value);
 
   // Now that we've (possibly) obtained version info, send the resulting
-  // string back to the main thread to accumulate in telemetry.
+  // string back to the main thread to accumulate in statistics.
   NS_DispatchToMainThread(aRunnable);
 }
 
 void
-LazyInstantiator::AccumulateTelemetry(const nsString& aValue)
+LazyInstantiator::AccumulateStatistics(const nsString& aValue)
 {
   MOZ_ASSERT(NS_IsMainThread());
 
   if (!aValue.IsEmpty()) {
-#if defined(MOZ_TELEMETRY_REPORTING)
-    Telemetry::ScalarSet(Telemetry::ScalarID::A11Y_INSTANTIATORS,
-                         aValue);
-#endif // defined(MOZ_TELEMETRY_REPORTING)
 #if defined(MOZ_CRASHREPORTER)
     CrashReporter::
       AnnotateCrashReport(NS_LITERAL_CSTRING("AccessibilityClient"),
@@ -424,12 +413,12 @@ LazyInstantiator::AccumulateTelemetry(const nsString& aValue)
 #endif // defined(MOZ_CRASHREPORTER)
   }
 
-  if (mTelemetryThread) {
-    mTelemetryThread->Shutdown();
-    mTelemetryThread = nullptr;
+  if (mStatisticsThread) {
+    mStatisticsThread->Shutdown();
+    mStatisticsThread = nullptr;
   }
 }
-#endif // defined(MOZ_TELEMETRY_REPORTING) || defined(MOZ_CRASHREPORTER)
+#endif // defined(MOZ_CRASHREPORTER)
 
 RootAccessibleWrap*
 LazyInstantiator::ResolveRootAccWrap()

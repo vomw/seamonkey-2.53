@@ -187,7 +187,7 @@ Compatibility::HasKnownNonUiaConsumer()
 void
 Compatibility::Init()
 {
-  // Note we collect some AT statistics/telemetry here for convenience.
+  // Note we collect some AT statistics here for convenience.
   InitConsumers();
 
 #ifdef MOZ_CRASHREPORTER
@@ -196,7 +196,7 @@ Compatibility::Init()
                         nsPrintfCString("0x%X", sConsumers));
 #endif
 
-  // Gather telemetry
+  // Gather statistics
   uint32_t temp = sConsumers;
   for (int i = 0; temp; i++) {
     if (temp & 0x1)
