@@ -674,7 +674,7 @@ nsDefaultURIFixup::ConvertFileToStringURI(const nsACString& aIn,
                                   getter_AddRefs(filePath));
 
     if (NS_SUCCEEDED(rv)) {
-      NS_GetURLSpecFromFile(filePath, aResult);
+      NS_GetURLSpecFromActualFile(filePath, aResult);
       return NS_OK;
     }
   }
