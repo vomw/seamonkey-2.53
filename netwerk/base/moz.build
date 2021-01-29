@@ -182,7 +182,6 @@ EXPORTS.mozilla.net += [
     'Predictor.h',
     'ReferrerPolicy.h',
     'SimpleChannelParent.h',
-    'TCPFastOpen.h',
 ]
 
 UNIFIED_SOURCES += [
@@ -255,7 +254,6 @@ UNIFIED_SOURCES += [
     'SimpleBuffer.cpp',
     'SimpleChannel.cpp',
     'SimpleChannelParent.cpp',
-    'TCPFastOpenLayer.cpp',
     'ThrottleQueue.cpp',
     'Tickler.cpp',
     'TLSServerSocket.cpp',
