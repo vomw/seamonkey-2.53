@@ -36,7 +36,6 @@
 #include "nsIURI.h"
 
 #include "mozilla/Move.h"
-#include "TCPFastOpenLayer.h"
 
 namespace mozilla {
 namespace net {
@@ -633,7 +632,6 @@ nsHttpConnectionMgr::ClearConnectionHistory()
             ent->mHalfOpens.Length()    == 0 &&
             ent->mUrgentStartQ.Length() == 0 &&
             ent->PendingQLength()       == 0 &&
-            ent->mHalfOpenFastOpenBackups.Length() == 0 &&
             !ent->mDoNotDestroy) {
             iter.Remove();
         }
@@ -858,14 +856,6 @@ nsHttpConnectionMgr::UpdateCoalescingForNewConn(nsHttpConnection *newConn,
                 otherConn->DontReuse();
             }
         }
-    }
-
-    for (int32_t index = ent->mHalfOpenFastOpenBackups.Length() - 1; index >= 0; --index) {
-        LOG(("UpdateCoalescingForNewConn() shutting down connection in fast "
-             "open state (%p) because new spdy connection (%p) takes "
-             "precedence\n", ent->mHalfOpenFastOpenBackups[index].get(), newConn));
-        RefPtr<nsHalfOpenSocket> half = ent->mHalfOpenFastOpenBackups[index];
-        half->CancelFastOpenConnection();
     }
 }
 
@@ -1294,10 +1284,6 @@ nsHttpConnectionMgr::ClosePersistentConnections(nsConnectionEntry *ent)
     int32_t activeCount = ent->mActiveConns.Length();
     for (int32_t i=0; i < activeCount; i++)
         ent->mActiveConns[i]->DontReuse();
-    for (int32_t index = ent->mHalfOpenFastOpenBackups.Length() - 1; index >= 0; --index) {
-        RefPtr<nsHalfOpenSocket> half = ent->mHalfOpenFastOpenBackups[index];
-        half->CancelFastOpenConnection();
-    }
 }
 
 bool
@@ -2193,15 +2179,6 @@ nsHttpConnectionMgr::GetSpdyActiveConn(nsConnectionEntry *ent)
                 tmp->DontReuse();
             }
         }
-        for (int32_t index = ent->mHalfOpenFastOpenBackups.Length() - 1; index >= 0; --index) {
-             LOG(("GetSpdyActiveConn() shutting down connection in fast "
-                 "open state (%p) because we have an experienced spdy "
-                 "connection (%p).\n",
-                 ent->mHalfOpenFastOpenBackups[index].get(), experienced));
-             RefPtr<nsHalfOpenSocket> half = ent->mHalfOpenFastOpenBackups[index];
-             half->CancelFastOpenConnection();
-        }
-
         LOG(("GetSpdyActiveConn() request for ent %p %s "
              "found an active experienced connection %p in native connection entry\n",
              ent, ci->HashKey().get(), experienced));
@@ -2294,8 +2271,6 @@ nsHttpConnectionMgr::AbortAndCloseAllConnections(int32_t, ARefBase *)
             ent->mHalfOpens[i]->Abandon();
         }
 
-        MOZ_ASSERT(ent->mHalfOpenFastOpenBackups.Length() == 0 &&
-                   !ent->mDoNotDestroy);
         iter.Remove();
     }
 
@@ -2661,7 +2636,6 @@ nsHttpConnectionMgr::OnMsgPruneDeadConnections(int32_t, ARefBase *)
                 ent->mHalfOpens.Length()    == 0 &&
                 ent->PendingQLength()       == 0 &&
                 ent->mUrgentStartQ.Length() == 0 &&
-                ent->mHalfOpenFastOpenBackups.Length() == 0 &&
                 !ent->mDoNotDestroy &&
                 (!ent->mUsingSpdy || mCT.Count() > 300)) {
                 LOG(("    removing empty connection entry\n"));
@@ -2958,7 +2932,6 @@ nsHttpConnectionMgr::nsConnectionEntry::~nsConnectionEntry()
     MOZ_ASSERT(!mHalfOpens.Length());
     MOZ_ASSERT(!mUrgentStartQ.Length());
     MOZ_ASSERT(!PendingQLength());
-    MOZ_ASSERT(!mHalfOpenFastOpenBackups.Length());
     MOZ_ASSERT(!mDoNotDestroy);
 
     MOZ_COUNT_DTOR(nsConnectionEntry);
@@ -3947,18 +3920,12 @@ nsHalfOpenSocket::nsHalfOpenSocket(nsConnectionEntry *ent,
     , mBackupConnectedOK(false)
     , mFreeToUse(true)
     , mPrimaryStreamStatus(NS_OK)
-    , mFastOpenInProgress(false)
     , mEnt(ent)
 {
     MOZ_ASSERT(ent && trans, "constructor with null arguments");
     LOG(("Creating nsHalfOpenSocket [this=%p trans=%p ent=%s key=%s]\n",
          this, trans, ent->mConnInfo->Origin(), ent->mConnInfo->HashKey().get()));
 
-    if (mEnt->mConnInfo->FirstHopSSL()) {
-      mFastOpenStatus = TFO_UNKNOWN;
-    } else {
-      mFastOpenStatus = TFO_HTTP;
-    }
     MOZ_ASSERT(mEnt);
 }
 
@@ -4065,14 +4032,6 @@ nsHalfOpenSocket::SetupStreams(nsISocketTransport **transport,
         tmpFlags |= nsISocketTransport::DISABLE_RFC1918;
     }
 
-    if (!isBackup) {
-        if (mEnt->mUseFastOpen) {
-            socketTransport->SetFastOpenCallback(this);
-        } else {
-            mFastOpenStatus = TFO_DISABLED;
-        }
-    }
-
     socketTransport->SetConnectionFlags(tmpFlags);
     socketTransport->SetTlsFlags(ci->GetTlsFlags());
 
@@ -4135,9 +4094,6 @@ nsHttpConnectionMgr::nsHalfOpenSocket::SetupPrimaryStreams()
     if (NS_FAILED(rv)) {
         if (mStreamOut)
             mStreamOut->AsyncWait(nullptr, 0, 0, nullptr);
-        if (mSocketTransport) {
-            mSocketTransport->SetFastOpenCallback(nullptr);
-        }
         mStreamOut = nullptr;
         mStreamIn = nullptr;
         mSocketTransport = nullptr;
@@ -4173,13 +4129,10 @@ nsHttpConnectionMgr::nsHalfOpenSocket::SetupBackupTimer()
     MOZ_ASSERT(mEnt);
     uint16_t timeout = gHttpHandler->GetIdleSynTimeout();
     MOZ_ASSERT(!mSynTimer, "timer already initd");
-    if (!timeout && mFastOpenInProgress) {
-        timeout = 250;
-    }
+
     // When using Fast Open the correct transport will be setup for sure (it is
     // guaranteed), but it can be that it will happened a bit later.
-    if (mFastOpenInProgress ||
-        (timeout && !mSpeculative)) {
+    if (timeout && !mSpeculative) {
         // Setup the timer that will establish a backup socket
         // if we do not get a writable event on the main one.
         // We do this because a lost SYN takes a very long time
@@ -4224,7 +4177,6 @@ nsHttpConnectionMgr::nsHalfOpenSocket::Abandon()
     if (mSocketTransport) {
         mSocketTransport->SetEventSink(nullptr, nullptr);
         mSocketTransport->SetSecurityCallbacks(nullptr);
-        mSocketTransport->SetFastOpenCallback(nullptr);
         mSocketTransport = nullptr;
     }
     if (mBackupTransport) {
@@ -4235,11 +4187,7 @@ nsHttpConnectionMgr::nsHalfOpenSocket::Abandon()
 
     // Tell output stream (and backup) to forget the half open socket.
     if (mStreamOut) {
-        if (!mFastOpenInProgress) {
-            // If mFastOpenInProgress is true HalfOpen are not in mHalfOpen
-            // list and are not counted so we do not need to decrease counter.
-            gHttpHandler->ConnMgr()->RecvdConnect();
-        }
+        gHttpHandler->ConnMgr()->RecvdConnect();
         mStreamOut->AsyncWait(nullptr, 0, 0, nullptr);
         mStreamOut = nullptr;
     }
@@ -4345,382 +4293,16 @@ nsHalfOpenSocket::OnOutputStreamReady(nsIAsyncOutputStream *out)
 
     CancelBackupTimer();
 
-    if (mFastOpenInProgress) {
-        LOG(("nsHalfOpenSocket::OnOutputStreamReady backup stream is ready, "
-             "close the fast open socket %p [this=%p ent=%s]\n",
-             mSocketTransport.get(), this, mEnt->mConnInfo->Origin()));
-        // If fast open is used, right after a socket for the primary stream is
-        // created a nsHttpConnection is created for that socket. The connection
-        // listens for  OnOutputStreamReady not HalfOpenSocket. So this stream
-        // cannot be mStreamOut.
-        MOZ_ASSERT((out == mBackupStreamOut) && mConnectionNegotiatingFastOpen);
-        // Here the backup, non-TFO connection has connected successfully,
-        // before the TFO connection.
-        //
-        // The primary, TFO connection will be cancelled and the transaction
-        // will be rewind. CloseConnectionFastOpenTakesTooLongOrError will
-        // return the rewind transaction. The transaction will be put back to
-        // the pending queue and as well connected to this halfOpenSocket.
-        // SetupConn should set up a new nsHttpConnection with the backup
-        // socketTransport and the rewind transaction.
-        mSocketTransport->SetFastOpenCallback(nullptr);
-        mConnectionNegotiatingFastOpen->SetFastOpen(false);
-        mEnt->mHalfOpenFastOpenBackups.RemoveElement(this);
-        RefPtr<nsAHttpTransaction> trans =
-            mConnectionNegotiatingFastOpen->CloseConnectionFastOpenTakesTooLongOrError(true);
-        mSocketTransport = nullptr;
-        mStreamOut = nullptr;
-        mStreamIn = nullptr;
-
-        if (trans && trans->QueryHttpTransaction()) {
-            RefPtr<PendingTransactionInfo> pendingTransInfo =
-                new PendingTransactionInfo(trans->QueryHttpTransaction());
-            pendingTransInfo->mHalfOpen =
-                do_GetWeakReference(static_cast<nsISupportsWeakReference*>(this));
-            if (trans->Caps() & NS_HTTP_URGENT_START) {
-                gHttpHandler->ConnMgr()->InsertTransactionSorted(mEnt->mUrgentStartQ,
-                                                                 pendingTransInfo,
-                                                                 true);
-            } else {
-                mEnt->InsertTransaction(pendingTransInfo, true);
-            }
-        }
-        if (mEnt->mUseFastOpen) {
-            gHttpHandler->IncrementFastOpenConsecutiveFailureCounter();
-            mEnt->mUseFastOpen = false;
-        }
-
-        mFastOpenInProgress = false;
-        mConnectionNegotiatingFastOpen = nullptr;
-        if (mFastOpenStatus == TFO_NOT_TRIED) {
-            mFastOpenStatus = TFO_FAILED_BACKUP_CONNECTION_TFO_NOT_TRIED;
-        } else if (mFastOpenStatus == TFO_TRIED) {
-            mFastOpenStatus = TFO_FAILED_BACKUP_CONNECTION_TFO_TRIED;
-        } else if (mFastOpenStatus == TFO_DATA_SENT) {
-            mFastOpenStatus = TFO_FAILED_BACKUP_CONNECTION_TFO_DATA_SENT;
-        } else {
-            // This is TFO_DATA_COOKIE_NOT_ACCEPTED (I think this cannot
-            // happened, because the primary connection will be already
-            // connected or in recovery and mFastOpenInProgress==false).
-            mFastOpenStatus = TFO_FAILED_BACKUP_CONNECTION_TFO_DATA_COOKIE_NOT_ACCEPTED;
-        }
-    }
-
-    nsresult rv =  SetupConn(out, false);
+    nsresult rv = SetupConn(out);
     if (mEnt) {
         mEnt->mDoNotDestroy = false;
     }
     return rv;
 }
 
-bool
-nsHttpConnectionMgr::
-nsHalfOpenSocket::FastOpenEnabled()
-{
-    LOG(("nsHalfOpenSocket::FastOpenEnabled [this=%p]\n", this));
-
-    MOZ_ASSERT(mEnt);
-
-    if (!mEnt) {
-        return false;
-    }
-
-    MOZ_ASSERT(mEnt->mConnInfo->FirstHopSSL());
-
-    // If mEnt is present this HalfOpen must be in the mHalfOpens,
-    // but we want to be sure!!!
-    if (!mEnt->mHalfOpens.Contains(this)) {
-        return false;
-    }
-
-    if (!gHttpHandler->UseFastOpen()) {
-        // fast open was turned off.
-        LOG(("nsHalfOpenSocket::FastEnabled - fast open was turned off.\n"));
-        mEnt->mUseFastOpen = false;
-        mFastOpenStatus = TFO_DISABLED;
-        return false;
-    }
-    // We can use FastOpen if we have a transaction or if it is ssl
-    // connection. For ssl we will use a null transaction to drive the SSL
-    // handshake to completion if there is not a pending transaction. Afterwards
-    // the connection will be 100% ready for the next transaction to use it.
-    // Make an exception for SSL tunneled HTTP proxy as the NullHttpTransaction
-    // does not know how to drive Connect.
-    if (mEnt->mConnInfo->UsingConnect()) {
-        LOG(("nsHalfOpenSocket::FastOpenEnabled - It is using Connect."));
-        mFastOpenStatus = TFO_DISABLED_CONNECT;
-        return false;
-    }
-    return true;
-}
-
 nsresult
 nsHttpConnectionMgr::
-nsHalfOpenSocket::StartFastOpen()
-{
-    MOZ_ASSERT(mStreamOut);
-    MOZ_ASSERT(!mBackupTransport);
-    MOZ_ASSERT(mEnt);
-
-    LOG(("nsHalfOpenSocket::StartFastOpen [this=%p]\n",
-         this));
-
-    RefPtr<nsHalfOpenSocket> deleteProtector(this);
-
-    mFastOpenInProgress = true;
-    mEnt->mDoNotDestroy = true;
-    // Remove this HalfOpen from mEnt->mHalfOpens.
-    // The new connection will take care of closing this HalfOpen from now on!
-    if (!mEnt->mHalfOpens.RemoveElement(this)) {
-        MOZ_ASSERT(false, "HalfOpen is not in mHalfOpens!");
-        mSocketTransport->SetFastOpenCallback(nullptr);
-        CancelBackupTimer();
-        mFastOpenInProgress = false;
-        Abandon();
-        return NS_ERROR_ABORT;
-    }
-
-    MOZ_ASSERT(gHttpHandler->ConnMgr()->mNumHalfOpenConns);
-    if (gHttpHandler->ConnMgr()->mNumHalfOpenConns) { // just in case
-        gHttpHandler->ConnMgr()->mNumHalfOpenConns--;
-    }
-
-    // Count this socketTransport as connected.
-    gHttpHandler->ConnMgr()->RecvdConnect();
-
-    // Remove HalfOpen from callbacks, the new connection will take them.
-    mSocketTransport->SetEventSink(nullptr, nullptr);
-    mSocketTransport->SetSecurityCallbacks(nullptr);
-    mStreamOut->AsyncWait(nullptr, 0, 0, nullptr);
-
-    nsresult rv = SetupConn(mStreamOut, true);
-    if (!mConnectionNegotiatingFastOpen) {
-        LOG(("nsHalfOpenSocket::StartFastOpen SetupConn failed "
-             "[this=%p rv=%x]\n", this, static_cast<uint32_t>(rv)));
-        if (NS_SUCCEEDED(rv)) {
-            rv = NS_ERROR_ABORT;
-        }
-        // If SetupConn failed this will CloseTransaction and socketTransport
-        // with an error, therefore we can close this HalfOpen. socketTransport
-        // will remove reference to this HalfOpen as well.
-        mSocketTransport->SetFastOpenCallback(nullptr);
-        CancelBackupTimer();
-        mFastOpenInProgress = false;
-
-        // The connection is responsible to take care of the halfOpen so we
-        // need to clean it up.
-        Abandon();
-    } else {
-        LOG(("nsHalfOpenSocket::StartFastOpen [this=%p conn=%p]\n",
-             this, mConnectionNegotiatingFastOpen.get()));
-
-        mEnt->mHalfOpenFastOpenBackups.AppendElement(this);
-        // SetupBackupTimer should setup timer which will hold a ref to this
-        // halfOpen. It will failed only if it cannot create timer. Anyway just
-        // to be sure I will add this deleteProtector!!!
-        if (!mSynTimer) {
-            // For Fast Open we will setup backup timer also for
-            // NullTransaction.
-            // So maybe it is not set and we need to set it here.
-            SetupBackupTimer();
-        }
-    }
-    if (mEnt) {
-      mEnt->mDoNotDestroy = false;
-    }
-    return rv;
-}
-
-void
-nsHttpConnectionMgr::
-nsHalfOpenSocket::SetFastOpenConnected(nsresult aError, bool aWillRetry)
-{
-    MOZ_ASSERT(mFastOpenInProgress);
-    MOZ_ASSERT(mEnt);
-
-    LOG(("nsHalfOpenSocket::SetFastOpenConnected [this=%p conn=%p error=%x]\n",
-         this, mConnectionNegotiatingFastOpen.get(),
-         static_cast<uint32_t>(aError)));
-
-    // mConnectionNegotiatingFastOpen is set after a StartFastOpen creates
-    // and activates a nsHttpConnection successfully (SetupConn calls
-    // DispatchTransaction and DispatchAbstractTransaction which calls
-    // conn->Activate).
-    // nsHttpConnection::Activate can fail which will close socketTransport
-    // and socketTransport will call this function. The FastOpen clean up
-    // in case nsHttpConnection::Activate fails will be done in StartFastOpen.
-    // Also OnMsgReclaimConnection can decided that we do not need this
-    // transaction and cancel it as well.
-    // In all other cases mConnectionNegotiatingFastOpen must not be nullptr.
-    if (!mConnectionNegotiatingFastOpen) {
-        return;
-    }
-
-    RefPtr<nsHalfOpenSocket> deleteProtector(this);
-
-    mEnt->mDoNotDestroy = true;
-
-    // Delete 2 points of entry to FastOpen function so that we do not reenter.
-    mEnt->mHalfOpenFastOpenBackups.RemoveElement(this);
-    mSocketTransport->SetFastOpenCallback(nullptr);
-
-    mConnectionNegotiatingFastOpen->SetFastOpen(false);
-
-    // Check if we want to restart connection!
-    if (aWillRetry &&
-        ((aError == NS_ERROR_CONNECTION_REFUSED) ||
-#if defined(_WIN64) && defined(WIN95)
-         // On Windows PR_ContinueConnect can return NS_ERROR_FAILURE.
-         // This will be fixed in bug 1386719 and this is just a temporary
-         // work around.
-         (aError == NS_ERROR_FAILURE) ||
-#endif
-         (aError == NS_ERROR_PROXY_CONNECTION_REFUSED) ||
-         (aError == NS_ERROR_NET_TIMEOUT))) {
-        if (mEnt->mUseFastOpen) {
-            gHttpHandler->IncrementFastOpenConsecutiveFailureCounter();
-            mEnt->mUseFastOpen = false;
-        }
-        // This is called from nsSocketTransport::RecoverFromError. The
-        // socket will try connect and we need to rewind nsHttpTransaction.
-
-        RefPtr<nsAHttpTransaction> trans =
-            mConnectionNegotiatingFastOpen->CloseConnectionFastOpenTakesTooLongOrError(false);
-        if (trans && trans->QueryHttpTransaction()) {
-            RefPtr<PendingTransactionInfo> pendingTransInfo =
-                new PendingTransactionInfo(trans->QueryHttpTransaction());
-            pendingTransInfo->mHalfOpen =
-                do_GetWeakReference(static_cast<nsISupportsWeakReference*>(this));
-            if (trans->Caps() & NS_HTTP_URGENT_START) {
-                gHttpHandler->ConnMgr()->InsertTransactionSorted(mEnt->mUrgentStartQ,
-                                                                 pendingTransInfo,
-                                                                 true);
-            } else {
-                mEnt->InsertTransaction(pendingTransInfo, true);
-            }
-        }
-        // We are doing a restart without fast open, so the easiest way is to
-        // return mSocketTransport to the halfOpenSock and destroy connection.
-        // This makes http2 implemenntation easier.
-        // mConnectionNegotiatingFastOpen is going away and halfOpen is taking
-        // this mSocketTransport so add halfOpen to mEnt and update
-        // mNumActiveConns.
-        mEnt->mHalfOpens.AppendElement(this);
-        gHttpHandler->ConnMgr()->mNumHalfOpenConns++;
-        gHttpHandler->ConnMgr()->StartedConnect();
-
-        // Restore callbacks.
-        mStreamOut->AsyncWait(this, 0, 0, nullptr);
-        mSocketTransport->SetEventSink(this, nullptr);
-        mSocketTransport->SetSecurityCallbacks(this);
-        mStreamIn->AsyncWait(nullptr, 0, 0, nullptr);
-
-        if (aError == NS_ERROR_CONNECTION_REFUSED) {
-            mFastOpenStatus = TFO_FAILED_CONNECTION_REFUSED;
-        } else if (aError == NS_ERROR_NET_TIMEOUT) {
-            mFastOpenStatus = TFO_FAILED_NET_TIMEOUT;
-        } else {
-            mFastOpenStatus = TFO_FAILED_UNKNOW_ERROR;
-        }
-
-    } else {
-        // On success or other error we proceed with connection, we just need
-        // to close backup timer and halfOpenSock.
-        CancelBackupTimer();
-        if (NS_SUCCEEDED(aError)) {
-            NetAddr peeraddr;
-            if (NS_SUCCEEDED(mSocketTransport->GetPeerAddr(&peeraddr))) {
-                mEnt->RecordIPFamilyPreference(peeraddr.raw.family);
-            }
-            gHttpHandler->ResetFastOpenConsecutiveFailureCounter();
-        }
-        mSocketTransport = nullptr;
-        mStreamOut = nullptr;
-        mStreamIn = nullptr;
-
-        // If backup transport has already started put this HalfOpen back to
-        // mEnt list.
-        if (mBackupTransport) {
-            mFastOpenStatus = TFO_BACKUP_CONN;
-            mEnt->mHalfOpens.AppendElement(this);
-            gHttpHandler->ConnMgr()->mNumHalfOpenConns++;
-        }
-    }
-
-    mFastOpenInProgress = false;
-    mConnectionNegotiatingFastOpen = nullptr;
-    if (mEnt) {
-        mEnt->mDoNotDestroy = false;
-    } else {
-        MOZ_ASSERT(!mSynTimer);
-        MOZ_ASSERT(!mBackupTransport);
-        MOZ_ASSERT(!mBackupStreamOut);
-    }
-}
-
-void
-nsHttpConnectionMgr::
-nsHalfOpenSocket::SetFastOpenStatus(uint8_t tfoStatus)
-{
-    MOZ_ASSERT(mFastOpenInProgress);
-    mFastOpenStatus = tfoStatus;
-    mConnectionNegotiatingFastOpen->SetFastOpenStatus(tfoStatus);
-    mConnectionNegotiatingFastOpen->Transaction()->SetFastOpenStatus(tfoStatus);
-}
-
-void
-nsHttpConnectionMgr::
-nsHalfOpenSocket::CancelFastOpenConnection()
-{
-    MOZ_ASSERT(mFastOpenInProgress);
-
-    LOG(("nsHalfOpenSocket::CancelFastOpenConnection [this=%p conn=%p]\n",
-         this, mConnectionNegotiatingFastOpen.get()));
-
-    RefPtr<nsHalfOpenSocket> deleteProtector(this);
-    mEnt->mHalfOpenFastOpenBackups.RemoveElement(this);
-    mSocketTransport->SetFastOpenCallback(nullptr);
-    mConnectionNegotiatingFastOpen->SetFastOpen(false);
-    RefPtr<nsAHttpTransaction> trans =
-        mConnectionNegotiatingFastOpen->CloseConnectionFastOpenTakesTooLongOrError(true);
-    mSocketTransport = nullptr;
-    mStreamOut = nullptr;
-    mStreamIn = nullptr;
-
-    if (trans && trans->QueryHttpTransaction()) {
-        RefPtr<PendingTransactionInfo> pendingTransInfo =
-            new PendingTransactionInfo(trans->QueryHttpTransaction());
-
-        if (trans->Caps() & NS_HTTP_URGENT_START) {
-            gHttpHandler->ConnMgr()->InsertTransactionSorted(mEnt->mUrgentStartQ,
-                                                             pendingTransInfo, true);
-        } else {
-            mEnt->InsertTransaction(pendingTransInfo, true);
-        }
-    }
-
-    mFastOpenInProgress = false;
-    mConnectionNegotiatingFastOpen = nullptr;
-    Abandon();
-    MOZ_ASSERT(!mSynTimer);
-    MOZ_ASSERT(!mBackupTransport);
-    MOZ_ASSERT(!mBackupStreamOut);
-}
-
-void
-nsHttpConnectionMgr::
-nsHalfOpenSocket::FastOpenNotSupported()
-{
-  MOZ_ASSERT(mFastOpenInProgress);
-  gHttpHandler->SetFastOpenNotSupported();
-}
-
-nsresult
-nsHttpConnectionMgr::
-nsHalfOpenSocket::SetupConn(nsIAsyncOutputStream *out,
-                            bool aFastOpen)
-{
-    MOZ_ASSERT(!aFastOpen || (out == mStreamOut));
+nsHalfOpenSocket::SetupConn(nsIAsyncOutputStream* out) {
     // assign the new socket to the http connection
     RefPtr<nsHttpConnection> conn = new nsHttpConnection();
     LOG(("nsHalfOpenSocket::SetupConn "
@@ -4753,23 +4335,18 @@ nsHalfOpenSocket::SetupConn(nsIAsyncOutputStream *out,
         rv = conn->Init(mEnt->mConnInfo,
                         gHttpHandler->ConnMgr()->mMaxRequestDelay,
                         mSocketTransport, mStreamIn, mStreamOut,
-                        mPrimaryConnectedOK || aFastOpen, callbacks,
+                        mPrimaryConnectedOK, callbacks,
                         PR_MillisecondsToInterval(
                           static_cast<uint32_t>(rtt.ToMilliseconds())));
 
-        if (!aFastOpen &&
-            NS_SUCCEEDED(mSocketTransport->GetPeerAddr(&peeraddr))) {
+        if (NS_SUCCEEDED(mSocketTransport->GetPeerAddr(&peeraddr))) {
             mEnt->RecordIPFamilyPreference(peeraddr.raw.family);
         }
 
         // The nsHttpConnection object now owns these streams and sockets
-        if (!aFastOpen) {
-            mStreamOut = nullptr;
-            mStreamIn = nullptr;
-            mSocketTransport = nullptr;
-        } else {
-            conn->SetFastOpen(true);
-        }
+        mStreamOut = nullptr;
+        mStreamIn = nullptr;
+        mSocketTransport = nullptr;
     } else if (out == mBackupStreamOut) {
         TimeDuration rtt = TimeStamp::Now() - mBackupSynStarted;
         rv = conn->Init(mEnt->mConnInfo,
@@ -4800,9 +4377,7 @@ nsHalfOpenSocket::SetupConn(nsIAsyncOutputStream *out,
 
     // This half-open socket has created a connection.  This flag excludes it
     // from counter of actual connections used for checking limits.
-    if (!aFastOpen) {
-        mHasConnected = true;
-    }
+    mHasConnected = true;
 
     // if this is still in the pending list, remove it and dispatch it
     RefPtr<PendingTransactionInfo> pendingTransInfo = FindTransactionHelper(true);
@@ -4886,25 +4461,6 @@ nsHalfOpenSocket::SetupConn(nsIAsyncOutputStream *out,
                 }
             }
         }
-    }
-
-    // If this connection has a transaction get reference to its
-    // ConnectionHandler.
-    if (aFastOpen) {
-        MOZ_ASSERT(mEnt);
-        MOZ_ASSERT(static_cast<int32_t>(mEnt->mIdleConns.IndexOf(conn)) == -1);
-        int32_t idx = mEnt->mActiveConns.IndexOf(conn);
-        if (NS_SUCCEEDED(rv) && (idx != -1)) {
-            mConnectionNegotiatingFastOpen = conn;
-        } else {
-            conn->SetFastOpen(false);
-        }
-    } else {
-        conn->SetFastOpenStatus(mFastOpenStatus);
-        mFastOpenStatus = TFO_BACKUP_CONN; // Set this to TFO_BACKUP_CONN so
-                                           // that if a backup connection is
-                                           // established we do not report
-                                           // values twice.
     }
 
     // If this halfOpenConn was speculative, but at the end the conn got a
@@ -5251,8 +4807,6 @@ nsConnectionEntry::RemoveHalfOpen(nsHalfOpenSocket *halfOpen)
         if (gHttpHandler->ConnMgr()->mNumHalfOpenConns) { // just in case
             gHttpHandler->ConnMgr()->mNumHalfOpenConns--;
         }
-    } else {
-        mHalfOpenFastOpenBackups.RemoveElement(halfOpen);
     }
 
     if (!UnconnectedHalfOpens()) {
