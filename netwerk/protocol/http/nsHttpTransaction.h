@@ -183,14 +183,11 @@ public:
     void Refused0RTT();
 
     MOZ_MUST_USE bool CanDo0RTT() override;
-    MOZ_MUST_USE nsresult RestartOnFastOpenError() override;
 
     uint64_t TopLevelOuterContentWindowId() override
     {
         return mTopLevelOuterContentWindowId;
     }
-
-    void SetFastOpenStatus(uint8_t aStatus) override;
 
     void SetHttpTrailers(nsCString &aTrailers);
 private:
@@ -465,8 +462,6 @@ private:
         EARLY_ACCEPTED,
         EARLY_425
     } mEarlyDataDisposition;
-
-    uint8_t mFastOpenStatus;
 };
 
 } // namespace net

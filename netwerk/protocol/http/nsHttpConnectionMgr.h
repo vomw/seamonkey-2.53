@@ -320,9 +320,6 @@ private:
         // True if this connection entry has initiated a socket
         bool mUsedForConnection : 1;
 
-        // Try using TCP Fast Open.
-        bool mUseFastOpen : 1;
-
         bool mDoNotDestroy : 1;
 
         // Set the IP family preference flags according the connected family
@@ -481,9 +478,6 @@ private:
         // transactions.
         bool                           mFreeToUse;
         nsresult                       mPrimaryStreamStatus;
-
-        bool                           mFastOpenInProgress;
-        RefPtr<nsHttpConnection>       mConnectionNegotiatingFastOpen;
 
         RefPtr<nsConnectionEntry>      mEnt;
         nsCOMPtr<nsITimer>             mSynTimer;

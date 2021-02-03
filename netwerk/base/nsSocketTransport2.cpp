@@ -767,7 +767,6 @@ nsSocketTransport::nsSocketTransport()
     , mKeepaliveIdleTimeS(-1)
     , mKeepaliveRetryIntervalS(-1)
     , mKeepaliveProbeCount(-1)
-    , mFirstRetryError(NS_OK)
     , mDoNotRetryToConnect(false)
 {
     SOCKET_LOG(("creating nsSocketTransport @%p\n", this));
@@ -1566,7 +1565,6 @@ nsSocketTransport::RecoverFromError()
 
     // all connection failures need to be reported to DNS so that the next
     // time we will use a different address if available.
-    // Skip conditions that can be cause by TCP Fast Open.
     if (mState == STATE_CONNECTING && mDNSRecord) {
         mDNSRecord->ReportUnusable(SocketPort());
     }
@@ -1590,11 +1588,6 @@ nsSocketTransport::RecoverFromError()
 #endif
 
     bool tryAgain = false;
-
-    // This is only needed for telemetry.
-    if (NS_SUCCEEDED(mFirstRetryError)) {
-        mFirstRetryError = mCondition;
-    }
 
     if (mConnectionFlags & (DISABLE_IPV6 | DISABLE_IPV4) &&
         mCondition == NS_ERROR_UNKNOWN_HOST &&
@@ -3179,13 +3172,6 @@ nsSocketTransport::CloseSocket(PRFileDesc *aFd)
 #endif
 
     PR_Close(aFd);
-}
-
-NS_IMETHODIMP
-nsSocketTransport::GetFirstRetryError(nsresult *aFirstRetryError)
-{
-  *aFirstRetryError = mFirstRetryError;
-  return NS_OK;
 }
 
 } // namespace net

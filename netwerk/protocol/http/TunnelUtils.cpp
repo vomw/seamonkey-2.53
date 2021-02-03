@@ -11,7 +11,6 @@
 #include "nsHttp.h"
 #include "nsHttpHandler.h"
 #include "nsHttpRequestHead.h"
-#include "TCPFastOpen.h"
 #include "nsISocketProvider.h"
 #include "nsISocketProviderService.h"
 #include "nsISSLSocketControl.h"
@@ -1530,12 +1529,6 @@ SocketTransportShim::Bind(NetAddr *aLocalAddr)
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 
-NS_IMETHODIMP
-SocketTransportShim::GetFirstRetryError(nsresult *aFirstRetryError)
-{
-  return NS_ERROR_NOT_IMPLEMENTED;
-}
-
 #define FWD_TS_PTR(fx, ts) NS_IMETHODIMP \
 SocketTransportShim::fx(ts *arg) { return mWrapped->fx(arg); }
 
@@ -1635,12 +1628,6 @@ NS_IMETHODIMP
 SocketTransportShim::SetQoSBits(uint8_t aQoSBits)
 {
   return mWrapped->SetQoSBits(aQoSBits);
-}
-
-NS_IMETHODIMP
-SocketTransportShim::SetFastOpenCallback(TCPFastOpen *aFastOpen)
-{
-  return mWrapped->SetFastOpenCallback(aFastOpen);
 }
 
 NS_IMPL_ISUPPORTS(TLSFilterTransaction, nsITimerCallback, nsINamed)
