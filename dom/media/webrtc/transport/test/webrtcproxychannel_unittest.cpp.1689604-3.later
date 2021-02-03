@@ -1,0 +1,28 @@
+--- webrtcproxychannel_unittest.cpp
++++ webrtcproxychannel_unittest.cpp
+@@ -163,25 +163,16 @@ class FakeSocketTransportProvider : publ
+     MOZ_ASSERT(false);
+     return NS_OK;
+   }
+   NS_IMETHOD SetKeepaliveVals(int32_t keepaliveIdleTime,
+                               int32_t keepaliveRetryInterval) override {
+     MOZ_ASSERT(false);
+     return NS_OK;
+   }
+-  NS_IMETHOD SetFastOpenCallback(
+-      mozilla::net::TCPFastOpen* aFastOpen) override {
+-    MOZ_ASSERT(false);
+-    return NS_OK;
+-  }
+-  NS_IMETHOD GetFirstRetryError(nsresult* aFirstRetryError) override {
+-    MOZ_ASSERT(false);
+-    return NS_OK;
+-  }
+   NS_IMETHOD GetResetIPFamilyPreference(
+       bool* aResetIPFamilyPreference) override {
+     MOZ_ASSERT(false);
+     return NS_OK;
+   }
+   NS_IMETHOD GetEchConfigUsed(bool* aEchConfigUsed) override {
+     MOZ_ASSERT(false);
+     return NS_OK;

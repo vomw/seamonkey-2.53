@@ -4130,8 +4130,6 @@ nsHttpConnectionMgr::nsHalfOpenSocket::SetupBackupTimer()
     uint16_t timeout = gHttpHandler->GetIdleSynTimeout();
     MOZ_ASSERT(!mSynTimer, "timer already initd");
 
-    // When using Fast Open the correct transport will be setup for sure (it is
-    // guaranteed), but it can be that it will happened a bit later.
     if (timeout && !mSpeculative) {
         // Setup the timer that will establish a backup socket
         // if we do not get a writable event on the main one.
@@ -4704,13 +4702,6 @@ nsConnectionEntry::nsConnectionEntry(nsHttpConnectionInfo *ci)
     , mDoNotDestroy(false)
 {
     MOZ_COUNT_CTOR(nsConnectionEntry);
-
-    if (mConnInfo->FirstHopSSL()) {
-        mUseFastOpen = gHttpHandler->UseFastOpen();
-    } else {
-        // Only allow the TCP fast open on a secure connection.
-        mUseFastOpen = false;
-    }
 
     LOG(("nsConnectionEntry::nsConnectionEntry this=%p key=%s",
          this, ci->HashKey().get()));

@@ -267,6 +267,4 @@ interface nsISocketTransport : nsITransport
     attribute boolean keepaliveEnabled;
     void setKeepaliveVals(in long keepaliveIdleTime,
                           in long keepaliveRetryInterval);
-
-    readonly attribute nsresult firstRetryError;
 };

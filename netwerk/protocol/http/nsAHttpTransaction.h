@@ -166,7 +166,7 @@ public:
     virtual void DisableSpdy() { }
     virtual void ReuseConnectionOnRestartOK(bool) { }
 
-    // Returns true if early-data or fast open is possible.
+    // Returns true if early-data.
     virtual MOZ_MUST_USE bool CanDo0RTT() {
         return false;
     }
@@ -191,16 +191,10 @@ public:
         return NS_ERROR_NOT_IMPLEMENTED;
     }
 
-    virtual MOZ_MUST_USE nsresult RestartOnFastOpenError() {
-        return NS_ERROR_NOT_IMPLEMENTED;
-    }
-
     virtual uint64_t TopLevelOuterContentWindowId() {
         MOZ_ASSERT(false);
         return 0;
     }
-
-    virtual void SetFastOpenStatus(uint8_t aStatus) {}
 };
 
 NS_DEFINE_STATIC_IID_ACCESSOR(nsAHttpTransaction, NS_AHTTPTRANSACTION_IID)

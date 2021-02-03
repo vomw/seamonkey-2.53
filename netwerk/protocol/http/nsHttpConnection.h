@@ -84,12 +84,6 @@ public:
     MOZ_MUST_USE nsresult Activate(nsAHttpTransaction *, uint32_t caps,
                                    int32_t pri);
 
-    void SetFastOpen(bool aFastOpen);
-    // Close this connection and return the transaction. The transaction is
-    // restarted as well. This will only happened before connection is
-    // connected.
-    nsAHttpTransaction * CloseConnectionFastOpenTakesTooLongOrError(bool aCloseocketTransport);
-
     // Close the underlying socket transport.
     void Close(nsresult reason, bool aIsShutdown = false);
 
@@ -227,19 +221,13 @@ public:
     // connection since CheckForTraffic() was called.
     bool NoTraffic() {
         return mTrafficStamp &&
-            (mTrafficCount == (mTotalBytesWritten + mTotalBytesRead)) &&
-            !mFastOpen;
+            (mTrafficCount == (mTotalBytesWritten + mTotalBytesRead));
     }
     // override of nsAHttpConnection
     virtual uint32_t Version();
 
     bool TestJoinConnection(const nsACString &hostname, int32_t port);
     bool JoinConnection(const nsACString &hostname, int32_t port);
-
-    void SetFastOpenStatus(uint8_t tfoStatus);
-    uint8_t GetFastOpenStatus() {
-      return mFastOpenStatus;
-    }
 
     void SetEvent(nsresult aStatus);
 
@@ -410,14 +398,6 @@ private:
     int64_t                        mContentBytesWritten0RTT;
     nsCString                      mEarlyNegotiatedALPN;
     bool                           mDid0RTTSpdy;
-
-    bool                           mFastOpen;
-    uint8_t                        mFastOpenStatus;
-
-    bool                           mForceSendDuringFastOpenPending;
-    bool                           mReceivedSocketWouldBlockDuringFastOpen;
-    bool                           mCheckNetworkStallsWithTFO;
-    PRIntervalTime                 mLastRequestBytesSentTime;
 
 public:
     void BootstrapTimings(TimingStruct times);
