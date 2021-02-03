@@ -19,7 +19,6 @@
 #include "AlternateServices.h"
 #include "ARefBase.h"
 #include "nsWeakReference.h"
-#include "TCPFastOpen.h"
 
 #include "nsINamed.h"
 #include "nsIObserver.h"
@@ -287,7 +286,6 @@ private:
         nsTArray<RefPtr<nsHttpConnection> >  mActiveConns; // active connections
         nsTArray<RefPtr<nsHttpConnection> >  mIdleConns;   // idle persistent connections
         nsTArray<nsHalfOpenSocket*>  mHalfOpens;   // half open connections
-        nsTArray<RefPtr<nsHalfOpenSocket> >  mHalfOpenFastOpenBackups;   // backup half open connections for connection in fast open phase
 
         bool AvailableForDispatchNow();
 
@@ -378,8 +376,7 @@ private:
                                    public nsIInterfaceRequestor,
                                    public nsITimerCallback,
                                    public nsINamed,
-                                   public nsSupportsWeakReference,
-                                   public TCPFastOpen
+                                   public nsSupportsWeakReference
     {
         ~nsHalfOpenSocket();
 
@@ -432,16 +429,8 @@ private:
         bool Claim();
         void Unclaim();
 
-        bool FastOpenEnabled() override;
-        nsresult StartFastOpen() override;
-        void SetFastOpenConnected(nsresult, bool aWillRetry) override;
-        void FastOpenNotSupported() override;
-        void SetFastOpenStatus(uint8_t tfoStatus) override;
-        void CancelFastOpenConnection();
-
     private:
-        nsresult SetupConn(nsIAsyncOutputStream *out,
-                           bool aFastOpen);
+        nsresult SetupConn(nsIAsyncOutputStream *out);
 
         // To find out whether |mTransaction| is still in the connection entry's
         // pending queue. If the transaction is found and |removeWhenFound| is
@@ -495,7 +484,6 @@ private:
 
         bool                           mFastOpenInProgress;
         RefPtr<nsHttpConnection>       mConnectionNegotiatingFastOpen;
-        uint8_t                        mFastOpenStatus;
 
         RefPtr<nsConnectionEntry>      mEnt;
         nsCOMPtr<nsITimer>             mSynTimer;
