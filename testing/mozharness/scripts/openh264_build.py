@@ -76,12 +76,6 @@ class OpenH264Build(MockMixin, TransferMixin, VCSScript, TooltoolMixin):
             "help": "use mock to set up build environment",
             "action": "store_true",
             "default": False,
-        }],
-        [["--use-yasm"], {
-            "dest": "use_yasm",
-            "help": "use yasm instead of nasm",
-            "action": "store_true",
-            "default": False,
         }]
     ]
 
@@ -96,7 +90,6 @@ class OpenH264Build(MockMixin, TransferMixin, VCSScript, TooltoolMixin):
             'upload_ssh_user': 'ffxbld',
             'upload_ssh_host': 'upload.ffxbld.productdelivery.prod.mozaws.net',
             'upload_path_base': '/tmp/openh264',
-            'use_yasm': False,
         }
         default_config.update(config)
 
@@ -176,9 +169,6 @@ class OpenH264Build(MockMixin, TransferMixin, VCSScript, TooltoolMixin):
                 retval.append('TARGET=invalid')
                 retval.append('NDKLEVEL=%s' % self.config['min_sdk'])
                 retval.append('NDKROOT=%s/android-ndk-r11c' % dirs['abs_work_dir'])
-
-        if self.config['use_yasm']:
-            retval.append('ASM=yasm')
 
         return retval
 

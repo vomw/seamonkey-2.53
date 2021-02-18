@@ -1,0 +1,19 @@
+--- macosx64.py
+@@ -32,14 +31,16 @@ config = {
+         "LDFLAGS": (
+             "-target x86_64-apple-darwin "
+             "-isysroot {MOZ_FETCHES_DIR}/MacOSX10.11.sdk "
+             "-mmacosx-version-min=10.11".format(
+                 MOZ_FETCHES_DIR=os.environ["MOZ_FETCHES_DIR"]
+             )
+         ),
+         "PATH": (
+-            "{MOZ_FETCHES_DIR}/clang/bin/:{MOZ_FETCHES_DIR}/cctools/bin/:%(PATH)s".format(
++            "{MOZ_FETCHES_DIR}/clang/bin:"
++            "{MOZ_FETCHES_DIR}/cctools/bin:"
++            "{MOZ_FETCHES_DIR}/nasm:%(PATH)s".format(
+                 MOZ_FETCHES_DIR=os.environ["MOZ_FETCHES_DIR"]
+             )
+         ),
+     },
+ }
