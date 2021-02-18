@@ -17,5 +17,4 @@ config = {
     },
     'dump_syms_binary': 'dump_syms',
     'arch': 'x64',
-    'use_yasm': True,
 }

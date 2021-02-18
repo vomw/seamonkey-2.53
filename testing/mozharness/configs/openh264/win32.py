@@ -18,7 +18,6 @@ config = {
    },
    'dump_syms_binary': 'dump_syms.exe',
    'arch': 'x86',
-   'use_yasm': True,
    'operating_system': 'msvc',
    'partial_env': {
        'PATH': '%s;%s;%s' % (

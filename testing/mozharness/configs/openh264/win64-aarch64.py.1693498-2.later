@@ -1,0 +1,20 @@
+--- win64-aarch64.py
++++ win64-aarch64.py
+@@ -19,17 +19,16 @@ config = {
+     "exes": {
+         "gittool.py": [sys.executable, os.path.join(external_tools_path, "gittool.py")],
+         "python2.7": "c:\\mozilla-build\\python\\python.exe",
+     },
+     "dump_syms_binary": "{}/dump_syms/dump_syms.exe".format(
+         os.environ["MOZ_FETCHES_DIR"]
+     ),
+     "arch": "aarch64",
+-    "use_yasm": False,
+     "partial_env": {
+         "PATH": (
+             "%(abs_work_dir)s\\openh264;"
+             "{MOZ_FETCHES_DIR}\\clang\\bin\\;"
+             "{_VSPATH}\\VC\\bin\\Hostx64\\arm64;"
+             "{_VSPATH}\\VC\\bin\\Hostx64\\x64;"
+             # 32-bit redist here for our dump_syms.exe
+             "{_VSPATH}/VC/redist/x86/Microsoft.VC141.CRT;"
