@@ -1,0 +1,20 @@
+--- macosx64-aarch64.py
++++ macosx64-aarch64.py
+@@ -14,17 +14,16 @@ external_tools_path = os.path.join(
+ 
+ config = {
+     "exes": {
+         "gittool.py": [os.path.join(external_tools_path, "gittool.py")],
+         "python2.7": "python2.7",
+     },
+     "dump_syms_binary": "{}/dump_syms/dump_syms".format(os.environ["MOZ_FETCHES_DIR"]),
+     "arch": "aarch64",
+-    "use_yasm": True,
+     "operating_system": "darwin",
+     "partial_env": {
+         "CFLAGS": (
+             "-target aarch64-apple-darwin -mcpu=apple-a12 "
+             "-isysroot {MOZ_FETCHES_DIR}/MacOSX11.0.sdk".format(
+                 MOZ_FETCHES_DIR=os.environ["MOZ_FETCHES_DIR"]
+             )
+         ),
