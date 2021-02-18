@@ -18,6 +18,5 @@ config = {
     'dump_syms_binary': 'dump_syms',
     'arch': 'x86',
     'use_mock': True,
-    'avoid_avx2': True,
     'operating_system': 'linux',
 }
