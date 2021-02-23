@@ -349,7 +349,6 @@ class OSXBootstrapper(BaseBootstrapper):
         # TODO: Figure out what not to install for artifact mode
         packages = [
             'nasm',
-            'yasm',
         ]
         self._ensure_homebrew_packages(packages)
 
@@ -425,7 +424,6 @@ class OSXBootstrapper(BaseBootstrapper):
         # TODO: Figure out what not to install for artifact mode
         packages = [
             'nasm',
-            'yasm',
             'llvm-7.0',
             'clang-7.0',
         ]

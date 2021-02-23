@@ -1,0 +1,76 @@
+--- osx.py
++++ osx.py
+@@ -207,22 +207,20 @@ class OSXBootstrapper(BaseBootstrapper):
+         if not hg_modern:
+             print(
+                 "Mercurial wasn't found or is not sufficiently modern. "
+                 "It will be installed with %s" % self.package_manager
+             )
+         getattr(self, "ensure_%s_system_packages" % self.package_manager)(not hg_modern)
+ 
+     def install_browser_packages(self, mozconfig_builder):
+-        getattr(self, "ensure_%s_browser_packages" % self.package_manager)()
++        pass
+ 
+     def install_browser_artifact_mode_packages(self, mozconfig_builder):
+-        getattr(self, "ensure_%s_browser_packages" % self.package_manager)(
+-            artifact_mode=True
+-        )
++        pass
+ 
+     def install_mobile_android_packages(self, mozconfig_builder):
+         getattr(self, "ensure_%s_mobile_android_packages" % self.package_manager)(
+             mozconfig_builder
+         )
+ 
+     def install_mobile_android_artifact_mode_packages(self, mozconfig_builder):
+         getattr(self, "ensure_%s_mobile_android_packages" % self.package_manager)(
+@@ -384,23 +382,16 @@ class OSXBootstrapper(BaseBootstrapper):
+             "gnu-tar",
+             "terminal-notifier",
+             "watchman",
+         ]
+         if install_mercurial:
+             packages.append("mercurial")
+         self._ensure_homebrew_packages(packages)
+ 
+-    def ensure_homebrew_browser_packages(self, artifact_mode=False):
+-        # TODO: Figure out what not to install for artifact mode
+-        packages = [
+-            "yasm",
+-        ]
+-        self._ensure_homebrew_packages(packages)
+-
+     def ensure_homebrew_mobile_android_packages(
+         self, mozconfig_builder, artifact_mode=False
+     ):
+         # Multi-part process:
+         # 1. System packages.
+         # 2. Android SDK. Android NDK only if we are not in artifact mode. Android packages.
+ 
+         # 1. System packages.
+@@ -462,24 +453,16 @@ class OSXBootstrapper(BaseBootstrapper):
+         for python in pythons:
+             if "active" in python:
+                 active = python
+         if "python27" not in active:
+             self.run_as_root([self.port, "select", "--set", "python", "python27"])
+         else:
+             print("The right python version is already active.")
+ 
+-    def ensure_macports_browser_packages(self, artifact_mode=False):
+-        # TODO: Figure out what not to install for artifact mode
+-        packages = [
+-            "yasm",
+-        ]
+-
+-        self._ensure_macports_packages(packages)
+-
+     def ensure_macports_mobile_android_packages(
+         self, mozconfig_builder, artifact_mode=False
+     ):
+         # Multi-part process:
+         # 1. System packages.
+         # 2. Android SDK. Android NDK only if we are not in artifact mode. Android packages.
+ 
+         # 1. System packages.

@@ -43,7 +43,6 @@ class GentooBootstrapper(
         # TODO: Figure out what not to install for artifact mode
         self.run_as_root(['emerge',
                           '--oneshot', '--noreplace', '--quiet', '--newuse',
-                          'dev-lang/yasm',
                           'dev-libs/dbus-glib',
                           'media-sound/pulseaudio',
                           'x11-libs/gtk+:2',
