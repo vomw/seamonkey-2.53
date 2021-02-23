@@ -66,7 +66,6 @@ class DebianBootstrapper(
         'libxt-dev',
         'python-dbus',
         'xvfb',
-        'yasm',
     ]
 
     # Subclasses can add packages to this variable to have them installed.

@@ -33,7 +33,6 @@ class OpenSUSEBootstrapper(
         'libXt-devel',
         'libproxy-devel',
         'libuuid-devel',
-        'yasm',
         'gtk2-devel',
         'clang-devel',
         'patterns-gnome-devel_gnome',

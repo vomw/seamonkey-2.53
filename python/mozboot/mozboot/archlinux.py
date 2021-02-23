@@ -46,7 +46,6 @@ class ArchlinuxBootstrapper(
         'gst-plugins-base-libs',
         'libpulse',
         'xorg-server-xvfb',
-        'yasm',
         'gst-libav',
         'gst-plugins-good',
     ]
