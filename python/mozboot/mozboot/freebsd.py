@@ -32,7 +32,6 @@ class FreeBSDBootstrapper(BaseBootstrapper):
             'nasm',
             'pulseaudio',
             'v4l_compat',
-            'yasm',
         ]
 
         if not self.which('as'):
