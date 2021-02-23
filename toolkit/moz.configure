@@ -1358,41 +1358,35 @@ with only_when(compile_environment):
         if system_jpeg:
             return
 
-        flags = ()
-        use_yasm = None
-        need_yasm = False
-        if target.kernel == 'Darwin':
-            if target.cpu == 'x86':
-                flags = ('-DPIC', '-DMACHO')
-            elif target.cpu == 'x86_64':
-                flags = ('-D__x86_64__', '-DPIC', '-DMACHO')
-        elif target.kernel == 'WINNT':
-            if target.cpu == 'x86':
-                flags = ('-DPIC', '-DWIN32')
-            elif target.cpu == 'x86_64':
-                flags = ('-D__x86_64__', '-DPIC', '-DWIN64', '-DMSVC')
-        elif target.cpu == 'arm':
-            flags = ('-march=armv7-a', '-mfpu=neon')
-        elif target.cpu == 'aarch64':
-            flags = ('-march=armv8-a',)
-        elif target.cpu == 'mips32':
-            flags = ('-mdspr2',)
-        elif target.cpu == 'x86':
-            flags = ('-DPIC', '-DELF')
-        elif target.cpu == 'x86_64':
-            flags = ('-D__x86_64__', '-DPIC', '-DELF')
+        if target.kernel == "Darwin":
+            if target.cpu == "x86":
+                return ("-DPIC", "-DMACHO")
+            elif target.cpu == "x86_64":
+                return ("-D__x86_64__", "-DPIC", "-DMACHO")
+        elif target.kernel == "WINNT":
+            if target.cpu == "x86":
+                return ("-DPIC", "-DWIN32")
+            elif target.cpu == "x86_64":
+                return ("-D__x86_64__", "-DPIC", "-DWIN64", "-DMSVC")
+        elif target.cpu == "arm":
+            return ("-march=armv7-a", "-mfpu=neon")
+        elif target.cpu == "aarch64":
+            return ("-march=armv8-a",)
+        elif target.cpu == "mips32":
+            return ("-mdspr2",)
+        elif target.cpu == "x86":
+            return ("-DPIC", "-DELF")
+        elif target.cpu == "x86_64":
+            return ("-D__x86_64__", "-DPIC", "-DELF")
 
-        if target.cpu in ('x86', 'x86_64'):
-            use_yasm = True
-            if target.kernel == 'Linux' and target.os == 'GNU':
-                need_yasm = Version('1.0.1')
-            else:
-                need_yasm = Version('1.1')
+    @depends(target, when=in_tree_jpeg)
+    def jpeg_nasm(target):
+        if target.cpu in ("x86", "x86_64"):
+            # libjpeg-turbo 2.0.6 requires nasm 2.10.
+            return namespace(version="2.10", what="JPEG")
 
-        return namespace(flags=flags, use_yasm=use_yasm, need_yasm=need_yasm)
-
-    set_config('LIBJPEG_TURBO_USE_YASM', in_tree_jpeg.use_yasm)
-    set_config('LIBJPEG_TURBO_ASFLAGS', in_tree_jpeg.flags)
+    set_config("LIBJPEG_TURBO_USE_NASM", True, when=jpeg_nasm)
+    set_config("LIBJPEG_TURBO_ASFLAGS", in_tree_jpeg)
 
 
 # Libav-fft Support
