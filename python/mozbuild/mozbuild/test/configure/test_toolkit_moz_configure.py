@@ -11,7 +11,6 @@ from common import BaseConfigureTest
 from six import StringIO
 from mozunit import main
 from mozbuild.configure.options import InvalidOptionError
-from mozbuild.configure.util import Version
 from mozpack import path as mozpath
 
 
@@ -86,80 +85,6 @@ class TestToolkitMozConfigure(BaseConfigureTest):
             get_value(['--disable-release'], environ={'MOZILLA_OFFICIAL': 1})
 
         self.assertEqual(get_value(environ={'MOZ_AUTOMATION': 1}), None)
-
-    def test_valid_yasm_version(self):
-        out = StringIO()
-        sandbox = self.get_sandbox({}, {}, out=out)
-        func = sandbox._depends[sandbox['valid_yasm_version']]._func
-
-        # Missing yasm is not an error when nothing requires it.
-        func(None, False, False)
-
-        # Any version of yasm works when nothing requires it.
-        func(Version('1.0'), False, False)
-
-        # Any version of yasm works when something requires any version.
-        func(Version('1.0'), True, False)
-        func(Version('1.0'), True, True)
-        func(Version('1.0'), False, True)
-
-        # A version of yasm greater than any requirement works.
-        func(Version("1.5"), Version("1.0"), True)
-        func(Version("1.5"), True, Version("1.0"))
-        func(Version("1.5"), Version("1.1"), Version("1.0"))
-
-        out.truncate(0)
-        out.seek(0)
-        with self.assertRaises(SystemExit):
-            func(None, Version('1.0'), False)
-
-        self.assertEqual(
-            out.getvalue(),
-            ('ERROR: Yasm is required to build with vpx, but you do not appear '
-             'to have Yasm installed.\n'),
-        )
-
-        out.truncate(0)
-        out.seek(0)
-        with self.assertRaises(SystemExit):
-            func(None, Version('1.0'), Version('1.0'))
-
-        self.assertEqual(
-            out.getvalue(),
-            ('ERROR: Yasm is required to build with jpeg and vpx, but you do not appear '
-             'to have Yasm installed.\n'),
-        )
-
-        out.truncate(0)
-        out.seek(0)
-        with self.assertRaises(SystemExit):
-            func(None, Version('1.0'), Version('1.0'))
-
-        self.assertEqual(
-            out.getvalue(),
-            ('ERROR: Yasm is required to build with jpeg, libav and vpx, but you do not appear '
-             'to have Yasm installed.\n'),
-        )
-
-        out.truncate(0)
-        out.seek(0)
-        with self.assertRaises(SystemExit):
-            func(Version('1.0'), Version('1.1'), Version('1.0'))
-
-        self.assertEqual(
-            out.getvalue(),
-            'ERROR: Yasm version 1.1 or greater is required to build with vpx.\n'
-        )
-
-        out.truncate(0)
-        out.seek(0)
-        with self.assertRaises(SystemExit):
-            func(Version('1.0'), True, Version('1.0.1'))
-
-        self.assertEqual(
-            out.getvalue(),
-            'ERROR: Yasm version 1.0.1 or greater is required to build with jpeg.\n'
-        )
 
 
 if __name__ == '__main__':
