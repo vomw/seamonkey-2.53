@@ -46,40 +46,7 @@ this.UpdatePing = {
    *        nsIUpdateService.idl for a list of possible values.
    */
   _handleUpdateReady(aUpdateState) {
-    const ALLOWED_STATES = [
-      "applied", "applied-service", "pending", "pending-service", "pending-elevate"
-    ];
-    if (!ALLOWED_STATES.includes(aUpdateState)) {
-      this._log.trace("Unexpected update state: " + aUpdateState);
-      return;
-    }
-
-    // Get the information about the update we're going to apply from the
-    // update manager.
-    let updateManager =
-      Cc["@mozilla.org/updates/update-manager;1"].getService(Ci.nsIUpdateManager);
-    if (!updateManager || !updateManager.activeUpdate) {
-      this._log.trace("Cannot get the update manager or no update is currently active.");
-      return;
-    }
-
-    let update = updateManager.activeUpdate;
-
-    const payload = {
-      reason: "ready",
-      targetChannel: update.channel,
-      targetVersion: update.appVersion,
-      targetBuildId: update.buildID,
-    };
-
-    const options = {
-      addClientId: true,
-      addEnvironment: true,
-      usePingSender: true,
-    };
-
-    TelemetryController.submitExternalPing(PING_TYPE, payload, options)
-                       .catch(e => this._log.error("_handleUpdateReady - failed to submit update ping", e));
+    return;
   },
 
   /**
