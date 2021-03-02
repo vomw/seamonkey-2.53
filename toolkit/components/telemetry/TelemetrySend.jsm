@@ -226,7 +226,7 @@ this.TelemetrySend = {
    * @return {Promise} Test-only - a promise that is resolved when the ping is sent or saved.
    */
   submitPing(ping, options = {}) {
-    options.usePingSender = options.usePingSender || false;
+    options.usePingSender = false;
     return TelemetrySendImpl.submitPing(ping, options);
   },
 
@@ -851,41 +851,6 @@ var TelemetrySendImpl = {
   submitPing(ping, options) {
     this._log.trace("submitPing - ping id: " + ping.id + ", options: " + JSON.stringify(options));
 
-    if (!this.sendingEnabled(ping)) {
-      this._log.trace("submitPing - Telemetry is not allowed to send pings.");
-      return Promise.resolve();
-    }
-
-    // Send the ping using the PingSender, if requested and the user was
-    // notified of our policy. We don't support the pingsender on Android,
-    // so ignore this option on that platform (see bug 1335917).
-    // Moreover, if the OS is shutting down, we don't want to spawn the
-    // pingsender as it could unnecessarily slow down OS shutdown.
-    // Additionally, it could be be killed before it can complete its tasks,
-    // for example after successfully sending the ping but before removing
-    // the copy from the disk, resulting in receiving duplicate pings when
-    // Firefox restarts.
-    if (options.usePingSender &&
-        !this._isOSShutdown &&
-        TelemetryReportingPolicy.canUpload() &&
-        AppConstants.platform != "android") {
-      const url = this._buildSubmissionURL(ping);
-      // Serialize the ping to the disk and then spawn the PingSender.
-      return savePing(ping).then(() => this._sendWithPingSender(ping.id, url));
-    }
-
-    if (!this.canSendNow) {
-      // Sending is disabled or throttled, add this to the persisted pending pings.
-      this._log.trace("submitPing - can't send ping now, persisting to disk - " +
-                      "canSendNow: " + this.canSendNow);
-      return savePing(ping);
-    }
-
-    // Let the scheduler trigger sending pings if possible.
-    // As a safety mechanism, this resets any currently active throttling.
-    this._log.trace("submitPing - can send pings, trying to send now");
-    this._currentPings.set(ping.id, ping);
-    SendScheduler.triggerSendingPings(true);
     return Promise.resolve();
   },
 
