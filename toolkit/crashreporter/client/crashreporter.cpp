@@ -41,7 +41,6 @@ namespace CrashReporter {
 StringTable  gStrings;
 string       gSettingsPath;
 string       gEventsPath;
-string       gPingPath;
 int          gArgc;
 char**       gArgv;
 
@@ -724,19 +723,13 @@ int main(int argc, char** argv)
     OpenLogFile();
 
     gEventsPath = UIGetEnv("MOZ_CRASHREPORTER_EVENTS_DIRECTORY");
-    gPingPath = UIGetEnv("MOZ_CRASHREPORTER_PING_DIRECTORY");
 
-    // Assemble and send the crash ping
+    // Assemble
     string hash;
-    string pingUuid;
 
     hash = ComputeDumpHash();
     if (!hash.empty()) {
       AppendToEventFile("MinidumpSha256Hash", hash);
-    }
-
-    if (SendCrashPing(queryParameters, hash, pingUuid, gPingPath)) {
-      AppendToEventFile("CrashPingUUID", pingUuid);
     }
 
     // Update the crash event with stacks if they are present

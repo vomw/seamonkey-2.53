@@ -147,27 +147,7 @@ this.TelemetryHealthPing = {
    * @returns {Promise} Test-only promise that resolves when the ping was stored or sent (if any).
    */
   _submitPing(reason) {
-    if (!IS_HEALTH_PING_ENABLED || !this._hasDataToSend()) {
-      return Promise.resolve();
-    }
-
-    this._log.trace("_submitPing(" + reason + ")");
-    let payload = this._assemblePayload(reason);
-    this._clearData();
-    this._lastSendTime = Utils.monotonicNow();
-
-    let options = {
-      addClientId: true,
-      usePingSender: reason === this.Reason.SHUT_DOWN
-    };
-
-    return new Promise(r =>
-      // If we submit the health ping immediately, the send task would be triggered again
-      // before discarding oversized pings from the queue.
-      // To work around this, we send the ping on the next tick.
-      Services.tm.dispatchToMainThread(() => r(
-        TelemetryController
-          .submitExternalPing(this.HEALTH_PING_TYPE, payload, options))));
+    return Promise.resolve();
   },
 
   /**

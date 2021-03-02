@@ -185,7 +185,7 @@ this.TelemetryController = Object.freeze({
   submitExternalPing(aType, aPayload, aOptions = {}) {
     aOptions.addClientId = aOptions.addClientId || false;
     aOptions.addEnvironment = aOptions.addEnvironment || false;
-    aOptions.usePingSender = aOptions.usePingSender || false;
+    aOptions.usePingSender = false;
 
     return Impl.submitExternalPing(aType, aPayload, aOptions);
   },
@@ -451,7 +451,7 @@ var Impl = {
       .catch(e => this._log.error("submitExternalPing - Failed to archive ping " + pingData.id, e));
     let p = [ archivePromise ];
 
-    p.push(TelemetrySend.submitPing(pingData, {usePingSender: aOptions.usePingSender}));
+    p.push(TelemetrySend.submitPing(pingData, {usePingSender: false}));
 
     return Promise.all(p).then(() => pingData.id);
   },
@@ -999,24 +999,5 @@ var Impl = {
    */
   async sendNewProfilePing() {
     this._log.trace("sendNewProfilePing - shutting down: " + this._shuttingDown);
-
-    // Generate the payload.
-    const payload = {
-      "reason": this._shuttingDown ? "shutdown" : "startup",
-    };
-
-    // Generate and send the "new-profile" ping. This uses the
-    // pingsender if we're shutting down.
-    let options = {
-      addClientId: true,
-      addEnvironment: true,
-      usePingSender: this._shuttingDown,
-    };
-    // TODO: we need to be smarter about when to send the ping (and save the
-    // state to file). |requestIdleCallback| is currently only accessible
-    // through DOM. See bug 1361996.
-    await TelemetryController.submitExternalPing("new-profile", payload, options)
-                             .then(() => TelemetrySession.markNewProfilePingSent(),
-                                   e => this._log.error("sendNewProfilePing - failed to submit new-profile ping", e));
   },
 };

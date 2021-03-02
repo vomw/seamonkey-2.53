@@ -9,7 +9,6 @@ if CONFIG['OS_TARGET'] != 'Android':
 
     UNIFIED_SOURCES += [
         'crashreporter.cpp',
-        'ping.cpp',
     ]
 
     LOCAL_INCLUDES += [

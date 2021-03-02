@@ -467,12 +467,6 @@ this.CrashManager.prototype = Object.freeze({
         this._crashPromises.delete(id);
         deferred.resolve();
       }
-
-      // Send a telemetry ping for each non-main process crash
-      if (processType === this.PROCESS_TYPE_CONTENT ||
-          processType === this.PROCESS_TYPE_GPU) {
-        this._sendCrashPing(id, processType, date, metadata);
-      }
     })();
 
     return promise;
@@ -645,41 +639,6 @@ this.CrashManager.prototype = Object.freeze({
     return filteredAnnotations;
   },
 
-  _sendCrashPing(crashId, type, date, metadata = {}) {
-    // If we have a saved environment, use it. Otherwise report
-    // the current environment.
-    let reportMeta = Cu.cloneInto(metadata, myScope);
-    let crashEnvironment = parseAndRemoveField(reportMeta,
-                                               "TelemetryEnvironment");
-    let sessionId = getAndRemoveField(reportMeta, "TelemetrySessionId");
-    let stackTraces = parseAndRemoveField(reportMeta, "StackTraces");
-    let minidumpSha256Hash = getAndRemoveField(reportMeta,
-                                               "MinidumpSha256Hash");
-
-    // Filter the remaining annotations to remove privacy-sensitive ones
-    reportMeta = this._filterAnnotations(reportMeta);
-
-    this._pingPromise = TelemetryController.submitExternalPing("crash",
-      {
-        version: 1,
-        crashDate: date.toISOString().slice(0, 10), // YYYY-MM-DD
-        crashTime: date.toISOString().slice(0, 13) + ":00:00.000Z", // per-hour resolution
-        sessionId,
-        crashId,
-        minidumpSha256Hash,
-        processType: type,
-        stackTraces,
-        metadata: reportMeta,
-        hasCrashEnvironment: (crashEnvironment !== null),
-      },
-      {
-        addClientId: true,
-        addEnvironment: true,
-        overrideEnvironment: crashEnvironment,
-      }
-    );
-  },
-
   _handleEventFilePayload(store, entry, type, date, payload) {
       // The payload types and formats are documented in docs/crash-events.rst.
       // Do not change the format of an existing type. Instead, invent a new
@@ -700,15 +659,6 @@ this.CrashManager.prototype = Object.freeze({
           let metadata = parseKeyValuePairsFromLines(lines.slice(1));
           store.addCrash(this.PROCESS_TYPE_MAIN, this.CRASH_TYPE_CRASH,
                          crashID, date, metadata);
-
-          if (!("CrashPingUUID" in metadata)) {
-            // If CrashPingUUID is not present then a ping was not generated
-            // by the crashreporter for this crash so we need to send one from
-            // here.
-            this._sendCrashPing(crashID, this.PROCESS_TYPE_MAIN, date,
-                                metadata);
-          }
-
           break;
 
         case "crash.submission.1":
