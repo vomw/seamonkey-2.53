@@ -38,6 +38,7 @@ py2:
         - python/mozbuild/mozbuild/html_build_viewer.py
         - python/mozlint
         - python/mozperftest
+        - testing/jsshell
         - tools/lint
     extensions: ['py']
     support-files:
