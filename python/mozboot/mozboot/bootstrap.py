@@ -511,7 +511,7 @@ def current_firefox_checkout(env, hg=None):
                     'Are you running `mach bootstrap` in an hg or git clone?')
 
 
-def update_git_tools(git, root_state_dir, top_src_dir):
+def update_git_tools(git, root_state_dir):
     """Update git tools, hooks and extensions"""
     # Ensure git-cinnabar is up to date.
     cinnabar_dir = os.path.join(root_state_dir, 'git-cinnabar')
@@ -572,7 +572,7 @@ def configure_git(git, root_state_dir, top_src_dir):
         subprocess.check_call(
             [git, 'config', 'core.untrackedCache', 'true'], cwd=top_src_dir)
 
-    cinnabar_dir = update_git_tools(git, root_state_dir, top_src_dir)
+    cinnabar_dir = update_git_tools(git, root_state_dir)
 
     print(ADD_GIT_TOOLS_PATH.format(cinnabar_dir))
 
