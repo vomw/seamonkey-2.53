@@ -319,17 +319,6 @@ public:
 
   virtual bool DeallocPMediaChild(PMediaChild* aActor) override;
 
-  virtual PPresentationChild* AllocPPresentationChild() override;
-
-  virtual bool DeallocPPresentationChild(PPresentationChild* aActor) override;
-
-  virtual mozilla::ipc::IPCResult
-  RecvNotifyPresentationReceiverLaunched(PBrowserChild* aIframe,
-                                         const nsString& aSessionId) override;
-
-  virtual mozilla::ipc::IPCResult
-  RecvNotifyPresentationReceiverCleanUp(const nsString& aSessionId) override;
-
   virtual mozilla::ipc::IPCResult RecvNotifyEmptyHTTPCache() override;
 
   virtual PSpeechSynthesisChild* AllocPSpeechSynthesisChild() override;
