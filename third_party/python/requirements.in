@@ -23,7 +23,7 @@ cookies==2.2.1
 coverage==5.1
 distro==1.4.0
 ecdsa==0.15
-fluent.migrate==0.10
+fluent.migrate==0.11
 fluent.syntax==0.18.1
 jsmin==2.1.0
 json-e==2.7.0
