@@ -655,11 +655,6 @@ void TabChild::NotifyTabContextUpdated() {
   }
 
   UpdateFrameType();
-
-  // Set SANDBOXED_AUXILIARY_NAVIGATION flag if this is a receiver page.
-  if (!PresentationURL().IsEmpty()) {
-    docShell->SetSandboxFlags(SANDBOXED_AUXILIARY_NAVIGATION);
-  }
 }
 
 void
