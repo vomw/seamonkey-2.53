@@ -45,11 +45,6 @@ struct FrameIPCTabContext
   // <xul:browser> are not considered to be mozbrowser frames.
   bool isMozBrowserElement;
 
-  // The requested presentation URL.
-  // This value would be empty if the TabContext isn't created for
-  // presented content.
-  nsString presentationURL;
-
   // Keyboard indicator state inherited from the parent.
   UIStateChangeType showAccelerators;
   UIStateChangeType showFocusRings;
