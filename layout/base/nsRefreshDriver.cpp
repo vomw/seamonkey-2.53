@@ -1917,7 +1917,20 @@ nsRefreshDriver::Tick(TimeStamp aNowTime)
   }
 #endif
 
-  UpdateIntersectionObservations();
+  nsIURI* uri = mPresContext->Document()->GetDocumentURI();
+
+#ifdef DEBUG
+  if (uri) {
+    LOG("[%p] AddRefreshDriver %s", this, uri->GetSpecOrDefault().get());
+    if (mozilla::dom::IsChromeURI(uri)) {
+      LOG("[%p] AddRefreshDriver is documenturi", this);
+    } 
+  }
+#endif
+
+  if (!uri || !mozilla::dom::IsChromeURI(uri)) {
+    UpdateIntersectionObservations();
+  }
 
   /*
    * Perform notification to imgIRequests subscribed to listen
