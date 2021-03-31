@@ -971,7 +971,7 @@ public:
     uint64_t GetRebuildGeneration();
 
     // used when logging text performance
-    gfxTextPerfMetrics *GetTextPerfMetrics() { return mTextPerf; }
+    gfxTextPerfMetrics* GetTextPerfMetrics() const { return mTextPerf; }
 
     // This will call UpdateUserFonts() if the user font set is changed.
     void SetUserFontSet(gfxUserFontSet *aUserFontSet);
