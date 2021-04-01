@@ -30,7 +30,9 @@ const { freeze } = Object;
 const { merge } = require('../util/object');
 lazyRequire(this, '../event/core', "on", "off", "emit");
 
-lazyRequire(this, '../lang/weak-set', "add", "remove", "has", "clear", "iterator");
+const weak_set = require('../lang/weak-set');
+const { add, remove, has, clear } = weak_set;
+const iterator = weak_set[Symbol.iterator];
 lazyRequire(this, '../lang/type', "isNil");
 
 lazyRequire(this, '../view/core', "viewFor");

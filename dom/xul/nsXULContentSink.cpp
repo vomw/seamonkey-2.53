@@ -872,7 +872,6 @@ XULContentSinkImpl::OpenScript(const char16_t** aAttributes,
                       nsIScriptError::errorFlag,
                       NS_LITERAL_CSTRING("XUL Document"),
                       nullptr, mDocumentURL, EmptyString(), aLineNumber);
-                  isJavaScript = false;
               } else if (rv != NS_ERROR_INVALID_ARG) {
                   return rv;
               }

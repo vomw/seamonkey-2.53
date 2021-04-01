@@ -46,8 +46,8 @@ exports.Rules = Rules;
 
 function filterMatches(instance, uri) {
   let matches = [];
-  for (let i in instance) {
-    if (new MatchPattern(instance[i]).test(uri)) matches.push(instance[i]);
+  for (let v of Object.values(instance)) {
+    if (new MatchPattern(v).test(uri)) matches.push(v);
   }
   return matches;
 }
