@@ -290,39 +290,5 @@ function forEachEnabled() {
   return true;
 }
 
-exports.testAddIterator = function testAddIterator (assert) {
-  let obj = {};
-  let keys = ["foo", "bar", "baz"];
-  let vals = [1, 2, 3];
-  let keysVals = [["foo", 1], ["bar", 2], ["baz", 3]];
-  apiUtils.addIterator(
-    obj,
-    function keysValsGen() {
-      for (let keyVal of keysVals)
-        yield keyVal;
-    }
-  );
-
-  let keysItr = [];
-  for (let key in obj)
-    keysItr.push(key);
-
-  assert.equal(keysItr.length, keys.length,
-                   "the keys iterator returns the correct number of items");
-  for (let i = 0; i < keys.length; i++)
-    assert.equal(keysItr[i], keys[i], "the key is correct");
-
-  if (forEachEnabled()) {
-    eval(`
-    let valsItr = [];
-    for each (let val in obj)
-      valsItr.push(val);
-    assert.equal(valsItr.length, vals.length,
-                     "the vals iterator returns the correct number of items");
-    for (let i = 0; i < vals.length; i++)
-      assert.equal(valsItr[i], vals[i], "the val is correct");
-  `);
-  }
-};
 
 require("sdk/test").run(exports);
