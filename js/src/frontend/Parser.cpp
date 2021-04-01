@@ -6684,9 +6684,8 @@ Parser<ParseHandler, CharT>::yieldExpression(InHandling inHandling)
       }
 
       case NotGenerator:
-        // We are in code that has not seen a yield, but we are in JS 1.7 or
-        // later.  Try to transition to being a legacy generator.
-        MOZ_ASSERT(tokenStream.versionNumber() >= JSVERSION_1_7);
+        // We are in code that has not seen a yield.
+        // Try to transition to being a legacy generator.
         MOZ_ASSERT(pc->lastYieldOffset == ParseContext::NoYieldOffset);
 
         if (!abortIfSyntaxParser())
@@ -9194,15 +9193,8 @@ Parser<ParseHandler, CharT>::checkLabelOrIdentifierReference(PropertyName* ident
         return true;
     if (TokenKindIsContextualKeyword(tt)) {
         if (tt == TOK_YIELD) {
-            if (yieldHandling == YieldIsKeyword || versionNumber() >= JSVERSION_1_7) {
-                errorAt(offset, JSMSG_RESERVED_ID, "yield");
-                return false;
-            }
-            if (pc->sc()->needStrictChecks()) {
-                if (!strictModeErrorAt(offset, JSMSG_RESERVED_ID, "yield"))
-                    return false;
-            }
-            return true;
+            errorAt(offset, JSMSG_RESERVED_ID, "yield");
+            return false;
         }
         if (tt == TOK_AWAIT) {
             if (awaitIsKeyword()) {
