@@ -12,7 +12,6 @@ include protocol PDocAccessible;
 include protocol PFilePicker;
 include protocol PIndexedDBPermissionRequest;
 include protocol PRenderFrame;
-include protocol PPluginWidget;
 include protocol PRemotePrintJob;
 include protocol PChildToParentStream;
 include protocol PParentToChildStream;
@@ -114,7 +113,6 @@ nested(upto inside_cpow) sync protocol PBrowser
     manages PFilePicker;
     manages PIndexedDBPermissionRequest;
     manages PRenderFrame;
-    manages PPluginWidget;
     manages PPaymentRequest;
 
 both:
@@ -138,13 +136,6 @@ parent:
      */
     async PDocAccessible(nullable PDocAccessible aParentDoc, uint64_t aParentAcc,
                          uint32_t aMsaaID, IAccessibleHolder aDocCOMProxy);
-
-    /*
-     * Creates a new remoted nsIWidget connection for windowed plugins
-     * in e10s mode. This is always initiated from the child in response
-     * to windowed plugin creation.
-     */
-    sync PPluginWidget();
 
     async PPaymentRequest();
 

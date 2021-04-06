@@ -629,17 +629,6 @@ public:
 
   virtual mozilla::ipc::IPCResult RecvUpdateNativeWindowHandle(const uintptr_t& aNewHandle) override;
 
-  /**
-   * Native widget remoting protocol for use with windowed plugins with e10s.
-   */
-  PPluginWidgetChild* AllocPPluginWidgetChild() override;
-
-  bool DeallocPPluginWidgetChild(PPluginWidgetChild* aActor) override;
-
-#ifdef XP_WIN
-  nsresult CreatePluginWidget(nsIWidget* aParent, nsIWidget** aOut);
-#endif
-
   virtual PPaymentRequestChild*
   AllocPPaymentRequestChild() override;
 

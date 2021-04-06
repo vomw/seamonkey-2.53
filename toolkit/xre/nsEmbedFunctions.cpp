@@ -66,7 +66,6 @@
 #include "mozilla/ipc/ProcessChild.h"
 #include "ScopedXREEmbed.h"
 
-#include "mozilla/plugins/PluginProcessChild.h"
 #include "mozilla/dom/ContentProcess.h"
 #include "mozilla/dom/ContentParent.h"
 #include "mozilla/dom/ContentChild.h"
@@ -124,7 +123,6 @@ using mozilla::ipc::IOThreadChild;
 using mozilla::ipc::ProcessChild;
 using mozilla::ipc::ScopedXREEmbed;
 
-using mozilla::plugins::PluginProcessChild;
 using mozilla::dom::ContentProcess;
 using mozilla::dom::ContentParent;
 using mozilla::dom::ContentChild;
@@ -630,10 +628,6 @@ XRE_InitChildProcess(int aArgc,
       switch (XRE_GetProcessType()) {
       case GeckoProcessType_Default:
         MOZ_CRASH("This makes no sense");
-        break;
-
-      case GeckoProcessType_Plugin:
-        process = new PluginProcessChild(parentPID);
         break;
 
       case GeckoProcessType_Content:
