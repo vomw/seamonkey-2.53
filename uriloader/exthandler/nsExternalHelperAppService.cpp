@@ -69,7 +69,6 @@
 #include "nsILocalFileMac.h"
 #endif
 
-#include "nsIPluginHost.h" // XXX needed for ext->type mapping (bug 233289)
 #include "nsPluginHost.h"
 #include "nsEscape.h"
 

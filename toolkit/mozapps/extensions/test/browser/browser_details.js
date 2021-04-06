@@ -140,11 +140,6 @@ function test() {
     _userDisabled: true,
     isActive: false
   }, {
-    id: "addon8@tests.mozilla.org",
-    blocklistURL: "http://example.com/addon8@tests.mozilla.org",
-    name: "Test add-on 8",
-    blocklistState: Ci.nsIBlocklistService.STATE_OUTDATED
-  }, {
     id: "addon9@tests.mozilla.org",
     name: "Test add-on 9",
     signedState: AddonManager.SIGNEDSTATE_MISSING,

@@ -162,15 +162,6 @@ function test() {
     isActive: false,
     userDisabled: true,
   }, {
-    id: "test18@tests.mozilla.org",
-    name: "smithville Add-on",
-    description: "foo",
-    updateDate: new Date(2010, 4, 3, 0, 0, 1),
-    size: 125,
-    isActive: false,
-    userDisabled: true,
-    blocklistState: Ci.nsIBlocklistService.STATE_OUTDATED,
-  }, {
     id: "test19@tests.mozilla.org",
     name: "dunnville Add-on",
     updateDate: new Date(2010, 4, 2, 0, 0, 0),
