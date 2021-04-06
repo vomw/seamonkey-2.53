@@ -38,7 +38,6 @@
 #include "nsIDocument.h"
 #include "nsPluginLogging.h"
 #include "nsIScriptChannel.h"
-#include "nsIBlocklistService.h"
 #include "nsVersionComparator.h"
 #include "nsIObjectLoadingContent.h"
 #include "nsIWritablePropertyBag2.h"
@@ -164,7 +163,6 @@ nsPluginHost::nsPluginHost()
     mozilla::services::GetObserverService();
   if (obsService) {
     obsService->AddObserver(this, NS_XPCOM_SHUTDOWN_OBSERVER_ID, false);
-    obsService->AddObserver(this, "blocklist-updated", false);
   }
 
 #ifdef PLUGIN_LOGGING
@@ -199,7 +197,6 @@ nsPluginHost::~nsPluginHost()
 }
 
 NS_IMPL_ISUPPORTS(nsPluginHost,
-                  nsIPluginHost,
                   nsIObserver,
                   nsITimerCallback,
                   nsISupportsWeakReference,
@@ -409,44 +406,6 @@ nsPluginHost::GetPluginTagForType(const nsACString& aMimeType,
 }
 
 NS_IMETHODIMP
-nsPluginHost::GetStateForType(const nsACString &aMimeType,
-                              uint32_t aExcludeFlags,
-                              uint32_t* aResult)
-{
-  nsCOMPtr<nsIPluginTag> tag;
-  nsresult rv = GetPluginTagForType(aMimeType, aExcludeFlags,
-                                    getter_AddRefs(tag));
-  NS_ENSURE_SUCCESS(rv, rv);
-
-  return tag->GetEnabledState(aResult);
-}
-
-NS_IMETHODIMP
-nsPluginHost::GetBlocklistStateForType(const nsACString &aMimeType,
-                                       uint32_t aExcludeFlags,
-                                       uint32_t *aState)
-{
-  nsCOMPtr<nsIPluginTag> tag;
-  nsresult rv = GetPluginTagForType(aMimeType,
-                                    aExcludeFlags,
-                                    getter_AddRefs(tag));
-  NS_ENSURE_SUCCESS(rv, rv);
-  return tag->GetBlocklistState(aState);
-}
-
-NS_IMETHODIMP
-nsPluginHost::GetPermissionStringForType(const nsACString &aMimeType,
-                                         uint32_t aExcludeFlags,
-                                         nsACString &aPermissionString)
-{
-  nsCOMPtr<nsIPluginTag> tag;
-  nsresult rv = GetPluginTagForType(aMimeType, aExcludeFlags,
-                                    getter_AddRefs(tag));
-  NS_ENSURE_SUCCESS(rv, rv);
-  return GetPermissionStringForTag(tag, aExcludeFlags, aPermissionString);
-}
-
-NS_IMETHODIMP
 nsPluginHost::GetPermissionStringForTag(nsIPluginTag* aTag,
                                         uint32_t aExcludeFlags,
                                         nsACString &aPermissionString)
@@ -458,13 +417,7 @@ nsPluginHost::GetPermissionStringForTag(nsIPluginTag* aTag,
   nsresult rv = aTag->GetBlocklistState(&blocklistState);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  if (blocklistState == nsIBlocklistService::STATE_VULNERABLE_UPDATE_AVAILABLE ||
-      blocklistState == nsIBlocklistService::STATE_VULNERABLE_NO_UPDATE) {
-    aPermissionString.AssignLiteral("plugin-vulnerable:");
-  }
-  else {
-    aPermissionString.AssignLiteral("plugin:");
-  }
+  aPermissionString.AssignLiteral("plugin:");
 
   nsCString niceName;
   rv = aTag->GetNiceName(niceName);
@@ -520,40 +473,6 @@ nsPluginHost::GetPlugins(nsTArray<nsCOMPtr<nsIInternalPluginTag>>& aPluginArray,
     }
     plugin = plugin->mNext;
   }
-}
-
-// FIXME-jsplugins Check users for order of fake v non-fake
-NS_IMETHODIMP
-nsPluginHost::GetPluginTags(uint32_t* aPluginCount, nsIPluginTag*** aResults)
-{
-  LoadPlugins();
-
-  uint32_t count = 0;
-  uint32_t fakeCount = mFakePlugins.Length();
-  RefPtr<nsPluginTag> plugin = mPlugins;
-  while (plugin != nullptr) {
-    count++;
-    plugin = plugin->mNext;
-  }
-
-  *aResults = static_cast<nsIPluginTag**>
-                         (moz_xmalloc((fakeCount + count) * sizeof(**aResults)));
-
-  *aPluginCount = count + fakeCount;
-
-  plugin = mPlugins;
-  for (uint32_t i = 0; i < count; i++) {
-    (*aResults)[i] = plugin;
-    NS_ADDREF((*aResults)[i]);
-    plugin = plugin->mNext;
-  }
-
-  for (uint32_t i = 0; i < fakeCount; i++) {
-    (*aResults)[i + count] = static_cast<nsIInternalPluginTag*>(mFakePlugins[i]);
-    NS_ADDREF((*aResults)[i + count]);
-  }
-
-  return NS_OK;
 }
 
 nsPluginTag*
@@ -852,96 +771,6 @@ MimeTypeIsAllowedForFakePlugin(const nsString& aMimeType)
     }
   }
   return false;
-}
-
-NS_IMETHODIMP
-nsPluginHost::RegisterFakePlugin(JS::Handle<JS::Value> aInitDictionary,
-                                 JSContext* aCx,
-                                 nsIFakePluginTag **aResult)
-{
-  FakePluginTagInit initDictionary;
-  if (!initDictionary.Init(aCx, aInitDictionary)) {
-    return NS_ERROR_FAILURE;
-  }
-
-  for (const FakePluginMimeEntry& mimeEntry : initDictionary.mMimeEntries) {
-    if (!MimeTypeIsAllowedForFakePlugin(mimeEntry.mType)) {
-      return NS_ERROR_FAILURE;
-    }
-  }
-
-  RefPtr<nsFakePluginTag> newTag;
-  nsresult rv = nsFakePluginTag::Create(initDictionary, getter_AddRefs(newTag));
-  NS_ENSURE_SUCCESS(rv, rv);
-
-  for (const auto& existingTag : mFakePlugins) {
-    if (newTag->HandlerURIMatches(existingTag->HandlerURI())) {
-      return NS_ERROR_UNEXPECTED;
-    }
-  }
-
-  mFakePlugins.AppendElement(newTag);
-
-  nsAutoCString disableFullPage;
-  Preferences::GetCString(kPrefDisableFullPage, disableFullPage);
-  for (uint32_t i = 0; i < newTag->MimeTypes().Length(); i++) {
-    if (!IsTypeInList(newTag->MimeTypes()[i], disableFullPage)) {
-      RegisterWithCategoryManager(newTag->MimeTypes()[i],
-                                  ePluginRegister);
-    }
-  }
-
-  newTag.forget(aResult);
-  return NS_OK;
-}
-
-NS_IMETHODIMP
-nsPluginHost::UnregisterFakePlugin(const nsACString& aHandlerURI)
-{
-  nsCOMPtr<nsIURI> handlerURI;
-  nsresult rv = NS_NewURI(getter_AddRefs(handlerURI), aHandlerURI);
-  NS_ENSURE_SUCCESS(rv, rv);
-
-  for (uint32_t i = 0; i < mFakePlugins.Length(); ++i) {
-    if (mFakePlugins[i]->HandlerURIMatches(handlerURI)) {
-      mFakePlugins.RemoveElementAt(i);
-      return NS_OK;
-    }
-  }
-
-  return NS_OK;
-}
-
-// FIXME-jsplugins Is this method actually needed?
-NS_IMETHODIMP
-nsPluginHost::GetFakePlugin(const nsACString & aMimeType,
-                            nsIFakePluginTag** aResult)
-{
-  RefPtr<nsFakePluginTag> result = FindFakePluginForType(aMimeType, false);
-  if (result) {
-    result.forget(aResult);
-    return NS_OK;
-  }
-
-  *aResult = nullptr;
-  return NS_ERROR_NOT_AVAILABLE;
-}
-
-// FIXME-jsplugins what should this do for fake plugins?
-NS_IMETHODIMP
-nsPluginHost::ClearSiteData(nsIPluginTag* plugin, const nsACString& domain,
-                            uint64_t flags, int64_t maxAge, nsIClearSiteDataCallback* callbackFunc)
-{
-  return NS_ERROR_FAILURE;
-}
-
-// This will spin the event loop while waiting on an async
-// call to GetSitesWithData
-NS_IMETHODIMP
-nsPluginHost::SiteHasData(nsIPluginTag* plugin, const nsACString& domain,
-                          bool* result)
-{
-  return NS_ERROR_FAILURE;
 }
 
 nsPluginHost::SpecialType
@@ -1246,20 +1075,7 @@ NS_IMETHODIMP nsPluginHost::Observe(nsISupports *aSubject,
       LoadPlugins();
     }
   }
-  if (!strcmp("blocklist-updated", aTopic)) {
-    nsPluginTag* plugin = mPlugins;
-    while (plugin) {
-      plugin->InvalidateBlocklistState();
-      plugin = plugin->mNext;
-    }
-    // We update blocklists asynchronously by just sending a new plugin list to
-    // content.
-    if (XRE_IsParentProcess()) {
-      // We'll need to repack our tags and send them to content again.
-      IncrementChromeEpoch();
-      SendPluginsToContent();
-    }
-  }
+
   return NS_OK;
 }
 
