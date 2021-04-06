@@ -109,6 +109,16 @@ class SharedMemory {
   // identifier is not portable.
   SharedMemoryHandle handle() const;
 
+// Do not add later in Bug 1479960
+// -#ifdef OS_WIN
+// -  // Used only in gfx/ipc/SharedDIBWin.cpp; should be removable once
+// -  // NPAPI goes away.
+// -  HANDLE GetHandle() {
+// -    freezeable_ = false;
+// -    return mapped_file_.get();
+// -  }
+// -#endif
+
 #if defined(OS_POSIX)
   // Return a unique identifier for this shared memory segment. Inode numbers
   // are technically only unique to a single filesystem. However, we always
