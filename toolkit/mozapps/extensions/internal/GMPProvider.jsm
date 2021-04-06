@@ -680,5 +680,5 @@ AddonManagerPrivate.registerProvider(GMPProvider, [
   new AddonManagerPrivate.AddonType("plugin", URI_EXTENSION_STRINGS,
                                     "type.plugin.name",
                                     AddonManager.VIEW_TYPE_LIST, 6000,
-                                    AddonManager.TYPE_SUPPORTS_ASK_TO_ACTIVATE)
+                                    AddonManager.TYPE_UI_HIDE_EMPTY)
 ]);

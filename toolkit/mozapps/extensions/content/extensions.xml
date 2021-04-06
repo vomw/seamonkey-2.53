@@ -932,11 +932,6 @@
                           class="addon-control state"
                           tooltiptext="&cmd.stateMenu.tooltip;">
               <xul:menupopup>
-                <xul:menuitem anonid="ask-to-activate-menuitem"
-                              class="addon-control"
-                              label="&cmd.askToActivate.label;"
-                              tooltiptext="&cmd.askToActivate.tooltip;"
-                              oncommand="document.getBindingParent(this).userDisabled = AddonManager.STATE_ASK_TO_ACTIVATE;"/>
                 <xul:menuitem anonid="always-activate-menuitem"
                               class="addon-control"
                               label="&cmd.alwaysActivate.label;"
@@ -1033,10 +1028,6 @@
       <field name="_stateMenulist">
         document.getAnonymousElementByAttribute(this, "anonid",
                                                 "state-menulist");
-      </field>
-      <field name="_askToActivateMenuitem">
-        document.getAnonymousElementByAttribute(this, "anonid",
-                                                "ask-to-activate-menuitem");
       </field>
       <field name="_alwaysActivateMenuitem">
         document.getAnonymousElementByAttribute(this, "anonid",
@@ -1338,44 +1329,24 @@
           this._preferencesBtn.hidden = (!this.mAddon.optionsURL) ||
                                         this.mAddon.optionsType == AddonManager.OPTIONS_TYPE_INLINE_INFO;
 
-          if (this.typeHasFlag("SUPPORTS_ASK_TO_ACTIVATE")) {
-            this._enableBtn.disabled = true;
-            this._disableBtn.disabled = true;
-            this._askToActivateMenuitem.disabled = !this.hasPermission("ask_to_activate");
-            this._alwaysActivateMenuitem.disabled = !this.hasPermission("enable");
-            this._neverActivateMenuitem.disabled = !this.hasPermission("disable");
-            if (!this.mAddon.isActive) {
-              this._stateMenulist.selectedItem = this._neverActivateMenuitem;
-            } else if (this.mAddon.userDisabled == AddonManager.STATE_ASK_TO_ACTIVATE) {
-              this._stateMenulist.selectedItem = this._askToActivateMenuitem;
-            } else {
-              this._stateMenulist.selectedItem = this._alwaysActivateMenuitem;
-            }
-            let hasActivatePermission =
-              ["ask_to_activate", "enable", "disable"].some(perm => this.hasPermission(perm));
-            this._stateMenulist.disabled = !hasActivatePermission;
-            this._stateMenulist.hidden = false;
-            this._stateMenulist.classList.add("no-auto-hide");
+          this._stateMenulist.hidden = true;
+
+          let enableTooltip = gViewController.commands.cmd_enableItem
+                                             .getTooltip(this.mAddon);
+          this._enableBtn.setAttribute("tooltiptext", enableTooltip);
+          if (this.hasPermission("enable")) {
+            this._enableBtn.hidden = false;
           } else {
-            this._stateMenulist.hidden = true;
+            this._enableBtn.hidden = true;
+          }
 
-            let enableTooltip = gViewController.commands.cmd_enableItem
-                                               .getTooltip(this.mAddon);
-            this._enableBtn.setAttribute("tooltiptext", enableTooltip);
-            if (this.hasPermission("enable")) {
-              this._enableBtn.hidden = false;
-            } else {
-              this._enableBtn.hidden = true;
-            }
-
-            let disableTooltip = gViewController.commands.cmd_disableItem
-                                                .getTooltip(this.mAddon);
-            this._disableBtn.setAttribute("tooltiptext", disableTooltip);
-            if (this.hasPermission("disable")) {
-              this._disableBtn.hidden = false;
-            } else {
-              this._disableBtn.hidden = true;
-            }
+          let disableTooltip = gViewController.commands.cmd_disableItem
+                                              .getTooltip(this.mAddon);
+          this._disableBtn.setAttribute("tooltiptext", disableTooltip);
+          if (this.hasPermission("disable")) {
+            this._disableBtn.hidden = false;
+          } else {
+            this._disableBtn.hidden = true;
           }
 
           let uninstallTooltip = gViewController.commands.cmd_uninstallItem

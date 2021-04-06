@@ -23,7 +23,7 @@ function test() {
     description: "foo",
     type: "plugin",
     isActive: true,
-    userDisabled: AddonManager.STATE_ASK_TO_ACTIVATE
+    userDisabled: false
   }, {
     id: "test2@tests.mozilla.org",
     name: "Quick Time Plug-in",
@@ -44,7 +44,7 @@ function test() {
     description: "foo",
     type: "plugin",
     isActive: true,
-    userDisabled: AddonManager.STATE_ASK_TO_ACTIVATE
+    userDisabled: false
   }, {
     id: "test5@tests.mozilla.org",
     name: "3rd Party Plug-in",
