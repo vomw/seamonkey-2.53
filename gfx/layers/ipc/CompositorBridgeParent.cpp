@@ -817,7 +817,7 @@ CompositorBridgeParent::NotifyShadowTreeTransaction(uint64_t aId, bool aIsFirstP
   if (!aIsRepeatTransaction &&
       mLayerManager &&
       mLayerManager->GetRoot()) {
-    AutoResolveRefLayers resolve(mCompositionManager, this, nullptr);
+    AutoResolveRefLayers resolve(mCompositionManager, this);
 
     if (mApzcTreeManager) {
       mApzcTreeManager->UpdateFocusState(mRootLayerTreeID, aId,

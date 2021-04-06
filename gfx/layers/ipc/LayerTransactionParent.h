@@ -42,7 +42,6 @@ class LayerTransactionParent final : public PLayerTransactionParent,
   typedef mozilla::layout::RenderFrameParent RenderFrameParent;
   typedef InfallibleTArray<Edit> EditArray;
   typedef InfallibleTArray<OpDestroy> OpDestroyArray;
-  typedef InfallibleTArray<PluginWindowData> PluginsArray;
   typedef InfallibleTArray<ReadLockInit> ReadLockArray;
 
 public:
