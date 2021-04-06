@@ -1246,8 +1246,7 @@ var gViewController = {
         if (!aAddon)
           return false;
         let addonType = AddonManager.addonTypes[aAddon.type];
-        return (!(addonType.flags & AddonManager.TYPE_SUPPORTS_ASK_TO_ACTIVATE) &&
-                hasPermission(aAddon, "enable"));
+        return (hasPermission(aAddon, "enable"));
       },
       doCommand(aAddon) {
         if (aAddon.isWebExtension && !aAddon.seen && WEBEXT_PERMISSION_PROMPTS) {
@@ -1286,8 +1285,7 @@ var gViewController = {
         if (!aAddon)
           return false;
         let addonType = AddonManager.addonTypes[aAddon.type];
-        return (!(addonType.flags & AddonManager.TYPE_SUPPORTS_ASK_TO_ACTIVATE) &&
-                hasPermission(aAddon, "disable"));
+        return (hasPermission(aAddon, "disable"));
       },
       doCommand(aAddon) {
         aAddon.userDisabled = true;
@@ -1445,26 +1443,12 @@ var gViewController = {
       }
     },
 
-    cmd_askToActivateItem: {
-      isEnabled(aAddon) {
-        if (!aAddon)
-          return false;
-        let addonType = AddonManager.addonTypes[aAddon.type];
-        return ((addonType.flags & AddonManager.TYPE_SUPPORTS_ASK_TO_ACTIVATE) &&
-                hasPermission(aAddon, "ask_to_activate"));
-      },
-      doCommand(aAddon) {
-        aAddon.userDisabled = AddonManager.STATE_ASK_TO_ACTIVATE;
-      }
-    },
-
     cmd_alwaysActivateItem: {
       isEnabled(aAddon) {
         if (!aAddon)
           return false;
         let addonType = AddonManager.addonTypes[aAddon.type];
-        return ((addonType.flags & AddonManager.TYPE_SUPPORTS_ASK_TO_ACTIVATE) &&
-                hasPermission(aAddon, "enable"));
+        return hasPermission(aAddon, "enable");
       },
       doCommand(aAddon) {
         aAddon.userDisabled = false;
@@ -1476,8 +1460,7 @@ var gViewController = {
         if (!aAddon)
           return false;
         let addonType = AddonManager.addonTypes[aAddon.type];
-        return ((addonType.flags & AddonManager.TYPE_SUPPORTS_ASK_TO_ACTIVATE) &&
-                hasPermission(aAddon, "disable"));
+        return hasPermission(aAddon, "disable");
       },
       doCommand(aAddon) {
         aAddon.userDisabled = true;
@@ -1692,7 +1675,7 @@ function sortElements(aElements, aSortBy, aAscending) {
   //    * Incompatible
   //    * Blocklisted
 
-  const UISTATE_ORDER = ["enabled", "askToActivate", "pendingDisable",
+  const UISTATE_ORDER = ["enabled", "pendingDisable",
                          "pendingUninstall", "disabled"];
 
   function dateCompare(a, b) {
@@ -1744,9 +1727,6 @@ function sortElements(aElements, aSortBy, aAscending) {
           (addon.pendingOperations != AddonManager.PENDING_ENABLE &&
            addon.pendingOperations != AddonManager.PENDING_INSTALL))
         return "disabled";
-      if (addonType && (addonType.flags & AddonManager.TYPE_SUPPORTS_ASK_TO_ACTIVATE) &&
-          addon.userDisabled == AddonManager.STATE_ASK_TO_ACTIVATE)
-        return "askToActivate";
       return "enabled";
     }
 
@@ -3502,28 +3482,7 @@ var gDetailView = {
     }
 
     let menulist = document.getElementById("detail-state-menulist");
-    let addonType = AddonManager.addonTypes[this._addon.type];
-    if (addonType.flags & AddonManager.TYPE_SUPPORTS_ASK_TO_ACTIVATE) {
-      let askItem = document.getElementById("detail-ask-to-activate-menuitem");
-      let alwaysItem = document.getElementById("detail-always-activate-menuitem");
-      let neverItem = document.getElementById("detail-never-activate-menuitem");
-      let hasActivatePermission =
-        ["ask_to_activate", "enable", "disable"].some(perm => hasPermission(this._addon, perm));
-
-      if (!this._addon.isActive) {
-        menulist.selectedItem = neverItem;
-      } else if (this._addon.userDisabled == AddonManager.STATE_ASK_TO_ACTIVATE) {
-        menulist.selectedItem = askItem;
-      } else {
-        menulist.selectedItem = alwaysItem;
-      }
-
-      menulist.disabled = !hasActivatePermission;
-      menulist.hidden = false;
-      menulist.classList.add("no-auto-hide");
-    } else {
-      menulist.hidden = true;
-    }
+    menulist.hidden = true;
 
     this.node.setAttribute("active", this._addon.isActive);
   },
