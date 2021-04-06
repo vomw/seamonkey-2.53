@@ -39,11 +39,10 @@ gfxPrefs::SingletonExists()
 
 gfxPrefs::gfxPrefs()
 {
-  // UI, content, and plugin processes use XPCOM and should have prefs
+  // UI and content processes use XPCOM and should have prefs
   // ready by the time we initialize gfxPrefs.
   MOZ_ASSERT_IF(XRE_IsContentProcess() ||
-                XRE_IsParentProcess() ||
-                XRE_GetProcessType() == GeckoProcessType_Plugin,
+                XRE_IsParentProcess(),
                 Preferences::IsServiceAvailable());
 
   gfxPrefs::AssertMainThread();

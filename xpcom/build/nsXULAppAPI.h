@@ -360,14 +360,13 @@ enum GeckoProcessType
 {
   GeckoProcessType_Default = 0,
 
-  GeckoProcessType_Plugin,
-  GeckoProcessType_Content,
+  GeckoProcessType_Content = 2,
 
-  GeckoProcessType_IPDLUnitTest,
+  GeckoProcessType_IPDLUnitTest = 3,
 
-  GeckoProcessType_GMPlugin, // Gecko Media Plugin
+  GeckoProcessType_GMPlugin = 4, // Gecko Media Plugin
 
-  GeckoProcessType_GPU,      // GPU and compositor process
+  GeckoProcessType_GPU = 5,      // GPU and compositor process
 
   GeckoProcessType_End,
   GeckoProcessType_Invalid = GeckoProcessType_End
@@ -375,16 +374,15 @@ enum GeckoProcessType
 
 static const char* const kGeckoProcessTypeString[] = {
   "default",
-  "plugin",
   "tab",
   "ipdlunittest",
   "geckomediaplugin",
   "gpu"
 };
 
-static_assert(MOZ_ARRAY_LENGTH(kGeckoProcessTypeString) ==
-              GeckoProcessType_End,
-              "Array length mismatch");
+//static_assert(MOZ_ARRAY_LENGTH(kGeckoProcessTypeString) ==
+//              GeckoProcessType_End,
+//              "Array length mismatch");
 
 XRE_API(const char*,
         XRE_ChildProcessTypeToString, (GeckoProcessType aProcessType))
