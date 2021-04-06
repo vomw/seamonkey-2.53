@@ -602,22 +602,6 @@ ShadowLayerForwarder::InWorkerThread()
 }
 
 void
-ShadowLayerForwarder::StorePluginWidgetConfigurations(const nsTArray<nsIWidget::Configuration>&
-                                                      aConfigurations)
-{
-  // Cache new plugin widget configs here until we call update, at which
-  // point this data will get shipped over to chrome.
-  mPluginWindowData.Clear();
-  for (uint32_t idx = 0; idx < aConfigurations.Length(); idx++) {
-    const nsIWidget::Configuration& configuration = aConfigurations[idx];
-    mPluginWindowData.AppendElement(PluginWindowData(configuration.mWindowID,
-                                                     configuration.mClipRegion,
-                                                     configuration.mBounds,
-                                                     configuration.mVisible));
-  }
-}
-
-void
 ShadowLayerForwarder::SendPaintTime(uint64_t aId, TimeDuration aPaintTime)
 {
   if (!IPCOpen() ||
@@ -767,7 +751,6 @@ ShadowLayerForwarder::EndTransaction(const nsIntRegion& aRegionToClear,
   info.toDestroy() = mTxn->mDestroyedActors;
   info.fwdTransactionId() = GetFwdTransactionId();
   info.id() = aId;
-  info.plugins() = mPluginWindowData;
   info.isFirstPaint() = mIsFirstPaint;
   info.focusTarget() = mFocusTarget;
   info.scheduleComposite() = aScheduleComposite;
