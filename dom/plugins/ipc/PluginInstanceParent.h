@@ -10,7 +10,6 @@
 #include "mozilla/plugins/PPluginInstanceParent.h"
 #include "mozilla/plugins/PluginScriptableObjectParent.h"
 #if defined(OS_WIN)
-#include "mozilla/gfx/SharedDIBWin.h"
 #include <d3d10_1.h>
 #include "nsRefPtrHashtable.h"
 #elif defined(MOZ_WIDGET_COCOA)
@@ -192,14 +191,6 @@ public:
     RecvShow(const NPRect& updatedRect,
              const SurfaceDescriptor& newSurface,
              SurfaceDescriptor* prevSurface) override;
-
-    virtual PPluginSurfaceParent*
-    AllocPPluginSurfaceParent(const WindowsSharedMemoryHandle& handle,
-                              const mozilla::gfx::IntSize& size,
-                              const bool& transparent) override;
-
-    virtual bool
-    DeallocPPluginSurfaceParent(PPluginSurfaceParent* s) override;
 
     virtual mozilla::ipc::IPCResult
     AnswerNPN_PushPopupsEnabledState(const bool& aState) override;
