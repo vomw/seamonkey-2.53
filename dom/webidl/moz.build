@@ -136,9 +136,6 @@ with Files("HashChangeEvent.webidl"):
 with Files("HeapSnapshot.webidl"):
     BUG_COMPONENT = ("Firefox", "Developer Tools: Memory")
 
-with Files("HiddenPluginEvent.webidl"):
-    BUG_COMPONENT = ("Core", "Plug-ins")
-
 with Files("IDB*"):
     BUG_COMPONENT = ("Core", "DOM: IndexedDB")
 
@@ -1046,7 +1043,6 @@ GENERATED_EVENTS_WEBIDL_FILES = [
     'GamepadEvent.webidl',
     'GroupedHistoryEvent.webidl',
     'HashChangeEvent.webidl',
-    'HiddenPluginEvent.webidl',
     'ImageCaptureErrorEvent.webidl',
     'MediaQueryListEvent.webidl',
     'MediaRecorderErrorEvent.webidl',
