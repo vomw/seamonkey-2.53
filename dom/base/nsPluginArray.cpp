@@ -148,25 +148,6 @@ nsPluginArray::Refresh(bool aReloadDocuments)
     return;
   }
 
-  // NS_ERROR_PLUGINS_PLUGINSNOTCHANGED on reloading plugins indicates
-  // that plugins did not change and was not reloaded
-  if (pluginHost->ReloadPlugins() ==
-      NS_ERROR_PLUGINS_PLUGINSNOTCHANGED) {
-    nsTArray<nsCOMPtr<nsIInternalPluginTag> > newPluginTags;
-    pluginHost->GetPlugins(newPluginTags);
-
-    // Check if the number of plugins we know about are different from
-    // the number of plugin tags the plugin host knows about. If the
-    // lengths are different, we refresh. This is safe because we're
-    // notified for every plugin enabling/disabling event that
-    // happens, and therefore the lengths will be in sync only when
-    // the both arrays contain the same plugin tags (though as
-    // different types).
-    if (newPluginTags.Length() == mPlugins.Length()) {
-      return;
-    }
-  }
-
   mPlugins.Clear();
   mCTPPlugins.Clear();
 
@@ -301,10 +282,6 @@ nsPluginArray::GetSupportedNames(nsTArray<nsString>& aRetval,
 NS_IMETHODIMP
 nsPluginArray::Observe(nsISupports *aSubject, const char *aTopic,
                        const char16_t *aData) {
-  if (!nsCRT::strcmp(aTopic, "plugin-info-updated")) {
-    Refresh(false);
-  }
-
   return NS_OK;
 }
 
@@ -341,74 +318,9 @@ PluginShouldBeHidden(const nsCString& aName) {
 void
 nsPluginArray::EnsurePlugins()
 {
-  if (!mPlugins.IsEmpty() || !mCTPPlugins.IsEmpty()) {
-    // We already have an array of plugin elements.
-    return;
-  }
-
-  RefPtr<nsPluginHost> pluginHost = nsPluginHost::GetInst();
-  if (!pluginHost) {
-    // We have no plugin host.
-    return;
-  }
-
-  nsTArray<nsCOMPtr<nsIInternalPluginTag> > pluginTags;
-  pluginHost->GetPlugins(pluginTags);
-
-  // need to wrap each of these with a nsPluginElement, which is
-  // scriptable.
-  for (uint32_t i = 0; i < pluginTags.Length(); ++i) {
-    nsCOMPtr<nsPluginTag> pluginTag = do_QueryInterface(pluginTags[i]);
-    if (!pluginTag) {
-      mPlugins.AppendElement(new nsPluginElement(mWindow, pluginTags[i]));
-    } else if (pluginTag->IsActive()) {
-      uint32_t permission = nsIPermissionManager::ALLOW_ACTION;
-      uint32_t blocklistState;
-      if (pluginTag->IsClicktoplay() &&
-          NS_SUCCEEDED(pluginTag->GetBlocklistState(&blocklistState)) &&
-          blocklistState == nsIBlocklistService::STATE_NOT_BLOCKED) {
-        nsCString name;
-        pluginTag->GetName(name);
-        if (PluginShouldBeHidden(name)) {
-          RefPtr<nsPluginHost> pluginHost = nsPluginHost::GetInst();
-          nsCString permString;
-          nsresult rv = pluginHost->GetPermissionStringForTag(pluginTag, 0, permString);
-          if (rv == NS_OK) {
-            nsCOMPtr<nsIDocument> currentDoc = mWindow->GetExtantDoc();
-
-            // The top-level content document gets the final say on whether or not
-            // a plugin is going to be hidden or not, regardless of the origin
-            // that a subframe is hosted at. This is to avoid spamming the user
-            // with the hidden plugin notification bar when third-party iframes
-            // attempt to access navigator.plugins after the user has already
-            // expressed that the top-level document has this permission.
-            nsCOMPtr<nsIDocument> topDoc = currentDoc->GetTopLevelContentDocument();
-
-            if (topDoc) {
-              nsIPrincipal* principal = topDoc->NodePrincipal();
-              nsCOMPtr<nsIPermissionManager> permMgr = services::GetPermissionManager();
-              permMgr->TestPermissionFromPrincipal(principal, permString.get(), &permission);
-            }
-          }
-        }
-      }
-      if (permission == nsIPermissionManager::ALLOW_ACTION) {
-        mPlugins.AppendElement(new nsPluginElement(mWindow, pluginTags[i]));
-      } else {
-        mCTPPlugins.AppendElement(new nsPluginElement(mWindow, pluginTags[i]));
-      }
-    }
-  }
-
-  if (mPlugins.Length() == 0 && mCTPPlugins.Length() != 0) {
-    nsCOMPtr<nsPluginTag> hiddenTag = new nsPluginTag("Hidden Plugin", nullptr, "dummy.plugin", nullptr, nullptr,
-                                                      nullptr, nullptr, nullptr, 0, 0, false);
-    mPlugins.AppendElement(new nsPluginElement(mWindow, hiddenTag));
-  }
-
-  // Alphabetize the enumeration order of non-hidden plugins to reduce
-  // fingerprintable entropy based on plugins' installation file times.
-  mPlugins.Sort();
+  // Method is broken and will be removed in mozilla-central_574600.
+  // Remove contents now, to get the source build.
+  return;
 }
 // nsPluginElement implementation.
 

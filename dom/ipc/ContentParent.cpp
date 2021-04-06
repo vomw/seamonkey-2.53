@@ -103,6 +103,7 @@
 #include "nsConsoleMessage.h"
 #include "nsConsoleService.h"
 #include "nsContentUtils.h"
+#include "nsCRT.h"
 #include "nsDebugImpl.h"
 #include "nsFrameLoader.h"
 #include "nsFrameMessageManager.h"
@@ -2353,10 +2354,6 @@ ContentParent::InitInternal(ProcessPriority aInitialPriority,
     }
   }
 
-  // Start up nsPluginHost and run FindPlugins to cache the plugin list.
-  // If this isn't our first content process, just send over cached list.
-  RefPtr<nsPluginHost> pluginHost = nsPluginHost::GetInst();
-  pluginHost->SendPluginsToContent();
   MaybeEnableRemoteInputEventQueue();
 }
 
@@ -5339,14 +5336,6 @@ ContentParent::CanCommunicateWith(ContentParentId aOtherProcess)
     return parentId == ContentParentId(0);
   }
   return parentId == aOtherProcess;
-}
-
-mozilla::ipc::IPCResult
-ContentParent::RecvMaybeReloadPlugins()
-{
-  RefPtr<nsPluginHost> pluginHost = nsPluginHost::GetInst();
-  pluginHost->ReloadPlugins();
-  return IPC_OK();
 }
 
 mozilla::ipc::IPCResult

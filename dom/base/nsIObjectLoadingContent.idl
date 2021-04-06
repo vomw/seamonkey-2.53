@@ -12,11 +12,6 @@ interface nsIDOMElement;
 interface nsIDOMClientRect;
 interface nsIURI;
 
-%{C++
-class nsNPAPIPluginInstance;
-%}
-[ptr] native nsNPAPIPluginInstancePtr(nsNPAPIPluginInstance);
-
 /**
  * This interface represents a content node that loads objects.
  *
@@ -103,13 +98,6 @@ interface nsIObjectLoadingContent : nsISupports
    * quirks into account.
    */
   [noscript] readonly attribute nsIURI baseURI;
-
-  /**
-   * Returns the plugin instance if it has already been instantiated. This
-   * will never instantiate the plugin and so is safe to call even when
-   * content script must not execute.
-   */
-  [noscript] readonly attribute nsNPAPIPluginInstancePtr pluginInstance;
 
   /*
    * Notifications from pluginhost that our instance crashed or was destroyed.
