@@ -216,7 +216,6 @@ Navigator::Invalidate()
   mMimeTypes = nullptr;
 
   if (mPlugins) {
-    mPlugins->Invalidate();
     mPlugins = nullptr;
   }
 
@@ -512,7 +511,6 @@ Navigator::GetPlugins(ErrorResult& aRv)
       return nullptr;
     }
     mPlugins = new nsPluginArray(mWindow);
-    mPlugins->Init();
   }
 
   return mPlugins;
