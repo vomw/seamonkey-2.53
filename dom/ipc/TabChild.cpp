@@ -39,7 +39,6 @@
 #include "mozilla/layers/WebRenderLayerManager.h"
 #include "mozilla/layout/RenderFrameChild.h"
 #include "mozilla/layout/RenderFrameParent.h"
-#include "mozilla/plugins/PPluginWidgetChild.h"
 #include "mozilla/LookAndFeel.h"
 #include "mozilla/MouseEvents.h"
 #include "mozilla/Move.h"
@@ -124,10 +123,6 @@
 #include "nsString.h"
 #include "nsISupportsPrimitives.h"
 #include "nsIDocShellLoadInfo.h"
-
-#ifdef XP_WIN
-#include "mozilla/plugins/PluginWidgetChild.h"
-#endif
 
 #ifdef NS_PRINTING
 #include "nsIPrintSession.h"
@@ -3374,57 +3369,6 @@ TabChild::RecvSetWidgetNativeData(const WindowsHandle& aWidgetNativeData)
   mWidgetNativeData = aWidgetNativeData;
   return IPC_OK();
 }
-
-mozilla::plugins::PPluginWidgetChild*
-TabChild::AllocPPluginWidgetChild()
-{
-#ifdef XP_WIN
-  return new mozilla::plugins::PluginWidgetChild();
-#else
-  MOZ_ASSERT_UNREACHABLE("AllocPPluginWidgetChild only supports Windows");
-  return nullptr;
-#endif
-}
-
-bool
-TabChild::DeallocPPluginWidgetChild(mozilla::plugins::PPluginWidgetChild* aActor)
-{
-  delete aActor;
-  return true;
-}
-
-#ifdef XP_WIN
-nsresult
-TabChild::CreatePluginWidget(nsIWidget* aParent, nsIWidget** aOut)
-{
-  *aOut = nullptr;
-  mozilla::plugins::PluginWidgetChild* child =
-    static_cast<mozilla::plugins::PluginWidgetChild*>(SendPPluginWidgetConstructor());
-  if (!child) {
-    NS_ERROR("couldn't create PluginWidgetChild");
-    return NS_ERROR_UNEXPECTED;
-  }
-  nsCOMPtr<nsIWidget> pluginWidget = nsIWidget::CreatePluginProxyWidget(this, child);
-  if (!pluginWidget) {
-    NS_ERROR("couldn't create PluginWidgetProxy");
-    return NS_ERROR_UNEXPECTED;
-  }
-
-  nsWidgetInitData initData;
-  initData.mWindowType = eWindowType_plugin_ipc_content;
-  initData.mUnicode = false;
-  initData.clipChildren = true;
-  initData.clipSiblings = true;
-  nsresult rv = pluginWidget->Create(aParent, nullptr,
-                                     LayoutDeviceIntRect(0, 0, 0, 0),
-                                     &initData);
-  if (NS_FAILED(rv)) {
-    NS_WARNING("Creating native plugin widget on the chrome side failed.");
-  }
-  pluginWidget.forget(aOut);
-  return rv;
-}
-#endif // XP_WIN
 
 PPaymentRequestChild*
 TabChild::AllocPPaymentRequestChild()

@@ -31,7 +31,6 @@
 #include "mozilla/layers/AsyncDragMetrics.h"
 #include "mozilla/layers/InputAPZContext.h"
 #include "mozilla/layout/RenderFrameParent.h"
-#include "mozilla/plugins/PPluginWidgetParent.h"
 #include "mozilla/LookAndFeel.h"
 #include "mozilla/MouseEvents.h"
 #include "mozilla/net/NeckoChild.h"
@@ -102,10 +101,6 @@
 #include "ProcessPriorityManager.h"
 #include "nsString.h"
 #include "NullPrincipal.h"
-
-#ifdef XP_WIN
-#include "mozilla/plugins/PluginWidgetParent.h"
-#endif
 
 #if defined(XP_WIN) && defined(ACCESSIBILITY)
 #include "mozilla/a11y/AccessibleWrap.h"
@@ -362,18 +357,6 @@ TabParent::DestroyInternal()
     RemoveTabParentFromTable(frame->GetLayersId());
     frame->Destroy();
   }
-
-#ifdef XP_WIN
-  // Let all PluginWidgets know we are tearing down. Prevents
-  // these objects from sending async events after the child side
-  // is shut down.
-  const ManagedContainer<PPluginWidgetParent>& kids =
-    ManagedPPluginWidgetParent();
-  for (auto iter = kids.ConstIter(); !iter.Done(); iter.Next()) {
-    static_cast<mozilla::plugins::PluginWidgetParent*>(
-       iter.Get()->GetKey())->ParentDestroy();
-  }
-#endif
 }
 
 void
@@ -2992,24 +2975,6 @@ TabParent::RecvRemoteIsReadyToHandleInputEvents()
   // events.
   SetReadyToHandleInputEvents();
   return IPC_OK();
-}
-
-mozilla::plugins::PPluginWidgetParent*
-TabParent::AllocPPluginWidgetParent()
-{
-#ifdef XP_WIN
-  return new mozilla::plugins::PluginWidgetParent();
-#else
-  MOZ_ASSERT_UNREACHABLE("AllocPPluginWidgetParent only supports Windows");
-  return nullptr;
-#endif
-}
-
-bool
-TabParent::DeallocPPluginWidgetParent(mozilla::plugins::PPluginWidgetParent* aActor)
-{
-  delete aActor;
-  return true;
 }
 
 PPaymentRequestParent*

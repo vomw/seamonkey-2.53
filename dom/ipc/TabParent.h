@@ -513,14 +513,6 @@ public:
 
   LayoutDevicePoint AdjustTapToChildWidget(const LayoutDevicePoint& aPoint);
 
-  /**
-   * Native widget remoting protocol for use with windowed plugins with e10s.
-   */
-  virtual PPluginWidgetParent* AllocPPluginWidgetParent() override;
-
-  virtual bool
-  DeallocPPluginWidgetParent(PPluginWidgetParent* aActor) override;
-
   virtual PPaymentRequestParent*
   AllocPPaymentRequestParent() override;
 

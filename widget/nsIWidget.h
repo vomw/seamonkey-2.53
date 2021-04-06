@@ -50,9 +50,6 @@ class Shmem;
 namespace dom {
 class TabChild;
 } // namespace dom
-namespace plugins {
-class PluginWidgetChild;
-} // namespace plugins
 namespace layers {
 class AsyncDragMetrics;
 class Compositor;
@@ -1872,16 +1869,6 @@ public:
 
     static already_AddRefed<nsIWidget>
     CreateHeadlessWidget();
-
-    /**
-     * Allocate and return a "plugin proxy widget", a subclass of PuppetWidget
-     * used in wrapping a PPluginWidget connection for remote widgets. Note
-     * this call creates the base object, it does not create the widget. Use
-     * nsIWidget's Create to do this.
-     */
-    static already_AddRefed<nsIWidget>
-    CreatePluginProxyWidget(TabChild* aTabChild,
-                            mozilla::plugins::PluginWidgetChild* aActor);
 
     /**
      * Reparent this widget's native widget.
