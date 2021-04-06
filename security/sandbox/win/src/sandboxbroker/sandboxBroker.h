@@ -50,7 +50,6 @@ public:
 
   void SetSecurityLevelForGPUProcess(int32_t aSandboxLevel);
 
-  bool SetSecurityLevelForPluginProcess(int32_t aSandboxLevel);
   enum SandboxLevel {
     LockDown,
     Restricted
