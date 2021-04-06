@@ -922,13 +922,11 @@ var PluginCrashReporter = {
     this.initialized = true;
     this.crashReports = new Map();
 
-    Services.obs.addObserver(this, "plugin-crashed");
     Services.obs.addObserver(this, "gmp-plugin-crash");
     Services.obs.addObserver(this, "profile-after-change");
   },
 
   uninit() {
-    Services.obs.removeObserver(this, "plugin-crashed");
     Services.obs.removeObserver(this, "gmp-plugin-crash");
     Services.obs.removeObserver(this, "profile-after-change");
     this.initialized = false;
@@ -936,24 +934,6 @@ var PluginCrashReporter = {
 
   observe(subject, topic, data) {
     switch (topic) {
-      case "plugin-crashed": {
-        let propertyBag = subject;
-        if (!(propertyBag instanceof Ci.nsIPropertyBag2) ||
-            !(propertyBag instanceof Ci.nsIWritablePropertyBag2) ||
-            !propertyBag.hasKey("runID") ||
-            !propertyBag.hasKey("pluginDumpID")) {
-          Cu.reportError("PluginCrashReporter can not read plugin information.");
-          return;
-        }
-
-        let runID = propertyBag.getPropertyAsUint32("runID");
-        let pluginDumpID = propertyBag.getPropertyAsAString("pluginDumpID");
-        let browserDumpID = propertyBag.getPropertyAsAString("browserDumpID");
-        if (pluginDumpID) {
-          this.crashReports.set(runID, { pluginDumpID, browserDumpID });
-        }
-        break;
-      }
       case "gmp-plugin-crash": {
         let propertyBag = subject;
         if (!(propertyBag instanceof Ci.nsIWritablePropertyBag2) ||
@@ -989,13 +969,10 @@ var PluginCrashReporter = {
   },
 
   /**
-   * Submit a crash report for a crashed NPAPI plugin.
+   * Submit a crash report for a crashed plugin.
    *
    * @param runID
-   *        The runID of the plugin that crashed. A run ID is a unique
-   *        identifier for a particular run of a plugin process - and is
-   *        analogous to a process ID (though it is managed by Gecko instead
-   *        of the operating system).
+   *        An object with a pluginID.
    * @param keyVals
    *        An object whose key-value pairs will be merged
    *        with the ".extra" file submitted with the report.
@@ -1010,35 +987,14 @@ var PluginCrashReporter = {
     }
 
     keyVals = keyVals || {};
-    let { pluginDumpID, browserDumpID } = this.crashReports.get(runID);
+    let { pluginDumpID } = this.crashReports.get(runID);
 
-    let submissionPromise = CrashSubmit.submit(pluginDumpID, {
+     CrashSubmit.submit(pluginDumpID, {
       recordSubmission: true,
       extraExtraKeyVals: keyVals,
     });
 
-    if (browserDumpID)
-      CrashSubmit.submit(browserDumpID).catch(Cu.reportError);
-
-    this.broadcastState(runID, "submitting");
-
-    submissionPromise.then(() => {
-      this.broadcastState(runID, "success");
-    }, () => {
-      this.broadcastState(runID, "failed");
-    });
-
     this.crashReports.delete(runID);
-  },
-
-  broadcastState(runID, state) {
-    let enumerator = Services.wm.getEnumerator("navigator:browser");
-    while (enumerator.hasMoreElements()) {
-      let window = enumerator.getNext();
-      let mm = window.messageManager;
-      mm.broadcastAsyncMessage("BrowserPlugins:CrashReportSubmitted",
-                               { runID, state });
-    }
   },
 
   hasCrashReport(runID) {
