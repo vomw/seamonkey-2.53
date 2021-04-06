@@ -16,8 +16,6 @@
 
 class nsIURI;
 struct PRLibrary;
-struct nsPluginInfo;
-class nsNPAPIPlugin;
 
 namespace mozilla {
 namespace dom {
@@ -106,8 +104,6 @@ public:
     ePluginState_MaxValue = 3,
   };
 
-  nsPluginTag(nsPluginInfo* aPluginInfo,
-              int64_t aLastModifiedTime);
   nsPluginTag(const char* aName,
               const char* aDescription,
               const char* aFileName,
@@ -163,7 +159,6 @@ public:
   bool          mHadLocalInstance;
 
   PRLibrary     *mLibrary;
-  RefPtr<nsNPAPIPlugin> mPlugin;
   bool          mIsFlashPlugin;
   bool          mSupportsAsyncRender;
   nsCString     mFullPath; // UTF-8

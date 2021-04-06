@@ -79,7 +79,6 @@ DIRS += [
     'network',
     'permission',
     'plugins/base',
-    'plugins/ipc',
     'indexedDB',
     'system',
     'ipc',
@@ -107,9 +106,6 @@ DIRS += [
     'script',
     'payments',
 ]
-
-if CONFIG['OS_ARCH'] == 'WINNT':
-    DIRS += ['plugins/ipc/hangui']
 
 TEST_DIRS += [
     'tests',

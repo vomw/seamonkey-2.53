@@ -18,7 +18,6 @@
 #include "mozilla/dom/TabParent.h"
 #include "mozilla/ipc/TaskFactory.h"
 #include "mozilla/Monitor.h"
-#include "mozilla/plugins/PluginBridge.h"
 #include "mozilla/Preferences.h"
 #include "mozilla/Unused.h"
 #include "mozilla/WeakPtr.h"
@@ -705,35 +704,10 @@ HangMonitorParent::SendHangNotification(const HangData& aHangData,
   // chrome process, main thread
   MOZ_RELEASE_ASSERT(NS_IsMainThread());
 
-  if ((aHangData.type() == HangData::TPluginHangData) && aTakeMinidump) {
-    // We've been handed a partial minidump; complete it with plugin and
-    // content process dumps.
-    const PluginHangData& phd = aHangData.get_PluginHangData();
+  MOZ_ASSERT(aHangData.type() != HangData::TPluginHangData);
 
-    WeakPtr<HangMonitorParent> self = this;
-    std::function<void(nsString)> callback =
-      [self, aHangData](nsString aResult) {
-        MOZ_RELEASE_ASSERT(NS_IsMainThread());
-
-        if (!self) {
-          // Don't report hang since the process has already shut down.
-          return;
-        }
-
-        self->UpdateMinidump(aHangData.get_PluginHangData().pluginId(),
-                       aResult);
-        self->OnTakeFullMinidumpComplete(aHangData, aResult);
-      };
-
-    plugins::TakeFullMinidump(phd.pluginId(),
-                              phd.contentProcessId(),
-                              aBrowserDumpId,
-                              Move(callback),
-                              true);
-  } else {
-    // We already have a full minidump; go ahead and use it.
-    OnTakeFullMinidumpComplete(aHangData, aBrowserDumpId);
-  }
+  // We already have a full minidump; go ahead and use it.
+  OnTakeFullMinidumpComplete(aHangData, aBrowserDumpId);
 }
 
 void
@@ -1074,32 +1048,7 @@ HangMonitoredProcess::EndStartingDebugger()
 }
 
 NS_IMETHODIMP
-HangMonitoredProcess::TerminatePlugin()
-{
-  MOZ_RELEASE_ASSERT(NS_IsMainThread());
-  if (mHangData.type() != HangData::TPluginHangData) {
-    return NS_ERROR_UNEXPECTED;
-  }
-
-  // Use the multi-process crash report generated earlier.
-  uint32_t id = mHangData.get_PluginHangData().pluginId();
-  base::ProcessId contentPid = mHangData.get_PluginHangData().contentProcessId();
-
-  RefPtr<HangMonitoredProcess> self{this};
-  std::function<void(bool)> callback =
-    [self, id](bool aResult) {
-      if (self->mActor) {
-        self->mActor->CleanupPluginHang(id, false);
-      }
-    };
-
-  plugins::TerminatePlugin(id,
-                           contentPid,
-                           NS_LITERAL_CSTRING("HangMonitor"),
-                           mDumpId,
-                           Move(callback));
-  return NS_OK;
-}
+HangMonitoredProcess::TerminatePlugin() { return NS_ERROR_UNEXPECTED; }
 
 NS_IMETHODIMP
 HangMonitoredProcess::IsReportForBrowser(nsIFrameLoader* aFrameLoader, bool* aResult)
