@@ -139,10 +139,6 @@ const clearPasswords = async function(options) {
   }
 };
 
-const clearPluginData = options => {
-  return sanitizer.items.pluginData.clear(makeRange(options));
-};
-
 const clearServiceWorkers = async function() {
   // Clearing service workers does not support timestamps.
   let yieldCounter = 0;
@@ -194,9 +190,6 @@ const doRemoval = (options, dataToRemove, extension) => {
           break;
         case "passwords":
           removalPromises.push(clearPasswords(options));
-          break;
-        case "pluginData":
-          removalPromises.push(clearPluginData(options));
           break;
         case "serviceWorkers":
           removalPromises.push(clearServiceWorkers());
@@ -273,9 +266,6 @@ this.browsingData = class extends ExtensionAPI {
         },
         removePasswords(options) {
           return doRemoval(options, {passwords: true});
-        },
-        removePluginData(options) {
-          return doRemoval(options, {pluginData: true});
         },
       },
     };
