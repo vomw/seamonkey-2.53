@@ -47,18 +47,6 @@ var BlocklistProxy = {
   getAddonBlocklistState(aAddon, aAppVersion, aToolkitVersion) {
     return 0; // STATE_NOT_BLOCKED
   },
-
-  getPluginBlocklistState(aPluginTag, aAppVersion, aToolkitVersion) {
-    return 0; // STATE_NOT_BLOCKED
-  },
-
-  getPluginBlocklistURL(aPluginTag) {
-    return "";
-  },
-
-  getPluginInfoURL(aPluginTag) {
-    return "";
-  },
 };
 
 BlocklistProxy.init();
