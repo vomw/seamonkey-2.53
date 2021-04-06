@@ -145,18 +145,6 @@ protected:
     RecvPluginHideWindow(const uint32_t& aWindowId) override;
 
     virtual mozilla::ipc::IPCResult
-    RecvSetCursor(const NSCursorInfo& aCursorInfo) override;
-
-    virtual mozilla::ipc::IPCResult
-    RecvShowCursor(const bool& aShow) override;
-
-    virtual mozilla::ipc::IPCResult
-    RecvPushCursor(const NSCursorInfo& aCursorInfo) override;
-
-    virtual mozilla::ipc::IPCResult
-    RecvPopCursor() override;
-
-    virtual mozilla::ipc::IPCResult
     RecvNPN_SetException(const nsCString& aMessage) override;
 
     virtual mozilla::ipc::IPCResult
