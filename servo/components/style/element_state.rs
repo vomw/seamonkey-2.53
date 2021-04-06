@@ -137,8 +137,6 @@ bitflags! {
         const IN_AUTOFILL_STATE = 1 << 50;
         /// Non-standard & undocumented.
         const IN_AUTOFILL_PREVIEW_STATE = 1 << 51;
-        /// Non-standard & undocumented.
-        const IN_HANDLER_NOPLUGINS = 1 << 52;
     }
 }
 
