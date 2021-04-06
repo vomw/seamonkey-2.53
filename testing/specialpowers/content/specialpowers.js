@@ -38,7 +38,6 @@ function SpecialPowers(window) {
                            "SPPermissionManager",
                            "SPPrefService",
                            "SPProcessCrashService",
-                           "SPSetTestPluginEnabledState",
                            "SPCleanUpSTSData",
                            "SPRequestDumpCoverageCounters",
                            "SPRequestResetCoverageCounters"];

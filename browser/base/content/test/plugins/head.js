@@ -132,37 +132,6 @@ function promiseForCondition(aConditionFn, aMessage, aTries, aWait) {
   });
 }
 
-// Returns the chrome side nsIPluginTag for this plugin
-function getTestPlugin(aName) {
-  let pluginName = aName || "Test Plug-in";
-  let ph = Cc["@mozilla.org/plugin/host;1"].getService(Ci.nsIPluginHost);
-  let tags = ph.getPluginTags();
-
-  // Find the test plugin
-  for (let i = 0; i < tags.length; i++) {
-    if (tags[i].name == pluginName)
-      return tags[i];
-  }
-  ok(false, "Unable to find plugin");
-  return null;
-}
-
-// Set the 'enabledState' on the nsIPluginTag stored in the main or chrome
-// process.
-function setTestPluginEnabledState(newEnabledState, pluginName) {
-  let name = pluginName || "Test Plug-in";
-  let plugin = getTestPlugin(name);
-  plugin.enabledState = newEnabledState;
-}
-
-// Get the 'enabledState' on the nsIPluginTag stored in the main or chrome
-// process.
-function getTestPluginEnabledState(pluginName) {
-  let name = pluginName || "Test Plug-in";
-  let plugin = getTestPlugin(name);
-  return plugin.enabledState;
-}
-
 // Returns a promise for nsIObjectLoadingContent props data.
 function promiseForPluginInfo(aId, aBrowser) {
   let browser = aBrowser || gTestBrowser;
@@ -177,56 +146,6 @@ function promiseForPluginInfo(aId, aBrowser) {
       displayedType: plugin.displayedType,
     };
   });
-}
-
-// Return a promise and call the plugin's nsIObjectLoadingContent
-// playPlugin() method.
-function promisePlayObject(aId, aBrowser) {
-  let browser = aBrowser || gTestBrowser;
-  return ContentTask.spawn(browser, aId, async function(contentId) {
-    let plugin = content.document.getElementById(contentId);
-    let objLoadingContent = plugin.QueryInterface(Ci.nsIObjectLoadingContent);
-    objLoadingContent.playPlugin();
-  });
-}
-
-function promiseCrashObject(aId, aBrowser) {
-  let browser = aBrowser || gTestBrowser;
-  return ContentTask.spawn(browser, aId, async function(contentId) {
-    let plugin = content.document.getElementById(contentId);
-    Cu.waiveXrays(plugin).crash();
-  });
-}
-
-// Return a promise and call the plugin's getObjectValue() method.
-function promiseObjectValueResult(aId, aBrowser) {
-  let browser = aBrowser || gTestBrowser;
-  return ContentTask.spawn(browser, aId, async function(contentId) {
-    let plugin = content.document.getElementById(contentId);
-    return Cu.waiveXrays(plugin).getObjectValue();
-  });
-}
-
-// Return a promise and reload the target plugin in the page
-function promiseReloadPlugin(aId, aBrowser) {
-  let browser = aBrowser || gTestBrowser;
-  return ContentTask.spawn(browser, aId, async function(contentId) {
-    let plugin = content.document.getElementById(contentId);
-    plugin.src = plugin.src;
-  });
-}
-
-// after a test is done using the plugin doorhanger, we should just clear
-// any permissions that may have crept in
-function clearAllPluginPermissions() {
-  let perms = Services.perms.enumerator;
-  while (perms.hasMoreElements()) {
-    let perm = perms.getNext();
-    if (perm.type.startsWith("plugin")) {
-      info("removing permission:" + perm.principal.origin + " " + perm.type + "\n");
-      Services.perms.removePermission(perm);
-    }
-  }
 }
 
 function updateBlocklist(aCallback) {
@@ -249,49 +168,9 @@ function setAndUpdateBlocklist(aURL, aCallback) {
   updateBlocklist(aCallback);
 }
 
-// A generator that insures a new blocklist is loaded (in both
-// processes if applicable).
-async function asyncSetAndUpdateBlocklist(aURL, aBrowser) {
-  info("*** loading new blocklist: " + aURL);
-  let doTestRemote = aBrowser ? aBrowser.isRemoteBrowser : false;
-  if (!_originalTestBlocklistURL) {
-    _originalTestBlocklistURL = Services.prefs.getCharPref("extensions.blocklist.url");
-  }
-  Services.prefs.setCharPref("extensions.blocklist.url", aURL);
-  let localPromise = TestUtils.topicObserved("blocklist-updated");
-  let remotePromise;
-  if (doTestRemote) {
-    remotePromise = TestUtils.topicObserved("content-blocklist-updated");
-  }
-  let blocklistNotifier = Cc["@mozilla.org/extensions/blocklist;1"]
-                            .getService(Ci.nsITimerCallback);
-  blocklistNotifier.notify(null);
-  info("*** waiting on local load");
-  await localPromise;
-  if (doTestRemote) {
-    info("*** waiting on remote load");
-    await remotePromise;
-  }
-  info("*** blocklist loaded.");
-}
-
 // Reset back to the blocklist we had at the start of the test run.
 function resetBlocklist() {
   Services.prefs.setCharPref("extensions.blocklist.url", _originalTestBlocklistURL);
-}
-
-// Insure there's a popup notification present. This test does not indicate
-// open state. aBrowser can be undefined.
-function promisePopupNotification(aName, aBrowser) {
-  return new Promise((resolve) => {
-    waitForCondition(() => PopupNotifications.getNotification(aName, aBrowser),
-                     () => {
-      ok(!!PopupNotifications.getNotification(aName, aBrowser),
-         aName + " notification appeared");
-
-      resolve();
-    }, "timeout waiting for popup notification " + aName);
-  });
 }
 
 /**
@@ -370,27 +249,5 @@ function waitForNotificationShown(notification, callback) {
 function promiseForNotificationShown(notification) {
   return new Promise((resolve) => {
     waitForNotificationShown(notification, resolve);
-  });
-}
-
-/**
- * Due to layout being async, "PluginBindAttached" may trigger later. This
- * returns a Promise that resolves once we've forced a layout flush, which
- * triggers the PluginBindAttached event to fire. This trick only works if
- * there is some sort of plugin in the page.
- * @param browser
- *        The browser to force plugin bindings in.
- * @return Promise
- */
-function promiseUpdatePluginBindings(browser) {
-  return ContentTask.spawn(browser, {}, async function() {
-    let doc = content.document;
-    let elems = doc.getElementsByTagName("embed");
-    if (!elems || elems.length < 1) {
-      elems = doc.getElementsByTagName("object");
-    }
-    if (elems && elems.length > 0) {
-      elems[0].clientTop;
-    }
   });
 }
