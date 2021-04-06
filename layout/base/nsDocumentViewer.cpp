@@ -104,8 +104,6 @@
 #include "nsIPrintSettingsService.h"
 #include "nsISimpleEnumerator.h"
 
-#include "nsIPluginDocument.h"
-
 #endif // NS_PRINTING
 
 //focus
@@ -3926,11 +3924,6 @@ nsDocumentViewer::Print(nsIPrintSettings*       aPrintSettings,
   nsAutoPtr<AutoPrintEventDispatcher> autoBeforeAndAfterPrint(
     new AutoPrintEventDispatcher(mDocument));
   NS_ENSURE_STATE(!GetIsPrinting());
-  // If we are hosting a full-page plugin, tell it to print
-  // first. It shows its own native print UI.
-  nsCOMPtr<nsIPluginDocument> pDoc(do_QueryInterface(mDocument));
-  if (pDoc)
-    return pDoc->Print();
 
   // Our call to nsPrintEngine::Print() may cause mPrintEngine to be
   // Release()'d in Destroy().  Therefore, we need to grab the instance with

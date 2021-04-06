@@ -13,7 +13,6 @@
 #include "nsGkAtoms.h"
 #include "nsError.h"
 #include "nsIDocument.h"
-#include "nsIPluginDocument.h"
 #include "nsIDOMDocument.h"
 #include "nsNPAPIPluginInstance.h"
 #include "nsIWidget.h"
@@ -121,16 +120,11 @@ HTMLObjectElement::BindToTree(nsIDocument *aDocument,
                                           aCompileEventHandlers);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  // Don't kick off load from being bound to a plugin document - the plugin
-  // document will call nsObjectLoadingContent::InitializeFromChannel() for the
-  // initial load.
-  nsCOMPtr<nsIPluginDocument> pluginDoc = do_QueryInterface(aDocument);
-
   // If we already have all the children, start the load.
-  if (mIsDoneAddingChildren && !pluginDoc) {
+  if (IsInComposedDoc() && mIsDoneAddingChildren) {
     void (HTMLObjectElement::*start)() = &HTMLObjectElement::StartObjectLoad;
     nsContentUtils::AddScriptRunner(
-      NewRunnableMethod("dom::HTMLObjectElement::BindToTree", this, start));
+        NewRunnableMethod("dom::HTMLObjectElement::BindToTree", this, start));
   }
 
   return NS_OK;
@@ -242,18 +236,6 @@ HTMLObjectElement::IsHTMLFocusable(bool aWithMouse,
   }
 
   return false;
-}
-
-NS_IMETHODIMP
-HTMLObjectElement::Reset()
-{
-  return NS_OK;
-}
-
-NS_IMETHODIMP
-HTMLObjectElement::SubmitNamesValues(HTMLFormSubmission *aFormSubmission)
-{
-  return NS_OK;
 }
 
 int32_t HTMLObjectElement::TabIndexDefault() { return 0; }
