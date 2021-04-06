@@ -1933,11 +1933,10 @@ nsFocusManager::Focus(nsPIDOMWindowOuter* aWindow,
                              aWindow->ShouldShowFocusRing(),
                              true);
 
-      // if this is an object/plug-in/remote browser, focus its widget.  Note that we might
-      // no longer be in the same document, due to the events we fired above when
-      // aIsNewDocument.
+      // If this is a remote browser, focus its widget and activate remote
+      // content.  Note that we might no longer be in the same document,
+      // due to the events we fired above when aIsNewDocument.
       if (presShell->GetDocument() == aContent->GetComposedDoc()) {
-        // if the object being focused is a remote browser, activate remote content
         if (TabParent* remote = TabParent::GetFrom(aContent)) {
           remote->Activate();
           LOGFOCUS(("Remote browser activated"));
