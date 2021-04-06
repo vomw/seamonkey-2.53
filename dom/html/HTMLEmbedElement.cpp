@@ -10,7 +10,6 @@
 #include "mozilla/dom/ElementInlines.h"
 
 #include "nsIDocument.h"
-#include "nsIPluginDocument.h"
 #include "nsIDOMDocument.h"
 #include "nsThreadUtils.h"
 #include "nsIScriptError.h"
@@ -86,17 +85,9 @@ HTMLEmbedElement::BindToTree(nsIDocument *aDocument,
                                           aCompileEventHandlers);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  // Don't kick off load from being bound to a plugin document - the plugin
-  // document will call nsObjectLoadingContent::InitializeFromChannel() for the
-  // initial load.
-  nsCOMPtr<nsIPluginDocument> pluginDoc = do_QueryInterface(aDocument);
-
-  if (!pluginDoc) {
-    void (HTMLEmbedElement::*start)() = &HTMLEmbedElement::StartObjectLoad;
-    nsContentUtils::AddScriptRunner(NewRunnableMethod(
-                                      "dom::HTMLEmbedElement::BindToTree", this, start));
-  }
-
+  void (HTMLEmbedElement::*start)() = &HTMLEmbedElement::StartObjectLoad;
+  nsContentUtils::AddScriptRunner(
+      NewRunnableMethod("dom::HTMLEmbedElement::BindToTree", this, start));
   return NS_OK;
 }
 
