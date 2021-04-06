@@ -36,11 +36,10 @@ function popPrefs() {
 
 let gTestHangReport = {
   SLOW_SCRIPT: 1,
-  PLUGIN_HANG: 2,
 
   TEST_CALLBACK_CANCELED: 1,
   TEST_CALLBACK_TERMSCRIPT: 2,
-  TEST_CALLBACK_TERMPLUGIN: 3,
+  TEST_CALLBACK_TERMGLOBAL: 3,
 
   _hangType: 1,
   _tcb(aCallbackType) {},
@@ -70,10 +69,6 @@ let gTestHangReport = {
 
   terminateScript() {
     this._tcb(this.TEST_CALLBACK_TERMSCRIPT);
-  },
-
-  terminatePlugin() {
-    this._tcb(this.TEST_CALLBACK_TERMPLUGIN);
   },
 
   isReportForBrowser(aFrameLoader) {
@@ -158,25 +153,4 @@ add_task(async function hangGoesAwayTest() {
   await promise;
 
   await popPrefs();
-});
-
-/**
- * Tests if hang reports receive a terminate plugin callback when the user selects
- * stop in response to a plugin hang.
- */
-
-add_task(async function terminatePluginTest() {
-  let promise = promiseNotificationShown(window, "process-hang");
-  Services.obs.notifyObservers(gTestHangReport, "process-hang-report");
-  let notification = await promise;
-
-  let buttons = notification.currentNotification.getElementsByTagName("button");
-  // Fails on aurora on-push builds, bug 1232204
-  // is(buttons.length, buttonCount, "proper number of buttons");
-
-  // Click the "Stop It" button, we should get a terminate script callback
-  gTestHangReport.hangType = gTestHangReport.PLUGIN_HANG;
-  promise = promiseReportCallMade(gTestHangReport.TEST_CALLBACK_TERMPLUGIN);
-  buttons[0].click();
-  await promise;
 });
