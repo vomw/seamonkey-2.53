@@ -79,21 +79,6 @@ add_task(async function() {
     name: "Test add-on 6",
     operationsRequiringRestart: AddonManager.OP_NEEDS_RESTART_NONE
   }, {
-    id: "addon7@tests.mozilla.org",
-    blocklistURL: "http://example.com/addon7@tests.mozilla.org",
-    name: "Test add-on 7",
-    blocklistState: Ci.nsIBlocklistService.STATE_OUTDATED,
-  }, {
-    id: "addon8@tests.mozilla.org",
-    blocklistURL: "http://example.com/addon8@tests.mozilla.org",
-    name: "Test add-on 8",
-    blocklistState: Ci.nsIBlocklistService.STATE_VULNERABLE_UPDATE_AVAILABLE,
-  }, {
-    id: "addon9@tests.mozilla.org",
-    blocklistURL: "http://example.com/addon9@tests.mozilla.org",
-    name: "Test add-on 9",
-    blocklistState: Ci.nsIBlocklistService.STATE_VULNERABLE_NO_UPDATE,
-  }, {
     id: "addon10@tests.mozilla.org",
     name: "Test add-on 10",
     signedState: AddonManager.SIGNEDSTATE_MISSING,
