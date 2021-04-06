@@ -302,15 +302,7 @@ HTMLEmbedElement::CopyInnerTo(Element* aDest, bool aPreallocateChildren)
 JSObject*
 HTMLEmbedElement::WrapNode(JSContext* aCx, JS::Handle<JSObject*> aGivenProto)
 {
-  JSObject* obj;
-  obj = HTMLEmbedElementBinding::Wrap(aCx, this, aGivenProto);
-
-  if (!obj) {
-    return nullptr;
-  }
-  JS::Rooted<JSObject*> rootedObj(aCx, obj);
-  SetupProtoChain(aCx, rootedObj);
-  return rootedObj;
+  return HTMLEmbedElementBinding::Wrap(aCx, this, aGivenProto);
 }
 
 nsContentPolicyType

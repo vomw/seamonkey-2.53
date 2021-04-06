@@ -14,7 +14,6 @@
 #include "nsError.h"
 #include "nsIDocument.h"
 #include "nsIDOMDocument.h"
-#include "nsNPAPIPluginInstance.h"
 #include "nsIWidget.h"
 #include "nsContentUtils.h"
 #ifdef XP_MACOSX
@@ -352,13 +351,7 @@ HTMLObjectElement::CopyInnerTo(Element* aDest, bool aPreallocateChildren)
 JSObject*
 HTMLObjectElement::WrapNode(JSContext* aCx, JS::Handle<JSObject*> aGivenProto)
 {
-  JS::Rooted<JSObject*> obj(aCx,
-    HTMLObjectElementBinding::Wrap(aCx, this, aGivenProto));
-  if (!obj) {
-    return nullptr;
-  }
-  SetupProtoChain(aCx, obj);
-  return obj;
+  return HTMLObjectElementBinding::Wrap(aCx, this, aGivenProto);
 }
 
 } // namespace dom
