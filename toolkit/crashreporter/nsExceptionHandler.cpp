@@ -4014,41 +4014,6 @@ GetChildThread(ProcessHandle childPid, ThreadId childBlamedThread)
 }
 #endif
 
-bool TakeMinidump(nsIFile** aResult, bool aMoveToPending)
-{
-  if (!GetEnabled())
-    return false;
-
-  AutoIOInterposerDisable disableIOInterposition;
-
-  xpstring dump_path;
-#ifndef XP_LINUX
-  dump_path = gExceptionHandler->dump_path();
-#else
-  dump_path = gExceptionHandler->minidump_descriptor().directory();
-#endif
-
-  // capture the dump
-  if (!google_breakpad::ExceptionHandler::WriteMinidump(
-         dump_path,
-#ifdef XP_MACOSX
-         true,
-#endif
-         PairedDumpCallback,
-         static_cast<void*>(aResult)
-#ifdef XP_WIN32
-         , GetMinidumpType()
-#endif
-      )) {
-    return false;
-  }
-
-  if (aMoveToPending) {
-    MoveToPending(*aResult, nullptr, nullptr);
-  }
-  return true;
-}
-
 inline void
 NotifyDumpResult(bool aResult,
                  bool aAsync,
