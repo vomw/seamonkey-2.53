@@ -112,11 +112,6 @@
             "optional": true,
             "description": "Stored passwords."
           },
-          "pluginData": {
-            "type": "boolean",
-            "optional": true,
-            "description": "Plugins' data."
-          },
           "serviceWorkers": {
             "type": "boolean",
             "optional": true,
@@ -350,25 +345,6 @@
             "name": "callback",
             "type": "function",
             "description": "Called when websites' local storage has been cleared.",
-            "optional": true,
-            "parameters": []
-          }
-        ]
-      },
-      {
-        "name": "removePluginData",
-        "description": "Clears plugins' data.",
-        "type": "function",
-        "async": "callback",
-        "parameters": [
-          {
-            "$ref": "RemovalOptions",
-            "name": "options"
-          },
-          {
-            "name": "callback",
-            "type": "function",
-            "description": "Called when plugins' data has been cleared.",
             "optional": true,
             "parameters": []
           }
