@@ -40,7 +40,6 @@
 #include "mozilla/layers/TextureClientRecycleAllocator.h"
 
 #ifdef XP_WIN
-#include "mozilla/plugins/PluginSurfaceParent.h"
 #include "mozilla/widget/AudioSession.h"
 #include "PluginHangUIParent.h"
 #include "PluginUtilsWin.h"
@@ -932,13 +931,6 @@ PluginModuleChromeParent::GetManagingInstance(mozilla::ipc::IProtocol* aProtocol
                 static_cast<PStreamNotifyParent*>(aProtocol);
             return static_cast<PluginInstanceParent*>(actor->Manager());
         }
-#ifdef XP_WIN
-        case PPluginSurfaceMsgStart: {
-            PPluginSurfaceParent* actor =
-                static_cast<PPluginSurfaceParent*>(aProtocol);
-            return static_cast<PluginInstanceParent*>(actor->Manager());
-        }
-#endif
         default:
             return nullptr;
     }
