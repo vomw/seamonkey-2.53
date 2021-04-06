@@ -294,8 +294,6 @@ public:
 
   virtual mozilla::ipc::IPCResult RecvCreateGMPService() override;
 
-  virtual mozilla::ipc::IPCResult RecvMaybeReloadPlugins() override;
-
   virtual mozilla::ipc::IPCResult RecvUngrabPointer(const uint32_t& aTime) override;
 
   virtual mozilla::ipc::IPCResult RecvRemovePermission(const IPC::Principal& aPrincipal,

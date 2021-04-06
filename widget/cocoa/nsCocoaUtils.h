@@ -10,7 +10,6 @@
 
 #include "nsRect.h"
 #include "imgIContainer.h"
-#include "npapi.h"
 #include "nsTArray.h"
 #include "Units.h"
 
@@ -326,11 +325,6 @@ public:
    */
   static NSEvent* MakeNewCocoaEventWithType(NSEventType aEventType,
                                             NSEvent *aEvent);
-
-  /**
-   * Initializes aNPCocoaEvent.
-   */
-  static void InitNPCocoaEvent(NPCocoaEvent* aNPCocoaEvent);
 
   /**
    * Initializes WidgetInputEvent for aNativeEvent or aModifiers.

@@ -7,6 +7,7 @@
 
 #include "prlink.h"
 #include "plstr.h"
+#include "prenv.h"
 #include "nsPluginHost.h"
 #include "nsIBlocklistService.h"
 #include "nsPluginLogging.h"
@@ -20,30 +21,8 @@
 #include "mozilla/dom/FakePluginTagInitBinding.h"
 
 using mozilla::dom::FakePluginTagInit;
+using mozilla::dom::FakePluginMimeEntry;
 using namespace mozilla;
-
-// These legacy flags are used in the plugin registry. The states are now
-// stored in prefs, but we still need to be able to import them.
-#define NS_PLUGIN_FLAG_ENABLED      0x0001    // is this plugin enabled?
-// no longer used                   0x0002    // reuse only if regenerating pluginreg.dat
-#define NS_PLUGIN_FLAG_FROMCACHE    0x0004    // this plugintag info was loaded from cache
-// no longer used                   0x0008    // reuse only if regenerating pluginreg.dat
-#define NS_PLUGIN_FLAG_CLICKTOPLAY  0x0020    // this is a click-to-play plugin
-
-static const char kPrefDefaultEnabledState[] = "plugin.default.state";
-static const char kPrefDefaultEnabledStateXpi[] = "plugin.defaultXpi.state";
-
-// The defaults here will be read from prefs and overwritten
-#if defined(MOZ_SANDBOX)
-#  if defined(XP_WIN) || defined(XP_MACOSX)
-static int32_t sFlashSandboxLevel = 0;
-static int32_t sDefaultSandboxLevel = 0;
-#  endif
-#  if defined(XP_MACOSX)
-static bool sEnableSandboxLogging = false;
-#  endif
-#endif /* MOZ_SANDBOX */
-static bool sInitializedSandboxingInfo = false;
 
 // check comma delimited extensions
 static bool ExtensionInList(const nsCString& aExtensionList,
@@ -226,498 +205,12 @@ nsIInternalPluginTag::HasMimeType(const nsACString& aMimeType) const
                              nsCaseInsensitiveCStringArrayComparator());
 }
 
-/* nsPluginTag */
-
-uint32_t nsPluginTag::sNextId;
-
-nsPluginTag::nsPluginTag(const char* aName,
-                         const char* aDescription,
-                         const char* aFileName,
-                         const char* aFullPath,
-                         const char* aVersion,
-                         const char* const* aMimeTypes,
-                         const char* const* aMimeDescriptions,
-                         const char* const* aExtensions,
-                         int32_t aVariants,
-                         int64_t aLastModifiedTime,
-                         bool aArgsAreUTF8)
-  : nsIInternalPluginTag(aName, aDescription, aFileName, aVersion),
-    mId(sNextId++),
-    mContentProcessRunningCount(0),
-    mHadLocalInstance(false),
-    mLibrary(nullptr),
-    mIsFlashPlugin(false),
-    mSupportsAsyncRender(false),
-    mFullPath(aFullPath),
-    mLastModifiedTime(aLastModifiedTime),
-    mSandboxLevel(0),
-    mCachedBlocklistState(nsIBlocklistService::STATE_NOT_BLOCKED),
-    mCachedBlocklistStateValid(false)
-{
-  InitMime(aMimeTypes, aMimeDescriptions, aExtensions,
-           static_cast<uint32_t>(aVariants));
-  InitSandboxLevel();
-  if (!aArgsAreUTF8)
-    EnsureMembersAreUTF8();
-  FixupVersion();
-}
-
-nsPluginTag::nsPluginTag(uint32_t aId,
-                         const char* aName,
-                         const char* aDescription,
-                         const char* aFileName,
-                         const char* aFullPath,
-                         const char* aVersion,
-                         nsTArray<nsCString> aMimeTypes,
-                         nsTArray<nsCString> aMimeDescriptions,
-                         nsTArray<nsCString> aExtensions,
-                         bool aIsFlashPlugin,
-                         bool aSupportsAsyncRender,
-                         int64_t aLastModifiedTime,
-                         int32_t aSandboxLevel,
-                         uint16_t aBlocklistState)
-  : nsIInternalPluginTag(aName, aDescription, aFileName, aVersion, aMimeTypes,
-                         aMimeDescriptions, aExtensions),
-    mId(aId),
-    mContentProcessRunningCount(0),
-    mLibrary(nullptr),
-    mIsFlashPlugin(aIsFlashPlugin),
-    mSupportsAsyncRender(aSupportsAsyncRender),
-    mLastModifiedTime(aLastModifiedTime),
-    mSandboxLevel(aSandboxLevel),
-    mNiceFileName(),
-    mCachedBlocklistState(aBlocklistState),
-    mCachedBlocklistStateValid(true)
-{
-}
-
-nsPluginTag::~nsPluginTag()
-{
-  NS_ASSERTION(!mNext, "Risk of exhausting the stack space, bug 486349");
-}
-
-NS_IMPL_ISUPPORTS(nsPluginTag, nsPluginTag,  nsIInternalPluginTag, nsIPluginTag)
-
-void nsPluginTag::InitMime(const char* const* aMimeTypes,
-                           const char* const* aMimeDescriptions,
-                           const char* const* aExtensions,
-                           uint32_t aVariantCount)
-{
-  if (!aMimeTypes) {
-    return;
-  }
-
-  for (uint32_t i = 0; i < aVariantCount; i++) {
-    if (!aMimeTypes[i]) {
-      continue;
-    }
-
-    nsAutoCString mimeType(aMimeTypes[i]);
-
-    // Convert the MIME type, which is case insensitive, to lowercase in order
-    // to properly handle a mixed-case type.
-    ToLowerCase(mimeType);
-
-    // Look for certain special plugins.
-    switch (nsPluginHost::GetSpecialType(mimeType)) {
-      case nsPluginHost::eSpecialType_Flash:
-        // VLC sometimes claims to implement the Flash MIME type, and we want
-        // to allow users to control that separately from Adobe Flash.
-        if (Name().EqualsLiteral("Shockwave Flash")) {
-          mIsFlashPlugin = true;
-        }
-        break;
-      case nsPluginHost::eSpecialType_Test:
-      case nsPluginHost::eSpecialType_None:
-      default:
-        break;
-    }
-
-    // Fill in our MIME type array.
-    mMimeTypes.AppendElement(mimeType);
-
-    // Now fill in the MIME descriptions.
-    if (aMimeDescriptions && aMimeDescriptions[i]) {
-      // we should cut off the list of suffixes which the mime
-      // description string may have, see bug 53895
-      // it is usually in form "some description (*.sf1, *.sf2)"
-      // so we can search for the opening round bracket
-      char cur = '\0';
-      char pre = '\0';
-      char * p = PL_strrchr(aMimeDescriptions[i], '(');
-      if (p && (p != aMimeDescriptions[i])) {
-        if ((p - 1) && *(p - 1) == ' ') {
-          pre = *(p - 1);
-          *(p - 1) = '\0';
-        } else {
-          cur = *p;
-          *p = '\0';
-        }
-      }
-      mMimeDescriptions.AppendElement(nsCString(aMimeDescriptions[i]));
-      // restore the original string
-      if (cur != '\0') {
-        *p = cur;
-      }
-      if (pre != '\0') {
-        *(p - 1) = pre;
-      }
-    } else {
-      mMimeDescriptions.AppendElement(nsCString());
-    }
-
-    // Now fill in the extensions.
-    if (aExtensions && aExtensions[i]) {
-      mExtensions.AppendElement(nsCString(aExtensions[i]));
-    } else {
-      mExtensions.AppendElement(nsCString());
-    }
-  }
-}
-
-void
-nsPluginTag::InitSandboxLevel()
-{
-  MOZ_ASSERT(sInitializedSandboxingInfo,
-             "Should have initialized global sandboxing info");
-#if defined(MOZ_SANDBOX)
-#  if defined(XP_WIN)
-  mSandboxLevel = mIsFlashPlugin ? sFlashSandboxLevel : sDefaultSandboxLevel;
-#  endif /* defined(XP_WIN) */
-#endif   /* defined(MOZ_SANDBOX) */
-}
-
-#if !defined(XP_WIN) && !defined(XP_MACOSX)
-static void
-ConvertToUTF8(nsCString& aString)
-{
-  Unused << UTF_8_ENCODING->DecodeWithoutBOMHandling(aString, aString);
-}
-#endif
-
-nsresult nsPluginTag::EnsureMembersAreUTF8()
-{
-#if defined(XP_WIN) || defined(XP_MACOSX)
-  return NS_OK;
-#else
-  ConvertToUTF8(mFileName);
-  ConvertToUTF8(mFullPath);
-  ConvertToUTF8(mName);
-  ConvertToUTF8(mDescription);
-  for (uint32_t i = 0; i < mMimeDescriptions.Length(); ++i) {
-    ConvertToUTF8(mMimeDescriptions[i]);
-  }
-  return NS_OK;
-#endif
-}
-
-void nsPluginTag::FixupVersion()
-{
-#if defined(XP_LINUX)
-  if (mIsFlashPlugin) {
-    mVersion.ReplaceChar(',', '.');
-  }
-#endif
-}
-
-NS_IMETHODIMP
-nsPluginTag::GetDescription(nsACString& aDescription)
-{
-  aDescription = mDescription;
-  return NS_OK;
-}
-
-NS_IMETHODIMP
-nsPluginTag::GetIsFlashPlugin(bool* aIsFlash) {
-  *aIsFlash = mIsFlashPlugin;
-  return NS_OK;
-}
-
-NS_IMETHODIMP
-nsPluginTag::GetFilename(nsACString& aFileName)
-{
-  aFileName = mFileName;
-  return NS_OK;
-}
-
-NS_IMETHODIMP
-nsPluginTag::GetFullpath(nsACString& aFullPath)
-{
-  aFullPath = mFullPath;
-  return NS_OK;
-}
-
-NS_IMETHODIMP
-nsPluginTag::GetVersion(nsACString& aVersion)
-{
-  aVersion = mVersion;
-  return NS_OK;
-}
-
-NS_IMETHODIMP
-nsPluginTag::GetName(nsACString& aName)
-{
-  aName = mName;
-  return NS_OK;
-}
-
-bool
-nsPluginTag::IsActive()
-{
-  return IsEnabled() && !IsBlocklisted();
-}
-
-NS_IMETHODIMP
-nsPluginTag::GetActive(bool *aResult)
-{
-  *aResult = IsActive();
-  return NS_OK;
-}
-
-bool
-nsPluginTag::IsEnabled()
-{
-  const PluginState state = GetPluginState();
-  return (state == ePluginState_Enabled) || (state == ePluginState_Clicktoplay);
-}
-
-NS_IMETHODIMP
-nsPluginTag::GetDisabled(bool* aDisabled)
-{
-  *aDisabled = !IsEnabled();
-  return NS_OK;
-}
-
-bool
-nsPluginTag::IsBlocklisted()
-{
-  uint32_t blocklistState;
-  nsresult rv = GetBlocklistState(&blocklistState);
-  return NS_FAILED(rv) || blocklistState == nsIBlocklistService::STATE_BLOCKED;
-}
-
-NS_IMETHODIMP
-nsPluginTag::GetBlocklisted(bool* aBlocklisted)
-{
-  *aBlocklisted = IsBlocklisted();
-  return NS_OK;
-}
-
-NS_IMETHODIMP
-nsPluginTag::GetIsEnabledStateLocked(bool* aIsEnabledStateLocked)
-{
-  return IsEnabledStateLockedForPlugin(this, aIsEnabledStateLocked);
-}
-
-bool
-nsPluginTag::IsClicktoplay()
-{
-  const PluginState state = GetPluginState();
-  return (state == ePluginState_Clicktoplay);
-}
-
-NS_IMETHODIMP
-nsPluginTag::GetClicktoplay(bool *aClicktoplay)
-{
-  *aClicktoplay = IsClicktoplay();
-  return NS_OK;
-}
-
-NS_IMETHODIMP
-nsPluginTag::GetEnabledState(uint32_t *aEnabledState)
-{
-  int32_t enabledState;
-  nsresult rv = Preferences::GetInt(GetStatePrefNameForPlugin(this).get(),
-                                    &enabledState);
-  if (enabledState == nsIPluginTag::STATE_ENABLED && mIsFlashPlugin) {
-    enabledState = nsIPluginTag::STATE_CLICKTOPLAY;
-  }
-  if (NS_SUCCEEDED(rv) &&
-      enabledState >= nsIPluginTag::STATE_DISABLED &&
-      enabledState <= nsIPluginTag::STATE_ENABLED) {
-    *aEnabledState = (uint32_t)enabledState;
-    return rv;
-  }
-
-  enabledState = Preferences::GetInt(kPrefDefaultEnabledState,
-                                     nsIPluginTag::STATE_ENABLED);
-  if (enabledState == nsIPluginTag::STATE_ENABLED && mIsFlashPlugin) {
-    enabledState = nsIPluginTag::STATE_CLICKTOPLAY;
-  }
-  if (enabledState >= nsIPluginTag::STATE_DISABLED &&
-      enabledState <= nsIPluginTag::STATE_ENABLED) {
-    *aEnabledState = (uint32_t)enabledState;
-    return NS_OK;
-  }
-
-  return NS_ERROR_UNEXPECTED;
-}
-
-NS_IMETHODIMP
-nsPluginTag::SetEnabledState(uint32_t aEnabledState)
-{
-  if (aEnabledState >= ePluginState_MaxValue)
-    return NS_ERROR_ILLEGAL_VALUE;
-  if (aEnabledState == nsIPluginTag::STATE_ENABLED && mIsFlashPlugin) {
-    aEnabledState = nsIPluginTag::STATE_CLICKTOPLAY;
-  }
-  uint32_t oldState = nsIPluginTag::STATE_DISABLED;
-  GetEnabledState(&oldState);
-  if (oldState != aEnabledState) {
-    Preferences::SetInt(GetStatePrefNameForPlugin(this).get(), aEnabledState);
-    if (RefPtr<nsPluginHost> host = nsPluginHost::GetInst()) {
-      host->UpdatePluginInfo(this);
-    }
-  }
-  return NS_OK;
-}
-
-nsPluginTag::PluginState
-nsPluginTag::GetPluginState()
-{
-  uint32_t enabledState = nsIPluginTag::STATE_DISABLED;
-  GetEnabledState(&enabledState);
-  return (PluginState)enabledState;
-}
-
-void
-nsPluginTag::SetPluginState(PluginState state)
-{
-  static_assert((uint32_t)nsPluginTag::ePluginState_Disabled == nsIPluginTag::STATE_DISABLED, "nsPluginTag::ePluginState_Disabled must match nsIPluginTag::STATE_DISABLED");
-  static_assert((uint32_t)nsPluginTag::ePluginState_Clicktoplay == nsIPluginTag::STATE_CLICKTOPLAY, "nsPluginTag::ePluginState_Clicktoplay must match nsIPluginTag::STATE_CLICKTOPLAY");
-  static_assert((uint32_t)nsPluginTag::ePluginState_Enabled == nsIPluginTag::STATE_ENABLED, "nsPluginTag::ePluginState_Enabled must match nsIPluginTag::STATE_ENABLED");
-  SetEnabledState((uint32_t)state);
-}
-
-NS_IMETHODIMP
-nsPluginTag::GetMimeTypes(uint32_t* aCount, char16_t*** aResults)
-{
-  return CStringArrayToXPCArray(mMimeTypes, aCount, aResults);
-}
-
-NS_IMETHODIMP
-nsPluginTag::GetMimeDescriptions(uint32_t* aCount, char16_t*** aResults)
-{
-  return CStringArrayToXPCArray(mMimeDescriptions, aCount, aResults);
-}
-
-NS_IMETHODIMP
-nsPluginTag::GetExtensions(uint32_t* aCount, char16_t*** aResults)
-{
-  return CStringArrayToXPCArray(mExtensions, aCount, aResults);
-}
-
-bool
-nsPluginTag::HasSameNameAndMimes(const nsPluginTag *aPluginTag) const
-{
-  NS_ENSURE_TRUE(aPluginTag, false);
-
-  if ((!mName.Equals(aPluginTag->mName)) ||
-      (mMimeTypes.Length() != aPluginTag->mMimeTypes.Length())) {
-    return false;
-  }
-
-  for (uint32_t i = 0; i < mMimeTypes.Length(); i++) {
-    if (!mMimeTypes[i].Equals(aPluginTag->mMimeTypes[i])) {
-      return false;
-    }
-  }
-
-  return true;
-}
-
-NS_IMETHODIMP
-nsPluginTag::GetLoaded(bool* aIsLoaded) { return NS_ERROR_FAILURE; }
-
-void nsPluginTag::TryUnloadPlugin(bool inShutdown) {}
-
-const nsCString&
-nsPluginTag::GetNiceFileName()
-{
-  if (!mNiceFileName.IsEmpty()) {
-    return mNiceFileName;
-  }
-
-  if (mIsFlashPlugin) {
-    mNiceFileName.AssignLiteral("flash");
-    return mNiceFileName;
-  }
-
-  mNiceFileName = MakeNiceFileName(mFileName);
-  return mNiceFileName;
-}
-
-NS_IMETHODIMP
-nsPluginTag::GetNiceName(nsACString & aResult)
-{
-  aResult = GetNiceFileName();
-  return NS_OK;
-}
-
-NS_IMETHODIMP
-nsPluginTag::GetBlocklistState(uint32_t *aResult)
-{
-  // If we're in the content process, assume our cache state to always be valid,
-  // as the only way it can be updated is via a plugin list push from the
-  // parent process.
-  if (!XRE_IsParentProcess()) {
-    *aResult = mCachedBlocklistState;
-    return NS_OK;
-  }
-
-  nsCOMPtr<nsIBlocklistService> blocklist =
-    do_GetService("@mozilla.org/extensions/blocklist;1");
-
-  if (!blocklist) {
-    *aResult = nsIBlocklistService::STATE_NOT_BLOCKED;
-  }
-  // The EmptyString()s are so we use the currently running application
-  // and toolkit versions
-  else if (NS_FAILED(blocklist->GetPluginBlocklistState(this, EmptyString(),
-                                                   EmptyString(), aResult))) {
-    *aResult = nsIBlocklistService::STATE_NOT_BLOCKED;
-  }
-
-  MOZ_ASSERT(*aResult <= UINT16_MAX);
-  mCachedBlocklistState = (uint16_t) *aResult;
-  mCachedBlocklistStateValid = true;
-  return NS_OK;
-}
-
-void
-nsPluginTag::SetBlocklistState(uint16_t aBlocklistState)
-{
-  // We should only ever call this on content processes. Any calls in the parent
-  // process should route through GetBlocklistState since we'll have the
-  // blocklist service there.
-  MOZ_ASSERT(!XRE_IsParentProcess());
-  mCachedBlocklistState = aBlocklistState;
-  mCachedBlocklistStateValid = true;
-}
-
-void
-nsPluginTag::InvalidateBlocklistState()
-{
-  mCachedBlocklistStateValid = false;
-}
-
-NS_IMETHODIMP
-nsPluginTag::GetLastModifiedTime(PRTime* aLastModifiedTime)
-{
-  MOZ_ASSERT(aLastModifiedTime);
-  *aLastModifiedTime = mLastModifiedTime;
-  return NS_OK;
-}
-
 /* nsFakePluginTag */
 
 uint32_t nsFakePluginTag::sNextId;
 
 nsFakePluginTag::nsFakePluginTag()
-  : mId(sNextId++),
-    mState(nsPluginTag::ePluginState_Disabled)
-{
-}
+    : mId(sNextId++), mState(ePluginState_Disabled) {}
 
 nsFakePluginTag::nsFakePluginTag(uint32_t aId,
                                  already_AddRefed<nsIURI>&& aHandlerURI,
@@ -734,8 +227,7 @@ nsFakePluginTag::nsFakePluginTag(uint32_t aId,
     mHandlerURI(aHandlerURI),
     mNiceName(aNiceName),
     mSandboxScript(aSandboxScript),
-    mState(nsPluginTag::ePluginState_Enabled)
-{}
+    mState(ePluginState_Enabled) {}
 
 nsFakePluginTag::~nsFakePluginTag()
 {
@@ -893,8 +385,7 @@ nsFakePluginTag::GetIsEnabledStateLocked(bool* aIsEnabledStateLocked)
 bool
 nsFakePluginTag::IsEnabled()
 {
-  return mState == nsPluginTag::ePluginState_Enabled ||
-         mState == nsPluginTag::ePluginState_Clicktoplay;
+  return mState == ePluginState_Enabled || mState == ePluginState_Clicktoplay;
 }
 
 NS_IMETHODIMP
@@ -907,7 +398,7 @@ nsFakePluginTag::GetDisabled(bool* aDisabled)
 NS_IMETHODIMP
 nsFakePluginTag::GetClicktoplay(bool* aClicktoplay)
 {
-  *aClicktoplay = (mState == nsPluginTag::ePluginState_Clicktoplay);
+  *aClicktoplay = (mState == ePluginState_Clicktoplay);
   return NS_OK;
 }
 
@@ -922,7 +413,7 @@ NS_IMETHODIMP
 nsFakePluginTag::SetEnabledState(uint32_t aEnabledState)
 {
   // There are static asserts above enforcing that this enum matches
-  mState = (nsPluginTag::PluginState)aEnabledState;
+  mState = (PluginState)aEnabledState;
   // FIXME-jsplugins update
   return NS_OK;
 }
