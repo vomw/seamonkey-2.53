@@ -102,8 +102,6 @@
 
 static const char *kPrefYoutubeRewrite = "plugins.rewrite_youtube_embeds";
 static const char *kPrefBlockURIs = "browser.safebrowsing.blockedURIs.enabled";
-static const char *kPrefFavorFallbackMode = "plugins.favorfallback.mode";
-static const char *kPrefFavorFallbackRules = "plugins.favorfallback.rules";
 
 using namespace mozilla;
 using namespace mozilla::dom;
@@ -139,7 +137,7 @@ InActiveDocument(nsIContent *aContent)
 static bool
 IsPluginType(nsObjectLoadingContent::ObjectType type)
 {
-  return type == nsObjectLoadingContent::eType_Plugin ||
+  return type == nsObjectLoadingContent::eType_Fallback ||
          type == nsObjectLoadingContent::eType_FakePlugin;
 }
 
@@ -252,138 +250,6 @@ CheckPluginStopEvent::Run()
   return NS_OK;
 }
 
-/**
- * Helper task for firing simple events
- */
-class nsSimplePluginEvent : public Runnable {
-public:
-  nsSimplePluginEvent(nsIContent* aTarget, const nsAString &aEvent)
-    : Runnable("nsSimplePluginEvent")
-    , mTarget(aTarget)
-    , mDocument(aTarget->GetComposedDoc())
-    , mEvent(aEvent)
-  {
-    MOZ_ASSERT(aTarget && mDocument);
-  }
-
-  nsSimplePluginEvent(nsIDocument* aTarget, const nsAString& aEvent)
-    : mozilla::Runnable("nsSimplePluginEvent")
-    , mTarget(aTarget)
-    , mDocument(aTarget)
-    , mEvent(aEvent)
-  {
-    MOZ_ASSERT(aTarget);
-  }
-
-  nsSimplePluginEvent(nsIContent* aTarget,
-                      nsIDocument* aDocument,
-                      const nsAString& aEvent)
-    : mozilla::Runnable("nsSimplePluginEvent")
-    , mTarget(aTarget)
-    , mDocument(aDocument)
-    , mEvent(aEvent)
-  {
-    MOZ_ASSERT(aTarget && aDocument);
-  }
-
-  ~nsSimplePluginEvent() override = default;
-
-  NS_IMETHOD Run() override;
-
-private:
-  nsCOMPtr<nsISupports> mTarget;
-  nsCOMPtr<nsIDocument> mDocument;
-  nsString mEvent;
-};
-
-NS_IMETHODIMP
-nsSimplePluginEvent::Run()
-{
-  if (mDocument && mDocument->IsActive()) {
-    LOG(("OBJLC [%p]: nsSimplePluginEvent firing event \"%s\"", mTarget.get(),
-         NS_ConvertUTF16toUTF8(mEvent).get()));
-    nsContentUtils::DispatchTrustedEvent(mDocument, mTarget,
-                                         mEvent, true, true);
-  }
-  return NS_OK;
-}
-
-/**
- * A task for firing PluginCrashed DOM Events.
- */
-class nsPluginCrashedEvent : public Runnable {
-public:
-  nsCOMPtr<nsIContent> mContent;
-  nsString mPluginDumpID;
-  nsString mBrowserDumpID;
-  nsString mPluginName;
-  nsString mPluginFilename;
-  bool mSubmittedCrashReport;
-
-  nsPluginCrashedEvent(nsIContent* aContent,
-                       const nsAString& aPluginDumpID,
-                       const nsAString& aBrowserDumpID,
-                       const nsAString& aPluginName,
-                       const nsAString& aPluginFilename,
-                       bool submittedCrashReport)
-    : Runnable("nsPluginCrashedEvent"),
-      mContent(aContent),
-      mPluginDumpID(aPluginDumpID),
-      mBrowserDumpID(aBrowserDumpID),
-      mPluginName(aPluginName),
-      mPluginFilename(aPluginFilename),
-      mSubmittedCrashReport(submittedCrashReport)
-  {}
-
-  ~nsPluginCrashedEvent() override = default;
-
-  NS_IMETHOD Run() override;
-};
-
-NS_IMETHODIMP
-nsPluginCrashedEvent::Run()
-{
-  LOG(("OBJLC [%p]: Firing plugin crashed event\n",
-       mContent.get()));
-
-  nsCOMPtr<nsIDocument> doc = mContent->GetComposedDoc();
-  if (!doc) {
-    NS_WARNING("Couldn't get document for PluginCrashed event!");
-    return NS_OK;
-  }
-
-  PluginCrashedEventInit init;
-  init.mPluginDumpID = mPluginDumpID;
-  init.mBrowserDumpID = mBrowserDumpID;
-  init.mPluginName = mPluginName;
-  init.mPluginFilename = mPluginFilename;
-  init.mSubmittedCrashReport = mSubmittedCrashReport;
-  init.mBubbles = true;
-  init.mCancelable = true;
-
-  RefPtr<PluginCrashedEvent> event =
-    PluginCrashedEvent::Constructor(doc, NS_LITERAL_STRING("PluginCrashed"), init);
-
-  event->SetTrusted(true);
-  event->WidgetEventPtr()->mFlags.mOnlyChromeDispatch = true;
-
-  EventDispatcher::DispatchDOMEvent(mContent, nullptr, event, nullptr, nullptr);
-  return NS_OK;
-}
-
-// You can't take the address of bitfield members, so we have two separate
-// classes for these :-/
-
-// Sets a object's mInstantiating bit to false when destroyed
-class AutoSetInstantiatingToFalse {
-public:
-  explicit AutoSetInstantiatingToFalse(nsObjectLoadingContent* aContent)
-    : mContent(aContent) {}
-  ~AutoSetInstantiatingToFalse() { mContent->mInstantiating = false; }
-private:
-  nsObjectLoadingContent* mContent;
-};
-
 // Sets a object's mInstantiating bit to false when destroyed
 class AutoSetLoadingToFalse {
 public:
@@ -453,60 +319,6 @@ URIEquals(nsIURI *a, nsIURI *b)
   return (!a && !b) || (a && b && NS_SUCCEEDED(a->Equals(b, &equal)) && equal);
 }
 
-static void
-GetExtensionFromURI(nsIURI* uri, nsCString& ext)
-{
-  nsCOMPtr<nsIURL> url(do_QueryInterface(uri));
-  if (url) {
-    url->GetFileExtension(ext);
-  } else {
-    nsCString spec;
-    nsresult rv = uri->GetSpec(spec);
-    if (NS_FAILED(rv)) {
-      // This means we could incorrectly think a plugin is not enabled for
-      // the URI when it is, but that's not so bad.
-      ext.Truncate();
-      return;
-    }
-
-    int32_t offset = spec.RFindChar('.');
-    if (offset != kNotFound) {
-      ext = Substring(spec, offset + 1, spec.Length());
-    }
-  }
-}
-
-/**
- * Checks whether a plugin exists and is enabled for the extension
- * in the given URI. The MIME type is returned in the mimeType out parameter.
- */
-bool
-IsPluginEnabledByExtension(nsIURI* uri, nsCString& mimeType)
-{
-  nsAutoCString ext;
-  GetExtensionFromURI(uri, ext);
-
-  if (ext.IsEmpty()) {
-    return false;
-  }
-
-  // Disables any native PDF plugins, when internal PDF viewer is enabled.
-  if (ext.EqualsIgnoreCase("pdf") && nsContentUtils::IsPDFJSEnabled()) {
-    return false;
-  }
-
-  RefPtr<nsPluginHost> pluginHost = nsPluginHost::GetInst();
-
-  if (!pluginHost) {
-    NS_NOTREACHED("No pluginhost");
-    return false;
-  }
-
-  // Method being removed in mozilla-central_574607.patch
-  //return pluginHost->HavePluginForExtension(ext, mimeType);
-  return false;
-}
-
 ///
 /// Member Functions
 ///
@@ -520,10 +332,6 @@ nsObjectLoadingContent::QueueCheckPluginStopEvent()
 
   NS_DispatchToCurrentThread(event);
 }
-
-// Tedious syntax to create a plugin stream listener with checks and put it in
-// mFinalListener
-bool nsObjectLoadingContent::MakePluginListener() { return false; }
 
 // Helper to spawn the frameloader.
 void
@@ -573,31 +381,10 @@ nsObjectLoadingContent::SetupDocShell(nsIURI* aRecursionCheckURI)
   return docShell.forget();
 }
 
-nsresult
-nsObjectLoadingContent::BindToTree(nsIDocument* aDocument,
-                                   nsIContent* aParent,
-                                   nsIContent* aBindingParent,
-                                   bool aCompileEventHandlers)
-{
-  nsImageLoadingContent::BindToTree(aDocument, aParent, aBindingParent,
-                                    aCompileEventHandlers);
-
-  if (aDocument) {
-    return aDocument->AddPlugin(this);
-  }
-  return NS_OK;
-}
-
 void
 nsObjectLoadingContent::UnbindFromTree(bool aDeep, bool aNullParent)
 {
   nsImageLoadingContent::UnbindFromTree(aDeep, aNullParent);
-
-  nsCOMPtr<nsIContent> thisContent =
-    do_QueryInterface(static_cast<nsIObjectLoadingContent*>(this));
-  MOZ_ASSERT(thisContent);
-  nsIDocument* ownerDoc = thisContent->OwnerDoc();
-  ownerDoc->RemovePlugin(this);
 
   if (mType != eType_Image) {
     // nsImageLoadingContent handles the image case.
@@ -606,33 +393,21 @@ nsObjectLoadingContent::UnbindFromTree(bool aDeep, bool aNullParent)
     ///             would keep the docshell around, but trash the frameloader
     UnloadObject();
   }
-  if (mType == eType_Plugin) {
-    nsIDocument* doc = thisContent->GetComposedDoc();
-    if (doc && doc->IsActive()) {
-      nsCOMPtr<nsIRunnable> ev = new nsSimplePluginEvent(doc,
-                                                         NS_LITERAL_STRING("PluginRemoved"));
-      NS_DispatchToCurrentThread(ev);
-    }
-  }
 }
 
 nsObjectLoadingContent::nsObjectLoadingContent()
   : mType(eType_Loading)
-  , mFallbackType(eFallbackAlternate)
   , mRunID(0)
   , mHasRunID(false)
   , mChannelLoaded(false)
   , mInstantiating(false)
   , mNetworkCreated(true)
-  , mActivated(false)
   , mContentBlockingEnabled(false)
   , mSkipFakePlugins(false)
   , mIsStopping(false)
   , mIsLoading(false)
   , mScriptRequested(false)
-  , mRewrittenYoutubeEmbed(false)
-  , mPreferFallback(false)
-  , mPreferFallbackKnown(false) {}
+  , mRewrittenYoutubeEmbed(false) {}
 
 nsObjectLoadingContent::~nsObjectLoadingContent()
 {
@@ -1061,39 +836,18 @@ nsObjectLoadingContent::ObjectState() const
       return NS_EVENT_STATE_LOADING;
     case eType_Image:
       return ImageState();
-    case eType_Plugin:
     case eType_FakePlugin:
     case eType_Document:
       // These are OK. If documents start to load successfully, they display
       // something, and are thus not broken in this sense. The same goes for
       // plugins.
       return EventStates();
+    case eType_Fallback:
+      // This may end up handled as TYPE_NULL or as a "special" type, as
+      // chosen by the layout.use-plugin-fallback pref.
+      return EventStates();
     case eType_Null:
-      switch (mFallbackType) {
-        case eFallbackSuppressed:
-          return NS_EVENT_STATE_SUPPRESSED;
-        case eFallbackUserDisabled:
-          return NS_EVENT_STATE_USERDISABLED;
-        case eFallbackClickToPlay:
-        case eFallbackClickToPlayQuiet:
-          return NS_EVENT_STATE_TYPE_CLICK_TO_PLAY;
-        case eFallbackDisabled:
-          return NS_EVENT_STATE_BROKEN | NS_EVENT_STATE_HANDLER_DISABLED;
-        case eFallbackBlocklisted:
-          return NS_EVENT_STATE_BROKEN | NS_EVENT_STATE_HANDLER_BLOCKED;
-        case eFallbackCrashed:
-          return NS_EVENT_STATE_BROKEN | NS_EVENT_STATE_HANDLER_CRASHED;
-        case eFallbackUnsupported:
-        case eFallbackOutdated:
-        case eFallbackAlternate:
-          return NS_EVENT_STATE_BROKEN;
-        case eFallbackVulnerableUpdatable:
-          return NS_EVENT_STATE_VULNERABLE_UPDATABLE;
-        case eFallbackVulnerableNoUpdate:
-          return NS_EVENT_STATE_VULNERABLE_NO_UPDATE;
-        case eFallbackBlockAllPlugins:
-          return NS_EVENT_STATE_HANDLER_NOPLUGINS;
-      }
+      return NS_EVENT_STATE_BROKEN;
   }
   NS_NOTREACHED("unknown type?");
   return NS_EVENT_STATE_LOADING;
@@ -1266,10 +1020,8 @@ nsObjectLoadingContent::CheckProcessPolicy(int16_t *aContentPolicy)
     case eType_Document:
       objectType = nsIContentPolicy::TYPE_DOCUMENT;
       break;
-    // FIXME Fake plugins look just like real plugins to CSP, should they use
-    // the fake plugin's handler URI and look like documents instead?
+    case eType_Fallback:
     case eType_FakePlugin:
-    case eType_Plugin:
       objectType = GetContentPolicyType();
       break;
     default:
@@ -1423,14 +1175,6 @@ nsObjectLoadingContent::UpdateObjectParameters()
     }
   }
 
-  // For eAllowPluginSkipChannel tags, if we have a non-plugin type, but can get
-  // a plugin type from the extension, prefer that to falling back to a channel.
-  if (!IsPluginType(GetTypeOfContent(newMime, mSkipFakePlugins)) && newURI &&
-      (caps & eAllowPluginSkipChannel) &&
-      IsPluginEnabledByExtension(newURI, newMime)) {
-    LOG(("OBJLC [%p]: Using extension as type hint (%s)", this, newMime.get()));
-  }
-
   ///
   /// Check if the original (pre-channel) content-type or URI changed, and
   /// record mOriginal{ContentType,URI}
@@ -1514,20 +1258,10 @@ nsObjectLoadingContent::UpdateObjectParameters()
       LOG(("OBJLC [%p]: Using plugin type hint in favor of any channel type",
            this));
       overrideChannelType = true;
-    } else if ((caps & eAllowPluginSkipChannel) &&
-               IsPluginEnabledByExtension(newURI, newMime)) {
-      LOG(("OBJLC [%p]: Using extension as type hint for "
-           "eAllowPluginSkipChannel tag (%s)", this, newMime.get()));
-      overrideChannelType = true;
     } else if (binaryChannelType &&
                typeHint != eType_Null && typeHint != eType_Document) {
       LOG(("OBJLC [%p]: Using type hint in favor of binary channel type",
            this));
-      overrideChannelType = true;
-    } else if (binaryChannelType &&
-               IsPluginEnabledByExtension(newURI, newMime)) {
-      LOG(("OBJLC [%p]: Using extension as type hint for binary channel (%s)",
-           this, newMime.get()));
       overrideChannelType = true;
     }
 
@@ -1567,14 +1301,17 @@ nsObjectLoadingContent::UpdateObjectParameters()
 
   if (stateInvalid) {
     newType = eType_Null;
+    LOG(("OBJLC [%p]: NewType #0: %s - %u", this, newMime.get(), newType));
     newMime.Truncate();
   } else if (newChannel) {
     // If newChannel is set above, we considered it in setting newMime
     newType = newMime_Type;
+    LOG(("OBJLC [%p]: NewType #1: %s - %u", this, newMime.get(), newType));
     LOG(("OBJLC [%p]: Using channel type", this));
   } else if (((caps & eAllowPluginSkipChannel) || !newURI) &&
              IsPluginType(newMime_Type)) {
     newType = newMime_Type;
+    LOG(("OBJLC [%p]: NewType #2: %s - %u", this, newMime.get(), newType));
     LOG(("OBJLC [%p]: Plugin type with no URI, skipping channel load", this));
   } else if (newURI && (mOriginalContentType.IsEmpty() || newMime_Type != eType_Null)) {
     // We could potentially load this if we opened a channel on mURI, indicate
@@ -1583,10 +1320,12 @@ nsObjectLoadingContent::UpdateObjectParameters()
     // If a MIME type was requested in the tag, but we have decided to set load
     // type to null, ignore (otherwise we'll default to document type loading).
     newType = eType_Loading;
+    LOG(("OBJLC [%p]: NewType #3: %u", this, newType));
   } else {
     // Unloadable - no URI, and no plugin/MIME type. Non-plugin types (images,
     // documents) always load with a channel.
     newType = eType_Null;
+    LOG(("OBJLC [%p]: NewType #4: %u", this, newType));
   }
 
   ///
@@ -1597,6 +1336,7 @@ nsObjectLoadingContent::UpdateObjectParameters()
     // We decided to use a channel, and also that the previous channel is still
     // usable, so re-use the existing values.
     newType = mType;
+    LOG(("OBJLC [%p]: NewType #5: %u", this, newType));
     newMime = mContentType;
     newURI = mURI;
   } else if (useChannel && !newChannel) {
@@ -1701,7 +1441,10 @@ nsObjectLoadingContent::LoadObject(bool aNotify,
     // Since this can be triggered on change of attributes, make sure we've
     // unloaded whatever is loaded first.
     UnloadObject();
-    LoadFallback(eFallbackAlternate, false);
+    ObjectType oldType = mType;
+    mType = eType_Fallback;
+    ConfigureFallback();
+    NotifyStateChanged(oldType, ObjectState(), true);
     return NS_OK;
   }
 
@@ -1737,27 +1480,6 @@ nsObjectLoadingContent::LoadObject(bool aNotify,
   ///
   LOG(("OBJLC [%p]: LoadObject - plugin state changed (%u)",
        this, stateChange));
-
-  // Setup fallback info. We may also change type to fallback below in case of
-  // sanity/OOM/etc. errors. We default to showing alternate content
-  // NOTE LoadFallback can override this in some cases
-  FallbackType fallbackType = eFallbackAlternate;
-
-  // If GetTypeOfContent(mContentType) is null we truly have no handler for the
-  // type -- otherwise, we have a handler but UpdateObjectParameters rejected
-  // the configuration for another reason (e.g. an embed tag with type
-  // "image/png" but no URI). Don't show a plugin error or unknown type error in
-  // the latter case.
-  if (mType == eType_Null &&
-      GetTypeOfContent(mContentType, mSkipFakePlugins) == eType_Null) {
-    fallbackType = eFallbackUnsupported;
-  }
-
-  // Explicit user activation should reset if the object changes content types
-  if (mActivated && (stateChange & eParamContentTypeChanged)) {
-    LOG(("OBJLC [%p]: Content type changed, clearing activation state", this));
-    mActivated = false;
-  }
 
   // We synchronously start/stop plugin instances below, which may spin the
   // event loop. Re-entering into the load is fine, but at that point the
@@ -1808,7 +1530,7 @@ nsObjectLoadingContent::LoadObject(bool aNotify,
   // Security checks
   //
 
-  if (mType != eType_Null) {
+  if (mType != eType_Null && mType != eType_Fallback) {
     bool allowLoad = true;
     int16_t contentPolicy = nsIContentPolicy::ACCEPT;
     // If mChannelLoaded is set we presumably already passed load policy
@@ -1832,18 +1554,10 @@ nsObjectLoadingContent::LoadObject(bool aNotify,
       return NS_OK;
     }
 
-    // Load denied, switch to fallback and set disabled/suppressed if applicable
+    // Load denied, switch to null
     if (!allowLoad) {
       LOG(("OBJLC [%p]: Load denied by policy", this));
       mType = eType_Null;
-      if (contentPolicy == nsIContentPolicy::REJECT_TYPE) {
-        // XXX(johns) This is assuming that we were rejected by
-        //            nsContentBlocker, which rejects by type if permissions
-        //            reject plugins
-        fallbackType = eFallbackUserDisabled;
-      } else {
-        fallbackType = eFallbackSuppressed;
-      }
     }
   }
 
@@ -1872,29 +1586,11 @@ nsObjectLoadingContent::LoadObject(bool aNotify,
     }
   }
 
-  // Items resolved as Image/Document are no candidates for content blocking,
+  // Items resolved as Image/Document are not candidates for content blocking,
   // as well as invalid plugins (they will not have the mContentType set).
   if ((mType == eType_Null || IsPluginType(mType)) && ShouldBlockContent()) {
     LOG(("OBJLC [%p]: Enable content blocking", this));
     mType = eType_Loading;
-  }
-
-  // If we're a plugin but shouldn't start yet, load fallback with
-  // reason click-to-play instead. Items resolved as Image/Document
-  // will not be checked for previews, as well as invalid plugins
-  // (they will not have the mContentType set).
-  FallbackType noPlayReason;
-  if (!mActivated && IsPluginType(mType) && !ShouldPlay(noPlayReason)) {
-    LOG(("OBJLC [%p]: Marking plugin as do-not-play", this));
-    mType = eType_Null;
-    fallbackType = noPlayReason;
-  }
-
-  if (!mActivated && IsPluginType(mType)) {
-    // Object passed ShouldPlay, so it should be considered
-    // activated until it changes content type
-    LOG(("OBJLC [%p]: Object implicitly activated", this));
-    mActivated = true;
   }
 
   // Sanity check: We shouldn't have any loaded resources, pending events, or
@@ -1921,7 +1617,7 @@ nsObjectLoadingContent::LoadObject(bool aNotify,
 
 
   // Cache the current attributes and parameters.
-  if (mType == eType_Plugin || mType == eType_Null) {
+  if (mType == eType_Null) {
     rv = BuildParametersArray();
     NS_ENSURE_SUCCESS(rv, rv);
   }
@@ -1929,9 +1625,6 @@ nsObjectLoadingContent::LoadObject(bool aNotify,
   // We don't set mFinalListener until OnStartRequest has been called, to
   // prevent re-entry ugliness with CloseChannel()
   nsCOMPtr<nsIStreamListener> finalListener;
-  // If we decide to synchronously spawn a plugin, we do it after firing
-  // notifications to avoid re-entry causing notifications to fire out of order.
-  bool doSpawnPlugin = false;
   switch (mType) {
     case eType_Image:
       if (!mChannel) {
@@ -1943,29 +1636,6 @@ nsObjectLoadingContent::LoadObject(bool aNotify,
       }
       rv = LoadImageWithChannel(mChannel, getter_AddRefs(finalListener));
       // finalListener will receive OnStartRequest below
-    break;
-    case eType_Plugin:
-    {
-      if (mChannel) {
-        // Force a sync state change now, we need the frame created
-        NotifyStateChanged(oldType, oldState, true, aNotify);
-        oldType = mType;
-        oldState = ObjectState();
-
-        if (!thisContent->GetPrimaryFrame()) {
-          // We're un-rendered, and can't instantiate a plugin. HasNewFrame will
-          // re-start us when we can proceed.
-          LOG(("OBJLC [%p]: Aborting load - plugin-type, but no frame", this));
-          CloseChannel();
-          break;
-        }
-
-        // We'll handle this below
-        doSpawnPlugin = true;
-      } else {
-        rv = AsyncStartPluginInstance();
-      }
-    }
     break;
     case eType_Document:
     {
@@ -2016,6 +1686,7 @@ nsObjectLoadingContent::LoadObject(bool aNotify,
       }
     break;
     case eType_Null:
+    case eType_Fallback:
       // Handled below, silence compiler warnings
     break;
     case eType_FakePlugin:
@@ -2027,40 +1698,31 @@ nsObjectLoadingContent::LoadObject(bool aNotify,
   // Loaded, handle notifications and fallback
   //
   if (NS_FAILED(rv)) {
-    // If we failed in the loading hunk above, switch to fallback
-    LOG(("OBJLC [%p]: Loading failed, switching to fallback", this));
+    // If we failed in the loading hunk above, switch to null (empty) region
+    LOG(("OBJLC [%p]: Loading failed, switching to null", this));
     mType = eType_Null;
   }
 
   // If we didn't load anything, handle switching to fallback state
-  if (mType == eType_Null) {
-    LOG(("OBJLC [%p]: Loading fallback, type %u", this, fallbackType));
-    NS_ASSERTION(!mFrameLoader,
-                 "switched to type null but also loaded something");
+  if (mType == eType_Fallback || mType == eType_Null) {
+    LOG(("OBJLC [%p]: Switching to fallback state", this));
+    MOZ_ASSERT(!mFrameLoader, "switched to fallback but also loaded something");
 
-    // Don't fire error events if we're falling back to click-to-play or if we
-    // are blocking all plugins; pretend like this is a really slow-loading
-    // plug-in instead.
-    if (fallbackType != eFallbackClickToPlay && fallbackType != eFallbackClickToPlayQuiet) {
-      MaybeFireErrorEvent();
-    }
+    MaybeFireErrorEvent();
 
     if (mChannel) {
       // If we were loading with a channel but then failed over, throw it away
       CloseChannel();
     }
 
-    // Don't try to initialize plugins or final listener below
-    doSpawnPlugin = false;
+    // Don't try to initialize final listener below
     finalListener = nullptr;
 
-    // Don't notify, as LoadFallback doesn't know of our previous state
-    // (so really this is just setting mFallbackType)
-    LoadFallback(fallbackType, false);
+    ConfigureFallback();
   }
 
   // Notify of our final state
-  NotifyStateChanged(oldType, oldState, false, aNotify);
+  NotifyStateChanged(oldType, oldState, aNotify);
   NS_ENSURE_TRUE(mIsLoading, NS_OK);
 
 
@@ -2074,23 +1736,7 @@ nsObjectLoadingContent::LoadObject(bool aNotify,
   //
 
   rv = NS_OK;
-  if (doSpawnPlugin) {
-    rv = InstantiatePluginInstance(true);
-    NS_ENSURE_TRUE(mIsLoading, NS_OK);
-    // Create the final listener if we're loading with a channel. We can't do
-    // this in the loading block above as it requires an instance.
-    if (aLoadingChannel && NS_SUCCEEDED(rv)) {
-      if (NS_SUCCEEDED(rv) && MakePluginListener()) {
-        rv = mFinalListener->OnStartRequest(mChannel, nullptr);
-        if (NS_FAILED(rv)) {
-          // Plugins can reject their initial stream, but continue to run.
-          CloseChannel();
-          NS_ENSURE_TRUE(mIsLoading, NS_OK);
-          rv = NS_OK;
-        }
-      }
-    }
-  } else if (finalListener) {
+  if (finalListener) {
     NS_ASSERTION(mType != eType_Null && mType != eType_Loading,
                  "We should not have a final listener with a non-loaded type");
     mFinalListener = finalListener;
@@ -2099,12 +1745,14 @@ nsObjectLoadingContent::LoadObject(bool aNotify,
 
   if (NS_FAILED(rv) && mIsLoading) {
     // Since we've already notified of our transition, we can just Unload and
-    // call LoadFallback (which will notify again)
-    mType = eType_Null;
+    // call ConfigureFallback (which will notify again)
+    oldType = mType;
+    mType = eType_Fallback;
     UnloadObject(false);
     NS_ENSURE_TRUE(mIsLoading, NS_OK);
     CloseChannel();
-    LoadFallback(fallbackType, true);
+    ConfigureFallback();
+    NotifyStateChanged(oldType, ObjectState(), true);
   }
 
   return NS_OK;
@@ -2268,11 +1916,7 @@ nsObjectLoadingContent::UnloadObject(bool aResetState)
   }
 
   if (aResetState) {
-    if (mType != eType_Plugin) {
-      // This can re-enter when dealing with plugins, and StopPluginInstance
-      // will handle it
-      CloseChannel();
-    }
+    CloseChannel();
     mChannelLoaded = false;
     mType = eType_Loading;
     mURI = mOriginalURI = mBaseURI = nullptr;
@@ -2298,12 +1942,11 @@ nsObjectLoadingContent::UnloadObject(bool aResetState)
 void
 nsObjectLoadingContent::NotifyStateChanged(ObjectType aOldType,
                                            EventStates aOldState,
-                                           bool aSync,
-                                           bool aNotify)
-{
-  LOG(("OBJLC [%p]: Notifying about state change: (%u, %" PRIx64 ") -> (%u, %" PRIx64 ")"
-       " (sync %i, notify %i)", this, aOldType, aOldState.GetInternalValue(),
-       mType, ObjectState().GetInternalValue(), aSync, aNotify));
+                                           bool aNotify) {
+  LOG(("OBJLC [%p]: NotifyStateChanged: (%u, %" PRIx64 ") -> (%u, %" PRIx64 ")"
+       " (notify %i)",
+       this, aOldType, aOldState.GetInternalValue(), mType,
+       ObjectState().GetInternalValue(), aNotify));
 
   nsCOMPtr<nsIContent> thisContent =
     do_QueryInterface(static_cast<nsIImageLoadingContent*>(this));
@@ -2329,32 +1972,13 @@ nsObjectLoadingContent::NotifyStateChanged(ObjectType aOldType,
   }
 
   EventStates newState = ObjectState();
-
   if (newState == aOldState && mType == aOldType) {
     return; // Also done.
   }
 
-  if (newState != aOldState) {
-    NS_ASSERTION(thisContent->IsInComposedDoc(), "Something is confused");
-    // This will trigger frame construction
-    EventStates changedBits = aOldState ^ newState;
-    {
-      nsAutoScriptBlocker scriptBlocker;
-      doc->ContentStateChanged(thisContent, changedBits);
-    }
-  } else if (aOldType != mType) {
-    // If our state changed, then we already recreated frames
-    // Otherwise, need to do that here
-    nsCOMPtr<nsIPresShell> shell = doc->GetShell();
-    if (shell) {
-      shell->PostRecreateFramesFor(thisContent->AsElement());
-    }
-  }
-
-  if (aSync) {
-    NS_ASSERTION(InActiveDocument(thisContent), "Something is confused");
-    // Make sure that frames are actually constructed immediately.
-    doc->FlushPendingNotifications(FlushType::Frames);
+  nsCOMPtr<nsIPresShell> shell = doc->GetShell();
+  if (shell && (aOldType != mType)) {
+    shell->PostRecreateFramesFor(thisContent->AsElement());
   }
 }
 
@@ -2366,24 +1990,19 @@ nsObjectLoadingContent::GetTypeOfContent(const nsCString& aMIMEType,
     do_QueryInterface(static_cast<nsIImageLoadingContent*>(this));
   NS_ASSERTION(thisContent, "must be a content");
 
-  ObjectType type = static_cast<ObjectType>(
-    nsContentUtils::HtmlObjectContentTypeForMIMEType(aMIMEType, aNoFakePlugin,
-                                                     thisContent));
+  // Images, documents and (fake) plugins are always supported.
+  MOZ_ASSERT(GetCapabilities() &
+             (eSupportImages | eSupportDocuments | eSupportPlugins));
 
-  // Switch the result type to eType_Null ic the capability is not present.
-  uint32_t caps = GetCapabilities();
-  if (!(caps & eSupportImages) && type == eType_Image) {
-    type = eType_Null;
-  }
-  if (!(caps & eSupportDocuments) && type == eType_Document) {
-    type = eType_Null;
-  }
-  if (!(caps & eSupportPlugins) &&
-      (type == eType_Plugin || type == eType_FakePlugin)) {
-    type = eType_Null;
-  }
-
-  return type;
+  LOG(
+      ("OBJLC[%p]: calling HtmlObjectContentTypeForMIMEType: aMIMEType: %s - "
+       "thisContent: %p\n",
+       this, aMIMEType.get(), thisContent.get()));
+  auto ret =
+  static_cast<ObjectType>(nsContentUtils::HtmlObjectContentTypeForMIMEType(
+      aMIMEType, aNoFakePlugin, thisContent));
+  LOG(("OBJLC[%p]: called HtmlObjectContentTypeForMIMEType\n", this));
+  return ret;
 }
 
 void
@@ -2402,49 +2021,6 @@ nsObjectLoadingContent::CreateStaticClone(nsObjectLoadingContent* aDest) const
       mFrameLoader->CreateStaticClone(fl);
     }
   }
-}
-
-NS_IMETHODIMP
-nsObjectLoadingContent::PluginDestroyed() { return NS_OK; }
-
-NS_IMETHODIMP
-nsObjectLoadingContent::PluginCrashed(nsIPluginTag* aPluginTag,
-                                      const nsAString& pluginDumpID,
-                                      const nsAString& browserDumpID,
-                                      bool submittedCrashReport)
-{
-  LOG(("OBJLC [%p]: Plugin Crashed, queuing crash event", this));
-  NS_ASSERTION(mType == eType_Plugin, "PluginCrashed at non-plugin type");
-
-  nsCOMPtr<nsIContent> thisContent =
-    do_QueryInterface(static_cast<nsIImageLoadingContent*>(this));
-
-  PluginDestroyed();
-
-  // Switch to fallback/crashed state, notify
-  LoadFallback(eFallbackCrashed, true);
-
-  // send nsPluginCrashedEvent
-
-  // Note that aPluginTag in invalidated after we're called, so copy
-  // out any data we need now.
-  nsAutoCString pluginName;
-  aPluginTag->GetName(pluginName);
-  nsAutoCString pluginFilename;
-  aPluginTag->GetFilename(pluginFilename);
-
-  nsCOMPtr<nsIRunnable> ev =
-    new nsPluginCrashedEvent(thisContent,
-                             pluginDumpID,
-                             browserDumpID,
-                             NS_ConvertUTF8toUTF16(pluginName),
-                             NS_ConvertUTF8toUTF16(pluginFilename),
-                             submittedCrashReport);
-  nsresult rv = NS_DispatchToCurrentThread(ev);
-  if (NS_FAILED(rv)) {
-    NS_WARNING("failed to dispatch nsPluginCrashedEvent");
-  }
-  return NS_OK;
 }
 
 NS_IMETHODIMP
@@ -2498,63 +2074,46 @@ nsObjectLoadingContent::GetSrcURI(nsIURI** aURI)
   return NS_OK;
 }
 
-void
-nsObjectLoadingContent::LoadFallback(FallbackType aType, bool aNotify) {
-  EventStates oldState = ObjectState();
-  ObjectType oldType = mType;
+void nsObjectLoadingContent::ConfigureFallback() {
+  MOZ_ASSERT(!mFrameLoader && !mChannel,
+             "ConfigureFallback called with loaded content");
 
-  NS_ASSERTION(!mFrameLoader && !mChannel,
-               "LoadFallback called with loaded content");
+  // We only fallback in special cases where we are already of fallback
+  // type (e.g. removed Flash plugin use) or where something went wrong
+  // (e.g. unknown MIME type).
+  MOZ_ASSERT(mType == eType_Fallback || mType == eType_Null);
 
-  //
-  // Fixup mFallbackType
-  //
   nsCOMPtr<nsIContent> thisContent =
     do_QueryInterface(static_cast<nsIImageLoadingContent*>(this));
   NS_ASSERTION(thisContent, "must be a content");
 
-  if (!thisContent->IsHTMLElement() || mContentType.IsEmpty()) {
-    // Don't let custom fallback handlers run outside HTML, tags without a
-    // determined type should always just be alternate content
-    aType = eFallbackAlternate;
-  }
-
-  // We'll set this to null no matter what now, doing it here means we'll load
-  // child embeds as we find them in the upcoming loop.
-  mType = eType_Null;
-
-  bool thisIsObject = thisContent->IsHTMLElement(nsGkAtoms::object);
-
-  // Do a depth-first traverse of node tree with the current element as root,
-  // looking for <embed> or <object> elements that might now need to load.
-  nsTArray<nsINodeList*> childNodes;
-  if (thisContent->IsHTMLElement(nsGkAtoms::object) &&
-      (aType == eFallbackUnsupported ||
-       aType == eFallbackDisabled ||
-       aType == eFallbackBlocklisted ||
-       aType == eFallbackAlternate ||
-       aType == eFallbackBlockAllPlugins)) {
+  // There are two types of fallback:
+  // 1. HTML fallbacks are children of the <object> or <embed> DOM element.
+  // 2. The special transparent region fallback replacing Flash use.
+  // If our type is eType_Fallback (e.g. Flash use) then we use #1 if
+  // available, otherwise we use #2.
+  // If our type is eType_Null (e.g. unknown MIME type) then we use
+  // #1, otherwise the element has no size.
+  bool hasHtmlFallback = false;
+  if (thisContent->IsHTMLElement(nsGkAtoms::object)) {
+    // Do a depth-first traverse of node tree with the current element as root,
+    // looking for non-<param> elements.  If we find some then we have an HTML
+    // fallback for this element.
     for (nsIContent* child = thisContent->GetFirstChild(); child; ) {
-      // When we advance to our next child, we don't want to traverse subtrees
-      // under descendant <object> and <embed> elements; those will handle
-      // those subtrees themselves if they end up falling back.
-      bool skipChildDescendants = false;
-      if (aType != eFallbackAlternate &&
-          !child->IsHTMLElement(nsGkAtoms::param) &&
-          nsStyleUtil::IsSignificantChild(child, true, false)) {
-        aType = eFallbackAlternate;
-      }
-      if (thisIsObject) {
-        if (auto embed = HTMLEmbedElement::FromContent(child)) {
-          embed->StartObjectLoad(true, true);
-          skipChildDescendants = true;
-        } else if (auto object = HTMLObjectElement::FromContent(child)) {
-          object->StartObjectLoad(true, true);
-          skipChildDescendants = true;
-        }
-      }
+      hasHtmlFallback =
+          hasHtmlFallback || (!child->IsHTMLElement(nsGkAtoms::param) &&
+                              nsStyleUtil::IsSignificantChild(child, true, false));
 
-      if (skipChildDescendants) {
+      // <object> and <embed> elements in the fallback need to StartObjectLoad.
+      // Their children should be ignored since they are part of those
+      // element's fallback.
+      if (auto embed = HTMLEmbedElement::FromContent(child)) {
+        embed->StartObjectLoad(true, true);
+        // Skip the children
+        child = child->GetNextNonChildNode(thisContent);
+      } else if (auto object = HTMLObjectElement::FromContent(child)) {
+        object->StartObjectLoad(true, true);
+        // Skip the children
         child = child->GetNextNonChildNode(thisContent);
       } else {
         child = child->GetNextNode(thisContent);
@@ -2562,14 +2121,10 @@ nsObjectLoadingContent::LoadFallback(FallbackType aType, bool aNotify) {
     }
   }
 
-  mFallbackType = aType;
-
-  // Notify
-  if (!aNotify) {
-    return; // done
+  // If we find an HTML fallback then we always switch type to null.
+  if (hasHtmlFallback) {
+    mType = eType_Null;
   }
-
-  NotifyStateChanged(oldType, oldState, false, true);
 }
 
 NS_IMETHODIMP
@@ -2587,50 +2142,14 @@ nsObjectLoadingContent::StopPluginInstance()
   return NS_OK;
 }
 
-void
-nsObjectLoadingContent::PlayPlugin(SystemCallerGuarantee, ErrorResult& aRv)
-{
-  // This is a ChromeOnly method, so no need to check caller type here.
-  if (!mActivated) {
-    mActivated = true;
-    LOG(("OBJLC [%p]: Activated by user", this));
-  }
-
-  // If we're in a click-to-play state, reload.
-  // Fallback types >= eFallbackClickToPlay are plugin-replacement types, see
-  // header
-  if (mType == eType_Null && mFallbackType >= eFallbackClickToPlay &&
-      mFallbackType <= eFallbackClickToPlayQuiet) {
-    aRv = LoadObject(true, true);
-  }
-}
-
 NS_IMETHODIMP
 nsObjectLoadingContent::Reload(bool aClearActivation)
 {
   if (aClearActivation) {
-    mActivated = false;
     mSkipFakePlugins = false;
   }
 
   return LoadObject(true, true);
-}
-
-NS_IMETHODIMP
-nsObjectLoadingContent::GetActivated(bool *aActivated)
-{
-  *aActivated = Activated();
-  return NS_OK;
-}
-
-uint32_t
-nsObjectLoadingContent::DefaultFallbackType()
-{
-  FallbackType reason;
-  if (ShouldPlay(reason)) {
-    return PLUGIN_ACTIVE;
-  }
-  return reason;
 }
 
 NS_IMETHODIMP
@@ -2692,152 +2211,6 @@ nsObjectLoadingContent::ShouldBlockContent()
   }
 
   return false;
-}
-
-bool nsObjectLoadingContent::ShouldPlay(FallbackType &aReason) {
-  MOZ_ASSERT(!BrowserTabsRemoteAutostart() || !XRE_IsParentProcess());
-
-  // We no longer support plugins.  Always fall back to our placeholder.
-  aReason = eFallbackBlockAllPlugins;
-  return false;
-}
-
-bool
-nsObjectLoadingContent::FavorFallbackMode(bool aIsPluginClickToPlay) {
-  if (!IsFlashMIME(mContentType)) {
-    return false;
-  }
-
-  nsAutoCString prefString;
-  if (NS_SUCCEEDED(Preferences::GetCString(kPrefFavorFallbackMode, prefString))) {
-    if (aIsPluginClickToPlay &&
-        prefString.EqualsLiteral("follow-ctp")) {
-      return true;
-    }
-
-    if (prefString.EqualsLiteral("always")) {
-      return true;
-    }
-  }
-
-  return false;
-}
-
-bool
-nsObjectLoadingContent::HasGoodFallback() {
-  nsCOMPtr<nsIContent> thisContent =
-  do_QueryInterface(static_cast<nsIImageLoadingContent*>(this));
-  NS_ASSERTION(thisContent, "must be a content");
-
-  if (!thisContent->IsHTMLElement(nsGkAtoms::object) ||
-      mContentType.IsEmpty()) {
-    return false;
-  }
-
-  nsTArray<nsCString> rulesList;
-  nsAutoCString prefString;
-  if (NS_SUCCEEDED(Preferences::GetCString(kPrefFavorFallbackRules, prefString))) {
-      ParseString(prefString, ',', rulesList);
-  }
-
-  for (uint32_t i = 0; i < rulesList.Length(); ++i) {
-    // RULE "embed":
-    // Don't use fallback content if the object contains an <embed> inside its
-    // fallback content.
-    if (rulesList[i].EqualsLiteral("embed")) {
-      nsTArray<nsINodeList*> childNodes;
-      for (nsIContent* child = thisContent->GetFirstChild();
-           child;
-           child = child->GetNextNode(thisContent)) {
-        if (child->IsHTMLElement(nsGkAtoms::embed)) {
-          return false;
-        }
-      }
-    }
-
-    // RULE "video":
-    // Use fallback content if the object contains a <video> inside its
-    // fallback content.
-    if (rulesList[i].EqualsLiteral("video")) {
-      nsTArray<nsINodeList*> childNodes;
-      for (nsIContent* child = thisContent->GetFirstChild();
-           child;
-           child = child->GetNextNode(thisContent)) {
-        if (child->IsHTMLElement(nsGkAtoms::video)) {
-          return true;
-        }
-      }
-    }
-
-    // RULE "nosrc":
-    // Use fallback content if the object has not specified an URI.
-    if (rulesList[i].EqualsLiteral("nosrc")) {
-      if (!mOriginalURI) {
-        return true;
-      }
-    }
-
-    // RULE "adobelink":
-    // Don't use fallback content when it has a link to adobe's website.
-    if (rulesList[i].EqualsLiteral("adobelink")) {
-      nsTArray<nsINodeList*> childNodes;
-      for (nsIContent* child = thisContent->GetFirstChild();
-           child;
-           child = child->GetNextNode(thisContent)) {
-        if (child->IsHTMLElement(nsGkAtoms::a)) {
-          nsCOMPtr<nsIURI> href = child->GetHrefURI();
-          if (href) {
-            nsAutoCString asciiHost;
-            nsresult rv = href->GetAsciiHost(asciiHost);
-            if (NS_SUCCEEDED(rv) &&
-                !asciiHost.IsEmpty() &&
-                (asciiHost.EqualsLiteral("adobe.com") ||
-                 StringEndsWith(asciiHost, NS_LITERAL_CSTRING(".adobe.com")))) {
-              return false;
-            }
-          }
-        }
-      }
-    }
-
-    // RULE "installinstructions":
-    // Don't use fallback content when the text content on the fallback appears
-    // to contain instructions to install or download Flash.
-    if (rulesList[i].EqualsLiteral("installinstructions")) {
-      nsAutoString textContent;
-      ErrorResult rv;
-      thisContent->GetTextContent(textContent, rv);
-      bool hasText =
-        !rv.Failed() &&
-        (CaseInsensitiveFindInReadable(NS_LITERAL_STRING("Flash"), textContent) ||
-         CaseInsensitiveFindInReadable(NS_LITERAL_STRING("Install"), textContent) ||
-         CaseInsensitiveFindInReadable(NS_LITERAL_STRING("Download"), textContent));
-
-      if (hasText) {
-        return false;
-      }
-    }
-
-    // RULE "true":
-    // By having a rule that returns true, we can put it at the end of the rules list
-    // to change the default-to-false behavior to be default-to-true.
-    if (rulesList[i].EqualsLiteral("true")) {
-      return true;
-    }
-  }
-
-  return false;
-}
-
-bool
-nsObjectLoadingContent::PreferFallback(bool aIsPluginClickToPlay) {
-  if (mPreferFallbackKnown) {
-    return mPreferFallback;
-  }
-
-  mPreferFallbackKnown = true;
-  mPreferFallback = FavorFallbackMode(aIsPluginClickToPlay) && HasGoodFallback();
-  return mPreferFallback;
 }
 
 nsIDocument*
