@@ -932,12 +932,6 @@ SpecialPowersAPI.prototype = {
   },
 
 
-  setTestPluginEnabledState(newEnabledState, pluginName) {
-    return this._sendSyncMessage("SPSetTestPluginEnabledState",
-                                 { newEnabledState, pluginName })[0];
-  },
-
-
   _permissionObserver: {
     _self: null,
     _lastPermission: {},
