@@ -1400,12 +1400,7 @@ StreamNameAndThreadId(JSONWriter& aWriter, const char* aName, int aThreadId)
 {
   aWriter.StartObjectElement();
   {
-    if (XRE_GetProcessType() == GeckoProcessType_Plugin) {
-      // TODO Add the proper plugin name
-      aWriter.StringProperty("name", "Plugin");
-    } else {
-      aWriter.StringProperty("name", aName);
-    }
+    aWriter.StringProperty("name", aName);
     aWriter.IntProperty("tid", aThreadId);
   }
   aWriter.EndObject();
