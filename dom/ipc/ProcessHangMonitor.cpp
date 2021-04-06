@@ -89,9 +89,6 @@ class HangMonitorChild
 
   bool IsDebuggerStartupComplete();
 
-  void NotifyPluginHang(uint32_t aPluginId);
-  void NotifyPluginHangAsync(uint32_t aPluginId);
-
   void ClearHang();
   void ClearHangAsync();
   void ClearForcePaint();
@@ -163,13 +160,10 @@ public:
   NS_IMETHOD GetScriptFileName(nsACString& aFileName) override;
   NS_IMETHOD GetAddonId(nsAString& aAddonId) override;
 
-  NS_IMETHOD GetPluginName(nsACString& aPluginName) override;
-
   NS_IMETHOD TerminateScript() override;
   NS_IMETHOD TerminateGlobal() override;
   NS_IMETHOD BeginStartingDebugger() override;
   NS_IMETHOD EndStartingDebugger() override;
-  NS_IMETHOD TerminatePlugin() override;
   NS_IMETHOD UserCanceled() override;
 
   NS_IMETHOD IsReportForBrowser(nsIFrameLoader* aFrameLoader, bool* aResult) override;
@@ -234,14 +228,6 @@ public:
   void TerminateScript(bool aTerminateGlobal);
   void BeginStartingDebugger();
   void EndStartingDebugger();
-  void CleanupPluginHang(uint32_t aPluginId, bool aRemoveFiles);
-
-  /**
-   * Update the dump for the specified plugin. This method is thread-safe and
-   * is used to replace a browser minidump with a full minidump. If aDumpId is
-   * empty this is a no-op.
-   */
-  void UpdateMinidump(uint32_t aPluginId, const nsString& aDumpId);
 
   void Dispatch(already_AddRefed<nsIRunnable> aRunnable)
   {
@@ -250,11 +236,9 @@ public:
   bool IsOnThread() { return mHangMonitor->IsOnThread(); }
 
 private:
-  bool TakeBrowserMinidump(const PluginHangData& aPhd, nsString& aCrashId);
-
   void SendHangNotification(const HangData& aHangData,
-                            const nsString& aBrowserDumpId,
-                            bool aTakeMinidump);
+                            const nsString& aBrowserDumpId);
+
   void OnTakeFullMinidumpComplete(const HangData& aHangData,
                                   const nsString& aDumpId);
 
@@ -526,34 +510,6 @@ HangMonitorChild::IsDebuggerStartupComplete()
 }
 
 void
-HangMonitorChild::NotifyPluginHang(uint32_t aPluginId)
-{
-  // main thread in the child
-  MOZ_RELEASE_ASSERT(NS_IsMainThread());
-
-  mSentReport = true;
-
-  // bounce to background thread
-  Dispatch(NewNonOwningRunnableMethod<uint32_t>(
-    "HangMonitorChild::NotifyPluginHangAsync",
-    this,
-    &HangMonitorChild::NotifyPluginHangAsync,
-    aPluginId));
-}
-
-void
-HangMonitorChild::NotifyPluginHangAsync(uint32_t aPluginId)
-{
-  MOZ_RELEASE_ASSERT(IsOnThread());
-
-  // bounce back to parent on background thread
-  if (mIPCOpen) {
-    Unused << SendHangEvidence(PluginHangData(aPluginId,
-                                              base::GetCurrentProcId()));
-  }
-}
-
-void
 HangMonitorChild::ClearHang()
 {
   MOZ_ASSERT(NS_IsMainThread());
@@ -698,13 +654,9 @@ HangMonitorParent::Bind(Endpoint<PProcessHangMonitorParent>&& aEndpoint)
 
 void
 HangMonitorParent::SendHangNotification(const HangData& aHangData,
-                                        const nsString& aBrowserDumpId,
-                                        bool aTakeMinidump)
-{
+                                             const nsString& aBrowserDumpId) {
   // chrome process, main thread
   MOZ_RELEASE_ASSERT(NS_IsMainThread());
-
-  MOZ_ASSERT(aHangData.type() != HangData::TPluginHangData);
 
   // We already have a full minidump; go ahead and use it.
   OnTakeFullMinidumpComplete(aHangData, aBrowserDumpId);
@@ -735,32 +687,6 @@ HangMonitorParent::ClearHangNotification()
   observerService->NotifyObservers(mProcess, "clear-hang-report", nullptr);
 }
 
-// Take a minidump of the browser process if one wasn't already taken for the
-// plugin that caused the hang. Return false if a dump was already available or
-// true if new one has been taken.
-bool
-HangMonitorParent::TakeBrowserMinidump(const PluginHangData& aPhd,
-                                       nsString& aCrashId)
-{
-  MutexAutoLock lock(mBrowserCrashDumpHashLock);
-  if (!mBrowserCrashDumpIds.Get(aPhd.pluginId(), &aCrashId)) {
-    nsCOMPtr<nsIFile> browserDump;
-    if (CrashReporter::TakeMinidump(getter_AddRefs(browserDump), true)) {
-      if (!CrashReporter::GetIDFromMinidump(browserDump, aCrashId)
-          || aCrashId.IsEmpty()) {
-        browserDump->Remove(false);
-        NS_WARNING("Failed to generate timely browser stack, "
-                   "this is bad for plugin hang analysis!");
-      } else {
-        mBrowserCrashDumpIds.Put(aPhd.pluginId(), aCrashId);
-        return true;
-      }
-    }
-  }
-
-  return false;
-}
-
 mozilla::ipc::IPCResult
 HangMonitorParent::RecvHangEvidence(const HangData& aHangData)
 {
@@ -782,10 +708,6 @@ HangMonitorParent::RecvHangEvidence(const HangData& aHangData)
   // Before we wake up the browser main thread we want to take a
   // browser minidump.
   nsAutoString crashId;
-  bool takeMinidump = false;
-  if (aHangData.type() == HangData::TPluginHangData) {
-    takeMinidump = TakeBrowserMinidump(aHangData.get_PluginHangData(), crashId);
-  }
 
   mHangMonitor->InitiateCPOWTimeout();
 
@@ -793,8 +715,7 @@ HangMonitorParent::RecvHangEvidence(const HangData& aHangData)
 
   NS_DispatchToMainThread(
     mMainThreadTaskFactory.NewRunnableMethod(
-      &HangMonitorParent::SendHangNotification, aHangData, crashId,
-      takeMinidump));
+      &HangMonitorParent::SendHangNotification, aHangData, crashId));
 
   return IPC_OK();
 }
@@ -850,32 +771,6 @@ HangMonitorParent::EndStartingDebugger()
   }
 }
 
-void
-HangMonitorParent::CleanupPluginHang(uint32_t aPluginId, bool aRemoveFiles)
-{
-  MutexAutoLock lock(mBrowserCrashDumpHashLock);
-  nsAutoString crashId;
-  if (!mBrowserCrashDumpIds.Get(aPluginId, &crashId)) {
-    return;
-  }
-  mBrowserCrashDumpIds.Remove(aPluginId);
-
-  if (aRemoveFiles && !crashId.IsEmpty()) {
-    CrashReporter::DeleteMinidumpFilesForID(crashId);
-  }
-}
-
-void
-HangMonitorParent::UpdateMinidump(uint32_t aPluginId, const nsString& aDumpId)
-{
-  if (aDumpId.IsEmpty()) {
-    return;
-  }
-
-  MutexAutoLock lock(mBrowserCrashDumpHashLock);
-  mBrowserCrashDumpIds.Put(aPluginId, aDumpId);
-}
-
 /* HangMonitoredProcess implementation */
 
 NS_IMPL_ISUPPORTS(HangMonitoredProcess, nsIHangReport)
@@ -887,9 +782,6 @@ HangMonitoredProcess::GetHangType(uint32_t* aHangType)
   switch (mHangData.type()) {
    case HangData::TSlowScriptData:
     *aHangType = SLOW_SCRIPT;
-    break;
-   case HangData::TPluginHangData:
-    *aHangType = PLUGIN_HANG;
     break;
    default:
     MOZ_ASSERT_UNREACHABLE("Unexpected HangData type");
@@ -949,17 +841,6 @@ HangMonitoredProcess::GetAddonId(nsAString& aAddonId)
 
   aAddonId = mHangData.get_SlowScriptData().addonId();
   return NS_OK;
-}
-
-NS_IMETHODIMP
-HangMonitoredProcess::GetPluginName(nsACString& aPluginName)
-{
-  MOZ_RELEASE_ASSERT(NS_IsMainThread());
-  if (mHangData.type() != HangData::TPluginHangData) {
-    return NS_ERROR_NOT_AVAILABLE;
-  }
-
-  return NS_ERROR_UNEXPECTED;
 }
 
 NS_IMETHODIMP
@@ -1039,9 +920,6 @@ HangMonitoredProcess::EndStartingDebugger()
 }
 
 NS_IMETHODIMP
-HangMonitoredProcess::TerminatePlugin() { return NS_ERROR_UNEXPECTED; }
-
-NS_IMETHODIMP
 HangMonitoredProcess::IsReportForBrowser(nsIFrameLoader* aFrameLoader, bool* aResult)
 {
   MOZ_RELEASE_ASSERT(NS_IsMainThread());
@@ -1062,19 +940,7 @@ HangMonitoredProcess::IsReportForBrowser(nsIFrameLoader* aFrameLoader, bool* aRe
 }
 
 NS_IMETHODIMP
-HangMonitoredProcess::UserCanceled()
-{
-  MOZ_RELEASE_ASSERT(NS_IsMainThread());
-  if (mHangData.type() != HangData::TPluginHangData) {
-    return NS_OK;
-  }
-
-  if (mActor) {
-    uint32_t id = mHangData.get_PluginHangData().pluginId();
-    mActor->CleanupPluginHang(id, true);
-  }
-  return NS_OK;
-}
+HangMonitoredProcess::UserCanceled() { return NS_OK; }
 
 static bool
 InterruptCallback(JSContext* cx)
@@ -1177,13 +1043,6 @@ ProcessHangMonitor::InitiateCPOWTimeout()
 {
   MOZ_RELEASE_ASSERT(IsOnThread());
   mCPOWTimeout = true;
-}
-
-void
-ProcessHangMonitor::NotifyPluginHang(uint32_t aPluginId)
-{
-  MOZ_RELEASE_ASSERT(NS_IsMainThread());
-  return HangMonitorChild::Get()->NotifyPluginHang(aPluginId);
 }
 
 static PProcessHangMonitorParent*
