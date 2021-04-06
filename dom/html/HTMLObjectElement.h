@@ -46,8 +46,11 @@ public:
   virtual bool IsHTMLFocusable(bool aWithMouse, bool *aIsFocusable, int32_t *aTabIndex) override;
 
   // Overriden nsIFormControl methods
-  NS_IMETHOD Reset() override;
-  NS_IMETHOD SubmitNamesValues(HTMLFormSubmission *aFormSubmission) override;
+  NS_IMETHOD Reset() override { return NS_OK; }
+
+  NS_IMETHOD SubmitNamesValues(HTMLFormSubmission* aFormSubmission) override {
+    return NS_OK;
+  }
 
   virtual bool IsDisabled() const override { return false; }
 
