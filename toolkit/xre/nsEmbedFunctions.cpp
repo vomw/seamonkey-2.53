@@ -116,6 +116,10 @@ using mozilla::_ipdltest::IPDLUnitTestProcessChild;
 #include "jprof.h"
 #endif
 
+#if defined(MOZ_X11)
+#  include <X11/Xlib.h>
+#endif
+
 using namespace mozilla;
 
 using mozilla::ipc::BrowserProcessSubThread;

@@ -24,7 +24,6 @@
 #include "nsIInterfaceRequestorUtils.h"
 #include "nsIOService.h"
 #include "nsIPermissionManager.h"
-#include "nsNPAPIPluginInstance.h"
 #include "nsPluginHost.h"
 #include "nsINestedURI.h"
 #include "nsIPresShell.h"
@@ -92,6 +91,7 @@
 #include "mozilla/dom/HTMLObjectElement.h"
 #include "nsChannelClassifier.h"
 #include "nsFocusManager.h"
+#include "nsIEffectiveTLDService.h"
 
 #ifdef XP_WIN
 // Thanks so much, Microsoft! :(
@@ -502,7 +502,9 @@ IsPluginEnabledByExtension(nsIURI* uri, nsCString& mimeType)
     return false;
   }
 
-  return pluginHost->HavePluginForExtension(ext, mimeType);
+  // Method being removed in mozilla-central_574607.patch
+  //return pluginHost->HavePluginForExtension(ext, mimeType);
+  return false;
 }
 
 ///
@@ -958,13 +960,6 @@ NS_IMETHODIMP
 nsObjectLoadingContent::GetDisplayedType(uint32_t* aType)
 {
   *aType = DisplayedType();
-  return NS_OK;
-}
-
-NS_IMETHODIMP
-nsObjectLoadingContent::GetPluginInstance(nsNPAPIPluginInstance** aInstance)
-{
-  *aInstance = nullptr;
   return NS_OK;
 }
 
@@ -2452,57 +2447,6 @@ nsObjectLoadingContent::PluginCrashed(nsIPluginTag* aPluginTag,
   return NS_OK;
 }
 
-nsresult
-nsObjectLoadingContent::ScriptRequestPluginInstance(JSContext* aCx,
-                                                    nsNPAPIPluginInstance **aResult)
-{
-  // The below methods pull the cx off the stack, so make sure they match.
-  //
-  // NB: Sometimes there's a null cx on the stack, in which case |cx| is the
-  // safe JS context. But in that case, IsCallerChrome() will return true,
-  // so the ensuing expression is short-circuited.
-  // XXXbz the NB comment above doesn't really make sense.  At the moment, all
-  // the callers to this except maybe SetupProtoChain have a useful JSContext*
-  // that could be used for nsContentUtils::IsSystemCaller...  We do need to
-  // sort out what the SetupProtoChain callers look like.
-  MOZ_ASSERT_IF(nsContentUtils::GetCurrentJSContext(),
-                aCx == nsContentUtils::GetCurrentJSContext());
-  bool callerIsContentJS = (nsContentUtils::GetCurrentJSContext() &&
-                            !nsContentUtils::IsCallerChrome() &&
-                            !nsContentUtils::IsCallerContentXBL());
-
-  nsCOMPtr<nsIContent> thisContent =
-    do_QueryInterface(static_cast<nsIImageLoadingContent*>(this));
-
-  *aResult = nullptr;
-
-  // The first time content script attempts to access placeholder content, fire
-  // an event.  Fallback types >= eFallbackClickToPlay are plugin-replacement
-  // types, see header.
-  if (callerIsContentJS && !mScriptRequested &&
-      InActiveDocument(thisContent) &&
-      mType == eType_Null && mFallbackType >= eFallbackClickToPlay &&
-      mFallbackType <= eFallbackClickToPlayQuiet) {
-    nsCOMPtr<nsIRunnable> ev =
-      new nsSimplePluginEvent(thisContent,
-                              NS_LITERAL_STRING("PluginScripted"));
-    nsresult rv = NS_DispatchToCurrentThread(ev);
-    if (NS_FAILED(rv)) {
-      NS_NOTREACHED("failed to dispatch PluginScripted event");
-    }
-    mScriptRequested = true;
-  } else if (callerIsContentJS && mType == eType_Plugin &&
-             nsContentUtils::IsSafeToRunScript() &&
-             InActiveDocument(thisContent)) {
-    // If we're configured as a plugin in an active document and it's safe to
-    // run scripts right now, try spawning synchronously
-    SyncStartPluginInstance();
-  }
-
-  // Note that returning a null plugin is expected (and happens often)
-  return NS_OK;
-}
-
 NS_IMETHODIMP
 nsObjectLoadingContent::SyncStartPluginInstance()
 {
@@ -2641,26 +2585,6 @@ nsObjectLoadingContent::StopPluginInstance()
   mInstantiating = false;
 
   return NS_OK;
-}
-
-void
-nsObjectLoadingContent::NotifyContentObjectWrapper()
-{
-  nsCOMPtr<nsIContent> thisContent =
-    do_QueryInterface(static_cast<nsIImageLoadingContent*>(this));
-
-  AutoJSAPI jsapi;
-  jsapi.Init();
-  JSContext* cx = jsapi.cx();
-
-  JS::Rooted<JSObject*> obj(cx, thisContent->GetWrapper());
-  if (!obj) {
-    // Nothing to do here if there's no wrapper for mContent. The proto
-    // chain will be fixed appropriately when the wrapper is created.
-    return;
-  }
-
-  SetupProtoChain(cx, obj);
 }
 
 void
@@ -2939,160 +2863,11 @@ nsObjectLoadingContent::GetContentDocument(nsIPrincipal& aSubjectPrincipal)
   return sub_doc;
 }
 
-void
-nsObjectLoadingContent::SetupProtoChain(JSContext* aCx,
-                                        JS::Handle<JSObject*> aObject)
-{
-  if (mType != eType_Plugin) {
-    return;
-  }
-
-  if (!nsContentUtils::IsSafeToRunScript()) {
-    RefPtr<SetupProtoChainRunner> runner = new SetupProtoChainRunner(this);
-    nsContentUtils::AddScriptRunner(runner);
-    return;
-  }
-
-  // We get called on random compartments here for some reason
-  // (perhaps because WrapObject can happen on a random compartment?)
-  // so make sure to enter the compartment of aObject.
-  MOZ_ASSERT(aCx == nsContentUtils::GetCurrentJSContext());
-
-  JSAutoCompartment ac(aCx, aObject);
-
-  RefPtr<nsNPAPIPluginInstance> pi;
-  nsresult rv = ScriptRequestPluginInstance(aCx, getter_AddRefs(pi));
-  if (NS_FAILED(rv)) {
-    return;
-  }
-
-  if (!pi) {
-    // No plugin around for this object.
-    return;
-  }
-
-  JS::Rooted<JSObject*> pi_obj(aCx); // XPConnect-wrapped peer object, when we get it.
-  JS::Rooted<JSObject*> pi_proto(aCx); // 'pi.__proto__'
-
-  rv = GetPluginJSObject(aCx, aObject, pi, &pi_obj, &pi_proto);
-  if (NS_FAILED(rv)) {
-    return;
-  }
-
-  if (!pi_obj) {
-    // Didn't get a plugin instance JSObject, nothing we can do then.
-    return;
-  }
-
-  // If we got an xpconnect-wrapped plugin object, set obj's
-  // prototype's prototype to the scriptable plugin.
-
-  JS::Handle<JSObject*> my_proto = GetDOMClass(aObject)->mGetProto(aCx);
-  MOZ_ASSERT(my_proto);
-
-  // Set 'this.__proto__' to pi
-  if (!::JS_SetPrototype(aCx, aObject, pi_obj)) {
-    return;
-  }
-
-  if (pi_proto && js::GetObjectClass(pi_proto) != js::ObjectClassPtr) {
-    // The plugin wrapper has a proto that's not Object.prototype, set
-    // 'pi.__proto__.__proto__' to the original 'this.__proto__'
-    if (pi_proto != my_proto && !::JS_SetPrototype(aCx, pi_proto, my_proto)) {
-      return;
-    }
-  } else {
-    // 'pi' didn't have a prototype, or pi's proto was
-    // 'Object.prototype' (i.e. pi is an NPRuntime wrapped JS object)
-    // set 'pi.__proto__' to the original 'this.__proto__'
-    if (!::JS_SetPrototype(aCx, pi_obj, my_proto)) {
-      return;
-    }
-  }
-
-  // Before this proto dance the objects involved looked like this:
-  //
-  // this.__proto__.__proto__
-  //   ^      ^         ^
-  //   |      |         |__ Object.prototype
-  //   |      |
-  //   |      |__ WebIDL prototype (shared)
-  //   |
-  //   |__ WebIDL object
-  //
-  // pi.__proto__
-  // ^      ^
-  // |      |__ Object.prototype or some other object
-  // |
-  // |__ Plugin NPRuntime JS object wrapper
-  //
-  // Now, after the above prototype setup the prototype chain should
-  // look like this if pi.__proto__ was Object.prototype:
-  //
-  // this.__proto__.__proto__.__proto__
-  //   ^      ^         ^         ^
-  //   |      |         |         |__ Object.prototype
-  //   |      |         |
-  //   |      |         |__ WebIDL prototype (shared)
-  //   |      |
-  //   |      |__ Plugin NPRuntime JS object wrapper
-  //   |
-  //   |__ WebIDL object
-  //
-  // or like this if pi.__proto__ was some other object:
-  //
-  // this.__proto__.__proto__.__proto__.__proto__
-  //   ^      ^         ^         ^         ^
-  //   |      |         |         |         |__ Object.prototype
-  //   |      |         |         |
-  //   |      |         |         |__ WebIDL prototype (shared)
-  //   |      |         |
-  //   |      |         |__ old pi.__proto__
-  //   |      |
-  //   |      |__ Plugin NPRuntime JS object wrapper
-  //   |
-  //   |__ WebIDL object
-  //
-}
-
-// static
-nsresult
-nsObjectLoadingContent::GetPluginJSObject(JSContext *cx,
-                                          JS::Handle<JSObject*> obj,
-                                          nsNPAPIPluginInstance *plugin_inst,
-                                          JS::MutableHandle<JSObject*> plugin_obj,
-                                          JS::MutableHandle<JSObject*> plugin_proto)
-{
-  // NB: We need an AutoEnterCompartment because we can be called from
-  // nsPluginFrame when the plugin loads after the JS object for our content
-  // node has been created.
-  JSAutoCompartment ac(cx, obj);
-
-  if (plugin_inst) {
-    plugin_inst->GetJSObject(cx, plugin_obj.address());
-    if (plugin_obj) {
-      if (!::JS_GetPrototype(cx, plugin_obj, plugin_proto)) {
-        return NS_ERROR_UNEXPECTED;
-      }
-    }
-  }
-
-  return NS_OK;
-}
-
 bool
 nsObjectLoadingContent::DoResolve(JSContext* aCx, JS::Handle<JSObject*> aObject,
                                   JS::Handle<jsid> aId,
                                   JS::MutableHandle<JS::PropertyDescriptor> aDesc)
 {
-  // We don't resolve anything; we just try to make sure we're instantiated.
-  // This purposefully does not fire for chrome/xray resolves, see bug 967694
-
-  RefPtr<nsNPAPIPluginInstance> pi;
-  nsresult rv = ScriptRequestPluginInstance(aCx, getter_AddRefs(pi));
-  if (NS_FAILED(rv)) {
-    return mozilla::dom::Throw(aCx, rv);
-  }
   return true;
 }
 
@@ -3108,14 +2883,7 @@ void
 nsObjectLoadingContent::GetOwnPropertyNames(JSContext* aCx,
                                             JS::AutoIdVector& /* unused */,
                                             bool /* unused */,
-                                            ErrorResult& aRv)
-{
-  // Just like DoResolve, just make sure we're instantiated.  That will do
-  // the work our Enumerate hook needs to do.  This purposefully does not fire
-  // for xray resolves, see bug 967694
-  RefPtr<nsNPAPIPluginInstance> pi;
-  aRv = ScriptRequestPluginInstance(aCx, getter_AddRefs(pi));
-}
+                                            ErrorResult& aRv) {}
 
 void
 nsObjectLoadingContent::MaybeFireErrorEvent()
@@ -3159,32 +2927,3 @@ nsObjectLoadingContent::BlockEmbedOrObjectContentLoading()
   }
   return false;
 }
-
-// SetupProtoChainRunner implementation
-nsObjectLoadingContent::SetupProtoChainRunner::SetupProtoChainRunner(
-    nsObjectLoadingContent* aContent)
-  : mContent(aContent)
-{
-}
-
-NS_IMETHODIMP
-nsObjectLoadingContent::SetupProtoChainRunner::Run()
-{
-  AutoJSAPI jsapi;
-  jsapi.Init();
-  JSContext* cx = jsapi.cx();
-
-  nsCOMPtr<nsIContent> content;
-  CallQueryInterface(mContent.get(), getter_AddRefs(content));
-  JS::Rooted<JSObject*> obj(cx, content->GetWrapper());
-  if (!obj) {
-    // No need to set up our proto chain if we don't even have an object
-    return NS_OK;
-  }
-  nsObjectLoadingContent* objectLoadingContent =
-    static_cast<nsObjectLoadingContent*>(mContent.get());
-  objectLoadingContent->SetupProtoChain(cx, obj);
-  return NS_OK;
-}
-
-NS_IMPL_ISUPPORTS(nsObjectLoadingContent::SetupProtoChainRunner, nsIRunnable)
