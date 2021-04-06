@@ -549,9 +549,8 @@ nsContextMenu.prototype = {
   },
 
   initClickToPlayItems() {
-    this.showItem("context-ctp-play", this.onCTPPlugin);
-    this.showItem("context-ctp-hide", this.onCTPPlugin);
-    this.showItem("context-sep-ctp", this.onCTPPlugin);
+    this.showItem("context-ctp-play", false);
+    this.showItem("context-ctp-hide", false);
   },
 
   initPasswordManagerItems() {
@@ -670,7 +669,6 @@ nsContextMenu.prototype = {
     this.bgImageURL        = "";
     this.onEditableArea    = false;
     this.isDesignMode      = false;
-    this.onCTPPlugin       = false;
     this.canSpellCheck     = false;
     this.onPassword        = false;
     this.webExtBrowserType = "";
@@ -833,11 +831,6 @@ nsContextMenu.prototype = {
                                             computedURL);
         }
       }
-    } else if ((this.target instanceof HTMLEmbedElement ||
-              this.target instanceof HTMLObjectElement) &&
-             this.target.displayedType == HTMLObjectElement.TYPE_NULL &&
-             this.target.pluginFallbackType == HTMLObjectElement.PLUGIN_CLICK_TO_PLAY) {
-      this.onCTPPlugin = true;
     }
 
     this.canSpellCheck = this._isSpellCheckEnabled(this.target);
@@ -1523,11 +1516,11 @@ nsContextMenu.prototype = {
   },
 
   playPlugin() {
-    gPluginHandler.contextMenuCommand(this.browser, this.target, "play");
+    /* no-op.  TODO: Remove me. */
   },
 
   hidePlugin() {
-    gPluginHandler.contextMenuCommand(this.browser, this.target, "hide");
+    /* no-op.  TODO: Remove me. */
   },
 
   // Generate email address and put it on clipboard.
