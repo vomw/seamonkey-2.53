@@ -31,12 +31,6 @@
 #include "nsMimeTypes.h"
 #include "DecoderTraits.h"
 
-
-// plugins
-#include "nsIPluginHost.h"
-#include "nsPluginHost.h"
-static NS_DEFINE_CID(kPluginDocumentCID, NS_PLUGINDOCUMENT_CID);
-
 // Factory code for creating variations on html documents
 
 #undef NOISY_REGISTRY
@@ -228,17 +222,6 @@ nsContentDLF::CreateInstance(const char* aCommand,
     return CreateDocument(aCommand,
                           aChannel, aLoadGroup,
                           aContainer, kImageDocumentCID,
-                          aDocListener, aDocViewer);
-  }
-
-  RefPtr<nsPluginHost> pluginHost = nsPluginHost::GetInst();
-  // Don't exclude disabled plugins, which will still trigger the "this plugin
-  // is disabled" placeholder.
-  if (pluginHost && pluginHost->HavePluginForType(contentType,
-                                                  nsPluginHost::eExcludeNone)) {
-    return CreateDocument(aCommand,
-                          aChannel, aLoadGroup,
-                          aContainer, kPluginDocumentCID,
                           aDocListener, aDocViewer);
   }
 
