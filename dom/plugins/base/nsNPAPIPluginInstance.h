@@ -11,25 +11,29 @@
 #include "nsTArray.h"
 #include "nsPIDOMWindow.h"
 #include "nsITimer.h"
-#include "nsIPluginInstanceOwner.h"
 #include "nsIURI.h"
 #include "nsIChannel.h"
 #include "nsHashKeys.h"
 #include <prinrval.h>
 #include "js/TypeDecls.h"
 #include "nsIAudioChannelAgent.h"
+#include "npapi.h"
 
 #include "mozilla/EventForwards.h"
 #include "mozilla/TimeStamp.h"
-#include "mozilla/PluginLibrary.h"
 #include "mozilla/RefPtr.h"
 #include "mozilla/WeakPtr.h"
 
-class nsPluginStreamListenerPeer; // browser-initiated stream class
-class nsNPAPIPluginStreamListener; // plugin-initiated stream class
-class nsIPluginInstanceOwner;
 class nsIOutputStream;
-class nsPluginInstanceOwner;
+
+namespace mozilla {
+namespace dom {
+class Element;
+}  // namespace dom
+namespace layers {
+class ImageContainer;
+}  // namespace layers
+}  // namespace mozilla
 
 #if defined(OS_WIN)
 const NPDrawingModel kDefaultDrawingModel = NPDrawingModelSyncWin;
@@ -71,17 +75,11 @@ public:
 class nsNPAPIPluginInstance final : public nsIAudioChannelAgentCallback
                                   , public mozilla::SupportsWeakPtr<nsNPAPIPluginInstance>
 {
-private:
-  typedef mozilla::PluginLibrary PluginLibrary;
-
 public:
-  typedef mozilla::gfx::DrawTarget DrawTarget;
-
   MOZ_DECLARE_WEAKREFERENCE_TYPENAME(nsNPAPIPluginInstance)
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIAUDIOCHANNELAGENTCALLBACK
 
-  nsresult Initialize(nsNPAPIPlugin *aPlugin, nsPluginInstanceOwner* aOwner, const nsACString& aMIMEType);
   nsresult Start();
   nsresult Stop();
   nsresult SetWindow(NPWindow* window);
@@ -103,8 +101,8 @@ public:
   nsresult NotifyPainted(void);
   nsresult GetIsOOP(bool* aIsOOP);
   nsresult SetBackgroundUnknown();
-  nsresult BeginUpdateBackground(nsIntRect* aRect, DrawTarget** aContext);
-  nsresult EndUpdateBackground(nsIntRect* aRect);
+  nsresult BeginUpdateBackground();
+  nsresult EndUpdateBackground();
   nsresult IsTransparent(bool* isTransparent);
   nsresult GetFormValue(nsAString& aValue);
   nsresult PushPopupsEnabledState(bool aEnabled);
@@ -116,8 +114,6 @@ public:
 #if defined(XP_WIN)
   nsresult GetScrollCaptureContainer(mozilla::layers::ImageContainer **aContainer);
 #endif
-  nsPluginInstanceOwner* GetOwner();
-  void SetOwner(nsPluginInstanceOwner *aOwner);
   void DidComposite();
 
   bool HasAudioChannelAgent() const
@@ -129,8 +125,6 @@ public:
   void NotifyStoppedPlaying();
 
   nsresult SetMuted(bool aIsMuted);
-
-  nsNPAPIPlugin* GetPlugin();
 
   nsresult GetNPP(NPP * aNPP);
 
@@ -152,9 +146,6 @@ public:
     return mCurrentPluginEvent;
   }
 #endif
-
-  nsresult NewStreamListener(const char* aURL, void* notifyData,
-                             nsNPAPIPluginStreamListener** listener);
 
   nsNPAPIPluginInstance();
 
@@ -195,10 +186,6 @@ public:
   NPBool        ConvertPoint(double sourceX, double sourceY, NPCoordinateSpace sourceSpace, double *destX, double *destY, NPCoordinateSpace destSpace);
 
 
-  nsTArray<nsNPAPIPluginStreamListener*> *StreamListeners();
-
-  nsTArray<nsPluginStreamListenerPeer*> *FileCachedStreamListeners();
-
   nsresult AsyncSetWindow(NPWindow& window);
 
   void URLRedirectResponse(void* notifyData, NPBool allow);
@@ -235,8 +222,6 @@ protected:
 
   virtual ~nsNPAPIPluginInstance();
 
-  nsresult GetTagType(nsPluginTagType *result);
-
   nsresult CreateAudioChannelAgentIfNeeded();
 
   // The structure used to communicate between the plugin instance and
@@ -264,19 +249,9 @@ public:
   bool mInPluginInitCall;
 
 private:
-  RefPtr<nsNPAPIPlugin> mPlugin;
-
-  nsTArray<nsNPAPIPluginStreamListener*> mStreamListeners;
-
-  nsTArray<nsPluginStreamListenerPeer*> mFileCachedStreamListeners;
-
   nsTArray<PopupControlState> mPopupStates;
 
   char* mMIMEType;
-
-  // Weak pointer to the owner. The owner nulls this out (by calling
-  // InvalidateOwner()) when it's no longer our owner.
-  nsPluginInstanceOwner *mOwner;
 
   nsTArray<nsNPAPITimer*> mTimers;
 

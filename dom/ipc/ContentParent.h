@@ -294,15 +294,7 @@ public:
 
   virtual mozilla::ipc::IPCResult RecvCreateGMPService() override;
 
-  virtual mozilla::ipc::IPCResult RecvLoadPlugin(const uint32_t& aPluginId, nsresult* aRv,
-                                                 uint32_t* aRunID,
-                                                 Endpoint<PPluginModuleParent>* aEndpoint) override;
-
   virtual mozilla::ipc::IPCResult RecvMaybeReloadPlugins() override;
-
-  virtual mozilla::ipc::IPCResult RecvConnectPluginBridge(const uint32_t& aPluginId,
-                                                          nsresult* aRv,
-                                                          Endpoint<PPluginModuleParent>* aEndpoint) override;
 
   virtual mozilla::ipc::IPCResult RecvUngrabPointer(const uint32_t& aTime) override;
 

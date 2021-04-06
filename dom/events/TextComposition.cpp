@@ -29,8 +29,6 @@
 #define Comment _Comment
 #endif
 
-#include "nsPluginInstanceOwner.h"
-
 #ifdef XP_MACOSX
 #undef TextRange
 #undef TextRangeArray
@@ -149,9 +147,6 @@ TextComposition::DispatchEvent(WidgetCompositionEvent* aDispatchEvent,
                                EventDispatchingCallback* aCallBack,
                                const WidgetCompositionEvent *aOriginalEvent)
 {
-  nsPluginInstanceOwner::GeneratePluginEvent(aOriginalEvent,
-                                             aDispatchEvent);
-
   EventDispatcher::Dispatch(mNode, mPresContext,
                             aDispatchEvent, nullptr, aStatus, aCallBack);
 
