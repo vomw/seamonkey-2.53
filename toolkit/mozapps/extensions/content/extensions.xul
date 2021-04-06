@@ -119,7 +119,6 @@
     <command id="cmd_cancelUninstallItem"/>
     <command id="cmd_cancelOperation"/>
     <command id="cmd_contribute"/>
-    <command id="cmd_askToActivateItem"/>
     <command id="cmd_alwaysActivateItem"/>
     <command id="cmd_neverActivateItem"/>
   </commandset>
@@ -697,11 +696,6 @@
                                   crop="none" sizetopopup="always"
                                   tooltiptext="&cmd.stateMenu.tooltip;">
                           <menupopup>
-                            <menuitem id="detail-ask-to-activate-menuitem"
-                                      class="addon-control"
-                                      label="&cmd.askToActivate.label;"
-                                      tooltiptext="&cmd.askToActivate.tooltip;"
-                                      command="cmd_askToActivateItem"/>
                             <menuitem id="detail-always-activate-menuitem"
                                       class="addon-control"
                                       label="&cmd.alwaysActivate.label;"
