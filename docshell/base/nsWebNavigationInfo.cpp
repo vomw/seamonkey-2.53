@@ -74,8 +74,8 @@ nsWebNavigationInfo::IsTypeSupportedInternal(const nsCString& aType,
       *aIsSupported = nsIWebNavigationInfo::UNSUPPORTED;
       break;
 
-    case nsContentUtils::TYPE_PLUGIN:
-      *aIsSupported = nsIWebNavigationInfo::PLUGIN;
+    case nsContentUtils::TYPE_FALLBACK:
+      *aIsSupported = nsIWebNavigationInfo::FALLBACK;
       break;
 
     case nsContentUtils::TYPE_UNKNOWN:

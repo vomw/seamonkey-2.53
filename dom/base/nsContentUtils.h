@@ -2491,7 +2491,7 @@ public:
   {
       TYPE_UNSUPPORTED,
       TYPE_CONTENT,
-      TYPE_PLUGIN,
+      TYPE_FALLBACK,
       TYPE_UNKNOWN
   };
 
