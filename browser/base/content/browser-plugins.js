@@ -63,7 +63,6 @@ var gPluginHandler = {
         switch (msg.data.name) {
           case "managePlugins":
           case "openHelpPage":
-          case "openPluginUpdatePage":
             this[msg.data.name](msg.data.pluginTag);
             break;
         }
@@ -77,16 +76,6 @@ var gPluginHandler = {
   // Callback for user clicking on a disabled plugin
   managePlugins() {
     BrowserOpenAddonsMgr("addons://list/plugin");
-  },
-
-  // Callback for user clicking on the link in a click-to-play plugin
-  // (where the plugin has an update)
-  openPluginUpdatePage(pluginTag) {
-    let url = Services.blocklist.getPluginInfoURL(pluginTag);
-    if (!url) {
-      url = Services.blocklist.getPluginBlocklistURL(pluginTag);
-    }
-    openUILinkIn(url, "tab");
   },
 
   submitReport: function submitReport(runID, keyVals, submitURLOptIn) {
@@ -162,12 +151,6 @@ var gPluginHandler = {
         expireTime = 0;
         histogram.add(2);
         switch (aPluginInfo.blocklistState) {
-          case Ci.nsIBlocklistService.STATE_VULNERABLE_UPDATE_AVAILABLE:
-            aPluginInfo.fallbackType = Ci.nsIObjectLoadingContent.PLUGIN_VULNERABLE_UPDATABLE;
-            break;
-          case Ci.nsIBlocklistService.STATE_VULNERABLE_NO_UPDATE:
-            aPluginInfo.fallbackType = Ci.nsIObjectLoadingContent.PLUGIN_VULNERABLE_NO_UPDATE;
-            break;
           default:
             // PLUGIN_CLICK_TO_PLAY_QUIET will only last until they reload the page, at
             // which point it will be PLUGIN_CLICK_TO_PLAY (the overlays will appear)
@@ -305,11 +288,7 @@ var gPluginHandler = {
       };
 
       let description;
-      if (pluginInfo.fallbackType == Ci.nsIObjectLoadingContent.PLUGIN_VULNERABLE_UPDATABLE) {
-        description = gNavigatorBundle.getString("flashActivate.outdated.message");
-      } else {
-        description = gNavigatorBundle.getString("flashActivate.message");
-      }
+      description = gNavigatorBundle.getString("flashActivate.message");
 
       let badge = document.getElementById("plugin-icon-badge");
       badge.setAttribute("animate", "true");
@@ -361,14 +340,6 @@ var gPluginHandler = {
 
       // Check if the plugin is insecure and update the notification icon accordingly.
       let haveInsecure = false;
-      switch (pluginInfo.fallbackType) {
-        // haveInsecure will trigger the red flashing icon and the infobar
-        // styling below
-        case Ci.nsIObjectLoadingContent.PLUGIN_VULNERABLE_UPDATABLE:
-        case Ci.nsIObjectLoadingContent.PLUGIN_VULNERABLE_NO_UPDATE:
-          haveInsecure = true;
-      }
-
       document.getElementById("plugins-notification-icon").classList.
         toggle("plugin-blocked", haveInsecure);
     } else {

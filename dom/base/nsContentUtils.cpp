@@ -165,7 +165,6 @@
 #include "nsIParserUtils.h"
 #include "nsIParserService.h"
 #include "nsIPermissionManager.h"
-#include "nsIPluginHost.h"
 #include "nsIRequest.h"
 #include "nsIRunnable.h"
 #include "nsIScriptContext.h"
