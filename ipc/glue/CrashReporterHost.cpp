@@ -71,7 +71,6 @@ CrashReporterHost::FinalizeCrashReport()
     case GeckoProcessType_Content:
       type = NS_LITERAL_CSTRING("content");
       break;
-    case GeckoProcessType_Plugin:
     case GeckoProcessType_GMPlugin:
       type = NS_LITERAL_CSTRING("plugin");
       break;
@@ -251,17 +250,6 @@ CrashReporterHost::NotifyCrashService(GeckoProcessType aProcessType,
       processType = nsICrashService::PROCESS_TYPE_CONTENT;
       telemetryKey.AssignLiteral("content");
       break;
-    case GeckoProcessType_Plugin: {
-      processType = nsICrashService::PROCESS_TYPE_PLUGIN;
-      telemetryKey.AssignLiteral("plugin");
-      nsAutoCString val;
-      if (aNotes->Get(NS_LITERAL_CSTRING("PluginHang"), &val) &&
-        val.EqualsLiteral("1")) {
-        crashType = nsICrashService::CRASH_TYPE_HANG;
-        telemetryKey.AssignLiteral("pluginhang");
-      }
-      break;
-    }
     case GeckoProcessType_GMPlugin:
       processType = nsICrashService::PROCESS_TYPE_GMPLUGIN;
       telemetryKey.AssignLiteral("gmplugin");
