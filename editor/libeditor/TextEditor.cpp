@@ -642,10 +642,6 @@ TextEditor::InsertText(const nsAString& aStringToInsert)
     return NS_ERROR_NOT_INITIALIZED;
   }
 
-  if (aStringToInsert.IsEmpty()) {
-    return NS_OK;
-  }
-
   // Protect the edit rules object from dying
   nsCOMPtr<nsIEditRules> rules(mRules);
 
@@ -1372,6 +1368,10 @@ TextEditor::OutputToStream(nsIOutputStream* aOutputStream,
 NS_IMETHODIMP
 TextEditor::InsertTextWithQuotations(const nsAString& aStringToInsert)
 {
+  if (aStringToInsert.IsEmpty()) {
+    return NS_OK;
+  }
+
   return InsertText(aStringToInsert);
 }
 
