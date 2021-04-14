@@ -416,6 +416,16 @@ private:
   ~HashFunction() {}
 };
 
+// Bug 1461753 adds and Bug 1698595 removes this.
+// - ////////////////////////////////////////////////////////////////////////////////
+// -//// sqrt function
+// -
+// -/**
+// - * Gets the square root of a given value.
+// - */
+// -class SqrtFunction final : public mozIStorageFunction {
+  
+  
 } // namespace places
 } // namespace mozilla
 
