@@ -1128,22 +1128,17 @@ class CreateMachEnvironment(MachCommandBase):
     """Create the mach virtualenvs."""
 
     @Command('create-mach-environment', category='devenv',
-             description=(
-                 'Create the `mach` virtualenvs. If executed with python3 (the '
-                 'default when entering from `mach`), create both a python3 '
-                 'and python2.7 virtualenv. If executed with python2, only '
-                 'create the python2.7 virtualenv.'))
+        description="Create the `mach` virtualenv.",
+    )
     @CommandArgument(
         '-f', '--force', action='store_true',
         help=('Force re-creating the virtualenv even if it is already '
               'up-to-date.'))
     def create_mach_environment(self, force=False):
         from mozboot.util import get_mach_virtualenv_root
-        from mozbuild.pythonutil import find_python2_executable
         from mozbuild.virtualenv import VirtualenvManager
-        from six import PY2
 
-        virtualenv_path = get_mach_virtualenv_root(py2=PY2)
+        virtualenv_path = get_mach_virtualenv_root()
         if sys.executable.startswith(virtualenv_path):
             print('You can only create a mach environment with the system '
                   'Python. Re-run this `mach` command with the system Python.',
@@ -1173,26 +1168,8 @@ class CreateMachEnvironment(MachCommandBase):
                 "data. Continuing."
             )
 
-        if not PY2:
-            manager.install_pip_requirements(
-                os.path.join(self.topsrcdir, "build", "zstandard_requirements.txt")
-            )
+        manager.install_pip_requirements(
+            os.path.join(self.topsrcdir, "build", "zstandard_requirements.txt")
+        )
 
-            print('Python 3 mach environment created.')
-            python2, _ = find_python2_executable()
-            if not python2:
-                print('WARNING! Could not find a Python 2 executable to create '
-                      'a Python 2 virtualenv', file=sys.stderr)
-                return 0
-            args = [
-                python2, os.path.join(self.topsrcdir, 'mach'),
-                'create-mach-environment'
-            ]
-            if force:
-                args.append('-f')
-            ret = subprocess.call(args)
-            if ret:
-                print('WARNING! Failed to create a Python 2 mach environment.',
-                      file=sys.stderr)
-        else:
-            print('Python 2 mach environment created.')
+        print("Mach environment created.")
