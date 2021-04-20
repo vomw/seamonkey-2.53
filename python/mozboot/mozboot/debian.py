@@ -65,7 +65,6 @@ class DebianBootstrapper(NasmInstall, NodeInstall, StyloInstall, ClangStaticAnal
         'libdbus-1-dev',
         'libdbus-glib-1-dev',
         'libgtk-3-dev',
-        'libgtk2.0-dev',
         'libpulse-dev',
         'libx11-xcb-dev',
         'libxt-dev',
