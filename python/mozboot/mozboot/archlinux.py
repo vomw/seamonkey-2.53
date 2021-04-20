@@ -46,7 +46,6 @@ class ArchlinuxBootstrapper(
         'alsa-lib',
         'dbus-glib',
         'gconf',
-        'gtk2',
         'gtk3',
         'libevent',
         'libvpx',
