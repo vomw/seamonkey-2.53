@@ -29,7 +29,6 @@ class FreeBSDBootstrapper(BaseBootstrapper):
         self.browser_packages = [
             'dbus-glib',
             'gconf2',
-            'gtk2',
             'gtk3',
             'mesa-dri',  # depends on llvm*
             'nasm',

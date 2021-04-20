@@ -35,8 +35,6 @@ class CentOSFedoraBootstrapper(NasmInstall, StyloInstall, BaseBootstrapper):
             'dbus-glib-devel',
             'GConf2-devel',
             'glibc-static',
-            'gtk2-devel',  # It is optional in Fedora 20's GNOME Software
-                           # Development group.
             'libstdc++-static',
             'libXt-devel',
             'nasm',
