@@ -140,7 +140,6 @@ function promiseForPluginInfo(aId, aBrowser) {
     if (!(plugin instanceof Ci.nsIObjectLoadingContent))
       throw new Error("no plugin found");
     return {
-      pluginFallbackType: plugin.pluginFallbackType,
       activated: plugin.activated,
       hasRunningPlugin: plugin.hasRunningPlugin,
       displayedType: plugin.displayedType,
