@@ -1,0 +1,21 @@
+--- DisplayNames.js
++++ DisplayNames.js
+@@ -144,17 +144,17 @@ function InitializeDisplayNames(displayN
+     var requestedLocales = CanonicalizeLocaleList(locales);
+     lazyDisplayNamesData.requestedLocales = requestedLocales;
+ 
+     // Step 4.
+     if (!IsObject(options))
+         ThrowTypeError(JSMSG_OBJECT_REQUIRED, options === null ? "null" : typeof options);
+ 
+     // Step 5.
+-    var opt = new Record();
++    var opt = new_Record();
+     lazyDisplayNamesData.opt = opt;
+     lazyDisplayNamesData.mozExtensions = mozExtensions;
+ 
+     // Steps 7-8.
+     var matcher = GetOption(options, "localeMatcher", "string", ["lookup", "best fit"], "best fit");
+     opt.localeMatcher = matcher;
+ 
+     if (mozExtensions) {
