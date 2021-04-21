@@ -1,0 +1,22 @@
+--- JSFunction.cpp
++++ JSFunction.cpp
+@@ -429,18 +429,17 @@ bool JSFunction::needsPrototypeProperty(
+ 
+ bool JSFunction::hasNonConfigurablePrototypeDataProperty() {
+   if (!isBuiltin()) {
+     return needsPrototypeProperty();
+   }
+ 
+   if (isSelfHostedBuiltin()) {
+     // Self-hosted constructors other than bound functions have a
+-    // non-configurable .prototype data property. See the MakeConstructible
+-    // intrinsic.
++    // non-configurable .prototype data property.
+     if (!isConstructor() || isBoundFunction()) {
+       return false;
+     }
+ #ifdef DEBUG
+     PropertyName* prototypeName =
+         runtimeFromMainThread()->commonNames->prototype;
+     Maybe<ShapeProperty> prop = lookupPure(prototypeName);
+     MOZ_ASSERT(prop.isSome());
