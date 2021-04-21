@@ -11,7 +11,7 @@
 #include "nsSystemAlertsService.h"
 #include "nsIAlertsService.h"
 #include "nsICancelable.h"
-#include "nsIImageToPixbuf.h"
+#include "nsImageToPixbuf.h"
 #include "nsIStringBundle.h"
 #include "nsIObserverService.h"
 #include "nsIURI.h"
@@ -65,10 +65,7 @@ GetPixbufFromImgRequest(imgIRequest* aRequest)
     return nullptr;
   }
 
-  nsCOMPtr<nsIImageToPixbuf> imgToPixbuf =
-    do_GetService("@mozilla.org/widget/image-to-gdk-pixbuf;1");
-
-  return imgToPixbuf->ConvertImageToPixbuf(image);
+  return nsImageToPixbuf::ImageToPixbuf(image);
 }
 
 NS_IMPL_ISUPPORTS(nsAlertsIconListener, nsIAlertNotificationImageListener,
