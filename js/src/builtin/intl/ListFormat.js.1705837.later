@@ -1,0 +1,21 @@
+--- ListFormat.js
++++ ListFormat.js
+@@ -114,17 +114,17 @@ function InitializeListFormat(listFormat
+ 
+     // Steps 4-5.
+     if (options === undefined)
+         options = std_Object_create(null);
+     else if (!IsObject(options))
+         ThrowTypeError(JSMSG_OBJECT_REQUIRED, options === null ? "null" : typeof options);
+ 
+     // Step 6.
+-    var opt = new Record();
++    var opt = new_Record();
+     lazyListFormatData.opt = opt;
+ 
+     // Steps 7-8.
+     let matcher = GetOption(options, "localeMatcher", "string", ["lookup", "best fit"], "best fit");
+     opt.localeMatcher = matcher;
+ 
+     // Compute formatting options.
+ 
