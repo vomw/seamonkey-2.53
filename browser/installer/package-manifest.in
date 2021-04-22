@@ -99,7 +99,7 @@
 #endif
 #endif
 #ifdef MOZ_GTK3
-; @BINPATH@/@DLL_PREFIX@mozgtk@DLL_SUFFIX@
+@BINPATH@/@DLL_PREFIX@mozgtk@DLL_SUFFIX@
 #endif
 
 ; We don't have a complete view of which dlls to expect when doing an artifact
