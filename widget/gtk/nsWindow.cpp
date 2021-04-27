@@ -4014,6 +4014,10 @@ nsWindow::Create(nsIWidget* aParent,
       mXDepth = gdk_visual_get_depth(gdkVisual);
 
       mSurfaceProvider.Initialize(mXDisplay, mXWindow, mXVisual, mXDepth);
+
+      // Dummy call to a function in mozgtk to prevent the linker from removing
+      // the dependency with --as-needed.
+      XShmQueryExtension(mXDisplay);
     }
 #ifdef MOZ_WAYLAND
     else if (!mIsX11Display) {
