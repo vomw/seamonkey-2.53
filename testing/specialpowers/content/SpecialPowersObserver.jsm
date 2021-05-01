@@ -162,7 +162,6 @@ SpecialPowersObserver.prototype._addProcessCrashObservers = function() {
     return;
   }
 
-  Services.obs.addObserver(this, "plugin-crashed");
   Services.obs.addObserver(this, "ipc:content-shutdown");
   this._processCrashObserversRegistered = true;
 };
@@ -172,7 +171,6 @@ SpecialPowersObserver.prototype._removeProcessCrashObservers = function() {
     return;
   }
 
-  Services.obs.removeObserver(this, "plugin-crashed");
   Services.obs.removeObserver(this, "ipc:content-shutdown");
   this._processCrashObserversRegistered = false;
 };
