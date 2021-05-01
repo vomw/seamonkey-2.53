@@ -78,28 +78,14 @@ SpecialPowersObserverAPI.prototype = {
     }
 
     switch (aTopic) {
-      case "plugin-crashed":
       case "ipc:content-shutdown":
-        var message = { type: "crash-observed", dumpIDs: [] };
         aSubject = aSubject.QueryInterface(Ci.nsIPropertyBag2);
-        if (aTopic == "plugin-crashed") {
-          addDumpIDToMessage("pluginDumpID");
-
-          let pluginID = aSubject.getPropertyAsAString("pluginDumpID");
-          let extra = this._getExtraData(pluginID);
-          if (extra && ("additional_minidumps" in extra)) {
-            let dumpNames = extra.additional_minidumps.split(",");
-            for (let name of dumpNames) {
-              message.dumpIDs.push({id: pluginID + "-" + name, extension: "dmp"});
-            }
-          }
-        } else { // ipc:content-shutdown
-          if (!aSubject.hasKey("abnormal")) {
-            return; // This is a normal shutdown, ignore it
-          }
-
-          addDumpIDToMessage("dumpID");
+        if (!aSubject.hasKey("abnormal")) {
+          return; // This is a normal shutdown, ignore it
         }
+
+        var message = { type: "crash-observed", dumpIDs: [] };
+        addDumpIDToMessage("dumpID");
         this._sendAsyncMessage("SPProcessCrashService", message);
         break;
     }

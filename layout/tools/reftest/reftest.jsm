@@ -138,9 +138,6 @@ var gFailedAssignedLayerMessages = [];
 var gStartAfter = undefined;
 var gSuiteStarted = false
 
-// The enabled-state of the test-plugins, stored so they can be reset later
-var gTestPluginEnabledStates = null;
-
 const TYPE_REFTEST_EQUAL = '==';
 const TYPE_REFTEST_NOTEQUAL = '!=';
 const TYPE_LOAD = 'load';     // test without a reference (just test that it does
@@ -760,10 +757,6 @@ function BuildConditionSandbox(aURL) {
     // 10.10, etc.
     var osxmatch = /Mac OS X (\d+).(\d+)$/.exec(hh.oscpu);
     sandbox.OSX = osxmatch ? parseInt(osxmatch[1]) * 100 + parseInt(osxmatch[2]) : undefined;
-
-    // see if we have the test plugin available,
-    // and set a sandox prop accordingly
-    sandbox.haveTestPlugin = !sandbox.Android && !!getTestPlugin("Test Plug-in");
 
     // Set a flag on sandbox if the windows default theme is active
     sandbox.windowsDefaultTheme = gContainingWindow.matchMedia("(-moz-windows-default-theme)").matches;
@@ -2272,9 +2265,7 @@ function OnProcessCrashed(subject, topic, data)
 {
     var id;
     subject = subject.QueryInterface(Ci.nsIPropertyBag2);
-    if (topic == "plugin-crashed") {
-        id = subject.getPropertyAsAString("pluginDumpID");
-    } else if (topic == "ipc:content-shutdown") {
+    if (topic == "ipc:content-shutdown") {
         id = subject.getPropertyAsAString("dumpID");
     }
     if (id) {
@@ -2287,7 +2278,6 @@ function RegisterProcessCrashObservers()
 {
     var os = Cc[NS_OBSERVER_SERVICE_CONTRACTID]
              .getService(Ci.nsIObserverService);
-    os.addObserver(OnProcessCrashed, "plugin-crashed");
     os.addObserver(OnProcessCrashed, "ipc:content-shutdown");
 }
 
