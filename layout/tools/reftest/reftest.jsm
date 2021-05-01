@@ -1504,9 +1504,7 @@ function OnProcessCrashed(subject, topic, data)
 {
     var id;
     subject = subject.QueryInterface(Ci.nsIPropertyBag2);
-    if (topic == "plugin-crashed") {
-        id = subject.getPropertyAsAString("pluginDumpID");
-    } else if (topic == "ipc:content-shutdown") {
+    if (topic == "ipc:content-shutdown") {
         id = subject.getPropertyAsAString("dumpID");
     }
     if (id) {
@@ -1519,7 +1517,6 @@ function RegisterProcessCrashObservers()
 {
     var os = Cc[NS_OBSERVER_SERVICE_CONTRACTID]
                .getService(Ci.nsIObserverService);
-    os.addObserver(OnProcessCrashed, "plugin-crashed");
     os.addObserver(OnProcessCrashed, "ipc:content-shutdown");
 }
 
