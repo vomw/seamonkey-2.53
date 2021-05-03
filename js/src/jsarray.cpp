@@ -3546,9 +3546,7 @@ static const JSFunctionSpec array_methods[] = {
     JS_SELF_HOSTED_FN("flat",        "ArrayFlat",        0,0),
 
     /* Proposal */
-    #ifdef NIGHTLY_BUILD
-        JS_SELF_HOSTED_FN("at", "ArrayAt", 1, 0),
-    #endif
+    JS_SELF_HOSTED_FN("at", "ArrayAt", 1, 0),
 
     JS_FS_END
 };
@@ -3710,13 +3708,8 @@ array_proto_finish(JSContext* cx, JS::HandleObject ctor, JS::HandleObject proto)
         return false;
 
     RootedValue value(cx, BooleanValue(true));
-#ifdef NIGHTLY_BUILD
-    if (!DefineDataProperty(cx, unscopables, cx->names().at, value)) {
-      return false;
-    }
-#endif
-
-    if (!DefineDataProperty(cx, unscopables, cx->names().copyWithin, value) ||
+    if (!DefineDataProperty(cx, unscopables, cx->names().at, value) ||
+        !DefineDataProperty(cx, unscopables, cx->names().copyWithin, value) ||
         !DefineDataProperty(cx, unscopables, cx->names().entries, value) ||
         !DefineDataProperty(cx, unscopables, cx->names().fill, value) ||
         !DefineDataProperty(cx, unscopables, cx->names().find, value) ||
