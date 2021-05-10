@@ -3953,9 +3953,6 @@ pref("print.extend_native_print_dialog", true);
 // Which is currently HKLM\Software\MozillaPlugins\xxxPLIDxxx\Path
 pref("plugin.scan.plid.all", true);
 
-// Whether sending WM_MOUSEWHEEL and WM_MOUSEHWHEEL to plugins on Windows.
-pref("plugin.mousewheel.enabled", true);
-
 // Switch the keyboard layout per window
 pref("intl.keyboard.per_window_layout", false);
 
