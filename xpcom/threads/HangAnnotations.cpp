@@ -11,7 +11,6 @@
 #include "MainThreadUtils.h"
 #include "mozilla/DebugOnly.h"
 #include "nsXULAppAPI.h"
-#include "mozilla/BackgroundHangMonitor.h"
 
 namespace mozilla {
 namespace HangMonitor {
@@ -111,7 +110,6 @@ Annotators::GatherAnnotations()
 void
 RegisterAnnotator(Annotator& aAnnotator)
 {
-  BackgroundHangMonitor::RegisterAnnotator(aAnnotator);
   // We still register annotators for ChromeHangs
   if (NS_IsMainThread() &&
       GeckoProcessType_Default == XRE_GetProcessType()) {
@@ -125,7 +123,6 @@ RegisterAnnotator(Annotator& aAnnotator)
 void
 UnregisterAnnotator(Annotator& aAnnotator)
 {
-  BackgroundHangMonitor::UnregisterAnnotator(aAnnotator);
   // We still register annotators for ChromeHangs
   if (NS_IsMainThread() &&
       GeckoProcessType_Default == XRE_GetProcessType()) {
