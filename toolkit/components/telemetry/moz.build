@@ -39,7 +39,6 @@ EXPORTS.mozilla += [
 ]
 
 SOURCES += [
-    'HangReports.cpp',
     'core/ipc/TelemetryIPC.cpp',
     'core/ipc/TelemetryIPCAccumulator.cpp',
     'core/Telemetry.cpp',
