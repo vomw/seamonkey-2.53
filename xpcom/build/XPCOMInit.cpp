@@ -116,7 +116,6 @@ extern nsresult nsStringInputStreamConstructor(nsISupports*, REFNSIID, void**);
 #include "mozilla/ScriptPreloader.h"
 #include "mozilla/SystemGroup.h"
 #include "mozilla/Telemetry.h"
-#include "mozilla/BackgroundHangMonitor.h"
 
 #include "nsChromeRegistry.h"
 #include "nsChromeProtocolHandler.h"
@@ -166,7 +165,6 @@ static AtExitManager* sExitManager;
 static MessageLoop* sMessageLoop;
 static bool sCommandLineWasInitialized;
 static BrowserProcessSubThread* sIOThread;
-static BackgroundHangMonitor* sMainHangMonitor;
 
 } /* anonymous namespace */
 
@@ -722,13 +720,8 @@ NS_InitXPCOM2(nsIServiceManager** aResult,
   mozilla::Telemetry::Init();
 
   mozilla::HangMonitor::Startup();
-  mozilla::BackgroundHangMonitor::Startup();
 
   const MessageLoop* const loop = MessageLoop::current();
-  sMainHangMonitor = new mozilla::BackgroundHangMonitor(
-    loop->thread_name().c_str(),
-    loop->transient_hang_timeout(),
-    loop->permanent_hang_timeout());
 
   return NS_OK;
 }
@@ -775,7 +768,6 @@ NS_InitMinimalXPCOM()
   SharedThreadPool::InitStatics();
   mozilla::Telemetry::Init();
   mozilla::HangMonitor::Startup();
-  mozilla::BackgroundHangMonitor::Startup();
 
   return NS_OK;
 }
@@ -1062,11 +1054,6 @@ ShutdownXPCOM(nsIServiceManager* aServMgr)
   Omnijar::CleanUp();
 
   HangMonitor::Shutdown();
-
-  delete sMainHangMonitor;
-  sMainHangMonitor = nullptr;
-
-  BackgroundHangMonitor::Shutdown();
 
   NS_LogTerm();
 
