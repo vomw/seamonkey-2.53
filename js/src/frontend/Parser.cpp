@@ -9147,8 +9147,15 @@ Parser<ParseHandler, CharT>::checkLabelOrIdentifierReference(PropertyName* ident
         return true;
     if (TokenKindIsContextualKeyword(tt)) {
         if (tt == TOK_YIELD) {
-            errorAt(offset, JSMSG_RESERVED_ID, "yield");
-            return false;
+            if (yieldHandling == YieldIsKeyword) {
+                errorAt(offset, JSMSG_RESERVED_ID, "yield");
+                return false;
+            }
+            if (pc->sc()->needStrictChecks()) {
+                if (!strictModeErrorAt(offset, JSMSG_RESERVED_ID, "yield"))
+                    return false;
+            }
+            return true;
         }
         if (tt == TOK_AWAIT) {
             if (awaitIsKeyword()) {

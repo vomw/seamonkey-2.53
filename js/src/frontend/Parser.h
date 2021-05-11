@@ -175,9 +175,9 @@ class ParserBase : public StrictModeGetter
     // whether it's prohibited due to strictness, JS version, or occurrence
     // inside a star generator.
     bool yieldExpressionsSupported() {
-        return (!pc->isAsync()) ||
-                pc->isStarGenerator() ||
-                pc->isLegacyGenerator();
+      return (options().isProbablySystemOrAddonCode && !pc->isAsync()) ||
+             pc->isStarGenerator() ||
+             pc->isLegacyGenerator();
     }
 
     virtual bool strictMode() { return pc->sc()->strict(); }
