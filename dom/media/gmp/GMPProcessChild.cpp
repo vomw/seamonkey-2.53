@@ -8,7 +8,6 @@
 #include "base/command_line.h"
 #include "base/string_util.h"
 #include "mozilla/ipc/IOThreadChild.h"
-#include "mozilla/BackgroundHangMonitor.h"
 
 using mozilla::ipc::IOThreadChild;
 
@@ -44,8 +43,6 @@ GMPProcessChild::Init(int aArgc, char* aArgv[])
 #error Not implemented
 #endif
 
-  BackgroundHangMonitor::Startup();
-
   return mPlugin.Init(pluginFilename,
                       ParentPid(),
                       IOThreadChild::message_loop(),
@@ -53,10 +50,7 @@ GMPProcessChild::Init(int aArgc, char* aArgv[])
 }
 
 void
-GMPProcessChild::CleanUp()
-{
-  BackgroundHangMonitor::Shutdown();
-}
+GMPProcessChild::CleanUp() {}
 
 } // namespace gmp
 } // namespace mozilla
