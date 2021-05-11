@@ -11,8 +11,6 @@
 #include "base/scoped_nsautorelease_pool.h"
 #include "GeckoProfiler.h"
 
-#include "mozilla/BackgroundHangMonitor.h"
-
 namespace base {
 
 MessagePumpDefault::MessagePumpDefault()
@@ -24,20 +22,14 @@ void MessagePumpDefault::Run(Delegate* delegate) {
   DCHECK(keep_running_) << "Quit must have been called outside of Run!";
 
   const MessageLoop* const loop = MessageLoop::current();
-  mozilla::BackgroundHangMonitor hangMonitor(
-    loop->thread_name().c_str(),
-    loop->transient_hang_timeout(),
-    loop->permanent_hang_timeout());
 
   for (;;) {
     ScopedNSAutoreleasePool autorelease_pool;
 
-    hangMonitor.NotifyActivity();
     bool did_work = delegate->DoWork();
     if (!keep_running_)
       break;
 
-    hangMonitor.NotifyActivity();
     did_work |= delegate->DoDelayedWork(&delayed_work_time_);
     if (!keep_running_)
       break;
@@ -45,7 +37,6 @@ void MessagePumpDefault::Run(Delegate* delegate) {
     if (did_work)
       continue;
 
-    hangMonitor.NotifyActivity();
     did_work = delegate->DoIdleWork();
     if (!keep_running_)
       break;
@@ -54,7 +45,6 @@ void MessagePumpDefault::Run(Delegate* delegate) {
       continue;
 
     if (delayed_work_time_.is_null()) {
-      hangMonitor.NotifyWait();
       AUTO_PROFILER_LABEL("MessagePumpDefault::Run:Wait", OTHER);
       {
         AUTO_PROFILER_THREAD_SLEEP;
@@ -63,7 +53,6 @@ void MessagePumpDefault::Run(Delegate* delegate) {
     } else {
       TimeDelta delay = delayed_work_time_ - TimeTicks::Now();
       if (delay > TimeDelta()) {
-        hangMonitor.NotifyWait();
         AUTO_PROFILER_LABEL("MessagePumpDefault::Run:Wait", OTHER);
         {
           AUTO_PROFILER_THREAD_SLEEP;
