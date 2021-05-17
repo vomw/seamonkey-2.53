@@ -96,6 +96,6 @@ class MochitestCommands(MachCommandBase):
     @Command('mochitest', category='testing',
              description='Run the mochitest harness.',
              parser=setup_argument_parser)
-    def mochitest(self, **kwargs):
+    def mochitest(self, command_context, **kwargs):
         self._mach_context.activate_mozharness_venv()
         return run_test(self._mach_context, False, **kwargs)

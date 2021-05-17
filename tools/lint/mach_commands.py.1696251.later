@@ -1,0 +1,18 @@
+--- mach_commands.py
++++ mach_commands.py
+     @Command(
+         "format",
+         category="devenv",
+         description="Format files, alternative to 'lint --fix' ",
+         parser=setup_argument_parser,
+     )
+-    def format(self, paths, extra_args=[], **kwargs):
++    def format(self, command_context, paths, extra_args=[], **kwargs):
+         linters = kwargs["linters"]
+ 
+         if not linters:
+             linters = VALID_FORMATTERS
+         else:
+             invalid_linters = set(linters) - VALID_FORMATTERS
+             if invalid_linters:
+                 print(

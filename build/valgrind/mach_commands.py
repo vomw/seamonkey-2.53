@@ -39,7 +39,7 @@ class MachCommands(MachCommandBase):
                      help='Specify a suppression file for Valgrind to use. Use '
                      '--suppression multiple times to specify multiple suppression '
                      'files.')
-    def valgrind_test(self, suppressions):
+    def valgrind_test(self, command_context, suppressions):
 
         from mozfile import TemporaryDirectory
         from mozhttpd import MozHttpd

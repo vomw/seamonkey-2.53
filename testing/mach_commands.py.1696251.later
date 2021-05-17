@@ -1,0 +1,145 @@
+--- mach_commands.py
++++ mach_commands.py
+@@ -165,16 +165,17 @@ class AddTest(MachCommandBase):
+     @Command(
+         "addtest",
+         category="testing",
+         description="Generate tests based on templates",
+         parser=create_parser_addtest,
+     )
+     def addtest(
+         self,
++        command_context,
+         suite=None,
+         test=None,
+         doc=None,
+         overwrite=False,
+         editor=MISSING_ARG,
+         **kwargs
+     ):
+         import addtest
+@@ -692,17 +693,17 @@ def get_jsshell_parser():
+ @CommandProvider
+ class JsShellTests(MachCommandBase):
+     @Command(
+         "jsshell-bench",
+         category="testing",
+         parser=get_jsshell_parser,
+         description="Run benchmarks in the SpiderMonkey JS shell.",
+     )
+-    def run_jsshelltests(self, **kwargs):
++    def run_jsshelltests(self, command_context, **kwargs):
+         self.activate_virtualenv()
+         from jsshell import benchmark
+ 
+         return benchmark.run(**kwargs)
+ 
+ 
+ @CommandProvider
+ class CramTest(MachCommandBase):
+@@ -756,17 +759,17 @@ class CramTest(MachCommandBase):
+ 
+ @CommandProvider
+ class TestInfoCommand(MachCommandBase):
+     from datetime import date, timedelta
+ 
+     @Command(
+         "test-info", category="testing", description="Display historical test results."
+     )
+-    def test_info(self):
++    def test_info(self, command_context):
+         """
+         All functions implemented as subcommands.
+         """
+ 
+     @SubCommand(
+         "test-info",
+         "tests",
+         description="Display historical test result summary for named tests.",
+@@ -790,16 +793,17 @@ class TestInfoCommand(MachCommandBase):
+     @CommandArgument(
+         "--show-bugs",
+         action="store_true",
+         help="Retrieve and display related Bugzilla bugs.",
+     )
+     @CommandArgument("--verbose", action="store_true", help="Enable debug logging.")
+     def test_info_tests(
+         self,
++        command_context,
+         test_names,
+         start,
+         end,
+         show_info,
+         show_bugs,
+         verbose,
+     ):
+         import testinfo
+@@ -870,16 +874,17 @@ class TestInfoCommand(MachCommandBase):
+         dest="show_components",
+         default=True,
+         help="Do not categorize by bugzilla component.",
+     )
+     @CommandArgument("--output-file", help="Path to report file.")
+     @CommandArgument("--verbose", action="store_true", help="Enable debug logging.")
+     def test_report(
+         self,
++        command_context,
+         components,
+         flavor,
+         subsuite,
+         paths,
+         show_manifests,
+         show_tests,
+         show_summary,
+         show_annotations,
+@@ -892,17 +897,17 @@ class TestInfoCommand(MachCommandBase):
+         import testinfo
+         from mozbuild.build_commands import Build
+ 
+         try:
+             self.config_environment
+         except BuildEnvironmentNotFoundException:
+             print("Looks like configure has not run yet, running it now...")
+             builder = Build(self._mach_context, None)
+-            builder.configure()
++            builder.configure(command_context)
+ 
+         ti = testinfo.TestInfoReport(verbose)
+         ti.report(
+             components,
+             flavor,
+             subsuite,
+             paths,
+             show_manifests,
+@@ -929,48 +934,48 @@ class TestInfoCommand(MachCommandBase):
+         "--after", help="The second (later) report file; path to local file or url."
+     )
+     @CommandArgument(
+         "--output-file",
+         help="Path to report file to be written. If not specified, report"
+         "will be written to standard output.",
+     )
+     @CommandArgument("--verbose", action="store_true", help="Enable debug logging.")
+-    def test_report_diff(self, before, after, output_file, verbose):
++    def test_report_diff(self, command_context, before, after, output_file, verbose):
+         import testinfo
+ 
+         ti = testinfo.TestInfoReport(verbose)
+         ti.report_diff(before, after, output_file)
+ 
+ 
+ @CommandProvider
+ class RustTests(MachCommandBase):
+     @Command(
+         "rusttests",
+         category="testing",
+         conditions=[conditions.is_non_artifact_build],
+         description="Run rust unit tests (via cargo test).",
+     )
+-    def run_rusttests(self, **kwargs):
++    def run_rusttests(self, command_context, **kwargs):
+         return self._mach_context.commands.dispatch(
+             "build",
+             self._mach_context,
+             what=["pre-export", "export", "recurse_rusttests"],
+         )

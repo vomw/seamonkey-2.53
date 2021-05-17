@@ -1,0 +1,21 @@
+--- mach_commands.py
++++ mach_commands.py
+@@ -12,17 +12,17 @@ from mozpack.files import FileFinder
+ 
+ 
+ @CommandProvider
+ class MachCommands(MachCommandBase):
+     """TPS tests for Sync."""
+ 
+     @Command("tps-build", category="testing", description="Build TPS add-on.")
+     @CommandArgument("--dest", default=None, help="Where to write add-on.")
+-    def build(self, dest):
++    def build(self, command_context, dest):
+         src = os.path.join(
+             self.topsrcdir, "services", "sync", "tps", "extensions", "tps"
+         )
+         dest = os.path.join(
+             dest or os.path.join(self.topobjdir, "services", "sync"), "tps.xpi"
+         )
+ 
+         if not os.path.exists(os.path.dirname(dest)):

@@ -23,7 +23,7 @@ class Perftest(MachCommandBase):
         parser=get_perftest_parser,
     )
     def run_perftest(
-        self, flavor="script", test_objects=None, resolve_tests=True, **kwargs
+        self, command_context, flavor="script", test_objects=None, resolve_tests=True, **kwargs
     ):
         from mozperftest import get_env, get_metadata
 

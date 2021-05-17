@@ -199,7 +199,7 @@ class MachCommands(MachCommandBase):
              category='testing',
              description='Run reftests (layout and graphics correctness).',
              parser=get_parser)
-    def run_reftest(self, **kwargs):
+    def run_reftest(self, command_context, **kwargs):
         kwargs["suite"] = "reftest"
         return self._run_reftest(**kwargs)
 
@@ -207,7 +207,7 @@ class MachCommands(MachCommandBase):
              category='testing',
              description='Run js/src/tests in the browser.',
              parser=get_parser)
-    def run_jstestbrowser(self, **kwargs):
+    def run_jstestbrowser(self, command_context, **kwargs):
         self._mach_context.commands.dispatch("build",
                                              self._mach_context,
                                              what=["stage-jstests"])
@@ -218,7 +218,7 @@ class MachCommands(MachCommandBase):
              category='testing',
              description='Run crashtests (Check if crashes on a page).',
              parser=get_parser)
-    def run_crashtest(self, **kwargs):
+    def run_crashtest(self, command_context, **kwargs):
         kwargs["suite"] = "crashtest"
         return self._run_reftest(**kwargs)
 

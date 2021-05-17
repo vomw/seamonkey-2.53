@@ -79,9 +79,8 @@ class Watch(MachCommandBase):
              conditions=[conditions.is_firefox])
     @CommandArgument('-v', '--verbose', action='store_true',
                      help='Verbose output for what commands the watcher is running.')
-    def watch(self, verbose=False):
+    def watch(self, command_context, verbose=False):
         """Watch and re-build the source tree."""
-
         if not conditions.is_artifact_build(self):
             print('mach watch requires an artifact build. See '
                   'https://developer.mozilla.org/docs/Mozilla/Developer_guide/Build_Instructions/Simple_Firefox_build')  # noqa
@@ -116,7 +115,7 @@ class CargoProvider(MachCommandBase):
 
     @Command('cargo', category='build',
              description='Invoke cargo in useful ways.')
-    def cargo(self):
+    def cargo(self, command_context):
         self._sub_mach(['help', 'cargo'])
         return 1
 
@@ -125,7 +124,9 @@ class CargoProvider(MachCommandBase):
     @CommandArgument('--all-crates', default=None, action='store_true',
                      help='Check all of the crates in the tree.')
     @CommandArgument('crates', default=None, nargs='*', help='The crate name(s) to check.')
-    def check(self, all_crates=None, crates=None):
+    def check(
+        self, command_context, all_crates=None, crates=None,
+    ):
         # XXX duplication with `mach vendor rust`
         crates_and_roots = {
             'gkrust': 'toolkit/library/rust',
@@ -170,7 +171,7 @@ class Doctor(MachCommandBase):
              description='')
     @CommandArgument('--fix', default=None, action='store_true',
                      help='Attempt to fix found problems.')
-    def doctor(self, fix=None):
+    def doctor(self, command_context, fix=None):
         self.activate_virtualenv()
         from mozbuild.doctor import Doctor
         doctor = Doctor(self.topsrcdir, self.topobjdir, fix)
@@ -189,7 +190,7 @@ class Clobber(MachCommandBase):
              ', '.join(CLOBBER_CHOICES)))
     @CommandArgument('--full', action='store_true',
                      help='Perform a full clobber')
-    def clobber(self, what, full=False):
+    def clobber(self, command_context, what, full=False):
         """Clean up the source and object directories.
 
         Performing builds and running various commands generate various files.
@@ -262,7 +263,7 @@ class Logs(MachCommandBase):
     @CommandArgument('log_file', nargs='?', type=argparse.FileType('rb'),
                      help='Filename to read log data from. Defaults to the log of the last '
                      'mach command.')
-    def show_log(self, log_file=None):
+    def show_log(self, command_context, log_file=None):
         if not log_file:
             path = self._get_state_filename('last_log.json')
             log_file = open(path, 'rb')
@@ -339,7 +340,7 @@ class Warnings(MachCommandBase):
     @CommandArgument('report', default=None, nargs='?',
                      help='Warnings report to display. If not defined, show the most '
                      'recent report.')
-    def summary(self, directory=None, report=None):
+    def summary(self, command_context, directory=None, report=None):
         database = self.database
 
         if directory:
@@ -369,7 +370,7 @@ class Warnings(MachCommandBase):
     @CommandArgument('report', default=None, nargs='?',
                      help='Warnings report to display. If not defined, show the most '
                      'recent report.')
-    def list(self, directory=None, flags=None, report=None):
+    def list(self, command_context, directory=None, flags=None, report=None):
         database = self.database
 
         by_name = sorted(database.warnings)
@@ -440,7 +441,7 @@ class GTestCommands(MachCommandBase):
                      group='debugging',
                      help='Command-line arguments to pass to the debugger itself; '
                      'split as the Bourne shell would.')
-    def gtest(self, shuffle, jobs, gtest_filter, tbpl_parser, debug, debugger,
+    def gtest(self, command_context, shuffle, jobs, gtest_filter, tbpl_parser, debug, debugger,
               debugger_args):
 
         # We lazy build gtest because it's slow to link
@@ -581,7 +582,7 @@ class Package(MachCommandBase):
              description='Package the built product for distribution as an APK, DMG, etc.')
     @CommandArgument('-v', '--verbose', action='store_true',
                      help='Verbose output for what commands the packaging process is running.')
-    def package(self, verbose=False):
+    def package(self, command_context, verbose=False):
         ret = self._run_make(directory=".", target='package',
                              silent=not verbose, ensure_exit_code=False)
         if ret == 0:
@@ -598,7 +599,7 @@ class Install(MachCommandBase):
              description='Install the package on the machine (or device in the case of Android).')
     @CommandArgument('--verbose', '-v', action='store_true',
                      help='Print verbose output when installing.')
-    def install(self, verbose=False):
+    def install(self, command_context, verbose=False):
         if conditions.is_android(self):
             from mozrunner.devices.android_device import verify_android_device
             verify_android_device(self, verbose=verbose)
@@ -719,7 +720,7 @@ class RunProgram(MachCommandBase):
              conditions=[conditions.has_build],
              parser=setup_run_parser,
              description='Run the compiled program, possibly under a debugger or DMD.')
-    def run(self, **kwargs):
+    def run(self, command_context, **kwargs):
         if conditions.is_android(self):
             return self._run_android(**kwargs)
         return self._run_desktop(**kwargs)
@@ -940,7 +941,7 @@ class Buildsymbols(MachCommandBase):
 
     @Command('buildsymbols', category='post-build',
              description='Produce a package of Breakpad-format symbols.')
-    def buildsymbols(self):
+    def buildsymbols(self, command_context):
         return self._run_make(directory=".", target='buildsymbols', ensure_exit_code=False)
 
 
@@ -955,7 +956,7 @@ class MachDebug(MachCommandBase):
                      help='Output to the given file.')
     @CommandArgument('--verbose', '-v', action='store_true',
                      help='Print verbose output.')
-    def environment(self, format, output=None, verbose=False):
+    def environment(self, command_context, format, output=None, verbose=False):
         func = getattr(self, '_environment_%s' % format.replace('.', '_'))
 
         if output:
@@ -1048,7 +1049,7 @@ class Repackage(MachCommandBase):
     '''
     @Command('repackage', category='misc',
              description='Repackage artifacts into different formats.')
-    def repackage(self):
+    def repackage(self, command_context):
         print("Usage: ./mach repackage [dmg|installer|mar] [args...]")
 
     @SubCommand('repackage', 'dmg',
@@ -1057,7 +1058,7 @@ class Repackage(MachCommandBase):
                      help='Input filename')
     @CommandArgument('--output', '-o', type=str, required=True,
                      help='Output filename')
-    def repackage_dmg(self, input, output):
+    def repackage_dmg(self, command_context, input, output):
         if not os.path.exists(input):
             print('Input file does not exist: %s' % input)
             return 1
@@ -1086,7 +1087,7 @@ class Repackage(MachCommandBase):
                      help='Path to the self-extraction stub.')
     @CommandArgument('--use-upx', required=False, action='store_true',
                      help='Run UPX on the self-extraction stub.')
-    def repackage_installer(self, tag, setupexe, package, output, package_name, sfx_stub, use_upx):
+    def repackage_installer(self, command_context, tag, setupexe, package, output, package_name, sfx_stub, use_upx):
         from mozbuild.repackaging.installer import repackage_installer
         repackage_installer(
             topsrcdir=self.topsrcdir,
@@ -1111,7 +1112,7 @@ class Repackage(MachCommandBase):
                      help='The archtecture you are building.')
     @CommandArgument('--mar-channel-id', type=str,
                      help='Mar channel id')
-    def repackage_mar(self, input, mar, output, arch, mar_channel_id):
+    def repackage_mar(self, command_context, input, mar, output, arch, mar_channel_id):
         from mozbuild.repackaging.mar import repackage_mar
         repackage_mar(
             self.topsrcdir,
@@ -1134,7 +1135,7 @@ class CreateMachEnvironment(MachCommandBase):
         '-f', '--force', action='store_true',
         help=('Force re-creating the virtualenv even if it is already '
               'up-to-date.'))
-    def create_mach_environment(self, force=False):
+    def create_mach_environment(self, command_context, force=False):
         from mozboot.util import get_mach_virtualenv_root
         from mozbuild.virtualenv import VirtualenvManager
 
