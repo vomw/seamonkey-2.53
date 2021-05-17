@@ -213,7 +213,7 @@ class MozregressionCommand(MachCommandBase):
              description=("Regression range finder for nightly"
                           " and inbound builds."),
              parser=mozregression_create_parser)
-    def run(self, **options):
+    def run(self, command_context, **options):
         self.activate_virtualenv()
         mozregression = mozregression_import()
         mozregression.run(options)

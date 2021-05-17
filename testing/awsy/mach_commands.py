@@ -223,7 +223,7 @@ class MachCommands(MachCommandBase):
     @CommandArgument('--dmd', group='AWSY', action='store_true',
                      dest='dmd', default=False,
                      help='Enable DMD during testing. Requires a DMD-enabled build.')
-    def run_awsy_test(self, tests, **kwargs):
+    def run_awsy_test(self, command_context, tests, **kwargs):
         """mach awsy-test runs the in-tree version of the Are We Slim Yet
         (AWSY) tests.
 

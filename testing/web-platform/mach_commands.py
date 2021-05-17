@@ -409,7 +409,7 @@ class MachCommands(MachCommandBase):
              category="testing",
              conditions=[conditions.is_firefox],
              parser=create_parser_wpt)
-    def run_web_platform_tests(self, **params):
+    def run_web_platform_tests(self, command_context, **params):
         self.setup()
 
         if "test_objects" in params:
@@ -425,13 +425,13 @@ class MachCommands(MachCommandBase):
              category="testing",
              conditions=[conditions.is_firefox],
              parser=create_parser_wpt)
-    def run_wpt(self, **params):
+    def run_wpt(self, command_context, **params):
         return self.run_web_platform_tests(**params)
 
     @Command("web-platform-tests-update",
              category="testing",
              parser=create_parser_update)
-    def update_web_platform_tests(self, **params):
+    def update_web_platform_tests(self, command_context, **params):
         self.setup()
         self.virtualenv_manager.install_pip_package('html5lib==0.99')
         self.virtualenv_manager.install_pip_package('requests')
@@ -441,7 +441,7 @@ class MachCommands(MachCommandBase):
     @Command("wpt-update",
              category="testing",
              parser=create_parser_update)
-    def update_wpt(self, **params):
+    def update_wpt(self, command_context, **params):
         return self.update_web_platform_tests(**params)
 
     @Command("web-platform-tests-reduce",
@@ -477,7 +477,7 @@ class MachCommands(MachCommandBase):
     @Command("wpt-manifest-update",
              category="testing",
              parser=create_parser_manifest_update)
-    def wpt_manifest_update(self, **params):
+    def wpt_manifest_update(self, command_context, **params):
         self.setup()
         wpt_manifest_updater = self._spawn(WPTManifestUpdater)
         return wpt_manifest_updater.run_update(**params)
@@ -486,7 +486,7 @@ class MachCommands(MachCommandBase):
              category="testing",
              description="Get a mapping from test ids to files",
              parser=create_parser_testpaths)
-    def wpt_test_paths(self, **params):
+    def wpt_test_paths(self, command_context, **params):
         runner = self._spawn(WebPlatformTestsTestPathsRunner)
         runner.run(**params)
         return 0

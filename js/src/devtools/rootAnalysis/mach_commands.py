@@ -91,14 +91,14 @@ class MachCommands(MachCommandBase):
 
     @Command('hazards', category='build', order='declaration',
              description='Commands for running the static analysis for GC rooting hazards')
-    def hazards(self):
+    def hazards(self, command_context):
         """Commands related to performing the GC rooting hazard analysis"""
         print("See `mach hazards --help` for a list of subcommands")
 
     @inherit_command_args('artifact', 'toolchain')
     @SubCommand('hazards', 'bootstrap',
                 description='Install prerequisites for the hazard analysis')
-    def bootstrap(self, **kwargs):
+    def bootstrap(self, command_context, **kwargs):
         orig_dir = os.getcwd()
         os.chdir(self.tools_dir)
         try:
@@ -115,7 +115,7 @@ class MachCommands(MachCommandBase):
                 description='Build a shell for the hazard analysis')
     @CommandArgument('--mozconfig', default=None, metavar='FILENAME',
                      help='Build with the given mozconfig.')
-    def build_shell(self, **kwargs):
+    def build_shell(self, command_context, **kwargs):
         '''Build a JS shell to use to run the rooting hazard analysis.'''
         # The JS shell requires some specific configuration settings to execute
         # the hazard analysis code, and configuration is done via mozconfig.
@@ -198,7 +198,7 @@ class MachCommands(MachCommandBase):
                 description='Gather analysis data by compiling the given application')
     @CommandArgument('--application', default='browser',
                      help='Build the given application.')
-    def gather_hazard_data(self, application=None):
+    def gather_hazard_data(self, command_context, application=None):
         '''Gather analysis information by compiling the tree'''
         shell_path = self.ensure_shell()
         objdir = os.path.join(self.topsrcdir, "obj-analyzed")
@@ -240,7 +240,7 @@ class MachCommands(MachCommandBase):
                      help='Build with the given mozconfig.')
     @CommandArgument('--application', default='browser',
                      help='Build the given application.')
-    def inner_compile(self, **kwargs):
+    def inner_compile(self, command_context, **kwargs):
         '''Build a source tree and gather analysis information while running
            under the influence of the analysis collection server.'''
 
@@ -297,7 +297,7 @@ class MachCommands(MachCommandBase):
 
     @SubCommand('hazards', 'analyze',
                 description='Analyzed gathered data for rooting hazards')
-    def analyze(self):
+    def analyze(self, command_context):
         '''Analyzed gathered data for rooting hazards'''
         args = [
             os.path.join(self.script_dir, "analyze.py"),

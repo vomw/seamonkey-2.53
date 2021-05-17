@@ -87,7 +87,7 @@ class Test(MachCommandBase):
     @Command('test', category='testing',
              description='Run tests (detects the kind of test and runs it).',
              parser=get_test_parser)
-    def test(self, what, extra_args, **log_args):
+    def test(self, command_context, what, extra_args, **log_args):
         """Run tests from names or paths.
 
         mach test accepts arguments specifying which tests to run. Each argument
@@ -181,7 +181,7 @@ class MachCommands(MachCommandBase):
                      help='Test to run. Can be specified as one or more files or '
                      'directories, or omitted. If omitted, the entire test suite is '
                      'executed.')
-    def run_cppunit_test(self, **params):
+    def run_cppunit_test(self, command_context, **params):
         from mozlog import commandline
 
         log = params.get('log')
@@ -271,7 +271,7 @@ class SpiderMonkeyTests(MachCommandBase):
     @CommandArgument('--shell', help='The shell to be used')
     @CommandArgument('params', nargs=argparse.REMAINDER,
                      help="Extra arguments to pass down to the test harness.")
-    def run_jittests(self, shell, params):
+    def run_jittests(self, command_context, shell, params):
         import subprocess
 
         self.virtualenv_manager.ensure()
@@ -291,7 +291,7 @@ class SpiderMonkeyTests(MachCommandBase):
     @CommandArgument('test_name', nargs='?', metavar='N',
                      help='Test to run. Can be a prefix or omitted. If '
                      'omitted, the entire test suite is executed.')
-    def run_jsapitests(self, test_name=None):
+    def run_jsapitests(self, command_context, test_name=None):
         import subprocess
 
         jsapi_tests_cmd = [
@@ -326,7 +326,9 @@ class CramTest(MachCommandBase):
     @CommandArgument('cram_args', nargs=argparse.REMAINDER,
                      help="Extra arguments to pass down to the cram binary. See "
                           "'./mach python -m cram -- -h' for a list of available options.")
-    def cramtest(self, cram_args=None, test_paths=None, test_objects=None):
+    def cramtest(
+        self, command_context, cram_args=None, test_paths=None, test_objects=None
+    ):
         self.activate_virtualenv()
         import mozinfo
         from manifestparser import TestManifest
@@ -868,7 +870,7 @@ class TestFluentMigration(MachCommandBase):
              description="Test Fluent migration recipes.")
     @CommandArgument('test_paths', nargs='*', metavar='N',
                      help="Recipe paths to test.")
-    def run_migration_tests(self, test_paths=None, **kwargs):
+    def run_migration_tests(self, command_context, test_paths=None, **kwargs):
         if not test_paths:
             test_paths = []
         self.activate_virtualenv()

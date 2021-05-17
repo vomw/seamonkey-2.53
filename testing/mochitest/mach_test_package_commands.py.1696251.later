@@ -1,0 +1,12 @@
+--- mach_test_package_commands.py
++++ mach_test_package_commands.py
+@@ -196,21 +196,21 @@ def setup_junit_argument_parser():
+         "geckoview-junit",
+         category="testing",
+         description="Run the geckoview-junit harness.",
+         parser=setup_junit_argument_parser,
+     )
+-    def geckoview_junit(self, **kwargs):
++    def geckoview_junit(self, command_context, **kwargs):
+         self._mach_context.activate_mozharness_venv()
+         return run_test(self._mach_context, True, **kwargs)

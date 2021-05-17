@@ -260,7 +260,14 @@ class MachCommands(MachCommandBase):
              conditions=[functools.partial(conditions.is_buildapp_in, apps=SUPPORTED_APPS)],
              description='Run any flavor of mochitest (integration test).',
              parser=setup_argument_parser)
-    def run_mochitest_general(self, flavor=None, test_objects=None, resolve_tests=True, **kwargs):
+    def run_mochitest_general(
+        self,
+        command_context,
+        flavor=None,
+        test_objects=None,
+        resolve_tests=True,
+        **kwargs
+    ):
         from mochitest_options import ALL_FLAVORS
         from mozlog.commandline import setup_logging
         from mozlog.handlers import StreamHandler

@@ -34,7 +34,7 @@ class MozbuildFileCommands(MachCommandBase):
                      help='Symbol to view help on. If not specified, all will be shown.')
     @CommandArgument('--name-only', '-n', default=False, action='store_true',
                      help='Print symbol names only.')
-    def reference(self, symbol, name_only=False):
+    def reference(self, command_context, symbol, name_only=False):
         # mozbuild.sphinx imports some Sphinx modules, so we need to be sure
         # the optional Sphinx package is installed.
         self.activate_virtualenv()
@@ -88,7 +88,7 @@ class MozbuildFileCommands(MachCommandBase):
 
     @Command('file-info', category='build-dev',
              description='Query for metadata about files.')
-    def file_info(self):
+    def file_info(self, command_context):
         """Show files metadata derived from moz.build files.
 
         moz.build files contain "Files" sub-contexts for declaring metadata
@@ -103,7 +103,7 @@ class MozbuildFileCommands(MachCommandBase):
                      help='Output format', dest='fmt')
     @CommandArgument('paths', nargs='+',
                      help='Paths whose data to query')
-    def file_info_bugzilla(self, paths, rev=None, fmt=None):
+    def file_info_bugzilla(self, command_context, paths, rev=None, fmt=None):
         """Show Bugzilla component for a set of files.
 
         Given a requested set of files (which can be specified using
@@ -152,7 +152,7 @@ class MozbuildFileCommands(MachCommandBase):
                      help='Output format')
     @CommandArgument('paths', nargs='+',
                      help='Paths whose data to query')
-    def file_info_missing_bugzilla(self, paths, rev=None, fmt=None):
+    def file_info_missing_bugzilla(self, command_context, paths, rev=None, fmt=None):
         missing = set()
 
         try:
@@ -177,7 +177,7 @@ class MozbuildFileCommands(MachCommandBase):
     @SubCommand('file-info', 'bugzilla-automation',
                 'Perform Bugzilla metadata analysis as required for automation')
     @CommandArgument('out_dir', help='Where to write files')
-    def bugzilla_automation(self, out_dir):
+    def bugzilla_automation(self, command_context, out_dir):
         """Analyze and validate Bugzilla metadata as required by automation.
 
         This will write out JSON and gzipped JSON files for Bugzilla metadata.
@@ -332,7 +332,7 @@ class MozbuildFileCommands(MachCommandBase):
                 'Show the combined SCHEDULES for the files listed.')
     @CommandArgument('paths', nargs='+',
                      help='Paths whose data to query')
-    def file_info_schedules(self, paths):
+    def file_info_schedules(self, command_context, paths):
         """Show what is scheduled by the given files.
 
         Given a requested set of files (which can be specified using
