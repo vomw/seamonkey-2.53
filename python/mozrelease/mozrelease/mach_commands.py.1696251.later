@@ -1,0 +1,80 @@
+--- mach_commands.py
++++ mach_commands.py
+@@ -23,17 +23,17 @@ from mozilla_version.gecko import GeckoV
+ 
+ @CommandProvider
+ class MachCommands(MachCommandBase):
+     @Command(
+         "release",
+         category="release",
+         description="Task that are part of the release process.",
+     )
+-    def release(self):
++    def release(self, command_context):
+         """
+         The release subcommands all relate to the release process.
+         """
+ 
+     @SubCommand(
+         "release",
+         "buglist",
+         description="Generate list of bugs since the last release.",
+@@ -42,17 +42,17 @@ class MachCommands(MachCommandBase):
+         "--version",
+         required=True,
+         type=GeckoVersion.parse,
+         help="The version being built.",
+     )
+     @CommandArgument("--product", required=True, help="The product being built.")
+     @CommandArgument("--repo", help="The repo being built.")
+     @CommandArgument("--revision", required=True, help="The revision being built.")
+-    def buglist(self, version, product, revision, repo):
++    def buglist(self, command_context, version, product, revision, repo):
+         self.setup_logging()
+         from mozrelease.buglist_creator import create_bugs_url
+ 
+         print(
+             create_bugs_url(
+                 product=product,
+                 current_version=version,
+                 current_revision=revision,
+@@ -79,17 +79,17 @@ class MachCommands(MachCommandBase):
+         required=True,
+         help="The version being built.",
+     )
+     @CommandArgument("--product", required=True, help="The product being built.")
+     @CommandArgument("--repo", required=True, help="The repo being built.")
+     @CommandArgument("--revision", required=True, help="The revision being built.")
+     @CommandArgument("--build-number", required=True, help="The build number")
+     @CommandArgument("--task-group-id", help="The task group of the build.")
+-    def buglist_email(self, **options):
++    def buglist_email(self, command_context, **options):
+         self.setup_logging()
+         from mozrelease.buglist_creator import email_release_drivers
+ 
+         email_release_drivers(**options)
+ 
+     @SubCommand(
+         "release",
+         "push-scriptworker-canary",
+@@ -110,17 +110,19 @@ class MachCommands(MachCommandBase):
+         dest="scriptworkers",
+         help="Scriptworker to run canary for (may be specified more than once).",
+     )
+     @CommandArgument(
+         "--ssh-key-secret",
+         required=False,
+         help="Taskcluster secret with ssh-key to use for hg.mozilla.org",
+     )
+-    def push_scriptworker_canary(self, scriptworkers, addresses, ssh_key_secret):
++    def push_scriptworker_canary(
++        self, command_context, scriptworkers, addresses, ssh_key_secret
++    ):
+         self.setup_logging()
+         from mozrelease.scriptworker_canary import push_canary
+ 
+         push_canary(
+             scriptworkers=scriptworkers,
+             addresses=addresses,
+             ssh_key_secret=ssh_key_secret,
+         )

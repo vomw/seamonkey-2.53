@@ -1,0 +1,21 @@
+--- mach_commands.py
++++ mach_commands.py
+@@ -526,17 +531,17 @@ class GeckoviewJunitCommands(MachCommand
+     )
+     @CommandArgument(
+         "--no-install",
+         help="Do not try to install application on device before "
+         + "running (default: False)",
+         action="store_true",
+         default=False,
+     )
+-    def run_junit(self, no_install, **kwargs):
++    def run_junit(self, command_context, no_install, **kwargs):
+         self._ensure_state_subdir_exists(".")
+ 
+         from mozrunner.devices.android_device import (
+             get_adb_path,
+             verify_android_device,
+             InstallIntent,
+         )
+ 

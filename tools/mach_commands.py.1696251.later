@@ -1,0 +1,132 @@
+--- mach_commands.py
++++ mach_commands.py
+@@ -33,17 +33,17 @@ def _get_busted_bugs(payload):
+ 
+ @CommandProvider
+ class BustedProvider(MachCommandBase):
+     @Command(
+         "busted",
+         category="misc",
+         description="Query known bugs in our tooling, and file new ones.",
+     )
+-    def busted_default(self):
++    def busted_default(self, command_context):
+         unresolved = _get_busted_bugs({"resolution": "---"})
+         creation_time = datetime.now() - timedelta(days=15)
+         creation_time = creation_time.strftime("%Y-%m-%dT%H-%M-%SZ")
+         resolved = _get_busted_bugs({"creation_time": creation_time})
+         resolved = [bug for bug in resolved if bug["resolution"]]
+         all_bugs = sorted(
+             unresolved + resolved, key=itemgetter("last_change_time"), reverse=True
+         )
+@@ -67,17 +67,17 @@ class BustedProvider(MachCommandBase):
+         "against",
+         help=(
+             "The specific mach command that is busted (i.e. if you encountered "
+             "an error with `mach build`, run `mach busted file build`). If "
+             "the issue is not connected to any particular mach command, you "
+             "can also run `mach busted file general`."
+         ),
+     )
+-    def busted_file(self, against):
++    def busted_file(self, command_context, against):
+         import webbrowser
+ 
+         if (
+             against != "general"
+             and against not in self._mach_context.commands.command_handlers
+         ):
+             print(
+                 "%s is not a valid value for `against`. `against` must be "
+@@ -257,17 +257,19 @@ class PastebinProvider(MachCommandBase):
+         help="Print extra info such as selected syntax highlighter",
+     )
+     @CommandArgument(
+         "path",
+         nargs="?",
+         default=None,
+         help="Path to file for upload to paste.mozilla.org",
+     )
+-    def pastebin(self, list_highlighters, highlighter, expires, verbose, path):
++    def pastebin(
++        self, command_context, list_highlighters, highlighter, expires, verbose, path
++    ):
+         import requests
+ 
+         def verbose_print(*args, **kwargs):
+             """Print a string if `--verbose` flag is set"""
+             if verbose:
+                 print(*args, **kwargs)
+ 
+         # Show known highlighters and exit.
+@@ -431,31 +433,31 @@ def mozregression_create_parser():
+ @CommandProvider
+ class NodeCommands(MachCommandBase):
+     @Command(
+         "node",
+         category="devenv",
+         description="Run the NodeJS interpreter used for building.",
+     )
+     @CommandArgument("args", nargs=argparse.REMAINDER)
+-    def node(self, args):
++    def node(self, command_context, args):
+         from mozbuild.nodeutil import find_node_executable
+ 
+         # Avoid logging the command
+         self.log_manager.terminal_handler.setLevel(logging.CRITICAL)
+ 
+         node_path, _ = find_node_executable()
+ 
+         return self.run_process(
+@@ -465,17 +467,17 @@ class NodeCommands(MachCommandBase):
+         )
+ 
+     @Command(
+         "npm",
+         category="devenv",
+         description="Run the npm executable from the NodeJS used for building.",
+     )
+     @CommandArgument("args", nargs=argparse.REMAINDER)
+-    def npm(self, args):
++    def npm(self, command_context, args):
+         from mozbuild.nodeutil import find_npm_executable
+ 
+         # Avoid logging the command
+         self.log_manager.terminal_handler.setLevel(logging.CRITICAL)
+ 
+         npm_path, _ = find_npm_executable()
+ 
+         return self.run_process(
+@@ -498,28 +500,28 @@ from functools import partial
+ 
+ @CommandProvider
+ class LogspamCommand(MachCommandBase):
+     @Command(
+         "logspam",
+         category="misc",
+         description=("Warning categorizer for treeherder test runs."),
+     )
+-    def logspam(self):
++    def logspam(self, command_context):
+         pass
+ 
+     @SubCommand("logspam", "report", parser=partial(logspam_create_parser, "report"))
+-    def report(self, **options):
++    def report(self, command_context, **options):
+         self.activate_virtualenv()
+         logspam = PypiBasedTool("logspam")
+         logspam.run(command="report", **options)
+ 
+     @SubCommand("logspam", "bisect", parser=partial(logspam_create_parser, "bisect"))
+-    def bisect(self, **options):
++    def bisect(self, command_context, **options):
+         self.activate_virtualenv()
+         logspam = PypiBasedTool("logspam")
+         logspam.run(command="bisect", **options)
+ 
+     @SubCommand("logspam", "file", parser=partial(logspam_create_parser, "file"))
+-    def create(self, **options):
++    def create(self, command_context, **options):
+         self.activate_virtualenv()
+         logspam = PypiBasedTool("logspam")
+         logspam.run(command="file", **options)

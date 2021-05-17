@@ -63,7 +63,7 @@ class MachCommands(MachCommandBase):
         'lint', category='devenv',
         description='Run linters.',
         parser=setup_argument_parser)
-    def lint(self, *runargs, **lintargs):
+    def lint(self, command_context, *runargs, **lintargs):
         """Run linters."""
         self.activate_virtualenv()
         from mozlint import cli, parser
@@ -99,7 +99,7 @@ class MachCommands(MachCommandBase):
                      help='Request that eslint automatically fix errors, where possible.')
     @CommandArgument('extra_args', nargs=argparse.REMAINDER,
                      help='Extra args that will be forwarded to eslint.')
-    def eslint(self, paths, extra_args=[], **kwargs):
+    def eslint(self, command_context, paths, extra_args=[], **kwargs):
         self._mach_context.commands.dispatch('lint', self._mach_context,
                                              linters=['eslint'], paths=paths,
                                              argv=extra_args, **kwargs)

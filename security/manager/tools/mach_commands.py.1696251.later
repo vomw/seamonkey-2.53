@@ -1,0 +1,21 @@
+--- mach_commands.py
++++ mach_commands.py
+@@ -71,17 +71,17 @@ class MachCommands(MachCommandBase):
+         category="devenv",
+         description="Generate test certificates and keys from specifications.",
+     )
+     @CommandArgument(
+         "specifications",
+         nargs="*",
+         help="Specification files for test certs. If omitted, all certs are regenerated.",
+     )
+-    def generate_test_certs(self, specifications):
++    def generate_test_certs(self, command_context, specifications):
+         """Generate test certificates and keys from specifications."""
+ 
+         self.activate_virtualenv()
+         import pycert
+         import pykey
+ 
+         if not specifications:
+             specifications = self.find_all_specifications()

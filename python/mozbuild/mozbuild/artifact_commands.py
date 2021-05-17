@@ -56,7 +56,7 @@ class PackageFrontend(MachCommandBase):
 
     @Command('artifact', category='post-build',
              description='Use pre-built artifacts to build Firefox.')
-    def artifact(self):
+    def artifact(self, command_context):
         '''Download, cache, and install pre-built binary artifacts to build Firefox.
 
         Use |mach build| as normal to freshen your installed binary libraries:
@@ -128,7 +128,7 @@ class PackageFrontend(MachCommandBase):
     @CommandArgument('--no-process', action='store_true',
                      help="Don't process (unpack) artifact packages, just download them.")
     @CommandArgument('--maven-zip', action='store_true', help="Download Maven zip (Android-only).")
-    def artifact_install(self, source=None, skip_cache=False, tree=None, job=None, verbose=False,
+    def artifact_install(self, command_context, source=None, skip_cache=False, tree=None, job=None, verbose=False,
                          no_tests=False, symbols=False, host_bins=False, distdir=None,
                          no_process=False, maven_zip=False):
         self._set_log_level(verbose)
@@ -143,7 +143,7 @@ class PackageFrontend(MachCommandBase):
 
     @ArtifactSubCommand('artifact', 'clear-cache',
                         'Delete local artifacts and reset local artifact cache.')
-    def artifact_clear_cache(self, tree=None, job=None, verbose=False):
+    def artifact_clear_cache(self, command_context, tree=None, job=None, verbose=False):
         self._set_log_level(verbose)
         artifacts = self._make_artifacts(tree=tree, job=job)
         artifacts.clear_cache()
@@ -181,7 +181,7 @@ class PackageFrontend(MachCommandBase):
     @CommandArgument('files', nargs='*',
                      help='A list of files to download, in the form path@task-id, in '
                      'addition to the files listed in the tooltool manifest.')
-    def artifact_toolchain(self, verbose=False, cache_dir=None,
+    def artifact_toolchain(self, command_context, verbose=False, cache_dir=None,
                            skip_cache=False, from_build=(),
                            tooltool_manifest=None, authentication_file=None,
                            tooltool_url=None, no_unpack=False, retry=0,

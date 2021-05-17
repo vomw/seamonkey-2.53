@@ -63,6 +63,6 @@ class MachCommands(MachCommandBase):
         description='Run a Marionette test (Check UI or the internal JavaScript '
                     'using marionette).',
         parser=setup_marionette_argument_parser)
-    def run_marionette_test(self, **kwargs):
+    def run_marionette_test(self, command_context, **kwargs):
         self.context.activate_mozharness_venv()
         return run_marionette(self.context, **kwargs)
