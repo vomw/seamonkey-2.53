@@ -691,7 +691,7 @@ case "$target" in
         MOZ_OPTIMIZE_FLAGS="-O2"
         MOZ_FIX_LINK_PATHS=
         LDFLAGS="$LDFLAGS -LARGEADDRESSAWARE"
-        if test -z "$DEVELOPER_OPTIONS"; then
+        if test -z "$DEVELOPER_OPTIONS" -a -z "$$CLANG_CL"; then
             LDFLAGS="$LDFLAGS -RELEASE"
         fi
         RCFLAGS="-nologo"
