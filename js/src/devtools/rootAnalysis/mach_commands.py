@@ -56,36 +56,30 @@ def inherit_command_args(command, subcommand=None):
 @CommandProvider
 class MachCommands(MachCommandBase):
 
-    @property
     def state_dir(self):
         return os.environ.get('MOZBUILD_STATE_PATH',
                               os.path.expanduser('~/.mozbuild'))
 
-    @property
     def tools_dir(self):
-        return os.path.join(self.state_dir, 'hazard-tools')
+        return os.path.join(self.state_dir(), "hazard-tools")
 
-    @property
     def sixgill_dir(self):
-        return os.path.join(self.tools_dir, 'sixgill')
+        return os.path.join(self.tools_dir(), "sixgill")
 
-    @property
     def gcc_dir(self):
-        return os.path.join(self.state_dir, 'gcc')
+        return os.path.join(self.tools_dir(), "gcc")
 
-    @property
     def work_dir(self):
         return os.path.join(self.topsrcdir, "analysis")
 
     def ensure_work_dir(self):
-        dir = self.work_dir
+        dir = self.work_dir()
         try:
             os.mkdir(dir)
         except OSError:
             pass
         return dir
 
-    @property
     def script_dir(self):
         return os.path.join(self.topsrcdir, "js/src/devtools/rootAnalysis")
 
@@ -157,7 +151,7 @@ class MachCommands(MachCommandBase):
             if work_dir_app != requested_app:
                 raise FailedCommandError(
                     'work dir {} is for the wrong app {}'.format(
-                        self.work_dir, work_dir_app
+                        self.work_dir(), work_dir_app
                     )
                 )
         except IOError:
@@ -183,7 +177,7 @@ class MachCommands(MachCommandBase):
             json.dump(data, fh)
 
     def read_json_file(self, filename):
-        with open(os.path.join(self.work_dir, filename)) as fh:
+        with open(os.path.join(self.work_dir(), filename)) as fh:
             return json.load(fh)
 
     def ensure_shell(self):
@@ -205,7 +199,7 @@ class MachCommands(MachCommandBase):
         self.check_application(application, objdir)
         self.write_json_file('app.json', {'application': application})
 
-        with open(os.path.join(self.work_dir, "defaults.py"), "wt") as fh:
+        with open(os.path.join(self.work_dir(), "defaults.py"), "wt") as fh:
             data = textwrap.dedent('''\
                 js = "{js}"
                 analysis_scriptdir = "{script_dir}"
@@ -232,7 +226,7 @@ class MachCommands(MachCommandBase):
             '--buildcommand=' + buildscript,
         ]
 
-        return self.run_process(args=args, cwd=self.work_dir, pass_thru=True)
+        return self.run_process(args=args, cwd=self.work_dir(), pass_thru=True)
 
     @inherit_command_args('build')
     @SubCommand('hazards', 'compile', description=argparse.SUPPRESS)
@@ -281,15 +275,15 @@ class MachCommands(MachCommandBase):
         env['MOZBUILD_STATE_PATH'] = self.state_dir
 
         # Force the use of hazard-compatible installs of tools.
-        gccbin = os.path.join(self.gcc_dir, 'bin')
+        gccbin = os.path.join(self.gcc_dir(), "bin")
         env['CC'] = os.path.join(gccbin, 'gcc')
         env['CXX'] = os.path.join(gccbin, 'g++')
         env['PATH'] = '{sixgill_dir}/usr/bin:{gccbin}:{PATH}'.format(
-            sixgill_dir=self.sixgill_dir,
+            sixgill_dir=self.sixgill_dir(),
             gccbin=gccbin,
             PATH=env['PATH']
         )
-        env['LD_LIBRARY_PATH'] = '{}/lib64'.format(self.gcc_dir)
+        env["LD_LIBRARY_PATH"] = "{}/lib64".format(self.gcc_dir())
 
         return self._mach_context.commands.dispatch(
             'build', self._mach_context, **kwargs
@@ -300,9 +294,9 @@ class MachCommands(MachCommandBase):
     def analyze(self, command_context):
         '''Analyzed gathered data for rooting hazards'''
         args = [
-            os.path.join(self.script_dir, "analyze.py"),
+            os.path.join(self.script_dir(), "analyze.py"),
             'gcTypes',
             '-v',
         ]
 
-        return self.run_process(args=args, cwd=self.work_dir, pass_thru=True)
+        return self.run_process(args=args, cwd=self.work_dir(), pass_thru=True)
