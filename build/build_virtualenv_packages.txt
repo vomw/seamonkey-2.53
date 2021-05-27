@@ -1,2 +1,1 @@
 packages.txt:build/common_virtualenv_packages.txt
-set-variable MOZBUILD_VIRTUALENV=1
