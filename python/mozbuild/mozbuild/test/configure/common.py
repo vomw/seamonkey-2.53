@@ -294,7 +294,7 @@ class BaseConfigureTest(unittest.TestCase):
                 environ,
                 OLD_CONFIGURE=os.path.join(topsrcdir, 'old-configure'),
                 MOZCONFIG=mozconfig_path,
-                VIRTUALENV_NAME='python-test')
+            )
 
             paths = dict(paths)
             autoconf_dir = mozpath.join(topsrcdir, 'build', 'autoconf')
