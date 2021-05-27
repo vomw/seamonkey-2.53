@@ -294,18 +294,9 @@ def virtualenv_python3(env_python, virtualenv_name, build_env, mozconfig, help):
             os.path.join(virtualenvs_root, virtualenv_name), out,
             os.path.join(topsrcdir, 'build', 'build_virtualenv_packages.txt'))
 
-    # If we're not in the virtualenv, we need to update the path to include some
-    # necessary modules for find_program.
-    try:
-        import mozfile
-    except ImportError:
-        sys.path.insert(
-            0, os.path.join(topsrcdir, 'testing', 'mozbase', 'mozfile'))
-        sys.path.insert(
-            0, os.path.join(topsrcdir, 'third_party', 'python', 'backports'))
-    else:
-        if 'MOZBUILD_VIRTUALENV' in os.environ or not python:
-            python = sys.executable
+    # Update the path to include some necessary modules for find_program.
+    sys.path.insert(0, os.path.join(topsrcdir, "testing", "mozbase", "mozfile"))
+    sys.path.insert(0, os.path.join(topsrcdir, "third_party", "python", "backports"))
 
     # If we know the Python executable the caller is asking for then verify its
     # version. If the caller did not ask for a specific executable then find
