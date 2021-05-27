@@ -130,7 +130,6 @@ class VirtualenvManager(VirtualenvHelper):
         return os.path.join(self.topsrcdir, 'third_party', 'python',
                             'virtualenv', 'virtualenv.py')
 
-    @property
     def version_info(self):
         return eval(subprocess.check_output([
             self.python_path, '-c', 'import sys; print(sys.version_info[:])']))
