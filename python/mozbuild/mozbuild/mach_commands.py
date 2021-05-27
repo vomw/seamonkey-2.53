@@ -181,13 +181,17 @@ class Doctor(MachCommandBase):
 @CommandProvider
 class Clobber(MachCommandBase):
     NO_AUTO_LOG = True
-    CLOBBER_CHOICES = ['objdir', 'python']
+    CLOBBER_CHOICES = {"objdir", "python"}
 
     @Command('clobber', category='build',
              description='Clobber the tree (delete the object directory).')
-    @CommandArgument('what', default=['objdir'], nargs='*',
-                     help='Target to clobber, must be one of {{{}}} (default objdir).'.format(
-             ', '.join(CLOBBER_CHOICES)))
+    @CommandArgument(
+        'what',
+        default=["objdir"],
+        nargs='*',
+        help="Target to clobber, must be one of {{{}}} (default "
+        "objdir).".format(", ".join(CLOBBER_CHOICES)),
+    )
     @CommandArgument('--full', action='store_true',
                      help='Perform a full clobber')
     def clobber(self, command_context, what, full=False):
@@ -203,17 +207,19 @@ class Clobber(MachCommandBase):
         Studio project files) are not removed by default. If you would like
         to remove the object directory in its entirety, run with `--full`.
 
-        The `python` target will clean up various generated Python files from
-        the source directory and will remove untracked files from well-known
-        directories containing Python packages. Run this to remove .pyc files,
-        compiled C extensions, etc. Note: all files not tracked or ignored by
-        version control in well-known Python package directories will be
-        deleted. Run the `status` command of your VCS to see if any untracked
-        files you haven't committed yet will be deleted.
+        The `python` target will clean up Python's generated files (virtualenvs,
+        ".pyc", "__pycache__", etc).
+
+        By default, the command clobbers the `objdir` and `python` targets.
+        By default, the command clobbers the `objdir` target.
         """
         invalid = set(what) - set(self.CLOBBER_CHOICES)
         if invalid:
-            print('Unknown clobber target(s): {}'.format(', '.join(invalid)))
+            print(
+                "Unknown clobber target(s): {}. Choose from {{{}}}".format(
+                    ", ".join(invalid), ", ".join(self.CLOBBER_CHOICES)
+                )
+            )
             return 1
 
         ret = 0
@@ -232,17 +238,31 @@ class Clobber(MachCommandBase):
 
         if 'python' in what:
             if conditions.is_hg(self):
-                cmd = ['hg', 'purge', '--all', '-I', 'glob:**.py[cdo]',
-                       '-I', 'path:python/', '-I', 'path:third_party/python/']
+                cmd = [
+                    'hg',
+                    'purge',
+                    '--all',
+                    '-I',
+                    'glob:**.py[cdo]',
+                    '-I',
+                    'path:python/',
+                ]
             elif conditions.is_git(self):
-                cmd = ['git', 'clean', '-f', '-x', '*.py[cdo]', 'python/',
-                       'third_party/python/']
+                cmd = [
+                    'git',
+                    'clean',
+                    '-f',
+                    '-x',
+                    '*.py[cdo]',
+                    'python/',
+                ]
             else:
-                # We don't know what is tracked/untracked if we don't have VCS.
-                # So we can't clean python/ and third_party/python/.
                 cmd = ['find', '.', '-type', 'f', '-name', '*.py[cdo]',
                        '-delete']
             ret = subprocess.call(cmd, cwd=self.topsrcdir)
+            shutil.rmtree(
+                mozpath.join(self.topobjdir, "_virtualenvs"), ignore_errors=True
+            )
         return ret
 
     def substs(self):
