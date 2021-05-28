@@ -68,7 +68,8 @@ elif CONFIG['INTEL_ARCHITECTURE']:
       if f.endswith('sse2.c'):
         SOURCES[f].flags += CONFIG['SSE2_FLAGS']
       elif f.endswith('sse41.c'):
-        SOURCES[f].flags += ['-msse4.1']
+        if CONFIG['OS_ARCH'] != 'WINNT' or CONFIG['CC_TYPE'] != 'msvc':
+          SOURCES[f].flags += ['-msse4.1']
 elif CONFIG['CPU_ARCH'].startswith('mips'):
     SOURCES += [
         'alpha_processing_mips_dsp_r2.c',
