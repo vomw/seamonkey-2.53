@@ -5843,7 +5843,7 @@ pref("intl.allow-insecure-text-input", false);
 pref("dom.meta-viewport.enabled", false);
 
 // Disable Visual Viewport API
-pref("dom.visualviewport.enabled", false);
+pref("dom.visualviewport.enabled", true);
 
 // Search service settings
 pref("browser.search.log", false);
