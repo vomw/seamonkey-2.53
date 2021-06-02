@@ -293,7 +293,7 @@ static const int myanmar_syllable_machine_en_main = 0;
 static void
 find_syllables (hb_buffer_t *buffer)
 {
-  unsigned int p, pe, eof, ts, te, act HB_UNUSED;
+  unsigned int p, pe, eof, ts, te HB_UNUSED;
   int cs;
   hb_glyph_info_t *info = buffer->info;
   
@@ -302,7 +302,6 @@ find_syllables (hb_buffer_t *buffer)
 	cs = myanmar_syllable_machine_start;
 	ts = 0;
 	te = 0;
-	act = 0;
 	}
 
 #line 114 "hb-ot-shape-complex-myanmar-machine.rl"
