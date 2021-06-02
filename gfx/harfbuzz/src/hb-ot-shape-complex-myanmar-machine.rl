@@ -105,7 +105,7 @@ main := |*
 static void
 find_syllables (hb_buffer_t *buffer)
 {
-  unsigned int p, pe, eof, ts, te, act HB_UNUSED;
+  unsigned int p, pe, eof, ts, te HB_UNUSED;
   int cs;
   hb_glyph_info_t *info = buffer->info;
   %%{
