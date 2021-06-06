@@ -133,11 +133,6 @@ bool StartMacSandbox(MacSandboxInfo const &aInfo, std::string &aErrorMessage)
     params.push_back(aInfo.appPath.c_str());
     params.push_back("APP_BINARY_PATH");
     params.push_back(aInfo.appBinaryPath.c_str());
-// For Flash
-// -    params.push_back("MAC_OS_MINOR");
-// -    params.push_back(macOSMinor.c_str());
-// +    params.push_back("MAC_OS_VERSION");
-// +    params.push_back(combinedVersion.c_str());
 
     if (aInfo.pluginInfo.type == MacSandboxPluginType_GMPlugin_EME_Widevine) {
       char *widevineProfile = NULL;
