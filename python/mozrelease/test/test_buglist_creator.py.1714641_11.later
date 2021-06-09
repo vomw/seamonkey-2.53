@@ -1,0 +1,42 @@
+--- test_buglist_creator.py
++++ test_buglist_creator.py
+@@ -6,17 +6,17 @@
+ # -*- coding: utf-8 -*-
+ # This Source Code Form is subject to the terms of the Mozilla Public
+ # License, v. 2.0. If a copy of the MPL was not distributed with this
+ # file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ 
+ from __future__ import absolute_import, print_function
+ 
+ import json
+-from pathlib2 import Path
++from pathlib import Path
+ 
+ import mozunit
+ import pytest
+ 
+ from mozilla_version.gecko import GeckoVersion
+ from mozrelease.buglist_creator import (
+     is_excluded_change,
+     create_bugs_url,
+@@ -147,19 +147,17 @@ def test_get_previous_tag_version(versio
+         u"FIREFOX_48_0b2_BUILD2",
+         u"FIREFOX_48_0b1_RELEASE",
+         u"FIREFOX_48_0b1_BUILD2",
+         u"FIREFOX_AURORA_48_END",
+         u"FIREFOX_BETA_48_BASE",
+         u"FIREFOX_AURORA_48_BASE",
+     ]
+ 
+-    mock_hg_json = {
+-        "tags": [{"tag": ff_48_tag} for ff_48_tag in ff_48_tags],
+-    }
++    mock_hg_json = {"tags": [{"tag": ff_48_tag} for ff_48_tag in ff_48_tags]}
+ 
+     assert get_previous_tag_version(product, version, tag, mock_hg_json) == previous_tag
+ 
+ 
+ def test_get_bugs_in_changeset():
+     with DATA_PATH.joinpath("buglist_changesets.json").open("r") as fp:
+         changeset_data = json.load(fp)
+     bugs, backouts = get_bugs_in_changeset(changeset_data)

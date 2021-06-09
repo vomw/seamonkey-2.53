@@ -1,0 +1,40 @@
+--- test_update_verify.py
++++ test_update_verify.py
+@@ -3,17 +3,17 @@
+ # License, v. 2.0. If a copy of the MPL was not distributed with this
+ # file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ 
+ from __future__ import absolute_import, print_function
+ 
+ import os
+ from tempfile import mkstemp
+ import unittest
+-from pathlib2 import Path
++from pathlib import Path
+ 
+ from mozrelease.update_verify import UpdateVerifyConfig, UpdateVerifyError
+ 
+ import mozunit
+ 
+ 
+ DATA_PATH = Path(__file__).with_name("data")
+ 
+@@ -68,17 +68,17 @@ class TestUpdateVerifyConfig(unittest.Te
+                 "build_id": 555,
+                 "locales": ["af", "de"],
+                 "patch_types": ["partial", "complete"],
+                 "from": "/pub/firefox/foo.bz2",
+                 "ftp_server_from": "from",
+                 "ftp_server_to": "to",
+                 "mar_channel_IDs": "firefox-mozilla-booyah",
+                 "updater_package": None,
+-            },
++            }
+         ]
+         self.uvc.addRelease(
+             "4.0",
+             build_id=555,
+             locales=["af", "de"],
+             patch_types=["partial", "complete"],
+             from_path="/pub/firefox/foo.bz2",
+             ftp_server_from="from",
