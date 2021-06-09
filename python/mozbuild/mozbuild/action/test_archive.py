@@ -55,11 +55,7 @@ TEST_HARNESS_DLLS = [
     'mozglue'
 ]
 
-GMP_TEST_PLUGIN_DIRS = [
-    'gmp-clearkey/**',
-    'gmp-fake/**',
-    'gmp-fakeopenh264/**',
-]
+GMP_TEST_PLUGIN_DIRS = ["gmp-fake/**", "gmp-fakeopenh264/**"]
 
 # These entries will be used by artifact builds to re-construct an
 # objdir with the appropriate generated support files.
@@ -107,49 +103,30 @@ ARCHIVE_FILES = {
             'pattern': '**',
             'dest': 'tools/distro',
         },
-        {
-            'source': buildconfig.topobjdir,
-            'base': '_tests',
-            'pattern': 'modules/**',
-        },
+        {"source": buildconfig.topobjdir, "base": "_tests", "pattern": "modules/**"},
         {
             'source': buildconfig.topsrcdir,
             'base': 'testing/marionette',
-            'patterns': [
-                'client/**',
-                'harness/**',
-                'puppeteer/**',
-                'mach_test_package_commands.py',
-            ],
+            "patterns": ["client/**", "harness/**", "mach_test_package_commands.py"],
             'dest': 'marionette',
-            'ignore': [
-                'client/docs',
-                'harness/marionette_harness/tests',
-                'puppeteer/firefox/docs',
-            ],
+            "ignore": ["client/docs", "harness/marionette_harness/tests"],
         },
         {
             'source': buildconfig.topsrcdir,
             'base': '',
             'manifests': [
-                'testing/marionette/harness/marionette_harness/tests/unit-tests.ini',
+                "testing/marionette/harness/marionette_harness/tests/unit-tests.ini"
             ],
             # We also need the manifests and harness_unit tests
             'pattern': 'testing/marionette/harness/marionette_harness/tests/**',
             'dest': 'marionette/tests',
         },
-        {
-            'source': buildconfig.topobjdir,
-            'base': '_tests',
-            'pattern': 'mozbase/**',
-        },
+        {"source": buildconfig.topobjdir, "base": "_tests", "pattern": "mozbase/**"},
         {
             'source': buildconfig.topsrcdir,
             'base': 'testing',
             'pattern': 'firefox-ui/**',
-            'ignore': [
-                'firefox-ui/tests',
-            ]
+            "ignore": ["firefox-ui/tests"],
         },
         {
             'source': buildconfig.topsrcdir,
@@ -193,11 +170,7 @@ ARCHIVE_FILES = {
             'pattern': 'jsapi.h',
             'dest': 'jit-test',
         },
-        {
-            'source': buildconfig.topsrcdir,
-            'base': 'testing',
-            'pattern': 'tps/**',
-        },
+        {"source": buildconfig.topsrcdir, "base": "testing", "pattern": "tps/**"},
         {
             'source': buildconfig.topsrcdir,
             'base': 'services/sync/',
@@ -221,11 +194,7 @@ ARCHIVE_FILES = {
             'pattern': '**',
             'dest': 'tools/mozterm',
         },
-        {
-            'source': buildconfig.topobjdir,
-            'base': '',
-            'pattern': 'mozinfo.json',
-        },
+        {"source": buildconfig.topobjdir, "base": "", "pattern": "mozinfo.json"},
         {
             'source': buildconfig.topobjdir,
             'base': 'dist/bin',
@@ -258,11 +227,7 @@ ARCHIVE_FILES = {
         {
             'source': buildconfig.topobjdir,
             'base': 'dist/bin/components',
-            'patterns': [
-                'httpd.js',
-                'httpd.manifest',
-                'test_necko.xpt',
-            ],
+            "patterns": ["httpd.js"],
             'dest': 'bin/components',
         },
         {
@@ -281,11 +246,7 @@ ARCHIVE_FILES = {
         },
     ],
     'cppunittest': [
-        {
-            'source': STAGE,
-            'base': '',
-            'pattern': 'cppunittest/**',
-        },
+        {"source": STAGE, "base": "", "pattern": "cppunittest/**"},
         # We don't ship these files if startup cache is disabled, which is
         # rare. But it shouldn't matter for test archives.
         {
@@ -319,13 +280,7 @@ ARCHIVE_FILES = {
             'dest': 'cppunittest',
         },
     ],
-    'gtest': [
-        {
-            'source': STAGE,
-            'base': '',
-            'pattern': 'gtest/**',
-        },
-    ],
+    "gtest": [{"source": STAGE, "base": "", "pattern": "gtest/**"}],
     'mochitest': [
         OBJDIR_TEST_FILES['mochitest'],
         {
@@ -333,11 +288,7 @@ ARCHIVE_FILES = {
             'base': '_tests/testing',
             'pattern': 'mochitest/**',
         },
-        {
-            'source': STAGE,
-            'base': '',
-            'pattern': 'mochitest/**',
-        },
+        {"source": STAGE, "base": "", "pattern": "mochitest/**"},
         {
             'source': buildconfig.topobjdir,
             'base': '',
@@ -395,11 +346,7 @@ ARCHIVE_FILES = {
         },
     ],
     'reftest': [
-        {
-            'source': buildconfig.topobjdir,
-            'base': '_tests',
-            'pattern': 'reftest/**',
-        },
+        {"source": buildconfig.topobjdir, "base": "_tests", "pattern": "reftest/**"},
         {
             'source': buildconfig.topobjdir,
             'base': '',
@@ -417,18 +364,10 @@ ARCHIVE_FILES = {
         }
     ],
     'talos': [
-        {
-            'source': buildconfig.topsrcdir,
-            'base': 'testing',
-            'pattern': 'talos/**',
-        },
+        {"source": buildconfig.topsrcdir, "base": "testing", "pattern": "talos/**"},
     ],
     'awsy': [
-        {
-            'source': buildconfig.topsrcdir,
-            'base': 'testing',
-            'pattern': 'awsy/**',
-        },
+        {"source": buildconfig.topsrcdir, "base": "testing", "pattern": "awsy/**"}
     ],
     'web-platform': [
         {
@@ -476,11 +415,7 @@ ARCHIVE_FILES = {
             ],
             'dest': 'xpcshell',
         },
-        {
-            'source': STAGE,
-            'base': '',
-            'pattern': 'xpcshell/**',
-        },
+        {"source": STAGE, "base": "", "pattern": "xpcshell/**"},
         {
             'source': buildconfig.topobjdir,
             'base': '',
@@ -500,10 +435,7 @@ if buildconfig.substs.get('MOZ_CODE_COVERAGE'):
     ARCHIVE_FILES['common'].append({
         'source': buildconfig.topsrcdir,
         'base': 'python/mozbuild/',
-        'patterns': [
-            'mozpack/**',
-            'mozbuild/codecoverage/**',
-        ],
+        "patterns": ["mozpack/**", "mozbuild/codecoverage/**"],
     })
 
 
@@ -592,11 +524,7 @@ def find_files(archive):
             if patterns:
                 entry['patterns'] = patterns
                 extra_entries.append(entry)
-        entry = {
-            'source': buildconfig.topobjdir,
-            'base': '_tests',
-            'patterns': [],
-        }
+        entry = {"source": buildconfig.topobjdir, "base": "_tests", "patterns": []}
         for path in set(generated_harness_files) - packaged_paths:
             entry['patterns'].append(path[len('_tests') + 1:])
         extra_entries.append(entry)
@@ -620,11 +548,7 @@ def find_files(archive):
             patterns.extend({'{}/**'.format(d) for d in dirs})
 
         ignore = list(entry.get('ignore', []))
-        ignore.extend([
-            '**/.flake8',
-            '**/.mkdir.done',
-            '**/*.pyc',
-        ])
+        ignore.extend(["**/.flake8", "**/.mkdir.done", "**/*.pyc"])
 
         if archive != 'common' and base.startswith('_tests'):
             # We may have generated_harness_files to exclude from this entry.
@@ -632,10 +556,7 @@ def find_files(archive):
                 if path.startswith(base):
                     ignore.append(path[len(base) + 1:])
 
-        common_kwargs = {
-            'find_dotfiles': True,
-            'ignore': ignore,
-        }
+        common_kwargs = {"find_dotfiles": True, "ignore": ignore}
 
         finder = FileFinder(os.path.join(source, base), **common_kwargs)
 
