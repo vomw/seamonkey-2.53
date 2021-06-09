@@ -1,0 +1,35 @@
+--- scriptworker_canary.py
++++ scriptworker_canary.py
+@@ -8,17 +8,17 @@ from __future__ import absolute_import, 
+ 
+ import logging
+ import os
+ import shutil
+ import subprocess
+ import tempfile
+ from contextlib import contextmanager
+ 
+-from pathlib2 import Path
++from pathlib import Path
+ 
+ from appdirs import user_config_dir
+ import taskcluster
+ 
+ from mach.base import FailedCommandError
+ from taskgraph import GECKO
+ 
+ logger = logging.getLogger(__name__)
+@@ -106,12 +106,9 @@ def push_canary(scriptworkers, addresses
+                 "--route",
+                 "notify.email.{}.on-exception".format(address),
+             ]
+         )
+ 
+     with configure_ssh(ssh_key_secret):
+         env = os.environ.copy()
+         for task in tasks:
+-            subprocess.check_call(
+-                base_command + [task],
+-                env=env,
+-            )
++            subprocess.check_call(base_command + [task], env=env)
