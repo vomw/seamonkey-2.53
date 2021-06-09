@@ -405,10 +405,7 @@ def which(cmd, mode=os.F_OK | os.X_OK, path=None, exts=None):
     set a custom value for PATHEXT and is formatted as a list of file
     extensions.
     """
-    try:
-        from shutil import which as shutil_which
-    except ImportError:
-        from shutil_which import which as shutil_which
+    from shutil import which as shutil_which
 
     if isinstance(path, (list, tuple)):
         path = os.pathsep.join(path)
