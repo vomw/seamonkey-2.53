@@ -1,0 +1,28 @@
+--- create.rst
++++ create.rst
+@@ -106,24 +106,20 @@ Here is an example of an external linter
+ let's call the file ``flake8_lint.py`` (`in-tree version <https://searchfox.org/mozilla-central/source/tools/lint/python/flake8.py>`_):
+ 
+ .. code-block:: python
+ 
+     import json
+     import os
+     import subprocess
+     from collections import defaultdict
++    from shutil import which
+ 
+     from mozlint import result
+ 
+-    try:
+-        from shutil import which
+-    except ImportError:
+-        from shutil_which import which
+-
+ 
+     FLAKE8_NOT_FOUND = """
+     Could not find flake8! Install flake8 and try again.
+     """.strip()
+ 
+ 
+     def lint(files, config, **lintargs):
+         binary = os.environ.get('FLAKE8')
