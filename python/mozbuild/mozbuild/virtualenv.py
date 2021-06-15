@@ -18,9 +18,6 @@ import sys
 IS_NATIVE_WIN = (sys.platform == 'win32' and os.sep == '\\')
 IS_CYGWIN = (sys.platform == 'cygwin')
 
-PY2 = sys.version_info[0] == 2
-PY3 = sys.version_info[0] == 3
-
 UPGRADE_WINDOWS = '''
 Please upgrade to the latest MozillaBuild development environment. See
 https://developer.mozilla.org/en-US/docs/Developer_Guide/Build_Instructions/Windows_Prerequisites
@@ -40,27 +37,21 @@ here = os.path.abspath(os.path.dirname(__file__))
 # We can't import six.ensure_binary() or six.ensure_text() because this module
 # has to run stand-alone.  Instead we'll implement an abbreviated version of the
 # checks it does.
-if PY3:
-    text_type = str
-    binary_type = bytes
-else:
-    text_type = unicode
-    binary_type = str
 
 
 def ensure_binary(s, encoding='utf-8'):
-    if isinstance(s, text_type):
+    if isinstance(s, str):
         return s.encode(encoding, errors='strict')
-    elif isinstance(s, binary_type):
+    elif isinstance(s, bytes):
         return s
     else:
         raise TypeError("not expecting type '%s'" % type(s))
 
 
 def ensure_text(s, encoding='utf-8'):
-    if isinstance(s, binary_type):
+    if isinstance(s, bytes):
         return s.decode(encoding, errors='strict')
-    elif isinstance(s, text_type):
+    elif isinstance(s, str):
         return s
     else:
         raise TypeError("not expecting type '%s'" % type(s))
@@ -236,10 +227,7 @@ class VirtualenvManager(VirtualenvHelper):
                                 stderr=subprocess.STDOUT, **kwargs)
 
         for line in proc.stdout:
-            if PY2:
-                self.log_handle.write(line)
-            else:
-                self.log_handle.write(line.decode('UTF-8'))
+            self.log_handle.write(line.decode("UTF-8"))
 
         return proc.wait()
 
@@ -274,13 +262,12 @@ class VirtualenvManager(VirtualenvHelper):
         return self.virtualenv_root
 
     def packages(self):
-        mode = 'rU' if PY2 else 'r'
-        with open(self.manifest_path, mode) as fh:
+        with open(self.manifest_path, "r") as fh:
             packages = [line.rstrip().split(':')
                         for line in fh]
         return packages
 
-    def populate(self, ignore_sitecustomize=False):
+    def populate(self):
         """Populate the virtualenv.
 
         The manifest file consists of colon-delimited fields. The first field
@@ -331,7 +318,7 @@ class VirtualenvManager(VirtualenvHelper):
                 submanager = VirtualenvManager(
                     self.topsrcdir, self.virtualenv_root, self.log_handle, src,
                     populate_local_paths=self.populate_local_paths)
-                submanager.populate(ignore_sitecustomize=True)
+                submanager.populate()
             elif package[0].endswith(".pth"):
                 assert len(package) == 2
 
@@ -397,18 +384,6 @@ class VirtualenvManager(VirtualenvHelper):
                 handle_package(package)
 
         finally:
-            # This hack isn't necessary for Python 3, or for the
-            # out-of-objdir virtualenvs.
-            if PY2 and self.populate_local_paths and not ignore_sitecustomize:
-                with open(
-                    os.path.join(os.path.dirname(python_lib), "sitecustomize.py"),
-                    mode="w",
-                ) as sitecustomize:
-                    sitecustomize.write(
-                        '# Importing mach_bootstrap has the side effect of\n'
-                        '# installing an import hook\n'
-                        'import mach_bootstrap\n')
-
             os.environ.pop('MACOSX_DEPLOYMENT_TARGET', None)
 
             if old_target is not None:
@@ -633,7 +608,7 @@ class VirtualenvManager(VirtualenvHelper):
             stderr=subprocess.STDOUT,
             cwd=self.topsrcdir,
             env=env,
-            universal_newlines=PY3
+            universal_newlines=True,
         )
 
 
@@ -684,7 +659,7 @@ def ensure_subprocess_env(env, encoding='utf-8'):
         encoding (str): Encoding to use when converting to/from bytes/text
                         (default: utf-8).
     """
-    ensure = ensure_binary if PY2 else ensure_text
+    ensure = ensure_text
 
     try:
         return {
