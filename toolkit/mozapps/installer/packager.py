@@ -26,7 +26,6 @@ from mozpack.copier import (
 )
 from mozpack.errors import errors
 from mozpack.files import ExecutableFile
-from mozpack.mozjar import JAR_BROTLI
 import mozpack.path as mozpath
 import buildconfig
 from argparse import ArgumentParser
@@ -124,7 +123,7 @@ def main():
                         'minification verification will not be performed.')
     parser.add_argument('--jarlog', default='', help='File containing jar ' +
                         'access logs')
-    parser.add_argument('--compress', choices=('none', 'deflate', 'brotli'),
+    parser.add_argument('--compress', choices=('none', 'deflate'),
                         default='deflate',
                         help='Use given jar compression (default: deflate)')
     parser.add_argument('manifest', default=None, nargs='?',
@@ -147,7 +146,6 @@ def main():
     compress = {
         'none': False,
         'deflate': True,
-        'brotli': JAR_BROTLI,
     }[args.compress]
 
     copier = FileCopier()
