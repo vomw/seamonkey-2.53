@@ -2,6 +2,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 
 from sixgill import Body
 from collections import defaultdict, namedtuple
@@ -64,7 +65,7 @@ class Test(object):
 analysis_scriptdir = '{scriptdir}'
 sixgill_bin = '{bindir}'
 '''.format(scriptdir=scriptdir, bindir=self.cfg.sixgill_bin))
-        cmd = [os.path.join(scriptdir, "analyze.py"), '-v' if self.verbose else '-q', phase]
+        cmd = sys.executable [os.path.join(scriptdir, "analyze.py"), '-v' if self.verbose else '-q', phase]
         if upto:
             cmd += ["--upto", upto]
         cmd.append("--source=%s" % self.indir)
