@@ -1,0 +1,268 @@
+--- mach_commands.py
++++ mach_commands.py
+@@ -227,17 +227,17 @@ class AddTest(MachCommandBase):
+             return 1
+ 
+         creator_cls = addtest.creator_for_suite(suite)
+ 
+         if creator_cls is None:
+             print("Sorry, `addtest` doesn't currently know how to add {}".format(suite))
+             return 1
+ 
+#-        creator = creator_cls(self.topsrcdir, test, suite, doc, **kwargs)
+#+        creator = creator_cls(command_context.topsrcdir, test, suite, doc, **kwargs)
+ 
+         creator.check_args()
+ 
+         paths = []
+         added_tests = False
+         for path, template in creator:
+             if not template:
+                 continue
+@@ -493,84 +496,92 @@ class MachCommands(MachCommandBase):
+     def run_cppunit_test(self, command_context, **params):
+         from mozlog import commandline
+ 
+         log = params.get("log")
+         if not log:
+             log = commandline.setup_logging("cppunittest", {}, {"tbpl": sys.stdout})
+ 
+         # See if we have crash symbols
+-        symbols_path = os.path.join(self.distdir, "crashreporter-symbols")
++        symbols_path = os.path.join(command_context.distdir, "crashreporter-symbols")
+         if not os.path.isdir(symbols_path):
+             symbols_path = None
+ 
+         # If no tests specified, run all tests in main manifest
+         tests = params["test_files"]
+         if not tests:
+-            tests = [os.path.join(self.distdir, "cppunittests")]
+-            manifest_path = os.path.join(self.topsrcdir, "testing", "cppunittest.ini")
++            tests = [os.path.join(command_context.distdir, "cppunittests")]
++            manifest_path = os.path.join(
++                command_context.topsrcdir, "testing", "cppunittest.ini"
++            )
+         else:
+             manifest_path = None
+ 
+#-        utility_path = self.bindir
+#+        utility_path = command_context.bindir
+ 
+-        if conditions.is_android(self):
++        if conditions.is_android(command_context):
+             from mozrunner.devices.android_device import (
+                 verify_android_device,
+                 InstallIntent,
+             )
+ 
+-            verify_android_device(self, install=InstallIntent.NO)
++            verify_android_device(command_context, install=InstallIntent.NO)
+             return self.run_android_test(tests, symbols_path, manifest_path, log)
+ 
+         return self.run_desktop_test(
+             tests, symbols_path, manifest_path, utility_path, log
+         )
+ 
+-    def run_desktop_test(self, tests, symbols_path, manifest_path, utility_path, log):
++    def run_desktop_test(
++        self, command_context, tests, symbols_path, manifest_path, utility_path, log
++    ):
+         import runcppunittests as cppunittests
+         from mozlog import commandline
+ 
+         parser = cppunittests.CPPUnittestOptions()
+         commandline.add_logging_group(parser)
+         options, args = parser.parse_args()
+ 
+         options.symbols_path = symbols_path
+         options.manifest_path = manifest_path
+         options.utility_path = utility_path
+-        options.xre_path = self.bindir
++        options.xre_path = command_context.bindir
+ 
+         try:
+             result = cppunittests.run_test_harness(options, tests)
+         except Exception as e:
+             log.error("Caught exception running cpp unit tests: %s" % str(e))
+             result = False
+             raise
+ 
+         return 0 if result else 1
+ 
+-    def run_android_test(self, tests, symbols_path, manifest_path, log):
++    def run_android_test(
++        self, command_context, tests, symbols_path, manifest_path, log
++    ):
+         import remotecppunittests as remotecppunittests
+         from mozlog import commandline
+ 
+         parser = remotecppunittests.RemoteCPPUnittestOptions()
+         commandline.add_logging_group(parser)
+         options, args = parser.parse_args()
+ 
+         if not options.adb_path:
+             from mozrunner.devices.android_device import get_adb_path
+ 
+#-            options.adb_path = get_adb_path(self)
+#+            options.adb_path = get_adb_path(command_context)
+         options.symbols_path = symbols_path
+         options.manifest_path = manifest_path
+-        options.xre_path = self.bindir
+-        options.local_lib = self.bindir.replace("bin", "fennec")
+-        for file in os.listdir(os.path.join(self.topobjdir, "dist")):
++        options.xre_path = command_context.bindir
++        options.local_lib = command_context.bindir.replace("bin", "fennec")
++        for file in os.listdir(os.path.join(command_context.topobjdir, "dist")):
+             if file.endswith(".apk") and file.startswith("fennec"):
+-                options.local_apk = os.path.join(self.topobjdir, "dist", file)
++                options.local_apk = os.path.join(
++                    command_context.topobjdir, "dist", file
++                )
+                 log.info("using APK: " + options.local_apk)
+                 break
+ 
+         try:
+             result = remotecppunittests.run_test_harness(options, tests)
+         except Exception as e:
+             log.error("Caught exception running cpp unit tests: %s" % str(e))
+             result = False
+@@ -594,23 +605,23 @@ class SpiderMonkeyTests(MachCommandBase)
+     @CommandArgument(
+         "params",
+         nargs=argparse.REMAINDER,
+         help="Extra arguments to pass down to the test harness.",
+     )
+     def run_jstests(self, command_context, shell, params):
+         import subprocess
+ 
+#-        self.virtualenv_manager.ensure()
+#-        python = self.virtualenv_manager.python_path
+#+        command_context.virtualenv_manager.ensure()
+#+        python = command_context.virtualenv_manager.python_path
+ 
+#-        js = shell or os.path.join(self.bindir, executable_name("js"))
+#+        js = shell or os.path.join(command_context.bindir, executable_name("js"))
+         jstest_cmd = [
+             python,
+#-            os.path.join(self.topsrcdir, "js", "src", "tests", "jstests.py"),
+#+            os.path.join(command_context.topsrcdir, "js", "src", "tests", "jstests.py"),
+             js,
+         ] + params
+ 
+         return subprocess.call(jstest_cmd)
+ 
+     @Command(
+         "jit-test",
+         category="testing",
+@@ -656,34 +669,38 @@ class SpiderMonkeyTests(MachCommandBase)
+         nargs="?",
+         metavar="N",
+         help="Test to run. Can be a prefix or omitted. If "
+         "omitted, the entire test suite is executed.",
+     )
+     def run_jsapitests(self, command_context, test_name=None):
+         import subprocess
+ 
+-        jsapi_tests_cmd = [os.path.join(self.bindir, executable_name("jsapi-tests"))]
++        jsapi_tests_cmd = [
++            os.path.join(command_context.bindir, executable_name("jsapi-tests"))
++        ]
+         if test_name:
+             jsapi_tests_cmd.append(test_name)
+ 
+         test_env = os.environ.copy()
+#-        test_env["TOPSRCDIR"] = self.topsrcdir
+#+        test_env["TOPSRCDIR"] = command_context.topsrcdir
+ 
+         return subprocess.call(jsapi_tests_cmd, env=test_env)
+ 
+-    def run_check_js_msg(self):
++    def run_check_js_msg(self, command_context):
+         import subprocess
+ 
+-        self.virtualenv_manager.ensure()
+-        python = self.virtualenv_manager.python_path
++        command_context.virtualenv_manager.ensure()
++        python = command_context.virtualenv_manager.python_path
+ 
+         check_cmd = [
+             python,
+-            os.path.join(self.topsrcdir, "config", "check_js_msg_encoding.py"),
++            os.path.join(
++                command_context.topsrcdir, "config", "check_js_msg_encoding.py"
++            ),
+         ]
+ 
+         return subprocess.call(check_cmd)
+ 
+ 
+ def get_jsshell_parser():
+     from jsshell.benchmark import get_parser
+ 
+@@ -694,17 +711,17 @@ def get_jsshell_parser():
+ class JsShellTests(MachCommandBase):
+     @Command(
+         "jsshell-bench",
+         category="testing",
+         parser=get_jsshell_parser,
+         description="Run benchmarks in the SpiderMonkey JS shell.",
+     )
+     def run_jsshelltests(self, command_context, **kwargs):
+#-        self.activate_virtualenv()
+#+        command_context.activate_virtualenv()
+         from jsshell import benchmark
+ 
+         return benchmark.run(**kwargs)
+ 
+ 
+ @CommandProvider
+ class CramTest(MachCommandBase):
+     @Command(
+@@ -893,20 +910,20 @@ class TestInfoCommand(MachCommandBase):
+         show_components,
+         output_file,
+         verbose,
+     ):
+         import testinfo
+         from mozbuild.build_commands import Build
+ 
+         try:
+#-            self.config_environment
+#+            command_context.config_environment
+         except BuildEnvironmentNotFoundException:
+             print("Looks like configure has not run yet, running it now...")
+#-            builder = Build(self._mach_context, None)
+#+            builder = Build(command_context._mach_context, None)
+             builder.configure(command_context)
+ 
+         ti = testinfo.TestInfoReport(verbose)
+         ti.report(
+             components,
+             flavor,
+             subsuite,
+             paths,
+@@ -950,44 +967,44 @@ class TestInfoCommand(MachCommandBase):
+ class RustTests(MachCommandBase):
+     @Command(
+         "rusttests",
+         category="testing",
+         conditions=[conditions.is_non_artifact_build],
+         description="Run rust unit tests (via cargo test).",
+     )
+     def run_rusttests(self, command_context, **kwargs):
+#-        return self._mach_context.commands.dispatch(
+#+        return command_context._mach_context.commands.dispatch(
+             "build",
+#-            self._mach_context,
+#+            command_context._mach_context,
+             what=["pre-export", "export", "recurse_rusttests"],
+         )
+ 
+ 
+ @CommandProvider
+ class TestFluentMigration(MachCommandBase):
+     @Command(
+         "fluent-migration-test",
+         category="testing",
+         description="Test Fluent migration recipes.",
+     )

@@ -113,7 +113,7 @@ class Test(MachCommandBase):
         from mozlog.handlers import StreamHandler
         from moztest.resolve import get_suite_definition, TestResolver, TEST_SUITES
 
-        resolver = self._spawn(TestResolver)
+        resolver = command_context._spawn(TestResolver)
         run_suites, run_tests = resolver.resolve_metadata(what)
 
         if not run_suites and not run_tests:
@@ -121,12 +121,12 @@ class Test(MachCommandBase):
             return 1
 
         # Create shared logger
-        format_args = {'level': self._mach_context.settings['test']['level']}
+        format_args = {"level": command_context._mach_context.settings["test"]["level"]}
         if not run_suites and len(run_tests) == 1:
             format_args['verbose'] = True
             format_args['compact'] = False
 
-        default_format = self._mach_context.settings['test']['format']
+        default_format = command_context._mach_context.settings["test"]["format"]
         log = setup_logging('mach-test', log_args, {default_format: sys.stdout}, format_args)
         for handler in log.handlers:
             if isinstance(handler, StreamHandler):
@@ -139,9 +139,12 @@ class Test(MachCommandBase):
             kwargs['log'] = log
 
             if 'mach_command' in suite:
-                res = self._mach_context.commands.dispatch(
-                    suite['mach_command'], self._mach_context,
-                    argv=extra_args, **kwargs)
+                res = command_context._mach_context.commands.dispatch(
+                    suite["mach_command"],
+                    command_context._mach_context,
+                    argv=extra_args,
+                    **kwargs
+                )
                 if res:
                     status = res
 
@@ -161,9 +164,13 @@ class Test(MachCommandBase):
             kwargs = dict(m['kwargs'])
             kwargs['log'] = log
 
-            res = self._mach_context.commands.dispatch(
-                m['mach_command'], self._mach_context,
-                argv=extra_args, test_objects=tests, **kwargs)
+            res = command_context._mach_context.commands.dispatch(
+                m['mach_command'],
+                command_context._mach_context,
+                argv=extra_args,
+                test_objects=tests,
+                **kwargs
+            )
             if res:
                 status = res
 
@@ -189,27 +196,30 @@ class MachCommands(MachCommandBase):
                                             {"tbpl": sys.stdout})
 
         # See if we have crash symbols
-        symbols_path = os.path.join(self.distdir, 'crashreporter-symbols')
+        symbols_path = os.path.join(command_context.distdir, "crashreporter-symbols")
         if not os.path.isdir(symbols_path):
             symbols_path = None
 
         # If no tests specified, run all tests in main manifest
         tests = params['test_files']
         if len(tests) == 0:
-            tests = [os.path.join(self.distdir, 'cppunittests')]
+            tests = [os.path.join(command_context.distdir, "cppunittests")]
             manifest_path = os.path.join(
-                self.topsrcdir, 'testing', 'cppunittest.ini')
+                command_context.topsrcdir, "testing", "cppunittest.ini"
+            )
         else:
             manifest_path = None
 
-        if conditions.is_android(self):
+        if conditions.is_android(command_context):
             from mozrunner.devices.android_device import verify_android_device
-            verify_android_device(self, install=False)
+            verify_android_device(command_context, install=InstallIntent.NO)
             return self.run_android_test(tests, symbols_path, manifest_path, log)
 
         return self.run_desktop_test(tests, symbols_path, manifest_path, log)
 
-    def run_desktop_test(self, tests, symbols_path, manifest_path, log):
+    def run_desktop_test(
+        self, command_context, tests, symbols_path, manifest_path, utility_path, log
+    ):
         import runcppunittests as cppunittests
         from mozlog import commandline
 
@@ -219,7 +229,7 @@ class MachCommands(MachCommandBase):
 
         options.symbols_path = symbols_path
         options.manifest_path = manifest_path
-        options.xre_path = self.bindir
+        options.xre_path = command_context.bindir
 
         try:
             result = cppunittests.run_test_harness(options, tests)
@@ -230,7 +240,9 @@ class MachCommands(MachCommandBase):
 
         return 0 if result else 1
 
-    def run_android_test(self, tests, symbols_path, manifest_path, log):
+    def run_android_test(
+        self, command_context, tests, symbols_path, manifest_path, log
+    ):
         import remotecppunittests as remotecppunittests
         from mozlog import commandline
 
@@ -240,11 +252,13 @@ class MachCommands(MachCommandBase):
 
         options.symbols_path = symbols_path
         options.manifest_path = manifest_path
-        options.xre_path = self.bindir
-        options.local_lib = self.bindir.replace('bin', 'fennec')
-        for file in os.listdir(os.path.join(self.topobjdir, "dist")):
+        options.xre_path = command_context.bindir
+        options.local_lib = command_context.bindir.replace("bin", "fennec")
+        for file in os.listdir(os.path.join(command_context.topobjdir, "dist")):
             if file.endswith(".apk") and file.startswith("fennec"):
-                options.local_apk = os.path.join(self.topobjdir, "dist", file)
+                options.local_apk = os.path.join(
+                    command_context.topobjdir, "dist", file
+                )
                 log.info("using APK: " + options.local_apk)
                 break
 
@@ -272,13 +286,15 @@ class SpiderMonkeyTests(MachCommandBase):
     def run_jittests(self, command_context, shell, params):
         import subprocess
 
-        self.virtualenv_manager.ensure()
-        python = self.virtualenv_manager.python_path
+        command_context.virtualenv_manager.ensure()
+        python = command_context.virtualenv_manager.python_path
 
-        js = shell or os.path.join(self.bindir, executable_name('js'))
+        js = shell or os.path.join(command_context.bindir, executable_name("js"))
         jittest_cmd = [
             python,
-            os.path.join(self.topsrcdir, 'js', 'src', 'jit-test', 'jit_test.py'),
+            os.path.join(
+                command_context.topsrcdir, "js", "src", "jit-test", "jit_test.py"
+            ),
             js,
         ] + params
 
@@ -293,22 +309,24 @@ class SpiderMonkeyTests(MachCommandBase):
         import subprocess
 
         jsapi_tests_cmd = [
-            os.path.join(self.bindir, executable_name('jsapi-tests'))
+            os.path.join(command_context.bindir, executable_name("jsapi-tests"))
         ]
         if test_name:
             jsapi_tests_cmd.append(test_name)
 
         return subprocess.call(jsapi_tests_cmd)
 
-    def run_check_js_msg(self):
+    def run_check_js_msg(self, command_context):
         import subprocess
 
-        self.virtualenv_manager.ensure()
-        python = self.virtualenv_manager.python_path
+        command_context.virtualenv_manager.ensure()
+        python = command_context.virtualenv_manager.python_path
 
         check_cmd = [
             python,
-            os.path.join(self.topsrcdir, 'config', 'check_js_msg_encoding.py')
+            os.path.join(
+                command_context.topsrcdir, "config", "check_js_msg_encoding.py"
+            ),
         ]
 
         return subprocess.call(check_cmd)
@@ -357,13 +375,13 @@ class CramTest(MachCommandBase):
     def cramtest(
         self, command_context, cram_args=None, test_paths=None, test_objects=None
     ):
-        self.activate_virtualenv()
+        command_context.activate_virtualenv()
         import mozinfo
         from manifestparser import TestManifest
 
         if test_objects is None:
             from moztest.resolve import TestResolver
-            resolver = self._spawn(TestResolver)
+            resolver = command_context._spawn(TestResolver)
             if test_paths:
                 # If we were given test paths, try to find tests matching them.
                 test_objects = resolver.resolve_tests(paths=test_paths, flavor='cram')
@@ -373,16 +391,16 @@ class CramTest(MachCommandBase):
 
         if not test_objects:
             message = 'No tests were collected, check spelling of the test paths.'
-            self.log(logging.WARN, 'cramtest', {}, message)
+            command_context.log(logging.WARN, "cramtest", {}, message)
             return 1
 
         mp = TestManifest()
         mp.tests.extend(test_objects)
         tests = mp.active_tests(disabled=False, **mozinfo.info)
 
-        python = self.virtualenv_manager.python_path
+        python = command_context.virtualenv_manager.python_path
         cmd = [python, '-m', 'cram'] + cram_args + [t['relpath'] for t in tests]
-        return subprocess.call(cmd, cwd=self.topsrcdir)
+        return subprocess.call(cmd, cwd=command_context.topsrcdir)
 
 
 @CommandProvider
@@ -848,7 +866,7 @@ class TestFluentMigration(MachCommandBase):
     def run_migration_tests(self, command_context, test_paths=None, **kwargs):
         if not test_paths:
             test_paths = []
-        self.activate_virtualenv()
+        command_context.activate_virtualenv()
         from test_fluent_migrations import fmt
         rv = 0
         with_context = []
@@ -856,7 +874,9 @@ class TestFluentMigration(MachCommandBase):
             try:
                 context = fmt.inspect_migration(to_test)
                 for issue in context['issues']:
-                    self.log(logging.ERROR, 'fluent-migration-test', {
+                    command_context.log(
+                        logging.ERROR,
+                        'fluent-migration-test', {
                         'error': issue['msg'],
                         'file': to_test,
                     }, 'ERROR in {file}: {error}')
@@ -867,12 +887,13 @@ class TestFluentMigration(MachCommandBase):
                     'references': context['references'],
                 })
             except Exception as e:
-                self.log(logging.ERROR, 'fluent-migration-test', {
+                command_context.log(
+                    logging.ERROR, 'fluent-migration-test', {
                     'error': str(e),
                     'file': to_test
                 }, 'ERROR in {file}: {error}')
                 rv |= 1
-        obj_dir = fmt.prepare_object_dir(self)
+        obj_dir = fmt.prepare_object_dir(command_context)
         for context in with_context:
-            rv |= fmt.test_migration(self, obj_dir, **context)
+            rv |= fmt.test_migration(command_context, obj_dir, **context)
         return rv

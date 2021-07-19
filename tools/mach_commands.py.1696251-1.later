@@ -1,0 +1,136 @@
+--- mach_commands.py
++++ mach_commands.py
+@@ -72,17 +72,17 @@ class BustedProvider(MachCommandBase):
+             "can also run `mach busted file general`."
+         ),
+     )
+     def busted_file(self, command_context, against):
+         import webbrowser
+ 
+         if (
+             against != "general"
+-            and against not in self._mach_context.commands.command_handlers
++            and against not in command_context._mach_context.commands.command_handlers
+         ):
+             print(
+                 "%s is not a valid value for `against`. `against` must be "
+                 "the name of a `mach` command, or else the string "
+                 '"general".' % against
+             )
+             return 1
+ 
+@@ -90,20 +90,22 @@ class BustedProvider(MachCommandBase):
+             product = "Firefox Build System"
+             component = "General"
+         else:
+             import inspect
+             import mozpack.path as mozpath
+ 
+             # Look up the file implementing that command, then cross-refernce
+             # moz.build files to get the product/component.
+-            handler = self._mach_context.commands.command_handlers[against]
++            handler = command_context._mach_context.commands.command_handlers[against]
+             method = getattr(handler.cls, handler.method)
+-            sourcefile = mozpath.relpath(inspect.getsourcefile(method), self.topsrcdir)
+-            reader = self.mozbuild_reader(config_mode="empty")
++            sourcefile = mozpath.relpath(
++                inspect.getsourcefile(method), command_context.topsrcdir
++            )
++            reader = command_context.mozbuild_reader(config_mode="empty")
+             try:
+                 res = reader.files_info([sourcefile])[sourcefile]["BUG_COMPONENT"]
+                 product, component = res.product, res.component
+             except TypeError:
+                 # The file might not have a bug set.
+                 product = "Firefox Build System"
+                 component = "General"
+ 
+@@ -434,70 +436,70 @@ def mozregression_create_parser():
+ @CommandProvider
+ class NodeCommands(MachCommandBase):
+     @Command(
+         "node",
+         category="devenv",
+         description="Run the NodeJS interpreter used for building.",
+     )
+     @CommandArgument("args", nargs=argparse.REMAINDER)
+     def node(self, command_context, args):
+         from mozbuild.nodeutil import find_node_executable
+ 
+         # Avoid logging the command
+-        self.log_manager.terminal_handler.setLevel(logging.CRITICAL)
++        command_context.log_manager.terminal_handler.setLevel(logging.CRITICAL)
+ 
+         node_path, _ = find_node_executable()
+ 
+-        return self.run_process(
++        return command_context.run_process(
+             [node_path] + args,
+             pass_thru=True,  # Allow user to run Node interactively.
+             ensure_exit_code=False,  # Don't throw on non-zero exit code.
+         )
+ 
+     @Command(
+         "npm",
+         category="devenv",
+         description="Run the npm executable from the NodeJS used for building.",
+     )
+     @CommandArgument("args", nargs=argparse.REMAINDER)
+     def npm(self, command_context, args):
+         from mozbuild.nodeutil import find_npm_executable
+ 
+         # Avoid logging the command
+-        self.log_manager.terminal_handler.setLevel(logging.CRITICAL)
++        command_context.log_manager.terminal_handler.setLevel(logging.CRITICAL)
+ 
+         import os
+ 
+         # Add node and npm from mozbuild to front of system path
+         #
+         # This isn't pretty, but npm currently executes itself with
+         # `#!/usr/bin/env node`, which means it just uses the node in the
+         # current PATH. As a result, stuff gets built wrong and installed
+         # in the wrong places and probably other badness too without this:
+         npm_path, _ = find_npm_executable()
+         if not npm_path:
+             exit(-1, "could not find npm executable")
+         path = os.path.abspath(os.path.dirname(npm_path))
+         os.environ["PATH"] = "{}:{}".format(path, os.environ["PATH"])
+ 
+-        return self.run_process(
++        return command_context.run_process(
+             [npm_path, "--scripts-prepend-node-path=auto"] + args,
+             pass_thru=True,  # Avoid eating npm output/error messages
+             ensure_exit_code=False,  # Don't throw on non-zero exit code.
+         )
+ 
+ 
+ def logspam_create_parser(subcommand):
+     # Create the logspam command line parser.
+@@ -517,23 +519,23 @@ class LogspamCommand(MachCommandBase):
+         category="misc",
+         description=("Warning categorizer for treeherder test runs."),
+     )
+     def logspam(self, command_context):
+         pass
+ 
+     @SubCommand("logspam", "report", parser=partial(logspam_create_parser, "report"))
+     def report(self, command_context, **options):
+-        self.activate_virtualenv()
++        command_context.activate_virtualenv()
+         logspam = PypiBasedTool("logspam")
+         logspam.run(command="report", **options)
+ 
+     @SubCommand("logspam", "bisect", parser=partial(logspam_create_parser, "bisect"))
+     def bisect(self, command_context, **options):
+-        self.activate_virtualenv()
++        command_context.activate_virtualenv()
+         logspam = PypiBasedTool("logspam")
+         logspam.run(command="bisect", **options)
+ 
+     @SubCommand("logspam", "file", parser=partial(logspam_create_parser, "file"))
+     def create(self, command_context, **options):
+-        self.activate_virtualenv()
++        command_context.activate_virtualenv()
+         logspam = PypiBasedTool("logspam")
+         logspam.run(command="file", **options)

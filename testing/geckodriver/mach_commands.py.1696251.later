@@ -1,0 +1,79 @@
+--- mach_commands.py
++++ mach_commands.py
+@@ -52,20 +52,22 @@ class GeckoDriver(MachCommandBase):
+         metavar="params",
+         type=str,
+         group="debugging",
+         help="Flags to pass to the debugger itself; "
+         "split as the Bourne shell would.",
+     )
+     def run(self, command_context, binary, params, debug, debugger, debugger_args):
+         try:
+-            binpath = self.get_binary_path("geckodriver")
++            binpath = command_context.get_binary_path("geckodriver")
+         except BinaryNotFoundException as e:
+#-            self.log(logging.ERROR, "geckodriver", {"error": str(e)}, "ERROR: {error}")
+#-            self.log(
+#+            command_context.log(
+#+                logging.ERROR, "geckodriver", {"error": str(e)}, "ERROR: {error}"
+#+            )
+#+            command_context.log(
+                 logging.INFO,
+                 "geckodriver",
+                 {},
+                 "It looks like geckodriver isn't built. "
+                 "Add ac_add_options --enable-geckodriver to your "
+                 "mozconfig "
+                 "and run |./mach build| to build it.",
+             )
+@@ -73,42 +75,44 @@ class GeckoDriver(MachCommandBase):
+ 
+         args = [binpath]
+ 
+         if params:
+             args.extend(params)
+ 
+         if binary is None:
+             try:
+-                binary = self.get_binary_path("app")
++                binary = command_context.get_binary_path("app")
+             except BinaryNotFoundException as e:
+#-                self.log(
+#+                command_context.log(
+                     logging.ERROR, "geckodriver", {"error": str(e)}, "ERROR: {error}"
+                 )
+#-                self.log(logging.INFO, "geckodriver", {"help": e.help()}, "{help}")
+#+                command_context.log(
+#+                    logging.INFO, "geckodriver", {"help": e.help()}, "{help}"
+#+                )
+                 return 1
+ 
+         args.extend(["--binary", binary])
+ 
+         if debug or debugger or debugger_args:
+             if "INSIDE_EMACS" in os.environ:
+-                self.log_manager.terminal_handler.setLevel(logging.WARNING)
++                command_context.log_manager.terminal_handler.setLevel(logging.WARNING)
+ 
+             import mozdebug
+ 
+             if not debugger:
+                 # No debugger name was provided. Look for the default ones on
+                 # current OS.
+                 debugger = mozdebug.get_default_debugger_name(
+                     mozdebug.DebuggerSearch.KeepLooking
+                 )
+ 
+             if debugger:
+-                self.debuggerInfo = mozdebug.get_debugger_info(debugger, debugger_args)
+-                if not self.debuggerInfo:
++                debuggerInfo = mozdebug.get_debugger_info(debugger, debugger_args)
++                if not debuggerInfo:
+                     print("Could not find a suitable debugger in your PATH.")
+                     return 1
+ 
+             # Parameters come from the CLI. We need to convert them before
+             # their use.
+             if debugger_args:
+                 from mozbuild import shellutil
+ 

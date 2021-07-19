@@ -351,6 +351,6 @@ class MozregressionCommand(MachCommandBase):
                           " and inbound builds."),
              parser=mozregression_create_parser)
     def run(self, command_context, **options):
-        self.activate_virtualenv()
+        command_context.activate_virtualenv()
         mozregression = mozregression_import()
         mozregression.run(options)

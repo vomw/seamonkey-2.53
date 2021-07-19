@@ -73,7 +73,7 @@ class MachCommands(MachCommandBase):
         args,
     ):
         # Avoid logging the command
-        self.log_manager.terminal_handler.setLevel(logging.CRITICAL)
+        command_context.log_manager.terminal_handler.setLevel(logging.CRITICAL)
 
         # Note: subprocess requires native strings in os.environ on Windows.
         append_env = {
@@ -87,14 +87,16 @@ class MachCommands(MachCommandBase):
             from mach_bootstrap import mach_sys_path
 
             python_path = sys.executable
-            append_env["PYTHONPATH"] = os.pathsep.join(mach_sys_path(self.topsrcdir))
+            append_env["PYTHONPATH"] = os.pathsep.join(
+                mach_sys_path(command_context.topsrcdir)
+            )
         else:
-            self.virtualenv_manager.ensure()
+            command_context.virtualenv_manager.ensure()
             if not no_activate:
-                self.virtualenv_manager.activate()
-            python_path = self.virtualenv_manager.python_path
+                command_context.virtualenv_manager.activate()
+            python_path = command_context.virtualenv_manager.python_path
             if requirements:
-                self.virtualenv_manager.install_pip_requirements(
+                command_context.virtualenv_manager.install_pip_requirements(
                     requirements, require_hashes=False
                 )
 
@@ -109,17 +111,19 @@ class MachCommands(MachCommandBase):
                 if not no_virtualenv:
                     # Use `_run_pip` directly rather than `install_pip_package` to bypass
                     # `req.check_if_exists()` which may detect a system installed ipython.
-                    self.virtualenv_manager._run_pip(['install', 'ipython'])
+                    command_context.virtualenv_manager._run_pip(["install", "ipython"])
                     python_path = which('ipython', path=bindir)
 
                 if not python_path:
                     print("error: could not detect or install ipython")
                     return 1
 
-        return self.run_process([python_path] + args,
-                                pass_thru=True,  # Allow user to run Python interactively.
-                                ensure_exit_code=False,  # Don't throw on non-zero exit code.
-                                append_env=append_env)
+        return command_context.run_process(
+            [python_path] + args,
+            pass_thru=True,  # Allow user to run Python interactively.
+            ensure_exit_code=False,  # Don't throw on non-zero exit code.
+            append_env=append_env
+        )
 
     @Command('python-test', category='testing', virtualenv_name='python-test',
              description='Run Python unit tests with pytest.')
@@ -155,25 +159,28 @@ class MachCommands(MachCommandBase):
                 os.environ[b'PYTHON_TEST_TMP'] = tempdir
             else:
                 os.environ['PYTHON_TEST_TMP'] = tempdir
-            return self.run_python_tests(*args, **kwargs)
+            return self.run_python_tests(command_context, *args, **kwargs)
         finally:
             import mozfile
             mozfile.remove(tempdir)
 
-    def run_python_tests(self,
-                         tests=None,
-                         test_objects=None,
-                         subsuite=None,
-                         verbose=False,
-                         jobs=None,
-                         exitfirst=False,
-                         extra=None,
-                         **kwargs):
+    def run_python_tests(
+        self,
+        command_context,
+        tests=None,
+        test_objects=None,
+        subsuite=None,
+        verbose=False,
+        jobs=None,
+        exitfirst=False,
+        extra=None,
+        **kwargs
+    ):
 
-        self.activate_virtualenv()
+        command_context.activate_virtualenv()
         if test_objects is None:
             from moztest.resolve import TestResolver
-            resolver = self._spawn(TestResolver)
+            resolver = command_context._spawn(TestResolver)
             # If we were given test paths, try to find tests matching them.
             test_objects = resolver.resolve_tests(paths=tests, flavor='python')
         else:
@@ -194,14 +201,14 @@ class MachCommands(MachCommandBase):
         tests = mp.active_tests(
             filters=filters,
             disabled=False,
-            python=self.virtualenv_manager.version_info()[0],
+            python=command_context.virtualenv_manager.version_info()[0],
             **mozinfo.info)
 
         if not tests:
             submsg = "for subsuite '{}' ".format(subsuite) if subsuite else ""
             message = "TEST-UNEXPECTED-FAIL | No tests collected " + \
                       "{}(Not in PYTHON_UNITTEST_MANIFESTS?)".format(submsg)
-            self.log(logging.WARN, 'python-test', {}, message)
+            command_context.log(logging.WARN, "python-test", {}, message)
             return 1
 
         parallel = []
@@ -215,7 +222,7 @@ class MachCommands(MachCommandBase):
         for test in tests:
             if (test.get('requirements') and
                 test['requirements'] not in installed_requirements):
-                self.virtualenv_manager.install_pip_requirements(
+                command_context.virtualenv_manager.install_pip_requirements(
                     test["requirements"],
                     quiet=True,
                 )
@@ -231,9 +238,7 @@ class MachCommands(MachCommandBase):
                 else:
                     parallel.append(test)
 
-        self.jobs = jobs or cpu_count()
-        self.terminate = False
-        self.verbose = verbose
+        jobs = jobs or cpu_count()
 
         return_code = 0
 
@@ -241,16 +246,26 @@ class MachCommands(MachCommandBase):
             output, ret, test_path = result
 
             for line in output:
-                self.log(logging.INFO, 'python-test', {'line': line.rstrip()}, '{line}')
+                command_context.log(
+                    logging.INFO, "python-test", {"line": line.rstrip()}, "{line}"
+                )
 
             if ret and not return_code:
-                self.log(logging.ERROR, 'python-test', {'test_path': test_path, 'ret': ret},
-                         'Setting retcode to {ret} from {test_path}')
+                command_context.log(
+                    logging.ERROR,
+                    'python-test',
+                    {'test_path': test_path, 'ret': ret},
+                    'Setting retcode to {ret} from {test_path}'
+                )
             return return_code or ret
 
-        with ThreadPoolExecutor(max_workers=self.jobs) as executor:
-            futures = [executor.submit(self._run_python_test, test)
-                       for test in parallel]
+        with ThreadPoolExecutor(max_workers=jobs) as executor:
+            futures = [
+                executor.submit(
+                    self._run_python_test, command_context, test, jobs, verbose
+                )
+                for test in parallel
+            ]
 
             try:
                 for future in as_completed(futures):
@@ -263,25 +278,33 @@ class MachCommands(MachCommandBase):
                 raise
 
         for test in sequential:
-            return_code = on_test_finished(self._run_python_test(test))
+            return_code = on_test_finished(
+                self._run_python_test(command_context, test, jobs, verbose)
+            )
             if return_code and exitfirst:
                 break
 
-        self.log(logging.INFO, 'python-test', {'return_code': return_code},
-                 'Return code from mach python-test: {return_code}')
+        command_context.log(
+            logging.INFO,
+            'python-test',
+            {'return_code': return_code},
+            'Return code from mach python-test: {return_code}'
+        )
         return return_code
 
-    def _run_python_test(self, test):
+    def _run_python_test(self, command_context, test, jobs, verbose):
         from mozprocess import ProcessHandler
 
         output = []
 
         def _log(line):
             # Buffer messages if more than one worker to avoid interleaving
-            if self.jobs > 1:
+            if jobs > 1:
                 output.append(line)
             else:
-                self.log(logging.INFO, 'python-test', {'line': line.rstrip()}, '{line}')
+                command_context.log(
+                    logging.INFO, "python-test", {"line": line.rstrip()}, "{line}"
+                )
 
         file_displayed_test = []  # used as boolean
 
@@ -300,7 +323,7 @@ class MachCommands(MachCommandBase):
             _log(line)
 
         _log(test['path'])
-        python = self.virtualenv_manager.python_path
+        python = command_context.virtualenv_manager.python_path
         cmd = [python, test['path']]
         env = os.environ.copy()
         if six.PY2:
@@ -325,7 +348,7 @@ class MachCommands(MachCommandBase):
             _log('TEST-UNEXPECTED-FAIL | No test output (missing mozunit.main() '
                  'call?): {}'.format(test['path']))
 
-        if self.verbose:
+        if verbose:
             if return_code != 0:
                 _log('Test failed: {}'.format(test['path']))
             else:

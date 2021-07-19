@@ -274,7 +274,7 @@ class MachCommands(MachCommandBase):
 
         buildapp = None
         for app in SUPPORTED_APPS:
-            if conditions.is_buildapp_in(self, apps=[app]):
+            if conditions.is_buildapp_in(command_context, apps=[app]):
                 buildapp = app
                 break
 
@@ -290,31 +290,35 @@ class MachCommands(MachCommandBase):
             flavors = [f for f, v in six.iteritems(ALL_FLAVORS) if buildapp in v['enabled_apps']]
 
         from mozbuild.controller.building import BuildDriver
-        self._ensure_state_subdir_exists('.')
+        command_context._ensure_state_subdir_exists(".")
 
         test_paths = kwargs['test_paths']
         kwargs['test_paths'] = []
 
-        mochitest = self._spawn(MochitestRunner)
+        mochitest = command_context._spawn(MochitestRunner)
         tests = []
         if resolve_tests:
-            tests = mochitest.resolve_tests(test_paths, test_objects, cwd=self._mach_context.cwd)
+            tests = mochitest.resolve_tests(
+                test_paths, test_objects, cwd=command_context._mach_context.cwd
+            )
 
         if not kwargs.get('log'):
             # Create shared logger
-            format_args = {'level': self._mach_context.settings['test']['level']}
+            format_args = {
+                "level": command_context._mach_context.settings["test"]["level"]
+            }
             if len(tests) == 1:
                 format_args['verbose'] = True
                 format_args['compact'] = False
 
-            default_format = self._mach_context.settings['test']['format']
+            default_format = command_context._mach_context.settings["test"]["format"]
             kwargs['log'] = setup_logging('mach-mochitest', kwargs, {default_format: sys.stdout},
                                           format_args)
             for handler in kwargs['log'].handlers:
                 if isinstance(handler, StreamHandler):
                     handler.formatter.inner.summary_on_shutdown = True
 
-        driver = self._spawn(BuildDriver)
+        driver = command_context._spawn(BuildDriver)
         driver.install_tests(tests)
 
         subsuite = kwargs.get('subsuite')
@@ -347,12 +351,14 @@ class MachCommands(MachCommandBase):
         if ('mochitest', 'media') in suites:
             req = os.path.join('testing', 'tools', 'websocketprocessbridge',
                                'websocketprocessbridge_requirements.txt')
-            self.virtualenv_manager.activate()
-            self.virtualenv_manager.install_pip_requirements(req, require_hashes=False)
+            command_context.virtualenv_manager.activate()
+            command_context.virtualenv_manager.install_pip_requirements(
+                req, require_hashes=False
+            )
 
             # sys.executable is used to start the websocketprocessbridge, though for some
             # reason it doesn't get set when calling `activate_this.py` in the virtualenv.
-            sys.executable = self.virtualenv_manager.python_path
+            sys.executable = command_context.virtualenv_manager.python_path
 
         # This is a hack to introduce an option in mach to not send
         # filtered tests to the mochitest harness. Mochitest harness will read
@@ -402,7 +408,7 @@ class MachCommands(MachCommandBase):
             harness_args.update(fobj.get('extra_args', {}))
 
             result = run_mochitest(
-                self._mach_context,
+                command_context._mach_context,
                 tests=tests,
                 suite=fobj['suite'],
                 **harness_args)
@@ -440,16 +446,16 @@ class RobocopCommands(MachCommandBase):
                                                 'mochitest', 'robocop.ini')
 
         from mozbuild.controller.building import BuildDriver
-        self._ensure_state_subdir_exists('.')
+        command_context._ensure_state_subdir_exists(".")
 
         test_paths = kwargs['test_paths']
         kwargs['test_paths'] = []
 
         from moztest.resolve import TestResolver
-        resolver = self._spawn(TestResolver)
-        tests = list(resolver.resolve_tests(paths=test_paths, cwd=self._mach_context.cwd,
+        resolver = command_context._spawn(TestResolver)
+        tests = list(resolver.resolve_tests(paths=test_paths, cwd=command_context._mach_context.cwd,
                                             flavor='instrumentation', subsuite='robocop'))
-        driver = self._spawn(BuildDriver)
+        driver = command_context._spawn(BuildDriver)
         driver.install_tests(tests)
 
         if len(tests) < 1:
@@ -460,8 +466,8 @@ class RobocopCommands(MachCommandBase):
         from mozrunner.devices.android_device import grant_runtime_permissions
         grant_runtime_permissions(self)
 
-        mochitest = self._spawn(MochitestRunner)
-        return mochitest.run_robocop_test(self._mach_context, tests, 'robocop', **kwargs)
+        mochitest = command_context._spawn(MochitestRunner)
+        return mochitest.run_robocop_test(command_context._mach_context, tests, 'robocop', **kwargs)
 
 
 # NOTE python/mach/mach/commands/commandinfo.py references this function

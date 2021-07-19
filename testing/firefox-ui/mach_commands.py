@@ -92,7 +92,9 @@ class MachCommands(MachCommandBase):
              )
     def run_firefox_ui_functional(self, command_context, **kwargs):
         try:
-            kwargs['binary'] = kwargs['binary'] or self.get_binary_path('app')
+            kwargs["binary"] = kwargs["binary"] or command_context.get_binary_path(
+                "app"
+            )
         except BinaryNotFoundException as e:
             self.log(logging.ERROR, 'firefox-ui-functional',
                      {'error': str(e)},
@@ -102,5 +104,6 @@ class MachCommands(MachCommandBase):
                      '{help}')
             return 1
 
-        return run_firefox_ui_test(testtype='functional',
-                                   topsrcdir=self.topsrcdir, **kwargs)
+        return run_firefox_ui_test(
+            testtype="functional", topsrcdir=command_context.topsrcdir, **kwargs
+        )

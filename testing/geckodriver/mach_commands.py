@@ -42,7 +42,7 @@ class GeckoDriover(MachCommandBase):
         help="Flags to pass to the debugger itself; split as the Bourne shell would.")
     def run(self, command_context, binary, params, debug, debugger, debugger_args):
         try:
-            binpath = self.get_binary_path("geckodriver")
+            binpath = command_context.get_binary_path("geckodriver")
         except BinaryNotFoundException as e:
             self.log(logging.ERROR, 'geckodriver',
                      {'error': str(e)},
@@ -61,7 +61,7 @@ class GeckoDriover(MachCommandBase):
 
         if binary is None:
             try:
-                binary = self.get_binary_path("app")
+                binary = command_context.get_binary_path("app")
             except BinaryNotFoundException as e:
                 self.log(logging.ERROR, 'geckodriver',
                          {'error': str(e)},
@@ -75,7 +75,7 @@ class GeckoDriover(MachCommandBase):
 
         if debug or debugger or debugger_args:
             if "INSIDE_EMACS" in os.environ:
-                self.log_manager.terminal_handler.setLevel(logging.WARNING)
+                command_context.log_manager.terminal_handler.setLevel(logging.WARNING)
 
             import mozdebug
             if not debugger:
@@ -84,8 +84,8 @@ class GeckoDriover(MachCommandBase):
                 debugger = mozdebug.get_default_debugger_name(mozdebug.DebuggerSearch.KeepLooking)
 
             if debugger:
-                self.debuggerInfo = mozdebug.get_debugger_info(debugger, debugger_args)
-                if not self.debuggerInfo:
+                debuggerInfo = mozdebug.get_debugger_info(debugger, debugger_args)
+                if not debuggerInfo:
                     print("Could not find a suitable debugger in your PATH.")
                     return 1
 
@@ -101,7 +101,8 @@ class GeckoDriover(MachCommandBase):
                     return 1
 
             # Prepend the debugger args.
-            args = [self.debuggerInfo.path] + self.debuggerInfo.args + args
+            args = [debuggerInfo.path] + debuggerInfo.args + args
 
-        return self.run_process(args=args, ensure_exit_code=False,
-            pass_thru=True)
+        return command_context.run_process(
+            args=args, ensure_exit_code=False, pass_thru=True
+        )

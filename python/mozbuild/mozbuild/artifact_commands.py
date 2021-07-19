@@ -9,20 +9,9 @@ from collections import OrderedDict
 
 import mozpack.path as mozpath
 
+from mach.decorators import CommandArgument, CommandProvider, Command, SubCommand
 from mozbuild.artifact_builds import JOB_CHOICES
-
-from mach.decorators import (
-    CommandArgument,
-    CommandProvider,
-    Command,
-    SubCommand,
-)
-
-from mozbuild.base import (
-    MachCommandBase,
-    MachCommandConditions as conditions,
-)
-
+from mozbuild.base import MachCommandBase, MachCommandConditions as conditions
 from mozbuild.util import ensureParentDir
 
 
@@ -70,24 +59,33 @@ class PackageFrontend(MachCommandBase):
         '''
         pass
 
-    def _make_artifacts(self, tree=None, job=None, skip_cache=False,
-                        download_tests=True, download_symbols=False,
-                        download_host_bins=False,
-                        download_maven_zip=False,
-                        no_process=False):
-        state_dir = self._mach_context.state_dir
+    def _make_artifacts(
+        self,
+        command_context,
+        tree=None,
+        job=None,
+        skip_cache=False,
+        download_tests=True,
+        download_symbols=False,
+        download_host_bins=False,
+        download_maven_zip=False,
+        no_process=False
+    ):
+        state_dir = command_context._mach_context.state_dir
         cache_dir = os.path.join(state_dir, 'package-frontend')
 
         hg = None
-        if conditions.is_hg(self):
-            hg = self.substs['HG']
+        if conditions.is_hg(command_context):
+            hg = command_context.substs["HG"]
 
         git = None
-        if conditions.is_git(self):
-            git = self.substs['GIT']
+        if conditions.is_git(command_context):
+            git = command_context.substs["GIT"]
 
         # If we're building Thunderbird, we should be checking for comm-central artifacts.
-        topsrcdir = self.substs.get('commtopsrcdir', self.topsrcdir)
+        topsrcdir = command_context.substs.get(
+            "commtopsrcdir", command_context.topsrcdir
+        )
 
         if download_maven_zip:
             if download_tests:
@@ -100,15 +98,24 @@ class PackageFrontend(MachCommandBase):
                 raise ValueError('--maven-zip requires --no-process')
 
         from mozbuild.artifacts import Artifacts
-        artifacts = Artifacts(tree, self.substs, self.defines, job,
-                              log=self.log, cache_dir=cache_dir,
-                              skip_cache=skip_cache, hg=hg, git=git,
-                              topsrcdir=topsrcdir,
-                              download_tests=download_tests,
-                              download_symbols=download_symbols,
-                              download_host_bins=download_host_bins,
-                              download_maven_zip=download_maven_zip,
-                              no_process=no_process)
+        artifacts = Artifacts(
+            tree,
+            command_context.substs,
+            command_context.defines,
+            job,
+            log=command_context.log,
+            cache_dir=cache_dir,
+            skip_cache=skip_cache,
+            hg=hg,
+            git=git,
+            topsrcdir=topsrcdir,
+            download_tests=download_tests,
+            download_symbols=download_symbols,
+            download_host_bins=download_host_bins,
+            download_maven_zip=download_maven_zip,
+            no_process=no_process,
+            mozbuild=command_context,
+        )
         return artifacts
 
     @ArtifactSubCommand('artifact', 'install',
@@ -131,21 +138,26 @@ class PackageFrontend(MachCommandBase):
     def artifact_install(self, command_context, source=None, skip_cache=False, tree=None, job=None, verbose=False,
                          no_tests=False, symbols=False, host_bins=False, distdir=None,
                          no_process=False, maven_zip=False):
-        self._set_log_level(verbose)
-        artifacts = self._make_artifacts(tree=tree, job=job, skip_cache=skip_cache,
-                                         download_tests=not no_tests,
-                                         download_symbols=symbols,
-                                         download_host_bins=host_bins,
-                                         download_maven_zip=maven_zip,
-                                         no_process=no_process)
+        command_context._set_log_level(verbose)
+        artifacts = self._make_artifacts(
+            command_context,
+            tree=tree,
+            job=job,
+            skip_cache=skip_cache,
+            download_tests=not no_tests,
+            download_symbols=symbols,
+            download_host_bins=host_bins,
+            download_maven_zip=maven_zip,
+            no_process=no_process
+        )
 
-        return artifacts.install_from(source, distdir or self.distdir)
+        return artifacts.install_from(source, distdir or command_context.distdir)
 
     @ArtifactSubCommand('artifact', 'clear-cache',
                         'Delete local artifacts and reset local artifact cache.')
     def artifact_clear_cache(self, command_context, tree=None, job=None, verbose=False):
-        self._set_log_level(verbose)
-        artifacts = self._make_artifacts(tree=tree, job=job)
+        command_context._set_log_level(verbose)
+        artifacts = self._make_artifacts(command_context, tree=tree, job=job)
         artifacts.clear_cache()
         return 0
 
@@ -190,11 +202,7 @@ class PackageFrontend(MachCommandBase):
         '''Download, cache and install pre-built toolchains.
         '''
         from mozbuild.artifacts import ArtifactCache
-        from mozbuild.action.tooltool import (
-            FileRecord,
-            open_manifest,
-            unpack_file,
-        )
+        from mozbuild.action.tooltool import FileRecord, open_manifest, unpack_file
         from requests.adapters import HTTPAdapter
         import redo
         import requests
@@ -203,27 +211,33 @@ class PackageFrontend(MachCommandBase):
             get_artifact_url,
         )
 
-        self._set_log_level(verbose)
-        # Normally, we'd use self.log_manager.enable_unstructured(),
+        command_context._set_log_level(verbose)
+        # Normally, we'd use command_context.log_manager.enable_unstructured(),
         # but that enables all logging, while we only really want tooltool's
         # and it also makes structured log output twice.
         # So we manually do what it does, and limit that to the tooltool
         # logger.
-        if self.log_manager.terminal_handler:
+        if command_context.log_manager.terminal_handler:
             logging.getLogger('mozbuild.action.tooltool').addHandler(
-                self.log_manager.terminal_handler)
-            logging.getLogger('redo').addHandler(
-                self.log_manager.terminal_handler)
-            self.log_manager.terminal_handler.addFilter(
-                self.log_manager.structured_filter)
+                command_context.log_manager.terminal_handler
+            )
+            logging.getLogger("redo").addHandler(
+                command_context.log_manager.terminal_handler
+            )
+            command_context.log_manager.terminal_handler.addFilter(
+                command_context.log_manager.structured_filter
+            )
         if not cache_dir:
-            cache_dir = os.path.join(self._mach_context.state_dir, 'toolchains')
+            cache_dir = os.path.join(
+                command_context._mach_context.state_dir, "toolchains"
+            )
 
         tooltool_url = (tooltool_url or
                         'https://tooltool.mozilla-releng.net').rstrip('/')
 
-        cache = ArtifactCache(cache_dir=cache_dir, log=self.log,
-                              skip_cache=skip_cache)
+        cache = ArtifactCache(
+            cache_dir=cache_dir, log=command_context.log, skip_cache=skip_cache
+        )
 
         if authentication_file:
             with open(authentication_file, 'rb') as f:
@@ -294,9 +308,11 @@ class PackageFrontend(MachCommandBase):
 
         if from_build:
             if 'MOZ_AUTOMATION' in os.environ:
-                self.log(logging.ERROR, 'artifact', {},
+                command_context.log(
+                    logging.ERROR, 'artifact', {},
                          'Do not use --from-build in automation; all dependencies '
-                         'should be determined in the decision task.')
+                         'should be determined in the decision task.'
+                )
                 return 1
             from taskgraph.optimize import IndexSearch
             from taskgraph.parameters import Parameters
@@ -324,8 +340,10 @@ class PackageFrontend(MachCommandBase):
 
                 task = toolchains.get(aliases.get(b, b))
                 if not task:
-                    self.log(logging.ERROR, 'artifact', {'build': user_value},
-                             'Could not find a toolchain build named `{build}`')
+                    command_context.log(
+                        logging.ERROR, 'artifact', {'build': user_value},
+                        'Could not find a toolchain build named `{build}`'
+                    )
                     return 1
 
                 # Ensure that toolchains installed by `mach bootstrap` have the
@@ -333,30 +351,38 @@ class PackageFrontend(MachCommandBase):
                 # are built on trunk projects, so the task will be available to
                 # install here.
                 if bootstrap and not task.attributes.get('local-toolchain'):
-                    self.log(logging.ERROR, 'artifact', {'build': user_value},
-                             'Toolchain `{build}` is not annotated as used for local development.')
+                    command_context.log(
+                        logging.ERROR, 'artifact', {'build': user_value},
+                        'Toolchain `{build}` is not annotated as used for local development.'
+                    )
                     return 1
 
                 artifact_name = task.attributes.get('toolchain-artifact')
-                self.log(logging.DEBUG, 'artifact',
-                         {'name': artifact_name,
-                          'index': task.optimization.get('index-search')},
-                         'Searching for {name} in {index}')
+                command_context.log(
+                    logging.DEBUG, 'artifact',
+                    {'name': artifact_name,
+                    'index': task.optimization.get('index-search')},
+                    'Searching for {name} in {index}'
+                )
                 task_id = IndexSearch().should_replace_task(
                     task, {}, task.optimization.get('index-search', []))
                 if task_id in (True, False) or not artifact_name:
-                    self.log(logging.ERROR, 'artifact', {'build': user_value},
-                             'Could not find artifacts for a toolchain build '
-                             'named `{build}`. Local commits and other changes '
-                             'in your checkout may cause this error. Try '
-                             'updating to a fresh checkout of mozilla-central '
-                             'to use artifact builds.')
+                    command_context.log(
+                        logging.ERROR, 'artifact', {'build': user_value},
+                        'Could not find artifacts for a toolchain build '
+                        'named `{build}`. Local commits and other changes '
+                        'in your checkout may cause this error. Try '
+                        'updating to a fresh checkout of mozilla-central '
+                        'to use artifact builds.'
+                    )
                     return 1
 
-                self.log(logging.DEBUG, 'artifact',
-                         {'name': artifact_name,
-                          'task_id': task_id},
-                         'Found {name} in {task_id}')
+                command_context.log(
+                    logging.DEBUG, 'artifact',
+                    {'name': artifact_name,
+                    'task_id': task_id},
+                    'Found {name} in {task_id}'
+                )
 
                 record = ArtifactRecord(task_id, artifact_name)
                 records[record.filename] = record
@@ -365,16 +391,20 @@ class PackageFrontend(MachCommandBase):
         # line. Each of those give a path to an artifact to download.
         for f in files:
             if '@' not in f:
-                self.log(logging.ERROR, 'artifact', {},
-                         'Expected a list of files of the form path@task-id')
+                command_context.log(
+                    logging.ERROR, 'artifact', {},
+                    'Expected a list of files of the form path@task-id'
+                )
                 return 1
             name, task_id = f.rsplit('@', 1)
             record = ArtifactRecord(task_id, name)
             records[record.filename] = record
 
         for record in records.itervalues():
-            self.log(logging.INFO, 'artifact', {'name': record.basename},
-                     'Downloading {name}')
+            command_context.log(
+                logging.INFO, 'artifact', {'name': record.basename},
+                'Downloading {name}'
+            )
             valid = False
             # sleeptime is 60 per retry.py, used by tooltool_wrapper.sh
             for attempt, _ in enumerate(redo.retrier(attempts=retry+1,
@@ -399,12 +429,14 @@ class PackageFrontend(MachCommandBase):
                     else:
                         level = logging.ERROR
                     # e.message is not always a string, so convert it first.
-                    self.log(level, 'artifact', {}, str(e.message))
+                    command_context.log(level, "artifact", {}, str(e))
                     if not should_retry:
                         break
                     if attempt < retry:
-                        self.log(logging.INFO, 'artifact', {},
-                                 'Will retry in a moment...')
+                        command_context.log(
+                            logging.INFO, 'artifact', {},
+                            'Will retry in a moment...'
+                        )
                     continue
                 try:
                     valid = record.validate()
@@ -413,16 +445,20 @@ class PackageFrontend(MachCommandBase):
                 if not valid:
                     os.unlink(record.filename)
                     if attempt < retry:
-                        self.log(logging.INFO, 'artifact', {},
-                                 'Corrupt download. Will retry in a moment...')
+                        command_context.log(
+                            logging.INFO, 'artifact', {},
+                            'Corrupt download. Will retry in a moment...'
+                        )
                     continue
 
                 downloaded.append(record)
                 break
 
             if not valid:
-                self.log(logging.ERROR, 'artifact', {'name': record.basename},
-                         'Failed to download {name}')
+                command_context.log(
+                    logging.ERROR, 'artifact', {'name': record.basename},
+                    'Failed to download {name}'
+                )
                 return 1
 
         artifacts = {} if artifact_manifest else None
@@ -449,9 +485,7 @@ class PackageFrontend(MachCommandBase):
                         if not data:
                             break
                         h.update(data)
-                artifacts[record.url] = {
-                    'sha256': h.hexdigest(),
-                }
+                artifacts[record.url] = {"sha256": h.hexdigest()}
             if record.unpack and not no_unpack:
                 # Try to unpack the file. If we get an exception importing
                 # zstandard when calling unpack_file, we can try installing
@@ -470,7 +504,7 @@ class PackageFrontend(MachCommandBase):
                 os.unlink(local)
 
         if not downloaded:
-            self.log(logging.ERROR, 'artifact', {}, 'Nothing to download')
+            command_context.log(logging.ERROR, "artifact", {}, "Nothing to download")
             if files:
                 return 1
 

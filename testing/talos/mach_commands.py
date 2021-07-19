@@ -128,7 +128,7 @@ class MachCommands(MachCommandBase):
              description='Run talos tests (performance testing).',
              parser=create_parser)
     def run_talos_test(self, command_context, **kwargs):
-        talos = self._spawn(TalosRunner)
+        talos = command_context._spawn(TalosRunner)
 
         try:
             return talos.run_test(sys.argv[2:])

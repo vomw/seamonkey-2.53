@@ -402,22 +402,23 @@ def create_parser_testpaths():
 
 @CommandProvider
 class MachCommands(MachCommandBase):
-    def setup(self):
-        self.activate_virtualenv()
+    @staticmethod
+    def setup(command_context):
+        command_context.activate_virtualenv()
 
     @Command("web-platform-tests",
              category="testing",
              conditions=[conditions.is_firefox],
              parser=create_parser_wpt)
     def run_web_platform_tests(self, command_context, **params):
-        self.setup()
+        self.setup(command_context)
 
         if "test_objects" in params:
             for item in params["test_objects"]:
                 params["include"].append(item["name"])
             del params["test_objects"]
 
-        wpt_setup = self._spawn(WebPlatformTestsRunnerSetup)
+        wpt_setup = command_context._spawn(WebPlatformTestsRunnerSetup)
         wpt_runner = WebPlatformTestsRunner(wpt_setup)
         return wpt_runner.run(**params)
 
@@ -432,10 +433,10 @@ class MachCommands(MachCommandBase):
              category="testing",
              parser=create_parser_update)
     def update_web_platform_tests(self, command_context, **params):
-        self.setup()
-        self.virtualenv_manager.install_pip_package('html5lib==0.99')
-        self.virtualenv_manager.install_pip_package('requests')
-        wpt_updater = self._spawn(WebPlatformTestsUpdater)
+        self.setup(command_context)
+        command_context.virtualenv_manager.install_pip_package("html5lib==0.99")
+        command_context.virtualenv_manager.install_pip_package("requests")
+        wpt_updater = command_context._spawn(WebPlatformTestsUpdater)
         return wpt_updater.run_update(**params)
 
     @Command("wpt-update",
@@ -449,8 +450,8 @@ class MachCommands(MachCommandBase):
              conditions=[conditions.is_firefox],
              parser=create_parser_reduce)
     def unstable_web_platform_tests(self, **params):
-        self.setup()
-        wpt_reduce = self._spawn(WebPlatformTestsReduce)
+        self.setup(command_context)
+        wpt_reduce = command_context._spawn(WebPlatformTestsReduce)
         return wpt_reduce.run_reduce(**params)
 
     @Command("wpt-reduce",
@@ -464,8 +465,8 @@ class MachCommands(MachCommandBase):
              category="testing",
              parser=create_parser_create)
     def create_web_platform_test(self, **params):
-        self.setup()
-        wpt_creator = self._spawn(WebPlatformTestsCreator)
+        self.setup(command_context)
+        wpt_creator = command_context._spawn(WebPlatformTestsCreator)
         wpt_creator.run_create(self._mach_context, **params)
 
     @Command("wpt-create",
@@ -478,8 +479,8 @@ class MachCommands(MachCommandBase):
              category="testing",
              parser=create_parser_manifest_update)
     def wpt_manifest_update(self, command_context, **params):
-        self.setup()
-        wpt_manifest_updater = self._spawn(WPTManifestUpdater)
+        self.setup(command_context)
+        wpt_manifest_updater = command_context._spawn(WPTManifestUpdater)
         return wpt_manifest_updater.run_update(**params)
 
     @Command("wpt-test-paths",
@@ -487,6 +488,6 @@ class MachCommands(MachCommandBase):
              description="Get a mapping from test ids to files",
              parser=create_parser_testpaths)
     def wpt_test_paths(self, command_context, **params):
-        runner = self._spawn(WebPlatformTestsTestPathsRunner)
+        runner = command_context._spawn(WebPlatformTestsTestPathsRunner)
         runner.run(**params)
         return 0

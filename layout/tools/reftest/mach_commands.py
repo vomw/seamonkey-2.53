@@ -201,18 +201,18 @@ class MachCommands(MachCommandBase):
              parser=get_parser)
     def run_reftest(self, command_context, **kwargs):
         kwargs["suite"] = "reftest"
-        return self._run_reftest(**kwargs)
+        return self._run_reftest(command_context, **kwargs)
 
     @Command('jstestbrowser',
              category='testing',
              description='Run js/src/tests in the browser.',
              parser=get_parser)
     def run_jstestbrowser(self, command_context, **kwargs):
-        self._mach_context.commands.dispatch("build",
-                                             self._mach_context,
-                                             what=["stage-jstests"])
+        command_context._mach_context.commands.dispatch(
+            "build", command_context._mach_context, what=["stage-jstests"]
+        )
         kwargs["suite"] = "jstestbrowser"
-        return self._run_reftest(**kwargs)
+        return self._run_reftest(command_context, **kwargs)
 
     @Command('crashtest',
              category='testing',
@@ -220,14 +220,18 @@ class MachCommands(MachCommandBase):
              parser=get_parser)
     def run_crashtest(self, command_context, **kwargs):
         kwargs["suite"] = "crashtest"
-        return self._run_reftest(**kwargs)
+        return self._run_reftest(command_context, **kwargs)
 
-    def _run_reftest(self, **kwargs):
-        kwargs["topsrcdir"] = self.topsrcdir
+    def _run_reftest(self, command_context, **kwargs):
+        kwargs["topsrcdir"] = command_context.topsrcdir
         process_test_objects(kwargs)
-        reftest = self._spawn(ReftestRunner)
-        if conditions.is_android(self):
+        reftest = command_context._spawn(ReftestRunner)
+        if conditions.is_android(command_context):
             from mozrunner.devices.android_device import verify_android_device
-            verify_android_device(self, install=True, xre=True)
+            verify_android_device(
+                command_context,
+                install=True,
+                xre=True
+            )
             return reftest.run_android_test(**kwargs)
         return reftest.run_desktop_test(**kwargs)

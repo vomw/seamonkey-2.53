@@ -237,13 +237,13 @@ class MachCommands(MachCommandBase):
             m.tests.extend(test_objects)
             params['manifest'] = m
 
-        driver = self._spawn(BuildDriver)
+        driver = command_context._spawn(BuildDriver)
         driver.install_tests(test_objects)
 
         # We should probably have a utility function to ensure the tree is
         # ready to run tests. Until then, we just create the state dir (in
         # case the tree wasn't built with mach).
-        self._ensure_state_subdir_exists('.')
+        command_context._ensure_state_subdir_exists(".")
 
         if not params.get('log'):
             params['log'] = structured.commandline.setup_logging("XPCShellTests",
@@ -254,13 +254,13 @@ class MachCommands(MachCommandBase):
         if not params['threadCount']:
             params['threadCount'] = int((cpu_count() * 3) / 2)
 
-        if conditions.is_android(self):
+        if conditions.is_android(command_context):
             from mozrunner.devices.android_device import verify_android_device
             verify_android_device(self)
-            xpcshell = self._spawn(AndroidXPCShellRunner)
+            xpcshell = command_context._spawn(AndroidXPCShellRunner)
         else:
-            xpcshell = self._spawn(XPCShellRunner)
-        xpcshell.cwd = self._mach_context.cwd
+            xpcshell = command_context._spawn(XPCShellRunner)
+        xpcshell.cwd = command_context._mach_context.cwd
 
         try:
             return xpcshell.run_test(**params)

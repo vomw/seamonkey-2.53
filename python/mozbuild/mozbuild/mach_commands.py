@@ -82,26 +82,26 @@ class Watch(MachCommandBase):
                      help='Verbose output for what commands the watcher is running.')
     def watch(self, command_context, verbose=False):
         """Watch and re-build the source tree."""
-        if not conditions.is_artifact_build(self):
+        if not conditions.is_artifact_build(command_context):
             print('mach watch requires an artifact build. See '
                   'https://developer.mozilla.org/docs/Mozilla/Developer_guide/Build_Instructions/Simple_Firefox_build')  # noqa
             return 1
 
-        if not self.substs.get('WATCHMAN', None):
+        if not command_context.substs.get("WATCHMAN", None):
             print('mach watch requires watchman to be installed. See '
                   'https://developer.mozilla.org/docs/Mozilla/Developer_guide/Build_Instructions/Incremental_builds_with_filesystem_watching')  # noqa
             return 1
 
-        self.activate_virtualenv()
+        command_context.activate_virtualenv()
         try:
-            self.virtualenv_manager.install_pip_package('pywatchman==1.4.1')
+            command_context.virtualenv_manager.install_pip_package("pywatchman==1.4.1")
         except Exception:
             print('Could not install pywatchman from pip. See '
                   'https://developer.mozilla.org/docs/Mozilla/Developer_guide/Build_Instructions/Incremental_builds_with_filesystem_watching')  # noqa
             return 1
 
         from mozbuild.faster_daemon import Daemon
-        daemon = Daemon(self.config_environment)
+        daemon = Daemon(command_context.config_environment)
 
         try:
             return daemon.watch()
@@ -156,9 +156,14 @@ class CargoProvider(MachCommandBase):
                 'force-cargo-host-program-check',
             ]
 
-            ret = self._run_make(srcdir=False, directory=root,
-                                 ensure_exit_code=0, silent=True,
-                                 print_directory=False, target=check_targets)
+            ret = command_context._run_make(
+                srcdir=False,
+                directory=root,
+                ensure_exit_code=0,
+                silent=True,
+                print_directory=False,
+                target=check_targets
+            )
             if ret != 0:
                 return ret
 
@@ -173,9 +178,9 @@ class Doctor(MachCommandBase):
     @CommandArgument('--fix', default=None, action='store_true',
                      help='Attempt to fix found problems.')
     def doctor(self, command_context, fix=None):
-        self.activate_virtualenv()
+        command_context.activate_virtualenv()
         from mozbuild.doctor import Doctor
-        doctor = Doctor(self.topsrcdir, self.topobjdir, fix)
+        doctor = Doctor(command_context.topsrcdir, command_context.topobjdir, fix)
         return doctor.check_all()
 
 
@@ -227,18 +232,24 @@ class Clobber(MachCommandBase):
         if 'objdir' in what:
             from mozbuild.controller.clobber import Clobberer
             try:
-                Clobberer(self.topsrcdir, self.topobjdir, self.substs()).remove_objdir(full)
+                Clobberer(
+                    command_context.topsrcdir, command_context.topobjdir, command_context.substs
+                ).remove_objdir(full)
             except OSError as e:
                 if sys.platform.startswith('win'):
                     if isinstance(e, WindowsError) and e.winerror in (5, 32):
-                        self.log(logging.ERROR, 'file_access_error', {'error': e},
-                                 "Could not clobber because a file was in use. If the "
-                                 "application is running, try closing it. {error}")
+                        command_context.log(
+                            logging.ERROR,
+                            'file_access_error',
+                            {'error': e},
+                            "Could not clobber because a file was in use. If the "
+                            "application is running, try closing it. {error}"
+                        )
                         return 1
                 raise
 
         if 'python' in what:
-            if conditions.is_hg(self):
+            if conditions.is_hg(command_context):
                 cmd = [
                     'hg',
                     'purge',
@@ -248,7 +259,7 @@ class Clobber(MachCommandBase):
                     '-I',
                     'path:python/',
                 ]
-            elif conditions.is_git(self):
+            elif conditions.is_git(command_context):
                 cmd = [
                     'git',
                     'clean',
@@ -260,9 +271,10 @@ class Clobber(MachCommandBase):
             else:
                 cmd = ['find', '.', '-type', 'f', '-name', '*.py[cdo]',
                        '-delete']
-            ret = subprocess.call(cmd, cwd=self.topsrcdir)
+            ret = subprocess.call(cmd, cwd=command_context.topsrcdir)
             shutil.rmtree(
-                mozpath.join(self.topobjdir, "_virtualenvs"), ignore_errors=True
+                mozpath.join(command_context.topobjdir, "_virtualenvs"),
+                ignore_errors=True,
             )
         return ret
 
@@ -285,7 +297,7 @@ class Logs(MachCommandBase):
                      'mach command.')
     def show_log(self, command_context, log_file=None):
         if not log_file:
-            path = self._get_state_filename('last_log.json')
+            path = command_context._get_state_filename("last_log.json")
             log_file = open(path, 'rb')
 
         if os.isatty(sys.stdout.fileno()):
@@ -307,20 +319,21 @@ class Logs(MachCommandBase):
             created, action, params = json.loads(line)
             if not startTime:
                 startTime = created
-                self.log_manager.terminal_handler.formatter.start_time = \
+                command_context.log_manager.terminal_handler.formatter.start_time = (
                     created
+                )
             if 'line' in params:
                 record = logging.makeLogRecord({
                     'created': created,
-                    'name': self._logger.name,
+                    "name": command_context._logger.name,
                     'levelno': logging.INFO,
                     'msg': '{line}',
                     'params': params,
                     'action': action,
                 })
-                self._logger.handle(record)
+                command_context._logger.handle(record)
 
-        if self.log_manager.terminal:
+        if command_context.log_manager.terminal:
             # Close less's input so that it knows that we're done sending data.
             less.stdin.close()
             # Since the less's input file descriptor is now also the stdout
@@ -336,13 +349,13 @@ class Logs(MachCommandBase):
 class Warnings(MachCommandBase):
     """Provide commands for inspecting warnings."""
 
-    def database_path(self):
-        return self._get_state_filename('warnings.json')
+    def database_path(self, command_context):
+        return command_context._get_state_filename("warnings.json")
 
-    def database(self):
+    def database(self, command_context):
         from mozbuild.compilation.warnings import WarningsDatabase
 
-        path = self.database_path()
+        path = self.database_path(command_context)
 
         database = WarningsDatabase()
 
@@ -359,10 +372,10 @@ class Warnings(MachCommandBase):
                      help='Warnings report to display. If not defined, show the most '
                      'recent report.')
     def summary(self, command_context, directory=None, report=None):
-        database = self.database()
+        database = self.database(command_context)
 
         if directory:
-            dirpath = self.join_ensure_dir(self.topsrcdir, directory)
+            dirpath = self.join_ensure_dir(command_context.topsrcdir, directory)
             if not dirpath:
                 return 1
         else:
@@ -389,11 +402,11 @@ class Warnings(MachCommandBase):
                      help='Warnings report to display. If not defined, show the most '
                      'recent report.')
     def list(self, command_context, directory=None, flags=None, report=None):
-        database = self.database()
+        database = self.database(command_context)
 
         by_name = sorted(database.warnings)
 
-        topsrcdir = mozpath.normpath(self.topsrcdir)
+        topsrcdir = mozpath.normpath(command_context.topsrcdir)
 
         if directory:
             directory = mozpath.normsep(directory)
@@ -464,20 +477,22 @@ class GTestCommands(MachCommandBase):
 
         # We lazy build gtest because it's slow to link
         try:
-            self.config_environment
+            command_context.config_environment
         except Exception:
             print("Please run |./mach build| before |./mach gtest|.")
             return 1
 
-        res = self._mach_context.commands.dispatch('build', self._mach_context,
-                                                   what=['recurse_gtest'])
+        res = command_context._mach_context.commands.dispatch(
+            "build", command_context._mach_context, what=["recurse_gtest"]
+        )
         if res:
             print("Could not build xul-gtest")
             return res
 
-        if self.substs.get('MOZ_WIDGET_TOOLKIT') == 'cocoa':
-            self._run_make(directory='browser/app', target='repackage',
-                           ensure_exit_code=True)
+        if command_context.substs.get("MOZ_WIDGET_TOOLKIT") == "cocoa":
+            command_context._run_make(
+                directory='browser/app', target='repackage', ensure_exit_code=True
+            )
 
         app_path = self.get_binary_path('app')
         args = [app_path, '-unittest', '--gtest_death_test_style=threadsafe']
@@ -485,7 +500,7 @@ class GTestCommands(MachCommandBase):
         if debug or debugger or debugger_args:
             args = self.prepend_debugger_args(args, debugger, debugger_args)
 
-        cwd = os.path.join(self.topobjdir, '_tests', 'gtest')
+        cwd = os.path.join(command_context.topobjdir, "_tests", "gtest")
 
         if not os.path.isdir(cwd):
             os.makedirs(cwd)
@@ -498,7 +513,9 @@ class GTestCommands(MachCommandBase):
         # Note: we must normalize the path here so that gtest on Windows sees
         # a MOZ_GMP_PATH which has only Windows dir seperators, because
         # nsIFile cannot open the paths with non-Windows dir seperators.
-        xre_path = os.path.join(os.path.normpath(self.topobjdir), "dist", "bin")
+        xre_path = os.path.join(
+            os.path.normpath(command_context.topobjdir), "dist", "bin"
+        )
         gtest_env["MOZ_XRE_DIR"] = xre_path
         gtest_env["MOZ_GMP_PATH"] = os.pathsep.join(
             os.path.join(xre_path, p, "1.0")
@@ -514,11 +531,13 @@ class GTestCommands(MachCommandBase):
             gtest_env[b"MOZ_TBPL_PARSER"] = b"True"
 
         if jobs == 1:
-            return self.run_process(args=args,
-                                    append_env=gtest_env,
-                                    cwd=cwd,
-                                    ensure_exit_code=False,
-                                    pass_thru=True)
+            return command_context.run_process(
+                args=args,
+                append_env=gtest_env,
+                cwd=cwd,
+                ensure_exit_code=False,
+                pass_thru=True
+            )
 
         from mozprocess import ProcessHandlerMixin
         import functools
@@ -526,7 +545,7 @@ class GTestCommands(MachCommandBase):
         def handle_line(job_id, line):
             # Prepend the jobId
             line = '[%d] %s' % (job_id + 1, line.strip())
-            self.log(logging.INFO, "GTest", {'line': line}, '{line}')
+            command_context.log(logging.INFO, "GTest", {"line": line}, "{line}")
 
         gtest_env["GTEST_TOTAL_SHARDS"] = str(jobs)
         processes = {}
@@ -601,10 +620,11 @@ class Package(MachCommandBase):
     @CommandArgument('-v', '--verbose', action='store_true',
                      help='Verbose output for what commands the packaging process is running.')
     def package(self, command_context, verbose=False):
-        ret = self._run_make(directory=".", target='package',
-                             silent=not verbose, ensure_exit_code=False)
+        ret = command_context._run_make(
+            directory=".", target='package', silent=not verbose, ensure_exit_code=False
+        )
         if ret == 0:
-            self.notify('Packaging complete')
+            command_context.notify("Packaging complete")
         return ret
 
 
@@ -618,13 +638,15 @@ class Install(MachCommandBase):
     @CommandArgument('--verbose', '-v', action='store_true',
                      help='Print verbose output when installing.')
     def install(self, command_context, verbose=False):
-        if conditions.is_android(self):
+        if conditions.is_android(command_context):
             from mozrunner.devices.android_device import verify_android_device
             verify_android_device(self, verbose=verbose)
 
-        ret = self._run_make(directory=".", target='install', ensure_exit_code=False)
+        ret = command_context._run_make(
+            directory=".", target='install', ensure_exit_code=False
+        )
         if ret == 0:
-            self.notify('Install complete')
+            command_context.notify("Install complete")
         return ret
 
 
@@ -765,14 +787,25 @@ class RunProgram(MachCommandBase):
              parser=setup_run_parser,
              description='Run the compiled program, possibly under a debugger or DMD.')
     def run(self, command_context, **kwargs):
-        if conditions.is_android(self):
-            return self._run_android(**kwargs)
-        if conditions.is_jsshell(self):
-            return self._run_jsshell(**kwargs)
-        return self._run_desktop(**kwargs)
+        if conditions.is_android(command_context):
+            return self._run_android(command_context, **kwargs)
+        if conditions.is_jsshell(command_context):
+            return self._run_jsshell(command_context, **kwargs)
+        return self._run_desktop(command_context, **kwargs)
 
-    def _run_android(self, app='org.mozilla.geckoview_example', intent=None, env=[], profile=None,
-                     url=None, no_install=None, no_wait=None, fail_if_running=None, restart=None):
+    def _run_android(
+        self,
+        command_context,
+        app='org.mozilla.geckoview_example',
+        intent=None,
+        env=[],
+        profile=None,
+        url=None,
+        no_install=None,
+        no_wait=None,
+        fail_if_running=None,
+        restart=None
+    ):
         from mozrunner.devices.android_device import verify_android_device, _get_device
         from six.moves import shlex_quote
 
@@ -786,13 +819,17 @@ class RunProgram(MachCommandBase):
             raise RuntimeError('Application not recognized: {}'.format(app))
 
         # `verify_android_device` respects `DEVICE_SERIAL` if it is set and sets it otherwise.
-        verify_android_device(self, app=app, install=not no_install)
+        verify_android_device(
+            command_context,
+            app=app,
+            install=not no_install
+        )
         device_serial = os.environ.get('DEVICE_SERIAL')
         if not device_serial:
             print('No ADB devices connected.')
             return 1
 
-        device = _get_device(self.substs, device_serial=device_serial)
+        device = _get_device(command_context.substs, device_serial=device_serial)
 
         args = []
         if profile:
@@ -803,14 +840,18 @@ class RunProgram(MachCommandBase):
                 target_profile = '/data/local/tmp/{}-profile'.format(app)
                 device.rm(target_profile, recursive=True, force=True)
                 device.push(host_profile, target_profile)
-                self.log(logging.INFO, "run",
-                         {'host_profile': host_profile, 'target_profile': target_profile},
-                         'Pushed profile from host "{host_profile}" to target "{target_profile}"')
+                command_context.log(
+                    logging.INFO, "run",
+                    {'host_profile': host_profile, 'target_profile': target_profile},
+                    'Pushed profile from host "{host_profile}" to target "{target_profile}"'
+                )
             else:
                 target_profile = profile
-                self.log(logging.INFO, "run",
-                         {'target_profile': target_profile},
-                         'Using profile from target "{target_profile}"')
+                command_context.log(
+                    logging.INFO, "run",
+                    {'target_profile': target_profile},
+                    'Using profile from target "{target_profile}"'
+                )
 
             args = ['--profile', shlex_quote(target_profile)]
 
@@ -826,16 +867,20 @@ class RunProgram(MachCommandBase):
 
         if restart:
             fail_if_running = False
-            self.log(logging.INFO, "run",
-                     {'app': app},
-                     'Stopping {app} to ensure clean restart.')
+            command_context.log(
+                logging.INFO, "run",
+                {'app': app},
+                'Stopping {app} to ensure clean restart.'
+            )
             device.stop_application(app)
 
         # We'd prefer to log the actual `am start ...` command, but it's not trivial to wire the
         # device's logger to mach's logger.
-        self.log(logging.INFO, "run",
-                 {'app': app, 'activity_name': activity_name},
-                 'Starting {app}/{activity_name}.')
+        command_context.log(
+            logging.INFO, "run",
+            {'app': app, 'activity_name': activity_name},
+            'Starting {app}/{activity_name}.'
+        )
 
         device.launch_application(
             app_name=app,
@@ -848,9 +893,9 @@ class RunProgram(MachCommandBase):
 
         return 0
 
-    def _run_jsshell(self, params, debug, debugger, debugger_args):
+    def _run_jsshell(self, command_context, params, debug, debugger, debugger_args):
         try:
-            binpath = self.get_binary_path('app')
+            binpath = command_context.get_binary_path("app")
         except BinaryNotFoundException as e:
             self.log(logging.ERROR, 'run',
                      {'error': str(e)},
@@ -871,7 +916,7 @@ class RunProgram(MachCommandBase):
 
         if debug or debugger or debugger_args:
             if 'INSIDE_EMACS' in os.environ:
-                self.log_manager.terminal_handler.setLevel(logging.WARNING)
+                command_context.log_manager.terminal_handler.setLevel(logging.WARNING)
 
             import mozdebug
             if not debugger:
@@ -880,7 +925,7 @@ class RunProgram(MachCommandBase):
                 debugger = mozdebug.get_default_debugger_name(mozdebug.DebuggerSearch.KeepLooking)
 
             if debugger:
-                self.debuggerInfo = mozdebug.get_debugger_info(debugger, debugger_args)
+                command_context.debuggerInfo = mozdebug.get_debugger_info(debugger, debugger_args)
 
             if not debugger or not self.debuggerInfo:
                 print("Could not find a suitable debugger in your PATH.")
@@ -898,20 +943,37 @@ class RunProgram(MachCommandBase):
                     return 1
 
             # Prepend the debugger args.
-            args = [self.debuggerInfo.path] + self.debuggerInfo.args + args
+            args = [command_context.debuggerInfo.path] + command_context.debuggerInfo.args + args
 
-        return self.run_process(args=args, ensure_exit_code=False,
+        return command_context.run_process(args=args, ensure_exit_code=False,
                                 pass_thru=True, append_env=extra_env)
 
 
-    def _run_desktop(self, params, remote, background, noprofile, disable_e10s,
-                     enable_crash_reporter, setpref, temp_profile, macos_open, debug, debugger,
-                     debugger_args, dmd, mode, stacks, show_dump_stats):
+    def _run_desktop(
+        self,
+        command_context,
+        params,
+        remote,
+        background,
+        noprofile,
+        disable_e10s,
+        enable_crash_reporter,
+        setpref,
+        temp_profile,
+        macos_open,
+        debug,
+        debugger,
+        debugger_args,
+        dmd,
+        mode,
+        stacks,
+        show_dump_stats
+    ):
 
         from mozprofile import Profile, Preferences
 
         try:
-            binpath = self.get_binary_path('app')
+            binpath = command_context.get_binary_path("app")
         except BinaryNotFoundException as e:
             self.log(logging.ERROR, 'run',
                      {'error': str(e)},
@@ -955,12 +1017,12 @@ class RunProgram(MachCommandBase):
                'browser.shell.checkDefaultBrowser': False,
                'general.warnOnAboutConfig': False,
             }
-            prefs.update(self._mach_context.settings.runprefs)
+            prefs.update(command_context._mach_context.settings.runprefs)
             prefs.update([p.split('=', 1) for p in setpref])
             for pref in prefs:
                 prefs[pref] = Preferences.cast(prefs[pref])
 
-            tmpdir = os.path.join(self.topobjdir, 'tmp')
+            tmpdir = os.path.join(command_context.topobjdir, "tmp")
             if not os.path.exists(tmpdir):
                 os.makedirs(tmpdir)
 
@@ -978,8 +1040,8 @@ class RunProgram(MachCommandBase):
             return 1
 
         extra_env = {
-            'MOZ_DEVELOPER_REPO_DIR': self.topsrcdir,
-            'MOZ_DEVELOPER_OBJ_DIR': self.topobjdir,
+            "MOZ_DEVELOPER_REPO_DIR": command_context.topsrcdir,
+            "MOZ_DEVELOPER_OBJ_DIR": command_context.topobjdir,
             'RUST_BACKTRACE': 'full',
         }
 
@@ -993,7 +1055,7 @@ class RunProgram(MachCommandBase):
 
         if debug or debugger or debugger_args:
             if 'INSIDE_EMACS' in os.environ:
-                self.log_manager.terminal_handler.setLevel(logging.WARNING)
+                command_context.log_manager.terminal_handler.setLevel(logging.WARNING)
 
             import mozdebug
             if not debugger:
@@ -1002,8 +1064,8 @@ class RunProgram(MachCommandBase):
                 debugger = mozdebug.get_default_debugger_name(mozdebug.DebuggerSearch.KeepLooking)
 
             if debugger:
-                self.debuggerInfo = mozdebug.get_debugger_info(debugger, debugger_args)
-                if not self.debuggerInfo:
+                debuggerInfo = mozdebug.get_debugger_info(debugger, debugger_args)
+                if not debuggerInfo:
                     print("Could not find a suitable debugger in your PATH.")
                     return 1
 
@@ -1019,7 +1081,7 @@ class RunProgram(MachCommandBase):
                     return 1
 
             # Prepend the debugger args.
-            args = [self.debuggerInfo.path] + self.debuggerInfo.args + args
+            args = [debuggerInfo.path] + debuggerInfo.args + args
 
         if dmd:
             dmd_params = []
@@ -1036,7 +1098,7 @@ class RunProgram(MachCommandBase):
             else:
                 extra_env['DMD'] = '1'
 
-        return self.run_process(args=args, ensure_exit_code=False,
+        return command_context.run_process(args=args, ensure_exit_code=False,
                                 pass_thru=True, append_env=extra_env)
 
 
@@ -1047,7 +1109,9 @@ class Buildsymbols(MachCommandBase):
     @Command('buildsymbols', category='post-build',
              description='Produce a package of Breakpad-format symbols.')
     def buildsymbols(self, command_context):
-        return self._run_make(directory=".", target='buildsymbols', ensure_exit_code=False)
+        return command_context._run_make(
+            directory=".", target='buildsymbols', ensure_exit_code=False
+        )
 
 
 @CommandProvider
@@ -1069,43 +1133,43 @@ class MachDebug(MachCommandBase):
             # and the content hasn't changed.
             from mozbuild.util import FileAvoidWrite
             with FileAvoidWrite(output) as out:
-                return func(out, verbose)
-        return func(sys.stdout, verbose)
+                return func(command_context, out, verbose)
+        return func(command_context, sys.stdout, verbose)
 
-    def _environment_pretty(self, out, verbose):
-        state_dir = self._mach_context.state_dir
+    def _environment_pretty(self, command_context, out, verbose):
+        state_dir = command_context._mach_context.state_dir
         import platform
         print('platform:\n\t%s' % platform.platform(), file=out)
         print('python version:\n\t%s' % sys.version, file=out)
         print('python prefix:\n\t%s' % sys.prefix, file=out)
-        print('mach cwd:\n\t%s' % self._mach_context.cwd, file=out)
+        print("mach cwd:\n\t%s" % command_context._mach_context.cwd, file=out)
         print('os cwd:\n\t%s' % os.getcwd(), file=out)
-        print('mach directory:\n\t%s' % self._mach_context.topdir, file=out)
+        print("mach directory:\n\t%s" % command_context._mach_context.topdir, file=out)
         print('state directory:\n\t%s' % state_dir, file=out)
 
-        print('object directory:\n\t%s' % self.topobjdir, file=out)
+        print("object directory:\n\t%s" % command_context.topobjdir, file=out)
 
-        if self.mozconfig['path']:
-            print('mozconfig path:\n\t%s' % self.mozconfig['path'], file=out)
-            if self.mozconfig['configure_args']:
+        if command_context.mozconfig["path"]:
+            print("mozconfig path:\n\t%s" % command_context.mozconfig["path"], file=out)
+            if command_context.mozconfig["configure_args"]:
                 print('mozconfig configure args:', file=out)
-                for arg in self.mozconfig['configure_args']:
+                for arg in command_context.mozconfig["configure_args"]:
                     print('\t%s' % arg, file=out)
 
-            if self.mozconfig['make_extra']:
+            if command_context.mozconfig["make_extra"]:
                 print('mozconfig extra make args:', file=out)
-                for arg in self.mozconfig['make_extra']:
+                for arg in command_context.mozconfig["make_extra"]:
                     print('\t%s' % arg, file=out)
 
-            if self.mozconfig['make_flags']:
+            if command_context.mozconfig["make_flags"]:
                 print('mozconfig make flags:', file=out)
-                for arg in self.mozconfig['make_flags']:
+                for arg in command_context.mozconfig["make_flags"]:
                     print('\t%s' % arg, file=out)
 
         config = None
 
         try:
-            config = self.config_environment
+            config = command_context.config_environment
 
         except Exception:
             pass
@@ -1123,7 +1187,7 @@ class MachDebug(MachCommandBase):
                 for k in sorted(config.defines):
                     print('\t%s' % k, file=out)
 
-    def _environment_json(self, out, verbose):
+    def _environment_json(self, command_context, out, verbose):
         import json
 
         class EnvironmentEncoder(json.JSONEncoder):
@@ -1141,7 +1205,7 @@ class MachDebug(MachCommandBase):
                 elif isinstance(obj, set):
                     return list(obj)
                 return json.JSONEncoder.default(self, obj)
-        json.dump(self, cls=EnvironmentEncoder, sort_keys=True, fp=out)
+        json.dump(command_context, cls=EnvironmentEncoder, sort_keys=True, fp=out)
 
 
 @CommandProvider
@@ -1168,7 +1232,7 @@ class Repackage(MachCommandBase):
             print('Input file does not exist: %s' % input)
             return 1
 
-        if not os.path.exists(os.path.join(self.topobjdir, 'config.status')):
+        if not os.path.exists(os.path.join(command_context.topobjdir, "config.status")):
             print('config.status not found.  Please run |mach configure| '
                   'prior to |mach repackage|.')
             return 1
@@ -1195,7 +1259,7 @@ class Repackage(MachCommandBase):
     def repackage_installer(self, command_context, tag, setupexe, package, output, package_name, sfx_stub, use_upx):
         from mozbuild.repackaging.installer import repackage_installer
         repackage_installer(
-            topsrcdir=self.topsrcdir,
+            topsrcdir=command_context.topsrcdir,
             tag=tag,
             setupexe=setupexe,
             package=package,
@@ -1220,7 +1284,7 @@ class Repackage(MachCommandBase):
     def repackage_mar(self, command_context, input, mar, output, arch, mar_channel_id):
         from mozbuild.repackaging.mar import repackage_mar
         repackage_mar(
-            self.topsrcdir,
+            command_context.topsrcdir,
             input,
             mar,
             output,
@@ -1274,10 +1338,14 @@ class CreateMachEnvironment(MachCommandBase):
             return 1
 
         manager = VirtualenvManager(
-            self.topsrcdir, virtualenv_path, sys.stdout,
-            os.path.join(self.topsrcdir, 'build',
-                         'mach_virtualenv_packages.txt'),
-            populate_local_paths=False)
+            command_context.topsrcdir,
+            virtualenv_path,
+            sys.stdout,
+            os.path.join(
+                command_context.topsrcdir, "build", "mach_virtualenv_packages.txt"
+            ),
+            populate_local_paths=False
+        )
 
         if manager.up_to_date(sys.executable) and not force:
             print('virtualenv at %s is already up to date.' % virtualenv_path)
@@ -1288,7 +1356,9 @@ class CreateMachEnvironment(MachCommandBase):
             # `mach` can handle it perfectly fine if `psutil` is missing, so
             # there's no reason to freak out in this case.
             manager.install_pip_requirements(
-                os.path.join(self.topsrcdir, "build", "psutil_requirements.txt")
+                os.path.join(
+                    command_context.topsrcdir, "build", "psutil_requirements.txt"
+                )
             )
         except subprocess.CalledProcessError:
             print(
@@ -1297,7 +1367,9 @@ class CreateMachEnvironment(MachCommandBase):
             )
 
         manager.install_pip_requirements(
-            os.path.join(self.topsrcdir, "build", "zstandard_requirements.txt")
+            os.path.join(
+                command_context.topsrcdir, "build", "zstandard_requirements.txt"
+            )
         )
 
         print("Mach environment created.")
