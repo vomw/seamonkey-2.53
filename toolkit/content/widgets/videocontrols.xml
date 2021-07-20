@@ -1950,8 +1950,6 @@
               <box anonid="volumeForeground" class="volumeForeground"/>
               <scale anonid="volumeControl" class="volumeControl" movetoclick="true"/>
             </stack>
-            <button anonid="castingButton" class="castingButton" hidden="true"
-                    aria-label="&castingButton.castingLabel;"/>
             <button anonid="closedCaptionButton" class="closedCaptionButton" hidden="true"/>
             <button anonid="fullscreenButton"
                     class="fullscreenButton"
@@ -1973,8 +1971,6 @@
       controlsTimer: null,
       controlsTimeout: 5000,
       positionLabel: null,
-      castingButton: null,
-
       get Utils() {
         return this.videocontrols.Utils;
       },
@@ -2053,41 +2049,6 @@
         }
       },
 
-      isVideoCasting() {
-        return this.video.mozIsCasting;
-      },
-
-      updateCasting(eventDetail) {
-        let castingData = JSON.parse(eventDetail);
-        if ("allow" in castingData) {
-          this.video.mozAllowCasting = !!castingData.allow;
-        }
-
-        if ("active" in castingData) {
-          this.video.mozIsCasting = !!castingData.active;
-        }
-        this.setCastButtonState();
-      },
-
-      startCasting() {
-        this.videocontrols.dispatchEvent(new CustomEvent("VideoBindingCast"));
-      },
-
-      setCastButtonState() {
-        if (this.isAudioOnly || !this.video.mozAllowCasting) {
-          this.castingButton.hidden = true;
-          return;
-        }
-
-        if (this.video.mozIsCasting) {
-          this.castingButton.setAttribute("active", "true");
-        } else {
-          this.castingButton.removeAttribute("active");
-        }
-
-        this.castingButton.hidden = false;
-      },
-
       init(binding) {
         this.videocontrols = binding;
         this.video = binding.parentNode;
@@ -2107,18 +2068,6 @@
           self.delayHideControls(self.controlsTimeout);
         });
         this.Utils.muteButton.addEventListener("click", function() { self.delayHideControls(self.controlsTimeout); });
-
-        this.castingButton = document.getAnonymousElementByAttribute(binding, "anonid", "castingButton");
-        this.castingButton.addEventListener("command", function() {
-          self.startCasting();
-        });
-
-        this.video.addEventListener("media-videoCasting", function(e) {
-          if (!e.isTrusted) {
-            return;
-          }
-          self.updateCasting(e.detail);
-        }, false, true);
 
         // The first time the controls appear we want to just display
         // a play button that does not fade away. The firstShow property
