@@ -1,1 +1,4 @@
 packages.txt:build/common_virtualenv_packages.txt
+# Mach gracefully handles the case where `psutil` is unavailable.
+pypi-optional:psutil==5.8.0:build logs will be missing some data
+pypi:zstandard==0.15.2
