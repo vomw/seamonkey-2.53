@@ -17,8 +17,6 @@ pth:testing
 pth:testing/firefox-ui/harness
 pth:testing/marionette/client
 pth:testing/marionette/harness
-pth:testing/marionette/harness/marionette_harness/runner/mixins/browsermob-proxy-py
-pth:testing/marionette/puppeteer/firefox
 pth:testing/mozbase/manifestparser
 pth:testing/mozbase/mozcrash
 pth:testing/mozbase/mozdebug
@@ -38,7 +36,6 @@ pth:testing/mozbase/mozscreenshot
 pth:testing/mozbase/moztest
 pth:testing/mozbase/mozversion
 pth:testing/talos
-pth:testing/web-platform/tests/tools/six
 pth:testing/web-platform/tests/tools/wptrunner
 pth:testing/web-platform/tests/tools/wptserve
 pth:testing/xpcshell
