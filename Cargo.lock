@@ -714,29 +714,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "geckodriver"
-version = "0.18.0"
-dependencies = [
- "chrono",
- "clap",
- "hyper",
- "lazy_static 0.1.16",
- "log 0.3.9",
- "mozprofile",
- "mozrunner",
- "mozversion",
- "regex",
- "rustc-serialize",
- "slog",
- "slog-atomic",
- "slog-stdlog",
- "slog-stream",
- "uuid",
- "webdriver",
- "zip",
-]
-
-[[package]]
 name = "geckoservo"
 version = "0.0.1"
 dependencies = [
@@ -2244,20 +2221,6 @@ dependencies = [
  "kernel32-sys 0.2.2",
  "same-file",
  "winapi 0.2.8",
-]
-
-[[package]]
-name = "webdriver"
-version = "0.30.0"
-dependencies = [
- "backtrace",
- "cookie",
- "hyper",
- "log 0.3.9",
- "regex",
- "rustc-serialize",
- "time",
- "url",
 ]
 
 [[package]]
