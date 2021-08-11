@@ -1750,10 +1750,8 @@ pref("network.http.sendOriginHeader", 0);
 // Maximum number of consecutive redirects before aborting.
 pref("network.http.redirection-limit", 20);
 
-// Enable http compression: comment this out in case of problems with 1.1
-// NOTE: support for "compress" has been disabled per bug 196406.
 // NOTE: separate values with comma+space (", "): see bug 576033
-pref("network.http.accept-encoding", "gzip, deflate");
+pref("network.http.accept-encoding", "gzip, deflate, br");
 pref("network.http.accept-encoding.secure", "gzip, deflate, br");
 
 // Prompt for redirects resulting in unsafe HTTP requests
