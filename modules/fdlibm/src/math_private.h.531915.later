@@ -1,0 +1,21 @@
+--- math_private.h
++++ math_private.h
+@@ -589,18 +589,16 @@ CMPLXL(long double x, long double y)
+ }
+ #endif
+ 
+ #endif /* _COMPLEX_H */
+  
+ #ifdef DEBUG
+ #if defined(__amd64__) || defined(__i386__)
+ #define	breakpoint()	asm("int $3")
+-#elif defined(__wasi__)
+-#define breakpoint()    __builtin_trap()
+ #else
+ #include <signal.h>
+ 
+ #define	breakpoint()	raise(SIGTRAP)
+ #endif
+ #endif
+ 
+ /* Write a pari script to test things externally. */
