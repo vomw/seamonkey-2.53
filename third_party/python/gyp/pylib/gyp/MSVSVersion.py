@@ -273,7 +273,7 @@ def _CreateVersion(name, path, sdk_based=False):
                                   path=path,
                                   sdk_based=sdk_based,
                                   default_toolset='v143',
-                                  compatible_sdks=['v8.1', 'v10.0']),
+                                  compatible_sdks=['v10.0']),
       '2019': VisualStudioVersion('2019',
                                   'Visual Studio 2019',
                                   solution_version='12.00',
