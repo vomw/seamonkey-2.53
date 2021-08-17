@@ -82,6 +82,7 @@
 #include "mozilla/StartupTimeline.h"
 #include "nsNativeCharsetUtils.h"
 #include "nsProxyRelease.h"
+#include "CombinedStacks.h"
 
 #if defined(MOZ_GECKO_PROFILER)
 #include "shared-libraries.h"
