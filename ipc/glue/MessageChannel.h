@@ -550,6 +550,8 @@ class MessageChannel : HasResultCodes, MessageLoop::DestructionObserver
     {
     public:
         explicit MessageTask(MessageChannel* aChannel, Message&& aMessage);
+        MessageTask() = delete;
+        MessageTask(const MessageTask&) = delete;
 
         NS_DECL_ISUPPORTS_INHERITED
 
@@ -557,9 +559,11 @@ class MessageChannel : HasResultCodes, MessageLoop::DestructionObserver
         nsresult Cancel() override;
         NS_IMETHOD GetPriority(uint32_t* aPriority) override;
         void Post();
-        void Clear();
 
-        bool IsScheduled() const { return mScheduled; }
+        bool IsScheduled() const {
+            mMonitor->AssertCurrentThreadOwns();
+            return mScheduled;
+        }
 
         Message& Msg() { return mMessage; }
         const Message& Msg() const { return mMessage; }
@@ -567,11 +571,20 @@ class MessageChannel : HasResultCodes, MessageLoop::DestructionObserver
         bool GetAffectedSchedulerGroups(SchedulerGroupSet& aGroups) override;
 
     private:
-        MessageTask() = delete;
-        MessageTask(const MessageTask&) = delete;
         ~MessageTask() {}
 
-        MessageChannel* mChannel;
+        MessageChannel* Channel() {
+          mMonitor->AssertCurrentThreadOwns();
+          MOZ_RELEASE_ASSERT(isInList());
+          return mChannel;
+        }
+
+        // The connected MessageChannel's monitor. Guards `mChannel` and
+        // `mScheduled`.
+        RefPtr<RefCountedMonitor> const mMonitor;
+        // The channel which this MessageTask is associated with. Only valid while
+        // `mMonitor` is held, and this MessageTask `isInList()`.
+        MessageChannel* const mChannel;
         Message mMessage;
         bool mScheduled : 1;
     };
