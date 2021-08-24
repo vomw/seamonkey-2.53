@@ -74,8 +74,6 @@ class StoreDebugParamsAndWarnAction(argparse.Action):
 
 @CommandProvider
 class Watch(MachCommandBase):
-    """Interface to watch and re-build the tree."""
-
     @Command('watch', category='post-build', description='Watch and re-build the tree.',
              conditions=[conditions.is_firefox])
     @CommandArgument('-v', '--verbose', action='store_true',
@@ -112,11 +110,10 @@ class Watch(MachCommandBase):
 
 @CommandProvider
 class CargoProvider(MachCommandBase):
-    """Invoke cargo in useful ways."""
-
     @Command('cargo', category='build',
              description='Invoke cargo in useful ways.')
     def cargo(self, command_context):
+        """Invoke cargo in useful ways."""
         self._sub_mach(['help', 'cargo'])
         return 1
 
@@ -172,12 +169,12 @@ class CargoProvider(MachCommandBase):
 
 @CommandProvider
 class Doctor(MachCommandBase):
-    """Provide commands for diagnosing common build environment problems"""
     @Command('doctor', category='devenv',
              description='')
     @CommandArgument('--fix', default=None, action='store_true',
                      help='Attempt to fix found problems.')
     def doctor(self, command_context, fix=None):
+        """Diagnose common build environment problems"""
         command_context.activate_virtualenv()
         from mozbuild.doctor import Doctor
         doctor = Doctor(command_context.topsrcdir, command_context.topobjdir, fix)
@@ -287,7 +284,6 @@ class Clobber(MachCommandBase):
 
 @CommandProvider
 class Logs(MachCommandBase):
-    """Provide commands to read mach logs."""
     NO_AUTO_LOG = True
 
     @Command('show-log', category='post-build',
@@ -296,6 +292,7 @@ class Logs(MachCommandBase):
                      help='Filename to read log data from. Defaults to the log of the last '
                      'mach command.')
     def show_log(self, command_context, log_file=None):
+        """Show mach logs."""
         if not log_file:
             path = command_context._get_state_filename("last_log.json")
             log_file = open(path, 'rb')
@@ -613,13 +610,12 @@ class GTestCommands(MachCommandBase):
 
 @CommandProvider
 class Package(MachCommandBase):
-    """Package the built product for distribution."""
-
     @Command('package', category='post-build',
              description='Package the built product for distribution as an APK, DMG, etc.')
     @CommandArgument('-v', '--verbose', action='store_true',
                      help='Verbose output for what commands the packaging process is running.')
     def package(self, command_context, verbose=False):
+        """Package the built product for distribution."""
         ret = command_context._run_make(
             directory=".", target='package', silent=not verbose, ensure_exit_code=False
         )
@@ -630,14 +626,13 @@ class Package(MachCommandBase):
 
 @CommandProvider
 class Install(MachCommandBase):
-    """Install a package."""
-
     @Command('install', category='post-build',
              conditions=[conditions.has_build],
              description='Install the package on the machine (or device in the case of Android).')
     @CommandArgument('--verbose', '-v', action='store_true',
                      help='Print verbose output when installing.')
     def install(self, command_context, verbose=False):
+        """Install a package."""
         if conditions.is_android(command_context):
             from mozrunner.devices.android_device import verify_android_device
             verify_android_device(self, verbose=verbose)
@@ -780,13 +775,12 @@ def setup_run_parser():
 
 @CommandProvider
 class RunProgram(MachCommandBase):
-    """Run the compiled program."""
-
     @Command('run', category='post-build',
              conditions=[conditions.has_build_or_shell],
              parser=setup_run_parser,
              description='Run the compiled program, possibly under a debugger or DMD.')
     def run(self, command_context, **kwargs):
+        """Run the compiled program."""
         if conditions.is_android(command_context):
             return self._run_android(command_context, **kwargs)
         if conditions.is_jsshell(command_context):
@@ -1104,11 +1098,10 @@ class RunProgram(MachCommandBase):
 
 @CommandProvider
 class Buildsymbols(MachCommandBase):
-    """Produce a package of debug symbols suitable for use with Breakpad."""
-
     @Command('buildsymbols', category='post-build',
              description='Produce a package of Breakpad-format symbols.')
     def buildsymbols(self, command_context):
+        """Produce a package of debug symbols suitable for use with Breakpad."""
         return command_context._run_make(
             directory=".", target='buildsymbols', ensure_exit_code=False
         )
@@ -1210,12 +1203,6 @@ class MachDebug(MachCommandBase):
 
 @CommandProvider
 class Repackage(MachCommandBase):
-    '''Repackages artifacts into different formats.
-
-    This is generally used after packages are signed by the signing
-    scriptworkers in order to bundle things up into shippable formats, such as a
-    .dmg on OSX or an installer exe on Windows.
-    '''
     @Command('repackage', category='misc',
              description='Repackage artifacts into different formats.')
     def repackage(self, command_context):
@@ -1228,6 +1215,12 @@ class Repackage(MachCommandBase):
     @CommandArgument('--output', '-o', type=str, required=True,
                      help='Output filename')
     def repackage_dmg(self, command_context, input, output):
+        """Repackages artifacts into different formats.
+
+        This is generally used after packages are signed by the signing
+        scriptworkers in order to bundle things up into shippable formats, such as a
+        .dmg on OSX or an installer exe on Windows.
+        """
         if not os.path.exists(input):
             print('Input file does not exist: %s' % input)
             return 1
@@ -1295,8 +1288,6 @@ class Repackage(MachCommandBase):
 
 @CommandProvider
 class CreateMachEnvironment(MachCommandBase):
-    """Create the mach virtualenvs."""
-
     @Command('create-mach-environment', category='devenv',
         description="Create the `mach` virtualenv.",
     )
@@ -1305,6 +1296,7 @@ class CreateMachEnvironment(MachCommandBase):
         help=('Force re-creating the virtualenv even if it is already '
               'up-to-date.'))
     def create_mach_environment(self, command_context, force=False):
+        """Create the mach virtualenv."""
         from mozboot.util import get_mach_virtualenv_root
         from mozbuild.virtualenv import VirtualenvManager
 

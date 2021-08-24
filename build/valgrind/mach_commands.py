@@ -29,9 +29,6 @@ def is_valgrind_build(cls):
 
 @CommandProvider
 class MachCommands(MachCommandBase):
-    '''
-    Run Valgrind tests.
-    '''
     @Command('valgrind-test', category='testing',
              conditions=[conditions.is_firefox_or_thunderbird, is_valgrind_build],
              description='Run the Valgrind test job (memory-related errors).')
@@ -41,6 +38,9 @@ class MachCommands(MachCommandBase):
                      '--suppression multiple times to specify multiple suppression '
                      'files.')
     def valgrind_test(self, command_context, suppressions):
+        """
+        Run Valgrind tests.
+        """
 
         from mozfile import TemporaryDirectory
         from mozhttpd import MozHttpd

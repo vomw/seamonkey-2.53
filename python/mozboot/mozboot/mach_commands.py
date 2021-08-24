@@ -13,8 +13,6 @@ from mozbuild.base import MachCommandBase
 
 @CommandProvider
 class Bootstrap(MachCommandBase):
-    """Bootstrap system and mach for optimal development experience."""
-
     @Command('bootstrap', category='devenv',
              description='Install required system packages for building.')
     @CommandArgument('--application-choice',
@@ -29,6 +27,7 @@ class Bootstrap(MachCommandBase):
     def bootstrap(
         self, command_context, application_choice=None, no_system_changes=False
     ):
+        """Bootstrap system and mach for optimal development experience."""
         from mozboot.bootstrap import Bootstrapper
 
         bootstrapper = Bootstrapper(
