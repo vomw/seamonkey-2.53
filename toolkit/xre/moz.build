@@ -60,11 +60,6 @@ elif CONFIG['MOZ_WIDGET_TOOLKIT'] == 'cocoa':
     LOCAL_INCLUDES += [
         '../components/printingui/mac',
     ]
-elif CONFIG['MOZ_WIDGET_TOOLKIT'] == 'uikit':
-    UNIFIED_SOURCES += [
-        'nsNativeAppSupportDefault.cpp',
-        'UIKitDirProvider.mm',
-    ]
 elif 'gtk' in CONFIG['MOZ_WIDGET_TOOLKIT']:
     UNIFIED_SOURCES += [
         'nsNativeAppSupportUnix.cpp',

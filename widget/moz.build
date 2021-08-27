@@ -36,7 +36,7 @@ with Files("*FontRange*"):
 
 toolkit = CONFIG['MOZ_WIDGET_TOOLKIT']
 
-if toolkit in ('cocoa', 'android', 'uikit'):
+if toolkit in ('cocoa', 'android'):
     DIRS += [toolkit]
 if toolkit in ('android', 'cocoa', 'gtk3'):
     EXPORTS += ['nsIPrintDialogService.h']
@@ -265,7 +265,7 @@ if toolkit in ('cocoa', 'windows'):
     ]
 
 if toolkit in {'gtk3', 'cocoa', 'windows',
-               'android', 'uikit'}:
+               'android'}:
     UNIFIED_SOURCES += [
         'nsBaseFilePicker.cpp',
     ]
