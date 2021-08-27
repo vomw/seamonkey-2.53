@@ -134,14 +134,6 @@ if CONFIG['OS_TARGET'] == 'WINNT':
         sandbox_vars['ASFLAGS'] = ['-safeseh']
     if CONFIG['MOZ_FOLD_LIBS_FLAGS']:
         sandbox_vars['CFLAGS'] = CONFIG['MOZ_FOLD_LIBS_FLAGS']
-if CONFIG['OS_TARGET'] == 'Android':
-    sandbox_vars['CFLAGS'] = [
-        '-include', TOPSRCDIR + '/security/manager/android_stub.h',
-        # Setting sandbox_vars['DEFINES'] is broken currently.
-        '-DCHECK_FORK_GETPID',
-    ]
-    if CONFIG['ANDROID_VERSION']:
-        sandbox_vars['CFLAGS'] += ['-DANDROID_VERSION=' + CONFIG['ANDROID_VERSION']]
 if CONFIG['MOZ_SYSTEM_NSS']:
     sandbox_vars['CXXFLAGS'] = CONFIG['NSS_CFLAGS']
 GYP_DIRS['nss'].sandbox_vars = sandbox_vars
