@@ -23,9 +23,6 @@ with Files("mac/*LocationProvider*"):
 with Files("linux/*LocationProvider*"):
     BUG_COMPONENT = ("Core", "Geolocation")
 
-with Files("android/*LocationProvider*"):
-    BUG_COMPONENT = ("Core", "Geolocation")
-
 with Files("tests/chrome.ini"):
     BUG_COMPONENT = ("Toolkit", "OS.File")
 
@@ -44,8 +41,6 @@ if toolkit == 'windows':
     DIRS += ['windows']
 elif toolkit == 'cocoa':
     DIRS += ['mac']
-elif toolkit == 'android':
-    DIRS += ['android']
 elif toolkit == 'gtk3':
     DIRS += ['linux']
 
