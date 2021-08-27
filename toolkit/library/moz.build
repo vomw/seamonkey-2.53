@@ -13,7 +13,7 @@ def Libxul_defines():
 
 @template
 def Libxul(name, output_category=None):
-    if CONFIG['MOZ_WIDGET_TOOLKIT'] in ('cocoa', 'uikit'):
+    if CONFIG['MOZ_WIDGET_TOOLKIT'] in ('cocoa'):
         # This is going to be a framework named "XUL", not an ordinary library named
         # "libxul.dylib"
         GeckoFramework(name, output_category=output_category, linkage=None)
@@ -234,7 +234,7 @@ if CONFIG['HAVE_CLOCK_MONOTONIC']:
 
 OS_LIBS += CONFIG['ICONV_LIBS']
 
-if CONFIG['MOZ_WIDGET_TOOLKIT'] in ('cocoa', 'uikit'):
+if CONFIG['MOZ_WIDGET_TOOLKIT'] in ('cocoa'):
     OS_LIBS += CONFIG['TK_LIBS']
 
 if CONFIG['OS_ARCH'] == 'OpenBSD':
@@ -319,7 +319,7 @@ if CONFIG['MOZ_WIDGET_TOOLKIT'] == 'windows':
     ]
 
 if CONFIG['COMPILE_ENVIRONMENT']:
-    if CONFIG['MOZ_WIDGET_TOOLKIT'] in ('cocoa', 'uikit'):
+    if CONFIG['MOZ_WIDGET_TOOLKIT'] in ('cocoa'):
         full_libname = SHARED_LIBRARY_NAME
     else:
         full_libname = '%s%s%s' % (

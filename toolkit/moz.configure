@@ -169,7 +169,7 @@ set_config('L10NBASEDIR', l10n_base)
 # reason.
 option('--enable-default-toolkit', nargs=1,
        choices=('cairo-windows', 'cairo-gtk3', 'cairo-gtk3-wayland',
-                'cairo-cocoa', 'cairo-uikit', 'cairo-android'),
+                'cairo-cocoa', 'cairo-android'),
        help='Select default toolkit')
 
 @depends('--enable-default-toolkit', target, '--help')
@@ -357,7 +357,7 @@ add_old_configure_assignment('_HAVE_FREETYPE2',
 # ==============================================================
 @depends(toolkit)
 def applemedia(toolkit):
-    if toolkit in ('cocoa', 'uikit'):
+    if toolkit in ('cocoa'):
         return True
 
 set_config('MOZ_APPLEMEDIA', applemedia)
