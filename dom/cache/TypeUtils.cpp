@@ -477,8 +477,9 @@ TypeUtils::ToInternalRequest(const nsAString& aIn, ErrorResult& aRv)
   GlobalObject global(cx, GetGlobalObject()->GetGlobalJSObject());
   MOZ_DIAGNOSTIC_ASSERT(!global.Failed());
 
-  RefPtr<Request> request = Request::Constructor(global, requestOrString,
-                                                   RequestInit(), aRv);
+  RootedDictionary<RequestInit> requestInit(cx);
+  RefPtr<Request> request =
+      Request::Constructor(global, requestOrString, requestInit, aRv);
   if (NS_WARN_IF(aRv.Failed())) { return nullptr; }
 
   return request->GetInternalRequest();

@@ -993,7 +993,9 @@ WasmInstanceObject::create(JSContext* cx,
                            const ValVector& globalImports,
                            HandleObject proto)
 {
-    UniquePtr<ExportMap> exports = js::MakeUnique<ExportMap>();
+    Rooted<UniquePtr<ExportMap>> exports(cx,
+                                         js::MakeUnique<ExportMap>());
+
     if (!exports || !exports->init()) {
         ReportOutOfMemory(cx);
         return nullptr;
@@ -1004,6 +1006,8 @@ WasmInstanceObject::create(JSContext* cx,
         ReportOutOfMemory(cx);
         return nullptr;
     }
+    // Note that `scopes` is a WeakCache, auto-linked into a sweep list on the
+    // Zone, and so does not require rooting.
 
     AutoSetNewObjectMetadata metadata(cx);
     RootedWasmInstanceObject obj(cx, NewObjectWithGivenProto<WasmInstanceObject>(cx, proto));

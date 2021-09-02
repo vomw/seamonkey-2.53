@@ -351,8 +351,9 @@ Cache::Add(JSContext* aContext, const RequestOrUSVString& aRequest,
   MOZ_DIAGNOSTIC_ASSERT(!global.Failed());
 
   nsTArray<RefPtr<Request>> requestList(1);
-  RefPtr<Request> request = Request::Constructor(global, aRequest,
-                                                   RequestInit(), aRv);
+  RootedDictionary<RequestInit> requestInit(aContext);
+  RefPtr<Request> request =
+      Request::Constructor(global, aRequest, requestInit, aRv);
   if (NS_WARN_IF(aRv.Failed())) {
     return nullptr;
   }
@@ -399,8 +400,9 @@ Cache::AddAll(JSContext* aContext,
         aRequestList[i].GetAsUSVString().Length());
     }
 
-    RefPtr<Request> request = Request::Constructor(global, requestOrString,
-                                                     RequestInit(), aRv);
+    RootedDictionary<RequestInit> requestInit(aContext);
+    RefPtr<Request> request =
+        Request::Constructor(global, requestOrString, requestInit, aRv);
     if (NS_WARN_IF(aRv.Failed())) {
       return nullptr;
     }
@@ -612,8 +614,9 @@ Cache::AddAll(const GlobalObject& aGlobal,
   for (uint32_t i = 0; i < aRequestList.Length(); ++i) {
     RequestOrUSVString requestOrString;
     requestOrString.SetAsRequest() = aRequestList[i];
-    RefPtr<Promise> fetch = FetchRequest(mGlobal, requestOrString,
-                                         RequestInit(), aCallerType, aRv);
+    RootedDictionary<RequestInit> requestInit(aGlobal.Context());
+    RefPtr<Promise> fetch =
+        FetchRequest(mGlobal, requestOrString, requestInit, aCallerType, aRv);
     if (NS_WARN_IF(aRv.Failed())) {
       return nullptr;
     }
