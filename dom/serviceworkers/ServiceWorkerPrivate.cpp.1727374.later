@@ -1,0 +1,21 @@
+--- ServiceWorkerPrivate.cpp
++++ ServiceWorkerPrivate.cpp
+@@ -823,17 +823,17 @@ class SendPushEventRunnable final
+ 
+   bool WorkerRun(JSContext* aCx, WorkerPrivate* aWorkerPrivate) override {
+     MOZ_ASSERT(aWorkerPrivate);
+     GlobalObject globalObj(aCx, aWorkerPrivate->GlobalScope()->GetWrapper());
+ 
+     RefPtr<PushErrorReporter> errorReporter =
+         new PushErrorReporter(aWorkerPrivate, mMessageId);
+ 
+-    PushEventInit pei;
++    RootedDictionary<PushEventInit> pei(aCx);
+     if (mData) {
+       const nsTArray<uint8_t>& bytes = mData.ref();
+       JSObject* data =
+           Uint8Array::Create(aCx, bytes.Length(), bytes.Elements());
+       if (!data) {
+         errorReporter->Report();
+         return false;
+       }
