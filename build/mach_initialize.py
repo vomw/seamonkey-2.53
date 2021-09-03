@@ -143,7 +143,7 @@ def mach_sys_path(mozilla_dir):
     ]
 
 
-def bootstrap(topsrcdir):
+def initialize(topsrcdir):
     # Ensure we are running Python 2.7 or 3.5+. We put this check here so we
     # generate a user-friendly error message rather than a cryptic stack trace
     # on module import.
