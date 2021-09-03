@@ -67,9 +67,9 @@ MACH_MODULES = [
     'testing/talos/mach_commands.py',
     'testing/xpcshell/mach_commands.py',
     'tools/compare-locales/mach_commands.py',
+    'tools/moztreedocs/mach_commands.py',
     'tools/lint/mach_commands.py',
     'tools/mach_commands.py',
-    'tools/moztreedocs/mach_commands.py',
     'tools/power/mach_commands.py',
 ]
 
@@ -143,7 +143,7 @@ def mach_sys_path(mozilla_dir):
     ]
 
 
-def bootstrap(topsrcdir):
+def initialize(topsrcdir):
     # Ensure we are running Python 2.7 or 3.5+. We put this check here so we
     # generate a user-friendly error message rather than a cryptic stack trace
     # on module import.
