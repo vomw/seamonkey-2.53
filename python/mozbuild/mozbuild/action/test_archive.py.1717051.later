@@ -1,0 +1,21 @@
+--- test_archive.py
++++ test_archive.py
+@@ -377,17 +377,17 @@ ARCHIVE_FILES = {
+         {"source": buildconfig.topsrcdir, "pattern": "testing/performance/**"},
+         {"source": buildconfig.topsrcdir, "pattern": "third_party/python/**"},
+         {"source": buildconfig.topsrcdir, "pattern": "tools/lint/eslint/**"},
+         {"source": buildconfig.topsrcdir, "pattern": "**/perftest_*.js"},
+         {"source": buildconfig.topsrcdir, "pattern": "**/hooks_*py"},
+         {"source": buildconfig.topsrcdir, "pattern": "build/autoconf/**"},
+         {"source": buildconfig.topsrcdir, "pattern": "build/moz.configure/**"},
+         {"source": buildconfig.topsrcdir, "pattern": "python/**"},
+-        {"source": buildconfig.topsrcdir, "pattern": "build/mach_bootstrap.py"},
++        {"source": buildconfig.topsrcdir, "pattern": "build/mach_initialize.py"},
+         {
+             "source": buildconfig.topsrcdir,
+             "pattern": "build/build_virtualenv_packages.txt",
+         },
+         {
+             "source": buildconfig.topsrcdir,
+             "pattern": "build/common_virtualenv_packages.txt",
+         },
