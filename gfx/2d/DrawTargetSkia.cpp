@@ -544,6 +544,15 @@ static void SetPaintPattern(SkPaint& aPaint, const Pattern& aPattern,
       SkShader::TileMode yTileMode = ExtendModeToTileMode(pat.mExtendMode, Axis::Y_AXIS);
 
       aPaint.setShader(image->makeShader(xTileMode, yTileMode, &mat));
+      sk_sp<SkShader> shader = image->makeShader(xTileMode, yTileMode, &mat);
+      if (shader) {
+        aPaint.setShader(shader);
+      } else {
+        gfxDebug() << "Failed creating Skia surface shader: x-tile="
+                   << (int)xTileMode << " y-tile=" << (int)yTileMode
+                   << " matrix=" << (mat.isFinite() ? "finite" : "non-finite");
+        aPaint.setColor(SK_ColorTRANSPARENT);
+      }
 
       if (pat.mSamplingFilter == SamplingFilter::POINT) {
         aPaint.setFilterQuality(kNone_SkFilterQuality);
