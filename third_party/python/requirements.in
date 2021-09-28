@@ -27,6 +27,7 @@ fluent.migrate==0.11
 fluent.syntax==0.18.1
 jsmin==2.1.0
 json-e==2.7.0
+packaging==21.0
 pathspec==0.8
 pip-tools==5.5.0
 ply==3.10
