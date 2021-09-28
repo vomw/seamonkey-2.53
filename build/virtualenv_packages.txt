@@ -25,6 +25,7 @@ mozilla.pth:third_party/python/fluent.syntax
 mozilla.pth:third_party/python/funcsigs
 python2:mozilla.pth:third_party/python/futures
 mozilla.pth:third_party/python/more-itertools
+mozilla.pth:third_party/python/packaging
 mozilla.pth:third_party/python/pathlib2
 mozilla.pth:third_party/python/gyp/pylib
 mozilla.pth:third_party/python/python-hglib
@@ -34,6 +35,7 @@ mozilla.pth:third_party/python/jsmin
 !windows:mozilla.pth:third_party/python/psutil
 windows:mozilla.pth:third_party/python/psutil-cp27-none-win_amd64
 mozilla.pth:third_party/python/pylru
+mozilla.pth:third_party/python/pyparsing
 mozilla.pth:third_party/python/pystache
 python2:mozilla.pth:third_party/python/pyyaml/lib
 python3:mozilla.pth:third_party/python/pyyaml/lib3/
