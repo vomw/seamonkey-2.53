@@ -44,9 +44,9 @@ pth:third_party/python/atomicwrites
 pth:third_party/python/attrs
 pth:third_party/python/blessings
 pth:third_party/python/cbor2
+pth:third_party/python/certifi
 pth:third_party/python/chardet
 pth:third_party/python/Click
-pth:third_party/python/certifi
 pth:third_party/python/compare_locales
 pth:third_party/python/cookies
 pth:third_party/python/cram
