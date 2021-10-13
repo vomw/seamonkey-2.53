@@ -637,7 +637,7 @@ def host_is_windows(host):
 
 
 js_option('--with-visual-studio-version', nargs=1,
-          choices=('2017', '2019'), when=host_is_windows,
+          choices=('2017', '2019', '2022'), when=host_is_windows,
           help='Select a specific Visual Studio version to use')
 
 
@@ -645,7 +645,8 @@ js_option('--with-visual-studio-version', nargs=1,
 def vs_major_version(value):
     if value:
         return {'2017': 15,
-                '2019': 16}[value[0]]
+                '2019': 16,
+                '2022': 17}[value[0]]
 
 
 js_option(env='VC_PATH', nargs=1, when=host_is_windows,
@@ -1221,6 +1222,8 @@ def msvs_version(info):
     # clang-cl emulates the same version scheme as cl. And MSVS_VERSION needs to
     # be set for GYP on Windows.
     if info.type in ('clang-cl', 'msvc'):
+        if info.version >= '19.30':
+            return '2022'
         if info.version >= '19.20':
             return '2019'
         elif info.version >= '19.10':
