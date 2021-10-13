@@ -246,9 +246,17 @@ public:
   virtual void
   Callback(nsresult aStatus, const Sequence<RefPtr<File>>& aFiles) override
   {
+    if (!mInputElement->GetOwnerGlobal()) {
+      return;
+    }
+
     nsTArray<OwningFileOrDirectory> array;
     for (uint32_t i = 0; i < aFiles.Length(); ++i) {
       OwningFileOrDirectory* element = array.AppendElement();
+// Bug 1585284
+//       if (NS_WARN_IF(!file)) {
+// -        break;
+// +        return;
       element->SetAsFile() = aFiles[i];
     }
 
@@ -685,6 +693,11 @@ HTMLInputElement::nsFilePickerShownCallback::Done(int16_t aResult)
   // So, we can safely send one by ourself.
   mInput->SetFilesOrDirectories(newFilesOrDirectories, true);
 
+  // mInput(HTMLInputElement) has no scriptGlobalObject, don't create
+  // DispatchChangeEventCallback
+  if (!mInput->GetOwnerGlobal()) {
+    return NS_OK;
+  }
   RefPtr<DispatchChangeEventCallback> dispatchChangeEventCallback =
     new DispatchChangeEventCallback(mInput);
 
