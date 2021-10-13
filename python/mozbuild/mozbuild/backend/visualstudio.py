@@ -42,6 +42,8 @@ def get_id(name):
 
 
 def visual_studio_product_to_solution_version(version):
+    if version == '2022':
+        return '12.00', '17'
     if version == '2019':
         return '12.00', '16'
     if version == '2017':
@@ -53,6 +55,8 @@ def visual_studio_product_to_solution_version(version):
 
 
 def visual_studio_product_to_platform_toolset_version(version):
+    if version == '2022':
+        return 'v143'
     if version == '2019':
         return 'v142'
     if version == '2017':
