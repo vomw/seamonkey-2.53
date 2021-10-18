@@ -466,7 +466,7 @@ private:
     uint8_t mFastOpenStatus;
     nsresult mFirstRetryError;
 
-    bool mDoNotRetryToConnect;
+    Atomic<bool> mDoNotRetryToConnect;
 };
 
 } // namespace net
