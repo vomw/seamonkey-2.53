@@ -44,6 +44,9 @@ public:
 private:
   HRESULT UpdateOutputType();
 
+  bool IsPartialOutput(const media::TimeUnit& aNewOutputDuration,
+                       const bool aIsRateChangedToHigher) const;
+
   uint32_t mAudioChannels;
   uint32_t mAudioRate;
   nsTArray<BYTE> mUserData;
@@ -65,6 +68,9 @@ private:
 
   const GUID& GetMFTGUID();
   const GUID& GetMediaSubtypeGUID();
+
+  media::TimeUnit mLastInputTime = media::TimeUnit::Zero();
+  media::TimeUnit mLastOutputDuration = media::TimeUnit::Zero();
 
   // True if we need to re-initialize mAudioTimeOffset and mAudioFrameSum
   // from the next audio packet we decode. This happens after a seek, since
