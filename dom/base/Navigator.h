@@ -92,8 +92,6 @@ public:
     return mWindow;
   }
 
-  void RefreshMIMEArray();
-
   size_t SizeOfIncludingThis(mozilla::MallocSizeOf aMallocSizeOf) const;
 
   /**
