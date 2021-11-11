@@ -673,14 +673,6 @@ Navigator::CpuHasSSE2()
   return mozilla::supports_sse2();
 }
 
-void
-Navigator::RefreshMIMEArray()
-{
-  if (mMimeTypes) {
-    mMimeTypes->Refresh();
-  }
-}
-
 namespace {
 
 class VibrateWindowListener : public nsIDOMEventListener
