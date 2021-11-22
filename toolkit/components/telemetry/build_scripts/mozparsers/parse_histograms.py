@@ -230,7 +230,6 @@ associated with the histogram.  Returns None if no guarding is necessary."""
         self.set_bucket_parameters(*fn(definition))
 
     def verify_attributes(self, name, definition):
-        global always_allowed_keys
         general_keys = always_allowed_keys + ['low', 'high', 'n_buckets']
 
         table = {
