@@ -336,9 +336,7 @@ struct IsMulValidImpl<T, false, false>
 };
 
 template<typename T>
-inline bool
-IsMulValid(T aX, T aY)
-{
+constexpr bool IsMulValid(T aX, T aY) {
   return IsMulValidImpl<T>::run(aX, aY);
 }
 
@@ -763,16 +761,12 @@ MOZ_CHECKEDINT_CONVENIENCE_BINARY_OPERATORS(%, %=)
 #undef MOZ_CHECKEDINT_CONVENIENCE_BINARY_OPERATORS
 
 template<typename T, typename U>
-inline bool
-operator ==(const CheckedInt<T>& aLhs, U aRhs)
-{
+constexpr bool operator==(const CheckedInt<T>& aLhs, U aRhs) {
   return aLhs == castToCheckedInt<T>(aRhs);
 }
 
 template<typename T, typename U>
-inline bool
-operator ==(U aLhs, const CheckedInt<T>& aRhs)
-{
+constexpr bool operator==(U aLhs, const CheckedInt<T>& aRhs) {
   return castToCheckedInt<T>(aLhs) == aRhs;
 }
 
