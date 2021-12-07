@@ -131,6 +131,11 @@ class ChannelEventQueue final
   // dispatched in a new event on the current thread.
   void Resume();
 
+  void NotifyReleasingOwner() {
+    MutexAutoLock lock(mMutex);
+    mOwner = nullptr;
+  }
+
  private:
   // Private destructor, to discourage deletion outside of Release():
   ~ChannelEventQueue()
