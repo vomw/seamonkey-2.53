@@ -1,0 +1,28 @@
+--- rust.mk
++++ rust.mk
+@@ -67,24 +67,17 @@ ifndef FUZZING_JS_FUZZILLI
+ #   here: https://github.com/llvm/llvm-project/blob/release/13.x/clang/lib/Driver/SanitizerArgs.cpp#L422
+ #
+ #  -sanitizer-coverage-inline-8bit-counters      Increments 8-bit counter for every edge.
+ #  -sanitizer-coverage-level=4                   Enable coverage for all blocks, critical edges, and indirect calls.
+ #  -sanitizer-coverage-trace-compares            Tracing of CMP and similar instructions.
+ #  -sanitizer-coverage-pc-table                  Create a static PC table.
+ #
+ # In TSan builds, we must not pass any of these, because sanitizer coverage is incompatible with TSan.
+-#
+-# sancov legacy pass was removed in rustc 1.57 and replaced by sancov-module
+-ifeq (1,$(words $(filter 1.53.% 1.54.% 1.55.% 1.56.%,$(RUSTC_VERSION))))
+-rustflags_sancov += -Cpasses=sancov
+-else
+-rustflags_sancov += -Cpasses=sancov-module
+-endif
+-rustflags_sancov += -Cllvm-args=-sanitizer-coverage-inline-8bit-counters -Cllvm-args=-sanitizer-coverage-level=4 -Cllvm-args=-sanitizer-coverage-trace-compares -Cllvm-args=-sanitizer-coverage-pc-table
++rustflags_sancov += -Cpasses=sancov-module -Cllvm-args=-sanitizer-coverage-inline-8bit-counters -Cllvm-args=-sanitizer-coverage-level=4 -Cllvm-args=-sanitizer-coverage-trace-compares -Cllvm-args=-sanitizer-coverage-pc-table
+ endif
+ endif
+ endif
+ 
+ # These flags are passed via `cargo rustc` and only apply to the final rustc
+ # invocation (i.e., only the top-level crate, not its dependencies).
+ cargo_rustc_flags = $(CARGO_RUSTCFLAGS)
+ ifndef DEVELOPER_OPTIONS
