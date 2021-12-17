@@ -7,10 +7,6 @@
 with Files('**'):
     BUG_COMPONENT = ('Core', 'Networking: DNS')
 
-DIRS += [
-    'mdns',
-]
-
 XPIDL_SOURCES += [
     'nsIDNSListener.idl',
     'nsIDNSRecord.idl',
