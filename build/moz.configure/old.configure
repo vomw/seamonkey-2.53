@@ -91,7 +91,6 @@ def old_configure_options(*options):
     '--enable-dbus',
     '--enable-debug-js-modules',
     '--enable-dump-painting',
-    '--enable-extensions',
     '--enable-feeds',
     '--enable-libproxy',
     '--enable-logrefcnt',
