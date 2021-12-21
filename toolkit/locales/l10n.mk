@@ -157,6 +157,10 @@ endif
 repackage-zip-%: unpack
 	@$(MAKE) repackage-zip AB_CD=$* ZIP_IN='$(ZIP_IN)'
 
+createmar-%:
+	$(MAKE) -C $(MOZDEPTH)/tools/update-packaging full-update AB_CD=$* \
+	  PACKAGE_BASE_DIR='$(ABS_DIST)/l10n-stage'
+
 LANGPACK_DEFINES = \
 	$(firstword \
 	  $(wildcard $(call EXPAND_LOCALE_SRCDIR,toolkit/locales)/defines.inc) \
