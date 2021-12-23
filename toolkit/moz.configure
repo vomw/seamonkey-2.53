@@ -334,9 +334,12 @@ def check_for_freetype2(fc_freetype):
     if fc_freetype:
         return True
 
+
 # Check for freetype2. Flags are combined with fontconfig flags.
-freetype2_info = pkg_check_modules('_FT2', 'freetype2 >= 6.1.0',
-                                   when=check_for_freetype2)
+freetype2_info = pkg_check_modules(
+    "_FT2", "freetype2 >= 9.10.3", when=check_for_freetype2
+)
+
 
 @depends(fontconfig_info, freetype2_info)
 def freetype2_combined_info(fontconfig_info, freetype2_info):
