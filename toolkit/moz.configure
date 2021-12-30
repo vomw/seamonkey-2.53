@@ -1087,8 +1087,11 @@ set_define('MOZ_RAW', depends_if('--enable-raw')(lambda _: True))
 with only_when('--enable-compile-environment'):
     @depends(host, target)
     def has_elfhack(host, target):
-        return target.kernel == 'Linux' and host.kernel == 'Linux' and \
-               target.cpu in ('arm', 'x86', 'x86_64')
+        return (
+            target.kernel == "Linux"
+            and host.kernel == "Linux"
+            and target.cpu in ("arm", "aarch64", "x86", "x86_64")
+        )
 
     @depends('--enable-release', enable_linker)
     def default_elfhack(release, linker):
