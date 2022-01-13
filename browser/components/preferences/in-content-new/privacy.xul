@@ -664,9 +664,6 @@
       <label id="FHRLearnMore"
              class="learnMore text-link">&healthReportLearnMore.label;</label>
     </description>
-#ifndef MOZ_TELEMETRY_REPORTING
-    <description id="TelemetryDisabledDesc" class="indent" control="telemetryGroup">&healthReportingDisabled.label;</description>
-#endif
   </vbox>
 #ifdef MOZ_CRASHREPORTER
   <hbox align="center">
