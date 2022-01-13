@@ -62,11 +62,7 @@ this.AppConstants = Object.freeze({
 #endif
 
   MOZ_SERVICES_HEALTHREPORT:
-#ifdef MOZ_SERVICES_HEALTHREPORT
-  true,
-#else
   false,
-#endif
 
   MOZ_DATA_REPORTING:
 #ifdef MOZ_DATA_REPORTING
