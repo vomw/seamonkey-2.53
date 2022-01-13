@@ -24,15 +24,6 @@
 
 <!ENTITY dataChoicesTab.label            "Data Choices">
 
-<!-- LOCALIZATION NOTE (healthReportingDisabled.label): This message is displayed above
-disabled data sharing options in developer builds or builds with no Telemetry support
-available. -->
-<!ENTITY healthReportingDisabled.label   "Data reporting is disabled for this build configuration">
-
-<!ENTITY enableHealthReport1.label       "Allow &brandShortName; to automatically send technical and interaction data to Mozilla">
-<!ENTITY enableHealthReport1.accesskey   "r">
-<!ENTITY healthReportLearnMore.label     "Learn more">
-
 <!ENTITY dataCollection.label            "&brandShortName; Data Collection and Use">
 <!ENTITY dataCollectionDesc.label        "We strive to provide you with choices and collect only what we need to provide and improve &brandShortName; for everyone. We always ask permission before receiving personal information.">
 <!ENTITY dataCollectionPrivacyNotice.label    "Privacy Notice">
