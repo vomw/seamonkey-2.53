@@ -178,7 +178,7 @@ add_task(async function testOpenPreferences() {
       executeSoon(function() {
         // We want this test to fail if the preferences pane changes,
         // but we can't check if the data-choices button is visible
-        // since it is only in the DOM when MOZ_TELEMETRY_REPORTING=1.
+        // since it is only in the DOM when MOZ_ TELEMETRY_REPORTING=1.
         let el = prefWin.document.getElementById(visibleElement);
         is_element_visible(el);
 
