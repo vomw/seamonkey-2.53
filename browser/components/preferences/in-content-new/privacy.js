@@ -1275,17 +1275,11 @@ var gPrivacyPane = {
 
     let checkbox = document.getElementById("submitHealthReportBox");
 
-    // Telemetry is only sending data if MOZ_TELEMETRY_REPORTING is defined.
+    // Telemetry is only sending data if MOZ_ TELEMETRY_REPORTING is defined.
     // We still want to display the preferences panel if that's not the case, but
     // we want it to be disabled and unchecked.
-    if (Services.prefs.prefIsLocked(PREF_UPLOAD_ENABLED) ||
-        !AppConstants.MOZ_TELEMETRY_REPORTING) {
-      checkbox.setAttribute("disabled", "true");
-      return;
-    }
-
-    checkbox.checked = Services.prefs.getBoolPref(PREF_UPLOAD_ENABLED) &&
-                       AppConstants.MOZ_TELEMETRY_REPORTING;
+    checkbox.setAttribute("disabled", "true");
+    return;
   },
 
   /**
