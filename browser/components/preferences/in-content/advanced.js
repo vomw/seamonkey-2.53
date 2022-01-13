@@ -291,9 +291,7 @@ var gAdvancedPane = {
   initTelemetry() {
     this._setupLearnMoreLink("toolkit.telemetry.infoURL", "telemetryLearnMore");
     // If we're not sending any Telemetry, disable the telemetry upload checkbox as well.
-    if (!AppConstants.MOZ_TELEMETRY_REPORTING) {
-      document.getElementById("submitTelemetryBox").setAttribute("disabled", "true");
-    }
+    document.getElementById("submitTelemetryBox").setAttribute("disabled", "true");
   },
 
   /**
@@ -302,7 +300,7 @@ var gAdvancedPane = {
    */
   setTelemetrySectionEnabled(aEnabled) {
     // If FHR is disabled, additional data sharing should be disabled as well.
-    let disabled = !aEnabled;
+    let disabled = true;
     document.getElementById("submitTelemetryBox").disabled = disabled;
     if (disabled) {
       // If we disable FHR, untick the telemetry checkbox.
@@ -319,18 +317,10 @@ var gAdvancedPane = {
 
     let checkbox = document.getElementById("submitHealthReportBox");
 
-    // Telemetry is only sending data if MOZ_TELEMETRY_REPORTING is defined.
+    // Telemetry is only sending data if MOZ_ TELEMETRY_REPORTING is defined.
     // We still want to display the preferences panel if that's not the case, but
     // we want it to be disabled and unchecked.
-    if (Services.prefs.prefIsLocked(PREF_UPLOAD_ENABLED) ||
-        !AppConstants.MOZ_TELEMETRY_REPORTING) {
-      checkbox.setAttribute("disabled", "true");
-      return;
-    }
-
-    checkbox.checked = Services.prefs.getBoolPref(PREF_UPLOAD_ENABLED) &&
-                       AppConstants.MOZ_TELEMETRY_REPORTING;
-    this.setTelemetrySectionEnabled(checkbox.checked);
+    checkbox.setAttribute("disabled", "true");
   },
 
   /**
