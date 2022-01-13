@@ -90,18 +90,10 @@ this.AppConstants = Object.freeze({
 #endif
 
   MOZ_TELEMETRY_REPORTING:
-#ifdef MOZ_TELEMETRY_REPORTING
-  true,
-#else
   false,
-#endif
 
   MOZ_TELEMETRY_ON_BY_DEFAULT:
-#ifdef MOZ_TELEMETRY_ON_BY_DEFAULT
-  true,
-#else
   false,
-#endif
 
   MOZ_UPDATER:
 #ifdef MOZ_UPDATER
