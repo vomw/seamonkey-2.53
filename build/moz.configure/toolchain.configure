@@ -1793,9 +1793,10 @@ set_config('CARGO_INCREMENTAL', cargo_incremental)
 # - the linker is picked via the LINKER environment variable per windows.configure,
 #   but ought to be llvm-lld in any case.
 # For macOS:
-# - the linker is ld64, either from XCode on macOS, or from cctools-ports when
-#   cross-compiling. lld can be enabled manually, but as of writing, mach-o support
-#   for lld is incomplete.
+# - the linker is lld on local developer builds if the clang used is >= 13 (per LLVM
+#   version, not Xcode version)
+# - otherwise the linker is ld64, either from XCode on macOS, or from cctools-ports when
+#   cross-compiling.
 # For other OSes:
 # - on local developer builds: lld is used if present. Otherwise gold is used if present
 #   otherwise, BFD ld is used.
@@ -1911,9 +1912,15 @@ def select_linker(linker, c_compiler, developer_options, enable_gold,
     if result is None:
         if linker:
             die("Could not use {} as linker".format(linker))
-        die("Failed to find a linker")
-
-    if (linker is None and enable_gold.origin == 'default' and
+    if (
+        linker is None
+        and developer_options
+        and target.kernel == "Darwin"
+        and c_compiler.type == "clang"
+        and c_compiler.version >= "13.0"
+    ):
+        result = try_linker("lld")
+    elif (linker is None and enable_gold.origin == 'default' and
             developer_options and result.KIND == 'bfd'):
         # try and use lld if available.
         tried = try_linker('lld')
@@ -1923,6 +1930,9 @@ def select_linker(linker, c_compiler, developer_options, enable_gold,
                 tried = None
         if tried:
             result = tried
+
+    if result is None:
+        die("Failed to find an adequate linker")
 
     # If an explicit linker was given, error out if what we found is different.
     if linker and not linker.startswith(result.KIND):
@@ -1938,7 +1948,7 @@ set_config('LINKER_KIND', select_linker.KIND)
 def linker_ldflags(linker, macos_sdk):
     flags = list(linker.LINKER_FLAG or [])
     if macos_sdk:
-        if linker.KIND == 'ld64':
+        if linker.KIND in ('ld64', 'lld'):
             flags.append('-Wl,-syslibroot,%s' % macos_sdk)
         else:
             flags.append('-Wl,--sysroot=%s' % macos_sdk)
@@ -1953,7 +1963,7 @@ add_old_configure_assignment('LINKER_LDFLAGS', linker_ldflags)
 # `select_linker` is never invoked.  Hard-code around it.
 @depends(select_linker, target, c_compiler)
 def gcc_use_gnu_ld(select_linker, target, c_compiler):
-    if select_linker is not None:
+    if select_linker is not None and target.kernel != "Darwin":
         return select_linker.KIND in ('bfd', 'gold', 'lld')
     if target.kernel == 'WINNT' and c_compiler.type == 'clang':
         return True
