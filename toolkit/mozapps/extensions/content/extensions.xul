@@ -370,13 +370,6 @@
                   </description>
                 </hbox>
               </vbox>
-              <vbox id="plugindeprecation-notice" class="alert-container">
-                <hbox class="alert">
-                  <description>&pluginDeprecation.description; &#160;
-                    <label class="text-link plain" id="plugindeprecation-learnmore-link">&pluginDeprecation.learnMore;</label>
-                  </description>
-                </hbox>
-              </vbox>
               <vbox id="getthemes-container" class="alert-container">
                 <hbox class="alert">
                   <description>&getThemes.description; &#160;
