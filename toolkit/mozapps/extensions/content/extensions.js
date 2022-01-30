@@ -2859,13 +2859,6 @@ var gListView = {
       document.getElementById("signing-dev-info").hidden = true;
     }
 
-    if (Preferences.get("plugin.load_flash_only", true)) {
-      document.getElementById("plugindeprecation-learnmore-link")
-        .setAttribute("href", SUPPORT_URL + "npapi");
-    } else {
-      document.getElementById("plugindeprecation-notice").hidden = true;
-    }
-
     if (Preferences.get("extensions.getAddons.themes.browseURL", "")) {
       document.getElementById("getthemes-learnmore-link")
         .setAttribute("href", Services.urlFormatter.formatURLPref("extensions.getAddons.themes.browseURL"));
