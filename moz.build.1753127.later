@@ -1,0 +1,14 @@
+--- moz.build
++++ moz.build
+@@ -196,9 +196,11 @@ SPHINX_TREES["setup"] = "docs/setup"
+ SPHINX_TREES["crash-reporting"] = "docs/crash-reporting"
+ 
+ SPHINX_TREES["performance"] = "docs/performance"
+ 
+ SPHINX_TREES["metrics"] = "docs/metrics"
+ 
+ SPHINX_TREES["gtest"] = "docs/gtest"
+ 
++SPHINX_TREES["nspr"] = "docs/nspr"
++
+ include("build/templates.mozbuild")
