@@ -7408,7 +7408,8 @@ nsCSSFrameConstructor::IssueSingleInsertNofications(nsIContent* aContainer,
        child = child->GetNextSibling()) {
     // listboxes suck.
     MOZ_ASSERT(MaybeGetListBoxBodyFrame(aContainer, child) ||
-               (!child->GetPrimaryFrame() &&
+               ((!child->GetPrimaryFrame() ||
+                 child->GetPrimaryFrame()->GetContent() != child) &&
                 !GetDisplayNoneStyleFor(child) &&
                 !GetDisplayContentsStyleFor(child)));
 
