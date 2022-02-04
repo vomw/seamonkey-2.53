@@ -530,3 +530,4 @@ asserts-if(!stylo,1) load 1437155.html
 load 1448841-1.html
 pref(layout.css.resizeobserver.enabled,true) load 1548057.html
 load 1599518.html
+load 1745860.html
