@@ -452,7 +452,7 @@ DOMIntersectionObserver::Update(nsIDocument* aDocument, DOMHighResTimeStamp time
     }
 
     int32_t threshold = -1;
-    if (intersectionRect.isSome()) {
+    if (intersectionRatio > 0.0) {
       // Spec: "Let thresholdIndex be the index of the first entry in
       // observer.thresholds whose value is greater than intersectionRatio."
       threshold = mThresholds.IndexOfFirstElementGt(intersectionRatio);
@@ -464,6 +464,8 @@ DOMIntersectionObserver::Update(nsIDocument* aDocument, DOMHighResTimeStamp time
         // two cases as one.
         threshold = -1;
       }
+    } else if (intersectionRect.isSome()) {
+      threshold = 0;
     }
 
     if (target->UpdateIntersectionObservation(this, threshold)) {
