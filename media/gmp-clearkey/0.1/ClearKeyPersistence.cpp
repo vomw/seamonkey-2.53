@@ -64,7 +64,7 @@ ClearKeyPersistence::ReadAllRecordsFromIndex(function<void()>&& aOnComplete) {
   };
 
   string filename = "index";
-  ReadData(mHost, filename, move(onIndexSuccess), move(onIndexFailed));
+  ReadData(mHost, filename, std::move(onIndexSuccess), std::move(onIndexFailed));
 }
 
 void
@@ -96,8 +96,8 @@ ClearKeyPersistence::WriteIndex() {
   WriteData(mHost,
             filename,
             data,
-            move(onIndexSuccess),
-            move(onIndexFail));
+            std::move(onIndexSuccess),
+            std::move(onIndexFail));
 }
 
 
@@ -113,7 +113,7 @@ ClearKeyPersistence::EnsureInitialized(bool aPersistentStateAllowed,
   if (aPersistentStateAllowed &&
       mPersistentKeyState == PersistentKeyState::UNINITIALIZED) {
     mPersistentKeyState = LOADING;
-    ReadAllRecordsFromIndex(move(aOnInitialized));
+    ReadAllRecordsFromIndex(std::move(aOnInitialized));
   } else {
     mPersistentKeyState = PersistentKeyState::LOADED;
     aOnInitialized();

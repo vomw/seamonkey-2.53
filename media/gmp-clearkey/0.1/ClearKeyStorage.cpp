@@ -44,8 +44,8 @@ public:
                     function<void()>&& aOnFailure)
 {
     WriteRecordClient* client = new WriteRecordClient(aData,
-                                                      move(aOnSuccess),
-                                                      move(aOnFailure));
+                                                      std::move(aOnSuccess),
+                                                      std::move(aOnFailure));
     client->Do(aRecordName, aHost);
   }
 
@@ -78,8 +78,8 @@ private:
                              function<void()>&& aOnSuccess,
                              function<void()>&& aOnFailure)
     : mFileIO(nullptr)
-    , mOnSuccess(move(aOnSuccess))
-    , mOnFailure(move(aOnFailure))
+    , mOnSuccess(std::move(aOnSuccess))
+    , mOnFailure(std::move(aOnFailure))
     , mData(aData) {}
 
   void Do(const string& aName, Host_9* aHost)
@@ -127,8 +127,8 @@ WriteData(Host_9* aHost,
   WriteRecordClient::Write(aHost,
                            aRecordName,
                            aData,
-                           move(aOnSuccess),
-                           move(aOnFailure));
+                           std::move(aOnSuccess),
+                           std::move(aOnFailure));
 }
 
 class ReadRecordClient : public FileIOClient
@@ -144,7 +144,7 @@ public:
                    function<void()>&& aOnFailure)
   {
 
-    (new ReadRecordClient(move(aOnSuccess), move(aOnFailure)))->
+    (new ReadRecordClient(std::move(aOnSuccess), std::move(aOnFailure)))->
       Do(aRecordName, aHost);
   }
 
@@ -175,8 +175,8 @@ private:
   explicit ReadRecordClient(function<void(const uint8_t*, uint32_t)>&& aOnSuccess,
                             function<void()>&& aOnFailure)
     : mFileIO(nullptr)
-    , mOnSuccess(move(aOnSuccess))
-    , mOnFailure(move(aOnFailure))
+    , mOnSuccess(std::move(aOnSuccess))
+    , mOnFailure(std::move(aOnFailure))
   {}
 
   void Do(const string& aName, Host_9* aHost)
@@ -221,6 +221,6 @@ ReadData(Host_9* mHost,
 {
   ReadRecordClient::Read(mHost,
                          aRecordName,
-                         move(aOnSuccess),
-                         move(aOnFailure));
+                         std::move(aOnSuccess),
+                         std::move(aOnFailure));
 }

@@ -1,0 +1,430 @@
+--- MediaTrackGraph.cpp
++++ MediaTrackGraph.cpp
+@@ -39,17 +39,16 @@
+ #include "Tracing.h"
+ #include "UnderrunHandler.h"
+ #include "mozilla/CycleCollectedJSRuntime.h"
+ #include "mozilla/Preferences.h"
+ 
+ #include "webaudio/blink/DenormalDisabler.h"
+ #include "webaudio/blink/HRTFDatabaseLoader.h"
+ 
+-using std::move;
+ using namespace mozilla::layers;
+ using namespace mozilla::dom;
+ using namespace mozilla::gfx;
+ using namespace mozilla::media;
+ 
+ namespace mozilla {
+ 
+ LazyLogModule gMediaTrackGraphLog("MediaTrackGraph");
+@@ -876,17 +875,17 @@ void MediaTrackGraphImpl::DeviceChanged(
+   MOZ_ASSERT(NS_IsMainThread());
+   mAudioOutputLatency = 0.0;
+ 
+   // Dispatch to the bg thread to do the (potentially expensive) query of the
+   // maximum channel count, and then dispatch back to the main thread, then to
+   // the graph, with the new info.
+   RefPtr<MediaTrackGraphImpl> self = this;
+   NS_DispatchBackgroundTask(NS_NewRunnableFunction(
+-      "MaxChannelCountUpdateOnBgThread", [self{move(self)}]() {
++      "MaxChannelCountUpdateOnBgThread", [self{std::move(self)}]() {
+         uint32_t maxChannelCount = CubebUtils::MaxNumberOfChannels();
+         self->Dispatch(NS_NewRunnableFunction(
+             "MaxChannelCountUpdateToMainThread",
+             [self{self}, maxChannelCount]() {
+               class MessageToGraph : public ControlMessage {
+                public:
+                 explicit MessageToGraph(MediaTrackGraph* aGraph,
+                                         uint32_t aMaxChannelCount)
+@@ -1010,17 +1009,17 @@ void MediaTrackGraphImpl::PrepareUpdates
+       // tracks that are removed from the graph.
+       MOZ_ASSERT(!track || track->GraphImpl() == this);
+       if (!track || track->MainThreadNeedsUpdates()) {
+         // Discard this update as it has either been cleared when the track
+         // was destroyed or there will be a newer update below.
+         continue;
+       }
+       if (keptUpdateCount != i) {
+-        mTrackUpdates[keptUpdateCount] = move(mTrackUpdates[i]);
++        mTrackUpdates[keptUpdateCount] = std::move(mTrackUpdates[i]);
+         MOZ_ASSERT(!mTrackUpdates[i].mTrack);
+       }
+       ++keptUpdateCount;
+     }
+     mTrackUpdates.TruncateLength(keptUpdateCount);
+ 
+     mTrackUpdates.SetCapacity(mTrackUpdates.Length() + mTracks.Length() +
+                               mSuspendedTracks.Length());
+@@ -1033,17 +1032,17 @@ void MediaTrackGraphImpl::PrepareUpdates
+       // No blocking to worry about here, since we've passed
+       // UpdateCurrentTimeForTracks.
+       update->mNextMainThreadCurrentTime =
+           track->GraphTimeToTrackTime(mProcessedTime);
+       update->mNextMainThreadEnded = track->mNotifiedEnded;
+     }
+     mNextMainThreadGraphTime = mProcessedTime;
+     if (!mPendingUpdateRunnables.IsEmpty()) {
+-      mUpdateRunnables.AppendElements(move(mPendingUpdateRunnables));
++      mUpdateRunnables.AppendElements(std::move(mPendingUpdateRunnables));
+     }
+   }
+ 
+   // If this is the final update, then a stable state event will soon be
+   // posted just before this thread finishes, and so there is no need to also
+   // post here.
+   if (!aFinalUpdate &&
+       // Don't send the message to the main thread if it's not going to have
+@@ -1102,17 +1101,17 @@ void MediaTrackGraphImpl::RunMessageAfte
+   MOZ_ASSERT(OnGraphThread());
+ 
+   if (mFrontMessageQueue.IsEmpty()) {
+     mFrontMessageQueue.AppendElement();
+   }
+ 
+   // Only one block is used for messages from the graph thread.
+   MOZ_ASSERT(mFrontMessageQueue.Length() == 1);
+-  mFrontMessageQueue[0].mMessages.AppendElement(move(aMessage));
++  mFrontMessageQueue[0].mMessages.AppendElement(std::move(aMessage));
+ }
+ 
+ void MediaTrackGraphImpl::RunMessagesInQueue() {
+   TRACE("MTG::RunMessagesInQueue");
+   MOZ_ASSERT(OnGraphThread());
+   // Calculate independent action times for each batch of messages (each
+   // batch corresponding to an event loop task). This isolates the performance
+   // of different scripts to some extent.
+@@ -1399,17 +1398,17 @@ auto MediaTrackGraphImpl::OneIterationIm
+       SwitchAtNextIteration(nullptr);
+     }
+     return IterationResult::CreateStop(
+         NewRunnableMethod("MediaTrackGraphImpl::SignalMainThreadCleanup", this,
+                           &MediaTrackGraphImpl::SignalMainThreadCleanup));
+   }
+ 
+   if (Switching()) {
+-    RefPtr<GraphDriver> nextDriver = move(mNextDriver);
++    RefPtr<GraphDriver> nextDriver = std::move(mNextDriver);
+     return IterationResult::CreateSwitchDriver(
+         nextDriver, NewRunnableMethod<StoreRefPtrPassByPtr<GraphDriver>>(
+                         "MediaTrackGraphImpl::SetCurrentDriver", this,
+                         &MediaTrackGraphImpl::SetCurrentDriver, nextDriver));
+   }
+ 
+   return IterationResult::CreateStillProcessing();
+ }
+@@ -1763,17 +1762,18 @@ void MediaTrackGraphImpl::RunInStableSta
+     }
+ 
+     if (LifecycleStateRef() == LIFECYCLE_WAITING_FOR_MAIN_THREAD_CLEANUP &&
+         mForceShutDownReceived) {
+       // Defer calls to RunDuringShutdown() to happen while mMonitor is not
+       // held.
+       for (uint32_t i = 0; i < mBackMessageQueue.Length(); ++i) {
+         MessageBlock& mb = mBackMessageQueue[i];
+-        controlMessagesToRunDuringShutdown.AppendElements(move(mb.mMessages));
++        controlMessagesToRunDuringShutdown.AppendElements(
++            std::move(mb.mMessages));
+       }
+       mBackMessageQueue.Clear();
+       MOZ_ASSERT(mCurrentTaskMessageQueue.IsEmpty());
+       // Stop MediaTrackGraph threads.
+       LifecycleStateRef() = LIFECYCLE_WAITING_FOR_THREAD_SHUTDOWN;
+       nsCOMPtr<nsIRunnable> event = new MediaTrackGraphShutDownRunnable(this);
+       mMainThread->Dispatch(event.forget());
+     }
+@@ -1860,22 +1860,22 @@ void MediaTrackGraphImpl::AppendMessage(
+ #endif
+     if (IsEmpty() &&
+         LifecycleStateRef() >= LIFECYCLE_WAITING_FOR_TRACK_DESTRUCTION) {
+       Destroy();
+     }
+     return;
+   }
+ 
+-  mCurrentTaskMessageQueue.AppendElement(move(aMessage));
++  mCurrentTaskMessageQueue.AppendElement(std::move(aMessage));
+   EnsureRunInStableState();
+ }
+ 
+ void MediaTrackGraphImpl::Dispatch(already_AddRefed<nsIRunnable>&& aRunnable) {
+-  mMainThread->Dispatch(move(aRunnable));
++  mMainThread->Dispatch(std::move(aRunnable));
+ }
+ 
+ MediaTrack::MediaTrack(TrackRate aSampleRate, MediaSegment::Type aType,
+                        MediaSegment* aSegment)
+     : mSampleRate(aSampleRate),
+       mType(aType),
+       mSegment(aSegment),
+       mStartTime(0),
+@@ -2168,17 +2168,17 @@ void MediaTrack::Resume() {
+     return;
+   }
+   GraphImpl()->AppendMessage(MakeUnique<Message>(this));
+ }
+ 
+ void MediaTrack::AddListenerImpl(
+     already_AddRefed<MediaTrackListener> aListener) {
+   RefPtr<MediaTrackListener> l(aListener);
+-  mTrackListeners.AppendElement(move(l));
++  mTrackListeners.AppendElement(std::move(l));
+ 
+   PrincipalHandle lastPrincipalHandle = mSegment->GetLastPrincipalHandle();
+   mTrackListeners.LastElement()->NotifyPrincipalHandleChanged(
+       Graph(), lastPrincipalHandle);
+   if (mNotifiedEnded) {
+     mTrackListeners.LastElement()->NotifyEnded(Graph());
+   }
+   if (CombinedDisabledMode() == DisabledTrackMode::SILENCE_BLACK) {
+@@ -2235,17 +2235,17 @@ RefPtr<GenericPromise> MediaTrack::Remov
+   };
+ 
+   UniquePtr<Message> message = MakeUnique<Message>(this, aListener);
+   RefPtr<GenericPromise> p = message->mRemovedPromise.Ensure(__func__);
+   if (mMainThreadDestroyed) {
+     message->mRemovedPromise.Reject(NS_ERROR_FAILURE, __func__);
+     return p;
+   }
+-  GraphImpl()->AppendMessage(move(message));
++  GraphImpl()->AppendMessage(std::move(message));
+   return p;
+ }
+ 
+ void MediaTrack::AddDirectListenerImpl(
+     already_AddRefed<DirectMediaTrackListener> aListener) {
+   // Base implementation, for tracks that don't support direct track listeners.
+   RefPtr<DirectMediaTrackListener> listener = aListener;
+   listener->NotifyDirectListenerInstalled(
+@@ -3295,34 +3295,34 @@ void MediaTrackGraphImpl::CollectSizesFo
+         already_AddRefed<nsISupports> aHandlerData)
+         : mozilla::Runnable("FinishCollectRunnable"),
+           mHandleReport(aHandleReport),
+           mHandlerData(aHandlerData) {}
+ 
+     NS_IMETHOD Run() override {
+       TRACE("MTG::FinishCollectReports ControlMessage");
+       MediaTrackGraphImpl::FinishCollectReports(mHandleReport, mHandlerData,
+-                                                move(mAudioTrackSizes));
++                                                std::move(mAudioTrackSizes));
+       return NS_OK;
+     }
+ 
+     nsTArray<AudioNodeSizes> mAudioTrackSizes;
+ 
+    private:
+     ~FinishCollectRunnable() = default;
+ 
+     // Avoiding nsCOMPtr because NSCAP_ASSERT_NO_QUERY_NEEDED in its
+     // constructor modifies the ref-count, which cannot be done off main
+     // thread.
+     RefPtr<nsIHandleReportCallback> mHandleReport;
+     RefPtr<nsISupports> mHandlerData;
+   };
+ 
+-  RefPtr<FinishCollectRunnable> runnable =
+-      new FinishCollectRunnable(move(aHandleReport), move(aHandlerData));
++  RefPtr<FinishCollectRunnable> runnable = new FinishCollectRunnable(
++      std::move(aHandleReport), std::move(aHandlerData));
+ 
+   auto audioTrackSizes = &runnable->mAudioTrackSizes;
+ 
+   for (MediaTrack* t : AllTracks()) {
+     AudioNodeTrack* track = t->AsAudioNodeTrack();
+     if (track) {
+       AudioNodeSizes* usage = audioTrackSizes->AppendElement();
+       track->SizeOfAudioNodesIncludingThis(MallocSizeOf, *usage);
+@@ -3449,88 +3449,88 @@ void MediaTrackGraphImpl::RemoveTrack(Me
+   }
+ }
+ 
+ auto MediaTrackGraph::NotifyWhenDeviceStarted(MediaTrack* aTrack)
+     -> RefPtr<GraphStartedPromise> {
+   MOZ_ASSERT(NS_IsMainThread());
+   MozPromiseHolder<GraphStartedPromise> h;
+   RefPtr<GraphStartedPromise> p = h.Ensure(__func__);
+-  aTrack->GraphImpl()->NotifyWhenGraphStarted(aTrack, move(h));
++  aTrack->GraphImpl()->NotifyWhenGraphStarted(aTrack, std::move(h));
+   return p;
+ }
+ 
+ void MediaTrackGraphImpl::NotifyWhenGraphStarted(
+     RefPtr<MediaTrack> aTrack,
+     MozPromiseHolder<GraphStartedPromise>&& aHolder) {
+   class GraphStartedNotificationControlMessage : public ControlMessage {
+     RefPtr<MediaTrack> mMediaTrack;
+     MozPromiseHolder<GraphStartedPromise> mHolder;
+ 
+    public:
+     GraphStartedNotificationControlMessage(
+         RefPtr<MediaTrack> aTrack,
+         MozPromiseHolder<GraphStartedPromise>&& aHolder)
+         : ControlMessage(nullptr),
+-          mMediaTrack(move(aTrack)),
+-          mHolder(move(aHolder)) {}
++          mMediaTrack(std::move(aTrack)),
++          mHolder(std::move(aHolder)) {}
+     void Run() override {
+       TRACE("MTG::GraphStartedNotificationControlMessage ControlMessage");
+       // This runs on the graph thread, so when this runs, and the current
+       // driver is an AudioCallbackDriver, we know the audio hardware is
+       // started. If not, we are going to switch soon, keep reposting this
+       // ControlMessage.
+       MediaTrackGraphImpl* graphImpl = mMediaTrack->GraphImpl();
+       if (graphImpl->CurrentDriver()->AsAudioCallbackDriver() &&
+           graphImpl->CurrentDriver()->ThreadRunning() &&
+           !graphImpl->CurrentDriver()->AsAudioCallbackDriver()->OnFallback()) {
+         // Avoid Resolve's locking on the graph thread by doing it on main.
+         graphImpl->Dispatch(NS_NewRunnableFunction(
+             "MediaTrackGraphImpl::NotifyWhenGraphStarted::Resolver",
+-            [holder = move(mHolder)]() mutable {
++            [holder = std::move(mHolder)]() mutable {
+               holder.Resolve(true, __func__);
+             }));
+       } else {
+         graphImpl->DispatchToMainThreadStableState(
+             NewRunnableMethod<
+                 StoreCopyPassByRRef<RefPtr<MediaTrack>>,
+                 StoreCopyPassByRRef<MozPromiseHolder<GraphStartedPromise>>>(
+                 "MediaTrackGraphImpl::NotifyWhenGraphStarted", graphImpl,
+-                &MediaTrackGraphImpl::NotifyWhenGraphStarted, move(mMediaTrack),
+-                move(mHolder)));
++                &MediaTrackGraphImpl::NotifyWhenGraphStarted,
++                std::move(mMediaTrack), std::move(mHolder)));
+       }
+     }
+     void RunDuringShutdown() override {
+       mHolder.Reject(NS_ERROR_ILLEGAL_DURING_SHUTDOWN, __func__);
+     }
+   };
+ 
+   if (aTrack->IsDestroyed()) {
+     aHolder.Reject(NS_ERROR_NOT_AVAILABLE, __func__);
+     return;
+   }
+ 
+   MediaTrackGraphImpl* graph = aTrack->GraphImpl();
+   graph->AppendMessage(MakeUnique<GraphStartedNotificationControlMessage>(
+-      move(aTrack), move(aHolder)));
++      std::move(aTrack), std::move(aHolder)));
+ }
+ 
+ class AudioContextOperationControlMessage : public ControlMessage {
+   using AudioContextOperationPromise =
+       MediaTrackGraph::AudioContextOperationPromise;
+ 
+  public:
+   AudioContextOperationControlMessage(
+       MediaTrack* aDestinationTrack, nsTArray<RefPtr<MediaTrack>> aTracks,
+       AudioContextOperation aOperation,
+       MozPromiseHolder<AudioContextOperationPromise>&& aHolder)
+       : ControlMessage(aDestinationTrack),
+-        mTracks(move(aTracks)),
++        mTracks(std::move(aTracks)),
+         mAudioContextOperation(aOperation),
+-        mHolder(move(aHolder)) {}
++        mHolder(std::move(aHolder)) {}
+   void Run() override {
+     TRACE_COMMENT("MTG::ApplyAudioContextOperationImpl ControlMessage",
+                   kAudioContextOptionsStrings[static_cast<uint8_t>(
+                       mAudioContextOperation)]);
+     mTrack->GraphImpl()->ApplyAudioContextOperationImpl(this);
+   }
+   void RunDuringShutdown() override {
+     MOZ_ASSERT(mAudioContextOperation == AudioContextOperation::Close,
+@@ -3573,52 +3573,52 @@ void MediaTrackGraphImpl::ApplyAudioCont
+   auto moveDest = mPendingResumeOperations.begin();
+   for (PendingResumeOperation& op : mPendingResumeOperations) {
+     if (op.DestinationTrack() == destinationTrack) {
+       op.Apply(this);
+       shrinking = true;
+       continue;
+     }
+     if (shrinking) {  // Fill-in gaps in the array.
+-      *moveDest = move(op);
++      *moveDest = std::move(op);
+     }
+     ++moveDest;
+   }
+   mPendingResumeOperations.TruncateLength(moveDest -
+                                           mPendingResumeOperations.begin());
+ 
+   for (MediaTrack* track : aMessage->mTracks) {
+     track->IncrementSuspendCount();
+   }
+   // Resolve after main thread state is up to date with completed processing.
+   DispatchToMainThreadStableState(NS_NewRunnableFunction(
+       "MediaTrackGraphImpl::ApplyAudioContextOperationImpl",
+-      [holder = move(aMessage->mHolder), state]() mutable {
++      [holder = std::move(aMessage->mHolder), state]() mutable {
+         holder.Resolve(state, __func__);
+       }));
+ }
+ 
+ MediaTrackGraphImpl::PendingResumeOperation::PendingResumeOperation(
+     AudioContextOperationControlMessage* aMessage)
+     : mDestinationTrack(aMessage->GetTrack()),
+-      mTracks(move(aMessage->mTracks)),
+-      mHolder(move(aMessage->mHolder)) {
++      mTracks(std::move(aMessage->mTracks)),
++      mHolder(std::move(aMessage->mHolder)) {
+   MOZ_ASSERT(aMessage->mAudioContextOperation == AudioContextOperation::Resume);
+ }
+ 
+ void MediaTrackGraphImpl::PendingResumeOperation::Apply(
+     MediaTrackGraphImpl* aGraph) {
+   MOZ_ASSERT(aGraph->OnGraphThread());
+   for (MediaTrack* track : mTracks) {
+     track->DecrementSuspendCount();
+   }
+   // The graph is provided through the parameter so that it is available even
+   // when the track is destroyed.
+   aGraph->DispatchToMainThreadStableState(NS_NewRunnableFunction(
+-      "PendingResumeOperation::Apply", [holder = move(mHolder)]() mutable {
++      "PendingResumeOperation::Apply", [holder = std::move(mHolder)]() mutable {
+         holder.Resolve(AudioContextState::Running, __func__);
+       }));
+ }
+ 
+ void MediaTrackGraphImpl::PendingResumeOperation::Abort() {
+   // The graph is shutting down before the operation completed.
+ #ifdef DEBUG
+   {
+@@ -3633,17 +3633,17 @@ void MediaTrackGraphImpl::PendingResumeO
+ 
+ auto MediaTrackGraph::ApplyAudioContextOperation(
+     MediaTrack* aDestinationTrack, nsTArray<RefPtr<MediaTrack>> aTracks,
+     AudioContextOperation aOperation) -> RefPtr<AudioContextOperationPromise> {
+   MozPromiseHolder<AudioContextOperationPromise> holder;
+   RefPtr<AudioContextOperationPromise> p = holder.Ensure(__func__);
+   MediaTrackGraphImpl* graphImpl = static_cast<MediaTrackGraphImpl*>(this);
+   graphImpl->AppendMessage(MakeUnique<AudioContextOperationControlMessage>(
+-      aDestinationTrack, move(aTracks), aOperation, move(holder)));
++      aDestinationTrack, std::move(aTracks), aOperation, std::move(holder)));
+   return p;
+ }
+ 
+ uint32_t MediaTrackGraphImpl::AudioOutputChannelCount() const {
+   MOZ_ASSERT(OnGraphThread());
+   // The audio output channel count for a graph is the maximum of the output
+   // channel count of all the tracks that are in mAudioOutputs, or the max audio
+   // output channel count the machine can do, whichever is smaller.
+@@ -3829,17 +3829,17 @@ already_AddRefed<MediaInputPort> MediaTr
+   }
+   return nullptr;
+ }
+ 
+ void MediaTrackGraph::DispatchToMainThreadStableState(
+     already_AddRefed<nsIRunnable> aRunnable) {
+   AssertOnGraphThreadOrNotRunning();
+   static_cast<MediaTrackGraphImpl*>(this)
+-      ->mPendingUpdateRunnables.AppendElement(move(aRunnable));
++      ->mPendingUpdateRunnables.AppendElement(std::move(aRunnable));
+ }
+ 
+ Watchable<mozilla::GraphTime>& MediaTrackGraphImpl::CurrentTime() {
+   MOZ_ASSERT(NS_IsMainThread());
+   return mMainThreadGraphTime;
+ }
+ 
+ GraphTime MediaTrackGraph::ProcessedTime() const {
