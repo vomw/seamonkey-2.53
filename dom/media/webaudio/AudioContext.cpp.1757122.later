@@ -1,0 +1,137 @@
+--- AudioContext.cpp
++++ AudioContext.cpp
+@@ -84,18 +84,16 @@
+ #include "WaveShaperNode.h"
+ #include "Tracing.h"
+ 
+ extern mozilla::LazyLogModule gAutoplayPermissionLog;
+ 
+ #define AUTOPLAY_LOG(msg, ...) \
+   MOZ_LOG(gAutoplayPermissionLog, LogLevel::Debug, (msg, ##__VA_ARGS__))
+ 
+-using std::move;
+-
+ namespace mozilla::dom {
+ 
+ // 0 is a special value that MediaTracks use to denote they are not part of a
+ // AudioContext.
+ static dom::AudioContext::AudioContextId gAudioContextId = 1;
+ 
+ NS_IMPL_CYCLE_COLLECTION_CLASS(AudioContext)
+ 
+@@ -676,17 +674,17 @@ already_AddRefed<Promise> AudioContext::
+   }
+   if (aSuccessCallback.WasPassed()) {
+     successCallback = &aSuccessCallback.Value();
+   }
+   UniquePtr<WebAudioDecodeJob> job(
+       new WebAudioDecodeJob(this, promise, successCallback, failureCallback));
+   AsyncDecodeWebAudio(contentType.get(), data, length, *job);
+   // Transfer the ownership to mDecodeJobs
+-  mDecodeJobs.AppendElement(move(job));
++  mDecodeJobs.AppendElement(std::move(job));
+ 
+   return promise.forget();
+ }
+ 
+ void AudioContext::RemoveFromDecodeQueue(WebAudioDecodeJob* aDecodeJob) {
+   // Since UniquePtr doesn't provide an operator== which allows you to compare
+   // against raw pointers, we need to iterate manually.
+   for (uint32_t i = 0; i < mDecodeJobs.Length(); ++i) {
+@@ -847,17 +845,17 @@ class OnStateChangeTask final : public R
+ 
+ void AudioContext::Dispatch(already_AddRefed<nsIRunnable>&& aRunnable) {
+   MOZ_ASSERT(NS_IsMainThread());
+   nsCOMPtr<nsIGlobalObject> parentObject = do_QueryInterface(GetParentObject());
+   // It can happen that this runnable took a long time to reach the main thread,
+   // and the global is not valid anymore.
+   if (parentObject) {
+     parentObject->AbstractMainThreadFor(TaskCategory::Other)
+-        ->Dispatch(move(aRunnable));
++        ->Dispatch(std::move(aRunnable));
+   } else {
+     RefPtr<nsIRunnable> runnable(aRunnable);
+     runnable = nullptr;
+   }
+ }
+ 
+ void AudioContext::OnStateChanged(void* aPromise, AudioContextState aNewState) {
+   MOZ_ASSERT(NS_IsMainThread());
+@@ -1020,17 +1018,17 @@ void AudioContext::SuspendInternal(void*
+   // If mSuspendCalled is true then we already suspended all our tracks,
+   // so don't suspend them again (since suspend(); suspend(); resume(); should
+   // cancel both suspends). But we still need to do ApplyAudioContextOperation
+   // to ensure our new promise is resolved.
+   if (!mSuspendCalled) {
+     tracks = GetAllTracks();
+   }
+   auto promise = Graph()->ApplyAudioContextOperation(
+-      DestinationTrack(), move(tracks), AudioContextOperation::Suspend);
++      DestinationTrack(), std::move(tracks), AudioContextOperation::Suspend);
+   if ((aFlags & AudioContextOperationFlags::SendStateChange)) {
+     promise->Then(
+         GetMainThread(), "AudioContext::OnStateChanged",
+         [self = RefPtr<AudioContext>(this),
+          aPromise](AudioContextState aNewState) {
+           self->OnStateChanged(aPromise, aNewState);
+         },
+         [] { MOZ_CRASH("Unexpected rejection"); });
+@@ -1095,17 +1093,17 @@ void AudioContext::ResumeInternal(AudioC
+   // If mSuspendCalled is false then we already resumed all our tracks,
+   // so don't resume them again (since suspend(); resume(); resume(); should
+   // be OK). But we still need to do ApplyAudioContextOperation
+   // to ensure our new promise is resolved.
+   if (mSuspendCalled) {
+     tracks = GetAllTracks();
+   }
+   auto promise = Graph()->ApplyAudioContextOperation(
+-      DestinationTrack(), move(tracks), AudioContextOperation::Resume);
++      DestinationTrack(), std::move(tracks), AudioContextOperation::Resume);
+   if (aFlags & AudioContextOperationFlags::SendStateChange) {
+     promise->Then(
+         GetMainThread(), "AudioContext::OnStateChanged",
+         [self = RefPtr<AudioContext>(this)](AudioContextState aNewState) {
+           self->OnStateChanged(nullptr, aNewState);
+         },
+         [] {});  // Promise may be rejected after graph shutdown.
+   }
+@@ -1227,17 +1225,17 @@ void AudioContext::CloseInternal(void* a
+     nsTArray<RefPtr<mozilla::MediaTrack>> tracks;
+     // If mSuspendCalled or mCloseCalled are true then we already suspended
+     // all our tracks, so don't suspend them again. But we still need to do
+     // ApplyAudioContextOperation to ensure our new promise is resolved.
+     if (!mSuspendCalled && !mCloseCalled) {
+       tracks = GetAllTracks();
+     }
+     auto promise = Graph()->ApplyAudioContextOperation(
+-        ds, move(tracks), AudioContextOperation::Close);
++        ds, std::move(tracks), AudioContextOperation::Close);
+     if ((aFlags & AudioContextOperationFlags::SendStateChange)) {
+       promise->Then(
+           GetMainThread(), "AudioContext::OnStateChanged",
+           [self = RefPtr<AudioContext>(this),
+            aPromise](AudioContextState aNewState) {
+             self->OnStateChanged(aPromise, aNewState);
+           },
+           [] {});  // Promise may be rejected after graph shutdown.
+@@ -1296,18 +1294,18 @@ void AudioContext::Unmute() const {
+   if (mDestination) {
+     mDestination->Unmute();
+   }
+ }
+ 
+ void AudioContext::SetParamMapForWorkletName(
+     const nsAString& aName, AudioParamDescriptorMap* aParamMap) {
+   MOZ_ASSERT(!mWorkletParamDescriptors.Contains(aName));
+-  Unused << mWorkletParamDescriptors.InsertOrUpdate(aName, move(*aParamMap),
+-                                                    fallible);
++  Unused << mWorkletParamDescriptors.InsertOrUpdate(
++      aName, std::move(*aParamMap), fallible);
+ }
+ 
+ size_t AudioContext::SizeOfIncludingThis(
+     mozilla::MallocSizeOf aMallocSizeOf) const {
+   // AudioNodes are tracked separately because we do not want the AudioContext
+   // to track all of the AudioNodes it creates, so we wouldn't be able to
+   // traverse them from here.
+ 
