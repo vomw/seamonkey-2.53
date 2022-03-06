@@ -52,29 +52,12 @@ SyncedTabsDeckView.prototype = {
     deck.appendChild(tabListWrapper);
     this.container.appendChild(deck);
 
-    this._generateDevicePromo();
-
     this._attachListeners();
     this.update(state);
   },
 
   _getBrowserBundle() {
     return getChromeWindow(this._window).document.getElementById("bundle_browser");
-  },
-
-  _generateDevicePromo() {
-    let bundle = this._getBrowserBundle();
-    let formatArgs = ["android", "ios"].map(os => {
-      let link = this._doc.createElement("a");
-      link.textContent = bundle.getString(`appMenuRemoteTabs.mobilePromo.${os}`);
-      link.className = `${os}-link text-link`;
-      link.setAttribute("href", "#");
-      return link.outerHTML;
-    });
-    // Put it all together...
-    let contents = bundle.getFormattedString("appMenuRemoteTabs.mobilePromo.text2", formatArgs);
-    // eslint-disable-next-line no-unsanitized/property
-    this.container.querySelector(".device-promo").innerHTML = contents;
   },
 
   destroy() {
