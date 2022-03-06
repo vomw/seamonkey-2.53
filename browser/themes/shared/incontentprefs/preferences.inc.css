@@ -562,12 +562,6 @@ groupbox {
   margin-inline-end: 14px;
 }
 
-.fxaMobilePromo {
-  line-height: 28px;
-  margin-bottom: 20px;
-  margin-top: 25px;
-}
-
 #fxaLoginRejectedWarning {
   list-style-image: url(chrome://browser/skin/warning.svg);
   filter: drop-shadow(0 1px 0 hsla(206, 50%, 10%, .15));
@@ -578,33 +572,12 @@ groupbox {
   margin-bottom: 27.5px;
 }
 
-.androidLink {
-  list-style-image: url("chrome://browser/skin/fxa/android.png");
-}
-
-.iOSLink {
-  list-style-image: url("chrome://browser/skin/fxa/ios.png");
-}
-
-.androidLink,
-.iOSLink {
-  vertical-align: bottom;
-  padding: 0 5px;
-  height: 28px;
-}
-
 #tosPP-small {
   margin-top: 20px;
   margin-bottom: 20px;
 }
 
 @media (min-resolution: 1.1dppx) {
-  .androidLink {
-    list-style-image: url("chrome://browser/skin/fxa/android@2x.png");
-  }
-  .iOSLink {
-    list-style-image: url("chrome://browser/skin/fxa/ios@2x.png");
-  }
   .fxaFirefoxLogo {
     list-style-image: url(chrome://browser/skin/fxa/logo@2x.png);
   }
