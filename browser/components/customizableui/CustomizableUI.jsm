@@ -69,7 +69,8 @@ var kVersion = 6;
  * version the button is removed in as the value.  e.g. "pocket-button": 5
  */
 var ObsoleteBuiltinButtons = {
-  "pocket-button": 6
+  // Uncomment call to _markObsoleteBuiltinButtonsSeen if adding something here.
+  "xxxxxx-button": 1
 };
 
 /**
@@ -183,7 +184,7 @@ var CustomizableUIInternal = {
     this._defineBuiltInWidgets();
     this.loadSavedState();
     this._introduceNewBuiltinWidgets();
-    this._markObsoleteBuiltinButtonsSeen();
+    // this._markObsoleteBuiltinButtonsSeen();
 
     /**
      * Please be advised that adding items to the panel by default could
