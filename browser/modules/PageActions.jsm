@@ -781,7 +781,7 @@ Button.prototype = {
 this.PageActions.Button = Button;
 
 
-// This is only necessary so that Pocket and the test can specify it for
+// This is only necessary so that P ocket and the test can specify it for
 // action._insertBeforeActionID.
 this.PageActions.ACTION_ID_BOOKMARK_SEPARATOR = ACTION_ID_BOOKMARK_SEPARATOR;
 
