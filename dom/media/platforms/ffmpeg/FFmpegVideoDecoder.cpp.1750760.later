@@ -1,0 +1,56 @@
+--- FFmpegVideoDecoder.cpp
++++ FFmpegVideoDecoder.cpp
+@@ -34,16 +34,19 @@
+ #  define AV_PIX_FMT_YUVJ420P PIX_FMT_YUVJ420P
+ #  define AV_PIX_FMT_YUV420P10LE PIX_FMT_YUV420P10LE
+ #  define AV_PIX_FMT_YUV422P PIX_FMT_YUV422P
+ #  define AV_PIX_FMT_YUV422P10LE PIX_FMT_YUV422P10LE
+ #  define AV_PIX_FMT_YUV444P PIX_FMT_YUV444P
+ #  define AV_PIX_FMT_YUV444P10LE PIX_FMT_YUV444P10LE
+ #  define AV_PIX_FMT_NONE PIX_FMT_NONE
+ #endif
++#if LIBAVCODEC_VERSION_MAJOR > 58
++#  define AV_PIX_FMT_VAAPI_VLD AV_PIX_FMT_VAAPI
++#endif
+ #include "mozilla/PodOperations.h"
+ #include "mozilla/StaticPrefs_media.h"
+ #include "mozilla/TaskQueue.h"
+ #include "nsThreadUtils.h"
+ #include "prsystem.h"
+ 
+ // Forward declare from va.h
+ #ifdef MOZ_WAYLAND_USE_VAAPI
+@@ -760,16 +763,24 @@ void FFmpegVideoDecoder<LIBAV_VER>::Init
+@@ -825,31 +836,31 @@ MediaResult FFmpegVideoDecoder<LIBAV_VER
+       FFMPEG_LOG("  avcodec_receive_frame error: %d", res);
+       return MediaResult(NS_ERROR_DOM_MEDIA_DECODE_ERR,
+                          RESULT_DETAIL("avcodec_receive_frame error: %d", res));
+     }
+ 
+     MediaResult rv;
+ #  ifdef MOZ_WAYLAND_USE_VAAPI
+     if (IsHardwareAccelerated()) {
+-      rv = CreateImageVAAPI(mFrame->pkt_pos, mFrame->pkt_pts,
++      rv = CreateImageVAAPI(mFrame->pkt_pos, GetFramePts(mFrame),
+                             mFrame->pkt_duration, aResults);
+       // If VA-API playback failed, just quit. Decoder is going to be restarted
+       // without VA-API.
+       if (NS_FAILED(rv)) {
+         // Explicitly remove dmabuf surface pool as it's configured
+         // for VA-API support.         mVideoFramePool = nullptr;
+         return rv;
+       }
+     } else
+ #  endif
+     {
+       rv = CreateImage(mFrame->pkt_pos, GetFramePts(mFrame),
+                        mFrame->pkt_duration, aResults);
+     }
+     if (NS_FAILED(rv)) {
+       return rv;
+     }
+     if (aGotFrame) {
+       *aGotFrame = true;
+     }
+   } while (true);
+
