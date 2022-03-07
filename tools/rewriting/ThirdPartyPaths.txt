@@ -1,6 +1,7 @@
 browser/components/translation/cld2/
 devtools/client/debugger/flow-typed/
 devtools/shared/jsbeautify/
+dom/media/platforms/ffmpeg/ffmpeg59/
 extensions/spellcheck/hunspell/src/
 gfx/angle/
 gfx/cairo/
