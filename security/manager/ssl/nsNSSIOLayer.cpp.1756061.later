@@ -1,0 +1,35 @@
+--- nsNSSIOLayer.cpp
++++ nsNSSIOLayer.cpp
+@@ -2056,26 +2056,28 @@ class ClientAuthCertNonverifyingTrustDom
+       DigestAlgorithm digestAlg, EndEntityOrCA endEntityOrCA,
+       Time notBefore) override {
+     return Success;
+   }
+   virtual mozilla::pkix::Result CheckRSAPublicKeyModulusSizeInBits(
+       EndEntityOrCA endEntityOrCA, unsigned int modulusSizeInBits) override {
+     return Success;
+   }
+-  virtual mozilla::pkix::Result VerifyRSAPKCS1SignedDigest(
+-      const SignedDigest& signedDigest, Input subjectPublicKeyInfo) override {
++  virtual mozilla::pkix::Result VerifyRSAPKCS1SignedData(
++      Input data, DigestAlgorithm, Input signature,
++      Input subjectPublicKeyInfo) override {
+     return Success;
+   }
+   virtual mozilla::pkix::Result CheckECDSACurveIsAcceptable(
+       EndEntityOrCA endEntityOrCA, NamedCurve curve) override {
+     return Success;
+   }
+-  virtual mozilla::pkix::Result VerifyECDSASignedDigest(
+-      const SignedDigest& signedDigest, Input subjectPublicKeyInfo) override {
++  virtual mozilla::pkix::Result VerifyECDSASignedData(
++      Input data, DigestAlgorithm, Input signature,
++      Input subjectPublicKeyInfo) override {
+     return Success;
+   }
+   virtual mozilla::pkix::Result CheckValidityIsAcceptable(
+       Time notBefore, Time notAfter, EndEntityOrCA endEntityOrCA,
+       KeyPurposeId keyPurpose) override {
+     return Success;
+   }
+   virtual mozilla::pkix::Result NetscapeStepUpMatchesServerAuth(

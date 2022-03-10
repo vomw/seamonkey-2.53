@@ -1,0 +1,30 @@
+--- NSSCertDBTrustDomain.cpp
++++ NSSCertDBTrustDomain.cpp
+@@ -156,25 +156,18 @@ static bool ShouldSkipSelfSignedNonTrust
+                                certDER, trust) != Success) {
+     return false;
+   }
+   // If the trust for this certificate is anything other than "inherit", we want
+   // to process it like normal.
+   if (trust != TrustLevel::InheritsTrust) {
+     return false;
+   }
+-  uint8_t digestBuf[MAX_DIGEST_SIZE_IN_BYTES];
+-  pkix::der::PublicKeyAlgorithm publicKeyAlg;
+-  SignedDigest signature;
+-  if (DigestSignedData(trustDomain, cert.GetSignedData(), digestBuf,
+-                       publicKeyAlg, signature) != Success) {
+-    return false;
+-  }
+-  if (VerifySignedDigest(trustDomain, publicKeyAlg, signature,
+-                         cert.GetSubjectPublicKeyInfo()) != Success) {
++  if (VerifySignedData(trustDomain, cert.GetSignedData(),
++                       cert.GetSubjectPublicKeyInfo()) != Success) {
+     return false;
+   }
+   // This is a self-signed, non-trust-anchor certificate, so we shouldn't use it
+   // for path building. See bug 1056341.
+   return true;
+ }
+ 
+ static Result CheckCandidates(TrustDomain& trustDomain,
