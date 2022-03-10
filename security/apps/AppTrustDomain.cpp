@@ -257,13 +257,13 @@ AppTrustDomain::CheckRSAPublicKeyModulusSizeInBits(
   return Success;
 }
 
-Result
-AppTrustDomain::VerifyRSAPKCS1SignedDigest(const SignedDigest& signedDigest,
-                                           Input subjectPublicKeyInfo)
-{
+Result AppTrustDomain::VerifyRSAPKCS1SignedData(Input data,
+                                                DigestAlgorithm digestAlgorithm,
+                                                Input signature,
+                                                Input subjectPublicKeyInfo) {
   // TODO: We should restrict signatures to SHA-256 or better.
-  return VerifyRSAPKCS1SignedDigestNSS(signedDigest, subjectPublicKeyInfo,
-                                       mPinArg);
+  return VerifyRSAPKCS1SignedDataNSS(data, digestAlgorithm, signature,
+                                     subjectPublicKeyInfo, mPinArg);
 }
 
 Result
@@ -280,12 +280,12 @@ AppTrustDomain::CheckECDSACurveIsAcceptable(EndEntityOrCA /*endEntityOrCA*/,
   return Result::ERROR_UNSUPPORTED_ELLIPTIC_CURVE;
 }
 
-Result
-AppTrustDomain::VerifyECDSASignedDigest(const SignedDigest& signedDigest,
-                                        Input subjectPublicKeyInfo)
-{
-  return VerifyECDSASignedDigestNSS(signedDigest, subjectPublicKeyInfo,
-                                    mPinArg);
+Result AppTrustDomain::VerifyECDSASignedData(Input data,
+                                             DigestAlgorithm digestAlgorithm,
+                                             Input signature,
+                                             Input subjectPublicKeyInfo) {
+  return VerifyECDSASignedDataNSS(data, digestAlgorithm, signature,
+                                  subjectPublicKeyInfo, mPinArg);
 }
 
 Result
