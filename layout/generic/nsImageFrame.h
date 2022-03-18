@@ -23,6 +23,10 @@
 #include "nsIReflowCallback.h"
 #include "nsTObserverArray.h"
 
+#ifdef XP_WIN
+  #include "windows.h"
+#endif
+
 class nsFontMetrics;
 class nsImageMap;
 class nsIURI;
