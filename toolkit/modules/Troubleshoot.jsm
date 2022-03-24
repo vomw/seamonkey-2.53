@@ -177,6 +177,8 @@ var dataProviders = {
                  getService(Ci.nsIHttpProtocolHandler).
                  userAgent,
       safeMode: Services.appinfo.inSafeMode,
+      memorySizeBytes: Services.sysinfo.getProperty("memsize"),
+      diskAvailableBytes: Services.dirsvc.get("ProfD", Ci.nsIFile).diskSpaceAvailable,
     };
 
     if (AppConstants.MOZ_UPDATER)
