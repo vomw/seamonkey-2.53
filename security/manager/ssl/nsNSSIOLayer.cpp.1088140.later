@@ -1,0 +1,24 @@
+--- nsNSSIOLayer.cpp
++++ nsNSSIOLayer.cpp
+@@ -2061,16 +2061,21 @@ class ClientAuthCertNonverifyingTrustDom
+       EndEntityOrCA endEntityOrCA, unsigned int modulusSizeInBits) override {
+     return Success;
+   }
+   virtual mozilla::pkix::Result VerifyRSAPKCS1SignedData(
+       Input data, DigestAlgorithm, Input signature,
+       Input subjectPublicKeyInfo) override {
+     return Success;
+   }
++  virtual mozilla::pkix::Result VerifyRSAPSSSignedData(
++      Input data, DigestAlgorithm, Input signature,
++      Input subjectPublicKeyInfo) override {
++    return Success;
++  }
+   virtual mozilla::pkix::Result CheckECDSACurveIsAcceptable(
+       EndEntityOrCA endEntityOrCA, NamedCurve curve) override {
+     return Success;
+   }
+   virtual mozilla::pkix::Result VerifyECDSASignedData(
+       Input data, DigestAlgorithm, Input signature,
+       Input subjectPublicKeyInfo) override {
+     return Success;

@@ -259,6 +259,14 @@ Result AppTrustDomain::VerifyRSAPKCS1SignedData(Input data,
                                      subjectPublicKeyInfo, mPinArg);
 }
 
+Result AppTrustDomain::VerifyRSAPSSSignedData(Input data,
+                                              DigestAlgorithm digestAlgorithm,
+                                              Input signature,
+                                              Input subjectPublicKeyInfo) {
+  return VerifyRSAPSSSignedDataNSS(data, digestAlgorithm, signature,
+                                   subjectPublicKeyInfo, mPinArg);
+}
+
 Result
 AppTrustDomain::CheckECDSACurveIsAcceptable(EndEntityOrCA /*endEntityOrCA*/,
                                             NamedCurve curve)
