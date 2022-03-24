@@ -284,6 +284,24 @@
             </td>
           </tr>
 
+          <tr>
+            <th class="column">
+              &aboutSupport.appBasicsMemorySize;
+            </th>
+
+            <td id="memory-size-box">
+            </td>
+          </tr>
+
+          <tr>
+            <th class="column">
+              &aboutSupport.appBasicsDiskAvailable;
+            </th>
+
+            <td id="disk-available-box">
+            </td>
+          </tr>
+
 #ifndef ANDROID
           <tr class="no-copy">
             <th class="column">
@@ -639,18 +657,20 @@
       </h2>
 
       <table>
-        <tr class="no-copy">
-          <th class="column">
-            &aboutSupport.placeDatabaseIntegrity;
-          </th>
+        <tbody>
+          <tr class="no-copy">
+            <th class="column">
+              &aboutSupport.placeDatabaseIntegrity;
+            </th>
 
-          <td>
-            <button id="verify-place-integrity-button">
-              &aboutSupport.placeDatabaseVerifyIntegrity;
-            </button>
-            <pre id="verify-place-result" class="hidden no-copy"></pre>
-          </td>
-        </tr>
+            <td>
+              <button id="verify-place-integrity-button">
+                &aboutSupport.placeDatabaseVerifyIntegrity;
+              </button>
+              <pre id="verify-place-result" class="hidden no-copy"></pre>
+            </td>
+          </tr>
+        </tbody>
       </table>
 #endif
 
