@@ -452,9 +452,6 @@ BrowserGlue.prototype = {
           Services.prefs.setStringPref("browser.search.hiddenOneOffs", hiddenList.join(","));
         }
         break;
-      case "flash-plugin-hang":
-        this._handleFlashHang();
-        break;
       case "xpi-signature-changed":
         let disabledAddons = JSON.parse(data).disabled;
         AddonManager.getAddonsByIDs(disabledAddons, (addons) => {
@@ -511,12 +508,10 @@ BrowserGlue.prototype = {
     os.addObserver(this, "keyword-search");
     os.addObserver(this, "browser-search-engine-modified");
     os.addObserver(this, "restart-in-safe-mode");
-    os.addObserver(this, "flash-plugin-hang");
     os.addObserver(this, "xpi-signature-changed");
     os.addObserver(this, "sync-ui-state:update");
     os.addObserver(this, "handlersvc-store-initialized");
 
-    this._flashHangCount = 0;
     this._firstWindowReady = new Promise(resolve => this._firstWindowLoaded = resolve);
     if (AppConstants.platform == "win") {
       JawsScreenReaderVersionCheck.init();
@@ -560,7 +555,6 @@ BrowserGlue.prototype = {
     os.removeObserver(this, "profile-before-change");
     os.removeObserver(this, "keyword-search");
     os.removeObserver(this, "browser-search-engine-modified");
-    os.removeObserver(this, "flash-plugin-hang");
     os.removeObserver(this, "xpi-signature-changed");
     os.removeObserver(this, "sync-ui-state:update");
   },
@@ -2412,47 +2406,6 @@ BrowserGlue.prototype = {
       this._openPreferences("sync", { origin: "devDisconnectedAlert"});
     };
     this.AlertsService.showAlertNotification(null, title, body, true, null, clickCallback);
-  },
-
-  _handleFlashHang() {
-    ++this._flashHangCount;
-    if (this._flashHangCount < 2) {
-      return;
-    }
-    // protected mode only applies to win32
-    if (Services.appinfo.XPCOMABI != "x86-msvc") {
-      return;
-    }
-
-    if (Services.prefs.getBoolPref("dom.ipc.plugins.flash.disable-protected-mode")) {
-      return;
-    }
-    if (!Services.prefs.getBoolPref("browser.flash-protected-mode-flip.enable")) {
-      return;
-    }
-    if (Services.prefs.getBoolPref("browser.flash-protected-mode-flip.done")) {
-      return;
-    }
-    Services.prefs.setBoolPref("dom.ipc.plugins.flash.disable-protected-mode", true);
-    Services.prefs.setBoolPref("browser.flash-protected-mode-flip.done", true);
-
-    let win = RecentWindow.getMostRecentBrowserWindow();
-    if (!win) {
-      return;
-    }
-    let productName = gBrandBundle.GetStringFromName("brandShortName");
-    let message = win.gNavigatorBundle.
-      getFormattedString("flashHang.message", [productName]);
-    let buttons = [{
-      label: win.gNavigatorBundle.getString("flashHang.helpButton.label"),
-      accessKey: win.gNavigatorBundle.getString("flashHang.helpButton.accesskey"),
-      callback() {
-        win.openUILinkIn("https://support.mozilla.org/kb/flash-protected-mode-autodisabled", "tab");
-      }
-    }];
-    let nb = win.document.getElementById("global-notificationbox");
-    nb.appendNotification(message, "flash-hang", null,
-                          nb.PRIORITY_INFO_MEDIUM, buttons);
   },
 
   _updateFxaBadges() {
