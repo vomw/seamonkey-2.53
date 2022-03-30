@@ -1924,61 +1924,6 @@
     "description": "The size of the image being shown, when using tap-to-load images. (kilobytes)",
     "bug_numbers": [1208167]
   },
-  "FIND_PLUGINS": {
-    "record_in_processes": ["main", "content"],
-    "alert_emails": ["perf-telemetry-alerts@mozilla.com"],
-    "expires_in_version": "never",
-    "kind": "exponential",
-    "high": 3000,
-    "n_buckets": 10,
-    "description": "Time spent scanning filesystem for plugins (ms)"
-  },
-  "PLUGIN_HANG_UI_USER_RESPONSE": {
-    "record_in_processes": ["main", "content"],
-    "expires_in_version": "never",
-    "kind": "enumerated",
-    "n_values": 3,
-    "description": "User response to Plugin Hang UI"
-  },
-  "PLUGIN_HANG_UI_DONT_ASK": {
-    "record_in_processes": ["main", "content"],
-    "expires_in_version": "never",
-    "kind": "boolean",
-    "description": "Whether the user has requested not to see the Plugin Hang UI again"
-  },
-  "PLUGIN_HANG_UI_RESPONSE_TIME": {
-    "record_in_processes": ["main", "content"],
-    "expires_in_version": "never",
-    "kind": "exponential",
-    "high": 60000,
-    "n_buckets": 20,
-    "description": "Time spent in Plugin Hang UI (ms)"
-  },
-  "PLUGIN_HANG_TIME": {
-    "record_in_processes": ["main", "content"],
-    "expires_in_version": "never",
-    "kind": "exponential",
-    "high": 60000,
-    "n_buckets": 20,
-    "description": "Value of dom.ipc.plugins.hangUITimeoutSecs plus time spent in Plugin Hang UI (ms)"
-  },
-  "PLUGIN_LOAD_METADATA": {
-    "record_in_processes": ["main", "content"],
-    "alert_emails": ["perf-telemetry-alerts@mozilla.com"],
-    "expires_in_version": "never",
-    "kind": "exponential",
-    "high": 5000,
-    "n_buckets": 20,
-    "description": "Time spent loading plugin DLL and obtaining metadata (ms)"
-  },
-  "PLUGIN_SHUTDOWN_MS": {
-    "record_in_processes": ["main", "content"],
-    "expires_in_version": "never",
-    "kind": "exponential",
-    "high": 5000,
-    "n_buckets": 20,
-    "description": "Time spent shutting down plugins (ms)"
-  },
   "MOZ_SQLITE_OPEN_MS": {
     "record_in_processes": ["main", "content"],
     "expires_in_version": "default",
@@ -5506,35 +5451,6 @@
     "n_buckets": 50,
     "description": "Time spent to display first page in PDF Viewer (ms)"
   },
-  "PLUGINS_NOTIFICATION_SHOWN": {
-    "record_in_processes": ["main", "content"],
-    "releaseChannelCollection": "opt-out",
-    "expires_in_version": "60",
-    "kind": "boolean",
-    "description": "The number of times the click-to-activate notification was shown: false: shown by in-content activation true: shown by location bar activation",
-    "bug_numbers": [902075, 1345894],
-    "alert_emails": ["bsmedberg@mozilla.com"]
-  },
-  "PLUGINS_NOTIFICATION_PLUGIN_COUNT": {
-    "record_in_processes": ["main", "content"],
-    "releaseChannelCollection": "opt-out",
-    "expires_in_version": "60",
-    "kind": "enumerated",
-    "n_values": 5,
-    "description": "The number of plugins present in the click-to-activate notification, minus one (1, 2, 3, 4, more than 4)",
-    "bug_numbers": [902075, 1345894],
-    "alert_emails": ["bsmedberg@mozilla.com"]
-  },
-  "PLUGINS_NOTIFICATION_USER_ACTION_2": {
-    "record_in_processes": ["main", "content"],
-    "releaseChannelCollection": "opt-out",
-    "expires_in_version": "60",
-    "kind": "enumerated",
-    "n_values": 8,
-    "description": "User actions taken in the plugin notification: 0: allownow 1: allowalways 2: block 3: blockalways; Note: 1 and 3 are unused from Firefox 69 onwards.",
-    "bug_numbers": [902075, 1345894, 1398972],
-    "alert_emails": ["bsmedberg@mozilla.com"]
-  },
   "POPUP_NOTIFICATION_STATS": {
     "record_in_processes": ["main", "content"],
     "releaseChannelCollection": "opt-out",
@@ -8243,13 +8159,6 @@
     "bug_numbers": [1271978],
     "description": "The difference between the js slow script timeout for content set in prefs and the actual time we waited before displaying the notification (msec)."
   },
-  "PLUGIN_HANG_NOTICE_COUNT": {
-    "record_in_processes": ["main", "content"],
-    "alert_emails": ["perf-telemetry-alerts@mozilla.com"],
-    "expires_in_version": "never",
-    "kind": "count",
-    "description": "Count plugin hang notices in e10s"
-  },
   "SERVICE_WORKER_SPAWN_ATTEMPTS": {
     "record_in_processes": ["main", "content"],
     "expires_in_version": "50",
@@ -8769,15 +8678,6 @@
     "expires_in_version": "58",
     "kind": "boolean",
     "description": "The number of ICE connections which immediately failed (0) vs. reached at least checking state (1)."
-  },
-  "PLUGIN_DRAWING_MODEL": {
-    "record_in_processes": ["main", "content"],
-    "alert_emails": ["danderson@mozilla.com"],
-    "expires_in_version": "never",
-    "kind": "enumerated",
-    "bug_numbers": [1229961],
-    "n_values": 12,
-    "description": "Plugin drawing model. 0 when windowed, otherwise NPDrawingModel + 1."
   },
   "DOM_SCRIPT_SRC_ENCODING": {
     "record_in_processes": ["main", "content"],
