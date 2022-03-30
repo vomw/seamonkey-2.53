@@ -133,7 +133,6 @@ DEFAULTS = dict(
         'browser.safebrowsing.blockedURIs.enabled': False,
         'browser.safebrowsing.downloads.enabled': False,
         'browser.safebrowsing.passwords.enabled': False,
-        'plugins.flashBlock.enabled': False,
         'privacy.trackingprotection.annotate_channels': False,
         'privacy.trackingprotection.enabled': False,
         'privacy.trackingprotection.pbmode.enabled': False,
