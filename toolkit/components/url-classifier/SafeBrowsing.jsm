@@ -41,12 +41,6 @@ const tablePreferences = [
   "urlclassifier.trackingTable",
   "urlclassifier.trackingWhitelistTable",
   "urlclassifier.blockedTable",
-  "urlclassifier.flashAllowTable",
-  "urlclassifier.flashAllowExceptTable",
-  "urlclassifier.flashTable",
-  "urlclassifier.flashExceptTable",
-  "urlclassifier.flashSubDocTable",
-  "urlclassifier.flashSubDocExceptTable",
 ];
 
 var SafeBrowsing = {
@@ -60,7 +54,6 @@ var SafeBrowsing = {
     Services.prefs.addObserver("browser.safebrowsing", this);
     Services.prefs.addObserver("privacy.trackingprotection", this);
     Services.prefs.addObserver("urlclassifier", this);
-    Services.prefs.addObserver("plugins.flashBlock.enabled", this);
 
     this.readPrefs();
     this.addMozEntries();
@@ -117,9 +110,6 @@ var SafeBrowsing = {
     for (let i = 0; i < this.blockedLists.length; ++i) {
       this.registerTableWithURLs(this.blockedLists[i]);
     }
-    for (let i = 0; i < this.flashLists.length; ++i) {
-      this.registerTableWithURLs(this.flashLists[i]);
-    }
   },
 
   unregisterTables(obsoleteLists) {
@@ -141,7 +131,6 @@ var SafeBrowsing = {
   trackingEnabled:      false,
   blockedEnabled:       false,
   trackingAnnotations:  false,
-  flashBlockEnabled:    false,
 
   phishingLists:                [],
   malwareLists:                 [],
@@ -151,7 +140,6 @@ var SafeBrowsing = {
   trackingProtectionLists:      [],
   trackingProtectionWhitelists: [],
   blockedLists:                 [],
-  flashLists:                   [],
 
   updateURL:             null,
   gethashURL:            null,
@@ -219,11 +207,6 @@ var SafeBrowsing = {
     this.trackingEnabled = Services.prefs.getBoolPref("privacy.trackingprotection.enabled") || Services.prefs.getBoolPref("privacy.trackingprotection.pbmode.enabled");
     this.blockedEnabled = Services.prefs.getBoolPref("browser.safebrowsing.blockedURIs.enabled");
     this.trackingAnnotations = Services.prefs.getBoolPref("privacy.trackingprotection.annotate_channels");
-    this.flashBlockEnabled = Services.prefs.getBoolPref("plugins.flashBlock.enabled");
-
-    let flashAllowTable, flashAllowExceptTable, flashTable,
-        flashExceptTable, flashSubDocTable,
-        flashSubDocExceptTable;
 
     let obsoleteLists;
     // Make a copy of the original lists before we re-read the prefs.
@@ -235,8 +218,7 @@ var SafeBrowsing = {
                        this.passwordAllowLists,
                        this.trackingProtectionLists,
                        this.trackingProtectionWhitelists,
-                       this.blockedLists,
-                       this.flashLists];
+                       this.blockedLists];
     }
 
     [this.phishingLists,
@@ -246,19 +228,7 @@ var SafeBrowsing = {
      this.passwordAllowLists,
      this.trackingProtectionLists,
      this.trackingProtectionWhitelists,
-     this.blockedLists,
-     flashAllowTable,
-     flashAllowExceptTable,
-     flashTable,
-     flashExceptTable,
-     flashSubDocTable,
-     flashSubDocExceptTable] = tablePreferences.map(getLists);
-
-    this.flashLists = flashAllowTable.concat(flashAllowExceptTable,
-                                             flashTable,
-                                             flashExceptTable,
-                                             flashSubDocTable,
-                                             flashSubDocExceptTable);
+     this.blockedLists] = tablePreferences.map(getLists);
 
     if (obsoleteLists) {
       let newLists = [this.phishingLists,
@@ -267,8 +237,7 @@ var SafeBrowsing = {
                       this.downloadAllowLists,
                       this.trackingProtectionLists,
                       this.trackingProtectionWhitelists,
-                      this.blockedLists,
-                      this.flashLists];
+                      this.blockedLists];
 
       for (let i = 0; i < obsoleteLists.length; ++i) {
         obsoleteLists[i] = obsoleteLists[i]
@@ -367,7 +336,7 @@ var SafeBrowsing = {
         "trackingEnabled:", this.trackingEnabled,
         "downloadsEnabled:", this.downloadsEnabled,
         "blockedEnabled:", this.blockedEnabled, "trackingAnnotations",
-        this.trackingAnnotations, "flashBlockEnabled", this.flashBlockEnabled);
+        this.trackingAnnotations);
 
     let listManager = Cc["@mozilla.org/url-classifier/listmanager;1"].
                       getService(Ci.nsIUrlListManager);
@@ -426,13 +395,6 @@ var SafeBrowsing = {
         listManager.enableUpdate(this.blockedLists[i]);
       } else {
         listManager.disableUpdate(this.blockedLists[i]);
-      }
-    }
-    for (let i = 0; i < this.flashLists.length; ++i) {
-      if (this.flashBlockEnabled) {
-        listManager.enableUpdate(this.flashLists[i]);
-      } else {
-        listManager.disableUpdate(this.flashLists[i]);
       }
     }
     listManager.maybeToggleUpdateChecking();
