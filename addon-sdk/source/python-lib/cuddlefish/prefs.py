@@ -68,7 +68,6 @@ DEFAULT_NO_CONNECTIONS_PREFS = {
     'browser.safebrowsing.provider.google4.gethashURL': 'http://localhost/safebrowsing4-dummy/gethash',
     'browser.safebrowsing.provider.mozilla.gethashURL': 'http://localhost/safebrowsing-dummy/gethash',
     'browser.safebrowsing.provider.mozilla.updateURL': 'http://localhost/safebrowsing-dummy/update',
-    'plugins.flashBlock.enabled': False,
     'privacy.trackingprotection.annotate_channels': False,
     'privacy.trackingprotection.enabled': False,
     'privacy.trackingprotection.pbmode.enabled': False,
