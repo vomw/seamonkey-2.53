@@ -2181,18 +2181,11 @@ nsObjectLoadingContent::GetRunID(SystemCallerGuarantee, ErrorResult& aRv)
 }
 
 static bool sPrefsInitialized;
-static uint32_t sSessionTimeoutMinutes;
-static uint32_t sPersistentTimeoutDays;
 static bool sBlockURIs;
 
 static void initializeObjectLoadingContentPrefs()
 {
   if (!sPrefsInitialized) {
-    Preferences::AddUintVarCache(&sSessionTimeoutMinutes,
-                                 "plugin.sessionPermissionNow.intervalInMinutes", 60);
-    Preferences::AddUintVarCache(&sPersistentTimeoutDays,
-                                 "plugin.persistentPermissionAlways.intervalInDays", 90);
-
     Preferences::AddBoolVarCache(&sBlockURIs, kPrefBlockURIs, false);
     sPrefsInitialized = true;
   }

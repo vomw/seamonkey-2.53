@@ -964,14 +964,6 @@ pref("accessibility.force_disabled", 0);
 pref("accessibility.AOM.enabled", false);
 
 #ifdef XP_WIN
-// Some accessibility tools poke at windows in the plugin process during setup
-// which can cause hangs.  To hack around this set accessibility.delay_plugins
-// to true, you can also try increasing accessibility.delay_plugin_time if your
-// machine is slow and you still experience hangs.
-// See bug 781791.
-pref("accessibility.delay_plugins", false);
-pref("accessibility.delay_plugin_time", 10000);
-
 // The COM handler used for Windows e10s performance and live regions
 pref("accessibility.handler.enabled", true);
 #endif
@@ -1167,9 +1159,6 @@ pref("layout.framevisibility.numscrollportheights", 1);
 // 0 - off
 // 1 and higher - slider thickness multiple
 pref("slider.snapMultiplier", 0);
-
-// option to choose plug-in finder
-pref("application.use_ns_plugin_finder", false);
 
 // URI fixup prefs
 pref("browser.fixup.alternate.enabled", true);
@@ -1390,13 +1379,6 @@ pref("dom.allow_named_properties_object_for_xrays", 1);
 #ifndef XP_WIN
 pref("content.sink.pending_event_mode", 0);
 #endif
-
-// Disable popups from plugins by default
-//   0 = openAllowed
-//   1 = openControlled
-//   2 = openBlocked
-//   3 = openAbused
-pref("privacy.popups.disable_from_plugins", 3);
 
 // send "do not track" HTTP header, disabled by default
 pref("privacy.donottrackheader.enabled",    false);
@@ -2628,7 +2610,6 @@ pref("images.dither", "auto");
 pref("security.directory", "");
 
 pref("security.checkloaduri", true);
-pref("security.xpconnect.plugin.unrestricted", true);
 // security-sensitive dialogs should delay button enabling. In milliseconds.
 pref("security.dialog_enable_delay", 1000);
 pref("security.notification_enable_delay", 500);
@@ -3256,9 +3237,6 @@ pref("layout.animation.prerender.absolute-limit-y", 4096);
 // pref to permit users to make verified SOAP calls by default
 pref("capability.policy.default.SOAPCall.invokeVerifySourceHeader", "allAccess");
 
-// if true, allow plug-ins to override internal imglib decoder mime types in full-page mode
-pref("plugin.override_internal_types", false);
-
 // See bug 136985.  Gives embedders a pref to hook into to show
 // a popup blocker if they choose.
 pref("browser.popups.showPopupBlocker", true);
@@ -3314,87 +3292,20 @@ pref("idle_queue.min_period", 3);
 // resolved.
 pref("hangmonitor.timeout", 0);
 
-// This only supports one hidden ctp plugin, edit nsPluginArray.cpp if adding a second
-pref("plugins.navigator.hidden_ctp_plugin", "");
 
-// The default value for nsIPluginTag.enabledState (STATE_ENABLED = 2)
-pref("plugin.default.state", 2);
-
-// How long in minutes we will allow a plugin to work after the user has chosen
-// to allow it "now"
-pref("plugin.sessionPermissionNow.intervalInMinutes", 60);
-// How long in days we will allow a plugin to work after the user has chosen
-// to allow it persistently.
-pref("plugin.persistentPermissionAlways.intervalInDays", 90);
-
-// This pref can take 3 possible string values:
-// "always"     - always use favor fallback mode
-// "follow-ctp" - activate if ctp is active for the given
-//                plugin object (could be due to a plugin-wide
-//                setting or a site-specific setting)
-// "never"      - never use favor fallback mode
-pref("plugins.favorfallback.mode", "never");
-
-// A comma-separated list of rules to follow when deciding
-// whether an object has been provided with good fallback content.
-// The valid values can be found at nsObjectLoadingContent::HasGoodFallback.
-pref("plugins.favorfallback.rules", "");
-
-
-// Set IPC timeouts for plugins and tabs, except in leak-checking and
+// Set IPC timeouts for tabs, except in leak-checking and
 // dynamic analysis builds.  (NS_FREE_PERMANENT_DATA is C++ only, so
 // approximate its definition here.)
 #if !defined(DEBUG) && !defined(MOZ_ASAN) && !defined(MOZ_VALGRIND) && !defined(MOZ_TSAN)
-// How long a plugin is allowed to process a synchronous IPC message
-// before we consider it "hung".
-pref("dom.ipc.plugins.timeoutSecs", 45);
-// How long a plugin process will wait for a response from the parent
-// to a synchronous request before terminating itself. After this
-// point the child assumes the parent is hung. Currently disabled.
-pref("dom.ipc.plugins.parentTimeoutSecs", 0);
-// How long a plugin in e10s is allowed to process a synchronous IPC
-// message before we notify the chrome process of a hang.
-pref("dom.ipc.plugins.contentTimeoutSecs", 10);
-// How long a plugin launch is allowed to take before
-// we consider it failed.
-pref("dom.ipc.plugins.processLaunchTimeoutSecs", 45);
-#ifdef XP_WIN
-// How long a plugin is allowed to process a synchronous IPC message
-// before we display the plugin hang UI
-pref("dom.ipc.plugins.hangUITimeoutSecs", 11);
-// Minimum time that the plugin hang UI will be displayed
-pref("dom.ipc.plugins.hangUIMinDisplaySecs", 10);
-#endif
 // How long a content process can take before closing its IPC channel
 // after shutdown is initiated.  If the process exceeds the timeout,
 // we fear the worst and kill it.
 pref("dom.ipc.tabs.shutdownTimeoutSecs", 5);
 #else
-// No timeout in leak-checking builds
-pref("dom.ipc.plugins.timeoutSecs", 0);
-pref("dom.ipc.plugins.contentTimeoutSecs", 0);
-pref("dom.ipc.plugins.processLaunchTimeoutSecs", 0);
-pref("dom.ipc.plugins.parentTimeoutSecs", 0);
-#ifdef XP_WIN
-pref("dom.ipc.plugins.hangUITimeoutSecs", 0);
-pref("dom.ipc.plugins.hangUIMinDisplaySecs", 0);
-#endif
 pref("dom.ipc.tabs.shutdownTimeoutSecs", 0);
 #endif
 
-pref("dom.ipc.plugins.flash.disable-protected-mode", false);
-
-pref("dom.ipc.plugins.flash.subprocess.crashreporter.enabled", true);
 pref("dom.ipc.plugins.reportCrashURL", true);
-
-// How long we wait before unloading an idle plugin process.
-// Defaults to 30 seconds.
-pref("dom.ipc.plugins.unloadTimeoutSecs", 30);
-
-// Allow Flash async drawing mode in 64-bit release builds
-pref("dom.ipc.plugins.asyncdrawing.enabled", true);
-// Force the accelerated direct path for a subset of Flash wmode values
-pref("dom.ipc.plugins.forcedirect.enabled", true);
 
 // Enable multi by default for Nightly and DevEdition only.
 // For Beta and Release builds, multi is controlled by the e10srollout addon.
@@ -3947,10 +3858,6 @@ pref("print.print_extra_margin", 90); // twips (90 twips is an eigth of an inch)
 
 // Whether to extend the native dialog with information on printing frames.
 pref("print.extend_native_print_dialog", true);
-
-// Locate plugins by the directories specified in the Windows registry for PLIDs
-// Which is currently HKLM\Software\MozillaPlugins\xxxPLIDxxx\Path
-pref("plugin.scan.plid.all", true);
 
 // Switch the keyboard layout per window
 pref("intl.keyboard.per_window_layout", false);
@@ -5563,7 +5470,6 @@ pref("urlclassifier.flashExceptTable", "except-flash-digest256");
 pref("urlclassifier.flashSubDocTable", "block-flashsubdoc-digest256");
 pref("urlclassifier.flashSubDocExceptTable", "except-flashsubdoc-digest256");
 
-pref("plugins.http_https_only", true);
 pref("plugins.flashBlock.enabled", false);
 
 // Turn off Spatial navigation by default.
