@@ -456,16 +456,6 @@ class TestResolver(MozbuildObject):
 
     def get_outgoing_metadata(self):
         paths, tags, flavors = set(), set(), set()
-        changed_files = self.vcs.get_outgoing_files('AM')
-        if changed_files:
-            config = EmptyConfig(self.topsrcdir)
-            reader = BuildReader(config)
-            files_info = reader.files_info(changed_files)
-
-            for path, info in files_info.items():
-                paths |= info.test_files
-                tags |= info.test_tags
-                flavors |= info.test_flavors
 
         return {
             'paths': paths,
