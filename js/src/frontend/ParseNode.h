@@ -1230,11 +1230,6 @@ class PropertyAccessBase : public BinaryNode
     PropertyName& name() const {
         return *pn_u.binary.right->pn_atom->asPropertyName();
     }
-
-    bool isSuper() const {
-        // ParseNodeKind::SuperBase cannot result from any expression syntax.
-        return expression().isKind(ParseNodeKind::SuperBase);
-    }
 };
 
 class PropertyAccess : public PropertyAccessBase
@@ -1250,6 +1245,11 @@ class PropertyAccess : public PropertyAccessBase
       bool match = node.isKind(ParseNodeKind::Dot);
       MOZ_ASSERT_IF(match, node.is<PropertyAccessBase>());
       return match;
+    }
+
+    bool isSuper() const {
+        // ParseNodeKind::SuperBase cannot result from any expression syntax.
+        return expression().isKind(ParseNodeKind::SuperBase);
     }
 };
   
@@ -1279,15 +1279,15 @@ class PropertyByValueBase : public ParseNode
         pn_u.binary.right = propExpr;
     }
 
+    ParseNode& expression() const {
+        return *pn_u.binary.left;
+    }
+
     static bool test(const ParseNode& node) {
         bool match = node.isKind(ParseNodeKind::Elem) ||
                      node.isKind(ParseNodeKind::OptionalElem);
         MOZ_ASSERT_IF(match, node.isArity(PN_BINARY));
         return match;
-    }
-
-    bool isSuper() const {
-        return pn_left->isKind(ParseNodeKind::SuperBase);
     }
 };
 
@@ -1300,6 +1300,10 @@ class PropertyByValue : public PropertyByValueBase {
       bool match = node.isKind(ParseNodeKind::Elem);
       MOZ_ASSERT_IF(match, node.is<PropertyByValueBase>());
       return match;
+    }
+
+    bool isSuper() const {
+        return pn_left->isKind(ParseNodeKind::SuperBase);
     }
 };
 
