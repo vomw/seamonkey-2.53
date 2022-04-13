@@ -165,7 +165,7 @@ static const char* const unopNames[] = {
     "~",       /* UNOP_BITNOT */
     "typeof",  /* UNOP_TYPEOF */
     "void",    /* UNOP_VOID */
-    "await"    /* UNOP_AWAIT */
+    "await",   /* UNOP_AWAIT */
 };
 
 static const char* const nodeTypeNames[] = {
@@ -578,10 +578,11 @@ class NodeBuilder
                                     MutableHandleValue dst);
 
     MOZ_MUST_USE bool callExpression(HandleValue callee, NodeVector& args, TokenPos* pos,
-                                     MutableHandleValue dst);
+                                     MutableHandleValue dst, bool isOptional = false);
 
     MOZ_MUST_USE bool memberExpression(bool computed, HandleValue expr, HandleValue member,
-                                       TokenPos* pos, MutableHandleValue dst);
+                                       TokenPos* pos, MutableHandleValue dst,
+                                       bool isOptional = false);
 
     MOZ_MUST_USE bool arrayExpression(NodeVector& elts, TokenPos* pos, MutableHandleValue dst);
 
@@ -594,6 +595,11 @@ class NodeBuilder
                                   MutableHandleValue dst);
 
     MOZ_MUST_USE bool spreadExpression(HandleValue expr, TokenPos* pos, MutableHandleValue dst);
+
+    MOZ_MUST_USE bool optionalExpression(HandleValue expr, TokenPos* pos, MutableHandleValue dst);
+
+    MOZ_MUST_USE bool deleteOptionalExpression(HandleValue expr, TokenPos* pos,
+                                               MutableHandleValue dst);
 
     MOZ_MUST_USE bool computedName(HandleValue name, TokenPos* pos, MutableHandleValue dst);
 
@@ -1122,7 +1128,7 @@ NodeBuilder::sequenceExpression(NodeVector& elts, TokenPos* pos, MutableHandleVa
 
 bool
 NodeBuilder::callExpression(HandleValue callee, NodeVector& args, TokenPos* pos,
-                            MutableHandleValue dst)
+                            MutableHandleValue dst, bool isOptional)
 {
     RootedValue array(cx);
     if (!newArray(args, &array))
@@ -1132,7 +1138,7 @@ NodeBuilder::callExpression(HandleValue callee, NodeVector& args, TokenPos* pos,
     if (!cb.isNull())
         return callback(cb, callee, array, pos, dst);
 
-    return newNode(AST_CALL_EXPR, pos,
+    return newNode(isOptional ? AST_OPT_CALL_EXPR : AST_CALL_EXPR, pos,
                    "callee", callee,
                    "arguments", array,
                    dst);
@@ -1158,7 +1164,7 @@ NodeBuilder::newExpression(HandleValue callee, NodeVector& args, TokenPos* pos,
 
 bool
 NodeBuilder::memberExpression(bool computed, HandleValue expr, HandleValue member, TokenPos* pos,
-                              MutableHandleValue dst)
+                              MutableHandleValue dst, bool isOptional)
 {
     RootedValue computedVal(cx, BooleanValue(computed));
 
@@ -1166,7 +1172,7 @@ NodeBuilder::memberExpression(bool computed, HandleValue expr, HandleValue membe
     if (!cb.isNull())
         return callback(cb, computedVal, expr, member, pos, dst);
 
-    return newNode(AST_MEMBER_EXPR, pos,
+    return newNode(isOptional ? AST_OPT_MEMBER_EXPR : AST_MEMBER_EXPR, pos,
                    "object", expr,
                    "property", member,
                    "computed", computedVal,
@@ -1228,6 +1234,20 @@ bool
 NodeBuilder::spreadExpression(HandleValue expr, TokenPos* pos, MutableHandleValue dst)
 {
     return newNode(AST_SPREAD_EXPR, pos,
+                   "expression", expr,
+                   dst);
+}
+
+bool
+NodeBuilder::optionalExpression(HandleValue expr, TokenPos* pos, MutableHandleValue dst) {
+    return newNode(AST_OPTIONAL_EXPR, pos,
+                   "expression", expr,
+                   dst);
+}
+
+bool
+NodeBuilder::deleteOptionalExpression(HandleValue expr, TokenPos* pos, MutableHandleValue dst) {
+    return newNode(AST_DELETE_OPTIONAL_EXPR, pos,
                    "expression", expr,
                    dst);
 }
@@ -2729,9 +2749,22 @@ ASTSerializer::expression(ParseNode* pn, MutableHandleValue dst)
                builder.unaryExpression(op, expr, &pn->pn_pos, dst);
       }
 
+      case ParseNodeKind::DeleteOptionalChain: {
+        RootedValue expr(cx);
+        return expression(pn->pn_kid, &expr) &&
+               builder.deleteOptionalExpression(expr, &pn->pn_pos, dst);
+      }
+
+      case ParseNodeKind::OptionalChain: {
+        RootedValue expr(cx);
+        return expression(pn->pn_kid, &expr) &&
+               builder.optionalExpression(expr, &pn->pn_pos, dst);
+      }
+
       case ParseNodeKind::New:
       case ParseNodeKind::TaggedTemplate:
       case ParseNodeKind::Call:
+      case ParseNodeKind::OptionalCall:
       case ParseNodeKind::SuperCall:
       {
         ParseNode* pn_callee = pn->pn_left;
@@ -2764,13 +2797,15 @@ ASTSerializer::expression(ParseNode* pn, MutableHandleValue dst)
         if (pn->getKind() == ParseNodeKind::TaggedTemplate)
             return builder.taggedTemplate(callee, args, &pn->pn_pos, dst);
 
+        bool isOptional = pn->isKind(ParseNodeKind::OptionalCall);
+
         // SUPERCALL is Call(super, args)
         return pn->isKind(ParseNodeKind::New)
                ? builder.newExpression(callee, args, &pn->pn_pos, dst)
-
-            : builder.callExpression(callee, args, &pn->pn_pos, dst);
+               : builder.callExpression(callee, args, &pn->pn_pos, dst, isOptional);
       }
 
+      case ParseNodeKind::OptionalDot:
       case ParseNodeKind::Dot:
       {
         MOZ_ASSERT(pn->pn_pos.encloses(pn->pn_left->pn_pos));
@@ -2779,7 +2814,9 @@ ASTSerializer::expression(ParseNode* pn, MutableHandleValue dst)
         RootedValue propname(cx);
         RootedAtom pnAtom(cx, pn->pn_right->pn_atom);
 
-        if (pn->as<PropertyAccess>().isSuper()) {
+        bool isOptional = pn->isKind(ParseNodeKind::OptionalDot);
+
+        if (!isOptional && pn->as<PropertyAccess>().isSuper()) {
             if (!builder.super(&pn->pn_left->pn_pos, &expr))
                 return false;
         } else {
@@ -2788,9 +2825,11 @@ ASTSerializer::expression(ParseNode* pn, MutableHandleValue dst)
         }
 
         return identifier(pnAtom, nullptr, &propname) &&
-               builder.memberExpression(false, expr, propname, &pn->pn_pos, dst);
+               builder.memberExpression(false, expr, propname, &pn->pn_pos, dst,
+                                        isOptional);
       }
 
+      case ParseNodeKind::OptionalElem:
       case ParseNodeKind::Elem:
       {
         MOZ_ASSERT(pn->pn_pos.encloses(pn->pn_left->pn_pos));
@@ -2798,7 +2837,9 @@ ASTSerializer::expression(ParseNode* pn, MutableHandleValue dst)
 
         RootedValue left(cx), right(cx);
 
-        if (pn->as<PropertyByValue>().isSuper()) {
+        bool isOptional = pn->isKind(ParseNodeKind::OptionalElem);
+
+        if (!isOptional && pn->as<PropertyByValue>().isSuper()) {
             if (!builder.super(&pn->pn_left->pn_pos, &left))
                 return false;
         } else {
@@ -2807,7 +2848,8 @@ ASTSerializer::expression(ParseNode* pn, MutableHandleValue dst)
         }
 
         return expression(pn->pn_right, &right) &&
-               builder.memberExpression(true, left, right, &pn->pn_pos, dst);
+               builder.memberExpression(true, left, right, &pn->pn_pos, dst,
+                                        isOptional);
       }
 
       case ParseNodeKind::CallSiteObj:
