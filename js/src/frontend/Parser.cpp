@@ -7249,7 +7249,7 @@ GeneralParser<ParseHandler, CharT>::classDefinition(YieldHandling yieldHandling,
     if (hasHeritage) {
         if (!tokenStream.getToken(&tt))
             return null();
-        classHeritage = memberExpr(yieldHandling, TripledotProhibited, tt);
+        classHeritage = optionalExpr(yieldHandling, TripledotProhibited, tt);
         if (!classHeritage)
             return null();
     }
@@ -7988,10 +7988,11 @@ enum class EnforcedParentheses : uint8_t { CoalesceExpr, AndOrExpr, None };
 
 template <class ParseHandler, typename CharT>
 MOZ_ALWAYS_INLINE typename ParseHandler::Node
-GeneralParser<ParseHandler, CharT>::orExpr(InHandling inHandling, YieldHandling yieldHandling,
+GeneralParser<ParseHandler, CharT>::orExpr(InHandling inHandling,
+                                           YieldHandling yieldHandling,
                                            TripledotHandling tripledotHandling,
                                            PossibleError* possibleError,
-                                           InvokedPrediction invoked /* = PredictUninvoked */)
+                                           InvokedPrediction invoked)
 {
     // Shift-reduce parser for the binary operator part of the JS expression
     // syntax.
@@ -8108,7 +8109,7 @@ MOZ_ALWAYS_INLINE typename ParseHandler::Node
 GeneralParser<ParseHandler, CharT>::condExpr(InHandling inHandling, YieldHandling yieldHandling,
                                              TripledotHandling tripledotHandling,
                                              PossibleError* possibleError,
-                                             InvokedPrediction invoked /* = PredictUninvoked */)
+                                             InvokedPrediction invoked)
 {
     Node condition = orExpr(inHandling, yieldHandling, tripledotHandling, possibleError, invoked);
     if (!condition)
@@ -8443,8 +8444,7 @@ template <class ParseHandler, typename CharT>
 typename ParseHandler::Node
 GeneralParser<ParseHandler, CharT>::optionalExpr(YieldHandling yieldHandling,
                                                  TripledotHandling tripledotHandling,
-                                                 TokenKind tt, bool allowCallSyntax /* = true */,
-                                                 PossibleError* possibleError /* = nullptr */,
+                                                 TokenKind tt, PossibleError* possibleError /* = nullptr */,
                                                  InvokedPrediction invoked /* = PredictUninvoked */)
 {
     if (!CheckRecursionLimit(context)) {
@@ -8463,7 +8463,7 @@ GeneralParser<ParseHandler, CharT>::optionalExpr(YieldHandling yieldHandling,
         return null();
     }
   
-    if (tt == TokenKind::Eof || tt != TokenKind::OptionalChain) {
+    if (tt != TokenKind::OptionalChain) {
         return lhs;
     }
   
@@ -8518,7 +8518,7 @@ GeneralParser<ParseHandler, CharT>::optionalExpr(YieldHandling yieldHandling,
             if (!nextMember) {
                 return null();
             }
-        } else if (allowCallSyntax && tt == TokenKind::LeftParen) {
+        } else if (tt == TokenKind::LeftParen) {
             nextMember = memberCall(tt, lhs, yieldHandling, possibleError);
             if (!nextMember) {
                 return null();
@@ -8532,9 +8532,8 @@ GeneralParser<ParseHandler, CharT>::optionalExpr(YieldHandling yieldHandling,
             break;
         }
     
-        if (nextMember) {
-            lhs = nextMember;
-        }
+        MOZ_ASSERT(nextMember);
+        lhs = nextMember;
     }
   
     return handler.newOptionalChain(begin, lhs);
@@ -8637,7 +8636,7 @@ GeneralParser<ParseHandler, CharT>::unaryExpr(YieldHandling yieldHandling,
 
       default: {
         Node expr = optionalExpr(yieldHandling, tripledotHandling, tt,
-                                 /* allowCallSyntax = */ true, possibleError, invoked);
+                                 possibleError, invoked);
         if (!expr)
             return null();
 
@@ -8752,9 +8751,9 @@ template <class ParseHandler, typename CharT>
 typename ParseHandler::Node
 GeneralParser<ParseHandler, CharT>::memberExpr(YieldHandling yieldHandling,
                                                TripledotHandling tripledotHandling,
-                                               TokenKind tt, bool allowCallSyntax /* = true */,
-                                               PossibleError* possibleError /* = nullptr */,
-                                               InvokedPrediction invoked /* = PredictUninvoked */)
+                                               TokenKind tt, bool allowCallSyntax,
+                                               PossibleError* possibleError,
+                                               InvokedPrediction invoked)
 {
     MOZ_ASSERT(anyChars.isCurrentTokenType(tt));
 
@@ -8926,6 +8925,7 @@ GeneralParser<ParseHandler, CharT>::memberPropertyAccess(Node lhs,
     }
 
     if (optionalKind == OptionalKind::Optional) {
+        MOZ_ASSERT(!handler.isSuperBase(lhs));
         return handler.newOptionalPropertyAccess(lhs, name);
     }
     return handler.newPropertyAccess(lhs, name);
@@ -8949,6 +8949,7 @@ GeneralParser<ParseHandler, CharT>::memberElemAccess(Node lhs, YieldHandling yie
         return null();
     }
     if (optionalKind == OptionalKind::Optional) {
+        MOZ_ASSERT(!handler.isSuperBase(lhs));
         return handler.newOptionalPropertyByValue(lhs, propExpr, pos().end);
     }
     return handler.newPropertyByValue(lhs, propExpr, pos().end);
@@ -8991,7 +8992,8 @@ GeneralParser<ParseHandler, CharT>::memberCall(TokenKind tt, Node lhs, YieldHand
                                                PossibleError* possibleError /* = nullptr */,
                                                OptionalKind optionalKind /* = OptionalKind::NonOptional */)
 {
-    if (options().selfHostingMode && handler.isPropertyAccess(lhs)) {
+    if (options().selfHostingMode && (handler.isPropertyAccess(lhs) ||
+                                      handler.isOptionalPropertyAccess(lhs))) {
         error(JSMSG_SELFHOSTED_METHOD_CALL);
         return null();
     }
@@ -10093,7 +10095,7 @@ typename ParseHandler::Node
 GeneralParser<ParseHandler, CharT>::primaryExpr(YieldHandling yieldHandling,
                                                 TripledotHandling tripledotHandling,
                                                 TokenKind tt, PossibleError* possibleError,
-                                                InvokedPrediction invoked /* = PredictUninvoked */)
+                                                InvokedPrediction invoked)
 {
     MOZ_ASSERT(anyChars.isCurrentTokenType(tt));
     if (!CheckRecursionLimit(context))
