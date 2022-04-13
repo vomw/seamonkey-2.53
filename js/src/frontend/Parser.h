@@ -1082,34 +1082,38 @@ class GeneralParser
                                       Node* forInOrOfExpression);
 
     Node expr(InHandling inHandling, YieldHandling yieldHandling,
-              TripledotHandling tripledotHandling, PossibleError* possibleError = nullptr,
+              TripledotHandling tripledotHandling,
+              PossibleError* possibleError = nullptr,
               InvokedPrediction invoked = PredictUninvoked);
     Node assignExpr(InHandling inHandling, YieldHandling yieldHandling,
-                    TripledotHandling tripledotHandling, PossibleError* possibleError = nullptr,
+                    TripledotHandling tripledotHandling,
+                    PossibleError* possibleError = nullptr,
                     InvokedPrediction invoked = PredictUninvoked);
     Node assignExprWithoutYieldOrAwait(YieldHandling yieldHandling);
     Node yieldExpression(InHandling inHandling);
     Node condExpr(InHandling inHandling, YieldHandling yieldHandling,
-                  TripledotHandling tripledotHandling, PossibleError* possibleError,
-                  InvokedPrediction invoked = PredictUninvoked);
+                  TripledotHandling tripledotHandling,
+                  PossibleError* possibleError, InvokedPrediction invoked);
     Node orExpr(InHandling inHandling, YieldHandling yieldHandling,
-                TripledotHandling tripledotHandling, PossibleError* possibleError,
-                InvokedPrediction invoked = PredictUninvoked);
+                TripledotHandling tripledotHandling,
+                PossibleError* possibleError, InvokedPrediction invoked);
     Node unaryExpr(YieldHandling yieldHandling, TripledotHandling tripledotHandling,
                    PossibleError* possibleError = nullptr,
                    InvokedPrediction invoked = PredictUninvoked);
-    Node optionalExpr(YieldHandling yieldHandling, TripledotHandling tripledotHandling,
-                      TokenKind tt, bool allowCallSyntax = true,
+    Node optionalExpr(YieldHandling yieldHandling,
+                      TripledotHandling tripledotHandling, TokenKind tt,
                       PossibleError* possibleError = nullptr,
                       InvokedPrediction invoked = PredictUninvoked);
-    Node memberExpr(YieldHandling yieldHandling, TripledotHandling tripledotHandling, TokenKind tt,
-                    bool allowCallSyntax = true, PossibleError* possibleError = nullptr,
-                    InvokedPrediction invoked = PredictUninvoked);
-    Node primaryExpr(YieldHandling yieldHandling, TripledotHandling tripledotHandling,
-                     TokenKind tt, PossibleError* possibleError,
-                     InvokedPrediction invoked = PredictUninvoked);
+    Node memberExpr(YieldHandling yieldHandling,
+                    TripledotHandling tripledotHandling, TokenKind tt,
+                    bool allowCallSyntax, PossibleError* possibleError,
+                    InvokedPrediction invoked);
+    Node primaryExpr(YieldHandling yieldHandling,
+                     TripledotHandling tripledotHandling, TokenKind tt,
+                     PossibleError* possibleError, InvokedPrediction invoked);
     Node exprInParens(InHandling inHandling, YieldHandling yieldHandling,
-                      TripledotHandling tripledotHandling, PossibleError* possibleError = nullptr);
+                      TripledotHandling tripledotHandling,
+                      PossibleError* possibleError = nullptr);
 
     bool tryNewTarget(Node& newTarget);
 
