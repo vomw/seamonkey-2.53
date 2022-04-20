@@ -1,4 +1,4 @@
-// Copyright 2015-2016 Mozilla Foundation. See the COPYRIGHT
+// Copyright Mozilla Foundation. See the COPYRIGHT
 // file at the top-level directory of this distribution.
 //
 // Licensed under the Apache License, Version 2.0 <LICENSE-APACHE or
@@ -8,8 +8,8 @@
 // except according to those terms.
 
 use super::*;
-use handles::*;
-use variant::*;
+use crate::handles::*;
+use crate::variant::*;
 
 pub struct Utf16Decoder {
     lead_surrogate: u16, // If non-zero and pending_bmp == false, a pending lead surrogate
@@ -90,23 +90,38 @@ impl Utf16Decoder {
         },
         {
             debug_assert!(!self.pending_bmp);
-            if self.lead_surrogate != 0 {
-                self.lead_surrogate = 0;
-                match self.lead_byte {
-                    None => {
-                        return (DecoderResult::Malformed(2, 0), src_consumed, dest.written());
+            if self.lead_surrogate != 0 || self.lead_byte.is_some() {
+                // We need to check space without intent to write in order to
+                // make sure that there is space for the replacement character.
+                match dest.check_space_bmp() {
+                    Space::Full(_) => {
+                        return (DecoderResult::OutputFull, 0, 0);
                     }
-                    Some(_) => {
+                    Space::Available(_) => {
+                        if self.lead_surrogate != 0 {
+                            self.lead_surrogate = 0;
+                            match self.lead_byte {
+                                None => {
+                                    return (
+                                        DecoderResult::Malformed(2, 0),
+                                        src_consumed,
+                                        dest.written(),
+                                    );
+                                }
+                                Some(_) => {
+                                    self.lead_byte = None;
+                                    return (
+                                        DecoderResult::Malformed(3, 0),
+                                        src_consumed,
+                                        dest.written(),
+                                    );
+                                }
+                            }
+                        }
+                        debug_assert!(self.lead_byte.is_some());
                         self.lead_byte = None;
-                        return (DecoderResult::Malformed(3, 0), src_consumed, dest.written());
+                        return (DecoderResult::Malformed(1, 0), src_consumed, dest.written());
                     }
-                }
-            }
-            match self.lead_byte {
-                None => {}
-                Some(_) => {
-                    self.lead_byte = None;
-                    return (DecoderResult::Malformed(1, 0), src_consumed, dest.written());
                 }
             }
         },
@@ -185,7 +200,7 @@ impl Utf16Decoder {
 // Any copyright to the test code below this comment is dedicated to the
 // Public Domain. http://creativecommons.org/publicdomain/zero/1.0/
 
-#[cfg(test)]
+#[cfg(all(test, feature = "alloc"))]
 mod tests {
     use super::super::testing::*;
     use super::super::*;
