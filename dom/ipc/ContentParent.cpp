@@ -3401,6 +3401,10 @@ PSpeechSynthesisParent*
 ContentParent::AllocPSpeechSynthesisParent()
 {
 #ifdef MOZ_WEBSPEECH
+  if (!Preferences::GetBool("media.webspeech.synth.enabled")) {
+    return nullptr;
+  }
+
   return new mozilla::dom::SpeechSynthesisParent();
 #else
   return nullptr;
