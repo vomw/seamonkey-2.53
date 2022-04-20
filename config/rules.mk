@@ -829,7 +829,7 @@ ifeq (,$(filter 1.47.% 1.48.% 1.49.%,$(RUSTC_VERSION)))
 # RUSTC_BOOTSTRAP := gkrust_shared,qcms for later
 RUSTC_BOOTSTRAP := gkrust_shared
 ifdef MOZ_RUST_SIMD
-RUSTC_BOOTSTRAP := $(RUSTC_BOOTSTRAP),encoding_rs,packed_simd
+RUSTC_BOOTSTRAP := $(RUSTC_BOOTSTRAP),encoding_rs,packed_simd_2
 endif
 export RUSTC_BOOTSTRAP
 endif
