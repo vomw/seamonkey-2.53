@@ -1,0 +1,26 @@
+--- nsNSSComponent.cpp
++++ nsNSSComponent.cpp
+@@ -1553,35 +1536,33 @@ void nsNSSComponent::setValidationOption
+ void nsNSSComponent::UpdateCertVerifierWithEnterpriseRoots() {
+   MutexAutoLock lock(mMutex);
+   MOZ_ASSERT(mDefaultCertVerifier);
+   if (NS_WARN_IF(!mDefaultCertVerifier)) {
+     return;
+   }
+ 
+   RefPtr<SharedCertVerifier> oldCertVerifier = mDefaultCertVerifier;
+   mDefaultCertVerifier = new SharedCertVerifier(
+       oldCertVerifier->mOCSPDownloadConfig,
+       oldCertVerifier->mOCSPStrict ? CertVerifier::ocspStrict
+                                    : CertVerifier::ocspRelaxed,
+       oldCertVerifier->mOCSPTimeoutSoft, oldCertVerifier->mOCSPTimeoutHard,
+       oldCertVerifier->mCertShortLifetimeInDays, oldCertVerifier->mSHA1Mode,
+-      oldCertVerifier->mNameMatchingMode,
+       oldCertVerifier->mNetscapeStepUpPolicy, oldCertVerifier->mCTMode,
+       oldCertVerifier->mCRLiteMode, mEnterpriseCerts);
+ }
+ 
+ // Enable the TLS versions given in the prefs, defaulting to TLS 1.0 (min) and
+ // TLS 1.2 (max) when the prefs aren't set or set to invalid values.
+ nsresult nsNSSComponent::SetEnabledTLSVersions() {
+   // Keep these values in sync with all.js.

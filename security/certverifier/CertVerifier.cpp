@@ -91,7 +91,6 @@ CertVerifier::CertVerifier(OcspDownloadConfig odc,
                            uint32_t certShortLifetimeInDays,
                            PinningMode pinningMode,
                            SHA1Mode sha1Mode,
-                           BRNameMatchingPolicy::Mode nameMatchingMode,
                            NetscapeStepUpPolicy netscapeStepUpPolicy,
                            CertificateTransparencyMode ctMode,
                            DistrustedCAPolicy distrustedCAPolicy)
@@ -103,7 +102,6 @@ CertVerifier::CertVerifier(OcspDownloadConfig odc,
   , mCertShortLifetimeInDays(certShortLifetimeInDays)
   , mPinningMode(pinningMode)
   , mSHA1Mode(sha1Mode)
-  , mNameMatchingMode(nameMatchingMode)
   , mNetscapeStepUpPolicy(netscapeStepUpPolicy)
   , mCTMode(ctMode)
   , mDistrustedCAPolicy(distrustedCAPolicy)
@@ -960,10 +958,7 @@ CertVerifier::VerifySSLServerCert(const UniqueCERTCertificate& peerCert,
   if (rv != Success) {
     return rv;
   }
-  BRNameMatchingPolicy nameMatchingPolicy(
-    isBuiltInRoot ? mNameMatchingMode
-                  : BRNameMatchingPolicy::Mode::DoNotEnforce);
-  rv = CheckCertHostname(peerCertInput, hostnameInput, nameMatchingPolicy);
+  rv = CheckCertHostname(peerCertInput, hostnameInput);
   if (rv != Success) {
     // Treat malformed name information as a domain mismatch.
     if (rv == Result::ERROR_BAD_DER) {
