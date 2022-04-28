@@ -6,7 +6,6 @@
 
 #include "ContentSignatureVerifier.h"
 
-#include "BRNameMatchingPolicy.h"
 #include "SharedCertVerifier.h"
 #include "cryptohi.h"
 #include "keyhi.h"
@@ -189,8 +188,7 @@ ContentSignatureVerifier::CreateContextInternal(const nsACString& aData,
     return NS_ERROR_FAILURE;
   }
 
-  BRNameMatchingPolicy nameMatchingPolicy(BRNameMatchingPolicy::Mode::Enforce);
-  result = CheckCertHostname(certDER, hostnameInput, nameMatchingPolicy);
+  result = CheckCertHostname(certDER, hostnameInput);
   if (result != Success) {
     return NS_ERROR_INVALID_SIGNATURE;
   }

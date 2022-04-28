@@ -1,0 +1,43 @@
+--- CommonSocketControl.cpp
++++ CommonSocketControl.cpp
+@@ -1,17 +1,16 @@
+ /* -*- Mode: C++; tab-width: 2; indent-tabs-mode: nil; c-basic-offset: 2 -*-
+  *
+  * This Source Code Form is subject to the terms of the Mozilla Public
+  * License, v. 2.0. If a copy of the MPL was not distributed with this
+  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+ 
+ #include "CommonSocketControl.h"
+ 
+-#include "BRNameMatchingPolicy.h"
+ #include "PublicKeyPinningService.h"
+ #include "SharedCertVerifier.h"
+ #include "nsNSSComponent.h"
+ #include "SharedSSLState.h"
+ #include "sslt.h"
+ #include "ssl.h"
+ #include "mozilla/net/SSLTokensCache.h"
+ #include "nsICertOverrideService.h"
+@@ -187,21 +186,17 @@ CommonSocketControl::IsAcceptableForHost
+   Input hostnameInput;
+   rv = hostnameInput.Init(
+       BitwiseCast<const uint8_t*, const char*>(hostname.BeginReading()),
+       hostname.Length());
+   if (rv != Success) {
+     return NS_OK;
+   }
+ 
+-  mozilla::psm::BRNameMatchingPolicy nameMatchingPolicy(
+-      mIsBuiltCertChainRootBuiltInRoot
+-          ? mozilla::psm::PublicSSLState()->NameMatchingMode()
+-          : mozilla::psm::BRNameMatchingPolicy::Mode::DoNotEnforce);
+-  rv = CheckCertHostname(serverCertInput, hostnameInput, nameMatchingPolicy);
++  rv = CheckCertHostname(serverCertInput, hostnameInput);
+   if (rv != Success) {
+     return NS_OK;
+   }
+ 
+   nsTArray<nsTArray<uint8_t>> rawDerCertList;
+   nsTArray<Span<const uint8_t>> derCertSpanList;
+   for (const auto& cert : mSucceededCertChain) {
+     rawDerCertList.EmplaceBack();

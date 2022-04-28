@@ -1729,21 +1729,6 @@ void nsNSSComponent::setValidationOptions(bool isInitialSetting)
     sha1Mode = CertVerifier::SHA1Mode::Forbidden;
   }
 
-  BRNameMatchingPolicy::Mode nameMatchingMode =
-    static_cast<BRNameMatchingPolicy::Mode>
-      (Preferences::GetInt("security.pki.name_matching_mode",
-                           static_cast<int32_t>(BRNameMatchingPolicy::Mode::DoNotEnforce)));
-  switch (nameMatchingMode) {
-    case BRNameMatchingPolicy::Mode::Enforce:
-    case BRNameMatchingPolicy::Mode::EnforceAfter23August2015:
-    case BRNameMatchingPolicy::Mode::EnforceAfter23August2016:
-    case BRNameMatchingPolicy::Mode::DoNotEnforce:
-      break;
-    default:
-      nameMatchingMode = BRNameMatchingPolicy::Mode::DoNotEnforce;
-      break;
-  }
-
   NetscapeStepUpPolicy netscapeStepUpPolicy =
     static_cast<NetscapeStepUpPolicy>
       (Preferences::GetUint("security.pki.netscape_step_up_policy",
@@ -1784,7 +1769,6 @@ void nsNSSComponent::setValidationOptions(bool isInitialSetting)
                                                 hardTimeout,
                                                 certShortLifetimeInDays,
                                                 pinningMode, sha1Mode,
-                                                nameMatchingMode,
                                                 netscapeStepUpPolicy,
                                                 ctMode, distrustedCAPolicy);
 }
@@ -2356,7 +2340,6 @@ nsNSSComponent::Observe(nsISupports* aSubject, const char* aTopic,
                prefName.EqualsLiteral("security.pki.certificate_transparency.mode") ||
                prefName.EqualsLiteral("security.cert_pinning.enforcement_level") ||
                prefName.EqualsLiteral("security.pki.sha1_enforcement_level") ||
-               prefName.EqualsLiteral("security.pki.name_matching_mode") ||
                prefName.EqualsLiteral("security.pki.netscape_step_up_policy") ||
                prefName.EqualsLiteral("security.OCSP.timeoutMilliseconds.soft") ||
                prefName.EqualsLiteral("security.OCSP.timeoutMilliseconds.hard") ||

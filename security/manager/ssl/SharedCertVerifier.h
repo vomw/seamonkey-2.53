@@ -25,13 +25,11 @@ public:
                      mozilla::TimeDuration ocspHardTimeout,
                      uint32_t certShortLifetimeInDays,
                      PinningMode pinningMode, SHA1Mode sha1Mode,
-                     BRNameMatchingPolicy::Mode nameMatchingMode,
                      NetscapeStepUpPolicy netscapeStepUpPolicy,
                      CertificateTransparencyMode ctMode,
                      DistrustedCAPolicy distrustedCAPolicy)
-    : mozilla::psm::CertVerifier(odc, osc, ogc, ocspSoftTimeout,
-                                 ocspHardTimeout, certShortLifetimeInDays,
-                                 pinningMode, sha1Mode, nameMatchingMode,
+    : mozilla::psm::CertVerifier(odc, osc, ogc, ocspSoftTimeout, ocspHardTimeout,
+                                 certShortLifetimeInDays, pinningMode, sha1Mode,
                                  netscapeStepUpPolicy, ctMode,
                                  distrustedCAPolicy)
   {
