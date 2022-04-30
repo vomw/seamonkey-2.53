@@ -1,0 +1,19 @@
+@@ -382,17 +382,17 @@ nsresult nsJARChannel::OpenLocalFile() {
+ 
+   nsresult rv;
+ 
+   // Set mLoadGroup and mOpened before AsyncOpen return, and set back if
+   // if failed when callback.
+   if (mLoadGroup) {
+     mLoadGroup->AddRequest(this, nullptr);
+   }
+-  mOpened = true;
++  SetOpened();
+ 
+   if (mPreCachedJarReader || !mEnableOMT) {
+     RefPtr<nsJARInputThunk> input;
+     rv = CreateJarInput(gJarHandler->JarCache(), getter_AddRefs(input));
+     if (NS_WARN_IF(NS_FAILED(rv))) {
+       return OnOpenLocalFileComplete(rv, true);
+     }
+     return ContinueOpenLocalFile(input, true);
