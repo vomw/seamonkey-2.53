@@ -560,7 +560,3 @@ def msvc_showincludes_prefix(c_compiler):
 
 
 set_config('CL_INCLUDES_PREFIX', msvc_showincludes_prefix)
-
-# Make sure that the build system can handle non-ASCII characters in
-# environment variables to prevent silent breakage on non-English systems.
-set_config('NONASCII', b'\241\241')
