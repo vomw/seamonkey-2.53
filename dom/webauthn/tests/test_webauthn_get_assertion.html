@@ -46,6 +46,10 @@
       ok(aResult.toString().startsWith("TypeError"), "Expecting a TypeError");
     }
 
+    function expectSecurityError(aResult) {
+      ok(aResult.toString().startsWith("SecurityError"), "Expecting a SecurityError, got " + aResult);
+    }
+
     function expectAbortError(aResult) {
       is(aResult.code, DOMException.ABORT_ERR, "Expecting an AbortError");
     }
@@ -69,6 +73,19 @@
       await requestGetAssertion({publicKey})
         .then(arrivingHereIsBad)
         .catch(expectNotAllowedError);
+    });
+
+    // Test with too many credentials
+    add_task(async () => {
+      let tooManyCredentials = Array(21).fill(validCred);
+      let publicKey = {
+        challenge: gAssertionChallenge,
+        allowCredentials: tooManyCredentials,
+      };
+
+      await requestGetAssertion({publicKey})
+        .then(arrivingHereIsBad)
+        .catch(expectSecurityError);
     });
 
     // Test with an unexpected option
