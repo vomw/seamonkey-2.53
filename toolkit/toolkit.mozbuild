@@ -190,7 +190,6 @@ if CONFIG['ENABLE_TESTS']:
         '/testing/profiles',
         '/testing/modules',
         '/testing/runtimes',
-        '/testing/web-platform',
     ]
 
     # The file id utility requires breakpad libraries.

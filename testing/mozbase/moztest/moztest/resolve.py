@@ -79,11 +79,6 @@ TEST_SUITES = {
         'mach_command': 'reftest',
         'kwargs': {'tests': None},
     },
-    'web-platform-tests': {
-        'aliases': ('wpt',),
-        'mach_command': 'web-platform-tests',
-        'kwargs': {}
-    },
     'valgrind': {
         'aliases': ('V', 'v'),
         'mach_command': 'valgrind-test',
@@ -136,10 +131,6 @@ TEST_FLAVORS = {
         'kwargs': {'tests': []}
     },
     'steeplechase': {},
-    'web-platform-tests': {
-        'mach_command': 'web-platform-tests',
-        'kwargs': {'include': []}
-    },
     'xpcshell': {
         'mach_command': 'xpcshell-test',
         'kwargs': {'test_paths': []},
@@ -355,8 +346,6 @@ class TestResolver(MozbuildObject):
                                    'mochitest', 'chrome'),
             'mochitest': os.path.join(self.topobjdir, '_tests', 'testing',
                                       'mochitest', 'tests'),
-            'web-platform-tests': os.path.join(self.topobjdir, '_tests', 'testing',
-                                               'web-platform'),
             'xpcshell': os.path.join(self.topobjdir, '_tests', 'xpcshell'),
         }
         self._vcs = None
