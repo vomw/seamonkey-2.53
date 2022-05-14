@@ -16,7 +16,6 @@ ALL_HARNESSES = [
     'cppunittest',
     'jittest',
     'mozbase',
-    'web-platform',
     'talos',
     'awsy',
     'gtest',
@@ -27,7 +26,6 @@ PACKAGE_SPECIFIED_HARNESSES = [
     'mochitest',
     'reftest',
     'xpcshell',
-    'web-platform',
     'talos',
     'awsy',
 ]
