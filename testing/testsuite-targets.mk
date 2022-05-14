@@ -127,7 +127,6 @@ TEST_PKGS_ZIP := \
   $(NULL)
 
 TEST_PKGS_TARGZ := \
-  web-platform \
   $(NULL)
 
 ifdef LINK_GTEST_DURING_COMPILE

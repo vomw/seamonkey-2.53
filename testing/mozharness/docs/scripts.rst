@@ -15,4 +15,3 @@ scripts
     multil10n.rst
     spidermonkey_build.rst
     talos_script.rst
-    web_platform_tests.rst
