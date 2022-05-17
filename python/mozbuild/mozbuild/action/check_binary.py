@@ -9,7 +9,7 @@ import os
 import subprocess
 import sys
 
-from distutils.version import StrictVersion as Version
+from packaging.version import Version
 
 import buildconfig
 from mozbuild.util import memoize
