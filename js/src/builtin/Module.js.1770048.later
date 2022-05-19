@@ -1,0 +1,21 @@
+--- Module.js
++++ Module.js
+@@ -764,17 +764,17 @@ function InnerModuleEvaluation(module, s
+         } while (requiredModule !== module);
+     }
+ 
+     // Step 15
+     return index;
+ }
+ 
+ // https://tc39.es/proposal-top-level-await/#sec-gather-async-parent-completions
+-function GatherAsyncParentCompletions(module, execList = []) {
++function GatherAsyncParentCompletions(module, execList = new_List()) {
+   assert(module.status == MODULE_STATUS_EVALUATED, "bad status for async module");
+ 
+   // Step 5.
+   // asyncParentModules is a list, and doesn't have a .length. Might be worth changing
+   // later on.
+   let i = 0;
+   while (module.asyncParentModules[i]) {
+     const m = module.asyncParentModules[i];
