@@ -1125,7 +1125,7 @@ nsNSSComponent::HasActiveSmartCards(bool& result)
   AutoSECMODListReadLock secmodLock;
   SECMODModuleList* list = SECMOD_GetDefaultModuleList();
   while (list) {
-    if (SECMOD_HasRemovableSlots(list->module)) {
+    if (SECMOD_LockedModuleHasRemovableSlots(list->module)) {
       result = true;
       return NS_OK;
     }
@@ -1199,7 +1199,7 @@ nsNSSComponent::CheckForSmartCardChanges()
     AutoSECMODListReadLock secmodLock;
     SECMODModuleList* list = SECMOD_GetDefaultModuleList();
     while (list) {
-      if (SECMOD_HasRemovableSlots(list->module)) {
+      if (SECMOD_LockedModuleHasRemovableSlots(list->module)) {
         UniqueSECMODModule module(SECMOD_ReferenceModule(list->module));
         if (!modulesWithRemovableSlots.append(std::move(module))) {
           return NS_ERROR_OUT_OF_MEMORY;
