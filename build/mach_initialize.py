@@ -246,34 +246,11 @@ def initialize(topsrcdir):
                 # likely automation environment, so do nothing.
                 pass
 
-    def should_skip_dispatch(context, handler):
-        # The user is performing a maintenance command.
-        if handler.name in ('bootstrap', 'doctor', 'mach-commands', 'mercurial-setup'):
-            return True
-
-        # We are running in automation.
-        if 'MOZ_AUTOMATION' in os.environ or 'TASK_ID' in os.environ:
-            return True
-
-        # The environment is likely a machine invocation.
-        if sys.stdin.closed or not sys.stdin.isatty():
-            return True
-
-        return False
-
     def post_dispatch_handler(context, handler, instance, result,
                               start_time, end_time, depth, args):
         """Perform global operations after command dispatch.
 
         """
-        # Don't do anything when...
-        if should_skip_dispatch(context, handler):
-            return
-
-        # We call mach environment in client.mk which would cause the
-        # data submission below to block the forward progress of make.
-        if handler.name in ('environment'):
-            return
 
         return
 
