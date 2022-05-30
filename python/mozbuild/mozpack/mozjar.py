@@ -565,7 +565,7 @@ class JarWriter(object):
             end['cdir_offset'] = 4
             offset = end['cdir_size'] + end['cdir_offset'] + end.size
             preload_size += offset
-            self._data.write(struct.pack('<I', preload_size))
+            self._data.write(struct.pack(b'<I', preload_size))
             for entry, _ in six.itervalues(self._contents):
                 entry['offset'] += offset
                 self._data.write(entry.serialize())
