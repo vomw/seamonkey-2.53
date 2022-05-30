@@ -34,7 +34,7 @@ def get_type(path):
         signature = f.read(4)
         if len(signature) < 4:
             return UNKNOWN
-        signature = struct.unpack('>L', signature)[0]
+        signature = struct.unpack(b'>L', signature)[0]
         if signature == ELF_SIGNATURE:
             return ELF
         if signature in MACHO_SIGNATURES:

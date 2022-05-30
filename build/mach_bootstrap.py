@@ -186,6 +186,10 @@ def bootstrap(topsrcdir, mozilla_dir=None):
             # This API doesn't respect the vcs binary choices from configure.
             # If we ever need to use the VCS binary here, consider something
             # more robust.
+            # SeaMonkey: The line below is a hack to get this working. SM calls this
+            # part earlier than FF and fails. Because the patch FF provided (1614994) is in a
+            # part that gets called AFTER this. Remove after a full switch to python 3.
+            sys.path.insert(0, os.path.join(topsrcdir, 'third_party', 'python', 'backports'))
             return mozversioncontrol.get_repository_object(path=mozilla_dir)
         except (mozversioncontrol.InvalidRepoPath,
                 mozversioncontrol.MissingVCSTool):
