@@ -5,7 +5,11 @@
 '''Parses a given application.ini file and outputs the corresponding
    StaticXREAppData structure as a C++ header file'''
 
-import configparser
+try:
+    import configparser
+except ImportError:
+    # Fallback for Python 2.7
+    import ConfigParser as configparser
 import sys
 
 
