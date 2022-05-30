@@ -41,6 +41,7 @@ from __future__ import with_statement
 import errno
 import re, sys, os, subprocess
 import shlex
+import six
 
 import buildconfig
 import mozpack.path as mozpath
@@ -58,7 +59,14 @@ def ToCAsciiArray(lines):
 def ToCArray(lines):
   result = []
   for chr in lines:
-      result.append(str(chr))
+      # FIXME: Restore this when we fully switch to Py3.
+      if six.PY3:
+          result.append(str(chr))
+      else:
+          # Not really sure if unicode chars are passed here.
+          # Keep this in here for safeguarding.
+          result.append(str(ord(chr)))
+
   return ", ".join(result)
 
 HEADER_TEMPLATE = """\
