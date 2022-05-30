@@ -96,7 +96,8 @@ def InvokeClWithDependencyGeneration(cmdline):
     # during compilation. This process is cleaned up on its own. If we kill it,
     # we can run into weird compilation issues.
     p = ProcessHandlerMixin(cmdline, processOutputLine=[on_line],
-        ignore_children=True)
+                            universal_newlines=True,
+                            ignore_children=True)
     p.run()
     p.processOutput()
     ret = p.wait()
