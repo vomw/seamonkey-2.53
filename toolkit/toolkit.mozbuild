@@ -40,13 +40,6 @@ DIRS += [
 if CONFIG['MOZ_SANDBOX']:
     DIRS += ['/security/sandbox']
 
-DIRS += [
-    # Depends on NSS and NSPR
-    '/security/certverifier',
-    # Depends on certverifier
-    '/security/apps',
-]
-
 # the signing related bits of libmar depend on nss
 if CONFIG['MOZ_UPDATER']:
     DIRS += ['/modules/libmar']
@@ -143,6 +136,7 @@ if CONFIG['MOZ_SPELLCHECK']:
     DIRS += ['/extensions/spellcheck']
 
 DIRS += [
+    '/security/certverifier',
     '/security/manager',
     '/toolkit',
 ]
