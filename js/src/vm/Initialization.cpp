@@ -15,7 +15,6 @@
 #include "jstypes.h"
 
 #include "builtin/AtomicsObject.h"
-#include "ds/MemoryProtectionExceptionHandler.h"
 #include "gc/Statistics.h"
 #include "jit/ExecutableAllocator.h"
 #include "jit/Ion.h"
@@ -112,8 +111,6 @@ JS::detail::InitWithFailureDiagnostic(bool isDebugBuild)
 
     RETURN_IF_FAIL(js::jit::InitProcessExecutableMemory());
 
-    RETURN_IF_FAIL(js::MemoryProtectionExceptionHandler::install());
-
     RETURN_IF_FAIL(js::jit::InitializeIon());
 
     RETURN_IF_FAIL(js::InitDateTimeState());
@@ -170,8 +167,6 @@ JS_ShutDown(void)
     js::DestroyTraceLoggerThreadState();
     js::DestroyTraceLoggerGraphState();
 #endif
-
-    js::MemoryProtectionExceptionHandler::uninstall();
 
     js::wasm::ShutDownInstanceStaticData();
     js::wasm::ShutDownProcessStaticData();
