@@ -1,0 +1,57 @@
+--- LifoAlloc.cpp
++++ LifoAlloc.cpp
+@@ -6,18 +6,16 @@
+ 
+ #include "ds/LifoAlloc.h"
+ 
+ #include "mozilla/Likely.h"
+ #include "mozilla/MathAlgorithms.h"
+ 
+ #include <algorithm>
+ 
+-#include "ds/MemoryProtectionExceptionHandler.h"
+-
+ #ifdef LIFO_CHUNK_PROTECT
+ #  include "gc/Memory.h"
+ #endif
+ 
+ using namespace js;
+ 
+ using mozilla::RoundUpPow2;
+ using mozilla::tl::BitSize;
+@@ -68,17 +66,16 @@ void BumpChunk::setReadOnly() {
+   // [b .. e] is empty.
+   uint8_t* b = base();
+   uint8_t* e = capacity_;
+   b = AlignPtrUp(b, pageSize);
+   e = AlignPtrDown(e, pageSize);
+   if (e <= b) {
+     return;
+   }
+-  js::MemoryProtectionExceptionHandler::addRegion(base(), capacity_ - base());
+   gc::MakePagesReadOnly(b, e - b);
+ }
+ 
+ void BumpChunk::setReadWrite() {
+   uintptr_t pageSize = gc::SystemPageSize();
+   // The allocated chunks might not be aligned on page boundaries. This code
+   // is used to ensure that we are changing the memory protection of pointers
+   // which are within the range of the BumpChunk, or that the range formed by
+@@ -86,17 +83,16 @@ void BumpChunk::setReadWrite() {
+   uint8_t* b = base();
+   uint8_t* e = capacity_;
+   b = AlignPtrUp(b, pageSize);
+   e = AlignPtrDown(e, pageSize);
+   if (e <= b) {
+     return;
+   }
+   gc::UnprotectPages(b, e - b);
+-  js::MemoryProtectionExceptionHandler::removeRegion(base());
+ }
+ 
+ #endif
+ 
+ }  // namespace detail
+ }  // namespace js
+ 
+ void LifoAlloc::reset(size_t defaultChunkSize) {
