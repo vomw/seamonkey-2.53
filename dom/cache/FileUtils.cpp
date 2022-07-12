@@ -22,10 +22,13 @@
 #include "nsServiceManagerUtils.h"
 #include "nsString.h"
 #include "nsThreadUtils.h"
+#include "snappy/snappy.h"
 
 namespace mozilla {
 namespace dom {
 namespace cache {
+
+static_assert(SNAPPY_VERSION == 0x010109, "Check snappy version");
 
 using mozilla::dom::quota::FileInputStream;
 using mozilla::dom::quota::FileOutputStream;
