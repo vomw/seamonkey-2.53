@@ -1,0 +1,21 @@
+--- SnappyUtils.cpp
++++ SnappyUtils.cpp
+@@ -11,16 +11,18 @@
+ #include "mozilla/CheckedInt.h"
+ #include "mozilla/fallible.h"
+ #include "nsDebug.h"
+ #include "nsString.h"
+ #include "snappy/snappy.h"
+ 
+ namespace mozilla::dom {
+ 
++static_assert(SNAPPY_VERSION == 0x010109);
++
+ bool SnappyCompress(const nsACString& aSource, nsACString& aDest) {
+   MOZ_ASSERT(!aSource.IsVoid());
+ 
+   size_t uncompressedLength = aSource.Length();
+ 
+   if (uncompressedLength <= 16) {
+     aDest.SetIsVoid(true);
+     return true;
