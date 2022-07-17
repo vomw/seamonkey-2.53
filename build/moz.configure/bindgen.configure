@@ -171,19 +171,9 @@ def bindgen_config_paths(llvm_config, libclang_path, clang_path,
         else:
             return (None, list(set(libclang_choices)))
 
-    # XXX: we want this code to be run for both Gecko and JS, but we don't
-    # necessarily want to force a bindgen/Rust dependency on JS just yet.
-    # Actually, we don't want to force an error if we're not building the
-    # browser generally.  We therefore whitelist the projects that require
-    # bindgen facilities at this point and leave it at that.
-    bindgen_projects = ('browser', 'mobile/android')
-
     if not libclang_path and not clang_path:
         # We must have LLVM_CONFIG in this case.
         if not llvm_config:
-            if build_project not in bindgen_projects:
-                return namespace()
-
             die(dedent('''\
             Could not find LLVM/Clang installation for compiling bindgen.
             Please specify the 'LLVM_CONFIG' environment variable
@@ -236,9 +226,6 @@ def bindgen_config_paths(llvm_config, libclang_path, clang_path,
 
     if (not libclang_path and clang_path) or \
        (libclang_path and not clang_path):
-        if build_project not in bindgen_projects:
-            return namespace()
-
         die(dedent('''\
         You must provide both of --with-libclang-path and --with-clang-path
         or neither of them.'''))
