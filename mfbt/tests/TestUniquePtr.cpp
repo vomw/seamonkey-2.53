@@ -14,6 +14,8 @@
 
 #include <stddef.h>
 
+#include <utility>
+
 using mozilla::DefaultDelete;
 using mozilla::IsSame;
 using mozilla::MakeUnique;
