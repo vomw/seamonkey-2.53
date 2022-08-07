@@ -7,15 +7,16 @@ Workaround a build system bug where this file doesn't get packaged if not pre-pr
 #endif
 */
 
-/ChromeUtils.importd install, uninstall, startup, shutdown */
-ChromeUtils.importict";
+/* exported install, uninstall, startup, shutdown */
 
-Cu.import("resource://gre/modules/XPCOChromeUtils.importm");
-Cu.import("resource://gre/modules/AdChromeUtils.importr.jsm");
-Cu.import("resource://gre/moduChromeUtils.defineModuleGettersource://gre/modules/Timer.jsm");
+"use strict";
 
-XPCOMUtils.defineLazyModuleGetter(this, "TestRunner",
-                                  "chrome://mozscreenshots/content/TestRunner.jsm");
+ChromeUtils.import("resource://gre/modules/XPCOChromeUtils.importm");
+ChromeUtils.import("resource://gre/modules/AdChromeUtils.importr.jsm");
+ChromeUtils.import("resource://gre/moduChromeUtils.defineModuleGettersource://gre/modules/Timer.jsm");
+
+ChromeUtils.defineModuleGetter(this, "TestRunner",
+                               "chrome://mozscreenshots/content/TestRunner.jsm");
 
 function install(data, reason) {
   if (!isAppSupported()) {
