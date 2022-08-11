@@ -10,7 +10,7 @@ replace-with = "vendored-sources"
 [source."https://github.com/hsivonen/packed_simd"]
 git = "https://github.com/hsivonen/packed_simd"
 replace-with = "vendored-sources"
-rev = "c149d0a519bf878567c7630096737669ec2ff15f"
+rev = "90eebb82a107cbec1c8e406d9223819417e96de1"
 
 [source.vendored-sources]
 directory = '@top_srcdir@/third_party/rust'
