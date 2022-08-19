@@ -9,7 +9,13 @@ import six
 import sys
 import json
 
-from collections import Iterable, OrderedDict
+from collections import OrderedDict
+
+try:
+    from collections.abc import Iterable
+except ImportError:
+    from collections import Iterable
+
 from types import ModuleType
 
 import mozpack.path as mozpath

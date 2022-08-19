@@ -13,6 +13,11 @@ import collections
 from .compat import cookielib, urlparse, urlunparse, Morsel
 
 try:
+    from collections.abc import MutableMapping
+except ImportError:
+    from collections import MutableMapping
+
+try:
     import threading
     # grr, pyflakes: this fixes "redefinition of unused 'threading'"
     threading
@@ -161,7 +166,7 @@ class CookieConflictError(RuntimeError):
     Use .get and .set and include domain and path args in order to be more specific."""
 
 
-class RequestsCookieJar(cookielib.CookieJar, collections.MutableMapping):
+class RequestsCookieJar(cookielib.CookieJar, MutableMapping):
     """Compatibility class; is a cookielib.CookieJar, but exposes a dict
     interface.
 
