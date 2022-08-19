@@ -13,7 +13,11 @@ from __future__ import absolute_import
 import itertools
 import os
 from abc import ABCMeta, abstractmethod
-from collections import defaultdict, MutableSequence
+from collections import defaultdict
+try:
+    from collections.abc import MutableSequence
+except ImportError:
+    from collections import MutableSequence
 
 from six import string_types
 
