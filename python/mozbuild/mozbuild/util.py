@@ -25,6 +25,12 @@ import time
 from collections import (
     OrderedDict,
 )
+
+try:
+    from collections.abc import Sequence
+except ImportError:
+    from collections import Sequence
+
 from io import (BytesIO, StringIO)
 
 import six
@@ -781,7 +787,7 @@ class HierarchicalStringList(object):
         self._strings = StrictOrderingOnAppendList()
         self._children = {}
 
-    class StringListAdaptor(collections.Sequence):
+    class StringListAdaptor(Sequence):
         def __init__(self, hsl):
             self._hsl = hsl
 

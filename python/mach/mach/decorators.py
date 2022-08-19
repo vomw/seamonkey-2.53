@@ -5,10 +5,15 @@
 from __future__ import absolute_import, unicode_literals
 
 import argparse
-import collections
 import inspect
 import sys
 import types
+
+try:
+    from collections.abc import Iterable
+except ImportError:
+    from collections import Iterable
+
 
 from .base import MachError
 from .registrar import Registrar
@@ -152,7 +157,7 @@ def CommandProvider(cls):
               'Conditions argument must take a list ' + \
               'of functions. Found %s instead.'
 
-        if not isinstance(command.conditions, collections.Iterable):
+        if not isinstance(command.conditions, Iterable):
             msg = msg % (command.name, type(command.conditions))
             raise MachError(msg)
 
