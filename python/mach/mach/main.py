@@ -16,7 +16,11 @@ import os
 import sys
 import traceback
 import uuid
-from collections import Iterable
+
+try:
+    from collections.abc import Sequence
+except ImportError:
+    from collections import Sequence
 
 from six import string_types
 
