@@ -1570,6 +1570,12 @@ WebGLContext::PresentScreenBuffer()
 #ifdef DEBUG
     if (!mOptions.alpha) {
         gl->fBindFramebuffer(LOCAL_GL_FRAMEBUFFER, 0);
+        gl->fPixelStorei(LOCAL_GL_PACK_ALIGNMENT, 4);
+        if (IsWebGL2()) {
+          gl->fPixelStorei(LOCAL_GL_PACK_ROW_LENGTH, 0);
+          gl->fPixelStorei(LOCAL_GL_PACK_SKIP_PIXELS, 0);
+          gl->fPixelStorei(LOCAL_GL_PACK_SKIP_ROWS, 0);
+        }
         uint32_t pixel = 3;
         gl->fReadPixels(0, 0, 1, 1, LOCAL_GL_RGBA, LOCAL_GL_UNSIGNED_BYTE, &pixel);
         MOZ_ASSERT((pixel & 0xff000000) == 0xff000000);
