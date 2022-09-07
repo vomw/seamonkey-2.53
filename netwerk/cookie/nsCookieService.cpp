@@ -3361,6 +3361,19 @@ nsCookieService::CanSetCookie(nsIURI*             aHostURI,
     COOKIE_LOGFAILURE(SET_COOKIE, aHostURI, savedCookieHeader, "failed the path tests");
     return newCookie;
   }
+
+  if (!CheckHiddenPrefix(aCookieData)) {
+    COOKIE_LOGFAILURE(SET_COOKIE, aHostURI, savedCookieHeader,
+                      "failed the CheckHiddenPrefix tests");
+    // CookieLogging::LogMessageToConsole(
+    //     aCRC, aHostURI, nsIScriptError::warningFlag, CONSOLE_REJECTION_CATEGORY,
+    //     "CookieRejectedInvalidPrefix",
+    //     AutoTArray<nsString, 1>{
+    //         NS_ConvertUTF8toUTF16(aCookieData.name()),
+    //     });
+    return newCookie;
+  }
+
   // magic prefix checks. MUST be run after CheckDomain() and CheckPath()
   if (!CheckPrefixes(aCookieAttributes, isHTTPS)) {
     COOKIE_LOGFAILURE(SET_COOKIE, aHostURI, savedCookieHeader, "failed the prefix tests");
@@ -4206,6 +4219,25 @@ nsCookieService::CheckDomain(nsCookieAttributes &aCookieAttributes,
   return true;
 }
 
+// static
+bool nsCookieService::CheckHiddenPrefix(CookieStruct& aCookieData) {
+  // If a cookie is nameless, then its value must not start with
+  // `__Host-` or `__Secure-`
+  if (!aCookieData.name().IsEmpty()) {
+    return true;
+  }
+
+  if (StringBeginsWith(aCookieData.value(), "__Host-")) {
+    return false;
+  }
+
+  if (StringBeginsWith(aCookieData.value(), "__Secure-")) {
+    return false;
+  }
+
+  return true;
+}
+
 nsAutoCString
 nsCookieService::GetPathFromURI(nsIURI* aHostURI)
 {
@@ -4262,7 +4294,7 @@ nsCookieService::CheckPath(nsCookieAttributes &aCookieAttributes,
 // CheckPrefixes
 //
 // Reject cookies whose name starts with the magic prefixes from
-// https://tools.ietf.org/html/draft-ietf-httpbis-cookie-prefixes-00
+// https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis
 // if they do not meet the criteria required by the prefix.
 //
 // Must not be called until after CheckDomain() and CheckPath() have
