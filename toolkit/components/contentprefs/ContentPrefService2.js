@@ -252,6 +252,119 @@ ContentPrefService2.prototype = {
     return stmt;
   },
 
+  getBySubdomain: function CPS2_getBySubdomain(group, context, callback) {
+    group = this._parseGroup(group);
+    checkCallbackArg(callback, true);
+
+    // Some prefs may be in both the database and the private browsing store.
+    // Notify the caller of such prefs only once, using the values from private
+    // browsing.
+    let pbPrefs = new ContentPrefStore();
+    if (context && context.usePrivateBrowsing) {
+      for (let [sgroup, sname, val] of this._pbStore) {
+        if (sgroup &&
+            this._pbStore.groupsMatchIncludingSubdomains(group, sgroup)) {
+          pbPrefs.set(sgroup, sname, val);
+        }
+      }
+    }
+
+    let stmt = group ?
+      this._stmtWithGroupClause(group, true, `
+        SELECT groups.name AS grp, prefs.value AS value, settings.name AS name
+        FROM prefs
+        JOIN settings ON settings.id = prefs.settingID
+        JOIN groups ON groups.id = prefs.groupID
+        WHERE prefs.groupID IN (${GROUP_CLAUSE})
+      `) :
+      this._stmt(`
+        SELECT NULL AS grp, prefs.value AS value, settings.name AS name
+        FROM prefs
+        JOIN settings ON settings.id = prefs.settingID
+        WHERE prefs.groupID ISNULL
+      `);
+
+    this._execStmts([stmt], {
+      onRow: row => {
+        let grp = row.getResultByName("grp");
+        let val = row.getResultByName("value");
+        let name = row.getResultByName("name");
+        this._cache.set(grp, name, val);
+        if (!pbPrefs.has(group, name))
+          cbHandleResult(callback, new ContentPref(grp, name, val));
+      },
+      onDone: (reason, ok, gotRow) => {
+        if (ok) {
+          for (let [pbGroup, pbName, pbVal] of pbPrefs) {
+            cbHandleResult(callback, new ContentPref(pbGroup, pbName, pbVal));
+          }
+        }
+        cbHandleCompletion(callback, reason);
+      },
+      onError: nsresult => {
+        cbHandleError(callback, nsresult);
+      }
+    });
+  },
+
+  getDomains: function CPS2_getDomains(context, callback) {
+    checkCallbackArg(callback, true);
+    let stmt = this._stmt(`
+      SELECT groups.name AS domain
+      FROM groups
+    `);
+
+    this._execStmts([stmt], {
+      onRow: row => {
+        let grp = row.getResultByName("domain");
+        cbHandleResult(callback, new ContentPref(grp, null, null));
+      },
+      onDone: (reason) => {
+        cbHandleCompletion(callback, reason);
+      },
+      onError: nsresult => {
+        cbHandleError(callback, nsresult);
+      }
+    });
+  },
+
+  hasPrefs: function CPS2_hasPrefs(group, context, callback) {
+    group = this._parseGroup(group);
+    checkCallbackArg(callback, true);
+    let count = 0;
+
+    let stmt = group ?
+      this._stmtWithGroupClause(group, true, `
+        SELECT COUNT(prefs.value) AS pref_count
+        FROM prefs
+        JOIN settings ON settings.id = prefs.settingID
+        JOIN groups ON groups.id = prefs.groupID
+        WHERE prefs.groupID IN (${GROUP_CLAUSE})
+      `) :
+      this._stmt(`
+        SELECT COUNT(prefs.value) AS pref_count
+        FROM prefs
+        JOIN settings ON settings.id = prefs.settingID
+        WHERE prefs.groupID ISNULL
+      `);
+
+    this._execStmts([stmt], {
+      onRow: row => {
+        count = Number(row.getResultByName("pref_count"));
+      },
+      onDone: (reason, ok, gotRow) => {
+        if (ok && gotRow) {
+          let val = count > 0;
+          cbHandleResult(callback, new ContentPref(group, "hasPref", val));
+        }
+        cbHandleCompletion(callback, reason);
+      },
+      onError: nsresult => {
+        cbHandleError(callback, nsresult);
+      }
+    });
+  },
+
   getCachedByDomainAndName: function CPS2_getCachedByDomainAndName(group,
                                                                    name,
                                                                    context) {
