@@ -156,6 +156,41 @@ interface nsIContentPrefService2 : nsISupports
                  in nsIContentPrefCallback2 callback);
 
   /**
+   * Gets all preferences whose domains are either the same as or subdomains of
+   * the given domain.
+   *
+   * @param domain    The preferences' domain.
+   * @param context   The private-browsing context, if any.
+   * @param callback  handleResult is called once for each preference. If no
+   *                  preferences exist, handleResult is not called at all.
+   */
+  void getBySubdomain(in AString domain,
+                      in nsILoadContext context,
+                      in nsIContentPrefCallback2 callback);
+
+  /**
+   * Gets all domains with a preference.
+   *
+   * @param context   The private-browsing context, if any.
+   * @param callback  handleResult is called once for each domain with a
+   *                  preference.
+   */
+  void getDomains(in nsILoadContext context,
+                  in nsIContentPrefCallback2 callback);
+
+  /**
+   * Checks if there are any preferences in either the given domain or
+   * subdomains of the given domain.
+   *
+   * @param domain    The preferences' domain or null for global.
+   * @param context   The private-browsing context, if any.
+   * @param callback  handleResult is called once.
+   */
+  void hasPrefs(in AString domain,
+                in nsILoadContext context,
+                in nsIContentPrefCallback2 callback);
+
+  /**
    * Synchronously retrieves from the in-memory cache the preference with the
    * given domain and name.
    *
