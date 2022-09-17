@@ -1,0 +1,4 @@
+Standalone script to check for files which need preprocessing.
+
+Provided by Tobin. See
+https://code.binaryoutcast.com/projects/aura-central/raw/TRUNK/build/ppCheck.py
