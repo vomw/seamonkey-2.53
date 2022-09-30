@@ -4,7 +4,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-option('--disable-nodejs',
+option('--enable-nodejs',
        help='Require Node.js to build')
 option(env='NODEJS', nargs=1, help='Path to nodejs')
 
@@ -19,30 +19,21 @@ def nodejs(require, env_node):
 
     nodejs, version = find_node_executable(node_exe)
 
-    MAYBE_FILE_A_BUG = '''
-
-    Executing `mach bootstrap --no-system-changes` should
-    install a compatible version in ~/.mozbuild on most platforms.
-    If you believe this is a bug, <https://mzl.la/2vLbXAv> is a good way
-    to file.  More details: <https://bit.ly/2BbyD1E>
-    '''
-
     if not nodejs:
-        msg = ('could not find Node.js executable later than %s; ensure '
+        msg = ('Could not find Node.js executable later than %s; ensure '
                '`node` or `nodejs` is in PATH or set NODEJS in environment '
-               'to point to an executable.%s' % (NODE_MIN_VERSION, MAYBE_FILE_A_BUG)
+               'to point to an executable.' % (NODE_MIN_VERSION)
                )
 
         if require:
             raise FatalCheckError(msg)
         else:
             log.warning(msg)
-            log.warning('(This will become an error in the near future.)')
             return
 
     if not version:
-        msg = 'NODEJS must point to node %s or newer; found node location: %s. %s' % (
-            NODE_MIN_VERSION, nodejs, MAYBE_FILE_A_BUG)
+        msg = 'NODEJS must point to node %s or newer; found node location: %s.' % (
+            NODE_MIN_VERSION, nodejs)
 
         if require:
             raise FatalCheckError(msg)
