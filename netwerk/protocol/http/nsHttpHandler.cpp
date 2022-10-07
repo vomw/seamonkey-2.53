@@ -471,9 +471,9 @@ nsHttpHandler::Init()
 
     nsHttpChannelAuthProvider::InitializePrefs();
 
-    mMisc.AssignLiteral("rv:68.0");
+    mMisc.AssignLiteral("rv:91.0");
 
-    mCompatFirefox.AssignLiteral("Firefox/68.0");
+    mCompatFirefox.AssignLiteral("Firefox/91.0");
 
     nsCOMPtr<nsIXULAppInfo> appInfo =
         do_GetService("@mozilla.org/xre/app-info;1");
