@@ -17,7 +17,7 @@
 #include "nsTArray.h"
 #include "mozISpellI18NUtil.h"
 #include "nsCycleCollectionParticipant.h"
-#include "RemoteSpellCheckEngineChild.h"
+#include "mozilla/RemoteSpellCheckEngineChild.h"
 
 namespace mozilla {
 class RemoteSpellcheckEngineChild;
