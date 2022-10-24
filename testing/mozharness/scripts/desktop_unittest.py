@@ -440,10 +440,6 @@ class DesktopUnittest(TestingMixin, MercurialScript, BlobUploadMixin, MozbaseMix
             if c['headless']:
                 base_cmd.append('--headless')
 
-            # set pluginsPath
-            abs_res_plugins_dir = os.path.join(abs_res_dir, 'plugins')
-            str_format_values['test_plugin_path'] = abs_res_plugins_dir
-
             if suite_category not in c["suite_definitions"]:
                 self.fatal("'%s' not defined in the config!")
 
