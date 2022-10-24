@@ -62,19 +62,6 @@ class RemoteXPCShellTestThread(xpcshell.XPCShellTestThread):
         # env var is set in buildEnvironment
         return self.remoteTmpDir
 
-    def setupPluginsDir(self):
-        if not os.path.isdir(self.pluginsPath):
-            return None
-
-        # making sure tmp dir is set up
-        self.setupTempDir()
-
-        pluginsDir = remoteJoin(self.remoteTmpDir, "plugins")
-        self.device.pushDir(self.pluginsPath, pluginsDir)
-        if self.interactive:
-            self.log.info("plugins dir is %s" % pluginsDir)
-        return pluginsDir
-
     def setupProfileDir(self):
         self.clearRemoteDir(self.profileDir)
         if self.interactive or self.singleFile:
