@@ -93,15 +93,11 @@ public:
     // The app executable
     void SetAppFile(nsIFile* appFile);
     void ClearAppFile() { mAppFile = nullptr; }
-    // An additional custom plugin dir if specified
-    void SetPluginDir(nsIFile* pluginDir);
-    void ClearPluginDir() { mPluginDir = nullptr; }
 
 private:
     nsCOMPtr<nsIFile> mGREDir;
     nsCOMPtr<nsIFile> mGREBinDir;
     nsCOMPtr<nsIFile> mAppDir;
-    nsCOMPtr<nsIFile> mPluginDir;
     nsCOMPtr<nsIFile> mAppFile;
 };
 
@@ -993,18 +989,6 @@ ProcessArgs(AutoJSAPI& jsapi, char** argv, int argc, XPCShellDirProvider* aDirPr
         case 'I':
             // These options are processed in ProcessArgsForCompartment.
             break;
-        case 'p':
-        {
-          // plugins path
-          char* pluginPath = argv[++i];
-          nsCOMPtr<nsIFile> pluginsDir;
-          if (NS_FAILED(XRE_GetFileFromPath(pluginPath, getter_AddRefs(pluginsDir)))) {
-              fprintf(gErrFile, "Couldn't use given plugins dir.\n");
-              return printUsageAndSetExitCode();
-          }
-          aDirProvider->SetPluginDir(pluginsDir);
-          break;
-        }
         default:
             return printUsageAndSetExitCode();
         }
@@ -1386,7 +1370,6 @@ XRE_XPCShellMain(int argc, char** argv, char** envp,
 
         dirprovider.ClearGREDirs();
         dirprovider.ClearAppDir();
-        dirprovider.ClearPluginDir();
         dirprovider.ClearAppFile();
     } // this scopes the nsCOMPtrs
 
@@ -1438,12 +1421,6 @@ void
 XPCShellDirProvider::SetAppDir(nsIFile* appDir)
 {
     mAppDir = appDir;
-}
-
-void
-XPCShellDirProvider::SetPluginDir(nsIFile* pluginDir)
-{
-    mPluginDir = pluginDir;
 }
 
 NS_IMETHODIMP_(MozExternalRefCountType)
@@ -1519,29 +1496,6 @@ XPCShellDirProvider::GetFiles(const char* prop, nsISimpleEnumerator* *result)
             return NS_NewArrayEnumerator(result, dirs);
         }
         return NS_ERROR_FAILURE;
-    } else if (!strcmp(prop, NS_APP_PLUGINS_DIR_LIST)) {
-        nsCOMArray<nsIFile> dirs;
-        // Add the test plugin location passed in by the caller or through
-        // runxpcshelltests.
-        if (mPluginDir) {
-            dirs.AppendObject(mPluginDir);
-        // If there was no path specified, default to the one set up by automation
-        } else {
-            nsCOMPtr<nsIFile> file;
-            bool exists;
-            // We have to add this path, buildbot copies the test plugin directory
-            // to (app)/bin when unpacking test zips.
-            if (mGREDir) {
-                mGREDir->Clone(getter_AddRefs(file));
-                if (NS_SUCCEEDED(mGREDir->Clone(getter_AddRefs(file)))) {
-                    file->AppendNative(NS_LITERAL_CSTRING("plugins"));
-                    if (NS_SUCCEEDED(file->Exists(&exists)) && exists) {
-                        dirs.AppendObject(file);
-                    }
-                }
-            }
-        }
-        return NS_NewArrayEnumerator(result, dirs);
     }
     return NS_ERROR_FAILURE;
 }
