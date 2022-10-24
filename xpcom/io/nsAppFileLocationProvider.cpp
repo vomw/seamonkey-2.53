@@ -42,21 +42,10 @@
 // define default product directory
 #define DEFAULT_PRODUCT_DIR NS_LITERAL_CSTRING(MOZ_USER_DIR)
 
-// Locally defined keys used by nsAppDirectoryEnumerator
-#define NS_USER_PLUGINS_DIR         "UserPlugins"
-
-#ifdef MOZ_WIDGET_COCOA
-#define NS_MACOSX_USER_PLUGIN_DIR   "OSXUserPlugins"
-#define NS_MACOSX_LOCAL_PLUGIN_DIR  "OSXLocalPlugins"
-#elif XP_UNIX
-#define NS_SYSTEM_PLUGINS_DIR       "SysPlugins"
-#endif
-
 #define DEFAULTS_DIR_NAME           NS_LITERAL_CSTRING("defaults")
 #define DEFAULTS_PREF_DIR_NAME      NS_LITERAL_CSTRING("pref")
 #define RES_DIR_NAME                NS_LITERAL_CSTRING("res")
 #define CHROME_DIR_NAME             NS_LITERAL_CSTRING("chrome")
-#define PLUGINS_DIR_NAME            NS_LITERAL_CSTRING("plugins")
 #define SEARCH_DIR_NAME             NS_LITERAL_CSTRING("searchplugins")
 
 //*****************************************************************************
@@ -132,56 +121,7 @@ nsAppFileLocationProvider::GetFile(const char* aProp, bool* aPersistent,
     if (NS_SUCCEEDED(rv)) {
       rv = localFile->AppendRelativeNativePath(CHROME_DIR_NAME);
     }
-  }
-#ifdef MOZ_WIDGET_COCOA
-  else if (nsCRT::strcmp(aProp, NS_MACOSX_USER_PLUGIN_DIR) == 0) {
-    if (::FSFindFolder(kUserDomain, kInternetPlugInFolderType, false,
-                       &fileRef) == noErr) {
-      rv = NS_NewLocalFileWithFSRef(&fileRef, true, getter_AddRefs(macFile));
-      if (NS_SUCCEEDED(rv)) {
-        localFile = macFile;
-      }
-    }
-  } else if (nsCRT::strcmp(aProp, NS_MACOSX_LOCAL_PLUGIN_DIR) == 0) {
-    if (::FSFindFolder(kLocalDomain, kInternetPlugInFolderType, false,
-                       &fileRef) == noErr) {
-      rv = NS_NewLocalFileWithFSRef(&fileRef, true, getter_AddRefs(macFile));
-      if (NS_SUCCEEDED(rv)) {
-        localFile = macFile;
-      }
-    }
-  }
-#else
-  else if (nsCRT::strcmp(aProp, NS_USER_PLUGINS_DIR) == 0) {
-#ifdef ENABLE_SYSTEM_EXTENSION_DIRS
-    rv = GetProductDirectory(getter_AddRefs(localFile));
-    if (NS_SUCCEEDED(rv)) {
-      rv = localFile->AppendRelativeNativePath(PLUGINS_DIR_NAME);
-    }
-#else
-    rv = NS_ERROR_FAILURE;
-#endif
-  }
-#ifdef XP_UNIX
-  else if (nsCRT::strcmp(aProp, NS_SYSTEM_PLUGINS_DIR) == 0) {
-#ifdef ENABLE_SYSTEM_EXTENSION_DIRS
-    static const char* const sysLPlgDir =
-#if defined(HAVE_USR_LIB64_DIR) && defined(__LP64__)
-      "/usr/lib64/mozilla/plugins";
-#elif defined(__OpenBSD__) || defined (__FreeBSD__)
-      "/usr/local/lib/mozilla/plugins";
-#else
-      "/usr/lib/mozilla/plugins";
-#endif
-    rv = NS_NewNativeLocalFile(nsDependentCString(sysLPlgDir),
-                               false, getter_AddRefs(localFile));
-#else
-    rv = NS_ERROR_FAILURE;
-#endif
-  }
-#endif
-#endif
-  else if (nsCRT::strcmp(aProp, NS_APP_SEARCH_DIR) == 0) {
+  } else if (nsCRT::strcmp(aProp, NS_APP_SEARCH_DIR) == 0) {
     rv = CloneMozBinDirectory(getter_AddRefs(localFile));
     if (NS_SUCCEEDED(rv)) {
       rv = localFile->AppendRelativeNativePath(SEARCH_DIR_NAME);
@@ -520,24 +460,6 @@ nsAppFileLocationProvider::GetFiles(const char* aProp,
   *aResult = nullptr;
   nsresult rv = NS_ERROR_FAILURE;
 
-  if (!nsCRT::strcmp(aProp, NS_APP_PLUGINS_DIR_LIST)) {
-#ifdef MOZ_WIDGET_COCOA
-    static const char* keys[] = {
-      NS_MACOSX_USER_PLUGIN_DIR,
-      NS_MACOSX_LOCAL_PLUGIN_DIR,
-      nullptr
-    };
-#else
-#ifdef XP_UNIX
-    static const char* keys[] = { nullptr, NS_USER_PLUGINS_DIR, NS_SYSTEM_PLUGINS_DIR, nullptr };
-#else
-    static const char* keys[] = { nullptr, NS_USER_PLUGINS_DIR, nullptr };
-#endif
-#endif
-    *aResult = new nsAppDirectoryEnumerator(this, keys);
-    NS_ADDREF(*aResult);
-    rv = NS_OK;
-  }
   if (!nsCRT::strcmp(aProp, NS_APP_SEARCH_DIR_LIST)) {
     static const char* keys[] = { nullptr, NS_APP_USER_SEARCH_DIR, nullptr };
     if (!keys[0] && !(keys[0] = PR_GetEnv("MOZ_SEARCH_ENGINE_PATH"))) {
