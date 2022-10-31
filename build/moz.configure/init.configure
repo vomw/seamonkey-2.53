@@ -249,6 +249,7 @@ option(env='PYTHON', nargs=1, help='Python 2.7 interpreter')
 @imports(_from='mozbuild.pythonutil', _import='find_python2_executable')
 @imports(_from='mozbuild.pythonutil', _import='python_executable_version')
 @imports(_from='six', _import='ensure_text')
+@imports(_from='six', _import='PY3')
 def virtualenv_python2(env_python, build_env, mozillabuild, mozconfig, help):
     if help:
         return
@@ -310,11 +311,12 @@ def virtualenv_python2(env_python, build_env, mozillabuild, mozconfig, help):
             die('The PYTHON environment variable does not contain '
                 'a valid path. Cannot find %s', python)
         python = found_python
-        try:
-            version = python_executable_version(python).version
-        except Exception as e:
-            raise FatalCheckError(
-                'could not determine version of given PYTHON: %s' % e)
+        if PY3:
+            try:
+                version = python_executable_version(python).version
+            except Exception as e:
+                raise FatalCheckError(
+                    'could not determine version of given PYTHON: %s' % e)
     elif mozillabuild:
         # MozillaBuild provides a Python 2.
         python = normsep('%s/python/python2.exe' % mozillabuild)
