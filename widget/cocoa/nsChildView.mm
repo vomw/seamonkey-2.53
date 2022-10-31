@@ -218,24 +218,6 @@ static NSMutableDictionary* sNativeKeyEventsMap =
 + (BOOL)_shouldZoomOnDoubleClick; // present on 10.7 and above
 @end
 
-// Starting with 10.7 the bottom corners of all windows are rounded.
-// Unfortunately, the standard rounding that OS X applies to OpenGL views
-// does not use anti-aliasing and looks very crude. Since we want a smooth,
-// anti-aliased curve, we'll draw it ourselves.
-// Additionally, we need to turn off the OS-supplied rounding because it
-// eats into our corner's curve. We do that by overriding an NSSurface method.
-@interface NSSurface @end
-
-@implementation NSSurface(DontCutOffCorners)
-- (CGSRegionObj)_createRoundedBottomRegionForRect:(CGRect)rect
-{
-  // Create a normal rect region without rounded bottom corners.
-  CGSRegionObj region;
-  CGSNewRegionWithRect(&rect, &region);
-  return region;
-}
-@end
-
 #pragma mark -
 
 // Flips a screen coordinate from a point in the cocoa coordinate system (bottom-left rect) to a point
@@ -3237,15 +3219,10 @@ NSEvent* gLastDragMouseDownEvent = nil;
   if (!mGLContext) {
     mGLContext = aGLContext;
     [mGLContext retain];
-    mNeedsGLUpdate = true;
+    mNeedsGLUpdate = YES;
   }
 
   CGLLockContext((CGLContextObj)[aGLContext CGLContextObj]);
-
-  if (mNeedsGLUpdate) {
-    [self updateGLContext];
-    mNeedsGLUpdate = NO;
-  }
 
   return true;
 
@@ -3384,12 +3361,6 @@ NSEvent* gLastDragMouseDownEvent = nil;
   return YES;
 }
 
--(void)updateGLContext
-{
-  [mGLContext setView:mPixelHostingView];
-  [mGLContext update];
-}
-
 - (void)_surfaceNeedsUpdate:(NSNotification*)notification
 {
   if (mGLContext) {
@@ -3490,6 +3461,13 @@ NSEvent* gLastDragMouseDownEvent = nil;
     LayoutDeviceIntRect geckoBounds = mGeckoChild->GetBounds();
     LayoutDeviceIntRegion region(geckoBounds);
     mGeckoChild->PaintWindow(region);
+
+    if (mNeedsGLUpdate) {
+        [mGLContext setView:mPixelHostingView];
+        [mGLContext update];
+        mNeedsGLUpdate = NO;
+    }
+
     return;
   }
 
