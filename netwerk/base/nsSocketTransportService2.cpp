@@ -578,6 +578,18 @@ NS_IMPL_ISUPPORTS(nsSocketTransportService,
                   nsPISocketTransportService,
                   nsIObserver)
 
+static uint32_t GetThreadStackSize() {
+#ifdef XP_WIN
+  const uint32_t kWindowsThreadStackSize = 512 * 1024;
+  // We can remove this custom stack size when DEFAULT_STACK_SIZE is increased.
+  static_assert(kWindowsThreadStackSize > nsIThreadManager::DEFAULT_STACK_SIZE,
+                "can remove custom stack size now");
+  return kWindowsThreadStackSize;
+#else
+  return nsIThreadManager::DEFAULT_STACK_SIZE;
+#endif
+}
+
 // called from main thread only
 NS_IMETHODIMP
 nsSocketTransportService::Init()
@@ -594,7 +606,9 @@ nsSocketTransportService::Init()
         return NS_ERROR_UNEXPECTED;
 
     nsCOMPtr<nsIThread> thread;
-    nsresult rv = NS_NewNamedThread("Socket Thread", getter_AddRefs(thread), this);
+    nsresult rv = NS_NewNamedThread("Socket Thread", getter_AddRefs(thread), this,
+                                    GetThreadStackSize());
+
     if (NS_FAILED(rv)) return rv;
 
     {
