@@ -1,0 +1,20 @@
+--- WebSocketChannel.cpp
++++ WebSocketChannel.cpp
+@@ -1220,24 +1220,17 @@ WebSocketChannel::~WebSocketChannel() {
+   mListenerMT = nullptr;
+ 
+   NS_ReleaseOnMainThread("WebSocketChannel::mService", mService.forget());
+-  nsCOMPtr<nsIEventTarget> target;
+-  {
+-    auto lock = mTargetThread.Lock();
+-    target.swap(*lock);
+-  }
+-  NS_ReleaseOnMainThread("WebSocketChannel::mTargetThread", target.forget());
+ }
+ 
+ NS_IMETHODIMP
+ WebSocketChannel::Observe(nsISupports* subject, const char* topic,
+                           const char16_t* data) {
+   LOG(("WebSocketChannel::Observe [topic=\"%s\"]\n", topic));
+ 
+   if (strcmp(topic, NS_NETWORK_LINK_TOPIC) == 0) {
