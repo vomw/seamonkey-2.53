@@ -1232,10 +1232,6 @@ WebSocketChannel::~WebSocketChannel()
 
   mListenerMT = nullptr;
 
-  NS_ReleaseOnMainThreadSystemGroup("WebSocketChannel::mLoadGroup",
-                                    mLoadGroup.forget());
-  NS_ReleaseOnMainThreadSystemGroup("WebSocketChannel::mLoadInfo",
-                                    mLoadInfo.forget());
   NS_ReleaseOnMainThreadSystemGroup("WebSocketChannel::mService",
                                     mService.forget());
 }
