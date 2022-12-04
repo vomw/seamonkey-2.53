@@ -24,7 +24,7 @@ function initWizard() {
     gProfileService = Cc[ToolkitProfileService].getService(Ci.nsIToolkitProfileService);
     gProfileManagerBundle = document.getElementById("bundle_profileManager");
 
-    gDefaultProfileParent = Services.dirsvc.get("DefProfRt", I.nsIFile);
+    gDefaultProfileParent = Services.dirsvc.get("DefProfRt", Ci.nsIFile);
 
     // Initialize the profile location display.
     gProfileDisplay = document.getElementById("profileDisplay").firstChild;
