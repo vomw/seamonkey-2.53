@@ -761,12 +761,10 @@ nsDragService::GetData(nsITransferable * aTransferable,
                 // Dragging and dropping from the file manager would cause us
                 // to parse the source text as a nsIFile URL.
                 if (flavorStr.EqualsLiteral(kFileMime)) {
-                    gdkFlavor = gdk_atom_intern(kTextMime, FALSE);
+                    MOZ_LOG(sDragLm, LogLevel::Debug,
+                           ("  conversion %s => %s", kFileMime, gTextUriListType));
+                    gdkFlavor = gdk_atom_intern(gTextUriListType, FALSE);
                     GetTargetDragData(gdkFlavor);
-                    if (!mTargetDragData) {
-                        gdkFlavor = gdk_atom_intern(gTextUriListType, FALSE);
-                        GetTargetDragData(gdkFlavor);
-                    }
                     if (mTargetDragData) {
                         const char* text = static_cast<char*>(mTargetDragData);
                         char16_t* convertedText = nullptr;
@@ -1063,8 +1061,7 @@ nsDragService::IsDataFlavorSupported(const char *aDataFlavor,
         if (!*_retval &&
             name &&
             (strcmp(name, kTextMime) == 0) &&
-            ((strcmp(aDataFlavor, kUnicodeMime) == 0) ||
-             (strcmp(aDataFlavor, kFileMime) == 0))) {
+             (strcmp(aDataFlavor, kUnicodeMime) == 0)) {
             MOZ_LOG(sDragLm, LogLevel::Debug,
                    ("good! ( it's text plain and we're checking \
                    against text/unicode or application/x-moz-file)\n"));
