@@ -15,7 +15,6 @@ XPCOMUtils.defineLazyModuleGetters(this, {
   LanguageDetector: "resource:///modules/translation/LanguageDetector.jsm",
   MessageChannel: "resource://gre/modules/MessageChannel.jsm",
   Schemas: "resource://gre/modules/Schemas.jsm",
-  TelemetryStopwatch: "resource://gre/modules/TelemetryStopwatch.jsm",
   WebNavigationFrames: "resource://gre/modules/WebNavigationFrames.jsm",
 });
 
@@ -68,7 +67,6 @@ XPCOMUtils.defineLazyGetter(this, "console", ExtensionUtils.getConsole);
 var DocumentManager;
 
 const CATEGORY_EXTENSION_SCRIPTS_CONTENT = "webextension-scripts-content";
-const CONTENT_SCRIPT_INJECTION_HISTOGRAM = "WEBEXT_CONTENT_SCRIPT_INJECTION_MS";
 
 var apiManager = new class extends SchemaAPIManager {
   constructor() {
@@ -475,7 +473,6 @@ class Script {
 
     // The evaluations below may throw, in which case the promise will be
     // automatically rejected.
-    TelemetryStopwatch.start(CONTENT_SCRIPT_INJECTION_HISTOGRAM, context);
     try {
       for (let script of scripts) {
         result = script.executeInGlobal(context.cloneScope);
@@ -484,9 +481,7 @@ class Script {
       if (this.matcher.jsCode) {
         result = Cu.evalInSandbox(this.matcher.jsCode, context.cloneScope, "latest");
       }
-    } finally {
-      TelemetryStopwatch.finish(CONTENT_SCRIPT_INJECTION_HISTOGRAM, context);
-    }
+    } finally {}
 
     await cssPromise;
     return result;
