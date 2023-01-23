@@ -7,17 +7,8 @@
 # Makefile.in uses a misc target through test_addons_TARGET.
 HAS_MISC_RULE = True
 
-EXTRA_JS_MODULES.sdk += [
-    'source/app-extension/bootstrap.js',
-]
-
 EXTRA_JS_MODULES.sdk.system += [
     'source/modules/system/Startup.js',
-]
-
-EXTRA_JS_MODULES.commonjs.method.test += [
-    'source/lib/method/test/browser.js',
-    'source/lib/method/test/common.js',
 ]
 
 EXTRA_JS_MODULES.commonjs.sdk.deprecated += [
@@ -67,17 +58,6 @@ EXTRA_JS_MODULES.commonjs.sdk.tabs += [
     'source/lib/sdk/tabs/worker.js',
 ]
 
-EXTRA_JS_MODULES.commonjs.sdk.test += [
-    'source/lib/sdk/test/assert.js',
-    'source/lib/sdk/test/harness.js',
-    'source/lib/sdk/test/httpd.js',
-    'source/lib/sdk/test/loader.js',
-    'source/lib/sdk/test/memory.js',
-    'source/lib/sdk/test/options.js',
-    'source/lib/sdk/test/runner.js',
-    'source/lib/sdk/test/utils.js',
-]
-
 EXTRA_JS_MODULES.commonjs.sdk.ui += [
     'source/lib/sdk/ui/component.js',
     'source/lib/sdk/ui/frame.js',
@@ -119,7 +99,6 @@ EXTRA_JS_MODULES.commonjs.sdk.windows += [
 
 EXTRA_JS_MODULES.commonjs += [
     'source/lib/index.js',
-    'source/lib/test.js',
 ]
 
 EXTRA_JS_MODULES.commonjs.sdk += [
@@ -150,14 +129,6 @@ EXTRA_JS_MODULES.commonjs.diffpatcher += [
     'source/lib/diffpatcher/index.js',
     'source/lib/diffpatcher/patch.js',
     'source/lib/diffpatcher/rebase.js',
-]
-
-EXTRA_JS_MODULES.commonjs.diffpatcher.test += [
-    'source/lib/diffpatcher/test/common.js',
-    'source/lib/diffpatcher/test/diff.js',
-    'source/lib/diffpatcher/test/index.js',
-    'source/lib/diffpatcher/test/patch.js',
-    'source/lib/diffpatcher/test/tap.js',
 ]
 
 EXTRA_JS_MODULES.commonjs.framescript += [
@@ -211,7 +182,6 @@ EXTRA_JS_MODULES.commonjs.sdk += [
     'source/lib/sdk/simple-storage.js',
     'source/lib/sdk/system.js',
     'source/lib/sdk/tabs.js',
-    'source/lib/sdk/test.js',
     'source/lib/sdk/timers.js',
     'source/lib/sdk/ui.js',
     'source/lib/sdk/url.js',
