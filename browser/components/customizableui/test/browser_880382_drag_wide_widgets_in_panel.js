@@ -24,8 +24,7 @@ add_task(async function() {
                              "preferences-button",
                              "add-ons-button",
                              "developer-button",
-                             "sync-button",
-                             "webcompat-reporter-button"
+                             "sync-button"
                             ];
   removeNonReleaseButtons(placementsAfterMove);
   simulateItemDrag(zoomControls, printButton);
@@ -53,8 +52,7 @@ add_task(async function() {
                              "preferences-button",
                              "add-ons-button",
                              "developer-button",
-                             "sync-button",
-                             "webcompat-reporter-button"
+                             "sync-button"
                             ];
   removeNonReleaseButtons(placementsAfterMove);
   simulateItemDrag(zoomControls, savePageButton);
@@ -80,8 +78,7 @@ add_task(async function() {
                              "preferences-button",
                              "add-ons-button",
                              "developer-button",
-                             "sync-button",
-                             "webcompat-reporter-button"
+                             "sync-button"
                             ];
   removeNonReleaseButtons(placementsAfterMove);
   simulateItemDrag(zoomControls, newWindowButton);
@@ -106,8 +103,7 @@ add_task(async function() {
                              "preferences-button",
                              "add-ons-button",
                              "developer-button",
-                             "sync-button",
-                             "webcompat-reporter-button"
+                             "sync-button"
                             ];
   removeNonReleaseButtons(placementsAfterMove);
   simulateItemDrag(zoomControls, historyPanelMenu);
@@ -136,8 +132,7 @@ add_task(async function() {
                              "preferences-button",
                              "add-ons-button",
                              "developer-button",
-                             "sync-button",
-                             "webcompat-reporter-button"
+                             "sync-button"
                             ];
   removeNonReleaseButtons(placementsAfterMove);
   simulateItemDrag(zoomControls, preferencesButton);
@@ -166,8 +161,7 @@ add_task(async function() {
                                "preferences-button",
                                "add-ons-button",
                                "developer-button",
-                               "sync-button",
-                               "webcompat-reporter-button"
+                               "sync-button"
                               ];
   removeNonReleaseButtons(placementsAfterInsert);
   simulateItemDrag(openFileButton, zoomControls);
@@ -208,8 +202,7 @@ add_task(async function() {
                                "preferences-button",
                                "add-ons-button",
                                "developer-button",
-                               "sync-button",
-                               "webcompat-reporter-button"
+                               "sync-button"
                               ];
   removeNonReleaseButtons(placementsAfterInsert);
   simulateItemDrag(openFileButton, editControls);
@@ -247,8 +240,7 @@ add_task(async function() {
                              "preferences-button",
                              "add-ons-button",
                              "developer-button",
-                             "sync-button",
-                             "webcompat-reporter-button"
+                             "sync-button"
                             ];
   removeNonReleaseButtons(placementsAfterMove);
   simulateItemDrag(editControls, zoomControls);
@@ -274,8 +266,7 @@ add_task(async function() {
                              "preferences-button",
                              "add-ons-button",
                              "developer-button",
-                             "sync-button",
-                             "webcompat-reporter-button"
+                             "sync-button"
                             ];
   removeNonReleaseButtons(placementsAfterMove);
   simulateItemDrag(editControls, newWindowButton);
@@ -304,8 +295,7 @@ add_task(async function() {
                              "preferences-button",
                              "add-ons-button",
                              "developer-button",
-                             "sync-button",
-                             "webcompat-reporter-button"
+                             "sync-button"
                             ];
   removeNonReleaseButtons(placementsAfterMove);
   simulateItemDrag(editControls, privateBrowsingButton);
@@ -334,8 +324,7 @@ add_task(async function() {
                              "preferences-button",
                              "add-ons-button",
                              "developer-button",
-                             "sync-button",
-                             "webcompat-reporter-button"
+                             "sync-button"
                             ];
   removeNonReleaseButtons(placementsAfterMove);
   simulateItemDrag(editControls, savePageButton);
@@ -366,16 +355,10 @@ add_task(async function editControlsToPanelEmptySpace() {
                              "sync-button",
                             ];
   removeNonReleaseButtons(placementsAfterMove);
-  if (isNotReleaseOrBeta()) {
-    CustomizableUI.removeWidgetFromArea("webcompat-reporter-button");
-  }
   simulateItemDrag(editControls, panel);
   assertAreaPlacements(CustomizableUI.AREA_PANEL, placementsAfterMove);
   let zoomControls = document.getElementById("zoom-controls");
   simulateItemDrag(editControls, zoomControls);
-  if (isNotReleaseOrBeta()) {
-    CustomizableUI.addWidgetToArea("webcompat-reporter-button", CustomizableUI.AREA_PANEL);
-  }
   ok(CustomizableUI.inDefaultState, "Should still be in default state.");
 });
 
@@ -396,8 +379,7 @@ add_task(async function() {
                              "preferences-button",
                              "add-ons-button",
                              "developer-button",
-                             "sync-button",
-                             "webcompat-reporter-button",
+                             "sync-button"
                             ];
   removeNonReleaseButtons(placementsAfterMove);
   let paletteChildElementCount = palette.childElementCount;
@@ -425,7 +407,7 @@ add_task(async function editControlsToPanelPlaceholders() {
   let numPlaceholders = 2;
   for (let i = 0; i < numPlaceholders; i++) {
     // This test relies on there being a specific number of widgets in the
-    // panel. The addition of sync-button and webcompat-reporter-button screwed
+    // panel. The addition of sync-button screwed
     // this up, so we remove them here. We should either fix the tests to not
     // rely on the specific layout, or fix bug 1007910 which would change the
     // placeholder logic in different ways. Bug 1229236 is for these tests to
@@ -475,8 +457,8 @@ add_task(async function() {
 // Dragging a small button onto the last big button should work.
 add_task(async function() {
   // Bug 1007910 requires there be a placeholder on the final row for this
-  // test to work as written. The addition of sync-button and
-  // webcompat-reporter-button meant that's not true so we remove them from
+  // test to work as written. The addition of sync-button
+  // meant that's not true so we remove them from
   // here. Bug 1229236 is for these tests to be smarter.
   removeNonOriginalButtons();
   await startCustomizing();
