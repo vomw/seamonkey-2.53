@@ -1,0 +1,38 @@
+--- CodeGenerator.cpp
++++ CodeGenerator.cpp
+@@ -352,16 +352,17 @@ void CodeGenerator::callVMInternal(VMFun
+   } else {
+     masm.pushStaticFrameDescriptor(FrameType::IonJS, ExitFrameLayout::Size());
+   }
+ 
+   // Call the wrapper function.  The wrapper is in charge to unwind the stack
+   // when returning from the call.  Failures are handled with exceptions based
+   // on the return value of the C functions.  To guard the outcome of the
+   // returned value, use another LIR instruction.
++  ensureOsiSpace();
+   uint32_t callOffset = masm.callJit(code);
+   markSafepointAt(callOffset, ins);
+ 
+ #ifdef DEBUG
+   // Reset the disallowArbitraryCode flag after the call.
+   {
+     const void* addr = gen->jitRuntime()->addressOfDisallowArbitraryCode();
+     masm.push(ReturnReg);
+@@ -17058,16 +17066,17 @@ void CodeGenerator::emitIonToWasmCallBas
+     }
+   }
+ 
+   WasmInstanceObject* instObj = lir->mir()->instanceObject();
+ 
+   Register scratch = ToRegister(lir->temp());
+ 
+   uint32_t callOffset;
++  ensureOsiSpace();
+   GenerateDirectCallFromJit(masm, funcExport, instObj->instance(), stackArgs,
+                             scratch, &callOffset);
+ 
+   // Add the instance object to the constant pool, so it is transferred to
+   // the owning IonScript and so that it gets traced as long as the IonScript
+   // lives.
+ 
+   uint32_t unused;
