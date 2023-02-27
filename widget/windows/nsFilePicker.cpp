@@ -512,7 +512,14 @@ nsFilePicker::ShowFilePicker(const nsString& aInitialDir)
   
   // default extension to append to new files
   if (!mDefaultExtension.IsEmpty()) {
-    dialog->SetDefaultExtension(mDefaultExtension.get());
+    // We don't want environment variables expanded in the extension either.
+    nsAutoString sanitizedExtension(mDefaultExtension);
+    sanitizedExtension.ReplaceChar('%', '_');
+
+    HRESULT hr = dialog->SetDefaultExtension(sanitizedExtension.get());
+    if (FAILED(hr)) {
+      return false;
+    }
   } else if (IsDefaultPathHtml()) {
     dialog->SetDefaultExtension(L"html");
   }
