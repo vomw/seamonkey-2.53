@@ -3,6 +3,7 @@ build/pymake
 devtools/client/debugger/flow-typed/
 devtools/shared/jsbeautify/
 dom/media/platforms/ffmpeg/ffmpeg59/
+dom/media/platforms/ffmpeg/ffmpeg60/
 extensions/spellcheck/hunspell/src/
 gfx/angle/
 gfx/cairo/
