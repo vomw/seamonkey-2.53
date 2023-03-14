@@ -29,13 +29,12 @@ private:
                           char **aLang,
                           nsAString& aResult);
 
-  nsresult DoParameterInternal(const char *aHeaderValue,
-                               const char *aParamName,
-                               ParamDecoding aDecoding,
-                               char **aCharset,
-                               char **aLang,
-                               char **aResult);
+  static nsresult DoParameterInternal(const nsACString& aHeaderVal,
+                                      const char* aParamName,
+                                      ParamDecoding aDecoding, char** aCharset,
+                                      char** aLang, char** aResult);
 
+  static bool ContainsTrailingCharPastNull(const nsACString& aVal);
 };
 
 #endif
