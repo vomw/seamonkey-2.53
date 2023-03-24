@@ -1124,14 +1124,14 @@ MOZ_ALWAYS_INLINE bool
 CheckRecursionLimitConservative(JSContext* cx)
 {
     return CheckRecursionLimit(cx, GetNativeStackLimit(cx, JS::StackForUntrustedScript,
-                                                       -1024 * int(sizeof(size_t))));
+                                                       -4096 * int(sizeof(size_t))));
 }
 
 MOZ_ALWAYS_INLINE bool
 CheckRecursionLimitConservativeDontReport(JSContext* cx)
 {
     return CheckRecursionLimitDontReport(GetNativeStackLimit(cx, JS::StackForUntrustedScript,
-                                                             -1024 * int(sizeof(size_t))));
+                                                             -4096 * int(sizeof(size_t))));
 }
 
 JS_FRIEND_API(void)
