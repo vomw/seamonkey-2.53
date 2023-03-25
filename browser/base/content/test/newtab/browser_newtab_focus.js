@@ -44,36 +44,3 @@ function countFocus(aExpectedCount) {
   ok(focusCount == aExpectedCount || focusCount == (aExpectedCount + 1),
      "Validate focus count in the new tab page.");
 }
-
-function promiseNoMuteNotificationOnFirstSession() {
-  return SpecialPowers.pushPrefEnv({set: [["browser.onboarding.notification.mute-duration-on-first-session-ms", 0]]});
-}
-
-/**
- * Wait for the onboarding tour notification opens
- */
-function promiseTourNotificationOpened(browser) {
-  function isOpened() {
-    let doc = content && content.document;
-    let notification = doc.querySelector("#onboarding-notification-bar");
-    if (notification && notification.classList.contains("onboarding-opened")) {
-      ok(true, "Should open tour notification");
-      return Promise.resolve();
-    }
-    return new Promise(resolve => {
-      let observer = new content.MutationObserver(mutations => {
-        mutations.forEach(mutation => {
-          let bar = Array.from(mutation.addedNodes)
-                         .find(node => node.id == "onboarding-notification-bar");
-          if (bar && bar.classList.contains("onboarding-opened")) {
-            observer.disconnect();
-            ok(true, "Should open tour notification");
-            resolve();
-          }
-        });
-      });
-      observer.observe(doc.body, { childList: true });
-    });
-  }
-  return ContentTask.spawn(browser, {}, isOpened);
-}
