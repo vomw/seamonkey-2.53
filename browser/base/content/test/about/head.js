@@ -148,7 +148,3 @@ function waitForDocLoadAndStopIt(aExpectedURL, aBrowser = gBrowser.selectedBrows
     info("waitForDocLoadAndStopIt: Waiting for URL: " + aExpectedURL);
   });
 }
-
-function promiseDisableOnboardingTours() {
-  return SpecialPowers.pushPrefEnv({set: [["browser.onboarding.enabled", false]]});
-}

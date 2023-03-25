@@ -66,7 +66,7 @@ var kVersion = 7;
 /**
  * Buttons removed from built-ins by version they were removed. kVersion must be
  * bumped any time a new id is added to this. Use the button id as key, and
- * version the button is removed in as the value.  e.g. "pocket-button": 5
+ * version the button is removed in as the value.  e.g. "newtab-button": 5
  */
 var ObsoleteBuiltinButtons = {
   // Uncomment call to _markObsoleteBuiltinButtonsSeen if adding something here.
@@ -245,13 +245,6 @@ var CustomizableUIInternal = {
     }
     if (AppConstants.MOZ_DEV_EDITION) {
       navbarPlacements.splice(2, 0, "developer-button");
-    }
-
-    // Place this last, when createWidget is called for pocket, it will
-    // append to the toolbar.
-    if (Services.prefs.getPrefType("extensions.pocket.enabled") != Services.prefs.PREF_INVALID &&
-        Services.prefs.getBoolPref("extensions.pocket.enabled")) {
-        navbarPlacements.push("pocket-button");
     }
 
     this.registerArea(CustomizableUI.AREA_NAVBAR, {
