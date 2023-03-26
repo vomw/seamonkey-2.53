@@ -19,7 +19,6 @@ XPCOMUtils.defineLazyModuleGetters(this, {
   AsyncShutdown: "resource://gre/modules/AsyncShutdown.jsm",
   TelemetryController: "resource://gre/modules/TelemetryController.jsm",
   TelemetryStorage: "resource://gre/modules/TelemetryStorage.jsm",
-  GCTelemetry: "resource://gre/modules/GCTelemetry.jsm",
   TelemetryEnvironment: "resource://gre/modules/TelemetryEnvironment.jsm",
   TelemetryReportingPolicy: "resource://gre/modules/TelemetryReportingPolicy.jsm",
 });
@@ -1256,11 +1255,6 @@ var Impl = {
         payloadObj.slowSQLStartup = this._slowSQLStartup;
       }
 
-      if (!this._isClassicReason(reason)) {
-        payloadObj.processes.parent.gc = protect(() => GCTelemetry.entries("main", clearSubsession));
-        payloadObj.processes.content.gc = protect(() => GCTelemetry.entries("content", clearSubsession));
-      }
-
       // Adding captured stacks to the payload only if any exist and clearing
       // captures for this sub-session.
       let stacks = protect(() => Telemetry.snapshotCapturedStacks(true));
@@ -1426,10 +1420,6 @@ var Impl = {
         this.attachObservers();
         this.gatherMemory();
 
-        if (Telemetry.canRecordExtended) {
-          GCTelemetry.init();
-        }
-
         Telemetry.asyncFetchTelemetryData(function() {});
 
         if (IS_UNIFIED_TELEMETRY) {
@@ -1497,9 +1487,6 @@ var Impl = {
       this.attachObservers();
       this.gatherMemory();
 
-      if (Telemetry.canRecordExtended) {
-        GCTelemetry.init();
-      }
     }, testing ? TELEMETRY_TEST_DELAY : TELEMETRY_DELAY,
     testing ? 0 : undefined);
 
@@ -1628,8 +1615,6 @@ var Impl = {
         this._log.warn("uninstall - Failed to remove " + topic, e);
       }
     }
-
-    GCTelemetry.shutdown();
   },
 
   getPayload: function getPayload(reason, clearSubsession) {
