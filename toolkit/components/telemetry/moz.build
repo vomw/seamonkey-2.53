@@ -52,11 +52,6 @@ SOURCES += [
     'other/WebrtcTelemetry.cpp',
 ]
 
-EXTRA_COMPONENTS += [
-    'TelemetryStartup.js',
-    'TelemetryStartup.manifest'
-]
-
 EXTRA_JS_MODULES += [
     'app/TelemetryArchive.jsm',
     'app/TelemetryController.jsm',
