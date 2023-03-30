@@ -55,6 +55,7 @@ ChooseValidatorCompileOptions(const ShBuiltInResources& resources,
         // Work around that Mac drivers handle struct scopes incorrectly.
         options |= SH_REGENERATE_STRUCT_NAMES;
         options |= SH_INIT_OUTPUT_VARIABLES;
+        options |= SH_INIT_GL_POINT_SIZE;
 
         // Work around that Intel drivers on Mac OSX handle for-loop incorrectly.
         if (gl->Vendor() == gl::GLVendor::Intel) {
