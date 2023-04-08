@@ -37,7 +37,7 @@
 
 #include "js/Conversions.h"
 #include "js/Date.h"
-#include "util/Text.h"
+// #include "util/Text.h"
 #include "vm/DateTime.h"
 #include "vm/GlobalObject.h"
 #include "vm/Interpreter.h"
