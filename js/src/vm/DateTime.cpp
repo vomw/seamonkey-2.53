@@ -37,7 +37,7 @@
 #include "unicode/unistr.h"
 #endif /* JS_HAS_INTL_API && (!MOZ_SYSTEM_ICU || defined(ICU_TZ_HAS_RECREATE_DEFAULT)) */
  
-#include "util/Text.h"
+// #include "util/Text.h"
 #include "vm/MutexIDs.h"
 
 static bool
