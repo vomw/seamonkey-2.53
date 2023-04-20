@@ -146,7 +146,7 @@ dependencies = [
  "log 0.3.9",
  "peeking_take_while",
  "proc-macro2",
- "quote 0.4.2",
+ "quote",
  "regex",
  "which",
 ]
@@ -361,9 +361,9 @@ dependencies = [
  "phf",
  "proc-macro2",
  "procedural-masquerade",
- "quote 0.4.2",
+ "quote",
  "smallvec",
- "syn 0.12.12",
+ "syn",
 ]
 
 [[package]]
@@ -445,8 +445,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "167dd3e235c2f1da16a635c282630452cdf49191eb05711de1bcd1d3d5068c00"
 dependencies = [
  "ident_case",
- "quote 0.4.2",
- "syn 0.12.12",
+ "quote",
+ "syn",
 ]
 
 [[package]]
@@ -456,8 +456,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c53edaba455f6073a10c27c72440860eb3f60444f8c8660a391032eeae744d82"
 dependencies = [
  "darling_core",
- "quote 0.4.2",
- "syn 0.12.12",
+ "quote",
+ "syn",
 ]
 
 [[package]]
@@ -938,8 +938,8 @@ dependencies = [
 name = "malloc_size_of_derive"
 version = "0.0.1"
 dependencies = [
- "quote 0.4.2",
- "syn 0.12.12",
+ "quote",
+ "syn",
  "synstructure",
 ]
 
@@ -1279,7 +1279,7 @@ version = "0.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cd07deb3c6d1d9ff827999c7f9b04cdfd66b1b17ae508e14fe47b620f2282ae0"
 dependencies = [
- "unicode-xid 0.1.0",
+ "unicode-xid",
 ]
 
 [[package]]
@@ -1302,12 +1302,6 @@ version = "0.1.0"
 dependencies = [
  "libc",
 ]
-
-[[package]]
-name = "quote"
-version = "0.3.15"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7a6e920b65c65f10b2ae65c831a81a073a89edd28c7cce89475bff467ab4167a"
 
 [[package]]
 name = "quote"
@@ -1521,9 +1515,9 @@ version = "1.0.35"
 source = "git+https://github.com/servo/serde?branch=deserialize_from_enums5#de4534b21f263752ed3b641c3c07e012574985bf"
 dependencies = [
  "proc-macro2",
- "quote 0.4.2",
+ "quote",
  "serde_derive_internals",
- "syn 0.12.12",
+ "syn",
 ]
 
 [[package]]
@@ -1532,7 +1526,7 @@ version = "0.22.1"
 source = "git+https://github.com/servo/serde?branch=deserialize_from_enums5#de4534b21f263752ed3b641c3c07e012574985bf"
 dependencies = [
  "proc-macro2",
- "syn 0.12.12",
+ "syn",
 ]
 
 [[package]]
@@ -1634,8 +1628,8 @@ name = "style_derive"
 version = "0.0.1"
 dependencies = [
  "darling",
- "quote 0.4.2",
- "syn 0.12.12",
+ "quote",
+ "syn",
  "synstructure",
 ]
 
@@ -1655,33 +1649,13 @@ dependencies = [
 
 [[package]]
 name = "syn"
-version = "0.11.11"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d3b891b9015c88c576343b9b3e41c2c11a51c219ef067b264bd9c8aa9b441dad"
-dependencies = [
- "quote 0.3.15",
- "synom",
- "unicode-xid 0.0.4",
-]
-
-[[package]]
-name = "syn"
 version = "0.12.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9e1c669ed757c0ebd04337f6a5bb972d05e0c08fe2540dd3ee3dd9e4daf1604c"
 dependencies = [
  "proc-macro2",
- "quote 0.4.2",
- "unicode-xid 0.1.0",
-]
-
-[[package]]
-name = "synom"
-version = "0.11.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "27e31aa4b09b9f4cb12dff3c30ba503e17b1a624413d764d32dab76e3920e5bc"
-dependencies = [
- "unicode-xid 0.0.4",
+ "quote",
+ "unicode-xid",
 ]
 
 [[package]]
@@ -1691,9 +1665,9 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "010366096045d8250555904c58da03377289e7f4b2ce7a5b1027e2b532f41000"
 dependencies = [
  "proc-macro2",
- "quote 0.4.2",
- "syn 0.12.12",
- "unicode-xid 0.1.0",
+ "quote",
+ "syn",
+ "unicode-xid",
 ]
 
 [[package]]
@@ -1849,12 +1823,6 @@ name = "unicode-width"
 version = "0.1.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bf3a113775714a22dcb774d8ea3655c53a32debae63a063acc00a91cc586245f"
-
-[[package]]
-name = "unicode-xid"
-version = "0.0.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8c1f860d7d29cf02cb2f3f359fd35991af3d30bac52c57d265a3c461074cb4dc"
 
 [[package]]
 name = "unicode-xid"
