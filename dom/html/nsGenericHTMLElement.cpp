@@ -1696,6 +1696,7 @@ nsGenericHTMLFormElement::~nsGenericHTMLFormElement()
 {
   if (mFieldSet) {
     mFieldSet->RemoveElement(this);
+    mFieldSet = nullptr;
   }
 
   // Check that this element doesn't know anything about its form at this point.
