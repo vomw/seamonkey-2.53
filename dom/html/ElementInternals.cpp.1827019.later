@@ -1,0 +1,16 @@
+--- ElementInternals.cpp
++++ ElementInternals.cpp
+@@ -405,12 +405,13 @@ void ElementInternals::UpdateBarredFromC
+ 
+ void ElementInternals::Unlink() {
+   if (mForm) {
+     // Don't notify, since we're being destroyed in any case.
+     ClearForm(true, true);
+   }
+   if (mFieldSet) {
+     mFieldSet->RemoveElement(mTarget);
++    mFieldSet = nullptr;
+   }
+ }
+ 
+ }  // namespace mozilla::dom
