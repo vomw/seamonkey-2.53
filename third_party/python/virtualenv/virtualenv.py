@@ -1673,6 +1673,11 @@ def install_python(home_dir, lib_dir, inc_dir, bin_dir, site_packages, clear, sy
             else:
                 copyfile(py_executable, full_pth, symlink)
 
+    # Create the pyvenv.cfg file. This is a hack to let Python 3.11 behave more like
+    # the versions before in our non-standard virtualenv.
+    pyvenv_content = "home = %s\ninclude-system-site-packages = false" % (bin_dir, )
+    writefile(join(bin_dir, "pyvenv.cfg"), pyvenv_content)
+
     cmd = [
         py_executable,
         "-c",
