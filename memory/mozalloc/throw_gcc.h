@@ -8,6 +8,8 @@
 #ifndef mozilla_throw_gcc_h
 #define mozilla_throw_gcc_h
 
+#if !defined(_LIBCPP_VERSION) || _LIBCPP_VERSION < 14000
+
 #include "mozilla/Attributes.h"
 
 #include <stdio.h>              // snprintf
@@ -161,5 +163,7 @@ MOZ_THROW_NORETURN MOZ_EXPORT MOZ_ALWAYS_INLINE void __throw_regex_error(
 
 #undef MOZ_THROW_NORETURN
 #undef MOZ_THROW_INLINE
+
+#endif  // _LIBCPP_VERSION check
 
 #endif  // mozilla_throw_gcc_h
