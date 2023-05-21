@@ -65,14 +65,18 @@ InterfaceType()        - construct a new object representing a type that
 
 """
 
-from __future__ import with_statement
+from __future__ import print_function, with_statement
+
 import os
+import six
 import sys
 import struct
 import operator
 
+from collections import OrderedDict
+
 # header magic
-XPT_MAGIC = "XPCOM\nTypeLib\r\n\x1a"
+XPT_MAGIC = b"XPCOM\nTypeLib\r\n\x1a"
 TYPELIB_VERSION = (1, 2)
 
 
@@ -84,22 +88,19 @@ class DataError(Exception):
     pass
 
 
-# Magic for creating enums
-def M_add_class_attribs(attribs):
-    def foo(name, bases, dict_):
-        for v, k in attribs:
-            dict_[k] = v
-        return type(name, bases, dict_)
-    return foo
-
-
 def enum(*names):
     class Foo(object):
-        __metaclass__ = M_add_class_attribs(enumerate(names))
-
+        attrs = OrderedDict()
+        def __init__(self, names):
+            for v, k in enumerate(names):
+                self.attrs[k] = v
+        def __getattr__(self, attr):
+            if attr in self.attrs:
+                return self.attrs[attr]
+            raise AttributeError
         def __setattr__(self, name, value):  # this makes it read-only
             raise NotImplementedError
-    return Foo()
+    return Foo(names)
 
 
 # List with constant time index() and contains() methods.
@@ -620,7 +621,15 @@ class CachedStringWriter(object):
                 return self.names[s]
             offset = self.file.tell() - self.data_pool_offset + 1
             self.names[s] = offset
-            self.file.write(s + "\x00")
+            if isinstance(s, str):
+                s_array = bytearray(s, 'utf-8')
+            elif isinstance(s, bytes):
+                s_array = bytearray(s)
+            else:
+                print("%s has unknown type: %s\n" % (s, type(s)))
+                raise Exception("CachedStringWriter: unknown type")
+            s_array.extend(b"\x00")
+            self.file.write(s_array)
             return offset
         else:
             return 0
@@ -1037,6 +1046,172 @@ class Interface(object):
     def __hash__(self):
         return hash((self.name, self.iid))
 
+    def __eq__(self, other):
+        if (self.iid != other.iid):
+            return False
+        if (self.name != other.name):
+            return False
+        if (self.namespace != other.namespace):
+            return False
+        if (self.resolved != other.resolved):
+            return False
+        # If both unresolved, but names and IIDs are the same
+        # return equal.
+        if not self.resolved:
+            return True
+        if (self.parent != other.parent):
+            return False
+        if (self.methods != other.methods):
+            return False
+        if (self.constants != other.constants):
+            return False
+        if (self.scriptable != other.scriptable):
+            return False
+        if (self.function != other.function):
+            return False
+        if (self.builtinclass != other.builtinclass):
+            return False
+        if (self.main_process_scriptable_only != other.main_process_scriptable_only):
+            return False
+        else:
+            return True
+
+    def __ne__(self, other):
+        if (self.__eq__(other)):
+            return False
+        else:
+            return True
+
+    def __lt__(self, other):
+        if (self.iid != other.iid):
+            return (self.iid < other.iid)
+        if (self.name != other.name):
+            return (self.name < other.name)
+        if (self.namespace != other.namespace):
+            return (self.iid < other.iid)
+        if (self.resolved != other.resolved):
+            if self.resolved:
+                return True
+            else:
+                return False
+        if (self.parent is None) != (other.parent is None):
+            if self.parent is None:
+                return False
+            else:
+                return True
+        elif (self.parent is not None):
+            return (self.parent < other.parent)
+        if (self.methods != other.methods):
+            return (self.methods < other.methods)
+        if (self.constants != other.constants):
+            return (self.constants < other.constants)
+        if (self.scriptable != other.scriptable):
+            return (self.scriptable < other.scriptable)
+        if (self.function != other.function):
+            return (self.function < other.function)
+        if (self.builtinclass != other.builtinclass):
+            return (self.builtinclass < other.builtinclass)
+        if (self.main_process_scriptable_only != other.main_process_scriptable_only):
+            return (self.main_process_scriptable_only < other.main_process_scriptable_only)
+        else:
+            return False
+
+    def __le__(self, other):
+        if (self.iid <= other.iid):
+            return True
+        if (self.name <= other.name):
+            return True
+        if (self.namespace <= other.namespace):
+            return True
+        if self.resolved:
+                return True
+        if (self.parent is None) != (other.parent is None):
+            if self.other is None:
+                return False
+            else:
+                return True
+        elif (self.parent is not None):
+            return True
+        if (self.methods <= other.methods):
+            return True
+        if (self.constants <= other.constants):
+            return True
+        if (self.scriptable <= other.scriptable):
+            return True
+        if (self.function <= other.function):
+            return True
+        if (self.builtinclass <= other.builtinclass):
+            return True
+        if (self.main_process_scriptable_only <= other.main_process_scriptable_only):
+            return True
+        else:
+            return False
+
+    def __gt__(self, other):
+        if (self.iid != other.iid):
+            return (self.iid > other.iid)
+        if (self.name != other.name):
+            return (self.name > other.name)
+        if (self.namespace != other.namespace):
+            return (self.iid > other.iid)
+        if (self.resolved != other.resolved):
+            if self.resolved:
+                return False
+            else:
+                return True
+        if (self.parent is None) != (other.parent is None):
+            if self.parent is None:
+                return True
+            else:
+                return False
+        elif (self.parent is not None):
+            return (self.parent > other.parent)
+        if (self.methods != other.methods):
+            return (self.methods > other.methods)
+        if (self.constants != other.constants):
+            return (self.constants > other.constants)
+        if (self.scriptable != other.scriptable):
+            return (self.scriptable > other.scriptable)
+        if (self.function != other.function):
+            return (self.function > other.function)
+        if (self.builtinclass != other.builtinclass):
+            return (self.builtinclass > other.builtinclass)
+        if (self.main_process_scriptable_only != other.main_process_scriptable_only):
+            return (self.main_process_scriptable_only > other.main_process_scriptable_only)
+        else:
+            return False
+
+    def __ge__(self, other):
+        if (self.iid >= other.iid):
+            return True
+        if (self.name >= other.name):
+            return True
+        if (self.namespace >= other.namespace):
+            return True
+        if self.resolved:
+                return True
+        if (self.parent is None) != (other.parent is None):
+            if self.parent is None:
+                return False
+            else:
+                return True
+        elif (other.parent is not None):
+            return True
+        if (self.methods >= other.methods):
+            return True
+        if (self.constants >= other.constants):
+            return True
+        if (self.scriptable >= other.scriptable):
+            return True
+        if (self.function >= other.function):
+            return True
+        if (self.builtinclass >= other.builtinclass):
+            return True
+        if (self.main_process_scriptable_only >= other.main_process_scriptable_only):
+            return True
+        else:
+            return False
+
     def __cmp__(self, other):
         c = cmp(self.iid, other.iid)
         if c != 0:
@@ -1207,7 +1382,7 @@ class Typelib(object):
 
         """
         def hexify(s):
-            return ''.join(["%02x" % ord(x) for x in s])
+            return ''.join(["%02x" % x for x in s])
 
         return "%s-%s-%s-%s-%s" % (hexify(iid[:4]), hexify(iid[4:6]),
                                    hexify(iid[6:8]), hexify(iid[8:10]),
@@ -1220,13 +1395,19 @@ class Typelib(object):
 
         """
         s = iid_str.replace('-', '')
-        return ''.join([chr(int(s[i:i+2], 16)) for i in range(0, len(s), 2)])
+        # Transform the string in a list of base 16 ints and
+        # turn that into a bytearray that we can write to a
+        # binary file.
+        num_list = list()
+        for i in range(0, len(s), 2):
+            num_list.append(int(s[i:i+2], 16))
+        return bytearray(num_list)
 
     @staticmethod
     def read_string(map, data_pool, offset):
         if offset == 0:
             return ""
-        sz = map.find('\x00', data_pool + offset - 1)
+        sz = map.find(b'\x00', data_pool + offset - 1)
         if sz == -1:
             return ""
         return map[data_pool + offset - 1:sz]
@@ -1242,7 +1423,7 @@ class Typelib(object):
         filename = ""
         data = None
         expected_size = None
-        if isinstance(input_file, basestring):
+        if isinstance(input_file, six.string_types):
             filename = input_file
             with open(input_file, "rb") as f:
                 st = os.fstat(f.fileno())
@@ -1328,11 +1509,11 @@ class Typelib(object):
         headersize = (Typelib._header.size + 1)
         if headersize % 4:
             headersize += 4 - headersize % 4
-        fd.write("\x00" * headersize)
+        fd.write(b"\x00" * headersize)
         # save this offset, it's the interface directory offset.
         interface_directory_offset = fd.tell()
         # write out space for an interface directory
-        fd.write("\x00" * Interface._direntry.size * len(self.interfaces))
+        fd.write(b"\x00" * Interface._direntry.size * len(self.interfaces))
         # save this offset, it's the data pool offset.
         data_pool_offset = fd.tell()
 
@@ -1368,7 +1549,7 @@ class Typelib(object):
 
         """
         self._sanityCheck()
-        if isinstance(output_file, basestring):
+        if isinstance(output_file, six.string_types):
             with open(output_file, "wb") as f:
                 self.writefd(f)
         else:
@@ -1451,7 +1632,7 @@ def xpt_link(inputs):
         return Typelib.read(i)
 
     if not inputs:
-        print >>sys.stderr, "Usage: xpt_link <destination file> <input files>"
+        print("Usage: xpt_link <destination file> <input files>", file=sys.stderr)
         return None
     # This is the aggregate list of interfaces.
     interfaces = []
@@ -1592,7 +1773,7 @@ def xpt_link(inputs):
 
 if __name__ == '__main__':
     if len(sys.argv) < 3:
-        print >>sys.stderr, "xpt <dump|link> <files>"
+        print("xpt <dump|link> <files>", file=sys.stderr)
         sys.exit(1)
     if sys.argv[1] == 'dump':
         xpt_dump(sys.argv[2])
