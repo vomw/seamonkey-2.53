@@ -22,11 +22,8 @@ def get_properties(preprocessorHeader):
     # first, shorthand properties follow, then aliases appear last.  This matches
     # the order of the nsCSSPropertyID enum.
 
-    def property_compare(x, y):
-        property_order = {"longhand": 0, "logical": 0, "shorthand": 1, "alias": 2}
-        return property_order[x["proptype"]] - property_order[y["proptype"]]
-
-    properties = sorted(properties, cmp=property_compare)
+    property_order = {"longhand": 0, "logical": 0, "shorthand": 1, "alias": 2}
+    properties = sorted(properties, key=lambda prop: property_order[prop["proptype"]])
 
     for i, p in enumerate(properties):
         p["index"] = i
@@ -46,7 +43,7 @@ def get_properties(preprocessorHeader):
 def generate_idl_names(properties):
     names = []
     for p in properties:
-        if p["proptype"] is "alias":
+        if p["proptype"] == "alias":
             continue
         if p["idlname"] is None:
             names.append("  nullptr,  // %s" % p["name"])
@@ -56,7 +53,7 @@ def generate_idl_names(properties):
 
 def generate_assertions(properties):
     def enum(p):
-        if p["proptype"] is "alias":
+        if p["proptype"] == "alias":
             return "eCSSPropertyAlias_%s" % p["prop"]
         else:
             return "eCSSProperty_%s" % p["id"]
@@ -66,18 +63,18 @@ def generate_assertions(properties):
 
 def generate_idl_name_positions(properties):
     # Skip aliases.
-    ps = filter(lambda p: p["proptype"] is not "alias", properties)
+    ps = filter(lambda p: p["proptype"] != "alias", properties)
 
     # Sort alphabetically by IDL name.
-    ps = sorted(ps, key=lambda p: p["idlname"])
+    ps = sorted(ps, key=lambda p: p["idlname"] or "")
 
     # Annotate entries with the sorted position.
     ps = [(p, position) for position, p in enumerate(ps)]
 
     # Sort back to nsCSSPropertyID order.
-    ps = sorted(ps, key=lambda (p, position): p["index"])
+    ps = sorted(ps, key=lambda p_tuple: p_tuple[0]["index"])
 
-    return ",\n".join(map(lambda (p, position): "  %d" % position, ps))
+    return ",\n".join(map(lambda p_tuple: "  %d" % p_tuple[1], ps))
 
 def generate(output, cppTemplate, preprocessorHeader):
     cppFile = open(cppTemplate, "r")
