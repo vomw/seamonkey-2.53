@@ -2666,6 +2666,28 @@ BytecodeEmitter::emitPopN(unsigned n)
 }
 
 bool
+BytecodeEmitter::emitPickN(uint8_t n)
+{
+    MOZ_ASSERT(n != 0);
+
+    if (n == 1)
+        return emit1(JSOP_SWAP);
+
+    return emit2(JSOP_PICK, n);
+}
+
+bool
+BytecodeEmitter::emitUnpickN(uint8_t n)
+{
+    MOZ_ASSERT(n != 0);
+
+    if (n == 1)
+        return emit1(JSOP_SWAP);
+
+    return emit2(JSOP_UNPICK, n);
+}
+
+bool
 BytecodeEmitter::emitCheckIsObj(CheckIsObjectKind kind)
 {
     return emit2(JSOP_CHECKISOBJ, uint8_t(kind));
@@ -3375,6 +3397,9 @@ BytecodeEmitter::checkSideEffects(ParseNode* pn, bool* answer)
       case ParseNodeKind::Assign:
       case ParseNodeKind::AddAssign:
       case ParseNodeKind::SubAssign:
+      case ParseNodeKind::CoalesceAssign:
+      case ParseNodeKind::OrAssign:
+      case ParseNodeKind::AndAssign:
       case ParseNodeKind::BitOrAssign:
       case ParseNodeKind::BitXorAssign:
       case ParseNodeKind::BitAndAssign:
@@ -6439,6 +6464,11 @@ CompoundAssignmentParseNodeKindToJSOp(ParseNodeKind pnk)
       case ParseNodeKind::DivAssign:    return JSOP_DIV;
       case ParseNodeKind::ModAssign:    return JSOP_MOD;
       case ParseNodeKind::PowAssign:    return JSOP_POW;
+      case ParseNodeKind::CoalesceAssign:
+      case ParseNodeKind::OrAssign:
+      case ParseNodeKind::AndAssign:
+        // Short-circuit assignment operators are handled elsewhere.
+        MOZ_FALLTHROUGH;
       default: MOZ_CRASH("unexpected compound assignment op");
     }
 }
@@ -6778,6 +6808,233 @@ BytecodeEmitter::emitSingletonInitialiser(ParseNode* pn)
 
     return emitObjectOp(objbox, JSOP_OBJECT);
 }
+
+// ESCA start
+
+bool
+BytecodeEmitter::emitShortCircuitAssignment(ParseNode* pn)
+{
+    MOZ_ASSERT(pn->isArity(PN_BINARY));
+    MOZ_ASSERT(pn->isKind(ParseNodeKind::CoalesceAssign) ||
+               pn->isKind(ParseNodeKind::OrAssign) ||
+               pn->isKind(ParseNodeKind::AndAssign));
+
+    TDZCheckCache tdzCache(this);
+
+    JSOp op;
+    switch (pn->getKind()) {
+      case ParseNodeKind::CoalesceAssign:
+        op = JSOP_COALESCE;
+        break;
+      case ParseNodeKind::OrAssign:
+        op = JSOP_OR;
+        break;
+      case ParseNodeKind::AndAssign:
+        op = JSOP_AND;
+        break;
+      default:
+        MOZ_CRASH("Unexpected ParseNodeKind");
+    }
+
+    ParseNode* lhs = pn->pn_left;
+    ParseNode* rhs = pn->pn_right;
+
+    int32_t depth = stackDepth;
+
+    JumpList jump;
+
+    // Number of values pushed onto the stack in addition to the lhs value.
+    int32_t numPushed;
+
+    // Evaluate the left-hand side expression and compute any stack values needed
+    // for the assignment.
+    switch (lhs->getKind()) {
+      case ParseNodeKind::Name: {
+        auto emitRhs = [op, &numPushed, &jump, lhs, rhs](BytecodeEmitter* bce,
+                                      const NameLocation& lhsLoc,
+                                      bool emittedBindOp)
+        {
+            if (!bce->emitGetNameAtLocationForCompoundAssignment(lhs->name(), lhsLoc))
+                return false;
+
+            numPushed = emittedBindOp;
+
+//xxxx
+            MOZ_ASSERT(bce->stackDepth == depth + numPushed + 1);   // XXXX: depth ????
+
+            // Test for the short-circuit condition.
+            if (!bce->emitJump(op, &jump))
+                return false;
+
+            // The short-circuit condition wasn't fulfilled, pop the left-hand side value
+            // which was kept on the stack.
+            if (!bce->emit1(JSOP_POP))
+                return false;
+
+            if (!bce->emitTree(rhs))
+                return false;
+//xxxx
+
+            return true;
+        };
+
+        if (!emitSetName(lhs, emitRhs))
+            return false;
+
+        break;
+      }
+
+
+      case ParseNodeKind::Dot: {
+        uint32_t atomIndex = (uint32_t) -1;
+        bool isSuper = lhs->as<PropertyAccess>().isSuper();
+
+        if (isSuper) {
+            if (!emitSuperPropLHS(&lhs->as<PropertyAccess>().expression()))
+                return false;
+        } else {
+            if (!emitTree(lhs->pn_left))
+                return false;
+        }
+
+        if (!makeAtomIndex(lhs->pn_right->pn_atom, &atomIndex))
+            return false;
+
+        JSOp getOp;
+
+        if (isSuper) {
+            if (!emit1(JSOP_DUP2))
+                return false;
+            getOp = JSOP_GETPROP_SUPER;
+        } else {
+            if (!emit1(JSOP_DUP))
+                return false;
+            bool isLength = (lhs->pn_right->pn_atom == cx->names().length);
+            getOp = isLength ? JSOP_LENGTH : JSOP_GETPROP;
+        }
+        if (!emitIndex32(getOp, atomIndex))
+            return false;
+
+        numPushed = 1 + isSuper;
+
+//xxxx
+        MOZ_ASSERT(stackDepth == depth + numPushed + 1);
+
+        // Test for the short-circuit condition.
+        if (!emitJump(op, &jump))
+            return false;
+
+        // The short-circuit condition wasn't fulfilled, pop the left-hand side value
+        // which was kept on the stack.
+        if (!emit1(JSOP_POP))
+            return false;
+
+        if (!emitTree(rhs))
+            return false;
+//xxxx
+
+        JSOp setOp = isSuper ?
+                       (sc->strict() ? JSOP_STRICTSETPROP_SUPER : JSOP_SETPROP_SUPER) :
+                       (sc->strict() ? JSOP_STRICTSETPROP : JSOP_SETPROP);
+        if (!emitIndexOp(setOp, atomIndex))
+            return false;
+
+        break;
+      }
+
+      case ParseNodeKind::Elem: {
+        bool isSuper = lhs->as<PropertyByValue>().isSuper();
+
+        if (isSuper) {
+            if (!emitSuperElemOperands(lhs, EmitElemOption::CompoundAssign))
+                return false;
+        } else {
+            if (!emitElemOperands(lhs, EmitElemOption::CompoundAssign))
+                return false;
+        }
+
+        JSOp elemOp;
+        if (lhs->as<PropertyByValue>().isSuper()) {
+            if (!emitDupAt(2))                      // THIS KEY OBJ THIS
+                return false;
+            if (!emitDupAt(2))                      // THIS KEY OBJ THIS KEY
+                return false;
+            if (!emitDupAt(2))                      // THIS KEY OBJ THIS KEY OBJ
+                return false;
+            elemOp = JSOP_GETELEM_SUPER;
+        } else {
+            if (!emit1(JSOP_DUP2))
+                return false;
+            elemOp = JSOP_GETELEM;
+        }
+        if (!emitElemOpBase(elemOp))
+                return false;
+
+        numPushed = 2 + isSuper;
+
+//xxxx
+        MOZ_ASSERT(stackDepth == depth + numPushed + 1);
+
+        // Test for the short-circuit condition.
+        if (!emitJump(op, &jump))
+            return false;
+
+        // The short-circuit condition wasn't fulfilled, pop the left-hand side value
+        // which was kept on the stack.
+        if (!emit1(JSOP_POP))
+            return false;
+
+        if (!emitTree(rhs))
+            return false;
+//xxxx
+
+        JSOp setOp = isSuper ?
+                       sc->strict() ? JSOP_STRICTSETELEM_SUPER : JSOP_SETELEM_SUPER :
+                       sc->strict() ? JSOP_STRICTSETELEM : JSOP_SETELEM;
+        if (!emit1(setOp))
+            return false;
+
+        break;
+      }
+
+      default:
+        MOZ_CRASH();
+    }
+
+    MOZ_ASSERT(stackDepth == depth + 1);
+
+    // Join with the short-circuit jump and pop anything left on the stack.
+    if (numPushed > 0) {
+        JumpList jumpAroundPop;
+        if (!emitJump(JSOP_GOTO, &jumpAroundPop))
+            return false;
+
+        if (!emitJumpTargetAndPatch(jump))
+            return false;
+
+        // Reconstruct the stack depth after the jump.
+        stackDepth = depth + 1 + numPushed;
+
+        // Move the left-hand side value to the bottom and pop the rest.
+        if (!emitUnpickN(numPushed))
+            return false;
+        if (!emitPopN(numPushed))
+            return false;
+
+        if (!emitJumpTargetAndPatch(jumpAroundPop))
+            return false;
+
+    } else {
+        if (!emitJumpTargetAndPatch(jump))
+            return false;
+    }
+
+    MOZ_ASSERT(stackDepth == depth + 1);
+
+    return true;
+}
+
+// ESCA end
 
 bool
 BytecodeEmitter::emitCallSiteObject(ParseNode* pn)
@@ -11507,6 +11764,13 @@ BytecodeEmitter::emitTree(ParseNode* pn, ValueUsage valueUsage /* = ValueUsage::
       case ParseNodeKind::ModAssign:
       case ParseNodeKind::PowAssign:
         if (!emitAssignment(pn->pn_left, pn->getKind(), pn->pn_right))
+            return false;
+        break;
+
+      case ParseNodeKind::CoalesceAssign:
+      case ParseNodeKind::OrAssign:
+      case ParseNodeKind::AndAssign:
+        if (!emitShortCircuitAssignment(pn))
             return false;
         break;
 
