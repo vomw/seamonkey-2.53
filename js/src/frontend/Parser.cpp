@@ -8242,6 +8242,9 @@ GeneralParser<ParseHandler, CharT>::assignExpr(InHandling inHandling, YieldHandl
       case TokenKind::Assign:       kind = ParseNodeKind::Assign;       break;
       case TokenKind::AddAssign:    kind = ParseNodeKind::AddAssign;    break;
       case TokenKind::SubAssign:    kind = ParseNodeKind::SubAssign;    break;
+      case TokenKind::CoalesceAssign: kind = ParseNodeKind::CoalesceAssign; break;
+      case TokenKind::OrAssign:     kind = ParseNodeKind::OrAssign;     break;
+      case TokenKind::AndAssign:    kind = ParseNodeKind::AndAssign;    break;
       case TokenKind::BitOrAssign:  kind = ParseNodeKind::BitOrAssign;  break;
       case TokenKind::BitXorAssign: kind = ParseNodeKind::BitXorAssign; break;
       case TokenKind::BitAndAssign: kind = ParseNodeKind::BitAndAssign; break;
@@ -8286,6 +8289,17 @@ GeneralParser<ParseHandler, CharT>::assignExpr(InHandling inHandling, YieldHandl
     } else if (handler.isPropertyAccess(lhs)) {
         // Permitted: no additional testing/fixup needed.
     } else if (handler.isFunctionCall(lhs)) {
+        // We don't have to worry about backward compatibility issues with the new
+        // compound assignment operators, so we always throw here. Also that way we
+        // don't have to worry if |f() &&= expr| should always throw an error or
+        // only if |f()| returns true.
+        if (kind == ParseNodeKind::CoalesceAssign ||
+            kind == ParseNodeKind::OrAssign ||
+            kind == ParseNodeKind::AndAssign) {
+            errorAt(exprPos.begin, JSMSG_BAD_LEFTSIDE_OF_ASS);
+            return null();
+        }
+
         if (!strictModeErrorAt(exprPos.begin, JSMSG_BAD_LEFTSIDE_OF_ASS))
             return null();
 
