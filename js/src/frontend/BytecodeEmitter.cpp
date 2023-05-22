@@ -7005,8 +7005,15 @@ BytecodeEmitter::emitShortCircuitAssignment(ParseNode* pn)
 
     // Join with the short-circuit jump and pop anything left on the stack.
     if (numPushed > 0) {
-        JumpList jumpAroundPop;
-        if (!emitJump(JSOP_GOTO, &jumpAroundPop))
+        // Adapt stack to use common following code with short-circuit case.
+        // This way we avoid the use of JSOP_GOTO, which prevents BaselineJit
+        // compiling due to missing SourceNote type for such a goto case.
+
+        for (int i = 0; i < numPushed; i++) {
+            if (!emit1(JSOP_DUP))
+                return false;
+        }
+        if (!emitPickN(numPushed))
             return false;
 
         if (!emitJumpTargetAndPatch(jump))
@@ -7019,9 +7026,6 @@ BytecodeEmitter::emitShortCircuitAssignment(ParseNode* pn)
         if (!emitUnpickN(numPushed))
             return false;
         if (!emitPopN(numPushed))
-            return false;
-
-        if (!emitJumpTargetAndPatch(jumpAroundPop))
             return false;
 
     } else {
