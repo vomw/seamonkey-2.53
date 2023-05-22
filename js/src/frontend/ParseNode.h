@@ -188,6 +188,9 @@ class ObjectBox;
     F(Assign) \
     F(AddAssign) \
     F(SubAssign) \
+    F(CoalesceAssign) \
+    F(OrAssign) \
+    F(AndAssign) \
     F(BitOrAssign) \
     F(BitXorAssign) \
     F(BitAndAssign) \
@@ -337,6 +340,9 @@ IsTypeofKind(ParseNodeKind kind)
  * Assign   binary      pn_left: lvalue, pn_right: rvalue
  * AddAssign,   binary  pn_left: lvalue, pn_right: rvalue
  * SubAssign,           pn_op: JSOP_ADD for +=, etc.
+ * CoalesceAssign,
+ * OrAssign,
+ * AndAssign,
  * BitOrAssign,
  * BitXorAssign,
  * BitAndAssign,
