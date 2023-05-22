@@ -116,7 +116,7 @@ HTMLEditor::InsertCell(nsIDOMElement* aDOMCell,
   nsCOMPtr<nsIDOMElement> newDOMCell;
   nsresult rv =
     CreateElementWithDefaults(aIsHeader ? NS_LITERAL_STRING("th") :
-                                          NS_LITERAL_STRING("tb"),
+                                          NS_LITERAL_STRING("td"),
                               getter_AddRefs(newDOMCell));
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
