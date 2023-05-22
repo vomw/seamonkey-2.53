@@ -59,6 +59,8 @@ enum AssignmentOperator {
     AOP_LSH, AOP_RSH, AOP_URSH,
     /* binary */
     AOP_BITOR, AOP_BITXOR, AOP_BITAND,
+    /* short-circuit */
+    AOP_COALESCE, AOP_OR, AOP_AND,
 
     AOP_LIMIT
 };
@@ -128,6 +130,9 @@ static const char* const aopNames[] = {
     "|=",   /* AOP_BITOR */
     "^=",   /* AOP_BITXOR */
     "&="    /* AOP_BITAND */
+    "\?\?=",/* AOP_COALESCE */
+    "||=",  /* AOP_OR */
+    "&&=",  /* AOP_AND */
 };
 
 static const char* const binopNames[] = {
@@ -1812,6 +1817,12 @@ ASTSerializer::aop(ParseNodeKind kind)
         return AOP_BITXOR;
       case ParseNodeKind::BitAndAssign:
         return AOP_BITAND;
+      case ParseNodeKind::CoalesceAssign:
+        return AOP_COALESCE;
+      case ParseNodeKind::OrAssign:
+        return AOP_OR;
+      case ParseNodeKind::AndAssign:
+        return AOP_AND;
       default:
         return AOP_ERR;
     }
@@ -2677,6 +2688,9 @@ ASTSerializer::expression(ParseNode* pn, MutableHandleValue dst)
       case ParseNodeKind::Assign:
       case ParseNodeKind::AddAssign:
       case ParseNodeKind::SubAssign:
+      case ParseNodeKind::CoalesceAssign:
+      case ParseNodeKind::OrAssign:
+      case ParseNodeKind::AndAssign:
       case ParseNodeKind::BitOrAssign:
       case ParseNodeKind::BitXorAssign:
       case ParseNodeKind::BitAndAssign:
