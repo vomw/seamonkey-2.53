@@ -310,7 +310,7 @@ else
 # reasonable styling applied to DOM trees whose depth is near what
 # Blink's HTML parser can output, esp.
 # layout/base/crashtests/507119.html (Bug 256180)
-WIN32_EXE_LDFLAGS      += -STACK:1572864
+WIN32_EXE_LDFLAGS      += -STACK:2097152
 endif
 endif
 endif
