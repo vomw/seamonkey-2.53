@@ -1590,8 +1590,9 @@ pref("dom.event.coalesce_mouse_move",       true);
 pref("dom.event.coalesce_mouse_move",       false);
 #endif
 
-pref("dom.webcomponents.shadowdom.enabled", false);
-pref("dom.webcomponents.customelements.enabled", false);
+// Still half broken but better than nothing these days.
+pref("dom.webcomponents.shadowdom.enabled", true);
+pref("dom.webcomponents.customelements.enabled", true);
 
 pref("javascript.enabled",                  true);
 pref("javascript.options.strict",           false);
