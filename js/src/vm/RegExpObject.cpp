@@ -1246,6 +1246,7 @@ RegExpShared::initializeNamedCaptures(JSContext* cx,
                                       JSPROP_ENUMERATE)) {
           return false;
         }
+        AddTypePropertyId(cx, templateObject, id, UndefinedValue());
     }
 
     // Allocate the capture index array.
