@@ -28,9 +28,6 @@
 #include "gc/GCRuntime.h"
 #include "gc/Tracer.h"
 #include "gc/ZoneGroup.h"
-#ifndef JS_NEW_REGEXP
-#  include "irregexp/RegExpStack.h"
-#endif
 #include "js/Debug.h"
 #include "js/GCVector.h"
 #include "js/HashTable.h"
