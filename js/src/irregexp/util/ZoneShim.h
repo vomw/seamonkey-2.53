@@ -246,7 +246,8 @@ class ZoneList final : public ZoneObject {
   // Resize the list.
   void Resize(int new_capacity, Zone* zone) {
     MOZ_ASSERT(length_ <= new_capacity);
-    static_assert(std::is_trivially_copyable<T>::value);
+    static_assert(std::is_trivially_copyable<T>::value,
+                  "std::is_trivially_copyable<T>::value");
     T* new_data = zone->NewArray<T>(new_capacity);
     if (length_ > 0) {
       memcpy(new_data, data_, length_ * sizeof(T));
