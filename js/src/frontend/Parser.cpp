@@ -38,6 +38,7 @@
 #include "frontend/FoldConstants.h"
 #include "frontend/TokenStream.h"
 #include "irregexp/RegExpParser.h"
+#include "js/RegExpFlags.h"
 #include "vm/JSAtom.h"
 #include "vm/JSContext.h"
 #include "vm/JSFunction.h"
@@ -63,6 +64,7 @@ using mozilla::PointerRangeSize;
 using mozilla::Some;
 
 using JS::AutoGCRooter;
+using JS::RegExpFlags;
 
 namespace js {
 namespace frontend {
@@ -9293,7 +9295,7 @@ Parser<FullParseHandler, CharT>::newRegExp()
     // Create the regexp and check its syntax.
     const CharT* chars = tokenStream.getTokenbuf().begin();
     size_t length = tokenStream.getTokenbuf().length();
-    RegExpFlag flags = anyChars.currentToken().regExpFlags();
+    RegExpFlags flags = anyChars.currentToken().regExpFlags();
 
     Rooted<RegExpObject*> reobj(context);
     reobj = RegExpObject::create(context, chars, length, flags, anyChars, alloc, TenuredObject);
@@ -9315,10 +9317,10 @@ Parser<SyntaxParseHandler, CharT>::newRegExp()
     // Only check the regexp's syntax, but don't create a regexp object.
     const CharT* chars = tokenStream.getTokenbuf().begin();
     size_t length = tokenStream.getTokenbuf().length();
-    RegExpFlag flags = anyChars.currentToken().regExpFlags();
+    RegExpFlags flags = anyChars.currentToken().regExpFlags();
 
     mozilla::Range<const CharT> source(chars, length);
-    if (!js::irregexp::ParsePatternSyntax(anyChars, alloc, source, flags & UnicodeFlag, flags & DotAllFlag))
+    if (!js::irregexp::ParsePatternSyntax(anyChars, alloc, source, flags.unicode(), flags.dotAll()))
         return null();
 
     return handler.newRegExp(SyntaxParseHandler::NodeGeneric, pos(), *this);
