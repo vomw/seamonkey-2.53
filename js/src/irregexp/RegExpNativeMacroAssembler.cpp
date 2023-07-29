@@ -1,5 +1,4 @@
 /* -*- Mode: C++; tab-width: 8; indent-tabs-mode: nil; c-basic-offset: 2 -*-
- * vim: set ts=8 sts=2 et sw=2 tw=80:
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -8,12 +7,18 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+#include "irregexp/imported/regexp-macro-assembler-arch.h"
+#include "irregexp/imported/regexp-stack.h"
+#include "irregexp/imported/special-case.h"
 #include "jit/Linker.h"
-#include "new-regexp/regexp-macro-assembler-arch.h"
-#include "new-regexp/regexp-stack.h"
+#include "gc/Zone.h"
 #include "vm/MatchPairs.h"
 
 #include "jit/MacroAssembler-inl.h"
+
+using namespace js;
+using namespace js::irregexp;
+using namespace js::jit;
 
 namespace v8 {
 namespace internal {
@@ -38,11 +43,11 @@ using js::jit::Register;
 using js::jit::Registers;
 using js::jit::StackMacroAssembler;
 
-SMRegExpMacroAssembler::SMRegExpMacroAssembler(JSContext* cx, Isolate* isolate,
+SMRegExpMacroAssembler::SMRegExpMacroAssembler(JSContext* cx,
                                                StackMacroAssembler& masm,
                                                Zone* zone, Mode mode,
                                                uint32_t num_capture_registers)
-    : NativeRegExpMacroAssembler(isolate, zone),
+    : NativeRegExpMacroAssembler(cx->isolate, zone),
       cx_(cx),
       masm_(masm),
       mode_(mode),
@@ -87,9 +92,9 @@ void SMRegExpMacroAssembler::Backtrack() {
   // Check for an interrupt. We have to restart from the beginning if we
   // are interrupted, so we only check for urgent interrupts.
   js::jit::Label noInterrupt;
-  masm_.branchTest32(
-      Assembler::Zero, AbsoluteAddress(cx_->addressOfInterruptBits()),
-      Imm32(uint32_t(js::InterruptReason::CallbackUrgent)), &noInterrupt);
+  masm_.branch32(Assembler::Equal,
+                 AbsoluteAddress(cx_->addressOfInterruptRegExpJit()), Imm32(0),
+                 &noInterrupt);
   masm_.movePtr(ImmWord(js::RegExpRunStatus_Error), temp0_);
   masm_.jump(&exit_label_);
   masm_.bind(&noInterrupt);
@@ -112,8 +117,7 @@ void SMRegExpMacroAssembler::CheckAtStartImpl(int cp_offset, Label* on_cond,
   Address addr(current_position_, cp_offset * char_size());
   masm_.computeEffectiveAddress(addr, temp0_);
 
-  masm_.branchPtr(cond, inputStart(), temp0_,
-                  LabelOrBacktrack(on_cond));
+  masm_.branchPtr(cond, inputStart(), temp0_, LabelOrBacktrack(on_cond));
 }
 
 void SMRegExpMacroAssembler::CheckAtStart(int cp_offset, Label* on_at_start) {
@@ -165,8 +169,7 @@ void SMRegExpMacroAssembler::CheckCharacterAfterAndImpl(uint32_t c,
   }
 }
 
-void SMRegExpMacroAssembler::CheckCharacterAfterAnd(uint32_t c,
-                                                    uint32_t mask,
+void SMRegExpMacroAssembler::CheckCharacterAfterAnd(uint32_t c, uint32_t mask,
                                                     Label* on_equal) {
   CheckCharacterAfterAndImpl(c, mask, on_equal, /*is_not =*/false);
 }
@@ -176,7 +179,6 @@ void SMRegExpMacroAssembler::CheckNotCharacterAfterAnd(uint32_t c,
                                                        Label* on_not_equal) {
   CheckCharacterAfterAndImpl(c, mask, on_not_equal, /*is_not =*/true);
 }
-
 
 // Subtract minus from the current character, then bitwise-and the
 // result with mask, then check for a match with c.
@@ -243,6 +245,7 @@ void SMRegExpMacroAssembler::CheckBitInTable(Handle<ByteArray> table,
 
 void SMRegExpMacroAssembler::CheckNotBackReferenceImpl(int start_reg,
                                                        bool read_backward,
+                                                       bool unicode,
                                                        Label* on_no_match,
                                                        bool ignore_case) {
   js::jit::Label fallthrough;
@@ -250,7 +253,7 @@ void SMRegExpMacroAssembler::CheckNotBackReferenceImpl(int start_reg,
   // Captures are stored as a sequential pair of registers.
   // Find the length of the back-referenced capture and load the
   // capture's start index into current_character_.
-  masm_.loadPtr(register_location(start_reg),               // index of start
+  masm_.loadPtr(register_location(start_reg),  // index of start
                 current_character_);
   masm_.loadPtr(register_location(start_reg + 1), temp0_);  // index of end
   masm_.subPtr(current_character_, temp0_);                 // length of capture
@@ -280,10 +283,14 @@ void SMRegExpMacroAssembler::CheckNotBackReferenceImpl(int start_reg,
   if (mode_ == UC16 && ignore_case) {
     // We call a helper function for case-insensitive non-latin1 strings.
 
-    // Save volatile regs. temp1_ and temp2_ don't need to be saved.
+    // Save volatile regs. temp1_, temp2_, and current_character_
+    // don't need to be saved.  current_position_ needs to be saved
+    // even if it's non-volatile, because we modify it to use as an argument.
     LiveGeneralRegisterSet volatileRegs(GeneralRegisterSet::Volatile());
+    volatileRegs.addUnchecked(current_position_);
     volatileRegs.takeUnchecked(temp1_);
     volatileRegs.takeUnchecked(temp2_);
+    volatileRegs.takeUnchecked(current_character_);
     masm_.PushRegsInMask(volatileRegs);
 
     // Parameters are
@@ -306,14 +313,13 @@ void SMRegExpMacroAssembler::CheckNotBackReferenceImpl(int start_reg,
     masm_.passABIArg(current_position_);
     masm_.passABIArg(temp0_);
 
-    bool unicode = true; // TODO: Fix V8 bug
     if (unicode) {
       uint32_t (*fun)(const char16_t*, const char16_t*, size_t) =
-          CaseInsensitiveCompareUCStrings;
+          CaseInsensitiveCompareUnicode;
       masm_.callWithABI(JS_FUNC_TO_DATA_PTR(void*, fun));
     } else {
       uint32_t (*fun)(const char16_t*, const char16_t*, size_t) =
-          CaseInsensitiveCompareStrings;
+          CaseInsensitiveCompareNonUnicode;
       masm_.callWithABI(JS_FUNC_TO_DATA_PTR(void*, fun));
     }
     masm_.storeCallInt32Result(temp1_);
@@ -369,25 +375,25 @@ void SMRegExpMacroAssembler::CheckNotBackReferenceImpl(int start_reg,
     masm_.branch32(Assembler::Equal, temp1_, temp2_, &loop_increment);
 
     // Mismatch. Try case-insensitive match.
-    // Force the match character to lower case (by setting bit 0x20)
+    // Force the capture character to lower case (by setting bit 0x20)
     // then check to see if it is a letter.
-    js::jit::Label convert_capture;
+    js::jit::Label convert_match;
     masm_.or32(Imm32(0x20), temp1_);
 
     // Check if it is in [a,z].
     masm_.computeEffectiveAddress(Address(temp1_, -'a'), temp2_);
     masm_.branch32(Assembler::BelowOrEqual, temp2_, Imm32('z' - 'a'),
-                   &convert_capture);
+                   &convert_match);
     // Check for values in range [224,254].
     // Exclude 247 (U+00F7 DIVISION SIGN).
     masm_.sub32(Imm32(224 - 'a'), temp2_);
     masm_.branch32(Assembler::Above, temp2_, Imm32(254 - 224), &fail);
     masm_.branch32(Assembler::Equal, temp2_, Imm32(247 - 224), &fail);
 
-    // Match character is lower case. Convert capture character
+    // Capture character is lower case. Convert match character
     // to lower case and compare.
-    masm_.bind(&convert_capture);
-    masm_.load8ZeroExtend(Address(current_character_, 0), temp2_);
+    masm_.bind(&convert_match);
+    masm_.load8ZeroExtend(Address(current_position_, 0), temp2_);
     masm_.or32(Imm32(0x20), temp2_);
     masm_.branch32(Assembler::NotEqual, temp1_, temp2_, &fail);
 
@@ -412,6 +418,9 @@ void SMRegExpMacroAssembler::CheckNotBackReferenceImpl(int start_reg,
 
   masm_.bind(&success);
 
+  // Drop saved value of current_position_
+  masm_.addToStackPtr(Imm32(sizeof(uintptr_t)));
+
   // current_position_ is a pointer. Convert it back to an offset.
   masm_.subPtr(input_end_pointer_, current_position_);
   if (read_backward) {
@@ -420,9 +429,6 @@ void SMRegExpMacroAssembler::CheckNotBackReferenceImpl(int start_reg,
     masm_.subPtr(register_location(start_reg + 1), current_position_);
   }
 
-  // Drop saved value of current_position_
-  masm_.addToStackPtr(Imm32(sizeof(uintptr_t)));
-
   masm_.bind(&fallthrough);
 }
 
@@ -430,13 +436,13 @@ void SMRegExpMacroAssembler::CheckNotBackReferenceImpl(int start_reg,
 void SMRegExpMacroAssembler::CheckNotBackReference(int start_reg,
                                                    bool read_backward,
                                                    Label* on_no_match) {
-  CheckNotBackReferenceImpl(start_reg, read_backward, on_no_match,
-                            /*ignore_case = */ false);
+  CheckNotBackReferenceImpl(start_reg, read_backward, /*unicode = */ false,
+                            on_no_match, /*ignore_case = */ false);
 }
 
 void SMRegExpMacroAssembler::CheckNotBackReferenceIgnoreCase(
-    int start_reg, bool read_backward, Label* on_no_match) {
-  CheckNotBackReferenceImpl(start_reg, read_backward, on_no_match,
+    int start_reg, bool read_backward, bool unicode, Label* on_no_match) {
+  CheckNotBackReferenceImpl(start_reg, read_backward, unicode, on_no_match,
                             /*ignore_case = */ true);
 }
 
@@ -487,8 +493,7 @@ bool SMRegExpMacroAssembler::CheckSpecialCharacterClass(uc16 type,
                      &success);
 
       // Check '\t'..'\r'
-      masm_.computeEffectiveAddress(Address(current_character_, -'\t'),
-                                    temp0_);
+      masm_.computeEffectiveAddress(Address(current_character_, -'\t'), temp0_);
       masm_.branch32(Assembler::BelowOrEqual, temp0_, Imm32('\r' - '\t'),
                      &success);
 
@@ -546,7 +551,9 @@ bool SMRegExpMacroAssembler::CheckSpecialCharacterClass(uc16 type,
         masm_.branch32(Assembler::Above, current_character_, Imm32('z'),
                        no_match);
       }
-      static_assert(arraysize(word_character_map) > unibrow::Latin1::kMaxChar);
+      static_assert(
+          arraysize(word_character_map) > unibrow::Latin1::kMaxChar,
+          "regex: arraysize(word_character_map) > unibrow::Latin1::kMaxChar");
       masm_.movePtr(ImmPtr(word_character_map), temp0_);
       masm_.load8ZeroExtend(
           BaseIndex(temp0_, current_character_, js::jit::TimesOne), temp0_);
@@ -558,7 +565,9 @@ bool SMRegExpMacroAssembler::CheckSpecialCharacterClass(uc16 type,
       if (mode_ != LATIN1) {
         masm_.branch32(Assembler::Above, current_character_, Imm32('z'), &done);
       }
-      static_assert(arraysize(word_character_map) > unibrow::Latin1::kMaxChar);
+      static_assert(
+          arraysize(word_character_map) > unibrow::Latin1::kMaxChar,
+          "regex: arraysize(word_character_map) > unibrow::Latin1::kMaxChar");
       masm_.movePtr(ImmPtr(word_character_map), temp0_);
       masm_.load8ZeroExtend(
           BaseIndex(temp0_, current_character_, js::jit::TimesOne), temp0_);
@@ -824,7 +833,7 @@ static Handle<HeapObject> DummyCode() {
 // Finalize code. This is called last, so that we know how many
 // registers we need.
 Handle<HeapObject> SMRegExpMacroAssembler::GetCode(Handle<String> source) {
-  if (!cx_->realm()->ensureJitRealmExists(cx_)) {
+  if (!cx_->compartment()->ensureJitCompartmentExists(cx_)) {
     return DummyCode();
   }
 
@@ -841,8 +850,9 @@ Handle<HeapObject> SMRegExpMacroAssembler::GetCode(Handle<String> source) {
   stackOverflowHandler();
 
   Linker linker(masm_);
-  JitCode* code = linker.newCode(cx_, js::jit::CodeKind::RegExp);
+  JitCode* code = linker.newCode<NoGC>(cx_, REGEXP_CODE);
   if (!code) {
+    ReportOutOfMemory(cx_);
     return DummyCode();
   }
 
@@ -1012,8 +1022,13 @@ void SMRegExpMacroAssembler::initFrameAndRegs() {
   masm_.storePtr(backtrack_stack_pointer_, backtrackStackBase());
 }
 
+// Called when we find a match. May not be generated if we can
+// determine ahead of time that a regexp cannot match: for example,
+// when compiling /\u1e9e/ for latin-1 inputs.
 void SMRegExpMacroAssembler::successHandler() {
-  MOZ_ASSERT(success_label_.used());
+  if (!success_label_.used()) {
+    return;
+  }
   masm_.bind(&success_label_);
 
   // Copy captures to the MatchPairs pointed to by the InputOutputData.
@@ -1102,8 +1117,6 @@ void SMRegExpMacroAssembler::stackOverflowHandler() {
   }
 
   // Called if the backtrack-stack limit has been hit.
-  // NOTE: depending on architecture, the call may have
-  // changed the stack pointer. We adjust for that below.
   masm_.bind(&stack_overflow_label_);
 
   // Load argument
@@ -1113,7 +1126,7 @@ void SMRegExpMacroAssembler::stackOverflowHandler() {
   LiveGeneralRegisterSet volatileRegs(GeneralRegisterSet::Volatile());
 
 #ifdef JS_USE_LINK_REGISTER
-  masm.pushReturnAddress();
+  masm_.pushReturnAddress();
 #endif
 
   // Adjust for the return address on the stack.
@@ -1158,10 +1171,11 @@ SMRegExpMacroAssembler::Implementation() {
   return kBytecodeImplementation;
 }
 
+// Compare two strings in `/i` mode (ignoreCase, but not unicode).
 /*static */
-uint32_t SMRegExpMacroAssembler::CaseInsensitiveCompareStrings(
+uint32_t SMRegExpMacroAssembler::CaseInsensitiveCompareNonUnicode(
     const char16_t* substring1, const char16_t* substring2, size_t byteLength) {
-  js::AutoUnsafeCallWithABI unsafe;
+  JS::AutoCheckCannotGC nogc;
 
   MOZ_ASSERT(byteLength % sizeof(char16_t) == 0);
   size_t length = byteLength / sizeof(char16_t);
@@ -1170,8 +1184,16 @@ uint32_t SMRegExpMacroAssembler::CaseInsensitiveCompareStrings(
     char16_t c1 = substring1[i];
     char16_t c2 = substring2[i];
     if (c1 != c2) {
-      c1 = js::unicode::ToUpperCase(c1);
-      c2 = js::unicode::ToUpperCase(c2);
+#ifdef JS_HAS_INTL_API
+      // Non-unicode regexps have weird case-folding rules.
+      c1 = RegExpCaseFolding::Canonicalize(c1);
+      c2 = RegExpCaseFolding::Canonicalize(c2);
+#else
+      // If we aren't building with ICU, fall back to `/iu` mode. The only
+      // differences are in corner cases.
+      c1 = js::unicode::FoldCase(c1);
+      c2 = js::unicode::FoldCase(c2);
+#endif
       if (c1 != c2) {
         return 0;
       }
@@ -1181,10 +1203,11 @@ uint32_t SMRegExpMacroAssembler::CaseInsensitiveCompareStrings(
   return 1;
 }
 
+// Compare two strings in `/iu` mode (ignoreCase and unicode).
 /*static */
-uint32_t SMRegExpMacroAssembler::CaseInsensitiveCompareUCStrings(
+uint32_t SMRegExpMacroAssembler::CaseInsensitiveCompareUnicode(
     const char16_t* substring1, const char16_t* substring2, size_t byteLength) {
-  js::AutoUnsafeCallWithABI unsafe;
+  JS::AutoCheckCannotGC nogc;
 
   MOZ_ASSERT(byteLength % sizeof(char16_t) == 0);
   size_t length = byteLength / sizeof(char16_t);
@@ -1193,6 +1216,8 @@ uint32_t SMRegExpMacroAssembler::CaseInsensitiveCompareUCStrings(
     char16_t c1 = substring1[i];
     char16_t c2 = substring2[i];
     if (c1 != c2) {
+      // Unicode regexps use the common and simple case-folding
+      // mappings of the Unicode Character Database.
       c1 = js::unicode::FoldCase(c1);
       c2 = js::unicode::FoldCase(c2);
       if (c1 != c2) {
@@ -1206,9 +1231,19 @@ uint32_t SMRegExpMacroAssembler::CaseInsensitiveCompareUCStrings(
 
 /* static */
 bool SMRegExpMacroAssembler::GrowBacktrackStack(RegExpStack* regexp_stack) {
-  js::AutoUnsafeCallWithABI unsafe;
+  JS::AutoCheckCannotGC nogc;
   size_t size = regexp_stack->stack_capacity();
   return !!regexp_stack->EnsureCapacity(size * 2);
+}
+
+bool SMRegExpMacroAssembler::CanReadUnaligned() {
+#if defined(JS_CODEGEN_ARM)
+  return !js::jit::HasAlignmentFault();
+#elif defined(JS_CODEGEN_MIPS32) || defined(JS_CODEGEN_MIPS64)
+  return false;
+#else
+  return true;
+#endif
 }
 
 }  // namespace internal
