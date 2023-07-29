@@ -5,7 +5,8 @@
 #ifndef V8_REGEXP_REGEXP_PARSER_H_
 #define V8_REGEXP_REGEXP_PARSER_H_
 
-#include "new-regexp/regexp-ast.h"
+#include "irregexp/imported/regexp-ast.h"
+#include "irregexp/imported/regexp-error.h"
 
 namespace v8 {
 namespace internal {
@@ -29,7 +30,7 @@ class BufferedZoneList {
   void Add(T* value, Zone* zone) {
     if (last_ != nullptr) {
       if (list_ == nullptr) {
-        list_ = new (zone) ZoneList<T*>(initial_size, zone);
+        list_ = zone->New<ZoneList<T*>>(initial_size, zone);
       }
       list_->Add(last_, zone);
     }
@@ -78,7 +79,7 @@ class BufferedZoneList {
 
   ZoneList<T*>* GetList(Zone* zone) {
     if (list_ == nullptr) {
-      list_ = new (zone) ZoneList<T*>(initial_size, zone);
+      list_ = zone->New<ZoneList<T*>>(initial_size, zone);
     }
     if (last_ != nullptr) {
       list_->Add(last_, zone);
@@ -150,18 +151,20 @@ class RegExpBuilder : public ZoneObject {
 
 class V8_EXPORT_PRIVATE RegExpParser {
  public:
-  RegExpParser(FlatStringReader* in, Handle<String>* error,
-               JSRegExp::Flags flags, Isolate* isolate, Zone* zone);
+  RegExpParser(FlatStringReader* in, JSRegExp::Flags flags, Isolate* isolate,
+               Zone* zone);
 
   static bool ParseRegExp(Isolate* isolate, Zone* zone, FlatStringReader* input,
                           JSRegExp::Flags flags, RegExpCompileData* result);
+
+  // Used by the SpiderMonkey embedding of irregexp.
   static bool VerifyRegExpSyntax(Isolate* isolate, Zone* zone,
                                  FlatStringReader* input, JSRegExp::Flags flags,
                                  RegExpCompileData* result,
-                                 const DisallowHeapAllocation& no_gc);
+                                 const DisallowGarbageCollection& nogc);
 
  private:
-  bool Parse(RegExpCompileData* result, const DisallowHeapAllocation&);
+  bool Parse(RegExpCompileData* result, const DisallowGarbageCollection&);
 
   RegExpTree* ParsePattern();
   RegExpTree* ParseDisjunction();
@@ -181,13 +184,13 @@ class V8_EXPORT_PRIVATE RegExpParser {
   bool ParseUnicodeEscape(uc32* value);
   bool ParseUnlimitedLengthHexNumber(int max_value, uc32* value);
 
-  bool ParsePropertyClassName(std::vector<char>* name_1,
-                              std::vector<char>* name_2);
+  bool ParsePropertyClassName(ZoneVector<char>* name_1,
+                              ZoneVector<char>* name_2);
   bool AddPropertyClassRange(ZoneList<CharacterRange>* add_to, bool negate,
-                             const std::vector<char>& name_1,
-                             const std::vector<char>& name_2);
+                             const ZoneVector<char>& name_1,
+                             const ZoneVector<char>& name_2);
 
-  RegExpTree* GetPropertySequence(const std::vector<char>& name_1);
+  RegExpTree* GetPropertySequence(const ZoneVector<char>& name_1);
   RegExpTree* ParseCharacterClass(const RegExpBuilder* state);
 
   uc32 ParseOctalLiteral();
@@ -206,7 +209,7 @@ class V8_EXPORT_PRIVATE RegExpParser {
 
   char ParseClassEscape();
 
-  RegExpTree* ReportError(Vector<const char> message);
+  RegExpTree* ReportError(RegExpError error);
   void Advance();
   void Advance(int dist);
   void Reset(int pos);
@@ -246,7 +249,7 @@ class V8_EXPORT_PRIVATE RegExpParser {
                       const ZoneVector<uc16>* capture_name,
                       JSRegExp::Flags flags, Zone* zone)
         : previous_state_(previous_state),
-          builder_(new (zone) RegExpBuilder(zone, flags)),
+          builder_(zone->New<RegExpBuilder>(zone, flags)),
           group_type_(group_type),
           lookaround_type_(lookaround_type),
           disjunction_capture_index_(disjunction_capture_index),
@@ -333,13 +336,16 @@ class V8_EXPORT_PRIVATE RegExpParser {
     bool operator()(const RegExpCapture* lhs, const RegExpCapture* rhs) const {
       DCHECK_NOT_NULL(lhs);
       DCHECK_NOT_NULL(rhs);
-      return *lhs->name() < *rhs->name();
+      ZoneVector<uc16> lhname = *lhs->name();
+      ZoneVector<uc16> rhname = *rhs->name();
+      return lhname < rhname;
     }
   };
 
   Isolate* isolate_;
   Zone* zone_;
-  Handle<String>* error_;
+  RegExpError error_ = RegExpError::kNone;
+  int error_pos_ = 0;
   ZoneList<RegExpCapture*>* captures_;
   ZoneSet<RegExpCapture*, RegExpCaptureNameLess>* named_captures_;
   ZoneList<RegExpBackReference*>* named_back_references_;
