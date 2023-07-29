@@ -15,7 +15,8 @@
 #include "mozilla/MemoryReporting.h"
 
 #include "frontend/TokenStream.h"
-#include "jscntxt.h"
+#include "jsgc.h"
+#include "vm/JSContext.h"
 #include "vm/RegExpObject.h"
 
 namespace js {
@@ -27,10 +28,10 @@ void DestroyIsolate(Isolate* isolate);
 size_t IsolateSizeOfIncludingThis(Isolate* isolate,
                                   mozilla::MallocSizeOf mallocSizeOf);
 
-bool CheckPatternSyntax(JSContext* cx, frontend::TokenStream& ts,
+bool CheckPatternSyntax(JSContext* cx, frontend::TokenStreamAnyChars& ts,
                         const mozilla::Range<const char16_t> chars,
                         JS::RegExpFlags flags);
-bool CheckPatternSyntax(JSContext* cx, frontend::TokenStream& ts,
+bool CheckPatternSyntax(JSContext* cx, frontend::TokenStreamAnyChars& ts,
                         HandleAtom pattern, JS::RegExpFlags flags);
 bool CompilePattern(JSContext* cx, MutableHandleRegExpShared re,
                     HandleLinearString input, RegExpShared::CodeKind codeKind);
