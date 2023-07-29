@@ -203,14 +203,6 @@ UNIFIED_SOURCES += [
     'builtin/WeakSetObject.cpp',
     'ds/Bitmap.cpp',
     'ds/LifoAlloc.cpp',
-    'irregexp/NativeRegExpMacroAssembler.cpp',
-    'irregexp/RegExpAST.cpp',
-    'irregexp/RegExpCharacters.cpp',
-    'irregexp/RegExpEngine.cpp',
-    'irregexp/RegExpInterpreter.cpp',
-    'irregexp/RegExpMacroAssembler.cpp',
-    'irregexp/RegExpParser.cpp',
-    'irregexp/RegExpStack.cpp',
     'jsalloc.cpp',
     'jsapi.cpp',
     'jsarray.cpp',
@@ -386,13 +378,39 @@ else:
         'perf/pm_stub.cpp'
     ]
 
+SOURCES += [
+    'irregexp/imported/regexp-ast.cc',
+    'irregexp/imported/regexp-bytecode-generator.cc',
+    'irregexp/imported/regexp-bytecode-peephole.cc',
+    'irregexp/imported/regexp-bytecodes.cc',
+    'irregexp/imported/regexp-compiler-tonode.cc',
+    'irregexp/imported/regexp-compiler.cc',
+    'irregexp/imported/regexp-dotprinter.cc',
+    'irregexp/imported/regexp-interpreter.cc',
+    'irregexp/imported/regexp-macro-assembler-tracer.cc',
+    'irregexp/imported/regexp-macro-assembler.cc',
+    'irregexp/imported/regexp-parser.cc',
+    'irregexp/imported/regexp-stack.cc',
+    'irregexp/RegExpAPI.cpp',
+    'irregexp/RegExpNativeMacroAssembler.cpp',
+    'irregexp/RegExpShim.cpp',
+    'irregexp/util/UnicodeShim.cpp'
+]
+
+if CONFIG['JS_HAS_INTL_API']:
+    CXXFLAGS += ['-DV8_INTL_SUPPORT']
+    SOURCES += [
+        'irregexp/imported/property-sequences.cc',
+        'irregexp/imported/special-case.cc'
+    ]
+
 DIRS += [
     'build',
     'frontend',
     'gc',
     'jit',
     'wasm',
-] + (['new-regexp'] if CONFIG['ENABLE_NEW_REGEXP'] else [])
+]
 
 FINAL_LIBRARY = 'js'
 

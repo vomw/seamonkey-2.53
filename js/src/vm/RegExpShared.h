@@ -28,6 +28,7 @@
 #include "irregexp/RegExpTypes.h"
 #include "vm/ArrayObject.h"
 #include "vm/JSAtom.h"
+#include "vm/JSContext.h"
 
 namespace js {
 
