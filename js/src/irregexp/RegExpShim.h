@@ -47,8 +47,18 @@ class RegExpStack;
 
 #define V8_WARN_UNUSED_RESULT MOZ_MUST_USE
 #define V8_EXPORT_PRIVATE MOZ_EXPORT
-#define V8_FALLTHROUGH [[fallthrough]]
+#define V8_FALLTHROUGH MOZ_FALLTHROUGH
+
+// Detect support for C++17 [[nodiscard]]
+#if !defined(__has_cpp_attribute)
+#define __has_cpp_attribute(name) 0
+#endif  // !defined(__has_cpp_attribute)
+
+#if __has_cpp_attribute(nodiscard)
 #define V8_NODISCARD [[nodiscard]]
+#else
+#define V8_NODISCARD
+#endif  // __has_cpp_attribute(nodiscard)
 
 #define FATAL(x) MOZ_CRASH(x)
 #define UNREACHABLE() MOZ_CRASH("unreachable code")
