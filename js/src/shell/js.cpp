@@ -78,6 +78,7 @@
 #include "js/Debug.h"
 #include "js/GCVector.h"
 #include "js/Initialization.h"
+#include "js/RegExp.h"  // JS::ObjectIsRegExp
 #include "js/StructuredClone.h"
 #include "js/SweepingAPI.h"
 #include "js/TrackedOptimizationInfo.h"
@@ -7133,7 +7134,7 @@ Help(JSContext* cx, unsigned argc, Value* vp)
     if (!obj)
         return true;
     bool isRegexp;
-    if (!JS_ObjectIsRegExp(cx, obj, &isRegexp))
+    if (!JS::ObjectIsRegExp(cx, obj, &isRegexp))
         return false;
 
     if (isRegexp) {
