@@ -21,6 +21,7 @@
 #include "gc/Barrier.h"
 #include "gc/Heap.h"
 #include "gc/Marking.h"
+#include "jit/JitOptions.h"
 #include "js/RegExpFlags.h"
 #include "js/UbiNode.h"
 #include "js/Vector.h"
@@ -49,6 +50,17 @@ enum RegExpRunStatus : int32_t
     RegExpRunStatus_Success_NotFound = 0,
 };
 
+#ifdef JS_NEW_REGEXP
+
+inline bool IsNativeRegExpEnabled(JSContext* cx) {
+#  ifdef JS_CODEGEN_NONE
+  return false;
+#  else
+  return cx->options().nativeRegExp();
+#  endif
+}
+#endif  // JS_NEW_REGEXP
+
 /*
  * A RegExpShared is the compiled representation of a regexp. A RegExpShared is
  * potentially pointed to by multiple RegExpObjects. Additionally, C++ code may
@@ -69,16 +81,18 @@ enum RegExpRunStatus : int32_t
 class RegExpShared : public gc::TenuredCell
 {
   public:
-    enum ForceByteCodeEnum {
-        DontForceByteCode,
-        ForceByteCode
-    };
-
     enum class Kind
     {
         Unparsed,
         Atom,
         RegExp
+    };
+
+    enum class CodeKind
+    {
+        Bytecode,
+        Jitcode,
+        Any
     };
 
 #ifdef JS_NEW_REGEXP
@@ -101,8 +115,17 @@ class RegExpShared : public gc::TenuredCell
 
         RegExpCompilation() : byteCode(nullptr) {}
 
-        bool compiled(ForceByteCodeEnum force = DontForceByteCode) const {
-            return byteCode || (force == DontForceByteCode && jitCode);
+        bool compiled(CodeKind kind = CodeKind::Any) const
+        {
+            switch (kind) {
+                case CodeKind::Bytecode:
+                    return !!byteCode;
+                case CodeKind::Jitcode:
+                    return !!jitCode;
+                case CodeKind::Any:
+                    return !!byteCode || !!jitCode;
+            }
+            MOZ_CRASH("Unreachable");
         }
     };
 
@@ -115,6 +138,7 @@ class RegExpShared : public gc::TenuredCell
     RegExpShared::Kind kind_ = Kind::Unparsed;
     GCPtrAtom patternAtom_;
     uint32_t maxRegisters_ = 0;
+    uint32_t ticks_ = 0;
 #else
     bool canStringMatch = false;
 #endif
@@ -134,17 +158,17 @@ class RegExpShared : public gc::TenuredCell
     static bool compile(JSContext* cx,
                         MutableHandleRegExpShared res,
                         HandleLinearString input,
-                        ForceByteCodeEnum force);
+                        CodeKind code);
     static bool compile(JSContext* cx,
                         MutableHandleRegExpShared res,
                         HandleAtom pattern,
                         HandleLinearString input,
-                        ForceByteCodeEnum force);
+                        CodeKind code);
 
     static bool compileIfNecessary(JSContext* cx,
                                    MutableHandleRegExpShared res,
                                    HandleLinearString input,
-                                   ForceByteCodeEnum force);
+                                   CodeKind code);
 
     const RegExpCompilation& compilation(bool latin1) const {
         return compilationArray[CompilationIndex(latin1)];
@@ -193,11 +217,20 @@ class RegExpShared : public gc::TenuredCell
   // Use the regular expression engine for this regexp.
   void useRegExpMatch(size_t parenCount);
 
+  void tierUpTick();
+  bool markedForTierUp(JSContext* cx);
+
   void setByteCode(ByteCode* code, bool latin1) {
     compilation(latin1).byteCode = code;
   }
   ByteCode* getByteCode(bool latin1) const {
     return compilation(latin1).byteCode;
+  }
+  void setJitCode(jit::JitCode* code, bool latin1) {
+    compilation(latin1).jitCode = code;
+  }
+  jit::JitCode* getJitCode(bool latin1) const {
+    return compilation(latin1).jitCode;
   }
   uint32_t getMaxRegisters() const { return maxRegisters_; }
   void updateMaxRegisters(uint32_t numRegisters) {
@@ -223,9 +256,9 @@ class RegExpShared : public gc::TenuredCell
     bool unicode() const                { return flags.unicode(); }
     bool sticky() const                 { return flags.sticky(); }
 
-    bool isCompiled(bool latin1,
-                    ForceByteCodeEnum force = DontForceByteCode) const {
-        return compilation(latin1).compiled(force);
+    bool isCompiled(bool latin1, CodeKind codeKind = CodeKind::Any) const
+    {
+        return compilation(latin1).compiled(codeKind);
     }
     bool isCompiled() const { return isCompiled(true) || isCompiled(false); }
 
