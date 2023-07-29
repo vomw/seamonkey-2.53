@@ -158,6 +158,15 @@ LookupInIteratorCache(JSContext* cx, HandleObject obj);
 JSObject*
 EnumeratedIdVectorToIterator(JSContext* cx, HandleObject obj, AutoIdVector& props);
 
+class RegExpStringIteratorObject : public NativeObject
+{
+ public:
+  static const Class class_;
+};
+
+RegExpStringIteratorObject*
+NewRegExpStringIteratorObject(JSContext* cx, NewObjectKind newKind = GenericObject);
+
 JSObject*
 NewEmptyPropertyIterator(JSContext* cx);
 
