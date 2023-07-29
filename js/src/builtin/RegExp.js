@@ -1179,11 +1179,6 @@ function RegExpMatchAll(string) {
         source = "";
         flags = ToString(rx.flags);
 
-        // Step 2.b.iii; located here because it needs to check |flags|.
-        if (!callFunction(std_String_includes, flags, "g")) {
-            ThrowTypeError(JSMSG_REQUIRES_GLOBAL_REGEXP, "matchAll");
-        }
-
         // Step 6.
         matcher = new C(rx, flags);
 
@@ -1191,10 +1186,8 @@ function RegExpMatchAll(string) {
         matcher.lastIndex = ToLength(rx.lastIndex);
 
         // Steps 9-12.
-        // Note, always global because non-global throws as per
-        // https://github.com/tc39/ecma262/pull/1716
-        flags = REGEXP_GLOBAL_FLAG |
-                (callFunction(std_String_includes, flags, "u") ? REGEXP_UNICODE_FLAG : 0);
+        flags = (callFunction(std_String_includes, flags, "g") ? REGEXP_GLOBAL_FLAG : 0);
+// XXXX                (callFunction(std_String_includes, flags, "u") ? REGEXP_UNICODE_FLAG : 0);
 
         // Take the non-optimized path.
         lastIndex = REGEXP_STRING_ITERATOR_LASTINDEX_SLOW;
