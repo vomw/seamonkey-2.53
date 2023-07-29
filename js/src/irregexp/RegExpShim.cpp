@@ -244,7 +244,7 @@ template Handle<String> Isolate::InternalizeString(
     const Vector<const char16_t>& str);
 
 static_assert(JSRegExp::RegistersForCaptureCount(JSRegExp::kMaxCaptures) <=
-              RegExpMacroAssembler::kMaxRegisterCount);
+              RegExpMacroAssembler::kMaxRegisterCount, "e1");
 
 bool FLAG_trace_regexp_assembler = false;
 bool FLAG_trace_regexp_bytecodes = false;
