@@ -170,6 +170,10 @@ EXPORTS.js += [
     '../public/WeakMapPtr.h',
 ]
 
+SOURCES += [
+    'util/Text.cpp',
+]
+
 UNIFIED_SOURCES += [
     'builtin/AtomicsObject.cpp',
     'builtin/DataViewObject.cpp',
