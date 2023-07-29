@@ -1,5 +1,4 @@
 /* -*- Mode: C++; tab-width: 8; indent-tabs-mode: nil; c-basic-offset: 2 -*-
- * vim: set ts=8 sts=2 et sw=2 tw=80:
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -15,8 +14,8 @@
 #ifndef RegexpMacroAssemblerArch_h
 #define RegexpMacroAssemblerArch_h
 
+#include "irregexp/imported/regexp-macro-assembler.h"
 #include "jit/MacroAssembler.h"
-#include "new-regexp/regexp-macro-assembler.h"
 
 namespace v8 {
 namespace internal {
@@ -31,16 +30,15 @@ struct FrameData {
   void* backtrackStackBase;
 
   // Copy of the input MatchPairs.
-  int32_t* matches;   // pointer to capture array
-  int32_t numMatches; // size of capture array
+  int32_t* matches;    // pointer to capture array
+  int32_t numMatches;  // size of capture array
 };
 
 class SMRegExpMacroAssembler final : public NativeRegExpMacroAssembler {
  public:
-  SMRegExpMacroAssembler(JSContext* cx, Isolate* isolate,
-                         js::jit::StackMacroAssembler& masm, Zone* zone,
-                         Mode mode, uint32_t num_capture_registers);
-  virtual ~SMRegExpMacroAssembler() {} // Nothing to do here
+  SMRegExpMacroAssembler(JSContext* cx, js::jit::StackMacroAssembler& masm,
+                         Zone* zone, Mode mode, uint32_t num_capture_registers);
+  virtual ~SMRegExpMacroAssembler() {}  // Nothing to do here
 
   virtual int stack_limit_slack();
   virtual IrregexpImplementation Implementation();
@@ -80,7 +78,7 @@ class SMRegExpMacroAssembler final : public NativeRegExpMacroAssembler {
   virtual void CheckNotBackReference(int start_reg, bool read_backward,
                                      Label* on_no_match);
   virtual void CheckNotBackReferenceIgnoreCase(int start_reg,
-                                               bool read_backward,
+                                               bool read_backward, bool unicode,
                                                Label* on_no_match);
 
   virtual void LoadCurrentCharacterImpl(int cp_offset, Label* on_end_of_input,
@@ -102,6 +100,8 @@ class SMRegExpMacroAssembler final : public NativeRegExpMacroAssembler {
   virtual void ClearRegisters(int reg_from, int reg_to);
 
   virtual Handle<HeapObject> GetCode(Handle<String> source);
+
+  virtual bool CanReadUnaligned();
 
  private:
   size_t frameSize_ = 0;
@@ -128,7 +128,8 @@ class SMRegExpMacroAssembler final : public NativeRegExpMacroAssembler {
   void CheckCharacterInRangeImpl(uc16 from, uc16 to, Label* on_cond,
                                  js::jit::Assembler::Condition cond);
   void CheckNotBackReferenceImpl(int start_reg, bool read_backward,
-                                 Label* on_no_match, bool ignore_case);
+                                 bool unicode, Label* on_no_match,
+                                 bool ignore_case);
 
   void LoadCurrentCharacterUnchecked(int cp_offset, int characters);
 
@@ -146,12 +147,12 @@ class SMRegExpMacroAssembler final : public NativeRegExpMacroAssembler {
 
   static bool GrowBacktrackStack(RegExpStack* regexp_stack);
 
-  static uint32_t CaseInsensitiveCompareStrings(const char16_t* substring1,
+  static uint32_t CaseInsensitiveCompareNonUnicode(const char16_t* substring1,
+                                                   const char16_t* substring2,
+                                                   size_t byteLength);
+  static uint32_t CaseInsensitiveCompareUnicode(const char16_t* substring1,
                                                 const char16_t* substring2,
                                                 size_t byteLength);
-  static uint32_t CaseInsensitiveCompareUCStrings(const char16_t* substring1,
-                                                  const char16_t* substring2,
-                                                  size_t byteLength);
 
   inline int char_size() { return static_cast<int>(mode_); }
   inline js::jit::Scale factor() {
@@ -186,7 +187,8 @@ class SMRegExpMacroAssembler final : public NativeRegExpMacroAssembler {
     if (num_registers_ <= register_index) {
       num_registers_ = register_index + 1;
     }
-    static_assert(alignof(uintptr_t) <= alignof(FrameData));
+    static_assert(alignof(uintptr_t) <= alignof(FrameData),
+                  "Regexp: Alignment of uintptr_t and FrameData mismatch");
     return sizeof(FrameData) + register_index * sizeof(uintptr_t*);
   }
 
@@ -223,13 +225,17 @@ class SMRegExpMacroAssembler final : public NativeRegExpMacroAssembler {
   js::jit::Register backtrack_stack_pointer_;
   js::jit::Register temp0_, temp1_, temp2_;
 
-  js::jit::Label entry_label_;
-  js::jit::Label start_label_;
-  js::jit::Label backtrack_label_;
-  js::jit::Label success_label_;
-  js::jit::Label exit_label_;
-  js::jit::Label stack_overflow_label_;
-  js::jit::Label exit_with_exception_label_;
+  // These labels are used in various API calls and bound (if used) in
+  // GetCode. If we abort in the middle of a compilation, as may
+  // happen if a regexp is too big, they may be used but not
+  // bound.
+  js::jit::NonAssertingLabel entry_label_;
+  js::jit::NonAssertingLabel start_label_;
+  js::jit::NonAssertingLabel backtrack_label_;
+  js::jit::NonAssertingLabel success_label_;
+  js::jit::NonAssertingLabel exit_label_;
+  js::jit::NonAssertingLabel stack_overflow_label_;
+  js::jit::NonAssertingLabel exit_with_exception_label_;
 
   // When we generate the code to push a backtrack label's address
   // onto the backtrack stack, we don't know its final address. We

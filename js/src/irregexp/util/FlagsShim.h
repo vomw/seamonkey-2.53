@@ -5,7 +5,8 @@
 #ifndef V8_UTIL_FLAGS_H_
 #define V8_UTIL_FLAGS_H_
 
-// Origin: https://github.com/v8/v8/blob/1bafcc6b999b23ea1d394f5d267a08183e3c4e19/src/base/flags.h#L15-L90
+// Origin:
+// https://github.com/v8/v8/blob/1bafcc6b999b23ea1d394f5d267a08183e3c4e19/src/base/flags.h#L15-L90
 
 namespace v8 {
 namespace base {
@@ -25,15 +26,14 @@ class Flags final {
   using flag_type = T;
   using mask_type = S;
 
-  constexpr Flags() : mask_(0) {}
-  constexpr Flags(flag_type flag)
-      : mask_(static_cast<S>(flag)) {}
-  constexpr explicit Flags(mask_type mask) : mask_(static_cast<S>(mask)) {}
+  Flags() : mask_(0) {}
+  Flags(flag_type flag) : mask_(static_cast<S>(flag)) {}
+  Flags(mask_type mask) : mask_(static_cast<S>(mask)) {}
 
-  constexpr bool operator==(flag_type flag) const {
+  bool operator==(flag_type flag) const {
     return mask_ == static_cast<S>(flag);
   }
-  constexpr bool operator!=(flag_type flag) const {
+  bool operator!=(flag_type flag) const {
     return mask_ != static_cast<S>(flag);
   }
 
@@ -50,13 +50,13 @@ class Flags final {
     return *this;
   }
 
-  constexpr Flags operator&(const Flags& flags) const {
+  Flags operator&(const Flags& flags) const {
     return Flags(mask_ & flags.mask_);
   }
-  constexpr Flags operator|(const Flags& flags) const {
+  Flags operator|(const Flags& flags) const {
     return Flags(mask_ | flags.mask_);
   }
-  constexpr Flags operator^(const Flags& flags) const {
+  Flags operator^(const Flags& flags) const {
     return Flags(mask_ ^ flags.mask_);
   }
 
@@ -64,20 +64,14 @@ class Flags final {
   Flags& operator|=(flag_type flag) { return operator|=(Flags(flag)); }
   Flags& operator^=(flag_type flag) { return operator^=(Flags(flag)); }
 
-  constexpr Flags operator&(flag_type flag) const {
-    return operator&(Flags(flag));
-  }
-  constexpr Flags operator|(flag_type flag) const {
-    return operator|(Flags(flag));
-  }
-  constexpr Flags operator^(flag_type flag) const {
-    return operator^(Flags(flag));
-  }
+  Flags operator&(flag_type flag) const { return operator&(Flags(flag)); }
+  Flags operator|(flag_type flag) const { return operator|(Flags(flag)); }
+  Flags operator^(flag_type flag) const { return operator^(Flags(flag)); }
 
-  constexpr Flags operator~() const { return Flags(~mask_); }
+  Flags operator~() const { return Flags(~mask_); }
 
-  constexpr operator mask_type() const { return mask_; }
-  constexpr bool operator!() const { return !mask_; }
+  operator mask_type() const { return mask_; }
+  bool operator!() const { return !mask_; }
 
   Flags without(flag_type flag) { return *this & (~Flags(flag)); }
 
@@ -87,7 +81,7 @@ class Flags final {
   mask_type mask_;
 };
 
-} // namespace base
-} // namespace v8
+}  // namespace base
+}  // namespace v8
 
 #endif  // V8_UTIL_FLAG_H_
