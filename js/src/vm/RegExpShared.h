@@ -135,6 +135,9 @@ class RegExpShared : public gc::TenuredCell
 
     size_t             pairCount_;
 
+    // Make x86 build happy.
+    size_t             dummy_;
+
     RegExpCompilation  compilationArray[2];
 
     static int CompilationIndex(bool latin1) { return latin1 ? 0 : 1; }
