@@ -634,11 +634,11 @@ RegExpRunStatus ExecuteRaw(jit::JitCode* code, const CharT* chars,
   InputOutputData data(chars, chars + length, startIndex, matches);
 
   static_assert(RegExpRunStatus_Error ==
-                v8::internal::RegExp::kInternalRegExpException);
+                v8::internal::RegExp::kInternalRegExpException, "e1");
   static_assert(RegExpRunStatus_Success ==
-                v8::internal::RegExp::kInternalRegExpSuccess);
+                v8::internal::RegExp::kInternalRegExpSuccess, "e2");
   static_assert(RegExpRunStatus_Success_NotFound ==
-                v8::internal::RegExp::kInternalRegExpFailure);
+                v8::internal::RegExp::kInternalRegExpFailure, "e3");
 
   typedef int (*RegExpCodeSignature)(InputOutputData*);
   auto function = reinterpret_cast<RegExpCodeSignature>(code->raw());
@@ -658,11 +658,11 @@ RegExpRunStatus Interpret(JSContext* cx, MutableHandleRegExpShared re,
   V8HandleString wrappedInput(v8::internal::String(input), cx->isolate);
 
   static_assert(RegExpRunStatus_Error ==
-                v8::internal::RegExp::kInternalRegExpException);
+                v8::internal::RegExp::kInternalRegExpException, "e4");
   static_assert(RegExpRunStatus_Success ==
-                v8::internal::RegExp::kInternalRegExpSuccess);
+                v8::internal::RegExp::kInternalRegExpSuccess, "e5");
   static_assert(RegExpRunStatus_Success_NotFound ==
-                v8::internal::RegExp::kInternalRegExpFailure);
+                v8::internal::RegExp::kInternalRegExpFailure, "e6");
 
   RegExpRunStatus status =
       (RegExpRunStatus)IrregexpInterpreter::MatchForCallFromRuntime(
