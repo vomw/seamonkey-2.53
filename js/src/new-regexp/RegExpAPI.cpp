@@ -493,7 +493,7 @@ bool CompilePattern(JSContext* cx, MutableHandleRegExpShared re,
   V8HandleString wrappedPattern(v8::internal::String(pattern), cx->isolate);
   RegExpCompiler::CompilationResult result = compiler.Assemble(
       cx->isolate, masm.get(), data.node, data.capture_count, wrappedPattern);
-  if (JS::Value(result.code).isUndefined()) {
+  if (result.code.value().isUndefined()) {
     // SMRegExpMacroAssembler::GetCode returns undefined on OOM.
     MOZ_ASSERT(useNativeCode);
     ReportOutOfMemory(cx);
@@ -546,7 +546,10 @@ RegExpRunStatus ExecuteRaw(jit::JitCode* code, const CharT* chars,
 
   typedef int (*RegExpCodeSignature)(InputOutputData*);
   auto function = reinterpret_cast<RegExpCodeSignature>(code->raw());
-  return (RegExpRunStatus) CALL_GENERATED_1(function, &data);
+  {
+    JS::AutoSuppressGCAnalysis nogc;
+    return (RegExpRunStatus) CALL_GENERATED_1(function, &data);
+  }
 }
 
 RegExpRunStatus Interpret(JSContext* cx, MutableHandleRegExpShared re,
