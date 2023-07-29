@@ -16,6 +16,7 @@
 #endif
 
 #include "builtin/RegExp.h"
+#include "builtin/SelfHostingDefines.h"
 #include "frontend/TokenStream.h"
 #ifdef DEBUG
 #include "irregexp/RegExpBytecode.h"
@@ -35,6 +36,7 @@
 #include "vm/Shape-inl.h"
 
 #include "js/RegExp.h"
+#include "js/RegExpFlags.h"
 
 using namespace js;
 
@@ -42,22 +44,24 @@ using mozilla::ArrayLength;
 using mozilla::DebugOnly;
 using mozilla::Maybe;
 using mozilla::PodCopy;
+using JS::RegExpFlag;
+using JS::RegExpFlags;
 using js::frontend::TokenStream;
 
 using JS::AutoCheckCannotGC;
 
-static_assert(IgnoreCaseFlag == JS::RegExpFlags::IgnoreCase,
-              "public/internal /i flag bits must agree");
-static_assert(GlobalFlag == JS::RegExpFlags::Global,
-              "public/internal /g flag bits must agree");
-static_assert(MultilineFlag == JS::RegExpFlags::Multiline,
-              "public/internal /m flag bits must agree");
-static_assert(StickyFlag == JS::RegExpFlags::Sticky,
-              "public/internal /y flag bits must agree");
-static_assert(UnicodeFlag == JS::RegExpFlags::Unicode,
-              "public/internal /u flag bits must agree");
-static_assert(DotAllFlag == JS::RegExpFlags::DotAll,
-              "public/internal /s flag bits must agree");
+static_assert(RegExpFlag::Global == REGEXP_GLOBAL_FLAG,
+              "self-hosted JS and /g flag bits must agree");
+static_assert(RegExpFlag::IgnoreCase == REGEXP_IGNORECASE_FLAG,
+              "self-hosted JS and /i flag bits must agree");
+static_assert(RegExpFlag::Multiline == REGEXP_MULTILINE_FLAG,
+              "self-hosted JS and /m flag bits must agree");
+static_assert(RegExpFlag::DotAll == REGEXP_DOTALL_FLAG,
+              "self-hosted JS and /s flag bits must agree");
+static_assert(RegExpFlag::Unicode == REGEXP_UNICODE_FLAG,
+              "self-hosted JS and /u flag bits must agree");
+static_assert(RegExpFlag::Sticky == REGEXP_STICKY_FLAG,
+              "self-hosted JS and /y flag bits must agree");
 
 RegExpObject*
 js::RegExpAlloc(JSContext* cx, NewObjectKind newKind, HandleObject proto /* = nullptr */)
@@ -134,30 +138,30 @@ RegExpObject::getShared(JSContext* cx, Handle<RegExpObject*> regexp)
 }
 
 /* static */ bool
-RegExpObject::isOriginalFlagGetter(JSNative native, RegExpFlag* mask)
+RegExpObject::isOriginalFlagGetter(JSNative native, RegExpFlags* mask)
 {
   if (native == regexp_global) {
-      *mask = GlobalFlag;
+      *mask = RegExpFlag::Global;
       return true;
   }
   if (native == regexp_ignoreCase) {
-      *mask = IgnoreCaseFlag;
+      *mask = RegExpFlag::IgnoreCase;
       return true;
   }
   if (native == regexp_multiline) {
-      *mask = MultilineFlag;
+      *mask = RegExpFlag::Multiline;
       return true;
   }
   if (native == regexp_sticky) {
-      *mask = StickyFlag;
+      *mask = RegExpFlag::Sticky;
       return true;
   }
   if (native == regexp_unicode) {
-      *mask = UnicodeFlag;
+      *mask = RegExpFlag::Unicode;
       return true;
   }
   if (native == regexp_dotAll) {
-      *mask = DotAllFlag;
+      *mask = RegExpFlag::DotAll;
       return true;
   }
 
@@ -237,7 +241,7 @@ const Class RegExpObject::protoClass_ = {
 
 template<typename CharT>
 RegExpObject*
-RegExpObject::create(JSContext* cx, const CharT* chars, size_t length, RegExpFlag flags,
+RegExpObject::create(JSContext* cx, const CharT* chars, size_t length, RegExpFlags flags,
                      frontend::TokenStreamAnyChars& tokenStream, LifoAlloc& alloc,
                      NewObjectKind newKind)
 {
@@ -252,13 +256,13 @@ RegExpObject::create(JSContext* cx, const CharT* chars, size_t length, RegExpFla
 }
 
 template RegExpObject*
-RegExpObject::create(JSContext* cx, const char16_t* chars, size_t length, RegExpFlag flags,
+RegExpObject::create(JSContext* cx, const char16_t* chars, size_t length, RegExpFlags flags,
                      frontend::TokenStreamAnyChars& tokenStream, LifoAlloc& alloc,
                      NewObjectKind newKind);
 
 template<typename CharT>
 RegExpObject*
-RegExpObject::create(JSContext* cx, const CharT* chars, size_t length, RegExpFlag flags,
+RegExpObject::create(JSContext* cx, const CharT* chars, size_t length, RegExpFlags flags,
                      LifoAlloc& alloc, NewObjectKind newKind)
 {
     static_assert(mozilla::IsSame<CharT, char16_t>::value,
@@ -272,15 +276,15 @@ RegExpObject::create(JSContext* cx, const CharT* chars, size_t length, RegExpFla
 }
 
 template RegExpObject*
-RegExpObject::create(JSContext* cx, const char16_t* chars, size_t length, RegExpFlag flags,
+RegExpObject::create(JSContext* cx, const char16_t* chars, size_t length, RegExpFlags flags,
                      LifoAlloc& alloc, NewObjectKind newKind);
 
 RegExpObject*
-RegExpObject::create(JSContext* cx, HandleAtom source, RegExpFlag flags,
+RegExpObject::create(JSContext* cx, HandleAtom source, RegExpFlags flags,
                      frontend::TokenStreamAnyChars& tokenStream,
                      LifoAlloc& alloc, NewObjectKind newKind)
 {
-    if (!irregexp::ParsePatternSyntax(tokenStream, alloc, source, flags & UnicodeFlag, flags & DotAllFlag))
+    if (!irregexp::ParsePatternSyntax(tokenStream, alloc, source, flags.unicode(), flags.dotAll()))
         return nullptr;
 
     Rooted<RegExpObject*> regexp(cx, RegExpAlloc(cx, newKind));
@@ -293,13 +297,13 @@ RegExpObject::create(JSContext* cx, HandleAtom source, RegExpFlag flags,
 }
 
 RegExpObject*
-RegExpObject::create(JSContext* cx, HandleAtom source, RegExpFlag flags, LifoAlloc& alloc,
+RegExpObject::create(JSContext* cx, HandleAtom source, RegExpFlags flags, LifoAlloc& alloc,
                      NewObjectKind newKind)
 {
     CompileOptions dummyOptions(cx);
     TokenStream dummyTokenStream(cx, dummyOptions, (const char16_t*) nullptr, 0, nullptr);
 
-    if (!irregexp::ParsePatternSyntax(dummyTokenStream, alloc, source, flags & UnicodeFlag))
+    if (!irregexp::ParsePatternSyntax(dummyTokenStream, alloc, source, flags.unicode(), flags.dotAll()))
         return nullptr;
 
     Rooted<RegExpObject*> regexp(cx, RegExpAlloc(cx, newKind));
@@ -337,7 +341,7 @@ RegExpObject::assignInitialShape(JSContext* cx, Handle<RegExpObject*> self)
 }
 
 void
-RegExpObject::initIgnoringLastIndex(JSAtom* source, RegExpFlag flags)
+RegExpObject::initIgnoringLastIndex(JSAtom* source, RegExpFlags flags)
 {
     // If this is a re-initialization with an existing RegExpShared, 'flags'
     // may not match getShared()->flags, so forget the RegExpShared.
@@ -348,7 +352,7 @@ RegExpObject::initIgnoringLastIndex(JSAtom* source, RegExpFlag flags)
 }
 
 void
-RegExpObject::initAndZeroLastIndex(JSAtom* source, RegExpFlag flags, JSContext* cx)
+RegExpObject::initAndZeroLastIndex(JSAtom* source, RegExpFlags flags, JSContext* cx)
 {
     initIgnoringLastIndex(source, flags);
     zeroLastIndex(cx);
@@ -983,7 +987,7 @@ js::StringHasRegExpMetaChars(JSLinearString* str)
 
 /* RegExpShared */
 
-RegExpShared::RegExpShared(JSAtom* source, RegExpFlag flags)
+RegExpShared::RegExpShared(JSAtom* source, RegExpFlags flags)
   : source(source), flags(flags), canStringMatch(false), parenCount(0)
 {}
 
@@ -1042,10 +1046,12 @@ RegExpShared::compile(JSContext* cx, MutableHandleRegExpShared re, HandleAtom pa
 
     /* Parse the pattern. */
     irregexp::RegExpCompileData data;
-    if (!irregexp::ParsePattern(dummyTokenStream, cx->tempLifoAlloc(), pattern,
-                                re->multiline(), mode == MatchOnly, re->unicode(),
-                                re->ignoreCase(), re->global(), re->sticky(), re->dotAll(), &data))
-    {
+    if (!irregexp::ParsePattern(dummyTokenStream,
+                                cx->tempLifoAlloc(),
+                                pattern,
+                                mode == MatchOnly,
+                                re->getFlags(),
+                                &data)) {
         return false;
     }
 
@@ -1332,7 +1338,7 @@ RegExpCompartment::sweep()
 }
 
 RegExpShared*
-RegExpZone::get(JSContext* cx, HandleAtom source, RegExpFlag flags)
+RegExpZone::get(JSContext* cx, HandleAtom source, RegExpFlags flags)
 {
     DependentAddPtr<Set> p(cx, set_, Key(source, flags));
     if (p)
@@ -1355,7 +1361,7 @@ RegExpZone::get(JSContext* cx, HandleAtom source, RegExpFlag flags)
 RegExpShared*
 RegExpZone::get(JSContext* cx, HandleAtom atom, JSString* opt)
 {
-    RegExpFlag flags = RegExpFlag(0);
+    RegExpFlags flags = RegExpFlag::NoFlags;
     if (opt && !ParseRegExpFlags(cx, opt, &flags))
         return nullptr;
 
@@ -1399,31 +1405,30 @@ js::CloneRegExpObject(JSContext* cx, Handle<RegExpObject*> regex)
 
 template <typename CharT>
 static bool
-ParseRegExpFlags(const CharT* chars, size_t length, RegExpFlag* flagsOut, char16_t* invalidFlag)
+ParseRegExpFlags(const CharT* chars, size_t length, RegExpFlags* flagsOut, char16_t* invalidFlag)
 {
-    *flagsOut = RegExpFlag(0);
+    *flagsOut = RegExpFlag::NoFlags;
 
     for (size_t i = 0; i < length; i++) {
-        RegExpFlag flag;
+        uint8_t flag;
         switch (chars[i]) {
           case 'i':
-            flag = IgnoreCaseFlag;
+            flag = RegExpFlag::IgnoreCase;
             break;
           case 'g':
-            flag = GlobalFlag;
+            flag = RegExpFlag::Global;
             break;
           case 'm':
-            flag = MultilineFlag;
+            flag = RegExpFlag::Multiline;
             break;
           case 'y':
-            flag = StickyFlag;
+            flag = RegExpFlag::Sticky;
             break;
           case 'u':
-            flag = UnicodeFlag;
+            flag = RegExpFlag::Unicode;
             break;
           case 's':
-            if (!HandleRegExpFlag(DotAllFlag, flagsOut))
-                return false;
+            flag = RegExpFlag::DotAll;
             break;
           default:
             *invalidFlag = chars[i];
@@ -1433,14 +1438,14 @@ ParseRegExpFlags(const CharT* chars, size_t length, RegExpFlag* flagsOut, char16
             *invalidFlag = chars[i];
             return false;
         }
-        *flagsOut = RegExpFlag(*flagsOut | flag);
+        *flagsOut = RegExpFlags(*flagsOut | flag);
     }
 
     return true;
 }
 
 bool
-js::ParseRegExpFlags(JSContext* cx, JSString* flagStr, RegExpFlag* flagsOut)
+js::ParseRegExpFlags(JSContext* cx, JSString* flagStr, RegExpFlags* flagsOut)
 {
     JSLinearString* linear = flagStr->ensureLinear(cx);
     if (!linear)
@@ -1478,18 +1483,18 @@ js::XDRScriptRegExpObject(XDRState<mode>* xdr, MutableHandle<RegExpObject*> objp
     /* NB: Keep this in sync with CloneScriptRegExpObject. */
 
     RootedAtom source(xdr->cx());
-    uint32_t flagsword = 0;
+    uint8_t flags = 0;
 
     if (mode == XDR_ENCODE) {
         MOZ_ASSERT(objp);
         RegExpObject& reobj = *objp;
         source = reobj.getSource();
-        flagsword = reobj.getFlags();
+        flags = reobj.getFlags().value();
     }
-    if (!XDRAtom(xdr, &source) || !xdr->codeUint32(&flagsword))
+    if (!XDRAtom(xdr, &source) || !xdr->codeUint8(&flags))
         return false;
     if (mode == XDR_DECODE) {
-        RegExpObject* reobj = RegExpObject::create(xdr->cx(), source, RegExpFlag(flagsword),
+        RegExpObject* reobj = RegExpObject::create(xdr->cx(), source, RegExpFlags(flags),
                                                    xdr->lifoAlloc(), TenuredObject);
         if (!reobj)
             return false;
@@ -1533,7 +1538,7 @@ JS::ubi::Concrete<RegExpShared>::size(mozilla::MallocSizeOf mallocSizeOf) const
  * Public API functions for Regular Expressions.
  */
 JS_PUBLIC_API(JSObject*)
-JS::NewRegExpObject(JSContext* cx, const char* bytes, size_t length, unsigned flags)
+JS::NewRegExpObject(JSContext* cx, const char* bytes, size_t length, RegExpFlags flags)
 {
     AssertHeapIsIdle();
     CHECK_REQUEST(cx);
@@ -1542,17 +1547,17 @@ JS::NewRegExpObject(JSContext* cx, const char* bytes, size_t length, unsigned fl
     if (!chars)
         return nullptr;
 
-    return RegExpObject::create(cx, chars.get(), length, RegExpFlag(flags), cx->tempLifoAlloc(),
+    return RegExpObject::create(cx, chars.get(), length, flags, cx->tempLifoAlloc(),
                                 GenericObject);
 }
 
 JS_PUBLIC_API(JSObject*)
-JS::NewUCRegExpObject(JSContext* cx, const char16_t* chars, size_t length, unsigned flags)
+JS::NewUCRegExpObject(JSContext* cx, const char16_t* chars, size_t length, RegExpFlags flags)
 {
     AssertHeapIsIdle();
     CHECK_REQUEST(cx);
 
-    return RegExpObject::create(cx, chars, length, RegExpFlag(flags), cx->tempLifoAlloc(),
+    return RegExpObject::create(cx, chars, length, flags, cx->tempLifoAlloc(),
                                 GenericObject);
 }
 
@@ -1635,7 +1640,7 @@ JS::ObjectIsRegExp(JSContext* cx, HandleObject obj, bool* isRegExp)
     return true;
 }
 
-JS_PUBLIC_API(unsigned)
+JS_PUBLIC_API(RegExpFlags)
 JS::GetRegExpFlags(JSContext* cx, HandleObject obj)
 {
     AssertHeapIsIdle();
@@ -1643,7 +1648,7 @@ JS::GetRegExpFlags(JSContext* cx, HandleObject obj)
 
     RegExpShared* shared = RegExpToShared(cx, obj);
     if (!shared)
-        return false;
+        return RegExpFlag::NoFlags;
     return shared->getFlags();
 }
 
