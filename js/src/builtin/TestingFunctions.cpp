@@ -28,9 +28,11 @@
 #include "builtin/SelfHostingDefines.h"
 #ifdef DEBUG
 #include "frontend/TokenStream.h"
+#  ifndef JS_NEW_REGEXP
 #include "irregexp/RegExpAST.h"
 #include "irregexp/RegExpEngine.h"
 #include "irregexp/RegExpParser.h"
+#  endif
 #endif
 #include "jit/BaselineJIT.h"
 #include "jit/InlinableNatives.h"
@@ -4391,7 +4393,7 @@ GetModuleEnvironmentValue(JSContext* cx, unsigned argc, Value* vp)
     return true;
 }
 
-#ifdef DEBUG
+#if defined(DEBUG) && !defined(JS_NEW_REGEXP)
 static const char*
 AssertionTypeToString(irregexp::RegExpAssertion::AssertionType type)
 {
@@ -4752,7 +4754,7 @@ DisRegExp(JSContext* cx, unsigned argc, Value* vp)
     args.rval().setUndefined();
     return true;
 }
-#endif // DEBUG
+#endif  // DEBUG && !JS_NEW_REGEXP
 
 static bool
 GetTimeZone(JSContext* cx, unsigned argc, Value* vp)
@@ -5796,7 +5798,7 @@ gc::ZealModeHelpText),
 };
 
 static const JSFunctionSpecWithHelp FuzzingUnsafeTestingFunctions[] = {
-#ifdef DEBUG
+#if defined(DEBUG) && !defined(JS_NEW_REGEXP)
     JS_FN_HELP("parseRegExp", ParseRegExp, 3, 0,
 "parseRegExp(pattern[, flags[, match_only])",
 "  Parses a RegExp pattern and returns a tree, potentially throwing."),
