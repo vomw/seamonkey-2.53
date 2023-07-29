@@ -18,10 +18,15 @@
 #include "builtin/RegExp.h"
 #include "builtin/SelfHostingDefines.h"
 #include "frontend/TokenStream.h"
-#ifdef DEBUG
-#include "irregexp/RegExpBytecode.h"
+#ifndef JS_NEW_REGEXP
+#  ifdef DEBUG
+#    include "irregexp/RegExpBytecode.h"
+#  endif
+#  include "irregexp/RegExpParser.h"
 #endif
-#include "irregexp/RegExpParser.h"
+#ifdef JS_NEW_REGEXP
+#  include "new-regexp/RegExpAPI.h"
+#endif
 #include "vm/MatchPairs.h"
 #include "vm/RegExpStatics.h"
 #include "vm/StringBuffer.h"
@@ -284,9 +289,14 @@ RegExpObject::create(JSContext* cx, HandleAtom source, RegExpFlags flags,
                      frontend::TokenStreamAnyChars& tokenStream,
                      LifoAlloc& alloc, NewObjectKind newKind)
 {
+#ifdef JS_NEW_REGEXP
+    if (!irregexp::CheckPatternSyntax(cx, tokenStream, source, flags)) {
+        return nullptr;
+    }
+#else
     if (!irregexp::ParsePatternSyntax(tokenStream, alloc, source, flags.unicode(), flags.dotAll()))
         return nullptr;
-
+#endif
     Rooted<RegExpObject*> regexp(cx, RegExpAlloc(cx, newKind));
     if (!regexp)
         return nullptr;
@@ -303,9 +313,14 @@ RegExpObject::create(JSContext* cx, HandleAtom source, RegExpFlags flags, LifoAl
     CompileOptions dummyOptions(cx);
     TokenStream dummyTokenStream(cx, dummyOptions, (const char16_t*) nullptr, 0, nullptr);
 
+#ifdef JS_NEW_REGEXP
+    if (!irregexp::CheckPatternSyntax(cx, dummyTokenStream, source, flags)) {
+        return nullptr;
+    }
+#else
     if (!irregexp::ParsePatternSyntax(dummyTokenStream, alloc, source, flags.unicode(), flags.dotAll()))
         return nullptr;
-
+#endif
     Rooted<RegExpObject*> regexp(cx, RegExpAlloc(cx, newKind));
     if (!regexp)
         return nullptr;
@@ -547,7 +562,7 @@ RegExpObject::toString(JSContext* cx) const
     return sb.finishString();
 }
 
-#ifdef DEBUG
+#if defined(DEBUG) && !defined(JS_NEW_REGEXP)
 /* static */ bool
 RegExpShared::dumpBytecode(JSContext* cx, MutableHandleRegExpShared re, bool match_only,
                            HandleLinearString input)
@@ -941,7 +956,7 @@ RegExpObject::dumpBytecode(JSContext* cx, Handle<RegExpObject*> regexp,
 
     return RegExpShared::dumpBytecode(cx, &shared, match_only, input);
 }
-#endif
+#endif //DEBUG && !JS_NEW_REGEXP
 
 template <typename CharT>
 static MOZ_ALWAYS_INLINE bool
@@ -1032,9 +1047,47 @@ RegExpShared::compile(JSContext* cx, MutableHandleRegExpShared re, HandleLinearS
     return compile(cx, re, pattern, input, mode, force);
 }
 
+#ifdef JS_NEW_REGEXP
+bool
+RegExpShared::compile(JSContext* cx,
+                      MutableHandleRegExpShared re,
+                      HandleAtom pattern,
+                      HandleLinearString input,
+                      CompilationMode mode,
+                      ForceByteCodeEnum force)
+{
+    MOZ_CRASH("TODO");
+}
+/* static */
+bool
+RegExpShared::compileIfNecessary(JSContext* cx,
+                                 MutableHandleRegExpShared re,
+                                 HandleLinearString input,
+                                 CompilationMode mode,
+                                 ForceByteCodeEnum force)
+{
+    MOZ_CRASH("TODO");
+}
+
+/* static */
+RegExpRunStatus
+RegExpShared::execute(JSContext* cx,
+                      MutableHandleRegExpShared re,
+                      HandleLinearString input,
+                      size_t start,
+                      MatchPairs* matches,
+                      size_t* endIndex)
+{
+    MOZ_CRASH("TODO");
+}
+#else
 /* static */ bool
-RegExpShared::compile(JSContext* cx, MutableHandleRegExpShared re, HandleAtom pattern,
-                      HandleLinearString input, CompilationMode mode, ForceByteCodeEnum force)
+RegExpShared::compile(JSContext* cx,
+                      MutableHandleRegExpShared re,
+                      HandleAtom pattern,
+                      HandleLinearString input,
+                      CompilationMode mode,
+                      ForceByteCodeEnum force)
 {
     if (!re->ignoreCase() && !StringHasRegExpMetaChars(pattern))
         re->canStringMatch = true;
@@ -1095,8 +1148,10 @@ RegExpShared::compile(JSContext* cx, MutableHandleRegExpShared re, HandleAtom pa
 }
 
 /* static */ bool
-RegExpShared::compileIfNecessary(JSContext* cx, MutableHandleRegExpShared re,
-                                 HandleLinearString input, CompilationMode mode,
+RegExpShared::compileIfNecessary(JSContext* cx,
+                                 MutableHandleRegExpShared re,
+                                 HandleLinearString input,
+                                 CompilationMode mode,
                                  ForceByteCodeEnum force)
 {
     if (re->isCompiled(mode, input->hasLatin1Chars(), force))
@@ -1105,8 +1160,12 @@ RegExpShared::compileIfNecessary(JSContext* cx, MutableHandleRegExpShared re,
 }
 
 /* static */ RegExpRunStatus
-RegExpShared::execute(JSContext* cx, MutableHandleRegExpShared re, HandleLinearString input,
-                      size_t start, MatchPairs* matches, size_t* endIndex)
+RegExpShared::execute(JSContext* cx,
+                      MutableHandleRegExpShared re,
+                      HandleLinearString input,
+                      size_t start,
+                      MatchPairs* matches,
+                      size_t* endIndex)
 {
     MOZ_ASSERT_IF(matches, !endIndex);
     MOZ_ASSERT_IF(!matches, endIndex);
@@ -1231,6 +1290,7 @@ RegExpShared::execute(JSContext* cx, MutableHandleRegExpShared re, HandleLinearS
         matches->checkAgainst(length);
     return result;
 }
+#endif // JS_NEW_REGEXP
 
 size_t
 RegExpShared::sizeOfExcludingThis(mozilla::MallocSizeOf mallocSizeOf)
