@@ -15,7 +15,7 @@ LOCAL_INCLUDES += [
 include('../js-config.mozbuild')
 include('../js-cxxflags.mozbuild')
 
-UNIFIED_SOURCES += [
+SOURCES += [
     'regexp-ast.cc',
     'regexp-bytecode-generator.cc',
     'regexp-bytecode-peephole.cc',
