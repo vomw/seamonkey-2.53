@@ -24,6 +24,9 @@
 #include "js/RegExpFlags.h"
 #include "js/UbiNode.h"
 #include "js/Vector.h"
+#ifdef JS_NEW_REGEXP
+#  include "new-regexp/RegExpTypes.h"
+#endif
 #include "vm/ArrayObject.h"
 #include "vm/JSAtom.h"
 
@@ -39,11 +42,11 @@ using RootedRegExpShared = JS::Rooted<RegExpShared*>;
 using HandleRegExpShared = JS::Handle<RegExpShared*>;
 using MutableHandleRegExpShared = JS::MutableHandle<RegExpShared*>;
 
-enum RegExpRunStatus
+enum RegExpRunStatus : int32_t
 {
-    RegExpRunStatus_Error,
-    RegExpRunStatus_Success,
-    RegExpRunStatus_Success_NotFound
+    RegExpRunStatus_Error = -1,
+    RegExpRunStatus_Success = 1,
+    RegExpRunStatus_Success_NotFound = 0,
 };
 
 /*
@@ -78,7 +81,13 @@ class RegExpShared : public gc::TenuredCell
         RegExp
     };
 
+#ifdef JS_NEW_REGEXP
+    using ByteCode = js::irregexp::ByteArrayData;
+    using JitCodeTable = js::irregexp::ByteArray;
+#else
+    using ByteCode = uint8_t;
     using JitCodeTable = UniquePtr<uint8_t[], JS::FreePolicy>;
+#endif
     using JitCodeTables = Vector<JitCodeTable, 0, SystemAllocPolicy>;
 
   private:
@@ -88,7 +97,7 @@ class RegExpShared : public gc::TenuredCell
     struct RegExpCompilation
     {
         ReadBarriered<jit::JitCode*> jitCode;
-        uint8_t* byteCode;
+        ByteCode* byteCode;
 
         RegExpCompilation() : byteCode(nullptr) {}
 
@@ -105,11 +114,12 @@ class RegExpShared : public gc::TenuredCell
 #ifdef JS_NEW_REGEXP
     RegExpShared::Kind kind_ = Kind::Unparsed;
     GCPtrAtom patternAtom_;
+    uint32_t maxRegisters_ = 0;
 #else
     bool canStringMatch = false;
 #endif
 
-    size_t             parenCount;
+    size_t             pairCount_;
 
     RegExpCompilation  compilationArray[2];
 
@@ -165,13 +175,13 @@ class RegExpShared : public gc::TenuredCell
 
     /* Accessors */
 
-    size_t getParenCount() const {
+    size_t pairCount() const {
 #ifdef JS_NEW_REGEXP
         MOZ_ASSERT(kind() != Kind::Unparsed);
 #else
         MOZ_ASSERT(isCompiled());
 #endif
-        return parenCount;
+        return pairCount_;
     }
 
 #ifdef JS_NEW_REGEXP
@@ -179,10 +189,22 @@ class RegExpShared : public gc::TenuredCell
 
   // Use simple string matching for this regexp.
   void useAtomMatch(HandleAtom pattern);
-#endif
 
-    /* Accounts for the "0" (whole match) pair. */
-    size_t pairCount() const            { return getParenCount() + 1; }
+  // Use the regular expression engine for this regexp.
+  void useRegExpMatch(size_t parenCount);
+
+  void setByteCode(ByteCode* code, bool latin1) {
+    compilation(latin1).byteCode = code;
+  }
+  ByteCode* getByteCode(bool latin1) const {
+    return compilation(latin1).byteCode;
+  }
+  uint32_t getMaxRegisters() const { return maxRegisters_; }
+  void updateMaxRegisters(uint32_t numRegisters) {
+    maxRegisters_ = std::max(maxRegisters_, numRegisters);
+  }
+
+#endif
 
     JSAtom* getSource() const           { return source; }
 
@@ -219,8 +241,8 @@ class RegExpShared : public gc::TenuredCell
         return offsetof(RegExpShared, flags);
     }
 
-    static size_t offsetOfParenCount() {
-        return offsetof(RegExpShared, parenCount);
+    static size_t offsetOfPairCount() {
+        return offsetof(RegExpShared, pairCount_);
     }
 
     static size_t offsetOfJitCode(bool latin1)
