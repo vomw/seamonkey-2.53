@@ -5,9 +5,8 @@
 #ifndef V8_REGEXP_REGEXP_MACRO_ASSEMBLER_H_
 #define V8_REGEXP_REGEXP_MACRO_ASSEMBLER_H_
 
-#include "irregexp/imported/regexp-ast.h"
-#include "irregexp/imported/regexp.h"
-#include "irregexp/RegExpShim.h"
+#include "new-regexp/regexp-ast.h"
+#include "new-regexp/regexp.h"
 
 namespace v8 {
 namespace internal {
@@ -39,32 +38,17 @@ class RegExpMacroAssembler {
 
   static constexpr int kUseCharactersValue = -1;
 
-#define IMPLEMENTATIONS_LIST(V) \
-  V(IA32)                       \
-  V(ARM)                        \
-  V(ARM64)                      \
-  V(MIPS)                       \
-  V(RISCV)                      \
-  V(S390)                       \
-  V(PPC)                        \
-  V(X64)                        \
-  V(Bytecode)
-
   enum IrregexpImplementation {
-#define V(Name) k##Name##Implementation,
-    IMPLEMENTATIONS_LIST(V)
-#undef V
+    kIA32Implementation,
+    kARMImplementation,
+    kARM64Implementation,
+    kMIPSImplementation,
+    kS390Implementation,
+    kPPCImplementation,
+    kX64Implementation,
+    kX87Implementation,
+    kBytecodeImplementation
   };
-
-  inline const char* ImplementationToString(IrregexpImplementation impl) {
-    static const char* const kNames[] = {
-#define V(Name) #Name,
-        IMPLEMENTATIONS_LIST(V)
-#undef V
-    };
-    return kNames[impl];
-  }
-#undef IMPLEMENTATIONS_LIST
 
   enum StackCheckFlag {
     kNoStackLimitCheck = false,
@@ -138,11 +122,6 @@ class RegExpMacroAssembler {
   // not have custom support.
   // May clobber the current loaded character.
   virtual bool CheckSpecialCharacterClass(uc16 type, Label* on_no_match);
-
-  // Control-flow integrity:
-  // Define a jump target and bind a label.
-  virtual void BindJumpTarget(Label* label) { Bind(label); }
-
   virtual void Fail() = 0;
   virtual Handle<HeapObject> GetCode(Handle<String> source) = 0;
   virtual void GoTo(Label* label) = 0;
@@ -180,16 +159,11 @@ class RegExpMacroAssembler {
   virtual void ClearRegisters(int reg_from, int reg_to) = 0;
   virtual void WriteStackPointerToRegister(int reg) = 0;
 
-  // Compare two-byte strings case insensitively.
+  // Compares two-byte strings case insensitively.
   // Called from generated RegExp code.
-  static int CaseInsensitiveCompareNonUnicode(Address byte_offset1,
-                                              Address byte_offset2,
-                                              size_t byte_length,
-                                              Isolate* isolate);
-  static int CaseInsensitiveCompareUnicode(Address byte_offset1,
-                                           Address byte_offset2,
-                                           size_t byte_length,
-                                           Isolate* isolate);
+  static int CaseInsensitiveCompareUC16(Address byte_offset1,
+                                        Address byte_offset2,
+                                        size_t byte_length, Isolate* isolate);
 
   // Check that we are not in the middle of a surrogate pair.
   void CheckNotInSurrogatePair(int cp_offset, Label* on_failure);
@@ -198,18 +172,9 @@ class RegExpMacroAssembler {
   void set_slow_safe(bool ssc) { slow_safe_compiler_ = ssc; }
   bool slow_safe() { return slow_safe_compiler_; }
 
-  // Controls after how many backtracks irregexp should abort execution.  If it
-  // can fall back to the experimental engine (see `set_can_fallback`), it will
-  // return the appropriate error code, otherwise it will return the number of
-  // matches found so far (perhaps none).
   void set_backtrack_limit(uint32_t backtrack_limit) {
     backtrack_limit_ = backtrack_limit;
   }
-
-  // Set whether or not irregexp can fall back to the experimental engine on
-  // excessive backtracking.  The number of backtracks considered excessive can
-  // be controlled with set_backtrack_limit.
-  void set_can_fallback(bool val) { can_fallback_ = val; }
 
   enum GlobalMode {
     NOT_GLOBAL,
@@ -235,12 +200,9 @@ class RegExpMacroAssembler {
   }
   uint32_t backtrack_limit() const { return backtrack_limit_; }
 
-  bool can_fallback() const { return can_fallback_; }
-
  private:
   bool slow_safe_compiler_;
   uint32_t backtrack_limit_ = JSRegExp::kNoBacktrackLimit;
-  bool can_fallback_ = false;
   GlobalMode global_mode_;
   Isolate* isolate_;
   Zone* zone_;
@@ -255,20 +217,16 @@ class NativeRegExpMacroAssembler: public RegExpMacroAssembler {
   // RETRY: Something significant changed during execution, and the matching
   //        should be retried from scratch.
   // EXCEPTION: Something failed during execution. If no exception has been
-  //            thrown, it's an internal out-of-memory, and the caller should
-  //            throw the exception.
+  //        thrown, it's an internal out-of-memory, and the caller should
+  //        throw the exception.
   // FAILURE: Matching failed.
   // SUCCESS: Matching succeeded, and the output array has been filled with
-  //          capture positions.
-  // FALLBACK_TO_EXPERIMENTAL: Execute the regexp on this subject using the
-  //                           experimental engine instead.
+  //        capture positions.
   enum Result {
     FAILURE = RegExp::kInternalRegExpFailure,
     SUCCESS = RegExp::kInternalRegExpSuccess,
     EXCEPTION = RegExp::kInternalRegExpException,
     RETRY = RegExp::kInternalRegExpRetry,
-    FALLBACK_TO_EXPERIMENTAL = RegExp::kInternalRegExpFallbackToExperimental,
-    SMALLEST_REGEXP_RESULT = RegExp::kInternalRegExpSmallestResult,
   };
 
   NativeRegExpMacroAssembler(Isolate* isolate, Zone* zone);
@@ -287,6 +245,9 @@ class NativeRegExpMacroAssembler: public RegExpMacroAssembler {
   // This function must not trigger a garbage collection.
   static Address GrowStack(Address stack_pointer, Address* stack_top,
                            Isolate* isolate);
+
+  static const byte* StringCharacterPosition(
+      String subject, int start_index, const DisallowHeapAllocation& no_gc);
 
   static int CheckStackGuardState(Isolate* isolate, int start_index,
                                   RegExp::CallOrigin call_origin,
