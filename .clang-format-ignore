@@ -135,3 +135,7 @@ toolkit/components/protobuf/.*
 toolkit/components/url-classifier/chromium/.*
 toolkit/crashreporter/google-breakpad/.*
 tools/fuzzing/libfuzzer.*
+
+# Don't want to reformat irregexp (third-party code)
+js/src/irregexp/imported/.*
+

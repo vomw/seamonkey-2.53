@@ -8269,12 +8269,10 @@ SetContextOptions(JSContext* cx, const OptionParser& op)
     if (warmUpThreshold >= 0)
         jit::JitOptions.baselineWarmUpThreshold = warmUpThreshold;
 
-#ifdef JS_NEW_REGEXP
     warmUpThreshold = op.getIntOption("regexp-warmup-threshold");
     if (warmUpThreshold >= 0) {
         jit::JitOptions.regexpWarmUpThreshold = warmUpThreshold;
     }
-#endif
 
     if (op.getBoolOption("baseline-eager"))
         jit::JitOptions.baselineWarmUpThreshold = 0;
@@ -8627,13 +8625,11 @@ main(int argc, char** argv, char** envp)
         || !op.addBoolOption('\0', "test-wasm-await-tier2", "Forcibly activate tiering and block "
                                    "instantiation on completion of tier2")
         || !op.addBoolOption('\0', "no-native-regexp", "Disable native regexp compilation")
-#ifdef JS_NEW_REGEXP
         || !op.addIntOption(
           '\0', "regexp-warmup-threshold", "COUNT",
           "Wait for COUNT invocations before compiling regexps to native code "
           "(default 10)",
           -1)
-#endif
         || !op.addBoolOption('\0', "no-unboxed-objects", "Disable creating unboxed plain objects")
         || !op.addBoolOption('\0', "enable-streams", "Enable WHATWG Streams")
 #ifdef ENABLE_SHARED_ARRAY_BUFFER

@@ -7,7 +7,6 @@
 
 #ifdef V8_INTL_SUPPORT
 
-#include "irregexp/RegExpShim.h"
 
 namespace v8 {
 namespace internal {
