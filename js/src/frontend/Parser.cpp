@@ -37,13 +37,8 @@
 #include "frontend/BytecodeCompiler.h"
 #include "frontend/FoldConstants.h"
 #include "frontend/TokenStream.h"
-#ifndef JS_NEW_REGEXP
-#  include "irregexp/RegExpParser.h"
-#endif
+#include "irregexp/RegExpAPI.h"
 #include "js/RegExpFlags.h"
-#ifdef JS_NEW_REGEXP
-#  include "new-regexp/RegExpAPI.h"
-#endif
 #include "vm/JSAtom.h"
 #include "vm/JSContext.h"
 #include "vm/JSFunction.h"
@@ -9325,14 +9320,9 @@ Parser<SyntaxParseHandler, CharT>::newRegExp()
     RegExpFlags flags = anyChars.currentToken().regExpFlags();
 
     mozilla::Range<const CharT> source(chars, length);
-#ifdef JS_NEW_REGEXP
-    if (!irregexp::CheckPatternSyntax(context, tokenStream, source, flags)) {
+    if (!irregexp::CheckPatternSyntax(context, anyChars, source, flags)) {
       return null();
     }
-#else
-    if (!js::irregexp::ParsePatternSyntax(anyChars, alloc, source, flags.unicode(), flags.dotAll()))
-        return null();
-#endif
     return handler.newRegExp(SyntaxParseHandler::NodeGeneric, pos(), *this);
 }
 

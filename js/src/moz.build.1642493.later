@@ -1,0 +1,16 @@
+--- js/src/moz.build
++++ js/src/moz.build
++@@ -114,6 +114,7 @@
+      'frontend',
+      'gc',
+--    'irregexp',
+      'jit',
+++    'irregexp',
+      'perf',
+      'proxy',
+-@@ -129,3 +128,5 @@
+- 
+- if CONFIG['JS_NEW_REGEXP']:
+-     DIRS += ['new-regexp']
+-+else:
+-+    DIRS += ['irregexp']
