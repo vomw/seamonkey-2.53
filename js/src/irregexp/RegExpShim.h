@@ -1,5 +1,4 @@
 /* -*- Mode: C++; tab-width: 8; indent-tabs-mode: nil; c-basic-offset: 2 -*-
- * vim: set ts=8 sts=2 et sw=2 tw=80:
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -16,18 +15,22 @@
 #include "mozilla/MathAlgorithms.h"
 #include "mozilla/Maybe.h"
 #include "mozilla/SegmentedVector.h"
+#include "mozilla/Sprintf.h"
 #include "mozilla/Types.h"
 
 #include <algorithm>
 #include <cctype>
+#include <iostream>  // needed for gcc 10
 
+#include "irregexp/RegExpTypes.h"
+#include "irregexp/util/FlagsShim.h"
+#include "irregexp/util/VectorShim.h"
+#include "irregexp/util/ZoneShim.h"
 #include "jit/Label.h"
 #include "jit/shared/Assembler-shared.h"
 #include "js/Value.h"
-#include "new-regexp/RegExpTypes.h"
-#include "new-regexp/util/flags.h"
-#include "new-regexp/util/vector.h"
-#include "new-regexp/util/zone.h"
+#include "threading/ExclusiveData.h"
+#include "vm/MutexIDs.h"
 #include "vm/NativeObject.h"
 
 // Forward declaration of classes
@@ -44,7 +47,8 @@ class RegExpStack;
 
 #define V8_WARN_UNUSED_RESULT MOZ_MUST_USE
 #define V8_EXPORT_PRIVATE MOZ_EXPORT
-#define V8_FALLTHROUGH MOZ_FALLTHROUGH
+#define V8_FALLTHROUGH [[fallthrough]]
+#define V8_NODISCARD [[nodiscard]]
 
 #define FATAL(x) MOZ_CRASH(x)
 #define UNREACHABLE() MOZ_CRASH("unreachable code")
@@ -63,6 +67,8 @@ class RegExpStack;
 #define DCHECK_IMPLIES(lhs, rhs) MOZ_ASSERT_IF(lhs, rhs)
 #define CHECK MOZ_RELEASE_ASSERT
 #define CHECK_LE(lhs, rhs) MOZ_RELEASE_ASSERT((lhs) <= (rhs))
+#define CHECK_GE(lhs, rhs) MOZ_RELEASE_ASSERT((lhs) >= (rhs))
+#define CONSTEXPR_DCHECK MOZ_ASSERT
 
 template <class T>
 static constexpr inline T Min(T t1, T t2) {
@@ -88,19 +94,7 @@ static constexpr inline T Max(T t1, T t2) {
 #  define V8PRIuPTRDIFF "tu"
 #endif
 
-// Origin:
-// https://github.com/v8/v8/blob/855591a54d160303349a5f0a32fab15825c708d1/src/base/macros.h#L27-L38
-// The arraysize(arr) macro returns the # of elements in an array arr.
-// The expression is a compile-time constant, and therefore can be
-// used in defining new arrays, for example.  If you use arraysize on
-// a pointer by mistake, you will get a compile-time error.
-#define arraysize(array) (sizeof(ArraySizeHelper(array)))
-
-// This template function declaration is used in defining arraysize.
-// Note that the function doesn't need an implementation, as we only
-// use its type.
-template <typename T, size_t N>
-char (&ArraySizeHelper(T (&array)[N]))[N];
+#define arraysize mozilla::ArrayLength
 
 // Explicitly declare the assignment operator as deleted.
 #define DISALLOW_ASSIGN(TypeName) TypeName& operator=(const TypeName&) = delete
@@ -136,7 +130,7 @@ static const Address kNullAddress = 0;
 // Code-point values in Unicode 4.0 are 21 bits wide.
 // Code units in UTF-16 are 16 bits wide.
 using uc16 = char16_t;
-using uc32 = int32_t;
+using uc32 = uint32_t;
 
 namespace base {
 
@@ -172,25 +166,45 @@ inline uint8_t saturated_cast<uint8_t, int>(int x) {
   return (x >= 0) ? ((x < 255) ? uint8_t(x) : 255) : 0;
 }
 
-#define LAZY_INSTANCE_INITIALIZER { mozilla::Nothing() }
+// Origin:
+// https://github.com/v8/v8/blob/fc088cdaccadede84886eee881e67af9db53669a/src/base/bounds.h#L14-L28
+// Checks if value is in range [lower_limit, higher_limit] using a single
+// branch.
+template <typename T, typename U>
+inline constexpr bool IsInRange(T value, U lower_limit, U higher_limit) {
+  using unsigned_T = typename std::make_unsigned<T>::type;
+  // Use static_cast to support enum classes.
+  return static_cast<unsigned_T>(static_cast<unsigned_T>(value) -
+                                 static_cast<unsigned_T>(lower_limit)) <=
+         static_cast<unsigned_T>(static_cast<unsigned_T>(higher_limit) -
+                                 static_cast<unsigned_T>(lower_limit));
+}
+
+#define LAZY_INSTANCE_INITIALIZER \
+  {}
 
 template <typename T>
-struct LazyInstanceImpl {
-  mozilla::Maybe<T> value_;
-  T* Pointer() {
-    if (value_.isNothing()) {
-      value_.emplace();
+class LazyInstanceImpl {
+ public:
+  LazyInstanceImpl() : value_(js::mutexid::IrregexpLazyStatic) {}
+
+  const T* Pointer() {
+    auto val = value_.lock();
+    if (val->isNothing()) {
+      val->emplace();
     }
-    return value_.ptr();
+    return val->ptr();
   }
+
+ private:
+  js::ExclusiveData<mozilla::Maybe<T>> value_;
 };
 
 template <typename T>
 class LazyInstance {
-public:
+ public:
   using type = LazyInstanceImpl<T>;
 };
-
 
 namespace bits {
 
@@ -200,6 +214,11 @@ inline uint64_t CountTrailingZeros(uint64_t value) {
 
 inline size_t RoundUpToPowerOfTwo32(size_t value) {
   return mozilla::RoundUpPow2(value);
+}
+
+template <typename T>
+constexpr bool IsPowerOfTwo(T value) {
+  return value > 0 && (value & (value - 1)) == 0;
 }
 
 }  // namespace bits
@@ -382,7 +401,12 @@ constexpr int kInt64Size = sizeof(int64_t);
 constexpr int kUC16Size = sizeof(uc16);
 
 inline constexpr bool IsDecimalDigit(uc32 c) { return c >= '0' && c <= '9'; }
-inline bool is_uint24(int val) { return (val & 0x00ffffff) == val; }
+
+inline bool is_uint24(int64_t val) { return (val >> 24) == 0; }
+inline bool is_int24(int64_t val) {
+  int64_t limit = int64_t(1) << 23;
+  return (-limit <= val) && (val < limit);
+}
 
 inline bool IsIdentifierStart(uc32 c) {
   return js::unicode::IsIdentifierStart(uint32_t(c));
@@ -412,9 +436,10 @@ std::ostream& operator<<(std::ostream& os, const AsUC32& c);
 // code). This is an empty wrapper that will convert itself to
 // std::cerr when used.
 class StdoutStream {
-public:
+ public:
   operator std::ostream&() const;
-  template <typename T> std::ostream& operator<<(T t);
+  template <typename T>
+  std::ostream& operator<<(T t);
 };
 
 // Reuse existing Maybe implementation
@@ -430,14 +455,12 @@ mozilla::Nothing Nothing() {
   return mozilla::Nothing();
 }
 
-
 template <typename T>
 using PseudoHandle = mozilla::UniquePtr<T, JS::FreePolicy>;
 
-// Origin:
-// https://github.com/v8/v8/blob/855591a54d160303349a5f0a32fab15825c708d1/src/utils/utils.h#L600-L642
 // Compare 8bit/16bit chars to 8bit/16bit chars.
 // Used indirectly by regexp-interpreter.cc
+// Taken from: https://github.com/v8/v8/blob/master/src/utils/utils.h
 template <typename lchar, typename rchar>
 inline int CompareCharsUnsigned(const lchar* lhs, const rchar* rhs,
                                 size_t chars) {
@@ -480,6 +503,32 @@ inline int CompareChars(const lchar* lhs, const rchar* rhs, size_t chars) {
   }
 }
 
+// Compare 8bit/16bit chars to 8bit/16bit chars.
+template <typename lchar, typename rchar>
+inline bool CompareCharsEqualUnsigned(const lchar* lhs, const rchar* rhs,
+                                      size_t chars) {
+  STATIC_ASSERT(std::is_unsigned<lchar>::value);
+  STATIC_ASSERT(std::is_unsigned<rchar>::value);
+  if (sizeof(*lhs) == sizeof(*rhs)) {
+    // memcmp compares byte-by-byte, but for equality it doesn't matter whether
+    // two-byte char comparison is little- or big-endian.
+    return memcmp(lhs, rhs, chars * sizeof(*lhs)) == 0;
+  }
+  for (const lchar* limit = lhs + chars; lhs < limit; ++lhs, ++rhs) {
+    if (*lhs != *rhs) return false;
+  }
+  return true;
+}
+
+template <typename lchar, typename rchar>
+inline bool CompareCharsEqual(const lchar* lhs, const rchar* rhs,
+                              size_t chars) {
+  using ulchar = typename std::make_unsigned<lchar>::type;
+  using urchar = typename std::make_unsigned<rchar>::type;
+  return CompareCharsEqualUnsigned(reinterpret_cast<const ulchar*>(lhs),
+                                   reinterpret_cast<const urchar*>(rhs), chars);
+}
+
 // Origin:
 // https://github.com/v8/v8/blob/855591a54d160303349a5f0a32fab15825c708d1/src/utils/utils.h#L40-L48
 // Returns the value (0 .. 15) of a hexadecimal character c.
@@ -498,59 +547,66 @@ class Object {
  public:
   // The default object constructor in V8 stores a nullptr,
   // which has its low bit clear and is interpreted as Smi(0).
-  constexpr Object() : value_(JS::Int32Value(0)) {}
+  constexpr Object() : asBits_(JS::Int32Value(0).asRawBits()) {}
 
-  // Conversions to/from SpiderMonkey types
-  constexpr Object(JS::Value value) : value_(value) {}
-  operator JS::Value() const { return value_; }
+  Object(const JS::Value& value) { setValue(value); }
 
-  // Used in regexp-macro-assembler.cc and regexp-interpreter.cc to
-  // check the return value of isolate->stack_guard()->HandleInterrupts()
-  // In V8, this will be either an exception object or undefined.
-  // In SM, we store the exception in the context, so we can use our normal
-  // idiom: return false iff we are throwing an exception.
-  inline bool IsException(Isolate*) const { return !value_.toBoolean(); }
+  // Used in regexp-interpreter.cc to check the return value of
+  // isolate->stack_guard()->HandleInterrupts(). We want to handle
+  // interrupts in the caller, so we always return false from
+  // HandleInterrupts and true here.
+  inline bool IsException(Isolate*) const {
+    MOZ_ASSERT(!value().toBoolean());
+    return true;
+  }
+
+  JS::Value value() const { return JS::Value::fromRawBits(asBits_); }
+
+  inline static Object cast(Object object) { return object; }
 
  protected:
-  JS::Value value_;
-};
+  void setValue(const JS::Value& val) { asBits_ = val.asRawBits(); }
+  uint64_t asBits_;
+} JS_HAZ_GC_POINTER;
 
 class Smi : public Object {
  public:
   static Smi FromInt(int32_t value) {
     Smi smi;
-    smi.value_ = JS::Int32Value(value);
+    smi.setValue(JS::Int32Value(value));
     return smi;
   }
   static inline int32_t ToInt(const Object object) {
-    return JS::Value(object).toInt32();
+    return object.value().toInt32();
   }
 };
 
-// V8::HeapObject ~= JSObject
+// V8::HeapObject ~= GC thing
 class HeapObject : public Object {
  public:
   inline static HeapObject cast(Object object) {
     HeapObject h;
-    h.value_ = JS::Value(object);
+    h.setValue(object.value());
     return h;
   }
 };
 
-// A fixed-size array with Objects (aka Values) as element types
-// Only used for named captures. Allocated during parsing, so
-// can't be a GC thing.
-// TODO: implement.
+// A fixed-size array with Objects (aka Values) as element types.
+// Implemented using the dense elements of an ArrayObject.
+// Used for named captures.
 class FixedArray : public HeapObject {
  public:
-  inline void set(uint32_t index, Object value) {}
-  inline static FixedArray cast(Object object) { MOZ_CRASH("TODO"); }
-};
-
-class ByteArrayData {
-public:
-  uint32_t length;
-  uint8_t* data();
+  inline void set(uint32_t index, Object value) {
+    inner()->setDenseElement(index, value.value());
+  }
+  inline static FixedArray cast(Object object) {
+    FixedArray f;
+    f.setValue(object.value());
+    return f;
+  }
+  js::NativeObject* inner() {
+    return &value().toObject().as<js::NativeObject>();
+  }
 };
 
 /*
@@ -571,9 +627,10 @@ inline uint8_t* ByteArrayData::data() {
 // A fixed-size array of bytes.
 class ByteArray : public HeapObject {
   ByteArrayData* inner() const {
-    return static_cast<ByteArrayData*>(value_.toPrivate());
+    return static_cast<ByteArrayData*>(value().toPrivate());
   }
-public:
+
+ public:
   PseudoHandle<ByteArrayData> takeOwnership(Isolate* isolate);
   byte get(uint32_t index) {
     MOZ_ASSERT(index < length());
@@ -588,7 +645,7 @@ public:
 
   static ByteArray cast(Object object) {
     ByteArray b;
-    b.value_ = JS::Value(object);
+    b.setValue(object.value());
     return b;
   }
 };
@@ -618,9 +675,9 @@ public:
 // manually moved out of the arena using takeOwnership.
 
 class MOZ_STACK_CLASS HandleScope {
-public:
+ public:
   HandleScope(Isolate* isolate);
- ~HandleScope();
+  ~HandleScope();
 
  private:
   size_t level_;
@@ -637,23 +694,16 @@ class MOZ_NONHEAP_CLASS Handle {
  public:
   Handle() : location_(nullptr) {}
   Handle(T object, Isolate* isolate);
-  Handle(JS::Value value, Isolate* isolate);
+  Handle(const JS::Value& value, Isolate* isolate);
 
   // Constructor for handling automatic up casting.
-  template <typename S, typename = typename std::enable_if<
-                            std::is_convertible<S*, T*>::value>::type>
+  template <typename S,
+            typename = typename std::enable_if_t<std::is_convertible_v<S*, T*>>>
   inline Handle(Handle<S> handle) : location_(handle.location_) {}
-
-  template <typename S>
-  inline static const Handle<T> cast(Handle<S> that) {
-    return Handle<T>(that.location_);
-  }
 
   inline bool is_null() const { return location_ == nullptr; }
 
-  inline T operator*() const {
-    return T::cast(Object(*location_));
-  };
+  inline T operator*() const { return T::cast(Object(*location_)); };
 
   // {ObjectRef} is returned by {Handle::operator->}. It should never be stored
   // anywhere or used in any other code; no one should ever have to spell out
@@ -662,7 +712,7 @@ class MOZ_NONHEAP_CLASS Handle {
   // this object's lifetime only ends at the end of the full statement.
   // Origin:
   // https://github.com/v8/v8/blob/03aaa4b3bf4cb01eee1f223b252e6869b04ab08c/src/handles/handles.h#L91-L105
-  class MOZ_TEMPORARY_CLASS ObjectRef {
+  class ObjectRef {
    public:
     T* operator->() { return &object_; }
 
@@ -705,8 +755,8 @@ class MOZ_NONHEAP_CLASS MaybeHandle final {
 
   // Constructor for handling automatic up casting from Handle.
   // Ex. Handle<JSArray> can be passed when MaybeHandle<Object> is expected.
-  template <typename S, typename = typename std::enable_if<
-                            std::is_convertible<S*, T*>::value>::type>
+  template <typename S,
+            typename = typename std::enable_if_t<std::is_convertible_v<S*, T*>>>
   MaybeHandle(Handle<S> handle) : location_(handle.location_) {}
 
   inline Handle<T> ToHandleChecked() const {
@@ -726,7 +776,7 @@ class MOZ_NONHEAP_CLASS MaybeHandle final {
     }
   }
 
-private:
+ private:
   JS::Value* location_;
 };
 
@@ -739,36 +789,32 @@ inline Handle<T> handle(T object, Isolate* isolate) {
 
 // RAII Guard classes
 
-class DisallowHeapAllocation {
- public:
-  DisallowHeapAllocation() {}
-  operator const JS::AutoAssertNoGC&() const { return no_gc_; }
+using DisallowGarbageCollection = JS::AutoCheckCannotGC;
 
- private:
-  const JS::AutoAssertNoGC no_gc_;
-};
+// V8 uses this inside DisallowGarbageCollection regions to turn
+// allocation back on before throwing a stack overflow exception or
+// handling interrupts. AutoSuppressGC is sufficient for the former
+// case, but not for the latter: handling interrupts can execute
+// arbitrary script code, and V8 jumps through some scary hoops to
+// "manually relocate unhandlified references" afterwards. To keep
+// things sane, we don't try to handle interrupts while regex code is
+// still on the stack. Instead, we return EXCEPTION and handle
+// interrupts in the caller. (See RegExpShared::execute.)
 
-// This is used inside DisallowHeapAllocation regions to enable
-// allocation just before throwing an exception, to allocate the
-// exception object. Specifically, it only ever guards:
-// - isolate->stack_guard()->HandleInterrupts()
-// - isolate->StackOverflow()
-// Those cases don't allocate in SpiderMonkey, so this can be a no-op.
-class AllowHeapAllocation {
+class AllowGarbageCollection {
  public:
-  // Empty constructor to avoid unused_variable warnings
-  AllowHeapAllocation() {}
+  AllowGarbageCollection() {}
 };
 
 // Origin:
 // https://github.com/v8/v8/blob/84f3877c15bc7f8956d21614da4311337525a3c8/src/objects/string.h#L83-L474
 class String : public HeapObject {
  private:
-  JSString* str() const { return value_.toString(); }
+  JSString* str() const { return value().toString(); }
 
  public:
-  String() : HeapObject() {}
-  String(JSString* str) { value_ = JS::StringValue(str); }
+  String() = default;
+  String(JSString* str) { setValue(JS::StringValue(str)); }
 
   operator JSString*() const { return str(); }
 
@@ -776,6 +822,7 @@ class String : public HeapObject {
   static const int32_t kMaxOneByteCharCode = unibrow::Latin1::kMaxChar;
   static const uint32_t kMaxOneByteCharCodeU = unibrow::Latin1::kMaxChar;
   static const int kMaxUtf16CodeUnit = 0xffff;
+  static const uint32_t kMaxUtf16CodeUnitU = kMaxUtf16CodeUnit;
   static const uc32 kMaxCodePoint = 0x10ffff;
 
   MOZ_ALWAYS_INLINE int length() const { return str()->length(); }
@@ -785,7 +832,7 @@ class String : public HeapObject {
   // https://github.com/v8/v8/blob/84f3877c15bc7f8956d21614da4311337525a3c8/src/objects/string.h#L95-L152
   class FlatContent {
    public:
-    FlatContent(JSLinearString* string, const DisallowHeapAllocation& no_gc)
+    FlatContent(JSLinearString* string, const DisallowGarbageCollection& no_gc)
         : string_(string), no_gc_(no_gc) {}
     inline bool IsOneByte() const { return string_->hasLatin1Chars(); }
     inline bool IsTwoByte() const { return !string_->hasLatin1Chars(); }
@@ -800,11 +847,12 @@ class String : public HeapObject {
       return Vector<const uc16>(string_->twoByteChars(no_gc_),
                                 string_->length());
     }
+
    private:
     const JSLinearString* string_;
-    const JS::AutoAssertNoGC& no_gc_;
+    const JS::AutoCheckCannotGC& no_gc_;
   };
-  FlatContent GetFlatContent(const DisallowHeapAllocation& no_gc) {
+  FlatContent GetFlatContent(const DisallowGarbageCollection& no_gc) {
     MOZ_ASSERT(IsFlat());
     return FlatContent(&str()->asLinear(), no_gc);
   }
@@ -813,7 +861,8 @@ class String : public HeapObject {
 
   inline static String cast(Object object) {
     String s;
-    s.value_ = JS::StringValue(JS::Value(object).toString());
+    MOZ_ASSERT(object.value().isString());
+    s.setValue(object.value());
     return s;
   }
 
@@ -827,12 +876,12 @@ class String : public HeapObject {
   std::unique_ptr<char[]> ToCString();
 
   template <typename Char>
-  Vector<const Char> GetCharVector(const DisallowHeapAllocation& no_gc);
+  Vector<const Char> GetCharVector(const DisallowGarbageCollection& no_gc);
 };
 
 template <>
 inline Vector<const uint8_t> String::GetCharVector(
-    const DisallowHeapAllocation& no_gc) {
+    const DisallowGarbageCollection& no_gc) {
   String::FlatContent flat = GetFlatContent(no_gc);
   MOZ_ASSERT(flat.IsOneByte());
   return flat.ToOneByteVector();
@@ -840,124 +889,100 @@ inline Vector<const uint8_t> String::GetCharVector(
 
 template <>
 inline Vector<const uc16> String::GetCharVector(
-    const DisallowHeapAllocation& no_gc) {
+    const DisallowGarbageCollection& no_gc) {
   String::FlatContent flat = GetFlatContent(no_gc);
   MOZ_ASSERT(flat.IsTwoByte());
   return flat.ToUC16Vector();
 }
 
 // A flat string reader provides random access to the contents of a
-// string independent of the character width of the string.  The handle
-// must be valid as long as the reader is being used.
-// Origin:
-// https://github.com/v8/v8/blob/84f3877c15bc7f8956d21614da4311337525a3c8/src/objects/string.h#L807-L825
+// string independent of the character width of the string.
 class MOZ_STACK_CLASS FlatStringReader {
  public:
-  FlatStringReader(JSLinearString* string)
-    : length_(string->length()),
-      is_latin1_(string->hasLatin1Chars()) {
+  FlatStringReader(JSContext* cx, js::HandleLinearString string)
+      : string_(string), length_(string->length()) {}
 
-    if (is_latin1_) {
-      latin1_chars_ = string->latin1Chars(nogc_);
-    } else {
-      two_byte_chars_ = string->twoByteChars(nogc_);
-    }
-  }
-  FlatStringReader(const char16_t* chars, size_t length)
-    : two_byte_chars_(chars),
-      length_(length),
-      is_latin1_(false) {}
+  FlatStringReader(const mozilla::Range<const char16_t> range)
+      : string_(nullptr), range_(range), length_(range.length()) {}
 
   int length() { return length_; }
 
   inline char16_t Get(size_t index) {
     MOZ_ASSERT(index < length_);
-    if (is_latin1_) {
-      return latin1_chars_[index];
-    } else {
-      return two_byte_chars_[index];
+    if (string_) {
+      return string_->latin1OrTwoByteChar(index);
     }
+    return range_[index];
   }
 
  private:
-  union {
-    const JS::Latin1Char *latin1_chars_;
-    const char16_t* two_byte_chars_;
-  };
+  js::HandleLinearString string_;
+  const mozilla::Range<const char16_t> range_;
   size_t length_;
-  bool is_latin1_;
-  JS::AutoCheckCannotGC nogc_;
 };
 
 class JSRegExp : public HeapObject {
  public:
+  JSRegExp() : HeapObject() {}
+  JSRegExp(js::RegExpShared* re) { setValue(JS::PrivateGCThingValue(re)); }
+
   // ******************************************************
   // Methods that are called from inside the implementation
   // ******************************************************
-  void TierUpTick() { /*inner()->tierUpTick();*/ }
-  bool MarkedForTierUp() const {
-    return false; /*inner()->markedForTierUp();*/
+  void TierUpTick() { inner()->tierUpTick(); }
+
+  Object Code(bool is_latin1) const {
+    return Object(JS::PrivateGCThingValue(inner()->getJitCode(is_latin1)));
+  }
+  Object Bytecode(bool is_latin1) const {
+    return Object(JS::PrivateValue(inner()->getByteCode(is_latin1)));
   }
 
-  // TODO: hook these up
-  Object Code(bool is_latin1) const { return Object(JS::UndefinedValue()); }
-  Object Bytecode(bool is_latin1) const { return Object(JS::UndefinedValue()); }
-
-  uint32_t BacktrackLimit() const {
-    return 0; /*inner()->backtrackLimit();*/
-  }
+  // TODO: should we expose this?
+  uint32_t BacktrackLimit() const { return 0; }
 
   static JSRegExp cast(Object object) {
     JSRegExp regexp;
-    MOZ_ASSERT(JS::Value(object).toGCThing()->is<js::RegExpShared>());
-    regexp.value_ = JS::PrivateGCThingValue(JS::Value(object).toGCThing());
+    js::gc::Cell* regexpShared = object.value().toGCThing();
+    MOZ_ASSERT(regexpShared->is<js::RegExpShared>());
+    regexp.setValue(JS::PrivateGCThingValue(regexpShared));
     return regexp;
   }
+
+  // Each capture (including the match itself) needs two registers.
+  static constexpr int RegistersForCaptureCount(int count) {
+    return (count + 1) * 2;
+  }
+
+  inline int MaxRegisterCount() const { return inner()->getMaxRegisters(); }
 
   // ******************************
   // Static constants
   // ******************************
 
-  // Meaning of Type:
-  // NOT_COMPILED: Initial value. No data has been stored in the JSRegExp yet.
-  // ATOM: A simple string to match against using an indexOf operation.
-  // IRREGEXP: Compiled with Irregexp.
-  enum Type { NOT_COMPILED, ATOM, IRREGEXP };
-
   // Maximum number of captures allowed.
-  static constexpr int kMaxCaptures = 1 << 16;
+  static constexpr int kMaxCaptures = (1 << 15) - 1;
 
   // **************************************************
   // JSRegExp::Flags
   // **************************************************
 
-  struct FlagShiftBit {
-    static constexpr int kGlobal = 0;
-    static constexpr int kIgnoreCase = 1;
-    static constexpr int kMultiline = 2;
-    static constexpr int kSticky = 3;
-    static constexpr int kUnicode = 4;
-    static constexpr int kDotAll = 5;
-    static constexpr int kInvalid = 6;
-  };
   enum Flag : uint8_t {
-    kNone = 0,
-    kGlobal = 1 << FlagShiftBit::kGlobal,
-    kIgnoreCase = 1 << FlagShiftBit::kIgnoreCase,
-    kMultiline = 1 << FlagShiftBit::kMultiline,
-    kSticky = 1 << FlagShiftBit::kSticky,
-    kUnicode = 1 << FlagShiftBit::kUnicode,
-    kDotAll = 1 << FlagShiftBit::kDotAll,
-    kInvalid = 1 << FlagShiftBit::kInvalid,  // Not included in FlagCount.
+    kNone = JS::RegExpFlag::NoFlags,
+    kGlobal = JS::RegExpFlag::Global,
+    kIgnoreCase = JS::RegExpFlag::IgnoreCase,
+    kMultiline = JS::RegExpFlag::Multiline,
+    kSticky = JS::RegExpFlag::Sticky,
+    kUnicode = JS::RegExpFlag::Unicode,
+    kDotAll = JS::RegExpFlag::DotAll,
   };
-  using Flags = base::Flags<Flag>;
-  static constexpr int kFlagCount = 6;
+  using Flags = JS::RegExpFlags;
 
   static constexpr int kNoBacktrackLimit = 0;
 
-private:
-  js::RegExpShared* inner() {
-    return value_.toGCThing()->as<js::RegExpShared>();
+ private:
+  js::RegExpShared* inner() const {
+    return value().toGCThing()->as<js::RegExpShared>();
   }
 };
 
@@ -988,6 +1013,12 @@ using Factory = Isolate;
 
 class Isolate {
  public:
+  Isolate(JSContext* cx) : cx_(cx) {}
+  ~Isolate();
+  bool init();
+
+  size_t sizeOfIncludingThis(mozilla::MallocSizeOf mallocSizeOf) const;
+
   //********** Isolate code **********//
   RegExpStack* regexp_stack() const { return regexpStack_; }
   byte* top_of_regexp_stack() const;
@@ -1009,14 +1040,14 @@ class Isolate {
     return &jsregexp_canonrange_;
   }
 
-private:
+ private:
   unibrow::Mapping<unibrow::Ecma262UnCanonicalize> jsregexp_uncanonicalize_;
   unibrow::Mapping<unibrow::Ecma262Canonicalize>
-  regexp_macro_assembler_canonicalize_;
+      regexp_macro_assembler_canonicalize_;
   unibrow::Mapping<unibrow::CanonicalizationRange> jsregexp_canonrange_;
-#endif // !V8_INTL_SUPPORT
+#endif  // !V8_INTL_SUPPORT
 
-public:
+ public:
   // An empty stub for telemetry we don't support
   void IncreaseTotalRegexpCodeGenerated(Handle<HeapObject> code) {}
 
@@ -1036,9 +1067,12 @@ public:
 
   //********** Stack guard code **********//
   inline StackGuard* stack_guard() { return this; }
-  Object HandleInterrupts() {
-    return Object(JS::BooleanValue(cx()->handleInterrupt()));
-  }
+
+  // This is called from inside no-GC code. V8 runs the interrupt
+  // inside the no-GC code and then "manually relocates unhandlified
+  // references" afterwards. We just return false and let the caller
+  // handle interrupts.
+  Object HandleInterrupts() { return Object(JS::BooleanValue(false)); }
 
   JSContext* cx() const { return cx_; }
 
@@ -1046,20 +1080,22 @@ public:
 
   //********** Handle code **********//
 
-  JS::Value* getHandleLocation(JS::Value value);
+  JS::Value* getHandleLocation(const JS::Value& value);
 
  private:
-
-  mozilla::SegmentedVector<JS::Value> handleArena_;
-  mozilla::SegmentedVector<PseudoHandle<void>> uniquePtrArena_;
+  mozilla::SegmentedVector<JS::Value, 256> handleArena_;
+  mozilla::SegmentedVector<PseudoHandle<void>, 256> uniquePtrArena_;
 
   void* allocatePseudoHandle(size_t bytes);
 
-public:
+ public:
   template <typename T>
   PseudoHandle<T> takeOwnership(void* ptr);
 
-private:
+  uint32_t liveHandles() const { return handleArena_.Length(); }
+  uint32_t livePseudoHandles() const { return uniquePtrArena_.Length(); }
+
+ private:
   void openHandleScope(HandleScope& scope) {
     scope.level_ = handleArena_.Length();
     scope.non_gc_level_ = uniquePtrArena_.Length();
@@ -1085,10 +1121,21 @@ class StackLimitCheck {
   StackLimitCheck(Isolate* isolate) : cx_(isolate->cx()) {}
 
   // Use this to check for stack-overflows in C++ code.
-  bool HasOverflowed() { return !CheckRecursionLimitDontReport(cx_); }
+  bool HasOverflowed() {
+    bool overflowed = !CheckRecursionLimitDontReport(cx_);
+#ifdef JS_MORE_DETERMINISTIC
+    if (overflowed) {
+      // We don't report overrecursion here, but we throw an exception later
+      // and this still affects differential testing. Mimic ReportOverRecursed
+      // (the fuzzers check for this particular string).
+      fprintf(stderr, "ReportOverRecursed called\n");
+    }
+#endif
+    return overflowed;
+  }
 
   // Use this to check for interrupt request in C++ code.
-  bool InterruptRequested() { return cx_->hasAnyPendingInterrupt(); }
+  bool InterruptRequested() { return cx_->hasPendingInterrupt(); }
 
   // Use this to check for stack-overflow when entering runtime from JS code.
   bool JsHasOverflowed() {
@@ -1105,12 +1152,13 @@ class Code : public HeapObject {
 
   static Code cast(Object object) {
     Code c;
-    MOZ_ASSERT(JS::Value(object).toGCThing()->is<js::jit::JitCode>());
-    c.value_ = JS::PrivateGCThingValue(JS::Value(object).toGCThing());
+    js::gc::Cell* jitCode = object.value().toGCThing();
+    MOZ_ASSERT(jitCode->is<js::jit::JitCode>());
+    c.setValue(JS::PrivateGCThingValue(jitCode));
     return c;
   }
   js::jit::JitCode* inner() {
-    return value_.toGCThing()->as<js::jit::JitCode>();
+    return value().toGCThing()->as<js::jit::JitCode>();
   }
 };
 
@@ -1150,22 +1198,61 @@ class Label {
   friend class SMRegExpMacroAssembler;
 };
 
-// TODO: Map flags to jitoptions
-extern bool FLAG_correctness_fuzzer_suppressions;
-extern bool FLAG_enable_regexp_unaligned_accesses;
-extern bool FLAG_harmony_regexp_sequence;
-extern bool FLAG_regexp_interpret_all;
-extern bool FLAG_regexp_mode_modifiers;
-extern bool FLAG_regexp_optimization;
-extern bool FLAG_regexp_peephole_optimization;
-extern bool FLAG_regexp_possessive_quantifier;
-extern bool FLAG_regexp_tier_up;
+//**************************************************
+// Constant Flags
+//**************************************************
+
+// V8 uses this for differential fuzzing to handle stack overflows.
+// We address the same problem in StackLimitCheck::HasOverflowed.
+const bool FLAG_correctness_fuzzer_suppressions = false;
+
+// Instead of using a flag for this, we provide an implementation of
+// CanReadUnaligned in SMRegExpMacroAssembler.
+const bool FLAG_enable_regexp_unaligned_accesses = false;
+
+// This is used to guard a prototype implementation of sequence properties.
+// See: https://github.com/tc39/proposal-regexp-unicode-sequence-properties
+// TODO: Expose this behind a pref once it is past stage 2?
+const bool FLAG_harmony_regexp_sequence = false;
+
+// This is only used in a helper function in regex.h that we never call.
+const bool FLAG_regexp_interpret_all = false;
+
+// This is used to guard a prototype implementation of mode modifiers,
+// which can modify the regexp flags on the fly inside the pattern.
+// As far as I can tell, there isn't even a TC39 proposal for this.
+const bool FLAG_regexp_mode_modifiers = false;
+
+// This is used to guard an old prototype implementation of possessive
+// quantifiers, which never got past the point of adding parser support.
+const bool FLAG_regexp_possessive_quantifier = false;
+
+// These affect the default level of optimization. We can still turn
+// optimization off on a case-by-case basis in CompilePattern - for
+// example, if a regexp is too long - so we might as well turn these
+// flags on unconditionally.
+const bool FLAG_regexp_optimization = true;
+#if MOZ_BIG_ENDIAN
+// peephole optimization not supported on big endian
+const bool FLAG_regexp_peephole_optimization = false;
+#else
+const bool FLAG_regexp_peephole_optimization = true;
+#endif
+
+// This is used to control whether regexps tier up from interpreted to
+// compiled. We control this with --no-native-regexp and
+// --regexp-warmup-threshold.
+const bool FLAG_regexp_tier_up = true;
+
+//**************************************************
+// Debugging Flags
+//**************************************************
+
 extern bool FLAG_trace_regexp_assembler;
 extern bool FLAG_trace_regexp_bytecodes;
 extern bool FLAG_trace_regexp_parser;
 extern bool FLAG_trace_regexp_peephole_optimization;
 
-#define V8_USE_COMPUTED_GOTO 1
 #define COMPILING_IRREGEXP_FOR_EXTERNAL_EMBEDDER
 
 }  // namespace internal
