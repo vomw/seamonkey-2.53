@@ -10,18 +10,21 @@
 #include <iterator>
 #include <memory>
 
+#include "jsalloc.h"
 #include "js/Utility.h"
+#include "js/Vector.h"
 
 namespace v8 {
 namespace internal {
 
 //////////////////////////////////////////////////
 
-// Adapted from: https://github.com/v8/v8/blob/5f69bbc233c2d1baf149faf869a7901603929914/src/utils/allocation.h#L36-L58
+// Adapted from:
+// https://github.com/v8/v8/blob/5f69bbc233c2d1baf149faf869a7901603929914/src/utils/allocation.h#L36-L58
 
 template <typename T>
 T* NewArray(size_t size) {
-  static_assert(std::is_pod<T>::value, "");
+  static_assert(std::is_pod_v<T>, "");
   js::AutoEnterOOMUnsafeRegion oomUnsafe;
   T* result = static_cast<T*>(js_malloc(size * sizeof(T)));
   if (!result) {
@@ -45,9 +48,9 @@ void DeleteArray(T* array) {
 template <typename T>
 class Vector {
  public:
-  constexpr Vector() : start_(nullptr), length_(0) {}
+  Vector() : start_(nullptr), length_(0) {}
 
-  constexpr Vector(T* data, size_t length) : start_(data), length_(length) {
+  Vector(T* data, size_t length) : start_(data), length_(length) {
     MOZ_ASSERT_IF(length != 0, data != nullptr);
   }
 
@@ -58,15 +61,15 @@ class Vector {
   // Returns a vector using the same backing storage as this one,
   // spanning from and including 'from', to but not including 'to'.
   Vector<T> SubVector(size_t from, size_t to) const {
-    MOZ_ASSERT(from < to);
-    MOZ_ASSERT(to < length_);
+    MOZ_ASSERT(from <= to);
+    MOZ_ASSERT(to <= length_);
     return Vector<T>(begin() + from, to - from);
   }
 
   // Returns the length of the vector. Only use this if you really need an
   // integer return value. Use {size()} otherwise.
   int length() const {
-    MOZ_ASSERT(length_ <= std::numeric_limits<int>::max());
+    MOZ_ASSERT(length_ <= static_cast<size_t>(std::numeric_limits<int>::max()));
     return static_cast<int>(length_);
   }
 
@@ -169,10 +172,14 @@ namespace base {
 // SmallVector uses inline storage first, and reallocates when full.
 // It is basically equivalent to js::Vector, and is implemented
 // as a thin wrapper.
-// V8's implementation: https://github.com/v8/v8/blob/master/src/base/small-vector.h
+// V8's implementation:
+// https://github.com/v8/v8/blob/master/src/base/small-vector.h
 template <typename T, size_t kSize>
 class SmallVector {
-public:
+ public:
+  SmallVector() = default;
+  SmallVector(size_t size) { resize_no_init(size); }
+
   inline bool empty() const { return inner_.empty(); }
   inline const T& back() const { return inner_.back(); }
   inline void pop_back() { inner_.popBack(); };
@@ -185,6 +192,10 @@ public:
   };
   inline size_t size() const { return inner_.length(); }
   inline const T& at(size_t index) const { return inner_[index]; }
+  T* data() { return inner_.begin(); }
+
+  T& operator[](size_t index) { return inner_[index]; }
+  const T& operator[](size_t index) const { return inner_[index]; }
 
   void resize_no_init(size_t new_size) {
     js::AutoEnterOOMUnsafeRegion oomUnsafe;
@@ -192,12 +203,12 @@ public:
       oomUnsafe.crash("Irregexp SmallVector resize");
     }
   }
-private:
+
+ private:
   js::Vector<T, kSize, js::SystemAllocPolicy> inner_;
 };
 
-
-} // namespace base
+}  // namespace base
 
 }  // namespace v8
 
