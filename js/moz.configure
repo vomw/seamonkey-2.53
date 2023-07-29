@@ -402,9 +402,9 @@ set_define('ENABLE_PIPELINE_OPERATOR', enable_pipeline_operator)
 # Initial support for new regexp engine
 # ==================================================
 
-option('--enable-new-regexp', default=False, help='Enable new regexp engine')
+option('--disable-new-regexp', help='{Enable|Disable} new regexp engine')
 
-@depends('--enable-new-regexp')
+@depends('--disable-new-regexp')
 def enable_new_regexp(value):
     if value:
         return True
