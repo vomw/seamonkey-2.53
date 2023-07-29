@@ -9318,7 +9318,7 @@ Parser<SyntaxParseHandler, CharT>::newRegExp()
     RegExpFlag flags = anyChars.currentToken().regExpFlags();
 
     mozilla::Range<const CharT> source(chars, length);
-    if (!js::irregexp::ParsePatternSyntax(anyChars, alloc, source, flags & UnicodeFlag))
+    if (!js::irregexp::ParsePatternSyntax(anyChars, alloc, source, flags & UnicodeFlag, flags & DotAllFlag))
         return null();
 
     return handler.newRegExp(SyntaxParseHandler::NodeGeneric, pos(), *this);
