@@ -1571,7 +1571,7 @@ class TokenStreamAnyCharsAccess
     static inline const TokenStreamAnyChars& anyChars(const TokenStreamSpecific* tss);
 };
 
-class MOZ_STACK_CLASS TokenStream final
+class MOZ_STACK_CLASS TokenStream
   : public TokenStreamAnyChars,
     public TokenStreamSpecific<char16_t, TokenStreamAnyCharsAccess>
 {
@@ -1583,6 +1583,12 @@ class MOZ_STACK_CLASS TokenStream final
     : TokenStreamAnyChars(cx, options, smg),
       TokenStreamSpecific<CharT, TokenStreamAnyCharsAccess>(cx, options, base, length)
     {}
+};
+
+class MOZ_STACK_CLASS DummyTokenStream final : public TokenStream {
+  public:
+    DummyTokenStream(JSContext* cx, const JS::ReadOnlyCompileOptions& options)
+        : TokenStream(cx, options, nullptr, 0, nullptr) {}
 };
 
 template<class TokenStreamSpecific>

@@ -698,7 +698,7 @@ class MOZ_NONHEAP_CLASS Handle {
 
   // Constructor for handling automatic up casting.
   template <typename S,
-            typename = typename std::enable_if_t<std::is_convertible_v<S*, T*>>>
+            typename = typename std::enable_if<std::is_convertible<S*, T*>::value>::type>
   inline Handle(Handle<S> handle) : location_(handle.location_) {}
 
   inline bool is_null() const { return location_ == nullptr; }
@@ -756,7 +756,7 @@ class MOZ_NONHEAP_CLASS MaybeHandle final {
   // Constructor for handling automatic up casting from Handle.
   // Ex. Handle<JSArray> can be passed when MaybeHandle<Object> is expected.
   template <typename S,
-            typename = typename std::enable_if_t<std::is_convertible_v<S*, T*>>>
+            typename = typename std::enable_if<std::is_convertible<S*, T*>::value>::type>
   MaybeHandle(Handle<S> handle) : location_(handle.location_) {}
 
   inline Handle<T> ToHandleChecked() const {
@@ -982,7 +982,7 @@ class JSRegExp : public HeapObject {
 
  private:
   js::RegExpShared* inner() const {
-    return value().toGCThing()->as<js::RegExpShared>();
+    return static_cast<js::RegExpShared*>(value().toGCThing());
   }
 };
 
@@ -1158,7 +1158,7 @@ class Code : public HeapObject {
     return c;
   }
   js::jit::JitCode* inner() {
-    return value().toGCThing()->as<js::jit::JitCode>();
+    return static_cast<js::jit::JitCode*>(value().toGCThing());
   }
 };
 
