@@ -1,0 +1,17 @@
+--- build-binutils.sh
++++ build-binutils.sh
+@@ -1,13 +1,13 @@
+ #!/bin/bash
+ 
+ set -x
+ 
+-make_flags="-j$(nproc)"
++make_flags="-j$(nproc) MAKEINFO=true"
+ 
+ root_dir="$1"
+ 
+ cd $root_dir/binutils-source
+ 
+ patch -p1 <<'EOF'
+ From 4476cc67e657d6b26cd453c555a611f1ab956660 Mon Sep 17 00:00:00 2001
+ From: "H.J. Lu" <hjl.tools@gmail.com>
