@@ -129,11 +129,13 @@ sandbox_vars = {
     'NO_PGO': True,
 }
 if CONFIG['OS_TARGET'] == 'WINNT':
+    if CONFIG['CC_TYPE'] == 'clang-cl':
+       sandbox_vars['CFLAGS'] = ["-Wno-error=unused-function",]  # bug 1856445
     if CONFIG['CPU_ARCH'] == 'x86':
         # This should really be the default.
         sandbox_vars['ASFLAGS'] = ['-safeseh']
     if CONFIG['MOZ_FOLD_LIBS_FLAGS']:
-        sandbox_vars['CFLAGS'] = CONFIG['MOZ_FOLD_LIBS_FLAGS']
+        sandbox_vars['CFLAGS'] += CONFIG['MOZ_FOLD_LIBS_FLAGS']
 if CONFIG['MOZ_SYSTEM_NSS']:
     sandbox_vars['CXXFLAGS'] = CONFIG['NSS_CFLAGS']
 GYP_DIRS['nss'].sandbox_vars = sandbox_vars
