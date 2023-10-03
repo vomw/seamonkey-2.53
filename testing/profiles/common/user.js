@@ -287,7 +287,9 @@ user_pref("browser.newtabpage.activity-stream.feeds.section.topstories", false);
 user_pref("browser.newtabpage.activity-stream.feeds.snippets", false);
 
 // Don't fetch directory tiles data from real servers
-user_pref("browser.newtabpage.directory.source", 'data:application/json,{"testing":1}');
+// TOP-NOBUG-test-fixes.patch: fails due to new way of parsing prefs, removed in Bug 1433133.
+//    pref gets read as python instead of json.
+user_pref("browser.newtabpage.directory.source", "");
 
 // Tell the search service we are running in the US.  This also has the desired
 // side-effect of preventing our geoip lookup.
