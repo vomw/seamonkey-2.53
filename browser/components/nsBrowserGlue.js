@@ -1676,7 +1676,7 @@ BrowserGlue.prototype = {
 
   // eslint-disable-next-line complexity
   _migrateUI: function BG__migrateUI() {
-    const UI_VERSION = 57;
+    const UI_VERSION = 58;
     const BROWSER_DOCURL = AppConstants.BROWSER_CHROME_URL;
 
     let currentUIVersion;
@@ -2092,6 +2092,15 @@ BrowserGlue.prototype = {
     if (currentUIVersion < 57) {
       OS.File.remove(OS.Path.join(OS.Constants.Path.profileDir,
                                   "directoryLinks.json"), {ignoreAbsent: true});
+    }
+
+    if (currentUIVersion < 58) {
+      for (const filename of ["signons.sqlite", "signons.sqlite.corrupt"]) {
+        let signonFile = Services.dirsvc.get("ProfD", Ci.nsIFile);
+        signonFile.append(filename);
+        OS.File.remove(signonFile.path, {ignoreAbsent: true})
+          .catch(ex => Cu.reportError(ex));
+      }
     }
 
     // Update the migration version.
