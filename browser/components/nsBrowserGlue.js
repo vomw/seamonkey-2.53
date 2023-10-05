@@ -1672,7 +1672,7 @@ BrowserGlue.prototype = {
 
   // eslint-disable-next-line complexity
   _migrateUI: function BG__migrateUI() {
-    const UI_VERSION = 56;
+    const UI_VERSION = 57;
     const BROWSER_DOCURL = "chrome://browser/content/browser.xul";
 
     let currentUIVersion;
@@ -2082,6 +2082,15 @@ BrowserGlue.prototype = {
         }
         Services.prefs.clearUserPref(SELECTED_LOCALE_PREF);
         Services.prefs.clearUserPref(MATCHOS_LOCALE_PREF);
+      }
+    }
+
+    if (currentUIVersion < 57) {
+      for (const filename of ["signons.sqlite", "signons.sqlite.corrupt"]) {
+        let signonFile = Services.dirsvc.get("ProfD", Ci.nsIFile);
+        signonFile.append(filename);
+        OS.File.remove(signonFile.path, {ignoreAbsent: true})
+          .catch(ex => Cu.reportError(ex));
       }
     }
 
