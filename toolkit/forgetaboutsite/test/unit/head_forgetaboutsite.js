@@ -15,7 +15,6 @@ function cleanUp() {
   let files = [
     "places.sqlite",
     "cookies.sqlite",
-    "signons.sqlite",
     "permissions.sqlite"
   ];
 
