@@ -233,9 +233,10 @@ int wmain(int argc, wchar_t *argv[]) {
 
   bool success = true;
 
+  string extra;
   while (currentarg < argc) {
     int response_code;
-    if (!HTTPUpload::SendRequest(argv[currentarg], parameters, files,
+    if (!HTTPUpload::SendRequest(argv[currentarg], extra, parameters, files,
                                  timeout == -1 ? NULL : &timeout,
                                  nullptr, &response_code)) {
       success = false;
