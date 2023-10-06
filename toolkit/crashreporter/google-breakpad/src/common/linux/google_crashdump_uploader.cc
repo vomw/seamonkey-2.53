@@ -192,8 +192,10 @@ bool GoogleCrashdumpUploader::Upload(int* http_status_code,
                             "upload_file_minidump")) {
     return false;
   }
+  std::string extra;
   std::cout << "Sending request to " << crash_server_;
   return http_layer_->SendRequest(crash_server_,
+                                  extra,
                                   parameters_,
                                   http_status_code,
                                   http_response_header,

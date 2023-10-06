@@ -58,7 +58,8 @@ CrashReportSender::CrashReportSender(const wstring& checkpoint_file)
 }
 
 ReportResult CrashReportSender::SendCrashReport(
-    const wstring& url, const string& parameters,
+    const wstring& url, const string& extra,
+    const map<wstring, wstring>& parameters,
     const map<wstring, wstring>& files, wstring* report_code) {
   int today = GetCurrentDate();
   if (today == last_sent_date_ && max_reports_per_day_ != -1 &&
@@ -67,7 +68,7 @@ ReportResult CrashReportSender::SendCrashReport(
   }
 
   int http_response = 0;
-  bool result = HTTPUpload::SendRequest(url, parameters, files, NULL,
+  bool result = HTTPUpload::SendRequest(url, extra, parameters, files, NULL,
                                         report_code, &http_response);
 
   if (result) {
