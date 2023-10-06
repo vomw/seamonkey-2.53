@@ -349,10 +349,13 @@ static DWORD WINAPI SendThreadProc(LPVOID param) {
   } else {
     Json::StreamWriterBuilder builder;
     builder["indentation"] = "";
-    string parameters(Json::writeString(builder, td->queryParameters));
+    string extra(Json::writeString(builder, td->queryParameters));
+
+    std::map<wstring, wstring> parameters;
+
     google_breakpad::CrashReportSender sender(L"");
-    finishedOk = (sender.SendCrashReport(td->sendURL, parameters, td->files,
-                                         &td->serverResponse) ==
+    finishedOk = (sender.SendCrashReport(td->sendURL, extra, parameters,
+                                         td->files, &td->serverResponse) ==
                   google_breakpad::RESULT_SUCCEEDED);
     if (finishedOk) {
       LogMessage("Crash report submitted successfully");

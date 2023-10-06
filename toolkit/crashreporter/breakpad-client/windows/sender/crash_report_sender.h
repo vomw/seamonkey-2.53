@@ -78,14 +78,17 @@ class CrashReportSender {
 
   // Sends the specified files, along with the map of
   // name value pairs, as a multipart POST request to the given URL.
-  // Parameters are specified as a JSON-encoded string in |parameters|.
+  // Parameters can be specified as a JSON-encoded string in |extra|.
+  // Parameter keys in a key/value pair must contain only printable ASCII
+  // characters, and may not contain a quote (") character.
   // Only HTTP(S) URLs are currently supported.  The return value indicates
   // the result of the operation (see above for possible results).
   // If report_code is non-NULL and the report is sent successfully (that is,
   // the return value is RESULT_SUCCEEDED), a code uniquely identifying the
   // report will be returned in report_code.
   // (Otherwise, report_code will be unchanged.)
-  ReportResult SendCrashReport(const wstring& url, const string& parameters,
+  ReportResult SendCrashReport(const wstring& url, const string& extra,
+                               const map<wstring, wstring>& parameters,
                                const map<wstring, wstring>& files,
                                wstring* report_code);
 

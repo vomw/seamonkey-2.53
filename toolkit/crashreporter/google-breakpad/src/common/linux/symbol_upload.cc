@@ -122,9 +122,10 @@ void Start(Options *options) {
   std::map<string, string> files;
   files["symbol_file"] = options->symbolsPath;
 
-  string response, error;
+  string extra, response, error;
   long response_code;
   bool success = HTTPUpload::SendRequest(options->uploadURLStr,
+                                         extra,
                                          parameters,
                                          files,
                                          options->proxy,
