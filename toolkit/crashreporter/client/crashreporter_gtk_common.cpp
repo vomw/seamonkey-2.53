@@ -182,14 +182,15 @@ void LoadProxyinfo() {
 gpointer SendThread(gpointer args) {
   Json::StreamWriterBuilder builder;
   builder["indentation"] = "";
-  string parameters(writeString(builder, gQueryParameters));
+  string extra(writeString(builder, gQueryParameters));
 
+  std::map<string, string> parameters;
   string response, error;
   long response_code;
 
   bool success = google_breakpad::HTTPUpload::SendRequest(
-      gSendURL, parameters, gFiles, gHttpProxy, gAuth, gCACertificateFile,
-      &response, &response_code, &error);
+      gSendURL, extra, parameters, gFiles, gHttpProxy, gAuth,
+      gCACertificateFile, &response, &response_code, &error);
   if (success) {
     LogMessage("Crash report submitted successfully");
   } else {

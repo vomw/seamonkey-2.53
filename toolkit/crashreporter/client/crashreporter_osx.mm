@@ -506,6 +506,29 @@ static bool RestartApplication() {
   mPost = [[HTTPMultipartUpload alloc] initWithURL:url];
   if (!mPost) return false;
 
+  StringTable params;
+
+  NSMutableDictionary* parameters =
+      [[NSMutableDictionary alloc] initWithCapacity:params.size()];
+  if (!parameters) return false;
+
+  StringTable::const_iterator end = params.end();
+  for (StringTable::const_iterator i = params.begin(); i != end; i++) {
+    NSString* key = NSSTR(i->first);
+    NSString* value = NSSTR(i->second);
+    if (key && value) {
+      [parameters setObject:value forKey:key];
+    } else {
+      ostringstream message;
+      message << "Warning: skipping annotation '" << i->first
+              << "' due to malformed UTF-8 encoding";
+      LogMessage(message.str());
+    }
+  }
+
+  [mPost setParameters:parameters];
+  [parameters release];
+
   for (StringTable::const_iterator i = gFiles.begin(); i != gFiles.end(); i++) {
     [mPost addFileAtPath:NSSTR(i->second) name:NSSTR(i->first)];
   }
@@ -513,10 +536,10 @@ static bool RestartApplication() {
   Json::StreamWriterBuilder builder;
   builder["indentation"] = "";
   string output = writeString(builder, gQueryParameters).append("\r\n");
-  NSMutableString* parameters = [[NSMutableString alloc] initWithUTF8String:output.c_str()];
+  NSMutableString* extra = [[NSMutableString alloc] initWithUTF8String:output.c_str()];
 
-  [mPost setParameters:parameters];
-  [parameters release];
+  [mPost setExtra:extra];
+  [extra release];
 
   return true;
 }

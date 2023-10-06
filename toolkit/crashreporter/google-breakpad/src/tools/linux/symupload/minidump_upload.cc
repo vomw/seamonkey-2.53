@@ -66,8 +66,9 @@ static void Start(Options *options) {
   files["upload_file_minidump"] = options->minidumpPath;
 
   // Send it
-  string response, error;
+  string extra, response, error;
   bool success = HTTPUpload::SendRequest(options->uploadURLStr,
+                                         extra,
                                          parameters,
                                          files,
                                          options->proxy,
