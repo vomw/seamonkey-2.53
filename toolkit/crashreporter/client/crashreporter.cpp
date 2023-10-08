@@ -99,7 +99,6 @@ static string Unescape(const string& str) {
 }
 
 bool ReadStrings(istream& in, StringTable& strings, bool unescape) {
-  string currentSection;
   while (!in.eof()) {
     string line;
     std::getline(in, line);
@@ -338,14 +337,16 @@ static bool MoveCrashData(const string& toDir, string& dumpfile,
 }
 
 static bool AddSubmittedReport(const string& serverResponse) {
-  StringTable responseItems;
+  Json::Value responseItems;
+  Json::CharReaderBuilder builder;
   istringstream in(serverResponse);
-  ReadStrings(in, responseItems, false);
+  string err;
+  Json::parseFromStream(builder, in, &responseItems, &err);
 
-  if (responseItems.find("StopSendingReportsFor") != responseItems.end()) {
+  if (responseItems.isMember("StopSendingReportsFor")) {
     // server wants to tell us to stop sending reports for a certain version
     string reportPath = gSettingsPath + UI_DIR_SEPARATOR + "EndOfLife" +
-                        responseItems["StopSendingReportsFor"];
+                        responseItems["StopSendingReportsFor"].asString();
 
     ofstream* reportFile = UIOpenWrite(reportPath, ios::trunc);
     if (reportFile->is_open()) {
@@ -356,21 +357,21 @@ static bool AddSubmittedReport(const string& serverResponse) {
     delete reportFile;
   }
 
-  if (responseItems.find("Discarded") != responseItems.end()) {
+  if (responseItems.isMember("Discarded")) {
     // server discarded this report... save it so the user can resubmit it
     // manually
     return false;
   }
 
-  if (responseItems.find("CrashID") == responseItems.end()) return false;
+  if (!responseItems.isMember("crash_id")) return false;
 
   string submittedDir = gSettingsPath + UI_DIR_SEPARATOR + "submitted";
   if (!UIEnsurePathExists(submittedDir)) {
     return false;
   }
 
-  string path =
-      submittedDir + UI_DIR_SEPARATOR + responseItems["CrashID"] + ".txt";
+  string crash_id = responseItems["crash_id"].asString();
+  string path = submittedDir + UI_DIR_SEPARATOR + crash_id + ".txt";
 
   ofstream* file = UIOpenWrite(path, ios::trunc);
   if (!file->is_open()) {
@@ -380,20 +381,36 @@ static bool AddSubmittedReport(const string& serverResponse) {
 
   char buf[1024];
   UI_SNPRINTF(buf, 1024, gStrings["CrashID"].c_str(),
-              responseItems["CrashID"].c_str());
+              GetDumpLocalID().c_str());
   *file << buf << "\n";
-
-  if (responseItems.find("ViewURL") != responseItems.end()) {
-    UI_SNPRINTF(buf, 1024, gStrings["CrashDetailsURL"].c_str(),
-                responseItems["ViewURL"].c_str());
-    *file << buf << "\n";
-  }
-
   file->close();
   delete file;
 
-  WriteSubmissionEvent(Succeeded, responseItems["CrashID"]);
+  WriteSubmissionEvent(Succeeded, crash_id);
   return true;
+}
+
+void SetUploadParameters(Json::Value& queryParameters) {
+  // Create parameters for BugSplat upload.
+  Json::Value kEmptyJsonString("");
+  string comments;
+  string keys[] = {"Comments", "Add-ons", "BuildID",
+                   "ContentSandboxCapabilities", "ContentSandboxCapable",
+                   "ContentSandboxLevel", "CrashTime", "InstallTime", "Notes",
+                   "PackageVersion", "SafeMode", "SecondsSinceLastCrash",
+                   "StartupCrash", "StartupTime", "ThreadIdNameMapping", "URL",
+                   "UptimeTS", "useragent_locale", ""};
+  for (int i = 0; keys[i].length(); i++) {
+    comments = comments + keys[i] + "\n" +
+               queryParameters.get(keys[i], kEmptyJsonString).asString() + "\n";
+  };
+  queryParameters["comments"] = comments;
+
+  queryParameters["prod"] = queryParameters["ProductName"];
+  queryParameters["ver"] =
+    queryParameters.get("ReleaseChannel", kEmptyJsonString).asString() + "-" +
+    queryParameters.get("PackageVersion", kEmptyJsonString).asString() + "-" +
+    queryParameters.get("BuildID", kEmptyJsonString).asString();
 }
 
 void DeleteDump() {
