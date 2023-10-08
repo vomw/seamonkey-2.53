@@ -224,7 +224,7 @@ async function clearSubmittedReports() {
 
   await cleanupFolder(
     CrashReports.submittedDir.path,
-    async entry => entry.name.startsWith("bp-") && entry.name.endsWith(".txt")
+    async entry => entry.name.endsWith(".txt")
   );
   await clearOldReports();
   document.getElementById("reportListSubmitted").classList.add("hidden");
