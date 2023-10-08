@@ -101,6 +101,7 @@ bool ReadStrings(std::istream& in, StringTable& strings, bool unescape);
 bool ReadStringsFromFile(const std::string& path, StringTable& strings,
                          bool unescape);
 void LogMessage(const std::string& message);
+void SetUploadParameters(Json::Value& queryParameters);
 void DeleteDump();
 
 static const unsigned int kSaveCount = 10;
