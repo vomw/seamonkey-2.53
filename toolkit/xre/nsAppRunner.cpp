@@ -3300,6 +3300,9 @@ XREMain::XRE_mainInit(bool* aExitFlag)
       CrashReporter::AnnotateCrashReport(CrashReporter::Annotation::BuildID,
                                          nsDependentCString(mAppData->buildID));
 
+    nsDependentCString packageVersion(NS_STRINGIFY(MOZ_PKG_VERSION));
+    CrashReporter::AnnotateCrashReport(
+      CrashReporter::Annotation::PackageVersion, packageVersion);
     nsDependentCString releaseChannel(NS_STRINGIFY(MOZ_UPDATE_CHANNEL));
     CrashReporter::AnnotateCrashReport(
       CrashReporter::Annotation::ReleaseChannel, releaseChannel);

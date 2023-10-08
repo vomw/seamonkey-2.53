@@ -473,15 +473,17 @@ static bool RestartApplication() {
 - (void)updateEmail {
   if ([mEmailMeButton state] == NSOnState && [mSubmitReportButton state] == NSOnState) {
     NSString* email = [mEmailText stringValue];
-    gQueryParameters["Email"] = [email UTF8String];
+    gQueryParameters["email"] = [email UTF8String];
     [mEmailText setEnabled:YES];
   } else {
-    gQueryParameters.removeMember("Email");
+    gQueryParameters.removeMember("email");
     [mEmailText setEnabled:NO];
   }
 }
 
 - (void)sendReport {
+  SetUploadParameters(gQueryParameters);
+
   if (![self setupPost]) {
     LogMessage("Crash report submission failed: could not set up POST data");
 
@@ -506,7 +508,12 @@ static bool RestartApplication() {
   mPost = [[HTTPMultipartUpload alloc] initWithURL:url];
   if (!mPost) return false;
 
+  // Append extra parameters needed for BugSplat.
   StringTable params;
+  params["prod"] = gQueryParameters["prod"].asString();
+  params["ver"] = gQueryParameters["ver"].asString();
+  params["email"] = gQueryParameters["email"].asString();
+  params["comments"] = gQueryParameters["comments"].asString();
 
   NSMutableDictionary* parameters =
       [[NSMutableDictionary alloc] initWithCapacity:params.size()];

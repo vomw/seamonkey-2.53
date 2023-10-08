@@ -25,7 +25,7 @@ var CrashReports = {
       while (entries.hasMoreElements()) {
         let file = entries.getNext().QueryInterface(Ci.nsIFile);
         let leaf = file.leafName;
-        if (leaf.startsWith("bp-") && leaf.endsWith(".txt")) {
+        if (!leaf.startsWith("bp-") && leaf.endsWith(".txt")) {
           let entry = {
             id: leaf.slice(0, -4),
             date: file.lastModifiedTime,
@@ -59,26 +59,14 @@ var CrashReports = {
   },
 };
 
-function CrashReports_pendingDir() {
-  let pendingDir = Services.dirsvc.get("UAppData", Ci.nsIFile);
-  pendingDir.append("Crash Reports");
-  pendingDir.append("pending");
-  return pendingDir;
+function CrashReports_getDir(name) {
+  let dir = Services.dirsvc.get("UAppData", Ci.nsIFile);
+  dir.append("Crash Reports");
+  if (name)
+    dir.append(name);
+  return dir;
 }
 
-function CrashReports_reportsDir() {
-  let reportsDir = Services.dirsvc.get("UAppData", Ci.nsIFile);
-  reportsDir.append("Crash Reports");
-  return reportsDir;
-}
-
-function CrashReports_submittedDir() {
-  let submittedDir = Services.dirsvc.get("UAppData", Ci.nsIFile);
-  submittedDir.append("Crash Reports");
-  submittedDir.append("submitted");
-  return submittedDir;
-}
-
-this.CrashReports.pendingDir = CrashReports_pendingDir();
-this.CrashReports.reportsDir = CrashReports_reportsDir();
-this.CrashReports.submittedDir = CrashReports_submittedDir();
+this.CrashReports.pendingDir = CrashReports_getDir("pending");
+this.CrashReports.reportsDir = CrashReports_getDir();
+this.CrashReports.submittedDir = CrashReports_getDir("submitted");

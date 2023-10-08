@@ -145,6 +145,8 @@ void SaveSettings() {
 void SendReport() {
   LoadProxyinfo();
 
+  SetUploadParameters(gQueryParameters);
+
   // spawn a thread to do the sending
   gSendThreadID = g_thread_create(SendThread, nullptr, TRUE, nullptr);
 }
@@ -333,9 +335,9 @@ static void UpdateEmail() {
     gtk_widget_set_sensitive(gEmailEntry, FALSE);
   }
   if (email[0] == '\0' || gEmailFieldHint) {
-    gQueryParameters.removeMember("Email");
+    gQueryParameters.removeMember("email");
   } else {
-    gQueryParameters["Email"] = email;
+    gQueryParameters["email"] = email;
   }
 }
 

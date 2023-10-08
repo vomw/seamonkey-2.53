@@ -184,7 +184,13 @@ gpointer SendThread(gpointer args) {
   builder["indentation"] = "";
   string extra(writeString(builder, gQueryParameters));
 
+  // Append extra parameters needed for BugSplat.
   std::map<string, string> parameters;
+  parameters["prod"] = gQueryParameters["prod"].asString();
+  parameters["ver"] = gQueryParameters["ver"].asString();
+  parameters["email"] = gQueryParameters["email"].asString();
+  parameters["comments"] = gQueryParameters["comments"].asString();
+
   string response, error;
   long response_code;
 

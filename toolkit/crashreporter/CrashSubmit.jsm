@@ -116,13 +116,9 @@ function getPendingMinidump(id) {
   });
 }
 
-async function writeSubmittedReportAsync(crashID, viewURL) {
+async function writeSubmittedReportAsync(crashID) {
   let strings = await getL10nStrings();
   let data = strings.crashid.replace("%s", crashID);
-
-  if (viewURL) {
-    data += "\n" + strings.reporturl.replace("%s", viewURL);
-  }
 
   await writeFileAsync("submitted", `${crashID}.txt`, data);
 }
@@ -144,7 +140,7 @@ function Submitter(id, recordSubmission, noThrottle, extraExtraKeyVals) {
 Submitter.prototype = {
   submitSuccess: async function Submitter_submitSuccess(ret) {
     // Write out the details file to submitted
-    await writeSubmittedReportAsync(ret.CrashID, ret.ViewURL);
+    await writeSubmittedReportAsync(ret.crash_id);
 
     try {
       let toDelete = [this.dump, this.extra];
@@ -184,30 +180,31 @@ Submitter.prototype = {
     }
   },
 
-  parseResponse: function Submitter_parseResponse(response) {
-    let parsedResponse = {};
-
-    for (let line of response.split("\n")) {
-      let data = line.split("=");
-
-      if (
-        (data.length == 2 &&
-          (data[0] == "CrashID" && SUBMISSION_REGEX.test(data[1]))) ||
-        data[0] == "ViewURL"
-      ) {
-        parsedResponse[data[0]] = data[1];
-      }
-    }
-
-    return parsedResponse;
-  },
-
   submitForm: function Submitter_submitForm() {
     if (!("ServerURL" in this.extraKeyVals)) {
       return false;
     }
     let serverURL = this.extraKeyVals.ServerURL;
     delete this.extraKeyVals.ServerURL;
+
+    // Extra information needed for BugSplat.
+    let prod = this.extraKeyVals.ProductName;
+    let ver = this.extraKeyVals.ReleaseChannel + "-" +
+              this.extraKeyVals.PackageVersion + "-" +
+              this.extraKeyVals.BuildID;
+    let email = ("email" in this.extraKeyVals) ? this.extraKeyVals.email : "";
+    let keys = ["Comments", "Add-ons", "BuildID",
+                "ContentSandboxCapabilities", "ContentSandboxCapable",
+                "ContentSandboxLevel", "CrashTime", "InstallTime", "Notes",
+                "PackageVersion", "SafeMode", "SecondsSinceLastCrash",
+                "StartupCrash", "StartupTime", "ThreadIdNameMapping", "URL",
+                "UptimeTS", "useragent_locale"];
+    let comments = "";
+    for (let key of keys) {
+      if (key in this.extraKeyVals) {
+        comments += key + "\n" + this.extraKeyVals[key] + "\n";
+      }
+    }
 
     // Override the submission URL from the environment
     let envOverride = Cc["@mozilla.org/process/environment;1"]
@@ -232,6 +229,12 @@ Submitter.prototype = {
       type: "application/json",
     });
     formData.append("extra", json);
+
+    // Append extra parameters needed for BugSplat.
+    formData.append("prod" , prod);
+    formData.append("ver", ver);
+    formData.append("email", email);
+    formData.append("comments", comments);
 
     // add the minidumps
     let promises = [
@@ -271,9 +274,8 @@ Submitter.prototype = {
 
     xhr.addEventListener("readystatechange", evt => {
       if (xhr.readyState == 4) {
-        let ret =
-          xhr.status === 200 ? this.parseResponse(xhr.responseText) : {};
-        let submitted = !!ret.CrashID;
+        let ret = xhr.status === 200 ? JSON.parse(xhr.responseText) : {};
+        let submitted = !!ret.crash_id;
         let p = Promise.resolve();
 
         if (this.recordSubmission) {
@@ -287,7 +289,7 @@ Submitter.prototype = {
             result
           );
           if (submitted) {
-            manager.setRemoteCrashID(this.id, ret.CrashID);
+            manager.setRemoteCrashID(this.id, ret.crash_id);
           }
         }
 
@@ -322,7 +324,7 @@ Submitter.prototype = {
     );
     propBag.setPropertyAsAString("minidumpID", this.id);
     if (status == SUCCESS) {
-      propBag.setPropertyAsAString("serverCrashID", ret.CrashID);
+      propBag.setPropertyAsAString("serverCrashID", ret.crash_id);
     }
 
     let extraKeyValsBag = Cc["@mozilla.org/hash-property-bag;1"].createInstance(
@@ -337,7 +339,7 @@ Submitter.prototype = {
 
     switch (status) {
       case SUCCESS:
-        this.resolveSubmitStatusPromise(ret.CrashID);
+        this.resolveSubmitStatusPromise(ret.crash_id);
         break;
       case FAILED:
         this.rejectSubmitStatusPromise(FAILED);
