@@ -494,6 +494,11 @@ OOMAllocationSize:
   type: string
   ping: true
 
+PackageVersion:
+  description: >
+    Product package version.
+  type: string
+
 PluginFilename:
   description: >
     Plugin filename, only the process holding the plugin has this annotation.

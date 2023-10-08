@@ -351,7 +351,12 @@ static DWORD WINAPI SendThreadProc(LPVOID param) {
     builder["indentation"] = "";
     string extra(Json::writeString(builder, td->queryParameters));
 
+    // Append extra parameters needed for BugSplat.
     std::map<wstring, wstring> parameters;
+    parameters[L"prod"] = UTF8ToWide(td->queryParameters["prod"].asString());
+    parameters[L"ver"] = UTF8ToWide(td->queryParameters["ver"].asString());
+    parameters[L"email"] = UTF8ToWide(td->queryParameters["email"].asString());
+    parameters[L"comments"] = UTF8ToWide(td->queryParameters["comments"].asString());
 
     google_breakpad::CrashReportSender sender(L"");
     finishedOk = (sender.SendCrashReport(td->sendURL, extra, parameters,
@@ -439,6 +444,8 @@ static void MaybeSendReport(HWND hwndDlg) {
     return;
   }
 
+  SetUploadParameters(gQueryParameters);
+
   // disable all the form controls
   EnableWindow(GetDlgItem(hwndDlg, IDC_SUBMITREPORTCHECK), false);
   EnableWindow(GetDlgItem(hwndDlg, IDC_VIEWREPORTBUTTON), false);
@@ -524,11 +531,11 @@ static void UpdateEmail(HWND hwndDlg) {
     wchar_t email[MAX_EMAIL_LENGTH];
     GetDlgItemTextW(hwndDlg, IDC_EMAILTEXT, email,
                     sizeof(email) / sizeof(email[0]));
-    gQueryParameters["Email"] = WideToUTF8(email);
+    gQueryParameters["email"] = WideToUTF8(email);
     if (IsDlgButtonChecked(hwndDlg, IDC_SUBMITREPORTCHECK))
       EnableWindow(GetDlgItem(hwndDlg, IDC_EMAILTEXT), true);
   } else {
-    gQueryParameters.removeMember("Email");
+    gQueryParameters.removeMember("email");
     EnableWindow(GetDlgItem(hwndDlg, IDC_EMAILTEXT), false);
   }
 }
