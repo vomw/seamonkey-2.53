@@ -559,8 +559,16 @@ Json::Value kEmptyJsonString("");
 void RewriteStrings(Json::Value& aExtraData) {
   // rewrite some UI strings with the values from the query parameters
   string product = aExtraData.get("ProductName", kEmptyJsonString).asString();
+  string vendor;
+#ifdef MOZ_SUITE
+  vendor  = gStrings[ST_CRASHREPORTERVENDOR];
+  if (vendor.empty()) {
+    vendor = "SeaMonkey e.V.";
+  }
+#else
   Json::Value mozilla("Mozilla");
-  string vendor = aExtraData.get("Vendor", mozilla).asString();
+  vendor = aExtraData.get("Vendor", mozilla).asString();
+#endif
 
   char buf[4096];
   UI_SNPRINTF(buf, sizeof(buf), gStrings[ST_CRASHREPORTERVENDORTITLE].c_str(),
