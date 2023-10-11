@@ -44,6 +44,7 @@ std::string WideToUTF8(const std::wstring& wide, bool* success = 0);
 
 typedef std::map<std::string, std::string> StringTable;
 
+#define ST_CRASHREPORTERVENDOR "CrashReporterVendor"
 #define ST_CRASHREPORTERTITLE "CrashReporterTitle"
 #define ST_CRASHREPORTERVENDORTITLE "CrashReporterVendorTitle"
 #define ST_CRASHREPORTERERROR "CrashReporterErrorText"
