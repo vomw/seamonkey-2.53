@@ -720,7 +720,7 @@ gfxShapedText::AdjustAdvancesForSyntheticBold(float aSynBoldOffset,
                                               uint32_t aOffset,
                                               uint32_t aLength)
 {
-    uint32_t synAppUnitOffset = aSynBoldOffset * mAppUnitsPerDevUnit;
+    int32_t synAppUnitOffset = aSynBoldOffset * mAppUnitsPerDevUnit;
     CompressedGlyph *charGlyphs = GetCharacterGlyphs();
     for (uint32_t i = aOffset; i < aOffset + aLength; ++i) {
          CompressedGlyph *glyphData = charGlyphs + i;
