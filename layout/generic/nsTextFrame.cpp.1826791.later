@@ -1,0 +1,24 @@
+--- nsTextFrame.cpp
++++ nsTextFrame.cpp
+@@ -10330,20 +10335,17 @@ void nsTextFrame::ToCString(nsCString& a
+   }
+ 
+   const int32_t length = GetContentEnd() - mContentOffset;
+   if (length <= 0) {
+     // Negative lengths are possible during invalidation.
+     return;
+   }
+ 
+-  // Limit the length to fragment length in case the text has not been reflowed.
+-  const uint32_t fragLength =
+-      std::min(frag->GetLength(), AssertedCast<uint32_t>(GetContentEnd()));
+-
++  const uint32_t fragLength = AssertedCast<uint32_t>(GetContentEnd());
+   uint32_t fragOffset = AssertedCast<uint32_t>(GetContentOffset());
+ 
+   while (fragOffset < fragLength) {
+     char16_t ch = frag->CharAt(fragOffset++);
+     if (ch == '\r') {
+       aBuf.AppendLiteral("\\r");
+     } else if (ch == '\n') {
+       aBuf.AppendLiteral("\\n");
