@@ -1108,11 +1108,7 @@ done:
 SECStatus
 sftkdb_PWCached(SFTKDBHandle *keydb)
 {
-    SECStatus rv;
-    PZ_Lock(keydb->passwordLock);
-    rv = keydb->passwordKey.data ? SECSuccess : SECFailure;
-    PZ_Unlock(keydb->passwordLock);
-    return rv;
+    return keydb->passwordKey.data ? SECSuccess : SECFailure;
 }
 
 static CK_RV
