@@ -563,7 +563,8 @@ case "$target" in
         TARGET_COMPILER_ABI=msvc
         HOST_CC='$(CC)'
         HOST_CXX='$(CXX)'
-        STRIP='echo not_strip'
+        STRIP='echo'
+        STRIP_FLAGS='not_strip'
         # aarch64 doesn't support subsystems below 6.02
         if test "$CPU_ARCH" = "aarch64"; then
             WIN32_SUBSYSTEM_VERSION=6.02
