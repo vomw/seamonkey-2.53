@@ -660,7 +660,8 @@ case "$target" in
         fi
     else
         TARGET_COMPILER_ABI=msvc
-        STRIP='echo not_strip'
+        STRIP='echo'
+        STRIP_FLAGS='not_strip'
         # aarch64 doesn't support subsystems below 6.02
         if test "$CPU_ARCH" = "aarch64"; then
             WIN32_SUBSYSTEM_VERSION=6.02
