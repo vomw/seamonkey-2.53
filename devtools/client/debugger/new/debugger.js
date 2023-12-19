@@ -11244,8 +11244,6 @@ function _interopRequireWildcard(obj) { if (obj && obj.__esModule) { return obj;
 
 const requests = new Map();
 
-const loadSourceHistogram = _devtoolsModules.Services.telemetry.getHistogramById("DEVTOOLS_DEBUGGER_LOAD_SOURCE_MS");
-
 async function loadSource(source, { sourceMaps, client }) {
   const id = source.get("id");
   if ((0, _devtoolsSourceMap.isOriginalId)(id)) {
@@ -11267,7 +11265,6 @@ async function loadSource(source, { sourceMaps, client }) {
  */
 function loadSourceText(source) {
   return async ({ dispatch, getState, client, sourceMaps }) => {
-    const telemetryStart = performance.now();
     const deferred = (0, _defer2.default)();
 
     // Fetch the source text only once.
@@ -11307,10 +11304,6 @@ function loadSourceText(source) {
     // signal that the action is finished
     deferred.resolve();
     requests.delete(id);
-
-    const telemetryEnd = performance.now();
-    const duration = telemetryEnd - telemetryStart;
-    loadSourceHistogram.add(duration);
   };
 }
 
