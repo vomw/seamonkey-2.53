@@ -338,7 +338,9 @@ MessagePort::Initialize(const nsID& aUUID,
       // The worker is shutting down.
 // -      mState = eStateDisentangled;
 // -      UpdateMustKeepAlive();
-      CloseForced();
+// Causes double free crashes. Needs prerequisite backports.
+// At least Bug 1470306 and Bug 1467179.
+// +  CloseForced();
       aRv.Throw(NS_ERROR_FAILURE);
       return;
     }
