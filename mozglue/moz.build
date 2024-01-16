@@ -7,9 +7,6 @@
 with Files("**"):
     BUG_COMPONENT = ("Core", "mozglue")
 
-if CONFIG['MOZ_LINKER']:
-    DIRS += ['linker']
-
 DIRS += [
   'build',
   'misc',

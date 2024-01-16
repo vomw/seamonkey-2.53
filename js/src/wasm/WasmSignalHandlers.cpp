@@ -41,9 +41,6 @@ using mozilla::PodArrayZero;
 
 #if defined(ANDROID)
 # include <sys/system_properties.h>
-# if defined(MOZ_LINKER)
-extern "C" MFBT_API bool IsSignalHandlingBroken();
-# endif
 #endif
 
 // Crashing inside the signal handler can cause the handler to be recursively
@@ -1607,11 +1604,6 @@ ProcessHasSignalHandlers()
         if (atol(version_string) < 19)
             return false;
     }
-# endif
-# if defined(MOZ_LINKER)
-    // Signal handling is broken on some android systems.
-    if (IsSignalHandlingBroken())
-        return false;
 # endif
 #endif
 
