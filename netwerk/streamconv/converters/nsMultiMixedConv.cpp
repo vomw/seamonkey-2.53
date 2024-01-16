@@ -1036,12 +1036,7 @@ nsMultiMixedConv::ProcessHeader()
       mContentDisposition.CompressWhitespace();
       break;
     case HEADER_SET_COOKIE: {
-      nsCOMPtr<nsIHttpChannelInternal> httpInternal = do_QueryInterface(mChannel);
       mResponseHeaderValue.CompressWhitespace();
-      if (httpInternal) {
-        DebugOnly<nsresult> rv = httpInternal->SetCookie(mResponseHeaderValue.get());
-        MOZ_ASSERT(NS_SUCCEEDED(rv));
-      }
       break;
     }
     case HEADER_RANGE:
