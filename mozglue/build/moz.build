@@ -104,11 +104,6 @@ if CONFIG['MOZ_WIDGET_TOOLKIT']:
             'mips.cpp',
         ]
 
-    if CONFIG['MOZ_LINKER']:
-        USE_LIBS += [
-            'zlib',
-        ]
-
 USE_LIBS += [
     'mfbt',
 ]
@@ -125,12 +120,5 @@ if CONFIG['OS_TARGET'] == 'Darwin':
     # because somehow clang doesn't want to accept the __thread keyword
     # for TLS.
     LDFLAGS += ['-Wl,-bind_at_load']
-
-if CONFIG['MOZ_LINKER'] and CONFIG['TARGET_CPU'] == 'arm':
-    LDFLAGS += ['-Wl,-version-script,%s/arm-eabi-filter' % SRCDIR]
-
-# Bug 1477081
-# -if CONFIG['MOZ_LINKER'] and CONFIG['TARGET_CPU'] == 'arm':
-# +if CONFIG['MOZ_LINKER'] and CONFIG['CPU_ARCH'] == 'arm':
 
 DIST_INSTALL = True

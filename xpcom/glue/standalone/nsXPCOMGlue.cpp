@@ -80,18 +80,6 @@ CloseLibHandle(LibHandleType aLibHandle)
 #else
 #include <dlfcn.h>
 
-#if defined(MOZ_LINKER)
-extern "C" {
-NS_HIDDEN __typeof(dlopen) __wrap_dlopen;
-NS_HIDDEN __typeof(dlsym) __wrap_dlsym;
-NS_HIDDEN __typeof(dlclose) __wrap_dlclose;
-}
-
-#define dlopen __wrap_dlopen
-#define dlsym __wrap_dlsym
-#define dlclose __wrap_dlclose
-#endif
-
 typedef void* LibHandleType;
 
 static LibHandleType
@@ -116,13 +104,11 @@ GetSymbol(LibHandleType aLibHandle, const char* aSymbol)
   return (NSFuncPtr)dlsym(aLibHandle, aSymbol);
 }
 
-#ifndef MOZ_LINKER
 static void
 CloseLibHandle(LibHandleType aLibHandle)
 {
   dlclose(aLibHandle);
 }
-#endif
 #endif
 
 struct DependentLib
@@ -150,10 +136,8 @@ AppendDependentLib(LibHandleType aLibHandle)
 static bool
 ReadDependentCB(pathstr_t aDependentLib)
 {
-#ifndef MOZ_LINKER
   // We do this unconditionally because of data in bug 771745
   ReadAheadLib(aDependentLib);
-#endif
   LibHandleType libHandle = GetLibHandle(aDependentLib);
   if (libHandle) {
     AppendDependentLib(libHandle);
@@ -200,7 +184,6 @@ struct ScopedCloseFileTraits
 };
 typedef Scoped<ScopedCloseFileTraits> ScopedCloseFile;
 
-#ifndef MOZ_LINKER
 static void
 XPCOMGlueUnload()
 {
@@ -213,7 +196,6 @@ XPCOMGlueUnload()
     delete temp;
   }
 }
-#endif
 
 #if defined(XP_WIN)
 // like strpbrk but finds the *last* char, not the first
@@ -238,11 +220,6 @@ ns_strrpbrk(const char* string, const char* strCharSet)
 static nsresult
 XPCOMGlueLoad(const char* aXPCOMFile)
 {
-#ifdef MOZ_LINKER
-  if (!ReadDependentCB(aXPCOMFile)) {
-    return NS_ERROR_FAILURE;
-  }
-#else
   char xpcomDir[MAXPATHLEN];
 #ifdef XP_WIN
   const char* lastSlash = ns_strrpbrk(aXPCOMFile, "/\\");
@@ -335,7 +312,6 @@ XPCOMGlueLoad(const char* aXPCOMFile)
       return NS_ERROR_FAILURE;
     }
   }
-#endif
   return NS_OK;
 }
 
