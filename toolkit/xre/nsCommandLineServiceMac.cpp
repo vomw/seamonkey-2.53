@@ -6,8 +6,17 @@
 #include "nsCommandLineServiceMac.h"
 #include "MacApplicationDelegate.h"
 
+// Some defines will conflict with the macOS SDK
+#  define TextRange _TextRange
+#  define TextRangeArray _TextRangeArray
+#  define Comment _Comment
+
 #include <CoreFoundation/CoreFoundation.h>
 #include <Carbon/Carbon.h>
+
+#  undef TextRange
+#  undef TextRangeArray
+#  undef Comment
 
 namespace CommandLineServiceMac {
 
