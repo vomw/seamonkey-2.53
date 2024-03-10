@@ -134,8 +134,18 @@
 #include "nsIPipe.h"
 
 #ifdef MOZ_WIDGET_COCOA
+// Some defines will conflict with the macOS SDK
+#  define TextRange _TextRange
+#  define TextRangeArray _TextRangeArray
+#  define Comment _Comment
+
 #include "nsILocalFileMac.h"
 #include "nsIMacUtils.h"
+
+#  undef TextRange
+#  undef TextRangeArray
+#  undef Comment
+
 #endif
 
 // xpcom/glue utility headers
