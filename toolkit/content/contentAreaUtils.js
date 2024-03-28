@@ -1233,11 +1233,12 @@ function openURL(aURL) {
 
     var channel = NetUtil.newChannel({
       uri,
-      loadUsingSystemPrincipal: true
+      loadUsingSystemPrincipal: true,
     });
 
     if (channel) {
-      channel.channelIsForDownload = true;
+      channel.QueryInterface(Ci.nsIHttpChannelInternal)
+             .channelIsForDownload = true;
     }
 
     var uriLoader = Cc["@mozilla.org/uriloader;1"]
