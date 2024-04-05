@@ -53,7 +53,11 @@ static const RedirEntry kRedirMap[] = {
   { "crashes", "chrome://global/content/crashes.html", 0 },
 #endif
   {
+#ifdef MOZ_SUITE
+    "credits", "https://www.seamonkey-project.org/credits/",
+#else
     "credits", "https://www.mozilla.org/credits/",
+#endif
     nsIAboutModule::URI_SAFE_FOR_UNTRUSTED_CONTENT
   },
   {
