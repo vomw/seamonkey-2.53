@@ -3667,8 +3667,6 @@ ReadExtensionPrefs(nsIFile* aFile)
     getter_AddRefs(files));
   NS_ENSURE_SUCCESS(rv, rv);
 
-  char buffer[4096];
-
   bool more;
   while (NS_SUCCEEDED(rv = files->HasMore(&more)) && more) {
     nsAutoCString entry;
@@ -3679,19 +3677,36 @@ ReadExtensionPrefs(nsIFile* aFile)
     rv = reader->GetInputStream(entry, getter_AddRefs(stream));
     NS_ENSURE_SUCCESS(rv, rv);
 
+    char* buf;
     uint64_t avail;
+    rv = stream->Available(&avail);
+    if (NS_FAILED(rv)) return rv;
+    if (avail >= UINT32_MAX) {
+      NS_WARNING("Invalid pref stream size");
+      return NS_ERROR_FILE_CORRUPTED;
+    }
+
+    uint32_t len = (uint32_t)avail;
+    buf = (char*)malloc(len+1);
+    if (!buf) return NS_ERROR_OUT_OF_MEMORY;
+
     uint32_t read;
+    rv = stream->Read(buf, len, &read);
+    if (read != len) {
+      NS_WARNING("Pref stream size too small");
+      rv = NS_ERROR_FILE_CORRUPTED;
+    }
+    if (NS_FAILED(rv)) {
+      NS_WARNING("Pref stream read failed");
+      free(buf);
+      return rv;
+    }
+
+    // Null-terminate the buffer.
+    buf[read] = '\0';
 
     Parser parser;
-    while (NS_SUCCEEDED(rv = stream->Available(&avail)) && avail) {
-      rv = stream->Read(buffer, 4096, &read);
-      if (NS_FAILED(rv)) {
-        NS_WARNING("Pref stream read failed");
-        break;
-      }
-
-      parser.Parse(buffer, read);
-    }
+    parser.Parse(buf, read);
   }
 
   return rv;
