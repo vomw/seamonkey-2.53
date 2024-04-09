@@ -98,6 +98,12 @@ static const RedirEntry kRedirMap[] = {
     "plugins", "chrome://global/content/plugins.html",
     nsIAboutModule::URI_MUST_LOAD_IN_CHILD
   },
+#ifdef MOZ_SUITE
+  {
+    "seamonkey", "chrome://global/content/aboutSeaMonkey.xhtml",
+    nsIAboutModule::URI_SAFE_FOR_UNTRUSTED_CONTENT
+  },
+#endif
   {
     "serviceworkers", "chrome://global/content/aboutServiceWorkers.xhtml",
     nsIAboutModule::URI_CAN_LOAD_IN_CHILD |
