@@ -3284,6 +3284,18 @@ nsCookieService::GetCookieStringInternal(nsIURI *aHostURI,
     COOKIE_LOGSUCCESS(GET_COOKIE, aHostURI, aCookieString, nullptr, false);
 }
 
+bool HasSecurePrefix(const nsCString& aString) {
+  static const char kSecure[] = "__Secure-";
+  static constexpr uint32_t kSecureLen = sizeof(kSecure) - 1;
+  return nsCRT::strncasecmp(aString.get(), kSecure, kSecureLen) == 0;
+}
+
+bool HasHostPrefix(const nsCString& aString) {
+  static const char kHost[] = "__Host-";
+  static constexpr uint32_t kHostLen = sizeof(kHost) - 1;
+  return nsCRT::strncasecmp(aString.get(), kHost, kHostLen) == 0;
+}
+
 // processes a single cookie, and returns true if there are more cookies
 // to be processed
 bool
@@ -3362,14 +3374,17 @@ nsCookieService::CanSetCookie(nsIURI*             aHostURI,
     return newCookie;
   }
 
-  if (!CheckHiddenPrefix(aCookieData)) {
+  // If a cookie is nameless, then its value must not start with
+  // `__Host-` or `__Secure-`
+  if (aCookieAttributes.name.IsEmpty() && (HasSecurePrefix(aCookieAttributes.value) ||
+                                             HasHostPrefix(aCookieAttributes.value))) {
     COOKIE_LOGFAILURE(SET_COOKIE, aHostURI, savedCookieHeader,
-                      "failed the CheckHiddenPrefix tests");
+                      "failed hidden prefix tests");
     // CookieLogging::LogMessageToConsole(
     //     aCRC, aHostURI, nsIScriptError::warningFlag, CONSOLE_REJECTION_CATEGORY,
     //     "CookieRejectedInvalidPrefix",
     //     AutoTArray<nsString, 1>{
-    //         NS_ConvertUTF8toUTF16(aCookieData.name()),
+    //         NS_ConvertUTF8toUTF16(aCookieAttributes.name()),
     //     });
     return newCookie;
   }
@@ -4219,25 +4234,6 @@ nsCookieService::CheckDomain(nsCookieAttributes &aCookieAttributes,
   return true;
 }
 
-// static
-bool nsCookieService::CheckHiddenPrefix(CookieStruct& aCookieData) {
-  // If a cookie is nameless, then its value must not start with
-  // `__Host-` or `__Secure-`
-  if (!aCookieData.name().IsEmpty()) {
-    return true;
-  }
-
-  if (StringBeginsWith(aCookieData.value(), "__Host-")) {
-    return false;
-  }
-
-  if (StringBeginsWith(aCookieData.value(), "__Secure-")) {
-    return false;
-  }
-
-  return true;
-}
-
 nsAutoCString
 nsCookieService::GetPathFromURI(nsIURI* aHostURI)
 {
@@ -4303,13 +4299,8 @@ bool
 nsCookieService::CheckPrefixes(nsCookieAttributes &aCookieAttributes,
                                bool aSecureRequest)
 {
-  static const char kSecure[] = "__Secure-";
-  static const char kHost[]   = "__Host-";
-  static const int kSecureLen = sizeof( kSecure ) - 1;
-  static const int kHostLen   = sizeof( kHost ) - 1;
-
-  bool isSecure = strncmp( aCookieAttributes.name.get(), kSecure, kSecureLen ) == 0;
-  bool isHost   = strncmp( aCookieAttributes.name.get(), kHost, kHostLen ) == 0;
+  bool isSecure = HasSecurePrefix(aCookieAttributes.name);
+  bool isHost = HasHostPrefix(aCookieAttributes.name);
 
   if ( !isSecure && !isHost ) {
     // not one of the magic prefixes: carry on
