@@ -308,9 +308,9 @@ nsHttpDigestAuth::GenerateCredentials(nsIHttpAuthenticableChannel *authChannel,
   nsAutoCString cnonce;
   nsTArray<uint8_t> cnonceBuf;
   int cnonceLength =
-     Preferences::GetInt("network.http.digest_auth_cnonce_length", 64);
+     Preferences::GetInt("network.http.digest_auth_cnonce_length", 16);
   if (cnonceLength < 4 || cnonceLength > 256) {
-    cnonceLength = 64;
+    cnonceLength = 16;
   }
 
   cnonceBuf.SetLength(cnonceLength / 2);
