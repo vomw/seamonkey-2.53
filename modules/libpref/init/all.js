@@ -2005,7 +2005,7 @@ pref("network.http.enforce-framing.soft", true);
 pref("network.http.max_response_header_size", 393216);
 
 // The length of the cnonce string used in HTTP digest auth.
-pref("network.http.digest_auth_cnonce_length", 64);
+pref("network.http.digest_auth_cnonce_length", 16);
 
 // If we should attempt to race the cache and network
 pref("network.http.rcwn.enabled", false);
