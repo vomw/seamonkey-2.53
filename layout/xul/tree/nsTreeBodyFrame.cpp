@@ -4511,7 +4511,12 @@ nsTreeBodyFrame::ClearStyleAndImageCaches()
 nsresult
 nsTreeBodyFrame::RemoveImageCacheEntry(int32_t aRowIndex, nsITreeColumn* aCol)
 {
+  if (!mView) {
+    return NS_OK;
+  }
+
   nsAutoString imageSrc;
+  
   if (NS_SUCCEEDED(mView->GetImageSrc(aRowIndex, aCol, imageSrc))) {
     nsTreeImageCacheEntry entry;
     if (mImageCache.Get(imageSrc, &entry)) {
