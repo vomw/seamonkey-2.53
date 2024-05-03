@@ -265,7 +265,6 @@ nsINIParser::DeleteString(const char* aSection, const char* aKey)
       mSections.Remove(aSection);
     } else {
       mSections.Put(aSection, val->next.release());
-      delete val;
     }
     return NS_OK;
   }
