@@ -220,19 +220,33 @@ public:
   {
   }
 
-  VideoInfo(const VideoInfo& aOther)
-    : TrackInfo(aOther)
-    , mDisplay(aOther.mDisplay)
-    , mStereoMode(aOther.mStereoMode)
-    , mImage(aOther.mImage)
-    , mCodecSpecificConfig(aOther.mCodecSpecificConfig)
-    , mExtraData(aOther.mExtraData)
-    , mRotation(aOther.mRotation)
-    , mBitDepth(aOther.mBitDepth)
-    , mImageRect(aOther.mImageRect)
-    , mAlphaPresent(aOther.mAlphaPresent)
-  {
-  }
+  VideoInfo(const VideoInfo& aOther) : TrackInfo(aOther) {
+    if (aOther.mCodecSpecificConfig) {
+      mCodecSpecificConfig = new MediaByteBuffer();
+      mCodecSpecificConfig->AppendElements(
+          reinterpret_cast<uint8_t*>(aOther.mCodecSpecificConfig->Elements()),
+          aOther.mCodecSpecificConfig->Length());
+    }
+    if (aOther.mExtraData) {
+      mExtraData = new MediaByteBuffer();
+      mExtraData->AppendElements(
+          reinterpret_cast<uint8_t*>(aOther.mExtraData->Elements()),
+          aOther.mExtraData->Length());
+    }
+    mDisplay = aOther.mDisplay;
+    mStereoMode = aOther.mStereoMode;
+    mImage = aOther.mImage;
+    mRotation = aOther.mRotation;
+    mBitDepth = aOther.mBitDepth;
+    // mColorDepth = aOther.mColorDepth;
+    // mColorSpace = aOther.mColorSpace;
+    // mColorPrimaries = aOther.mColorPrimaries;
+    // mTransferFunction = aOther.mTransferFunction;
+    // mColorRange = aOther.mColorRange;
+    mImageRect = aOther.mImageRect;
+    mAlphaPresent = aOther.mAlphaPresent;
+    // mFrameRate = aOther.mFrameRate;
+  };
 
   bool IsValid() const override
   {
