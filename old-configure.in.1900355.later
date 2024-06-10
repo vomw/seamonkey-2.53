@@ -1,0 +1,40 @@
+--- old-configure.in
++++ old-configure.in
+@@ -495,38 +494,29 @@ AC_LANG_C
+ fi # ! SKIP_COMPILER_CHECKS
+ 
+ TARGET_XPCOM_ABI=
+ if test -n "${TARGET_CPU}" -a -n "${TARGET_COMPILER_ABI}"; then
+     TARGET_XPCOM_ABI="${TARGET_CPU}-${TARGET_COMPILER_ABI}"
+     AC_DEFINE_UNQUOTED(TARGET_XPCOM_ABI, ["${TARGET_XPCOM_ABI}"])
+ fi
+ 
+-dnl We can't run TRY_COMPILE tests on Windows, so hard-code some
+-dnl features that Windows actually does support.
+-
+-if test -n "$SKIP_COMPILER_CHECKS"; then
+-fi # SKIP_COMPILER_CHECKS
+-
+ dnl Mozilla specific options
+ dnl ========================================================
+ dnl The macros used for command line options
+ dnl are defined in build/autoconf/altoptions.m4.
+ 
+ dnl ========================================================
+ dnl =
+ dnl = Application
+ dnl =
+ dnl ========================================================
+ 
+ MOZ_BRANDING_DIRECTORY=
+ MOZ_OFFICIAL_BRANDING=
+-MOZ_NO_SMART_CARDS=
+ MOZ_DEVTOOLS=server
+ 
+ dnl ========================================================
+ dnl = Trademarked Branding
+ dnl ========================================================
+ MOZ_ARG_ENABLE_BOOL(official-branding,
+ [  --enable-official-branding
+                           Enable Official mozilla.org Branding
+
