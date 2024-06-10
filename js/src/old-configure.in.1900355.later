@@ -1,0 +1,26 @@
+--- old-configure.in
++++ old-configure.in
+@@ -469,23 +469,16 @@ AC_LANG_C
+ 
+ fi # ! SKIP_COMPILER_CHECKS
+ 
+ TARGET_XPCOM_ABI=
+ if test -n "${TARGET_CPU}" -a -n "${TARGET_COMPILER_ABI}"; then
+     TARGET_XPCOM_ABI="${TARGET_CPU}-${TARGET_COMPILER_ABI}"
+ fi
+ 
+-dnl We can't run TRY_COMPILE tests on Windows, so hard-code some
+-dnl features that Windows actually does support.
+-
+-if test -n "$SKIP_COMPILER_CHECKS"; then
+-fi # SKIP_COMPILER_CHECKS
+-
+ dnl Mozilla specific options
+ dnl ========================================================
+ dnl The macros used for command line options
+ dnl are defined in build/autoconf/altoptions.m4.
+ 
+ dnl ========================================================
+ dnl = Enable code optimization. ON by default.
+ dnl ========================================================
+
