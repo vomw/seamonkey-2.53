@@ -110,6 +110,7 @@ if CONFIG['LIBJPEG_TURBO_USE_NASM']:
     USE_NASM = True
 
 if CONFIG['LIBJPEG_TURBO_SIMD_FLAGS']:
+    DEFINES['MOZ_WITH_SIMD'] = 1
     if CONFIG['CPU_ARCH'] == 'arm':
         LOCAL_INCLUDES += [
             '/media/libjpeg/simd/arm',
