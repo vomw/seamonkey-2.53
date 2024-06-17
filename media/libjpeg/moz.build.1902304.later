@@ -1,0 +1,20 @@
+--- moz.build
++++ moz.build
+@@ -293,16 +294,17 @@ if CONFIG['LIBJPEG_TURBO_SIMD_FLAGS']:
+             'simd/i386/jquant-sse.asm',
+             'simd/i386/jquantf-sse2.asm',
+             'simd/i386/jquanti-avx2.asm',
+             'simd/i386/jquanti-sse2.asm',
+             'simd/i386/jsimd.c',
+             'simd/i386/jsimdcpu.asm',
+         ]
+ elif CONFIG['CPU_ARCH'].startswith('ppc'):
++    DEFINES['MOZ_WITH_SIMD'] = 1
+     # PowerPC has no assembly files, but still needs its own headers.
+     LOCAL_INCLUDES += ['/media/libjpeg/simd/powerpc']
+ 
+     # For libjpeg's internal runtime detection to work, jsimd.c must NOT
+     # be compiled with -maltivec (otherwise it gets statically set),
+     # but everything else should be. If -maltivec was already
+     # specified in .mozconfig, though, then this won't harm anything.
+     ppc_vmx_sources = [
