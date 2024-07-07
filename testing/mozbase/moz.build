@@ -26,7 +26,6 @@ python_modules = [
     'manifestparser',
     'mozcrash',
     'mozdebug',
-    'mozdevice',
     'mozfile',
     'mozhttpd',
     'mozinfo',

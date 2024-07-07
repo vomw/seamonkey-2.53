@@ -128,84 +128,8 @@ class XPCShellRunner(MozbuildObject):
         return int(not result)
 
 
-class AndroidXPCShellRunner(MozbuildObject):
-    """Get specified DeviceManager"""
-    def get_devicemanager(self, ip, port, remote_test_root):
-        import mozdevice
-        dm = None
-        if ip:
-            dm = mozdevice.DroidADB(ip, port, packageName=None, deviceRoot=remote_test_root)
-        else:
-            dm = mozdevice.DroidADB(packageName=None, deviceRoot=remote_test_root)
-        return dm
-
-    """Run Android xpcshell tests."""
-    def run_test(self, **kwargs):
-        # TODO Bug 794506 remove once mach integrates with virtualenv.
-        build_path = os.path.join(self.topobjdir, 'build')
-        if build_path not in sys.path:
-            sys.path.append(build_path)
-
-        import remotexpcshelltests
-
-        dm = self.get_devicemanager(kwargs["deviceIP"], kwargs["devicePort"],
-                                    kwargs["remoteTestRoot"])
-
-        log = kwargs.pop("log")
-        self.log_manager.enable_unstructured()
-
-        if kwargs["xpcshell"] is None:
-            kwargs["xpcshell"] = "xpcshell"
-
-        if not kwargs["objdir"]:
-            kwargs["objdir"] = self.topobjdir
-
-        if not kwargs["localLib"]:
-            kwargs["localLib"] = os.path.join(self.topobjdir, 'dist/fennec')
-
-        if not kwargs["localBin"]:
-            kwargs["localBin"] = os.path.join(self.topobjdir, 'dist/bin')
-
-        if not kwargs["testingModulesDir"]:
-            kwargs["testingModulesDir"] = os.path.join(self.topobjdir, '_tests/modules')
-
-        if not kwargs["mozInfo"]:
-            kwargs["mozInfo"] = os.path.join(self.topobjdir, 'mozinfo.json')
-
-        if not kwargs["manifest"]:
-            kwargs["manifest"] = os.path.join(self.topobjdir, '_tests/xpcshell/xpcshell.ini')
-
-        if not kwargs["symbolsPath"]:
-            kwargs["symbolsPath"] = os.path.join(self.distdir, 'crashreporter-symbols')
-
-        if not kwargs["localAPK"]:
-            for file_name in os.listdir(os.path.join(kwargs["objdir"], "dist")):
-                if file_name.endswith(".apk") and file_name.startswith("fennec"):
-                    kwargs["localAPK"] = os.path.join(kwargs["objdir"], "dist", file_name)
-                    print ("using APK: %s" % kwargs["localAPK"])
-                    break
-            else:
-                raise Exception("APK not found in objdir. You must specify an APK.")
-
-        if not kwargs["sequential"]:
-            kwargs["sequential"] = True
-
-        xpcshell = remotexpcshelltests.XPCShellRemote(dm, kwargs, log)
-
-        result = xpcshell.runTests(kwargs, testClass=remotexpcshelltests.RemoteXPCShellTestThread,
-                                   mobileArgs=xpcshell.mobileArgs)
-
-        self.log_manager.disable_unstructured()
-
-        return int(not result)
-
-
 def get_parser():
-    build_obj = MozbuildObject.from_environment(cwd=here)
-    if conditions.is_android(build_obj):
-        return parser_remote()
-    else:
-        return parser_desktop()
+    return parser_desktop()
 
 
 @CommandProvider
@@ -240,12 +164,7 @@ class MachCommands(MachCommandBase):
         if not params['threadCount']:
             params['threadCount'] = int((cpu_count() * 3) / 2)
 
-        if conditions.is_android(self):
-            from mozrunner.devices.android_device import verify_android_device
-            verify_android_device(self)
-            xpcshell = self._spawn(AndroidXPCShellRunner)
-        else:
-            xpcshell = self._spawn(XPCShellRunner)
+        xpcshell = self._spawn(XPCShellRunner)
         xpcshell.cwd = self._mach_context.cwd
 
         try:

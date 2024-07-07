@@ -87,12 +87,6 @@ class HTMLFormatter(base.BaseFormatter):
                         "gaia_changeset"),
                     target="_blank")
 
-        device_info = data.get("device_info")
-        if device_info:
-            self.env["Device uptime"] = device_info.get("uptime")
-            self.env["Device memory"] = device_info.get("memtotal")
-            self.env["Device serial"] = device_info.get("id")
-
     def suite_end(self, data):
         self.suite_times["end"] = data["time"]
         return self.generate_html()
