@@ -21,7 +21,7 @@ from mozbuild.base import (
     MachCommandConditions as conditions,
 )
 
-SUPPORTED_APPS = ['firefox', 'android', 'thunderbird']
+SUPPORTED_APPS = ['firefox', 'thunderbird']
 
 def create_parser_tests():
     from marionette_harness.runtests import MarionetteArguments

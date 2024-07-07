@@ -107,33 +107,6 @@ gecko process.
     assert waiting <= 100
 
 
-Using a device runner
----------------------
-
-The previous examples used a GeckoRuntimeRunner. If you want to control a
-gecko process on a remote device, you need to use a DeviceRunner. The api is
-nearly identical except you don't pass in a binary, instead you create a device
-object. For example to run Firefox for Android on the emulator, you might do:
-
-.. code-block:: python
-
-    from mozrunner import FennecEmulatorRunner
-
-    avd_home = 'path/to/avd'
-    runner = FennecEmulatorRunner(app='org.mozilla.fennec', avd_home=avd_home)
-    runner.start()
-    runner.wait()
-
-Device runners have a `device` object. Remember that the gecko process runs on
-the device. In the case of the emulator, it is possible to start the
-device independently of the gecko process.
-
-.. code-block:: python
-
-    runner.device.start() # launches the emulator
-    runner.start()        # stops the gecko process (if started), installs the profile, (re)starts the gecko process
-
-
 Runner API Documentation
 ------------------------
 
@@ -156,28 +129,5 @@ GeckoRuntimeRunner
 BlinkRuntimeRunner
 ~~~~~~~~~~~~~~~~~~
 .. autoclass:: mozrunner.base.BlinkRuntimeRunner
-   :show-inheritance:
-   :members:
-
-DeviceRunner
-~~~~~~~~~~~~
-.. autoclass:: mozrunner.base.DeviceRunner
-   :show-inheritance:
-   :members:
-
-Device API Documentation
-------------------------
-
-Generally using the device classes directly shouldn't be required, but in some
-cases it may be desirable.
-
-Device
-~~~~~~
-.. autoclass:: mozrunner.devices.Device
-   :members:
-
-EmulatorAVD
-~~~~~~~~~~~
-.. autoclass:: mozrunner.devices.EmulatorAVD
    :show-inheritance:
    :members:

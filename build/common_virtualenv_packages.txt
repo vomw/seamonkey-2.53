@@ -20,7 +20,6 @@ pth:testing/marionette/harness
 pth:testing/mozbase/manifestparser
 pth:testing/mozbase/mozcrash
 pth:testing/mozbase/mozdebug
-pth:testing/mozbase/mozdevice
 pth:testing/mozbase/mozfile
 pth:testing/mozbase/mozhttpd
 pth:testing/mozbase/mozinfo

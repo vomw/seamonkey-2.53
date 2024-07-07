@@ -194,16 +194,6 @@ def main(argv):
             os.access(js_shell + ".exe", os.X_OK)):
             op.error('shell is not executable: ' + js_shell)
 
-    if jittests.stdio_might_be_broken():
-        # Prefer erring on the side of caution and not using stdio if
-        # it might be broken on this platform.  The file-redirect
-        # fallback should work on any platform, so at worst by
-        # guessing wrong we might have slowed down the tests a bit.
-        #
-        # XXX technically we could check for broken stdio, but it
-        # really seems like overkill.
-        options.avoid_stdio = True
-
     if options.retest:
         options.read_tests = options.retest
         options.write_failures = options.retest

@@ -18,7 +18,6 @@ SEARCH_PATHS = [
     'mozbase/manifestparser',
     'mozbase/mozcrash',
     'mozbase/mozdebug',
-    'mozbase/mozdevice',
     'mozbase/mozfile',
     'mozbase/mozhttpd',
     'mozbase/mozinfo',
