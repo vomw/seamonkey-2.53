@@ -52,28 +52,6 @@ class Version(object):
                 self._info.get('application_name')
 
 
-class LocalFennecVersion(Version):
-
-    def __init__(self, path, **kwargs):
-        Version.__init__(self, **kwargs)
-        self.get_gecko_info(path)
-
-    def get_gecko_info(self, path):
-        archive = zipfile.ZipFile(path, 'r')
-        archive_list = archive.namelist()
-        for type, section in INI_DATA_MAPPING:
-            filename = "%s.ini" % type
-            if filename in archive_list:
-                fp = io.TextIOWrapper(archive.open(filename))
-                self._parse_ini_file(fp, type, section)
-            else:
-                self._logger.warning('Unable to find %s' % filename)
-
-        if "package-name.txt" in archive_list:
-            fp = io.TextIOWrapper(archive.open("package-name.txt"))
-            self._info["package_name"] = fp.readlines()[0].strip()
-
-
 class LocalVersion(Version):
 
     def __init__(self, binary, **kwargs):
@@ -111,18 +89,13 @@ class LocalVersion(Version):
 def get_version(binary=None):
     """
     Returns the application version information as a dict. You can specify
-    a path to the binary of the application or an Android APK file (to get
-    version information for Firefox for Android). If this is omitted then the
+    a path to the binary of the application. If this is omitted then the
     current directory is checked for the existance of an application.ini
     file.
 
-    :param binary: Path to the binary for the application or Android APK file
+    :param binary: Path to the binary for the application
     """
-    if binary and zipfile.is_zipfile(binary) and 'AndroidManifest.xml' in \
-       zipfile.ZipFile(binary, 'r').namelist():
-        version = LocalFennecVersion(binary)
-    else:
-        version = LocalVersion(binary)
+    version = LocalVersion(binary)
 
     for (key, value) in sorted(version._info.items()):
         if value:

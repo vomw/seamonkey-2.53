@@ -370,42 +370,6 @@ def find_tests(substring=None):
                 ans.append(test)
     return ans
 
-def run_test_remote(test, device, prefix, options):
-    from mozdevice import ADBDevice, ADBProcessError
-
-    if options.test_reflect_stringify:
-        raise ValueError("can't run Reflect.stringify tests remotely")
-    cmd = test.command(prefix,
-                       posixpath.join(options.remote_test_root, 'lib/'),
-                       posixpath.join(options.remote_test_root, 'modules/'),
-                       posixpath.join(options.remote_test_root, 'tests'))
-    if options.show_cmd:
-        print(subprocess.list2cmdline(cmd))
-
-    env = {}
-    if test.tz_pacific:
-        env['TZ'] = 'PST8PDT'
-
-    env['LD_LIBRARY_PATH'] = options.remote_test_root
-
-    cmd = ADBDevice._escape_command_line(cmd)
-    start = datetime.now()
-    try:
-        out = device.shell_output(cmd, env=env,
-                                  cwd=options.remote_test_root,
-                                  timeout=int(options.timeout))
-        returncode = 0
-    except ADBProcessError as e:
-        out = e.adb_process.stdout
-        print("exception output: %s" % str(out))
-        returncode = e.adb_process.exitcode
-
-    elapsed = (datetime.now() - start).total_seconds()
-
-    # We can't distinguish between stdout and stderr so we pass
-    # the same buffer to both.
-    return TestOutput(test, cmd, out, out, returncode, elapsed, False)
-
 def check_output(out, err, rc, timed_out, test, options):
     if timed_out:
         if os.path.normpath(test.relpath_tests).replace(os.sep, '/') \
@@ -664,10 +628,7 @@ def run_tests(tests, num_tests, prefix, options, remote=False):
         slog = TestLogger("jittests")
         slog.suite_start()
 
-    if remote:
-        ok = run_tests_remote(tests, num_tests, prefix, options, slog)
-    else:
-        ok = run_tests_local(tests, num_tests, prefix, options, slog)
+    ok = run_tests_local(tests, num_tests, prefix, options, slog)
 
     if slog:
         slog.suite_end()
@@ -693,17 +654,6 @@ def run_tests_local(tests, num_tests, prefix, options, slog):
     ok = process_test_results(gen, num_tests, pb, options, slog)
     return ok
 
-def get_remote_results(tests, device, prefix, options):
-    try:
-        for i in xrange(0, options.repeat):
-            for test in tests:
-                yield run_test_remote(test, device, prefix, options)
-    except Exception as e:
-        # After a device error, the device is typically in a
-        # state where all further tests will fail so there is no point in
-        # continuing here.
-        sys.stderr.write("Error running remote tests: {}".format(e.message))
-
 def push_libs(options, device):
     # This saves considerable time in pushing unnecessary libraries
     # to the device but needs to be updated if the dependencies change.
@@ -720,53 +670,6 @@ def push_progs(options, device, progs):
         remote_file = posixpath.join(options.remote_test_root,
                                      os.path.basename(local_file))
         device.push(local_file, remote_file)
-
-def run_tests_remote(tests, num_tests, prefix, options, slog):
-    # Setup device with everything needed to run our tests.
-    from mozdevice import ADBAndroid
-    device = ADBAndroid(device=options.device_serial,
-                        test_root=options.remote_test_root)
-
-    # Update the test root to point to our test directory.
-    jit_tests_dir = posixpath.join(options.remote_test_root, 'jit-tests')
-    options.remote_test_root = posixpath.join(jit_tests_dir, 'jit-tests')
-
-    # Push js shell and libraries.
-    device.rm(jit_tests_dir, force=True, recursive=True)
-    device.mkdir(options.remote_test_root, parents=True)
-    push_libs(options, device)
-    push_progs(options, device, [prefix[0]])
-    device.chmod(options.remote_test_root, recursive=True)
-
-    JitTest.CacheDir = posixpath.join(options.remote_test_root, '.js-cache')
-    device.mkdir(JitTest.CacheDir)
-
-    device.push(JS_TESTS_DIR, posixpath.join(jit_tests_dir, 'tests'),
-                timeout=600)
-
-    device.push(os.path.dirname(TEST_DIR), options.remote_test_root,
-                timeout=600)
-    prefix[0] = os.path.join(options.remote_test_root, 'js')
-
-    # Run all tests.
-    pb = create_progressbar(num_tests, options)
-    gen = get_remote_results(tests, device, prefix, options)
-    ok = process_test_results(gen, num_tests, pb, options, slog)
-    return ok
-
-def platform_might_be_android():
-    try:
-        # The python package for SL4A provides an |android| module.
-        # If that module is present, we're likely in SL4A-python on
-        # device.  False positives and negatives are possible,
-        # however.
-        import android  # NOQA: F401
-        return True
-    except ImportError:
-        return False
-
-def stdio_might_be_broken():
-    return platform_might_be_android()
 
 if __name__ == '__main__':
     print('Use ../jit-test/jit_test.py to run these tests.')

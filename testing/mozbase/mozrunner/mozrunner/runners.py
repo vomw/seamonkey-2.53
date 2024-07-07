@@ -11,8 +11,7 @@ used Mozilla applications, such as Firefox, Firefox for Android or Thunderbird.
 from __future__ import absolute_import
 
 from .application import get_app_context
-from .base import GeckoRuntimeRunner, FennecRunner, BlinkRuntimeRunner
-from .devices import EmulatorAVD
+from .base import GeckoRuntimeRunner, BlinkRuntimeRunner
 
 
 def Runner(*args, **kwargs):
@@ -85,48 +84,9 @@ def ChromeRunner(*args, **kwargs):
     return BlinkRuntimeRunner(*args, **kwargs)
 
 
-def FennecEmulatorRunner(avd='mozemulator-4.3',
-                         adb_path=None,
-                         avd_home=None,
-                         logdir=None,
-                         serial=None,
-                         binary=None,
-                         app='org.mozilla.fennec',
-                         **kwargs):
-    """
-    Create a Fennec emulator runner. This can either start a new emulator
-    (which will use an avd), or connect to  an already-running emulator.
-
-    :param avd: name of an AVD available in your environment.
-        Typically obtained via tooltool: either 'mozemulator-4.3' or 'mozemulator-x86'.
-        Defaults to 'mozemulator-4.3'
-    :param avd_home: Path to avd parent directory
-    :param logdir: Path to save logfiles such as logcat and qemu output.
-    :param serial: Serial of emulator to connect to as seen in `adb devices`.
-        Defaults to the first entry in `adb devices`.
-    :param binary: Path to emulator binary.
-        Defaults to None, which causes the device_class to guess based on PATH.
-    :param app: Name of Fennec app (often org.mozilla.fennec_$USER)
-        Defaults to 'org.mozilla.fennec'
-    :param cmdargs: Arguments to pass into binary.
-    :returns: A DeviceRunner for Android emulators.
-    """
-    kwargs['app_ctx'] = get_app_context('fennec')(app, adb_path=adb_path,
-                                                  avd_home=avd_home,
-                                                  device_serial=serial)
-    device_args = {'app_ctx': kwargs['app_ctx'],
-                   'avd': avd,
-                   'binary': binary,
-                   'logdir': logdir}
-    return FennecRunner(device_class=EmulatorAVD,
-                        device_args=device_args,
-                        **kwargs)
-
-
 runners = {
     'chrome': ChromeRunner,
     'default': Runner,
     'firefox': FirefoxRunner,
-    'fennec': FennecEmulatorRunner,
     'thunderbird': ThunderbirdRunner,
 }
