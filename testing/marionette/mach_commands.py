@@ -21,7 +21,7 @@ from mozbuild.base import (
     MachCommandConditions as conditions,
 )
 
-SUPPORTED_APPS = ['firefox', 'android', 'thunderbird']
+SUPPORTED_APPS = ['firefox', 'thunderbird']
 
 def create_parser_tests():
     from marionette_harness.runtests import MarionetteArguments
@@ -84,10 +84,6 @@ class MarionetteTest(MachCommandBase):
             else:
                 tests = [os.path.join(self.topsrcdir,
                          "testing/marionette/harness/marionette_harness/tests/unit-tests.ini")]
-
-        # Force disable e10s because it is not supported in Fennec
-        if kwargs.get("app") == "fennec":
-            kwargs["e10s"] = False
 
         if not kwargs.get("binary") and \
                 (conditions.is_firefox(self) or conditions.is_thunderbird(self)):

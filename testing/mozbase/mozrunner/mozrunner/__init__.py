@@ -10,5 +10,4 @@ from .errors import *
 from .runners import *
 
 import mozrunner.base
-import mozrunner.devices
 import mozrunner.utils

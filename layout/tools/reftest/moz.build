@@ -21,7 +21,6 @@ TEST_HARNESS_FILES.reftest += [
     'output.py',
     'reftest-preferences.js',
     'reftestcommandline.py',
-    'remotereftest.py',
     'runreftest.py',
 ]
 

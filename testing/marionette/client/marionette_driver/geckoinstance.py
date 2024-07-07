@@ -16,7 +16,7 @@ from copy import deepcopy
 import mozversion
 
 from mozprofile import Profile
-from mozrunner import Runner, FennecEmulatorRunner
+from mozrunner import Runner
 import six
 from six import reraise
 
@@ -26,11 +26,10 @@ from . import errors
 class GeckoInstance(object):
     required_prefs = {
         # Increase the APZ content response timeout in tests to 1 minute.
-        # This is to accommodate the fact that test environments tends to be slower
-        # than production environments (with the b2g emulator being the slowest of them
-        # all), resulting in the production timeout value sometimes being exceeded
-        # and causing false-positive test failures. See bug 1176798, bug 1177018,
-        # bug 1210465.
+        # This is to accommodate the fact that test environments tends to be
+        # slower than production environments, resulting in the production
+        # timeout value sometimes being exceeded  and causing false-positive
+        # test failures. See bug 1176798, bug 1177018, bug 1210465.
         "apz.content_response_timeout": 60000,
 
         # Do not send Firefox health reports to the production server
@@ -329,9 +328,6 @@ class GeckoInstance(object):
         """
         Close the managed Gecko process.
 
-        Depending on self.runner_class, setting `clean` to True may also kill
-        the emulator process in which this instance is running.
-
         :param clean: If True, also perform runner cleanup.
         """
         if self.runner:
@@ -358,134 +354,6 @@ class GeckoInstance(object):
 
         self.close(clean=clean)
         self.start()
-
-
-class FennecInstance(GeckoInstance):
-    fennec_prefs = {
-        # Enable output of dump()
-        "browser.dom.window.dump.enabled": True,
-
-        # Disable Android snippets
-        "browser.snippets.enabled": False,
-        "browser.snippets.syncPromo.enabled": False,
-        "browser.snippets.firstrunHomepage.enabled": False,
-
-        # Disable safebrowsing components
-        "browser.safebrowsing.blockedURIs.enabled": False,
-        "browser.safebrowsing.downloads.enabled": False,
-        "browser.safebrowsing.passwords.enabled": False,
-        "browser.safebrowsing.malware.enabled": False,
-        "browser.safebrowsing.phishing.enabled": False,
-
-        # Do not restore the last open set of tabs if the browser has crashed
-        "browser.sessionstore.resume_from_crash": False,
-
-        # Disable e10s by default
-        "browser.tabs.remote.autostart": False,
-
-        # Do not allow background tabs to be zombified, otherwise for tests that
-        # open additional tabs, the test harness tab itself might get unloaded
-        "browser.tabs.disableBackgroundZombification": True,
-    }
-
-    def __init__(self, emulator_binary=None, avd_home=None, avd=None,
-                 adb_path=None, serial=None, connect_to_running_emulator=False,
-                 package_name=None, *args, **kwargs):
-        super(FennecInstance, self).__init__(*args, **kwargs)
-        self.required_prefs.update(FennecInstance.fennec_prefs)
-
-        self.runner_class = FennecEmulatorRunner
-        # runner args
-        self._package_name = package_name
-        self.emulator_binary = emulator_binary
-        self.avd_home = avd_home
-        self.adb_path = adb_path
-        self.avd = avd
-        self.serial = serial
-        self.connect_to_running_emulator = connect_to_running_emulator
-
-    @property
-    def package_name(self):
-        """
-        Name of app to run on emulator.
-
-        Note that FennecInstance does not use self.binary
-        """
-        if self._package_name is None:
-            self._package_name = "org.mozilla.fennec"
-            user = os.getenv("USER")
-            if user:
-                self._package_name += "_" + user
-        return self._package_name
-
-    def start(self):
-        self._update_profile(self.profile)
-        self.runner = self.runner_class(**self._get_runner_args())
-        try:
-            if self.connect_to_running_emulator:
-                self.runner.device.connect()
-            self.runner.start()
-        except Exception as e:
-            exc, val, tb = sys.exc_info()
-            message = "Error possibly due to runner or device args: {}"
-            reraise(exc, message.format(e.message), tb)
-        # gecko_log comes from logcat when running with device/emulator
-        logcat_args = {
-            "filterspec": "Gecko",
-            "serial": self.runner.device.app_ctx.device_serial
-        }
-        if self.gecko_log == "-":
-            logcat_args["stream"] = sys.stdout
-        else:
-            logcat_args["logfile"] = self.gecko_log
-        self.runner.device.start_logcat(**logcat_args)
-
-        # forward marionette port (localhost:2828)
-        self.runner.device.device.forward(
-            local="tcp:{}".format(self.marionette_port),
-            remote="tcp:{}".format(self.marionette_port))
-
-    def _get_runner_args(self):
-        process_args = {
-            "processOutputLine": [NullOutput()],
-            "universal_newlines": True,
-        }
-
-        runner_args = {
-            "app": self.package_name,
-            "avd_home": self.avd_home,
-            "adb_path": self.adb_path,
-            "binary": self.emulator_binary,
-            "profile": self.profile,
-            "cmdargs": ["-marionette"] + self.app_args,
-            "symbols_path": self.symbols_path,
-            "process_args": process_args,
-            "logdir": self.workspace or os.getcwd(),
-            "serial": self.serial,
-        }
-        if self.avd:
-            runner_args["avd"] = self.avd
-
-        return runner_args
-
-    def close(self, clean=False):
-        """
-        Close the managed Gecko process.
-
-        If `clean` is True and the Fennec instance is running in an
-        emulator managed by mozrunner, this will stop the emulator.
-
-        :param clean: If True, also perform runner cleanup.
-        """
-        super(FennecInstance, self).close(clean)
-        if clean and self.runner and self.runner.device.connected:
-            try:
-                self.runner.device.device.remove_forwards(
-                    "tcp:{}".format(self.marionette_port))
-                self.unresponsive_count = 0
-            except Exception:
-                self.unresponsive_count += 1
-                traceback.print_exception(*sys.exc_info())
 
 
 class DesktopInstance(GeckoInstance):
@@ -584,13 +452,11 @@ class NullOutput(object):
 
 
 apps = {
-    'fennec': FennecInstance,
     'fxdesktop': DesktopInstance,
     'thunderbird': ThunderbirdInstance,
 }
 
 app_ids = {
-    '{aa3c5121-dab2-40e2-81ca-7ea25febc110}': 'fennec',
     '{ec8030f7-c20a-464f-9b0e-13a3a9e97384}': 'fxdesktop',
     '{3550f703-e582-4d05-9a08-453d09bdfdc6}': 'thunderbird',
 }

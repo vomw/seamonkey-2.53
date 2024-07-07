@@ -267,13 +267,6 @@ class BaseMarionetteArguments(ArgumentParser):
                           help='path to gecko executable to launch before running the test')
         self.add_argument('--address',
                           help='host:port of running Gecko instance to connect to')
-        self.add_argument('--emulator',
-                          action='store_true',
-                          help='If no --address is given, then the harness will launch an '
-                               'emulator. (See Remote options group.) '
-                               'If --address is given, then the harness assumes you are '
-                               'running an emulator already, and will launch gecko app '
-                               'on that emulator.')
         self.add_argument('--app',
                           help='application to use. see marionette_driver.geckoinstance')
         self.add_argument('--app-arg',
@@ -382,7 +375,6 @@ class BaseMarionetteArguments(ArgumentParser):
                           action='count',
                           help='Increase verbosity to include debug messages with -v, '
                                'and trace messages with -vv.')
-        self.register_argument_container(RemoteMarionetteArguments())
 
     def register_argument_container(self, container):
         group = self.add_argument_group(container.name)
@@ -434,8 +426,8 @@ class BaseMarionetteArguments(ArgumentParser):
         if missing_tests:
             self.error("Test file(s) not found: " + " ".join([path for path in missing_tests]))
 
-        if not args.address and not args.binary and not args.emulator:
-            self.error('You must specify --binary, or --address, or --emulator')
+        if not args.address and not args.binary:
+            self.error('You must specify --binary, or --address')
 
         if args.repeat is not None and args.repeat < 0:
             self.error('The value of --repeat has to be equal or greater than 0.')
@@ -465,37 +457,6 @@ class BaseMarionetteArguments(ArgumentParser):
         return args
 
 
-class RemoteMarionetteArguments(object):
-    name = 'Remote (Emulator/Device)'
-    args = [
-        [['--emulator-binary'],
-         {'help': 'Path to emulator binary. By default mozrunner uses `which emulator`',
-          'dest': 'emulator_bin',
-          }],
-        [['--adb'],
-         {'help': 'Path to the adb. By default mozrunner uses `which adb`',
-          'dest': 'adb_path'
-          }],
-        [['--avd'],
-         {'help': ('Name of an AVD available in your environment.'
-                   'See mozrunner.FennecEmulatorRunner'),
-          }],
-        [['--avd-home'],
-         {'help': 'Path to avd parent directory',
-          }],
-        [['--device'],
-         {'help': ('Serial ID to connect to as seen in `adb devices`,'
-                   'e.g emulator-5444'),
-          'dest': 'device_serial',
-          }],
-        [['--package'],
-         {'help': 'Name of Android package, e.g. org.mozilla.fennec',
-          'dest': 'package_name',
-          }],
-
-    ]
-
-
 class Fixtures(object):
     def where_is(self, uri, on="http"):
         return serve.where_is(uri, on)
@@ -520,7 +481,7 @@ class BaseMarionetteTestRunner(object):
                  socket_timeout=None,
                  startup_timeout=None,
                  addons=None, workspace=None,
-                 verbose=0, e10s=True, emulator=False, headless=False, **kwargs):
+                 verbose=0, e10s=True, headless=False, **kwargs):
         self._appName = None
         self._capabilities = None
         self._filename_pattern = None
@@ -534,7 +495,6 @@ class BaseMarionetteTestRunner(object):
         self.app = app
         self.app_args = app_args or []
         self.bin = binary
-        self.emulator = emulator
         self.profile = profile
         self.addons = addons
         self.logger = logger
@@ -726,7 +686,7 @@ class BaseMarionetteTestRunner(object):
             'verbose': self.verbose,
             'symbols_path': self.symbols_path,
         }
-        if self.bin or self.emulator:
+        if self.bin:
             kwargs.update({
                 'host': 'localhost',
                 'port': 2828,
@@ -744,26 +704,13 @@ class BaseMarionetteTestRunner(object):
                 'bin': self.bin,
             })
 
-        if self.emulator:
-            kwargs.update({
-                'avd_home': self.extra_kwargs.get('avd_home'),
-                'adb_path': self.extra_kwargs.get('adb_path'),
-                'emulator_binary': self.extra_kwargs.get('emulator_bin'),
-                'avd': self.extra_kwargs.get('avd'),
-                'package_name': self.extra_kwargs.get('package_name'),
-            })
-
         if self.address:
             host, port = self.address.split(':')
             kwargs.update({
                 'host': host,
                 'port': int(port),
             })
-            if self.emulator:
-                kwargs.update({
-                    'connect_to_running_emulator': True,
-                })
-            if not self.bin and not self.emulator:
+            if not self.bin:
                 try:
                     # Establish a socket connection so we can vertify the data come back
                     connection = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -869,13 +816,6 @@ class BaseMarionetteTestRunner(object):
 
         self._add_tests(tests)
 
-        device_info = None
-        if self.marionette.instance and self.emulator:
-            try:
-                device_info = self.marionette.instance.runner.device.device.get_info()
-            except Exception:
-                self.logger.warning('Could not get device info', exc_info=True)
-
         self.marionette.start_session()
         self.logger.info("e10s is {}".format("enabled" if self.is_e10s else "disabled"))
         if self.e10s != self.is_e10s:
@@ -890,8 +830,7 @@ class BaseMarionetteTestRunner(object):
 
         self.logger.suite_start(tests_by_group,
                                 name='marionette-test',
-                                version_info=self.version_info,
-                                device_info=device_info)
+                                version_info=self.version_info)
 
         self._log_skipped_tests()
 
