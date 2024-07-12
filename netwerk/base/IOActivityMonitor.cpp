@@ -385,7 +385,7 @@ IOActivityMonitor::Notify(nsITimer* aTimer)
 {
   mozilla::MutexAutoLock lock(mLock);
   nsCOMPtr<nsIRunnable> ev = NotifyIOActivity::Create(mActivities, lock);
-  nsresult rv = SystemGroup::EventTargetFor(TaskCategory::Performance)->Dispatch(ev.forget());
+  nsresult rv = SystemGroup::EventTargetFor(TaskCategory::Network)->Dispatch(ev.forget());
   if (NS_FAILED(rv)) {
     NS_WARNING("NS_DispatchToMainThread failed");
     return rv;
