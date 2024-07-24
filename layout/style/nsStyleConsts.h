@@ -1224,6 +1224,10 @@ enum class StyleDisplayMode : uint8_t {
   Fullscreen,
 };
 
+// prefers-color-scheme
+#define NS_STYLE_PREFERS_COLOR_SCHEME_LIGHT     0
+#define NS_STYLE_PREFERS_COLOR_SCHEME_DARK      1
+
 } // namespace mozilla
 
 #endif /* nsStyleConsts_h___ */
