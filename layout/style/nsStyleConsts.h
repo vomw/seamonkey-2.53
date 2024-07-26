@@ -1235,6 +1235,12 @@ enum class StyleDisplayMode : uint8_t {
 #define NS_STYLE_PREFERS_COLOR_SCHEME_LIGHT     0
 #define NS_STYLE_PREFERS_COLOR_SCHEME_DARK      1
 
+// prefers-contrast
+#define NS_STYLE_PREFERS_CONTRAST_NO_PREFERENCE 0
+#define NS_STYLE_PREFERS_CONTRAST_LESS          1
+#define NS_STYLE_PREFERS_CONTRAST_MORE          2
+#define NS_STYLE_PREFERS_CONTRAST_CUSTOM        3
+
 } // namespace mozilla
 
 #endif /* nsStyleConsts_h___ */
