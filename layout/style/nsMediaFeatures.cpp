@@ -56,6 +56,14 @@ static const nsCSSProps::KTableEntry kPrefersColorSchemeKeywords[] = {
   { eCSSKeyword_UNKNOWN,                -1 },
 };
 
+static const nsCSSProps::KTableEntry kPrefersContrastKeywords[] = {
+  { eCSSKeyword_no_preference,          NS_STYLE_PREFERS_CONTRAST_NO_PREFERENCE },
+  { eCSSKeyword_less,                   NS_STYLE_PREFERS_CONTRAST_LESS },
+  { eCSSKeyword_more,                   NS_STYLE_PREFERS_CONTRAST_MORE },
+  { eCSSKeyword_custom,                 NS_STYLE_PREFERS_CONTRAST_CUSTOM },
+  { eCSSKeyword_UNKNOWN,                -1 },
+};
+
 #ifdef XP_WIN
 struct WindowsThemeName {
   LookAndFeel::WindowsTheme id;
@@ -531,6 +539,38 @@ GetPrefersColorScheme(nsIDocument* aDocument, const nsMediaFeature* aFeature,
 }
 
 static void
+GetPrefersContrast(nsIDocument* aDocument, const nsMediaFeature* aFeature,
+                   nsCSSValue& aResult)
+{
+  if (Preferences::GetInt("browser.display.document_color_use", 0) == 2 ||
+      LookAndFeel::GetInt(LookAndFeel::eIntID_UseAccessibilityTheme, 0)) {
+    aResult.SetIntValue(NS_STYLE_PREFERS_CONTRAST_CUSTOM, eCSSUnit_Enumerated);
+  }
+  else {
+    switch(Preferences::GetInt("browser.display.prefers_contrast", 0)) {
+      case 0:
+        aResult.SetIntValue(NS_STYLE_PREFERS_CONTRAST_NO_PREFERENCE,
+                            eCSSUnit_Enumerated);
+        break;
+      case 1:
+        aResult.SetIntValue(NS_STYLE_PREFERS_CONTRAST_LESS,
+                            eCSSUnit_Enumerated);
+        break;
+      case 2:
+        aResult.SetIntValue(NS_STYLE_PREFERS_CONTRAST_MORE,
+                            eCSSUnit_Enumerated);
+        break;
+      case 3:
+        aResult.SetIntValue(NS_STYLE_PREFERS_CONTRAST_CUSTOM,
+                            eCSSUnit_Enumerated);
+        break;
+      default:
+        aResult.Reset();
+    }
+  }
+}
+
+static void
 GetIsGlyph(nsIDocument* aDocument, const nsMediaFeature* aFeature,
            nsCSSValue& aResult)
 {
@@ -636,6 +676,14 @@ nsMediaFeatures::features[] = {
     nsMediaFeature::eNoRequirements,
     { kPrefersColorSchemeKeywords },
     GetPrefersColorScheme
+  },
+  {
+    &nsGkAtoms::prefers_contrast,
+    nsMediaFeature::eMinMaxNotAllowed,
+    nsMediaFeature::eEnumerated,
+    nsMediaFeature::eNoRequirements,
+    { kPrefersContrastKeywords },
+    GetPrefersContrast
   },
   {
     &nsGkAtoms::resolution,
