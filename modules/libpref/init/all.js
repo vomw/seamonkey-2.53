@@ -404,6 +404,14 @@ pref("browser.display.document_color_use", 0);
 // 1 = default: light theme preferred
 // 2 = dark theme preferred
 pref("browser.display.prefers_color_scheme", 1);
+// 0 = default: no-preference
+// 1 = less
+// 2 = more
+// 3 = custom;
+// NOTE: If browser.display.document_color_use is 2 or
+// LookAndFeel::eIntID_UseAccessibilityTheme evaluates to true 'custom' will return
+// unconditionally.
+pref("browser.display.prefers_contrast", 0);
 pref("browser.display.use_system_colors",   false);
 pref("browser.display.foreground_color",    "#000000");
 pref("browser.display.background_color",    "#FFFFFF");
