@@ -1241,6 +1241,10 @@ enum class StyleDisplayMode : uint8_t {
 #define NS_STYLE_PREFERS_CONTRAST_MORE          2
 #define NS_STYLE_PREFERS_CONTRAST_CUSTOM        3
 
+// prefers-reduced-motion
+#define NS_STYLE_PREFERS_REDUCED_MOTION_NO_PREFERENCE   0
+#define NS_STYLE_PREFERS_REDUCED_MOTION_REDUCE          1
+
 } // namespace mozilla
 
 #endif /* nsStyleConsts_h___ */
