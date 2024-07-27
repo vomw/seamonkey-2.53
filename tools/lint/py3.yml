@@ -23,7 +23,6 @@ py3:
         - testing/mozharness
         - testing/tps
         - testing/xpcshell
-        - testing/web-platform
         - toolkit
         - tools/rb
         - xpcom/idl-parser
