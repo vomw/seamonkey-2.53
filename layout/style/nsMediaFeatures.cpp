@@ -64,6 +64,12 @@ static const nsCSSProps::KTableEntry kPrefersContrastKeywords[] = {
   { eCSSKeyword_UNKNOWN,                -1 },
 };
 
+static const nsCSSProps::KTableEntry kPrefersReducedMotionKeywords[] = {
+  { eCSSKeyword_no_preference,          NS_STYLE_PREFERS_REDUCED_MOTION_NO_PREFERENCE },
+  { eCSSKeyword_reduce,                 NS_STYLE_PREFERS_REDUCED_MOTION_REDUCE },
+  { eCSSKeyword_UNKNOWN,                -1 },
+};
+
 #ifdef XP_WIN
 struct WindowsThemeName {
   LookAndFeel::WindowsTheme id;
@@ -571,6 +577,20 @@ GetPrefersContrast(nsIDocument* aDocument, const nsMediaFeature* aFeature,
 }
 
 static void
+GetPrefersReducedMotion(nsIDocument* aDocument, const nsMediaFeature* aFeature,
+                        nsCSSValue& aResult)
+{
+  if (Preferences::GetInt("browser.display.prefers_reduced_motion", 0) == 1) {
+      aResult.SetIntValue(NS_STYLE_PREFERS_REDUCED_MOTION_REDUCE,
+                          eCSSUnit_Enumerated);
+  }
+  else {
+      aResult.SetIntValue(NS_STYLE_PREFERS_REDUCED_MOTION_NO_PREFERENCE,
+                          eCSSUnit_Enumerated);
+  }
+}
+
+static void
 GetIsGlyph(nsIDocument* aDocument, const nsMediaFeature* aFeature,
            nsCSSValue& aResult)
 {
@@ -684,6 +704,14 @@ nsMediaFeatures::features[] = {
     nsMediaFeature::eNoRequirements,
     { kPrefersContrastKeywords },
     GetPrefersContrast
+  },
+  {
+    &nsGkAtoms::prefers_reduced_motion,
+    nsMediaFeature::eMinMaxNotAllowed,
+    nsMediaFeature::eEnumerated,
+    nsMediaFeature::eNoRequirements,
+    { kPrefersReducedMotionKeywords },
+    GetPrefersReducedMotion
   },
   {
     &nsGkAtoms::resolution,
