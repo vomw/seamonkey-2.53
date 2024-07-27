@@ -412,6 +412,9 @@ pref("browser.display.prefers_color_scheme", 1);
 // LookAndFeel::eIntID_UseAccessibilityTheme evaluates to true 'custom' will return
 // unconditionally.
 pref("browser.display.prefers_contrast", 0);
+// 0 = default; no-preference
+// 1 = reduce
+pref("browser.display.prefers_reduced_motion", 0);
 pref("browser.display.use_system_colors",   false);
 pref("browser.display.foreground_color",    "#000000");
 pref("browser.display.background_color",    "#FFFFFF");
