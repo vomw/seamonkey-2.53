@@ -112,11 +112,6 @@ def parse_args():
                           help='Get tests from the given file.')
     input_og.add_argument('-x', '--exclude-file', action='append',
                           help='Exclude tests from the given file.')
-    input_og.add_argument('--wpt', dest='wpt',
-                          choices=['enabled', 'disabled', 'if-running-everything'],
-                          default='if-running-everything',
-                          help="Enable or disable shell web-platform-tests "
-                          "(default: enable if no test paths are specified).")
     input_og.add_argument('--include', action='append', dest='requested_paths', default=[],
                           help='Include the given test file or directory.')
     input_og.add_argument('--exclude', action='append', dest='excluded_paths', default=[],
