@@ -26,7 +26,6 @@ py2:
         - testing/mochitest
         - testing/mozharness
         - testing/tools
-        - testing/web-platform
         - toolkit
         - tools/power/mach_commands.py
         - tools/rb
