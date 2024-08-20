@@ -188,7 +188,8 @@ FetchName(JSContext* cx, HandleObject receiver, HandleObject holder, HandlePrope
     }
 
     /* Take the slow path if shape was not found in a native object. */
-    if (!receiver->isNative() || !holder->isNative()) {
+    if (!receiver->isNative() || !holder->isNative() ||
+        receiver->is<WithEnvironmentObject>()) {
         Rooted<jsid> id(cx, NameToId(name));
         if (!GetProperty(cx, receiver, receiver, id, vp))
             return false;
@@ -199,11 +200,10 @@ FetchName(JSContext* cx, HandleObject receiver, HandleObject holder, HandlePrope
             MOZ_ASSERT(shape->isDataProperty());
             vp.set(holder->as<NativeObject>().getSlot(shape->slot()));
         } else {
-            // Unwrap 'with' environments for reasons given in
-            // GetNameBoundInEnvironment.
-            RootedObject normalized(cx, MaybeUnwrapWithEnvironment(receiver));
-            if (!NativeGetExistingProperty(cx, normalized, holder.as<NativeObject>(), shape, vp))
-                return false;
+            if (!NativeGetExistingProperty(cx, receiver, holder.as<NativeObject>(),
+                                           shape, vp)) {
+                 return false;
+            }
         }
     }
 
