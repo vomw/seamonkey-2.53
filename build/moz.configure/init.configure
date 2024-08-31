@@ -1069,6 +1069,7 @@ add_old_configure_assignment('MOZILLA_OFFICIAL', mozilla_official)
 @imports('os')
 @imports('re')
 def milestone(build_env, build_project, _):
+    # Handle the Mozilla Milestone
     versions = []
     paths = ['config/milestone.txt']
     if build_project == 'js':
@@ -1112,6 +1113,19 @@ def milestone(build_env, build_project, _):
     m = re.search(r"([ab]\d+)", milestone)
     ab_patch = m.group(1) if m else ''
 
+    # Handle the Mozilla Compatibility Milestone
+    # This is set in build/milestone-compat.txt and should be a valid
+    # late-model Firefox ESR Version.
+    milestone_compat_path = os.path.join(build_env.topsrcdir,
+                                         'config',
+                                         'milestone-compat.txt')
+    with open(milestone_compat_path, 'r') as fh:
+        milestone_compat = fh.read().splitlines()[-1]
+
+    # In case this file becomes more useful than just XX.0 just grab the
+    # major version part.
+    milestone_compat = milestone_compat.split('.')[0]
+
     # Only expose the major version milestone in the UA string and hide the
     # patch leve (bugs 572659 and 870868).
     #
@@ -1119,6 +1133,7 @@ def milestone(build_env, build_project, _):
     # string; as the name suggests, we use it for symbol versioning on Linux.
     return namespace(version=milestone,
                      uaversion='%s.0' % major_version,
+                     compatversion='%s.0' % milestone_compat,
                      symbolversion='%s%s' % (major_version, ab_patch),
                      is_nightly=is_nightly,
                      is_release_or_beta=is_release_or_beta,
@@ -1138,6 +1153,10 @@ set_config('MOZILLA_VERSION', milestone.version)
 set_define('MOZILLA_VERSION_U', milestone.version)
 set_define('MOZILLA_UAVERSION', depends(milestone)(lambda m: '"%s"' % m.uaversion))
 set_config('MOZILLA_SYMBOLVERSION', milestone.symbolversion)
+
+set_define('MOZILLA_COMPATVERSION_U', milestone.compatversion)
+set_define('MOZILLA_COMPATVERSION', depends(milestone)(lambda m: '"%s"' % m.compatversion))
+
 # JS configure still wants to look at these.
 add_old_configure_assignment('MOZILLA_VERSION', milestone.version)
 add_old_configure_assignment('MOZILLA_SYMBOLVERSION', milestone.symbolversion)
