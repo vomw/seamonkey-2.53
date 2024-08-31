@@ -1,0 +1,9 @@
+# Holds the Compatibility milestone.
+# Should be in the format of
+#
+# XX.0
+#
+# Referenced by build/moz.configure/init.configure.
+#--------------------------------------------------------
+
+128.0
