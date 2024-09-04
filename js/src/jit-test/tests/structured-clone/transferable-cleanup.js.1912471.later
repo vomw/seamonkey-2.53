@@ -1,0 +1,39 @@
+--- transferable-cleanup.js
++++ transferable-cleanup.js
+@@ -155,26 +155,36 @@ function testMultiWithDeserializeReadTra
+     ], "serialize " + desc);
+     obj.log = null;
+ 
+     try {
+         let clone = deserialize(s);
+     } catch (e) {
+         assertEq(e.message.includes("invalid transferable"), true);
+     }
++
++    try {
++        // This fails without logging anything, since the re-transfer will be caught
++        // by looking at its header before calling any callbacks.
++        let clone = deserialize(s);
++    } catch (e) {
++        assertEq(e.message.includes("cannot transfer twice"), true);
++    }
++
+     s = null;
+     gc();
+     printTrace(arguments.callee.name, g, BASE, obj.log, "deserialize");
+     assertEq("" + obj.log, "" + [
+         // readTransfer(obj) then readTransfer(obj3) which fails.
+         BASE + 1, "R", BASE + 3, "R",
+         // obj2 has not been read at all because we errored out during readTransferMap(),
+         // which comes before the main reading. obj transfer data is now owned by its
+         // clone. obj3 transfer data was not successfully handed over to a new object,
+         // so it is still owned by the clone buffer and must be discarded with freeTransfer.
++        // 'F' means the data is freed.
+         BASE + 3, "F",
+     ], "deserialize " + desc);
+     obj.log = null;
+ }
+ 
+ function testMultiWithDeserializeReadTransferError() {
+     const desc = "write 3 objects, transfer obj1 and obj3 only, fail during readTransfer(obj3)";
+     testMultiWithDeserializeReadTransferErrorHelper(globalThis, 800, desc);
