@@ -1595,6 +1595,7 @@ with only_when(compile_environment):
 # nasm detection
 # ==============================================================
 @depends(dav1d_nasm, vpx_nasm, jpeg_nasm, ffvpx_nasm)
+@imports(_from='__builtin__', _import='sorted')
 def need_nasm(*requirements):
     requires = {
         x.what: x.version if hasattr(x, "version") else True for x in requirements if x
@@ -1613,7 +1614,7 @@ nasm = check_prog(
     "NASM",
     ["nasm"],
     allow_missing=True,
-    paths=bootstrap_search_path("nasm", when=need_nasm),
+    paths=toolchain_search_path,
     when=need_nasm,
 )
 
@@ -1637,6 +1638,7 @@ def nasm_version(nasm):
 
 
 @depends(nasm_version, need_nasm.versioned, when=need_nasm.versioned)
+@imports(_from='__builtin__', _import='sorted')
 def check_nasm_version(nasm_version, versioned):
     by_version = sorted(versioned.items(), key=lambda x: x[1])
     what, version = by_version[-1]
