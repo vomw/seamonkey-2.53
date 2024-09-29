@@ -8,7 +8,6 @@ from mozpack.chrome.manifest import (
     Manifest,
     ManifestInterfaces,
     ManifestChrome,
-    ManifestBinaryComponent,
     ManifestResource,
     ManifestMultiContent,
 )
@@ -309,9 +308,7 @@ class OmniJarSubFormatter(PiecemealFormatter):
         return base, path
 
     def add_manifest(self, entry):
-        base = ''
-        if not isinstance(entry, ManifestBinaryComponent):
-            base = self._omnijar_name
+        base = self._omnijar_name
         formatter = self._sub_formatter[base]
         return formatter.add_manifest(entry)
 
