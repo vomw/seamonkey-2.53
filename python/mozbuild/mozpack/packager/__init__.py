@@ -13,7 +13,6 @@ import six
 from mozpack.errors import errors
 from mozpack.chrome.manifest import (
     Manifest,
-    ManifestBinaryComponent,
     ManifestChrome,
     ManifestInterfaces,
     is_manifest,
@@ -321,12 +320,6 @@ class SimplePackager(object):
                                           e.move(e.base))
             elif not isinstance(e, (Manifest, ManifestInterfaces)):
                 self._queue.append(self.formatter.add_manifest, e.move(e.base))
-            # If a binary component is added to an addon, prevent the addon
-            # from being packed.
-            if isinstance(e, ManifestBinaryComponent):
-                addon = mozpath.basedir(e.base, self._addons)
-                if addon:
-                    self._addons[addon] = 'unpacked'
             if isinstance(e, Manifest):
                 if e.flags:
                     errors.fatal('Flags are not supported on ' +
