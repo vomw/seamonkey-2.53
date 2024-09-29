@@ -20,7 +20,6 @@ from mozpack.chrome.manifest import (
     ManifestContent,
     ManifestComponent,
     ManifestResource,
-    ManifestBinaryComponent,
     ManifestSkin,
     ManifestLocale,
 )
@@ -51,7 +50,6 @@ CONTENTS = {
         ManifestContent('chrome/f', 'oo', 'oo/'),
         ManifestContent('chrome/f', 'bar', 'oo/bar/'),
         ManifestResource('chrome/f', 'foo', 'resource://bar/'),
-        ManifestBinaryComponent('components', 'foo.so'),
         ManifestContent('app/chrome', 'content', 'foo/'),
         ManifestComponent('app/components', '{foo-id}', 'foo.js'),
         ManifestContent('addon0/chrome', 'content', 'foo/bar/'),
@@ -61,7 +59,6 @@ CONTENTS = {
         'chrome/f/oo/bar/baz': GeneratedFile(b'foobarbaz'),
         'chrome/f/oo/baz': GeneratedFile(b'foobaz'),
         'chrome/f/oo/qux': GeneratedFile(b'fooqux'),
-        'components/foo.so': GeneratedFile(b'foo.so'),
         'components/foo.xpt': foo_xpt,
         'components/bar.xpt': bar_xpt,
         'foo': GeneratedFile(b'foo'),
@@ -95,10 +92,8 @@ RESULT_FLAT = {
     'chrome/f/oo/baz': FILES['chrome/f/oo/baz'],
     'chrome/f/oo/qux': FILES['chrome/f/oo/qux'],
     'components/components.manifest': [
-        'binary-component foo.so',
         'interfaces interfaces.xpt',
     ],
-    'components/foo.so': FILES['components/foo.so'],
     'components/interfaces.xpt': {
         'foo': read_interfaces(foo_xpt.open())['foo'],
         'bar': read_interfaces(bar_xpt.open())['bar'],
@@ -146,7 +141,6 @@ RESULT_JAR = {
         'chrome.manifest',
         'chrome/chrome.manifest',
         'components/components.manifest',
-        'components/foo.so',
         'components/interfaces.xpt',
         'foo',
         'app/chrome.manifest',
@@ -191,7 +185,6 @@ RESULT_JAR.update({
 RESULT_OMNIJAR = {
     p: RESULT_FLAT[p]
     for p in (
-        'components/foo.so',
         'foo',
     )
 }
@@ -210,9 +203,6 @@ RESULT_OMNIJAR.update({
     },
     'chrome.manifest': [
         'manifest components/components.manifest',
-    ],
-    'components/components.manifest': [
-        'binary-component foo.so',
     ],
     'app/omni.foo': {
         p: RESULT_FLAT['app/' + p]
@@ -420,7 +410,6 @@ class TestFormatters(TestErrors, unittest.TestCase):
                 is_resource(base, 'chrome/foo/bar/baz.properties'))
             self.assertFalse(is_resource(base, 'chrome/icons/foo.png'))
             self.assertTrue(is_resource(base, 'components/foo.js'))
-            self.assertFalse(is_resource(base, 'components/foo.so'))
             self.assertTrue(is_resource(base, 'res/foo.css'))
             self.assertFalse(is_resource(base, 'res/cursors/foo.png'))
             self.assertFalse(is_resource(base, 'res/MainMenu.nib/foo'))

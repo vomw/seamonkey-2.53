@@ -256,14 +256,6 @@ class ManifestResource(ManifestEntry):
         return clone
 
 
-class ManifestBinaryComponent(ManifestEntryWithRelPath):
-    '''
-    Class for 'binary-component' entries.
-        binary-component some/path/to/a/component.dll
-    '''
-    type = 'binary-component'
-
-
 class ManifestComponent(ManifestEntryWithRelPath):
     '''
     Class for 'component' entries.
