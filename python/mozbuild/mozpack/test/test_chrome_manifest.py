@@ -17,7 +17,6 @@ from mozpack.chrome.manifest import (
     ManifestComponent,
     ManifestContract,
     ManifestInterfaces,
-    ManifestBinaryComponent,
     ManifestCategory,
     ManifestStyle,
     ManifestOverlay,
@@ -81,7 +80,6 @@ class TestManifest(unittest.TestCase):
             ManifestContract('', '@mozilla.org/foo;1',
                              '{b2bba4df-057d-41ea-b6b1-94a10a8ede68}'),
             ManifestInterfaces('', 'foo.xpt'),
-            ManifestBinaryComponent('', 'bar.so'),
             ManifestCategory('', 'command-line-handler', 'm-browser',
                              '@mozilla.org/browser/clh;1', 'application=' +
                              '{ec8030f7-c20a-464f-9b0e-13a3a9e97384}'),

@@ -17,7 +17,6 @@ from mozpack.packager import (
 )
 from mozpack.files import GeneratedFile
 from mozpack.chrome.manifest import (
-    ManifestBinaryComponent,
     ManifestContent,
     ManifestResource,
 )
@@ -301,16 +300,10 @@ class TestSimplePackager(unittest.TestCase):
              'add_manifest', ManifestResource('bar', 'baz', 'baz/')),
             (('qux/qux.manifest', 1),
              'add_manifest', ManifestResource('qux', 'qux', 'qux/')),
-            (('qux/qux.manifest', 2),
-             'add_manifest', ManifestBinaryComponent('qux', 'qux.so')),
             (('manifest', 4), 'add_interfaces', 'foo/bar.xpt', bar_xpt),
             (('manifest', 7), 'add_interfaces', 'foo/qux.xpt', qux_xpt),
             ((os.path.join(curdir, 'addon', 'chrome.manifest'), 1),
              'add_manifest', ManifestResource('addon', 'hoge', 'hoge/')),
-            (('addon2/chrome.manifest', 1), 'add_manifest',
-             ManifestBinaryComponent('addon2', 'addon2.so')),
-            (('addon3/components/components.manifest', 1), 'add_manifest',
-             ManifestBinaryComponent('addon3/components', 'addon3.so')),
             (('manifest', 5), 'add', 'foo/bar/foo.html', foo_html),
             (('manifest', 5), 'add', 'foo/bar/bar.html', bar_html),
             (('manifest', 9), 'add', 'addon/install.rdf', install_rdf),
