@@ -186,15 +186,13 @@ void VideoFrameContainer::SetCurrentFrame(const gfx::IntSize& aIntrinsicSize,
                                           Image* aImage,
                                           const TimeStamp& aTargetTime)
 {
+  AutoTArray<ImageContainer::NonOwningImage, 1> imageList;
   if (aImage) {
-    MutexAutoLock lock(mMutex);
-    AutoTArray<ImageContainer::NonOwningImage,1> imageList;
     imageList.AppendElement(
         ImageContainer::NonOwningImage(aImage, aTargetTime, ++mFrameID));
-    SetCurrentFramesLocked(aIntrinsicSize, imageList);
-  } else {
-    ClearCurrentFrame(aIntrinsicSize);
   }
+  MutexAutoLock lock(mMutex);
+  SetCurrentFramesLocked(aIntrinsicSize, imageList);
 }
 
 void VideoFrameContainer::SetCurrentFrames(const gfx::IntSize& aIntrinsicSize,
