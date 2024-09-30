@@ -56,10 +56,6 @@ public:
                                              const ImageContainer::FrameID& aFrameID);
   void SetCurrentFrames(const gfx::IntSize& aIntrinsicSize,
                         const nsTArray<ImageContainer::NonOwningImage>& aImages);
-  void ClearCurrentFrame(const gfx::IntSize& aIntrinsicSize)
-  {
-    SetCurrentFrames(aIntrinsicSize, nsTArray<ImageContainer::NonOwningImage>());
-  }
   VideoFrameContainer* AsVideoFrameContainer() override { return this; }
 
   // Make the current frame the only frame in the container, i.e. discard
