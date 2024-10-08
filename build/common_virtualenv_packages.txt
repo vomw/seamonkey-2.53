@@ -1,4 +1,4 @@
-thunderbird:packages.txt:comm/build/virtualenv_packages.txt
+commproject:packages.txt:comm/build/virtualenv_packages.txt
 pth:build
 pth:config
 pth:config/mozunit
