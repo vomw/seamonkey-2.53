@@ -42,10 +42,10 @@ class MachEnvRequirements:
         will be read and processed as if its contents were concatenated
         into the manifest being read.
 
-    thunderbird -- This denotes the action as to only occur for Thunderbird
-        checkouts. The initial "thunderbird" field is stripped, then the
+    commproject -- This denotes the action as to only occur for comm project
+        checkouts. The initial "commproject" field is stripped, then the
         remaining line is processed like normal. e.g.
-        "thunderbird:pth:python/foo"
+        "commproject:pth:python/foo"
     """
 
     def __init__(self):
@@ -56,17 +56,17 @@ class MachEnvRequirements:
 
     @classmethod
     def from_requirements_definition(
-        cls, topsrcdir, is_thunderbird, requirements_definition
+        cls, topsrcdir, is_commproject, requirements_definition
     ):
         requirements = cls()
         _parse_mach_env_requirements(
-            requirements, requirements_definition, topsrcdir, is_thunderbird
+            requirements, requirements_definition, topsrcdir, is_commproject
         )
         return requirements
 
 
 def _parse_mach_env_requirements(
-    requirements_output, root_requirements_path, topsrcdir, is_thunderbird
+    requirements_output, root_requirements_path, topsrcdir, is_commproject
 ):
     def _parse_requirements_line(line):
         line = line.strip()
@@ -97,8 +97,8 @@ def _parse_mach_env_requirements(
             nested_definition_path = os.path.join(topsrcdir, params)
             assert os.path.isfile(nested_definition_path)
             _parse_requirements_definition_file(nested_definition_path)
-        elif action == "thunderbird":
-            if is_thunderbird:
+        elif action == "commproject":
+            if is_commproject:
                 _parse_requirements_line(params)
         else:
             raise Exception("Unknown requirements definition action: %s" % action)

@@ -308,12 +308,12 @@ class VirtualenvManager(VirtualenvHelper):
             # requirements module.
             from requirements import MachEnvRequirements
 
-        thunderbird_dir = os.path.join(self.topsrcdir, "comm")
-        is_thunderbird = os.path.exists(thunderbird_dir) and bool(
-            os.listdir(thunderbird_dir)
+        commproject_dir = os.path.join(self.topsrcdir, "comm")
+        is_commproject = os.path.exists(commproject_dir) and bool(
+            os.listdir(commproject_dir)
         )
         return MachEnvRequirements.from_requirements_definition(
-            self.topsrcdir, is_thunderbird, self.manifest_path
+            self.topsrcdir, is_commproject, self.manifest_path
         )
 
     def populate(self):
