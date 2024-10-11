@@ -33,27 +33,20 @@ public:
   NeckoParent();
   virtual ~NeckoParent();
 
-  MOZ_MUST_USE
-  static const char *
-  GetValidatedOriginAttributes(const SerializedLoadContext& aSerialized,
-                               PContentParent* aBrowser,
-                               nsIPrincipal* aRequestingPrincipal,
-                               mozilla::OriginAttributes& aAttrs);
+  static void GetValidatedOriginAttributes(
+      const SerializedLoadContext& aSerialized, PContentParent* aContent,
+      nsIPrincipal* aRequestingPrincipal, mozilla::OriginAttributes& aAttrs);
 
   /*
    * Creates LoadContext for parent-side of an e10s channel.
    *
    * PContentParent corresponds to the process that is requesting the load.
-   *
-   * Returns null if successful, or an error string if failed.
    */
-  MOZ_MUST_USE
-  static const char*
-  CreateChannelLoadContext(const PBrowserOrId& aBrowser,
-                           PContentParent* aContent,
-                           const SerializedLoadContext& aSerialized,
-                           nsIPrincipal* aRequestingPrincipal,
-                           nsCOMPtr<nsILoadContext> &aResult);
+  static void CreateChannelLoadContext(const PBrowserOrId& aBrowser,
+                                       PContentParent* aContent,
+                                       const SerializedLoadContext& aSerialized,
+                                       nsIPrincipal* aRequestingPrincipal,
+                                       nsCOMPtr<nsILoadContext> &aResult);
 
   virtual void ActorDestroy(ActorDestroyReason aWhy) override;
   virtual PCookieServiceParent* AllocPCookieServiceParent() override;
