@@ -172,16 +172,8 @@ WyciwygChannelParent::SetupAppData(const IPC::SerializedLoadContext& loadContext
   if (!mChannel)
     return true;
 
-  const char* error = NeckoParent::CreateChannelLoadContext(aParent,
-                                                            Manager()->Manager(),
-                                                            loadContext,
-                                                            nullptr,
-                                                            mLoadContext);
-  if (error) {
-    printf_stderr("WyciwygChannelParent::SetupAppData: FATAL ERROR: %s\n",
-                  error);
-    return false;
-  }
+  NeckoParent::CreateChannelLoadContext(aParent, Manager()->Manager(),
+                                        loadContext, nullptr, mLoadContext);
 
   if (!mLoadContext && loadContext.IsPrivateBitValid()) {
     nsCOMPtr<nsIPrivateBrowsingChannel> pbChannel = do_QueryInterface(mChannel);

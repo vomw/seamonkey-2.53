@@ -1,0 +1,30 @@
+--- NeckoParent.cpp
++++ NeckoParent.cpp
+@@ -361,25 +339,18 @@ static already_AddRefed<nsIPrincipal> Ge
+ 
+ PGIOChannelParent* NeckoParent::AllocPGIOChannelParent(
+     PBrowserParent* aBrowser, const SerializedLoadContext& aSerialized,
+     const GIOChannelCreationArgs& aOpenArgs) {
+   nsCOMPtr<nsIPrincipal> requestingPrincipal =
+       GetRequestingPrincipal(aOpenArgs);
+ 
+   nsCOMPtr<nsILoadContext> loadContext;
+-  const char* error = CreateChannelLoadContext(
+-      aBrowser, Manager(), aSerialized, requestingPrincipal, loadContext);
+-  if (error) {
+-    printf_stderr(
+-        "NeckoParent::AllocPGIOChannelParent: "
+-        "FATAL error: %s: KILLING CHILD PROCESS\n",
+-        error);
+-    return nullptr;
+-  }
++  CreateChannelLoadContext(aBrowser, Manager(), aSerialized,
++                           requestingPrincipal, loadContext);
+   PBOverrideStatus overrideStatus =
+       PBOverrideStatusFromLoadContext(aSerialized);
+   GIOChannelParent* p = new GIOChannelParent(BrowserParent::GetFrom(aBrowser),
+                                              loadContext, overrideStatus);
+   p->AddRef();
+   return p;
+ }
+ 

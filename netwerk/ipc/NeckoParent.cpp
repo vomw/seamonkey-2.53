@@ -137,12 +137,9 @@ GetRequestingPrincipal(const FTPChannelCreationArgs& aArgs)
   return GetRequestingPrincipal(args.loadInfo());
 }
 
-const char*
-NeckoParent::GetValidatedOriginAttributes(const SerializedLoadContext& aSerialized,
-                                          PContentParent* aContent,
-                                          nsIPrincipal* aRequestingPrincipal,
-                                          OriginAttributes& aAttrs)
-{
+void NeckoParent::GetValidatedOriginAttributes(
+    const SerializedLoadContext& aSerialized, PContentParent* aContent,
+    nsIPrincipal* aRequestingPrincipal, OriginAttributes& aAttrs) {
   if (!aSerialized.IsNotNull()) {
     // If serialized is null, we cannot validate anything. We have to assume
     // that this requests comes from a SystemPrincipal.
@@ -150,26 +147,16 @@ NeckoParent::GetValidatedOriginAttributes(const SerializedLoadContext& aSerializ
   } else {
     aAttrs = aSerialized.mOriginAttributes;
   }
-
-  return nullptr;
 }
 
-const char *
-NeckoParent::CreateChannelLoadContext(const PBrowserOrId& aBrowser,
-                                      PContentParent* aContent,
-                                      const SerializedLoadContext& aSerialized,
-                                      nsIPrincipal* aRequestingPrincipal,
-                                      nsCOMPtr<nsILoadContext> &aResult)
-{
+void NeckoParent::CreateChannelLoadContext(
+    const PBrowserOrId& aBrowser, PContentParent* aContent,
+    const SerializedLoadContext& aSerialized,
+    nsIPrincipal* aRequestingPrincipal, nsCOMPtr<nsILoadContext> &aResult) {
   OriginAttributes attrs;
-  const char* error = GetValidatedOriginAttributes(aSerialized, aContent,
-                                                   aRequestingPrincipal, attrs);
-  if (error) {
-    return error;
-  }
+  GetValidatedOriginAttributes(aSerialized, aContent, aRequestingPrincipal,
+                               attrs);
 
-  // if !UsingNeckoIPCSecurity(), we may not have a LoadContext to set. This is
-  // the common case for most xpcshell tests.
   if (aSerialized.IsNotNull()) {
     attrs.SyncAttributesWithPrivateBrowsing(aSerialized.mOriginAttributes.mPrivateBrowsingId > 0);
     switch (aBrowser.type()) {
@@ -193,8 +180,6 @@ NeckoParent::CreateChannelLoadContext(const PBrowserOrId& aBrowser,
         MOZ_CRASH();
     }
   }
-
-  return nullptr;
 }
 
 void
@@ -213,15 +198,8 @@ NeckoParent::AllocPHttpChannelParent(const PBrowserOrId& aBrowser,
     GetRequestingPrincipal(aOpenArgs);
 
   nsCOMPtr<nsILoadContext> loadContext;
-  const char *error = CreateChannelLoadContext(aBrowser, Manager(),
-                                               aSerialized, requestingPrincipal,
-                                               loadContext);
-  if (error) {
-    printf_stderr("NeckoParent::AllocPHttpChannelParent: "
-                  "FATAL error: %s: KILLING CHILD PROCESS\n",
-                  error);
-    return nullptr;
-  }
+  CreateChannelLoadContext(aBrowser, Manager(), aSerialized,
+                           requestingPrincipal, loadContext);
   PBOverrideStatus overrideStatus = PBOverrideStatusFromLoadContext(aSerialized);
   HttpChannelParent *p = new HttpChannelParent(aBrowser, loadContext, overrideStatus);
   p->AddRef();
@@ -305,15 +283,8 @@ NeckoParent::AllocPFTPChannelParent(const PBrowserOrId& aBrowser,
     GetRequestingPrincipal(aOpenArgs);
 
   nsCOMPtr<nsILoadContext> loadContext;
-  const char *error = CreateChannelLoadContext(aBrowser, Manager(),
-                                               aSerialized, requestingPrincipal,
-                                               loadContext);
-  if (error) {
-    printf_stderr("NeckoParent::AllocPFTPChannelParent: "
-                  "FATAL error: %s: KILLING CHILD PROCESS\n",
-                  error);
-    return nullptr;
-  }
+  CreateChannelLoadContext(aBrowser, Manager(), aSerialized,
+                           requestingPrincipal, loadContext);
   PBOverrideStatus overrideStatus = PBOverrideStatusFromLoadContext(aSerialized);
   FTPChannelParent *p = new FTPChannelParent(aBrowser, loadContext, overrideStatus);
   p->AddRef();
@@ -377,16 +348,8 @@ NeckoParent::AllocPWebSocketParent(const PBrowserOrId& browser,
                                    const uint32_t& aSerial)
 {
   nsCOMPtr<nsILoadContext> loadContext;
-  const char *error = CreateChannelLoadContext(browser, Manager(),
-                                               serialized,
-                                               nullptr,
-                                               loadContext);
-  if (error) {
-    printf_stderr("NeckoParent::AllocPWebSocketParent: "
-                  "FATAL error: %s: KILLING CHILD PROCESS\n",
-                  error);
-    return nullptr;
-  }
+  CreateChannelLoadContext(browser, Manager(), serialized, nullptr,
+                           loadContext);
 
   RefPtr<TabParent> tabParent = TabParent::GetFrom(browser.get_PBrowserParent());
   PBOverrideStatus overrideStatus = PBOverrideStatusFromLoadContext(serialized);
