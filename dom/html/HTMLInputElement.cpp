@@ -6134,7 +6134,7 @@ HTMLInputElement::GetSelectionStart(ErrorResult& aRv)
 uint32_t
 HTMLInputElement::GetSelectionStartIgnoringType(ErrorResult& aRv)
 {
-  uint32_t selEnd, selStart;
+  uint32_t selEnd = 0, selStart = 0;
   GetSelectionRange(&selStart, &selEnd, aRv);
   return selStart;
 }
@@ -6171,7 +6171,7 @@ HTMLInputElement::GetSelectionEnd(ErrorResult& aRv)
 uint32_t
 HTMLInputElement::GetSelectionEndIgnoringType(ErrorResult& aRv)
 {
-  uint32_t selEnd, selStart;
+  uint32_t selEnd = 0, selStart = 0;
   GetSelectionRange(&selStart, &selEnd, aRv);
   return selEnd;
 }
