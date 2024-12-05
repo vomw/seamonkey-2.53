@@ -1,0 +1,29 @@
+--- StructuredCloneHolder.cpp
++++ StructuredCloneHolder.cpp
+@@ -1316,24 +1316,24 @@ StructuredCloneHolder::CustomReadTransfe
+     VideoFrame::TransferredData* data =
+         static_cast<VideoFrame::TransferredData*>(aContent);
+     nsCOMPtr<nsIGlobalObject> global = mGlobal;
+     RefPtr<VideoFrame> frame = VideoFrame::FromTransferred(global.get(), data);
+     // aContent will be released in CustomFreeTransferHandler if frame is null.
+     if (!frame) {
+       return false;
+     }
+-    delete data;
+-    aContent = nullptr;
+ 
+     JS::Rooted<JS::Value> value(aCx);
+     if (!GetOrCreateDOMReflector(aCx, frame, &value)) {
+       JS_ClearPendingException(aCx);
+       return false;
+     }
++    delete data;
++    aContent = nullptr;
+     aReturnObject.set(&value.toObject());
+     return true;
+   }
+ 
+   return false;
+ }
+ 
+ // TODO: Convert this to MOZ_CAN_RUN_SCRIPT (bug 1415230)
