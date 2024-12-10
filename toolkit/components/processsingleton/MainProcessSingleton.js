@@ -5,6 +5,7 @@
 "use strict";
 
 ChromeUtils.import("resource://gre/modules/Services.jsm");
+ChromeUtils.import("resource://gre/modules/AppConstants.jsm");
 ChromeUtils.import("resource://gre/modules/XPCOMUtils.jsm");
 
 ChromeUtils.defineModuleGetter(this, "NetUtil",
@@ -66,7 +67,9 @@ MainProcessSingleton.prototype = {
       Services.mm.loadFrameScript("chrome://global/content/browser-content.js", true);
       Services.ppmm.loadProcessScript("chrome://global/content/process-content.js", true);
       Services.mm.addMessageListener("Search:AddEngine", this.addSearchEngine);
-      Services.ppmm.loadProcessScript("resource:///modules/ContentObservers.js", true);
+      if (AppConstants.MOZ_APP_NAME == "firefox") {
+        Services.ppmm.loadProcessScript("resource:///modules/ContentObservers.js", true);
+      }
       break;
     }
 
