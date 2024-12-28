@@ -111,6 +111,7 @@ enum DeviceVendor {
   VendorATI,
   VendorMicrosoft,
   VendorParallels,
+  VendorVMWare,
   VendorQualcomm,
   DeviceVendorMax
 };
