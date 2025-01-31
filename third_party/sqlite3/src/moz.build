@@ -93,7 +93,7 @@ DEFINES['SQLITE_TEMP_FILE_PREFIX'] = '"mz_etilqs_"'
 
 # Enabling sqlite math functions
 DEFINES['SQLITE_ENABLE_MATH_FUNCTIONS'] = True
-if CONFIG["OS_TARGET"] == "Linux":
+if CONFIG["OS_TARGET"] in ("Linux", "FreeBSD", "OpenBSD"):
     OS_LIBS += [
         "m"
     ]
