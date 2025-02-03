@@ -11,7 +11,6 @@
 #include "jsmath.h"
 #include "jsstr.h"
 
-#include "builtin/RegExp.h"
 #include "builtin/SIMD.h"
 #include "builtin/TypedObject.h"
 #include "gc/Heap.h"
@@ -1113,88 +1112,6 @@ RNaNToZero::recover(JSContext* cx, SnapshotIterator& iter) const
     else
         result.setDouble(0.0);
 
-    iter.storeInstructionResult(result);
-    return true;
-}
-
-bool
-MRegExpMatcher::writeRecoverData(CompactBufferWriter& writer) const
-{
-    MOZ_ASSERT(canRecoverOnBailout());
-    writer.writeUnsigned(uint32_t(RInstruction::Recover_RegExpMatcher));
-    return true;
-}
-
-RRegExpMatcher::RRegExpMatcher(CompactBufferReader& reader)
-{}
-
-bool
-RRegExpMatcher::recover(JSContext* cx, SnapshotIterator& iter) const
-{
-    RootedObject regexp(cx, &iter.read().toObject());
-    RootedString input(cx, iter.read().toString());
-    int32_t lastIndex = iter.read().toInt32();
-
-    RootedValue result(cx);
-    if (!RegExpMatcherRaw(cx, regexp, input, lastIndex, nullptr, &result))
-        return false;
-
-    iter.storeInstructionResult(result);
-    return true;
-}
-
-bool
-MRegExpSearcher::writeRecoverData(CompactBufferWriter& writer) const
-{
-    MOZ_ASSERT(canRecoverOnBailout());
-    writer.writeUnsigned(uint32_t(RInstruction::Recover_RegExpSearcher));
-    return true;
-}
-
-RRegExpSearcher::RRegExpSearcher(CompactBufferReader& reader)
-{}
-
-bool
-RRegExpSearcher::recover(JSContext* cx, SnapshotIterator& iter) const
-{
-    RootedObject regexp(cx, &iter.read().toObject());
-    RootedString input(cx, iter.read().toString());
-    int32_t lastIndex = iter.read().toInt32();
-
-    int32_t result;
-    if (!RegExpSearcherRaw(cx, regexp, input, lastIndex, nullptr, &result))
-        return false;
-
-    RootedValue resultVal(cx);
-    resultVal.setInt32(result);
-    iter.storeInstructionResult(resultVal);
-    return true;
-}
-
-bool
-MRegExpTester::writeRecoverData(CompactBufferWriter& writer) const
-{
-    MOZ_ASSERT(canRecoverOnBailout());
-    writer.writeUnsigned(uint32_t(RInstruction::Recover_RegExpTester));
-    return true;
-}
-
-RRegExpTester::RRegExpTester(CompactBufferReader& reader)
-{ }
-
-bool
-RRegExpTester::recover(JSContext* cx, SnapshotIterator& iter) const
-{
-    RootedString string(cx, iter.read().toString());
-    RootedObject regexp(cx, &iter.read().toObject());
-    int32_t lastIndex = iter.read().toInt32();
-    int32_t endIndex;
-
-    if (!js::RegExpTesterRaw(cx, regexp, string, lastIndex, &endIndex))
-        return false;
-
-    RootedValue result(cx);
-    result.setInt32(endIndex);
     iter.storeInstructionResult(result);
     return true;
 }
