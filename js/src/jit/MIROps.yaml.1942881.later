@@ -1,0 +1,54 @@
+--- MIROps.yaml
++++ MIROps.yaml
+@@ -1408,51 +1408,47 @@
+ 
+ - name: RegExpMatcher
+   operands:
+     regexp: Object
+     string: String
+     lastIndex: Int32
+   result_type: Value
+   possibly_calls: true
+-  can_recover: true
+ 
+ # Note: this instruction writes to cx->regExpSearcherLastLimit.
+ # See also MRegExpSearcherLastLimit.
+ - name: RegExpSearcher
+   operands:
+     regexp: Object
+     string: String
+     lastIndex: Int32
+   result_type: Int32
+   possibly_calls: true
+-  can_recover: false
+ 
+ # This instruction loads cx->regExpSearcherLastLimit. We don't have a
+ # specialized alias set for this so just use the default alias set similar to
+ # the MRegExpSearcher instruction that precedes it.
+ - name: RegExpSearcherLastLimit
+   operands:
+   result_type: Int32
+ 
+ - name: RegExpExecMatch
+   operands:
+     regexp: Object
+     string: String
+   result_type: Value
+   possibly_calls: true
+-  can_recover: false
+ 
+ - name: RegExpExecTest
+   operands:
+     regexp: Object
+     string: String
+   result_type: Boolean
+   possibly_calls: true
+-  can_recover: false
+ 
+ - name: RegExpHasCaptureGroups
+   operands:
+     regexp: Object
+     input: String
+   result_type: Boolean
+   possibly_calls: true
+ 
