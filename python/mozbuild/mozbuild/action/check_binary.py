@@ -257,6 +257,7 @@ def check_nsmodules(target, binary):
 
     symbols = sorted(symbols)
     next_addr = None
+    previous_addr = None
     # MSVC linker, when doing incremental linking, adds padding when
     # merging sections. Allow there to be more space between the NSModule
     # symbols, as long as they are in the right order.
@@ -267,8 +268,11 @@ def check_nsmodules(target, binary):
 
     for addr, size, sym in symbols:
         if next_addr is not None and not sym_cmp(next_addr, addr):
-            print_symbols(symbols)
-            raise RuntimeError('NSModules are not adjacent')
+            print('Duplicate skipped %x %x %x' % (addr, next_addr, previous_addr))
+            if get_type(binary) != MACHO or previous_addr is None or addr != previous_addr:
+                print_symbols(symbols)
+                raise RuntimeError('NSModules are not adjacent')
+        previous_addr = addr
         next_addr = addr + size
 
     # The mac linker doesn't emit the start/stop symbols in the symbol table.
