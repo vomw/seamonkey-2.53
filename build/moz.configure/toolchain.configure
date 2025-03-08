@@ -529,11 +529,12 @@ def get_vc_paths(topsrcdir):
             return []
         return json.loads(check_cmd_output(vswhere, '-format', 'json', *args))
 
-    # VS2017 and newer.
+    # VS2019 and VS2022
+    # We currently can only use the VS2019 toolset installed.
     for install in vswhere(['-prerelease', '-products', '*', '-requires', 'Microsoft.VisualStudio.Component.VC.Tools.x86.x64']):
         path = install['installationPath']
         tools_version = open(os.path.join(
-            path, r'VC\Auxiliary\Build\Microsoft.VCToolsVersion.default.txt'), 'r').read().strip()
+            path, r'VC\Auxiliary\Build\Microsoft.VCToolsVersion.v142.default.txt'), 'r').read().strip()
         tools_path = os.path.join(
             path, r'VC\Tools\MSVC', tools_version)
         yield (Version(install['installationVersion']), tools_path)
@@ -546,15 +547,14 @@ def host_is_windows(host):
 
 
 option('--with-visual-studio-version', nargs=1,
-       choices=('2017', '2019', '2022'), when=host_is_windows,
+       choices=('2019', '2022'), when=host_is_windows,
        help='Select a specific Visual Studio version to use')
 
 
 @depends('--with-visual-studio-version', when=host_is_windows)
 def vs_major_version(value):
     if value:
-        return {'2017': 15,
-                '2019': 16,
+        return {'2019': 16,
                 '2022': 17}[value[0]]
 
 
@@ -977,13 +977,13 @@ def compiler(language, host_or_target, c_compiler=None, other_compiler=None,
                 'Only clang/llvm 5.0 or newer is supported.')
 
         if info.type == 'msvc':
-            # Require MSVC version 15.9.13 or higher
+            # Require MSVC compiler from VS2019 or higher
             # Treat anything else as untested.
-            if info.version < '19.16.27021':
+            if info.version < '19.20.0':
                 raise FatalCheckError(
                     'This version (%s) of the MSVC compiler is not '
                     'supported.\n'
-                    'You must install Visual C++ 2017 Update 13 or '
+                    'You must install Visual C++ 2019 or '
                     'later in order to build.\n'
                     'See https://developer.mozilla.org/en/'
                     'Windows_Build_Prerequisites' % info.version)
@@ -1129,8 +1129,6 @@ def msvs_version(info):
             return '2022'
         if info.version >= '19.20':
             return '2019'
-        elif info.version >= '19.10':
-            return '2017'
 
     return ''
 
