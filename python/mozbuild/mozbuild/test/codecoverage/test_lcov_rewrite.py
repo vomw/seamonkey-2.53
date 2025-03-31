@@ -378,9 +378,6 @@ class TestUrlFinder(unittest.TestCase):
             # Path with default url prefix
             ('resource://gre/modules/osfile/osfile_async_worker.js',
              ('toolkit/components/osfile/modules/osfile_async_worker.js', None)),
-            # Path with url prefix that is in chrome map
-            ('resource://activity-stream/lib/PrefsFeed.jsm',
-             ('browser/extensions/activity-stream/lib/PrefsFeed.jsm', None)),
             # Path which is in url overrides
             ('chrome://global/content/netError.xhtml', ('browser/base/content/aboutNetError.xhtml', None)),
             # Path which ends with > eval
@@ -397,9 +394,6 @@ class TestUrlFinder(unittest.TestCase):
                     135
                 ],
             })),
-            # Path with query
-            ('resource://activity-stream/lib/PrefsFeed.jsm?q=0.9098419174803978',
-             ('browser/extensions/activity-stream/lib/PrefsFeed.jsm', None)),
         ]
 
         url_finder = lcov_rewriter.UrlFinder(self._chrome_map_file, '', 'dist/bin/', [])

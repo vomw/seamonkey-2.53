@@ -33,10 +33,6 @@ add_task(function test_URI_with_resolved() {
     is(gBrowser._isLocalAboutURI(URI, resolvedURI), expect, description);
   };
   check("about:newtab",
-    "jar:file:///Applications/Firefox.app/Contents/Resources/browser/features/activity-stream@mozilla.org.xpi!/chrome/content/data/content/activity-stream.html",
-    true,
-    "about:newtab with jar is local");
-  check("about:newtab",
     "file:///mozilla-central/browser/base/content/newtab/newTab.xhtml",
     true,
     "about:newtab with file is local");
