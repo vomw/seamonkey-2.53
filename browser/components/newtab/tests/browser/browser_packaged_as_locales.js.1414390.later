@@ -8,7 +8,7 @@
                                     "@mozilla.org/browser/aboutnewtab-service;1",
                                     "nsIAboutNewTabService");
  
- const DEFAULT_URL = "resource://activity-stream/prerendered/en-US/activity-stream-prerendered.html";
+ const DEFAULT_URL = "resource://fix-it-later.html";
  async function getUrlForLocale(locale) {
 -  await SpecialPowers.pushPrefEnv({set: [[LOCALE_PREF, locale]]});
 +  Services.locale.setRequestedLocales([locale]);

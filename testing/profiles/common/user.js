@@ -280,12 +280,6 @@ user_pref("browser.translation.engine", "bing");
 // Make sure we don't try to load snippets from the network.
 user_pref("browser.aboutHomeSnippets.updateUrl", "nonexistent://test");
 
-// Use an empty list of sites to avoid fetching
-user_pref("browser.newtabpage.activity-stream.default.sites", "");
-user_pref("browser.newtabpage.activity-stream.telemetry", false);
-user_pref("browser.newtabpage.activity-stream.feeds.section.topstories", false);
-user_pref("browser.newtabpage.activity-stream.feeds.snippets", false);
-
 // Don't fetch directory tiles data from real servers
 // TOP-NOBUG-test-fixes.patch: fails due to new way of parsing prefs, removed in Bug 1433133.
 //    pref gets read as python instead of json.
