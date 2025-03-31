@@ -17,10 +17,6 @@ var gExceptionPaths = [
   "resource://app/defaults/preferences/",
   "resource://gre/modules/commonjs/",
   "resource://gre/defaults/pref/",
-  "resource://shield-recipe-client/node_modules/jexl/lib/",
-
-  // https://github.com/mozilla/normandy/issues/577
-  "resource://shield-recipe-client/test/",
 
   // browser/extensions/pdfjs/content/build/pdf.js#1999
   "resource://pdf.js/web/images/",
@@ -106,11 +102,7 @@ var whitelist = [
   // browser/extensions/pdfjs/content/web/viewer.js#7450
   {file: "resource://pdf.js/web/debugger.js"},
 
-  // These are used in content processes. They are actually referenced.
-  {file: "resource://shield-recipe-client-content/shield-content-frame.js"},
-  {file: "resource://shield-recipe-client-content/shield-content-process.js"},
-
-  // Needed by Normandy
+  // Needed or not
   {file: "resource://gre/modules/IndexedDB.jsm"},
 
   // New L10n API that is not yet used in production
