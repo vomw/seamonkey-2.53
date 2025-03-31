@@ -19,7 +19,7 @@ interface nsIAboutNewTabService : nsISupports
   attribute ACString newTabURL;
 
   /**
-   * Returns the default URL (local or activity stream depending on pref)
+   * Returns the default URL
    */
   attribute ACString defaultURL;
 
@@ -27,17 +27,6 @@ interface nsIAboutNewTabService : nsISupports
    * Returns true if the default resource got overridden.
    */
   readonly attribute bool overridden;
-
-  /**
-   * Returns true if the default resource is activity stream and isn't
-   * overridden
-   */
-  readonly attribute bool activityStreamEnabled;
-
-  /**
-   * Returns the activity stream resource URL for the newtab page
-   */
-  readonly attribute ACString activityStreamURL;
 
   /**
    * Resets to the default resource and also resets the

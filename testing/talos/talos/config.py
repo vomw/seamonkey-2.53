@@ -107,10 +107,6 @@ DEFAULTS = dict(
         'dom.send_after_paint_to_content': True,
         'security.turn_off_all_security_so_that_viruses_can_'
         'take_over_this_computer': True,
-        'browser.newtabpage.activity-stream.default.sites': '',
-        'browser.newtabpage.activity-stream.telemetry': False,
-        'browser.newtabpage.activity-stream.feeds.section.topstories': False,
-        'browser.newtabpage.activity-stream.feeds.snippets': False,
         'browser.newtabpage.introShown': True,
         'browser.safebrowsing.downloads.remote.url':
             'http://127.0.0.1/safebrowsing-dummy/downloads',

@@ -3067,8 +3067,7 @@ public:
     bool isContentXBLCompartment;
 
     // True if EnsureAddonCompartment has been called for this compartment.
-    // Note that this is false for extensions that ship with the browser, like
-    // browser/extensions/activity-stream.
+    // Note that this is false for extensions that ship with the browser.
     bool isAddonCompartment;
 
     // This is only ever set during mochitest runs when enablePrivilege is called.
