@@ -203,9 +203,6 @@ const RECOMMENDED_PREFS = new Map([
   // Should be set in profile.
   ["extensions.installDistroAddons", false],
 
-  // Make sure Shield doesn't hit the network.
-  ["extensions.shield-recipe-client.api_url", ""],
-
   ["extensions.showMismatchUI", false],
 
   // Turn off extension updates so they do not bother tests
