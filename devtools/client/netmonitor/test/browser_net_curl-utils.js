@@ -224,7 +224,8 @@ function testEscapeStringPosix() {
     "Single quotes should be escaped.");
 
   const escapeChar = "\'!ls:q:gs|ls|;ping 8.8.8.8;|";
-  is(CurlUtils.escapeStringPosix(escapeChar), "$'\\'\\041ls:q:gs|ls|;ping 8.8.8.8;|'",
+  is(CurlUtils.escapeStringPosix(escapeChar),
+    "$'\\'\\041ls:q:gs^|ls^|;ping 8.8.8.8;^|'",
     "'!' should be escaped.");
 
   let newLines = "Line 1\r\nLine 2\u000d\u000ALine3";
