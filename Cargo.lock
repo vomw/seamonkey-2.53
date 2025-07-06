@@ -26,7 +26,7 @@ version = "0.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9dadc668390b373e73e4abbfc1f07238b09a25858f2f39c06cebc6d8e141d774"
 dependencies = [
- "num-traits 0.2.6",
+ "num-traits 0.2.15",
  "serde",
 ]
 
@@ -114,6 +114,12 @@ dependencies = [
  "tokio-core",
  "tokio-uds",
 ]
+
+[[package]]
+name = "autocfg"
+version = "1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d468802bab17cbc0cc575e9b053f41e72aa36bfa6b7f55e3529ffa43161b97fa"
 
 [[package]]
 name = "base64"
@@ -635,7 +641,7 @@ version = "0.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "70a2ebdf55fb9d6329046e026329a55ef8fbaae5ea833f56e170beb3125a8a5f"
 dependencies = [
- "num-traits 0.2.6",
+ "num-traits 0.2.15",
  "serde",
 ]
 
@@ -1149,7 +1155,7 @@ dependencies = [
  "byteorder",
  "log 0.4.5",
  "mp4parse_fallible",
- "num-traits 0.2.6",
+ "num-traits 0.2.15",
 ]
 
 [[package]]
@@ -1163,7 +1169,7 @@ dependencies = [
  "byteorder",
  "log 0.4.5",
  "mp4parse",
- "num-traits 0.2.6",
+ "num-traits 0.2.15",
 ]
 
 [[package]]
@@ -1239,7 +1245,7 @@ version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0d2c31b75c36a993d30c7a13d70513cb93f02acafdd5b7ba250f9b0e18615de7"
 dependencies = [
- "num-traits 0.2.6",
+ "num-traits 0.2.15",
  "proc-macro2 0.4.24",
  "quote 0.6.10",
  "syn 0.14.6",
@@ -1251,7 +1257,7 @@ version = "0.1.39"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e83d528d2677f0518c570baf2b7abdcf0cd2d248860b68507bdcb3e91d4c0cea"
 dependencies = [
- "num-traits 0.2.6",
+ "num-traits 0.2.15",
 ]
 
 [[package]]
@@ -1260,14 +1266,17 @@ version = "0.1.43"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "92e5113e9fd4cc14ded8e499429f396a20f98c772a47cc8622a736e1ec843c31"
 dependencies = [
- "num-traits 0.2.6",
+ "num-traits 0.2.15",
 ]
 
 [[package]]
 name = "num-traits"
-version = "0.2.6"
+version = "0.2.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0b3a5d7cc97d6d30d8b9bc8fa19bf45349ffe46241e8816f50f62f6d6aaabee1"
+checksum = "578ede34cf02f8924ab9447f50c28075b4d3e5b269972345e7e0372b38c6cdcd"
+dependencies = [
+ "autocfg",
+]
 
 [[package]]
 name = "num_cpus"
@@ -1284,7 +1293,7 @@ version = "1.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2f0015e9e8e28ee20c581cfbfe47c650cedeb9ed0721090e0b7ebb10b9cdbcc2"
 dependencies = [
- "num-traits 0.2.6",
+ "num-traits 0.2.15",
 ]
 
 [[package]]
@@ -1302,7 +1311,7 @@ version = "0.3.9"
 source = "git+https://github.com/hsivonen/packed_simd?rev=e588ceb568878e1a3156ea9ce551d5b63ef0cdc4#e588ceb568878e1a3156ea9ce551d5b63ef0cdc4"
 dependencies = [
  "cfg-if 1.0.0",
- "num-traits 0.2.0",
+ "num-traits 0.2.15",
 ]
 
 [[package]]
@@ -1392,7 +1401,7 @@ dependencies = [
  "binary-space-partition",
  "euclid",
  "log 0.4.5",
- "num-traits 0.2.6",
+ "num-traits 0.2.15",
 ]
 
 [[package]]
@@ -1782,7 +1791,7 @@ dependencies = [
  "nsstring",
  "num-derive",
  "num-integer",
- "num-traits 0.2.6",
+ "num-traits 0.2.15",
  "num_cpus",
  "ordered-float",
  "owning_ref",
@@ -2265,7 +2274,7 @@ dependencies = [
  "gleam",
  "lazy_static",
  "log 0.4.5",
- "num-traits 0.2.6",
+ "num-traits 0.2.15",
  "plane-split",
  "rayon",
  "ron",
