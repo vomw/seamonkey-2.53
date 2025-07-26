@@ -4445,8 +4445,8 @@ StyleAnimationValue::ExtractComputedValue(nsCSSPropertyID aProperty,
         case eCSSProperty_font_stretch: {
           int16_t stretch =
             static_cast<const nsStyleFont*>(styleStruct)->mFont.stretch;
-          static_assert(NS_STYLE_FONT_STRETCH_ULTRA_CONDENSED == -4 &&
-                        NS_STYLE_FONT_STRETCH_ULTRA_EXPANDED == 4,
+          static_assert(NS_STYLE_FONT_STRETCH_ULTRA_CONDENSED == 50 &&
+                        NS_STYLE_FONT_STRETCH_ULTRA_EXPANDED == 200,
                         "font stretch constants not as expected");
           if (stretch < NS_STYLE_FONT_STRETCH_ULTRA_CONDENSED ||
               stretch > NS_STYLE_FONT_STRETCH_ULTRA_EXPANDED) {
