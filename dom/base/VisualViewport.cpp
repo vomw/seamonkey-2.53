@@ -24,9 +24,15 @@ VisualViewport::~VisualViewport()
 JSObject*
 VisualViewport::WrapObject(JSContext* aCx, JS::Handle<JSObject*> aGivenProto)
 {
-  return VisualViewport_Binding::Wrap(aCx, this, aGivenProto);
+  return VisualViewportBinding::Wrap(aCx, this, aGivenProto);
 }
 
+/* Until apz is backported we have always the full view size (no "notch" or
+ * other mobile "don't touch" areas) on the desktop and can hard-code:
+ * - OffsetLeft/OffsetTop = 0.0
+ * - PageLeft/PageTop = 0.0
+ * - VisualViewportOffset = (0,0)
+ */
 CSSSize
 VisualViewport::VisualViewportSize() const
 {
@@ -34,14 +40,9 @@ VisualViewport::VisualViewportSize() const
 
   nsIPresShell* presShell = GetPresShell();
   if (presShell) {
-    if (presShell->IsVisualViewportSizeSet()) {
-      size = CSSRect::FromAppUnits(
-        presShell->GetVisualViewportSize());
-    } else {
-      nsIScrollableFrame* sf = presShell->GetRootScrollFrameAsScrollable();
-      if (sf) {
-        size = CSSRect::FromAppUnits(sf->GetScrollPortRect().Size());
-      }
+    nsIScrollableFrame* sf = presShell->GetRootScrollFrameAsScrollable();
+    if (sf) {
+      size = CSSRect::FromAppUnits(sf->GetScrollPortRect().Size());
     }
   }
   return size;
@@ -77,10 +78,6 @@ VisualViewport::VisualViewportOffset() const
 {
   CSSPoint offset = CSSPoint(0,0);
 
-  nsIPresShell* presShell = GetPresShell();
-  if (presShell) {
-      offset = CSSPoint::FromAppUnits(presShell->GetVisualViewportOffset());
-  }
   return offset;
 }
 
@@ -102,25 +99,25 @@ VisualViewport::LayoutViewportOffset() const
 double
 VisualViewport::PageLeft() const
 {
-  return VisualViewportOffset().X();
+  return 0.0;
 }
 
 double
 VisualViewport::PageTop() const
 {
-  return VisualViewportOffset().Y();
+  return 0.0;
 }
 
 double
 VisualViewport::OffsetLeft() const
 {
-  return PageLeft() - LayoutViewportOffset().X();
+  return 0.0;
 }
 
 double
 VisualViewport::OffsetTop() const
 {
-  return PageTop() - LayoutViewportOffset().Y();
+  return 0.0;
 }
 
 nsIPresShell*
