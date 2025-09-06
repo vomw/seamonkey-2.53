@@ -8,6 +8,7 @@
 
 #include "FilterProcessingSIMD-inl.h"
 #include "Logging.h"
+#include "mozilla/ArrayUtils.h"
 
 namespace mozilla {
 namespace gfx {
@@ -46,12 +47,12 @@ ApplyMorphologyHorizontal_Scalar(uint8_t* aSourceData, int32_t aSourceStride,
     for (int32_t x = aDestRect.X(); x < aDestRect.XMost(); x++, startX++, endX++) {
       int32_t sourceIndex = y * aSourceStride + 4 * startX;
       uint8_t u[4];
-      for (int32_t i = 0; i < int32_t(std::size(u)); i++) {
+      for (int32_t i = 0; i < int32_t(ArrayLength(u)); i++) {
         u[i] = aSourceData[sourceIndex + i];
       }
       sourceIndex += 4;
       for (int32_t ix = startX + 1; ix <= endX; ix++, sourceIndex += 4) {
-        for (int32_t i = 0; i < int32_t(std::size(u)); i++) {
+        for (int32_t i = 0; i < int32_t(ArrayLength(u)); i++) {
           if (Operator == MORPHOLOGY_OPERATOR_ERODE) {
             u[i] = umin(u[i], aSourceData[sourceIndex + i]);
           } else {
@@ -61,7 +62,7 @@ ApplyMorphologyHorizontal_Scalar(uint8_t* aSourceData, int32_t aSourceStride,
       }
 
       int32_t destIndex = y * aDestStride + 4 * x;
-      for (int32_t i = 0; i < int32_t(std::size(u)); i++) {
+      for (int32_t i = 0; i < int32_t(ArrayLength(u)); i++) {
         aDestData[destIndex+i] = u[i];
       }
     }
@@ -98,12 +99,12 @@ static void ApplyMorphologyVertical_Scalar(uint8_t* aSourceData, int32_t aSource
     for (int32_t x = aDestRect.X(); x < aDestRect.XMost(); x++) {
       int32_t sourceIndex = startY * aSourceStride + 4 * x;
       uint8_t u[4];
-      for (int32_t i = 0; i < int32_t(std::size(u)); i++) {
+      for (int32_t i = 0; i < int32_t(ArrayLength(u)); i++) {
         u[i] = aSourceData[sourceIndex + i];
       }
       sourceIndex += aSourceStride;
       for (int32_t iy = startY + 1; iy <= endY; iy++, sourceIndex += aSourceStride) {
-        for (int32_t i = 0; i < int32_t(std::size(u)); i++) {
+        for (int32_t i = 0; i < int32_t(ArrayLength(u)); i++) {
           if (Operator == MORPHOLOGY_OPERATOR_ERODE) {
             u[i] = umin(u[i], aSourceData[sourceIndex + i]);
           } else {
@@ -113,7 +114,7 @@ static void ApplyMorphologyVertical_Scalar(uint8_t* aSourceData, int32_t aSource
       }
 
       int32_t destIndex = y * aDestStride + 4 * x;
-      for (int32_t i = 0; i < int32_t(std::size(u)); i++) {
+      for (int32_t i = 0; i < int32_t(ArrayLength(u)); i++) {
         aDestData[destIndex+i] = u[i];
       }
     }
