@@ -3417,8 +3417,11 @@ RecordedFilterNodeSetAttribute::PlayEvent(Translator *aTranslator) const
 {
 #define REPLAY_SET_ATTRIBUTE(type, argtype) \
   case ARGTYPE_##argtype: \
-  ReplaySetAttribute(aTranslator->LookupFilterNode(mNode), mIndex, *(type*)&mPayload.front()); \
-  break
+    if (mPayload.size() < sizeof(type)) {                        \
+      return false;                                              \
+    }                                                            \
+    ReplaySetAttribute(aTranslator->LookupFilterNode(mNode), mIndex, *(type*)&mPayload.front()); \
+    break
 
   switch (mArgType) {
     REPLAY_SET_ATTRIBUTE(bool, BOOL);
