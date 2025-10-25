@@ -304,23 +304,6 @@ SchedulerGroup::Runnable::DocGroup() const
   return mDocGroup;
 }
 
-#ifdef MOZ_COLLECTING_RUNNABLE_TELEMETRY
-NS_IMETHODIMP
-SchedulerGroup::Runnable::GetName(nsACString& aName)
-{
-  // Try to get a name from the underlying runnable.
-  nsCOMPtr<nsINamed> named = do_QueryInterface(mRunnable);
-  if (named) {
-    named->GetName(aName);
-  }
-  if (aName.IsEmpty()) {
-    aName.AssignLiteral("anonymous");
-  }
-
-  return NS_OK;
-}
-#endif
-
 NS_IMETHODIMP
 SchedulerGroup::Runnable::Run()
 {

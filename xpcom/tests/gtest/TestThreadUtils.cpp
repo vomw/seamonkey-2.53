@@ -170,11 +170,6 @@ static void Expect(const char* aContext, int aCounter, int aMaxExpected)
 
 static void ExpectRunnableName(Runnable* aRunnable, const char* aExpectedName)
 {
-#ifdef MOZ_COLLECTING_RUNNABLE_TELEMETRY
-  nsAutoCString name;
-  EXPECT_TRUE(NS_SUCCEEDED(aRunnable->GetName(name))) << "Runnable::GetName()";
-  EXPECT_TRUE(name.EqualsASCII(aExpectedName)) << "Verify Runnable name";
-#endif
 }
 
 static void TestNewRunnableFunction(bool aNamed)

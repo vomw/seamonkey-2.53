@@ -44,18 +44,6 @@ public:
     return Run();
   }
 
-#ifdef MOZ_COLLECTING_RUNNABLE_TELEMETRY
-  NS_IMETHOD GetName(nsACString& aName) override
-  {
-    if (mName) {
-      aName.Append(nsPrintfCString("ProxyReleaseEvent for %s", mName));
-    } else {
-      aName.AssignLiteral("ProxyReleaseEvent");
-    }
-    return NS_OK;
-  }
-#endif
-
 private:
   T* MOZ_OWNING_REF mDoomed;
 };

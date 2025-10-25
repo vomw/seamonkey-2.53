@@ -173,22 +173,6 @@ private:
       return rv;
     }
 
-#ifdef MOZ_COLLECTING_RUNNABLE_TELEMETRY
-    NS_IMETHOD GetName(nsACString& aName) override
-    {
-      aName.AssignLiteral("AbstractThread::Runner");
-      if (nsCOMPtr<nsINamed> named = do_QueryInterface(mRunnable)) {
-        nsAutoCString name;
-        named->GetName(name);
-        if (!name.IsEmpty()) {
-          aName.AppendLiteral(" for ");
-          aName.Append(name);
-        }
-      }
-      return NS_OK;
-    }
-#endif
-
   private:
     RefPtr<EventTargetWrapper> mThread;
     RefPtr<nsIRunnable> mRunnable;

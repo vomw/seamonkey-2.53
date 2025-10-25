@@ -49,13 +49,7 @@ IdlePeriod::GetIdlePeriodHint(TimeStamp* aIdleDeadline)
 // NS_IMPL_NAMED_* relies on the mName field, which is not present on
 // release or beta. Instead, fall back to using "Runnable" for all
 // runnables.
-#ifndef MOZ_COLLECTING_RUNNABLE_TELEMETRY
 NS_IMPL_ISUPPORTS(Runnable, nsIRunnable)
-#else
-NS_IMPL_NAMED_ADDREF(Runnable, mName)
-NS_IMPL_NAMED_RELEASE(Runnable, mName)
-NS_IMPL_QUERY_INTERFACE(Runnable, nsIRunnable, nsINamed)
-#endif
 
 NS_IMETHODIMP
 Runnable::Run()
@@ -63,19 +57,6 @@ Runnable::Run()
   // Do nothing
   return NS_OK;
 }
-
-#ifdef MOZ_COLLECTING_RUNNABLE_TELEMETRY
-NS_IMETHODIMP
-Runnable::GetName(nsACString& aName)
-{
-  if (mName) {
-    aName.AssignASCII(mName);
-  } else {
-    aName.Truncate();
-  }
-  return NS_OK;
-}
-#endif
 
 NS_IMPL_ISUPPORTS_INHERITED(CancelableRunnable, Runnable,
                             nsICancelableRunnable)
@@ -105,19 +86,6 @@ PrioritizableRunnable::PrioritizableRunnable(already_AddRefed<nsIRunnable>&& aRu
   MOZ_ASSERT(!runnablePrio);
 #endif
 }
-
-#ifdef MOZ_COLLECTING_RUNNABLE_TELEMETRY
-NS_IMETHODIMP
-PrioritizableRunnable::GetName(nsACString& aName)
-{
-  // Try to get a name from the underlying runnable.
-  nsCOMPtr<nsINamed> named = do_QueryInterface(mRunnable);
-  if (named) {
-    named->GetName(aName);
-  }
-  return NS_OK;
-}
-#endif
 
 NS_IMETHODIMP
 PrioritizableRunnable::Run()
@@ -369,22 +337,6 @@ public:
                                 "IdleRunnableWrapper::SetTimer",
                                 aTarget);
   }
-
-#ifdef MOZ_COLLECTING_RUNNABLE_TELEMETRY
-  NS_IMETHOD GetName(nsACString& aName) override
-  {
-    aName.AssignLiteral("IdleRunnableWrapper");
-    if (nsCOMPtr<nsINamed> named = do_QueryInterface(mRunnable)) {
-      nsAutoCString name;
-      named->GetName(name);
-      if (!name.IsEmpty()) {
-        aName.AppendLiteral(" for ");
-        aName.Append(name);
-      }
-    }
-    return NS_OK;
-  }
-#endif
 
 private:
   ~IdleRunnableWrapper()

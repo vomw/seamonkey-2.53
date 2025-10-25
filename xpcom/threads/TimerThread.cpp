@@ -146,10 +146,6 @@ public:
     return NS_OK;
   }
 
-#ifdef MOZ_COLLECTING_RUNNABLE_TELEMETRY
-  NS_IMETHOD GetName(nsACString& aName) override;
-#endif
-
   explicit nsTimerEvent(already_AddRefed<nsTimerImpl> aTimer)
       : mozilla::CancelableRunnable("nsTimerEvent"),
         mTimer(aTimer),
@@ -261,18 +257,6 @@ nsTimerEvent::DeleteAllocatorIfNeeded()
     sAllocator = nullptr;
   }
 }
-
-#ifdef MOZ_COLLECTING_RUNNABLE_TELEMETRY
-NS_IMETHODIMP
-nsTimerEvent::GetName(nsACString& aName)
-{
-  bool current;
-  MOZ_RELEASE_ASSERT(NS_SUCCEEDED(mTimer->mEventTarget->IsOnCurrentThread(&current)) && current);
-
-  mTimer->GetName(aName);
-  return NS_OK;
-}
-#endif
 
 NS_IMETHODIMP
 nsTimerEvent::Run()
