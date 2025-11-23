@@ -8389,16 +8389,16 @@ nsRuleNode::ComputePositionData(void* aStartStruct,
              pos->mSpecifiedJustifyItems, conditions,
              SETVAL_ENUMERATED | SETVAL_UNSET_INITIAL,
              parentPos->mSpecifiedJustifyItems, // unused, we handle 'inherit' above
-             NS_STYLE_JUSTIFY_AUTO);
+             NS_STYLE_JUSTIFY_LEGACY);
   }
 
-  // NOTE(emilio): Even though "auto" technically depends on the parent style
+  // NOTE(emilio): Even though "legacy" technically depends on the parent style
   // context, most of the time it'll resolve to "normal".  So, we
   // optimistically assume here that it does resolve to "normal", and we
   // handle the other cases in ApplyStyleFixups. This way, position structs
   // can be cached in the default/common case.
   pos->mJustifyItems =
-    pos->mSpecifiedJustifyItems == NS_STYLE_JUSTIFY_AUTO
+    pos->mSpecifiedJustifyItems == NS_STYLE_JUSTIFY_LEGACY
       ? NS_STYLE_JUSTIFY_NORMAL : pos->mSpecifiedJustifyItems;
 
   // justify-self: enum, inherit, initial

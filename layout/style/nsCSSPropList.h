@@ -2421,8 +2421,7 @@ CSS_PROP_POSITION(
     CSS_PROPERTY_PARSE_FUNCTION,
     "",
     VARIANT_HK,
-    // for auto-completion we use same values as justify-self:
-    kAutoCompletionAlignJustifySelf,
+    kAutoCompletionAlignJustifyItems,
     CSS_PROP_NO_OFFSET,
     eStyleAnimType_Discrete)
 CSS_PROP_POSITION(

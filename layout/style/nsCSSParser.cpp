@@ -9844,9 +9844,9 @@ CSSParserImpl::ParseAlignJustifyPosition(nsCSSValue& aResult,
   return true;
 }
 
-// auto | normal | stretch | <baseline-position> |
+// normal | stretch | <baseline-position> |
 // [ <self-position> && <overflow-position>? ] |
-// [ legacy && [ left | right | center ] ]
+// [ legacy || [ left | right | center ] ]
 bool
 CSSParserImpl::ParseJustifyItems()
 {
@@ -9854,13 +9854,12 @@ CSSParserImpl::ParseJustifyItems()
   if (!ParseSingleTokenVariant(value, VARIANT_INHERIT, nullptr)) {
     if (MOZ_UNLIKELY(ParseEnum(value, nsCSSProps::kAlignLegacy))) {
       nsCSSValue legacy;
-      if (!ParseEnum(legacy, nsCSSProps::kAlignLegacyPosition)) {
-        return false; // leading 'legacy' not followed by 'left' etc is an error
-      }
-      value.SetIntValue(value.GetIntValue() | legacy.GetIntValue(),
-                        eCSSUnit_Enumerated);
+      if (ParseEnum(legacy, nsCSSProps::kAlignLegacyPosition)) {
+        value.SetIntValue(value.GetIntValue() | legacy.GetIntValue(),
+                          eCSSUnit_Enumerated);
+      } // else - OK, 'legacy' by itself is valid too
     } else {
-      if (!ParseAlignEnum(value, nsCSSProps::kAlignAutoNormalStretchBaseline)) {
+      if (!ParseAlignEnum(value, nsCSSProps::kAlignNormalStretchBaseline)) {
         if (!ParseAlignJustifyPosition(value, nsCSSProps::kAlignSelfPosition) ||
             value.GetUnit() == eCSSUnit_Null) {
           return false;
@@ -9987,7 +9986,7 @@ CSSParserImpl::ParsePlaceContent()
   return true;
 }
 
-// place-items:  <x> [ auto | <x> ]?
+// place-items:  <x> [ legacy | <x> ]?
 // <x> = [ normal | stretch | <baseline-position> | <self-position> ]
 bool
 CSSParserImpl::ParsePlaceItems()
@@ -10004,9 +10003,10 @@ CSSParserImpl::ParsePlaceItems()
   }
   AppendValue(eCSSProperty_align_items, first);
   nsCSSValue second;
-  // Note: 'auto' is valid for justify-items, but not align-items.
-  if (!ParseAlignEnum(second, nsCSSProps::kAlignAutoNormalStretchBaseline) &&
-      !ParseEnum(second, nsCSSProps::kAlignSelfPosition)) {
+  // Note: 'legacy' is valid for justify-items, but not align-items.
+  if (!ParseAlignEnum(second, nsCSSProps::kAlignNormalStretchBaseline) &&
+      !ParseEnum(second, nsCSSProps::kAlignSelfPosition) &&
+      !ParseEnum(second, nsCSSProps::kAlignLegacy)) {
     AppendValue(eCSSProperty_justify_items, first);
   } else {
     AppendValue(eCSSProperty_justify_items, second);

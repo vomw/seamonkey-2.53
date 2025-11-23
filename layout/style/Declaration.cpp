@@ -1413,9 +1413,12 @@ Declaration::GetPropertyValueInternal(
           case eCSSUnit_Initial:
           case eCSSUnit_Unset:
             return true;
-          case eCSSUnit_Enumerated:
+          case eCSSUnit_Enumerated: {
             // return false if there is a fallback value or <overflow-position>
-            return aValue.GetIntValue() <= NS_STYLE_JUSTIFY_SPACE_EVENLY;
+            auto val = aValue.GetIntValue();
+            return val <= NS_STYLE_ALIGN_SPACE_EVENLY ||
+                   val == NS_STYLE_ALIGN_LEGACY;
+          }
           default:
             MOZ_ASSERT_UNREACHABLE("Unexpected unit for CSS Align property val");
             return false;
